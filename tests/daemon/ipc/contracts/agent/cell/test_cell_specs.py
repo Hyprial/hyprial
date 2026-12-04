@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl.request_catalog.agent import PARTIAL_MIGRATED_METHODS
-from mobe.daemon.impl.request_catalog.agent.cell import (
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.agent import PARTIAL_MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.agent.cell import (
     AGENT_CELL_GET,
     AGENT_CELL_GET_SPEC,
     AGENT_CELL_UPDATE,
@@ -22,7 +22,7 @@ from mobe.daemon.impl.request_catalog.agent.cell import (
     CELL_SPECS,
     cell_update,
 )
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.kernel import export_openapi, ipc_errors, validate_method_specs
 
 ROOT = Path(__file__).resolve().parents[6]
@@ -220,11 +220,11 @@ def test_isolated_registry_invokes_handlers_and_validates_cas_data() -> None:
 def test_cell_catalog_import_does_not_load_application_composition_mcp_or_uvicorn() -> None:
     script = (
         "import sys; "
-        "from mobe.daemon.impl.request_catalog.agent.cell import CELL_EXAMPLES, CELL_SPECS; "
+        "from mobe.core.edge.api.request_catalog.agent.cell import CELL_EXAMPLES, CELL_SPECS; "
         "from mobe.kernel import export_openapi; "
         "export_openapi(CELL_SPECS, example_sets=CELL_EXAMPLES); "
-        "loaded = sorted(m for m in ('uvicorn', 'mcp', 'mobe.daemon.impl.composition', "
-        "'mobe.daemon.impl.application') if m in sys.modules); "
+        "loaded = sorted(m for m in ('uvicorn', 'mcp', 'mobe.core.app.composition', "
+        "'mobe.core.app.application') if m in sys.modules); "
         "assert not loaded, loaded"
     )
     proc = subprocess.run(

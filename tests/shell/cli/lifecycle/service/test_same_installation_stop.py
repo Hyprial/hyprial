@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from mobe.shell.impl.cli.commands.common import daemon_stop
-from mobe.shell.impl.cli.commands.daemon import service as service_module
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
+from mobe.cli.commands.common import daemon_stop
+from mobe.cli.commands.daemon import service as service_module
 
 from .test_stop_routing import DAEMON_PID, ManagerFake, stop_env  # noqa: F401
 

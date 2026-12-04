@@ -24,7 +24,7 @@ import time
 import pytest
 
 from mobe.daemon import DaemonStateOwnershipFence
-from mobe.daemon.impl.user_agent import USER_AGENT_NAME
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME
 from mobe.kernel import ipc_errors
 
 from .conftest import pytestmark  # noqa: F401

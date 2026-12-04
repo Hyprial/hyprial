@@ -39,12 +39,12 @@ from typing import Any
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
-from mobe.kernel.impl.actor_runtime.scheduler import GenerationScheduler
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.forwarding import ForwardingSidecarSupervisor
-from mobe.daemon.impl.forwarding.slots import slot_endpoints
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.engine.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
+from mobe.core.engine.scheduler import GenerationScheduler
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.services.forwarding import ForwardingSidecarSupervisor
+from mobe.core.edge.services.forwarding.slots import slot_endpoints
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 FIXTURE = Path(__file__).resolve().parents[4] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 _POLICY = DEFAULT_POLICIES[PROCESS_LIFECYCLE]

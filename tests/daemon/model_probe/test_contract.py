@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 METHOD = "agent.secret.provider-test"
@@ -45,8 +45,8 @@ def test_invalid_input_is_redacted():
 
 
 def test_capacity_refuses_without_sending_and_is_released_after_failure(monkeypatch):
-    from mobe.daemon.impl.request_catalog.setup import probe as handler
-    from mobe.daemon.impl import model_probe
+    from mobe.core.edge.api.request_catalog.setup import probe as handler
+    from mobe.core.runtime.agent import model_probe
     import threading
 
     capacity = threading.BoundedSemaphore(1)

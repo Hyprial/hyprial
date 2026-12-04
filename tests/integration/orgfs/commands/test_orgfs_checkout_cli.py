@@ -1,5 +1,5 @@
 # Decision (OrgFS package D4b, 2026-11-25): the CLI is the built app of
-# ``mobe.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
+# ``mobe.cli.runtime.entry``; ``commands.common.root.app`` holds
 # no command until ``build_app`` has run, so a run of this file alone (or an
 # xdist worker that collected nothing else) failed with "Could not get a
 # command for this Typer instance".
@@ -15,11 +15,11 @@ import time
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime.entry import app
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.runtime.entry import app
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 @pytest.fixture(autouse=True)
@@ -87,7 +87,7 @@ def test_checkout_cli_end_to_end(tmp_path, monkeypatch: pytest.MonkeyPatch) -> N
     peer_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     peer = OrgFsRuntime(tmp_path / "peer", node_id="node-peer", author="user:peer")
     monkeypatch.setattr(
-        'mobe.shell.impl.cli.commands.common.support._daemon_request',
+        'mobe.cli.commands.common.support._daemon_request',
         lambda method, params=None, **_kwargs: application._handle_orgfs(
             method, params or {}
         ),

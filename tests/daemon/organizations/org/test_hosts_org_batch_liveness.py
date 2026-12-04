@@ -80,12 +80,12 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, _LocalPresence
+from mobe.core.app.application import DaemonApplication, _LocalPresence
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.configuration.identity import classify_target_identity
-from mobe.daemon.impl.org.mesh import OrgFetchResult
+from mobe.core.app.configuration.identity import classify_target_identity
+from mobe.core.domain.cells.kinds.org.mesh import OrgFetchResult
 from mobe.kernel import TARGET_KIND_HOST
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "op"
 NODE = "node-1"
@@ -590,7 +590,7 @@ def test_dispatch_presence_enumeration_sits_under_a_request_snapshot() -> None:
     dispatch = Path(DaemonApplication.handle.__code__.co_filename).read_text(encoding="utf-8")
     org_catalog = (
         Path(__file__).resolve().parents[4]
-        / "src/mobe/daemon/impl/request_catalog/org/__init__.py"
+        / "src/mobe/core/edge/api/request_catalog/org/__init__.py"
     )
     org_catalog_source = org_catalog.read_text(encoding="utf-8")
     view_specs_source = (org_catalog.parent / "view_specs.py").read_text(encoding="utf-8")

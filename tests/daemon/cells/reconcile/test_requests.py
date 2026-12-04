@@ -8,13 +8,13 @@ import uuid
 
 import pytest
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.cells.reconcile import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.reconcile import (
     CellReconcileCoordinator,
     DictLocalMemberFacts,
     MemberEffectIntent,
 )
-from mobe.daemon.impl.cells.reconcile.requests import (
+from mobe.core.domain.cells.reconcile.requests import (
     BeginWorkCommand,
     FinishWorkCommand,
     ReconcileReply,

@@ -16,25 +16,25 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.turn_delivery import (
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.turn_delivery import (
     InboxTurnHookInvoker,
     is_hook_request,
 )
-from mobe.daemon.impl.hooks import DaemonHookService, DeliveryHookService
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.runtime import DaemonEventBridge
-from mobe.identity.impl.agents.registry import InvalidAgentNameError
+from mobe.core.app.hooks import DaemonHookService, DeliveryHookService
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.app.runtime import DaemonEventBridge
+from mobe.core.domain.cells.kinds.agent.registry import InvalidAgentNameError
 from mobe.kernel import HookBus, HookInterceptPort
-from mobe.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
-from mobe.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.links.local_link import LocalFirstDeliveryTransport
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     ZenohDeliveryTransport,
     ZenohInboxEndpoint,
 )
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.service import InboxService
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
 
 from ..support import (
     HANDLER,
@@ -268,7 +268,7 @@ def test_non_hook_payload_skips_json_decode(monkeypatch: pytest.MonkeyPatch) -> 
         raise AssertionError("ordinary delivery must not parse hook JSON")
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.turn_delivery.service.json.loads",
+        "mobe.core.runtime.harness.turn_delivery.service.json.loads",
         fail_decode,
     )
     assert not is_hook_request(message)

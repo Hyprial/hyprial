@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 
@@ -48,7 +48,7 @@ def test_routine_owner_gate_precedes_business_action(method):
 
 
 def test_audit_includes_unenriched_quarantine_and_migrations(app):
-    from mobe.biz.impl.routine.contracts.ports import RoutineProjection
+    from mobe.core.domain.pac.routine.contracts.ports import RoutineProjection
 
     row = RoutineProjection(
         version=1, name="quarantined", owner="user:spec-owner", enabled=False,
@@ -76,7 +76,7 @@ def test_audit_includes_unenriched_quarantine_and_migrations(app):
 
 
 def test_other_routine_methods_remain_legacy():
-    from mobe.daemon.impl.request_catalog.migration import MIGRATED_FAMILIES
+    from mobe.core.edge.api.request_catalog.migration import MIGRATED_FAMILIES
 
     assert "routine" not in MIGRATED_FAMILIES
     for method in ("routine.add", "routine.remove", "routine.set"):
@@ -85,7 +85,7 @@ def test_other_routine_methods_remain_legacy():
 
 @pytest.mark.parametrize("method", ["routine.pause", "routine.resume"])
 def test_owner_lookup_keeps_original_port_error(method):
-    from mobe.daemon.impl.application.ports import RoutinePortError
+    from mobe.core.app.application.ports import RoutinePortError
 
     class Service:
         def status(self, *, name):

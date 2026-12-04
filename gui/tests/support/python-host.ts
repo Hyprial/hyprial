@@ -129,7 +129,7 @@ export function hostArguments(options: PythonHostOptions, root: string | undefin
     ? ['--live-upstream', options.liveUpstream]
     : ['--root', root ?? ''];
   const tools = options.devTools === true ? ['--dev-tools'] : [];
-  return ['-m', 'mobe.shell.impl.gui.host', 'serve', '--port', String(options.port ?? 0), ...served, ...tools];
+  return ['-m', 'mobe.gui.host', 'serve', '--port', String(options.port ?? 0), ...served, ...tools];
 }
 
 export async function startPythonHost(options: PythonHostOptions): Promise<PythonHost> {

@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.harnesses.pi.rpc_client import PI_MOBE_EXTENSION
+from mobe.core.edge.adapters.harness.pi.rpc_client import PI_MOBE_EXTENSION
 
 NODE = shutil.which("node")
 ATTACH_EXTENSION = PI_MOBE_EXTENSION.with_name("pi_harness_attach.ts")

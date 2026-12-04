@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.kernel import HarnessLaunchSpec, LifecycleTarget
-from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
-from mobe.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from mobe.daemon.impl.lifecycle_manager import LifecyclePorts
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.core.runtime.harness.streaming.process import SequentialTurnProcess
+from mobe.core.runtime.harness.actor.contracts import HarnessProjection, _Record
+from mobe.core.app.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.core.app.lifecycle_manager import LifecyclePorts
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
 
 
 @pytest.mark.parametrize("case", ["unknown", "reconnect", "stopping", "verified-stop"])

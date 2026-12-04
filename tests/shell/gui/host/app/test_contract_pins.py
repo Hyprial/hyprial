@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from mobe.shell.impl.gui.host.config import ConfigError, read_config
+from mobe.gui.host.config import ConfigError, read_config
 from tests.shell.gui.host.support import (
     DIGEST,
     GRANT,
@@ -342,8 +342,8 @@ def test_target_dot_segments_are_normalised_like_a_url_parser_not_rejected(raw: 
 
 
 def test_a_port_80_host_is_always_refused_because_a_url_parser_drops_the_port() -> None:
-    from mobe.shell.impl.gui.host.envelope import HostFailure
-    from mobe.shell.impl.gui.host.session import require_same_origin
+    from mobe.gui.host.envelope import HostFailure
+    from mobe.gui.host.session import require_same_origin
 
     with pytest.raises(HostFailure) as caught:
         require_same_origin(

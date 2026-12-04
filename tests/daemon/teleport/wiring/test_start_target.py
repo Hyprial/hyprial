@@ -1,6 +1,6 @@
 """``start_teleport_target``: purge staging, then register the query handler.
 
-Contract pinned here (module ``mobe.daemon.impl.teleport.wiring.target``):
+Contract pinned here (module ``mobe.core.engine.teleport.wiring.target``):
 
 - ``start_teleport_target(session, *, host, mobe_home, routines=None,
   key_space=None) -> TeleportTargetRuntime``.  It builds a
@@ -19,7 +19,7 @@ import importlib
 import stat
 from pathlib import Path
 
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from ..support import teleport
 from ..target.support import (
@@ -31,7 +31,7 @@ from ..target.support import (
     protocol,
 )
 
-WIRING = "mobe.daemon.impl.teleport.wiring.target"
+WIRING = "mobe.core.engine.teleport.wiring.target"
 
 
 def wiring():

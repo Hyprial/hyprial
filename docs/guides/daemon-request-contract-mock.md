@@ -50,7 +50,7 @@ Exit codes are three-state:
 
 The combination snapshot contains five methods with 23 example cases and
 exits 0. The cases live in
-`src/mobe/daemon/impl/request_catalog/examples.py`; regenerate after changing
+`src/mobe/core/edge/api/request_catalog/examples.py`; regenerate after changing
 a declaration or example:
 
 ```sh
@@ -219,7 +219,7 @@ until H-02 lands, `MethodSpec → TS` drift is **BLOCKED**, not verified.
 ## 5. Same-source examples
 
 Examples live in `REQUEST_EXAMPLES` in
-`src/mobe/daemon/impl/request_catalog/examples.py`. Each set names an
+`src/mobe/core/edge/api/request_catalog/examples.py`. Each set names an
 `http_exposed` method and carries cases with:
 
 - `success`, `empty` or `unconfigured` — params and result validated by the

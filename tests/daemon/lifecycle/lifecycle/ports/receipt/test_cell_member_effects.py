@@ -7,20 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.lifecycle_manager import (
     LifecyclePorts,
     LifecycleProcessManager,
     LifecycleState,
     _LifecycleStore,
 )
-from mobe.daemon.impl.lifecycle_manager.steps import (
+from mobe.core.app.lifecycle_manager.steps import (
     CELL_MEMBER_ENSURE,
     CELL_MEMBER_POLICY_APPLY,
     CELL_MEMBER_STOP,
     cell_member_effect_operation_id,
 )
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.app.state_db import StateDatabase
 
 from ..support import TERMINAL_WAIT_SECONDS
 

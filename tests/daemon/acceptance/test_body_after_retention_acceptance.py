@@ -27,7 +27,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
+from mobe.core.domain.messaging.delivery import DEFAULT_BODY_RETENTION_MS
 from mobe.kernel import DaemonRequestError
 from tests.daemon.acceptance.acceptance_support import (
     DAY_MS,

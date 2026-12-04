@@ -15,17 +15,17 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.api import (
+from mobe.core.app.api import (
     HarnessDelivery,
     HarnessResult,
     HarnessResultStatus,
     classify_harness_failure,
     harness_failure_is_permanent,
 )
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.runtime import DaemonEventBridge
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.runtime import DaemonEventBridge
+from mobe.core.domain.messaging.inbox import (
     ConsumptionState,
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
@@ -33,7 +33,7 @@ from mobe.daemon.impl.inbox import (
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 ACTOR = "agent:op:provider-failure-node:worker"

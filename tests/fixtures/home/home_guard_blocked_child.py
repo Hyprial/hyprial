@@ -68,10 +68,10 @@ def main() -> None:
     # rejection budget; pay ALL of it before signalling readiness.  These
     # are the same modules the ``daemon run`` body imports lazily, so after
     # the byte no first-import latency remains on the measured path.
-    from mobe.shell.impl.cli.runtime import entry as cli
-    from mobe.daemon.impl.application import DaemonApplication  # noqa: F401
-    from mobe.daemon.impl.application import _lock_wait_timeout  # noqa: F401
-    from mobe.daemon.impl.configuration.ownership import (  # noqa: F401
+    from mobe.cli.runtime import entry as cli
+    from mobe.core.app.application import DaemonApplication  # noqa: F401
+    from mobe.core.app.application import _lock_wait_timeout  # noqa: F401
+    from mobe.core.app.configuration.ownership import (  # noqa: F401
         DaemonOwnershipBusy,
         DaemonStateOwnershipFence,
     )

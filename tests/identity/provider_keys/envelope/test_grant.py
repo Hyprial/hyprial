@@ -149,7 +149,7 @@ def test_verification_returns_no_mutable_alias(core, vector, materials):
 
 
 def test_replay_fence_and_signature_use_one_detached_candidate(core, vector, materials, monkeypatch):
-    from mobe.identity.impl.provider_keys import policy
+    from mobe.core.edge.adapters.provider.provider_keys import policy
 
     old = signed(core, vector, materials)
     latest = signed(core, vector, materials, issuedAt=1500)
@@ -184,7 +184,7 @@ def test_failure_fixture_is_executable(core, vector, materials):
 
 
 def _second_owner_key(core, owner="test-sub"):
-    from mobe.identity.impl.user_key.crypto import key_id
+    from mobe.core.domain.cells.kinds.user.user_key.crypto import key_id
 
     private = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
     public = private.public_key().public_bytes_raw()

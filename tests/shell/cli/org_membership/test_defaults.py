@@ -4,9 +4,9 @@ import json
 
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.commands.common.root import app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.root import app
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def test_work_thin_default_and_explicit(monkeypatch, tmp_path):
@@ -49,7 +49,7 @@ def test_org_use_is_daemon_owned(monkeypatch, tmp_path):
 
 
 def test_stale_current_notice_and_error_survive_lazy_org_resolution(monkeypatch, tmp_path):
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
 
     (tmp_path / "settings.json").write_text(json.dumps({"version": 1, "owner": "alice"}))
     monkeypatch.setenv("MOBE_HOME", str(tmp_path))

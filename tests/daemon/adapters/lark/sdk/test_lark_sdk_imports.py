@@ -6,7 +6,7 @@ generated API surface: 10,416 modules, measured on 2026-09-24 as 15.7s of a
 The daemon reaches this module on every start, so it paid that even when nobody
 had ever signed in to Lark.
 
-``mobe.daemon.impl.adapters.lark.sdk`` now resolves those names on first use instead.
+``mobe.core.edge.adapters.platform.lark.sdk`` now resolves those names on first use instead.
 Nothing on a warm developer machine makes the difference visible, which is why
 the guard is a subprocess that reads ``sys.modules`` rather than a timing.
 """
@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.outbound import sdk_base
+from mobe.core.edge.adapters.platform.lark.outbound import sdk_base
 
 
 def _spawn(script: str) -> subprocess.CompletedProcess[str]:
@@ -36,7 +36,7 @@ def _spawn(script: str) -> subprocess.CompletedProcess[str]:
 def test_a_daemon_start_that_never_touches_lark_does_not_import_the_sdk() -> None:
     result = _spawn("""
 import sys
-import mobe.daemon.impl.application  # noqa: F401
+import mobe.core.app.application  # noqa: F401
 unexpected = sorted(name for name in sys.modules if name.startswith("lark_oapi"))
 assert not unexpected, unexpected
 """)
@@ -46,7 +46,7 @@ assert not unexpected, unexpected
 def test_the_deferred_lark_names_still_resolve_to_the_sdk() -> None:
     result = _spawn("""
 import sys
-from mobe.daemon.impl.adapters.lark import sdk
+from mobe.core.edge.adapters.platform.lark import sdk
 assert "lark_oapi" not in sys.modules, "importing the adapter must not import the SDK"
 assert sdk.lark.Client.__name__ == "Client"
 assert sdk.lark.Client is sdk.lark.Client, "a deferred name must resolve once, not per access"
@@ -73,7 +73,7 @@ def test_deferred_external_resolver_is_lazy_and_cached(module, monkeypatch) -> N
     assert calls == [module]
 
 
-@pytest.mark.parametrize("module", ["mobe.daemon.impl.application", "lark_oapi.api.contact.v3"])
+@pytest.mark.parametrize("module", ["mobe.core.app.application", "lark_oapi.api.contact.v3"])
 def test_deferred_loader_rejects_unreviewed_modules_before_import(module, monkeypatch) -> None:
     calls = []
 

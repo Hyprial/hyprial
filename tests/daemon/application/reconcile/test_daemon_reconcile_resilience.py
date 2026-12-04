@@ -27,16 +27,16 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
 )
-from mobe.biz.impl.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.execution.service import RoutineService
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.actor_hosts import new_actor_host
 
 #: How long `routine.remove` may take while the source query is blocked.  It

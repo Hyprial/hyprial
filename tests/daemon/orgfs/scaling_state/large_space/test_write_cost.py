@@ -22,7 +22,7 @@ import time
 import tracemalloc
 from typing import Any, Callable, Iterator
 
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 
 from ..fsprobe import fsync_disabled
 

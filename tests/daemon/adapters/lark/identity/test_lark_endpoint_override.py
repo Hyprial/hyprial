@@ -19,18 +19,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.cli.commands.adapter import admin as adapter_admin
-from mobe.shell.impl.cli.commands.adapter import authorize as adapter_authorize
+from mobe.cli.commands.adapter import admin as adapter_admin
+from mobe.cli.commands.adapter import authorize as adapter_authorize
 
-from mobe.daemon.impl.adapters.lark.contracts.endpoint import (
+from mobe.core.edge.adapters.platform.lark.contracts.endpoint import (
     FEISHU_BASE_URL,
     LARK_BASE_URL_ENV,
     is_production_lark,
     lark_base_url,
 )
-from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
-from mobe.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
-from mobe.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import LarkScopeClient
+from mobe.core.edge.adapters.platform.lark.outbound.sdk import LarkSdkGateway
+from mobe.core.edge.adapters.platform.lark.outbound.stream import LarkEventStream
 
 SOURCE_DIR = Path(__file__).resolve().parents[5] / 'src/mobe'
 LOCAL = "http://127.0.0.1:8931"

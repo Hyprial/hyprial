@@ -11,7 +11,7 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import Any
 
-from mobe.biz.impl.hooks.reminder import (
+from mobe.core.app.biz_hooks.reminder import (
     REPLY_REMINDER_EVENTS,
     ReplyReminderConsumer,
 )

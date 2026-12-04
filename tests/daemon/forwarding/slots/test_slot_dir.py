@@ -17,14 +17,14 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.application.netendpoints.forwarding as forwarding_ops
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.forwarding.slots import (
+import mobe.core.app.application.netendpoints.forwarding as forwarding_ops
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.services.forwarding.slots import (
     SLOT_TRANSPORT_ENV,
     ensure_slots_dir,
     slots_dir,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class _Supervisor:

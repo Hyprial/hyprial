@@ -14,14 +14,14 @@ import json
 import sqlite3
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
-from mobe.daemon.impl.delivery.retention import BODY_COLUMNS, BODY_TABLES
+from mobe.core.domain.messaging.inbox.authority.read import InboxReadProjection
+from mobe.core.domain.messaging.delivery.retention import BODY_COLUMNS, BODY_TABLES
 from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 THREAD = mint_thread_id(b"envelope-storage-thread")

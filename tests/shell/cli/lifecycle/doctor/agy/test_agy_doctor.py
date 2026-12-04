@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from typing import Any
 
-from mobe.shell.impl.cli.commands.doctor.checks.agy import (
+from mobe.cli.commands.doctor.checks.agy import (
     agy_doctor_check,
     agy_doctor_checks,
 )

@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.forwarding.membership.hardening.rows import dedupe_rows, validate_row
-from mobe.daemon.impl.forwarding.membership.migration import (
+from mobe.core.edge.services.forwarding.membership.hardening.rows import dedupe_rows, validate_row
+from mobe.core.edge.services.forwarding.membership.migration import (
     migrate_for_app, offline_rows, parse_legacy_member, receipt_path,
 )
 from tests.daemon.forwarding.membership.hardening.support import OWNER, LegacyHome, legacy_row

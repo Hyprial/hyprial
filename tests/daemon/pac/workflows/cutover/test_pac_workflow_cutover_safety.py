@@ -32,10 +32,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.wiring.services import _WiringServicesMixin
-from mobe.daemon.impl.application.wiring.transport import _WiringTransportMixin
-from mobe.daemon.impl.pac.storage.legacy import cutover
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.wiring.services import _WiringServicesMixin
+from mobe.core.app.application.wiring.transport import _WiringTransportMixin
+from mobe.core.domain.pac.storage.legacy import cutover
 
 # The two effect tables exactly as the previous release creates them
 # (7324b4f5 src/mobe/workflow/store.py:158-171).

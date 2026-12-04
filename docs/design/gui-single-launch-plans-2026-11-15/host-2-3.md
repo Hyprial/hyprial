@@ -33,7 +33,7 @@ Consequence: the Node host's observable behaviour can be reproduced by a small A
 | Port | default 4173; `1..65535`, **0 refused** ("the URL is printed"); pre-bound check then child binds (TOCTOU) | `config.py:31-32,104-111,168`; `backend/handoff.py:46-64` |
 | `--ip` | any IP literal is accepted, including `0.0.0.0`; Node `serve.mjs` then refuses non-loopback, the wheel static server does not | `config.py:90-101`; `handoff.py:67-71`; `gui/scripts/serve.mjs:22,102-106`; `install/server.py:121-138` |
 | Target choice (normal) | wheel `_gui` present → static; installed but no assets → `GUI_ASSETS_MISSING`; else source checkout | `install/launch.py:57-88` |
-| **Wheel (①)** | spawns `python -m mobe.shell.impl.gui.install.server --root <_gui> --host --port`; a driver in the environment is **refused** (`GUI_INSTALLED_BACKEND_UNSUPPORTED`); no admission, no lease, no grant, browser opens the bare URL | `config.py:170-202`; `lifecycle/session.py:386-424` |
+| **Wheel (①)** | spawns `python -m mobe.gui.install.server --root <_gui> --host --port`; a driver in the environment is **refused** (`GUI_INSTALLED_BACKEND_UNSUPPORTED`); no admission, no lease, no grant, browser opens the bare URL | `config.py:170-202`; `lifecycle/session.py:386-424` |
 | Wheel static server | `http.server`; `GET /__gui/healthz` → `dataMode: "fixture"`; SPA fallback to `index.html`; `/api/gui/v1/*` → 501 `BACKEND_NOT_WIRED` / `not implemented: mobe backend not wired`; manifest verified at start; **no** `/daemon/*`, no Host/Origin check | `install/server.py:24-27,59-78,80-118,121-138` |
 | **Source normal (③)** | admission → `npm run build` → `request_http` child (daemon driver) or Contract Mock child → Node child `npm start -- --host --port --strict-port` (Vite preview + `daemonRequestPlugin`) | `config.py:204-256`; `lifecycle/session.py:427-571` |
 | **Source dev (④⑤⑥)** | same, Node child is `npm run dev` (Vite dev server + the same plugin); installed dev uses the managed exact-SHA worktree | `config.py:206,218`; `install/launch.py:90-145` |
@@ -56,7 +56,7 @@ Consequence: the Node host's observable behaviour can be reproduced by a small A
 
 | Topic | Fact | Evidence |
 |---|---|---|
-| Location, start | `src/mobe/shell/impl/request_http/`; `python -m mobe.shell.impl.request_http serve --config <abs>` (also `bootstrap --home`, `--launch-nonce-stdin`) | `request_http/__main__.py:32-62`; `gui/backend/source.py:284-292` |
+| Location, start | `src/mobe/core/edge/api/request_http/`; `python -m mobe.core.edge.api.request_http serve --config <abs>` (also `bootstrap --home`, `--launch-nonce-stdin`) | `request_http/__main__.py:32-62`; `gui/backend/source.py:284-292` |
 | Listener | FastAPI on Uvicorn in a thread, `127.0.0.1` only, port 0 allowed, `Connection: close` on every response | `config.py:407-417`; `server.py:177-224`; `app.py:299-301` |
 | Routes | `GET /healthz` (open); bearer: `GET /readyz`, `GET /daemon/request`, `GET /openapi.json`, `POST /daemon/request/<method>` (one route per catalog method plus a catch-all); `GET /docs`, `/docs-assets/<asset>` only with `MOBE_REQUEST_HTTP_DEV_SWAGGER=1` | `app.py:821-916,641-661`; `http_contract/swagger.py:20-21,186-200` |
 | Auth | bearer generated per listener (`token_urlsafe(32)`), published only in `server.json` | `server.py:126,294-335`; `app.py:469-481` |
@@ -276,7 +276,7 @@ One client change follows from the last row (PR 2a): `methodMutates` reads the s
 
 | Option | Verdict |
 |---|---|
-| **A. Separate ASGI app, own listener, owned child process `python -m mobe.shell.impl.gui.host`; relays to `request_http` (or the mock) over loopback HTTP with the bearer** | **chosen** |
+| **A. Separate ASGI app, own listener, owned child process `python -m mobe.gui.host`; relays to `request_http` (or the mock) over loopback HTTP with the bearer** | **chosen** |
 | B. Mount session routes inside the `request_http` FastAPI app | rejected |
 
 Reasons for A:
@@ -293,9 +293,9 @@ Framework: plain ASGI on Uvicorn with `httptools`, upstream calls with `httpx`. 
 ### C.2 Modules
 
 ```
-src/mobe/shell/impl/gui/host/
+src/mobe/gui/host/
   __init__.py     public face of the package: HostConfig, build_app, serve; lazy, import-light
-  __main__.py     `python -m mobe.shell.impl.gui.host serve --host --port [--root DIR | --live-upstream URL]`
+  __main__.py     `python -m mobe.gui.host serve --host --port [--root DIR | --live-upstream URL]`
   config.py       HostConfig; read_config(env) (mirror of config.ts); read_authority (mirror of authority.ts)
   envelope.py     HostFailure, success/failure encoders, bounded body readers, limits, request id
   session.py      SessionStore, cookie parse/format, same_origin()
@@ -314,8 +314,8 @@ Line budget from the prototype: config 170, envelope 120, session 230, upstream 
 
 | Public face | Consumers |
 |---|---|
-| `python -m mobe.shell.impl.gui.host serve …` + environment of A.3 + ready line | the launcher (`gui/backend`), the vitest conformance driver, 1e-3's browser helper |
-| `mobe.shell.impl.gui.host.build_app(config, provider)` | pytest |
+| `python -m mobe.gui.host serve …` + environment of A.3 + ready line | the launcher (`gui/backend`), the vitest conformance driver, 1e-3's browser helper |
+| `mobe.gui.host.build_app(config, provider)` | pytest |
 | nothing added to `shell/interface.py` | — |
 
 ### C.3 Configuration and lifecycle
@@ -346,7 +346,7 @@ Launcher changes are confined to `gui/backend/config.py` (plan), `gui/backend/so
 |---|---|
 | Seam | `gui/tests/daemon-request-host/host-driver.ts` exports `startHost(config, knobs) → {origin, close, advance(ms)}` and reads `MOBE_HOST_IMPL` (`node` default, `python`) |
 | Node driver | today's in-process code: `createDaemonRequestHost` behind `createServer`; `advance` moves an injected clock |
-| Python driver | `spawn('uv', ['run','--no-sync','python','-m','mobe.shell.impl.gui.host','serve','--port','0'], {env})`, waits for the ready line; `advance` sleeps (the two TTL cases use 1 000 ms) |
+| Python driver | `spawn('uv', ['run','--no-sync','python','-m','mobe.gui.host','serve','--port','0'], {env})`, waits for the ready line; `advance` sleeps (the two TTL cases use 1 000 ms) |
 | Rewrites needed in `host.test.ts` (shown by `make-python-driver-test.mjs`) | `{ now }` → `advance()`; the injected `fetch` case → an upstream that destroys the socket (`captured.length === 4` replaces the call counter); `onLaunchGrantConsumed` → assert that a real `launch.url` is gone; the `SessionStore` capacity block → pytest |
 | Loopback suites | `startHost()` in both files goes through the driver (M3) |
 | Runs | `npm test` runs the Node driver (as today). `npm run test:host-conformance:python` runs the same three files with `MOBE_HOST_IMPL=python`. `gate-gui.yml` gains that command; it already syncs uv for these tests (`gate-gui.yml:162-186`) |
@@ -408,7 +408,7 @@ Gate commands: `npm --prefix gui run typecheck`; `npm --prefix gui test`; `node 
 | 2b-4 | `test_app.py`: ASGI-level cases for each route of A.3 through `httpx.ASGITransport`, including `GUI_SESSION_CHANGED` and authority-file faults (mode 0644 → 503) | `app.py`; authority reader in `config.py` | `uv run pytest -q tests/shell/gui/host/test_app.py` |
 | 2b-5 | `web/test_launch.py`: ports the five timer cases of `handoff-plugin.test.ts:77-183` with a fake clock | `web/launch.py`, lifespan wiring | `uv run pytest -q tests/shell/gui/host/web` |
 | 2b-6 | `web/test_assets.py`: manifest-verified root served; tampered file refused at start; SPA fallback; extension 404; dot-segment 400; cache headers; healthz fields; **Host check on `/`** | `web/assets.py` | same |
-| 2b-7 | `test_process.py`: spawn `-m mobe.shell.impl.gui.host serve --port 0`, read the ready line, connect immediately, SIGTERM → exit 0, launch files gone, `STOPPED` line; non-loopback `--host` → exit 2 | `__main__.py` | `uv run pytest -q tests/shell/gui/host/test_process.py` |
+| 2b-7 | `test_process.py`: spawn `-m mobe.gui.host serve --port 0`, read the ready line, connect immediately, SIGTERM → exit 0, launch files gone, `STOPPED` line; non-loopback `--host` → exit 2 | `__main__.py` | `uv run pytest -q tests/shell/gui/host/test_process.py` |
 | 2b-8 | `host-driver.ts` Python driver; run the suite — fails wherever behaviour differs | fix the host, never the suite | `MOBE_HOST_IMPL=python npx vitest run --maxWorkers=1 tests/daemon-request-host/host.test.ts tests/daemon-request-host/contract-mock-loopback.test.ts tests/daemon-request-host/real-daemon-loopback.test.ts` → expect 22 cases pass |
 | 2b-9 | `test_contract_corpus.py`: host constants and the code table equal `gui-session.v1.json`; session response validates against the corpus schema and carries `sessionContract` | add the field; refuse an unsupported `X-Mobe-Session-Contract` | `uv run pytest -q tests/shell/gui/host` |
 | 2b-10 | — | `package.json` script `test:host-conformance:python`; `gate-gui.yml` step after "Run independent GUI tests"; `tests/shell/gui/host/` added to the lifecycle step list (`gate-gui.yml:305-318`) | — |
@@ -421,7 +421,7 @@ Reference for the implementer: `docs/notes/gui-single-launch-prototypes-2026-11-
 
 | Step | Red test first | Change | Run |
 |---|---|---|---|
-| 2c-1 | `tests/shell/gui/installed/test_installed_admission.py`: with built-in assets and `MOBE_GUI_BACKEND_DRIVER=daemon`, `build_plan` returns a plan with `driver == "daemon"`, an admission and `frontend_argv` naming `mobe.shell.impl.gui.host` with `--root <assets>`; today it raises `GUI_INSTALLED_BACKEND_UNSUPPORTED` | `backend/config.py:170-202`: the static branch runs admission and returns a source-shaped plan with `installed_assets`; `build_argv=None`; child cwd is the asset root | `uv run pytest -q tests/shell/gui/installed` |
+| 2c-1 | `tests/shell/gui/installed/test_installed_admission.py`: with built-in assets and `MOBE_GUI_BACKEND_DRIVER=daemon`, `build_plan` returns a plan with `driver == "daemon"`, an admission and `frontend_argv` naming `mobe.gui.host` with `--root <assets>`; today it raises `GUI_INSTALLED_BACKEND_UNSUPPORTED` | `backend/config.py:170-202`: the static branch runs admission and returns a source-shaped plan with `installed_assets`; `build_argv=None`; child cwd is the asset root | `uv run pytest -q tests/shell/gui/installed` |
 | 2c-2 | same file: driver unset → `daemon` (OD-2); `contract-mock` from a wheel → `GUI_MOCK_UNAVAILABLE`; no `fcntl` → `GUI_RUNTIME_UNAVAILABLE` (replaces `test_installed_static_without_driver_does_not_require_source_platform`) | `admission.py` default for the installed target only; `platform_support` preflight on the installed path | same |
 | 2c-3 | `tests/shell/gui/backend/test_source_session.py`: an installed plan starts `request_http`, then the host child with the same environment keys as the Node child, waits for the ready line, writes `launch.url` when `--no-open`, and never opens the bare URL | `lifecycle/session.py`: `start_session` routes every plan with a driver through `_start_source_session`; the driver-less branch (386-424) is deleted. `source.py`: `node_environment` → `host_environment`, `parse_node_ready` → `parse_host_ready` (mode `production`), log name `host.log`; old names kept as aliases until PR 3 | `uv run pytest -q tests/shell/gui/backend tests/shell/gui/lifecycle` |
 | 2c-4 | `tests/shell/gui/installed/test_installed_gui.py`: the four `test_static_server_*` cases are replaced by one that starts the host on the built-in assets and asserts healthz `dataMode: hosted`, `assetsVerified: true`, and **404 with the host envelope for `/api/gui/v1/x`** | delete `install/server.py`; `install/report.py` drops `NOT_IMPLEMENTED_TEXT` and describes the hosted backend; `__init__` exports | `uv run pytest -q tests/shell/gui/installed` |
@@ -513,7 +513,7 @@ The failures are page-locator and environment assertions, not host errors. The s
 
 | PR | Path | Lines | Note |
 |---|---|---|---|
-| 2c | `src/mobe/shell/impl/gui/install/server.py` | 177 | 501 placeholder |
+| 2c | `src/mobe/gui/install/server.py` | 177 | 501 placeholder |
 | 2c | `tests/shell/gui/installed/test_installed_gui.py` static-server cases (658-746, 941-967) | ≈ 115 | replaced by one hosted case |
 | 2c | `lifecycle/session.py:386-424` (driver-less start) | 39 | |
 | 3 | `gui/server/daemon-request/index.ts` | 75 | |

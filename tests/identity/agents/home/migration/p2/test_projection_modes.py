@@ -6,13 +6,13 @@ import stat
 
 import pytest
 
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfig,
     AgentConfigError,
     AgentRegistry,
     resolve_agent_runtime_context,
 )
-from mobe.identity.impl.agents.home.readiness_checks.checks import _config_check
+from mobe.core.runtime.agent.home.readiness_checks.checks import _config_check
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
@@ -137,7 +137,7 @@ def test_readiness_refuses_existing_invalid_projection_without_writing(agent, ru
 
 
 def test_rebind_preview_lists_all_changes_and_preserves_mixed_modes(agent):
-    from mobe.identity.impl.agents.config_rebind.projection_diff import projection_changes
+    from mobe.core.domain.cells.kinds.agent.config_rebind.projection_diff import projection_changes
 
     context = _resolve(agent)
     root = context.roots.projection_root
@@ -158,7 +158,7 @@ def test_rebind_preview_lists_all_changes_and_preserves_mixed_modes(agent):
 
 
 def test_rebind_preview_does_not_follow_linked_projection(agent, tmp_path):
-    from mobe.identity.impl.agents.config_rebind.projection_diff import projection_changes
+    from mobe.core.domain.cells.kinds.agent.config_rebind.projection_diff import projection_changes
 
     context = _resolve(agent)
     root = context.roots.projection_root

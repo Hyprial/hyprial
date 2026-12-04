@@ -9,15 +9,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.application import DaemonApplication, _StopRequestTrace
-from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade, MemoryDeliveryTransport
-from mobe.daemon.impl.transport.api import TransportSample
-from mobe.daemon.impl.transport.keys import KeySpace
-from mobe.daemon.impl.transport.zenoh.presence import LivelinessDirectory
+from mobe.core.engine import AdmissionResult
+from mobe.core.app.application import DaemonApplication, _StopRequestTrace
+from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade, MemoryDeliveryTransport
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
+from mobe.core.edge.adapters.transport.transport.zenoh.presence import LivelinessDirectory
 from tests.daemon.application.restore.test_daemon_restore_gate import _FakeHarnesses, _FakePresence, _IdleRuntime, _InboxEvents, state_root as state_root
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.actor_hosts import new_actor_host
 
 

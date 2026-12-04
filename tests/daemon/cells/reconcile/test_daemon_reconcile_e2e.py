@@ -7,25 +7,25 @@ import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.daemon.impl.cells.model import CellMember
-from mobe.daemon.impl.cells.reconcile.policy import MemberLaunchPolicies, protocol_version
-from mobe.daemon.impl.cells.reconcile import (
+from mobe.core.domain.cells.model import CellMember
+from mobe.core.domain.cells.reconcile.policy import MemberLaunchPolicies, protocol_version
+from mobe.core.domain.cells.reconcile import (
     CELL_MEMBER_ENSURE,
     CELL_MEMBER_STOP,
     CellReconcileState,
     ReconcileMemberPhase,
 )
-from mobe.daemon.impl.composition.actors import ActorHostRegistry
-from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
-from mobe.daemon.impl.composition.harness_ports import HarnessPortClient
-from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.lifecycle_manager import _LifecycleStore
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.harness_ports import HarnessPortClient
+from mobe.core.runtime.agent.desired_state import DesiredState, DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.app.lifecycle_manager import _LifecycleStore
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.app.state_db import StateDatabase
 from mobe.identity import org_space_name
-from mobe.identity.impl.agents import Agent
+from mobe.core.domain.cells.kinds.agent import Agent
 from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.cells.actor.actor_support import wait_until
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
@@ -277,7 +277,7 @@ def test_daemon_composition_revision_changes_add_update_and_remove_members(
 def test_app_local_member_facts_fails_closed_when_agent_missing_with_cross_agent_desired_state(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.composition.cells.reconcile import (
+    from mobe.core.app.composition.cells.reconcile import (
         AppLocalMemberFacts,
         _matching_desired_spec,
     )

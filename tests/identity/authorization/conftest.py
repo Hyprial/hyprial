@@ -49,7 +49,7 @@ class ContractAdapter:
         self.mechanism
         try:
             return importlib.import_module(
-                f"mobe.identity.impl.authorization.{leaf}"
+                f"mobe.core.domain.cells.authorization.{leaf}"
             )
         except ModuleNotFoundError as exc:
             pytest.fail(

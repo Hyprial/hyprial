@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
 from mobe.kernel import subject_cell_id
 from tests.support.identity.cell_runtime import RegistryCellRuntime, owner_authority
 
@@ -49,7 +49,7 @@ def user_agent_cell(
 ) -> Cell:
     """The user agent cell of *app* with adapter members ``ref -> adapter datum``."""
 
-    from mobe.daemon.impl.user_agent import USER_AGENT_NAME
+    from mobe.core.domain.cells.user_agent import USER_AGENT_NAME
 
     agent = app.agents.get(USER_AGENT_NAME)
     assert agent is not None

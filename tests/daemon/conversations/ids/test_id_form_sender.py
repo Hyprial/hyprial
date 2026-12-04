@@ -13,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
-from mobe.daemon.impl.conversations.ids import default_conversation_id
+from mobe.core.domain.messaging.conversations.ids import default_conversation_id
 from mobe.kernel import parse_agent_uri
 from tests.daemon.application.messaging.test_open_requests_from import (
     A_NAME,

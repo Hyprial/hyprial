@@ -28,7 +28,7 @@ from _daemon_runner import (  # noqa: E402
 from _tailcat_isolation import local_topology_violations  # noqa: E402
 from _presence_trace import PresenceTrace
 from _orgfs_redial_fixture import LeasedUnixFixture, membership_params, scenario_root
-from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
 
 SCENARIO = "E2E-021"
 OVERALL_TIMEOUT_SECONDS = 240
@@ -261,7 +261,7 @@ def _plant_directory_device(
     create a forwarding candidate. Only a leased sidecar roster can do that.
     """
 
-    from mobe.identity.impl.org_directory.models import directory_device_path
+    from mobe.core.domain.cells.kinds.org.org_directory.models import directory_device_path
 
     path = directory_device_path(owner, device_id)
     try:

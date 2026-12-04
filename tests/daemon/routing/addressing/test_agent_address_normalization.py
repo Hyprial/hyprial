@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication,DaemonRequestError
-from mobe.daemon.impl.configuration.identity import normalize_agent_recipient
-from mobe.daemon.impl.inbox import InboxMessage, InboxService, MemoryDeliveryTransport
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication,DaemonRequestError
+from mobe.core.app.configuration.identity import normalize_agent_recipient
+from mobe.core.domain.messaging.inbox import InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class _AutoConfirmTransport(MemoryDeliveryTransport):

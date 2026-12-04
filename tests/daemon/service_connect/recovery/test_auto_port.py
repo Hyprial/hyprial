@@ -6,10 +6,10 @@ from threading import Event
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
-from mobe.daemon.impl.service_connect import ServiceConnectError, ServiceManager
-from mobe.daemon.impl.service_connect.derived import DerivedEntry
-from mobe.daemon.impl.service_connect.models import CatalogEntry, ProtectedDevice
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, ServiceGrantOrigin
+from mobe.core.edge.services.service_connect import ServiceConnectError, ServiceManager
+from mobe.core.edge.services.service_connect.derived import DerivedEntry
+from mobe.core.edge.services.service_connect.models import CatalogEntry, ProtectedDevice
 from mobe.kernel import create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler
 

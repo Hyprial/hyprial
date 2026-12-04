@@ -13,24 +13,24 @@ from pathlib import Path
 import pytest
 from urllib.parse import urlsplit
 
-from mobe.daemon.impl.updates import DEFAULT_GIT_URL as _DEFAULT_GIT_URL
+from mobe.core.app.updates import DEFAULT_GIT_URL as _DEFAULT_GIT_URL
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     apply_runtime_environment_profile,
     compose_worker_child_launch,
 )
-from mobe.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentToolProfile,
     SshToolAuthorization,
     resolve_agent_runtime_context,
 )
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 _FORGEJO_HOST = urlsplit(_DEFAULT_GIT_URL).hostname
@@ -370,7 +370,7 @@ def test_m12a_incomplete_generated_git_group_is_rejected() -> None:
 def test_t16_daemon_runtime_context_rpc_is_nonsecret_and_legacy_is_explicit(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     class Harnesses:
         def status(self) -> tuple[object, ...]:

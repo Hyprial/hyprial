@@ -17,17 +17,17 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.dispatch import matrix
-from mobe.daemon.impl.harnesses import probe as probe_module
-from mobe.daemon.impl.harnesses.probe import (
+from mobe.core.domain.messaging.dispatch import matrix
+from mobe.core.runtime.harness import probe as probe_module
+from mobe.core.runtime.harness.probe import (
     ProbeRun,
     RuntimeProber,
     build_probe_command,
     classify_run,
 )
 from mobe.identity import RuntimeCapability, RuntimeCapabilityStore
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_matrix_exact_order_and_native_commands():

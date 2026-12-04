@@ -513,7 +513,7 @@ git archive 178d60063595e031a94d692af6bbde191c55c2ab | tar -x -C /tmp/org-plan-d
 cd /tmp/org-plan-dev-178d60063
 RG=/opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@vscode/ripgrep-darwin-arm64/bin/rg
 "$RG" -n 'owner_of|is_owner_pair|same-owner|bare_owner'
-"$RG" -n 'owner.*==|==.*owner|owner.* in |in .*owner' src/mobe/daemon/impl/{links,dispatch,composition}
+"$RG" -n 'owner.*==|==.*owner|owner.* in |in .*owner' src/mobe/core/app/{links,dispatch,composition}
 "$RG" -n 'same_owner|owner_pair|sender_owner|recipient_owner|owner.*bypass|bypass.*owner|owner.*exempt|exempt.*owner|owner.*privilege' src
 ```
 
@@ -787,18 +787,18 @@ identity/PAC 的“不得按 owner 猜身份”测试保留。contract 的 owner
 | `docs/notes/rehearsal-login-u5-2026-09-04.md` | 9, 23 |
 | `docs/notes/review-agent-transfer-at08-2b-runtime-2026-09-28.md` | 66 |
 | `scripts/archived/rehearse_login_switch.py` | 5, 10, 557, 577 |
-| `src/mobe/daemon/impl/composition/links.py` | 235, 253, 294 |
-| `src/mobe/daemon/impl/forwarding/membership/hardening/authority.py` | 42, 43 |
-| `src/mobe/daemon/impl/links/model.py` | 39, 43, 89, 98, 101, 104, 181, 271, 286 |
-| `src/mobe/daemon/impl/links/policy.py` | 31, 167, 192, 253, 282 |
-| `src/mobe/daemon/impl/links/service/gate.py` | 105 |
-| `src/mobe/daemon/impl/links/service/views.py` | 74, 134 |
-| `src/mobe/daemon/impl/pac/views/context.py` | 52 |
-| `src/mobe/daemon/impl/runtime/forwards.py` | 535 |
-| `src/mobe/identity/impl/agents/registry/_records.py` | 699 |
-| `src/mobe/identity/impl/org_directory/models.py` | 256, 257, 258, 260 |
-| `src/mobe/identity/impl/principal.py` | 139 |
-| `src/mobe/shell/impl/login/flow.py` | 199, 441, 587 |
+| `src/mobe/core/app/composition/links.py` | 235, 253, 294 |
+| `src/mobe/core/edge/services/forwarding/membership/hardening/authority.py` | 42, 43 |
+| `src/mobe/core/app/links/model.py` | 39, 43, 89, 98, 101, 104, 181, 271, 286 |
+| `src/mobe/core/app/links/policy.py` | 31, 167, 192, 253, 282 |
+| `src/mobe/core/app/links/service/gate.py` | 105 |
+| `src/mobe/core/app/links/service/views.py` | 74, 134 |
+| `src/mobe/core/domain/pac/views/context.py` | 52 |
+| `src/mobe/core/app/runtime/forwards.py` | 535 |
+| `src/mobe/core/domain/cells/kinds/agent/registry/_records.py` | 699 |
+| `src/mobe/core/domain/cells/kinds/org/org_directory/models.py` | 256, 257, 258, 260 |
+| `src/mobe/core/app/principal.py` | 139 |
+| `src/mobe/core/app/login/flow.py` | 199, 441, 587 |
 | `tests/daemon/links/composition/test_adapters.py` | 722 |
 | `tests/daemon/links/test_model.py` | 19, 23, 73, 74, 75, 76, 77, 78, 79, 80 |
 | `tests/daemon/links/test_store.py` | 180, 570, 746, 794 |

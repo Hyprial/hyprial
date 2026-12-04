@@ -10,12 +10,12 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from mobe.daemon import NetworkProfile
-from mobe.daemon.impl.org.document import parse_document, serialize_document
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.login import oidc
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document
+from mobe.cli.commands.common import support as _cli_support
+from mobe.core.app.login import oidc
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -629,7 +629,7 @@ def test_org_pending_accept_all_runs_the_pickup_and_joins(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    from mobe.shell.impl.invites import pending as pending_module
+    from mobe.core.app.invites import pending as pending_module
 
     seen: dict[str, object] = {}
 
@@ -681,7 +681,7 @@ def test_org_pending_off_a_tty_without_accept_all_only_lists(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    from mobe.shell.impl.invites import pending as pending_module
+    from mobe.core.app.invites import pending as pending_module
 
     seen: dict[str, object] = {}
 
@@ -718,7 +718,7 @@ def test_org_pending_pickup_errors_keep_their_code(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    from mobe.shell.impl.invites import pending as pending_module
+    from mobe.core.app.invites import pending as pending_module
 
     def fake_run_pending(home, **kwargs):
         raise pending_module.InvitePickupError(

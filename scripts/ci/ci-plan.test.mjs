@@ -247,7 +247,7 @@ test('deletion of an old component test and addition at its new path stays in th
 });
 
 for (const [path, python] of [
-  ['src/mobe/shell/impl/gui/adapter/host.py', true],
+  ['src/mobe/gui/adapter/host.py', true],
   ['tests/shell/gui/adapter/test_app_auth_host_wiring.py', true],
   ['tests/shell/gui/lifecycle/test_gui_launcher.py', true],
   ['tests/shell/gui/lifecycle/test_gui_signals.py', true],
@@ -277,13 +277,13 @@ test('CLI-command-surface plans carry product paths without a source-branch refu
     const result = plan(r, pr(r, head, 'ci/a04-command-surface', 'intg/cli-command-surface'));
     assert.equal(result.full, true, path);
   }
-  const otherGui = repo(t), guiHead = otherGui.commit('src/mobe/shell/impl/gui/runtime.py');
+  const otherGui = repo(t), guiHead = otherGui.commit('src/mobe/gui/runtime.py');
   assert.equal(plan(otherGui, pr(otherGui, guiHead, 'ci/a04-command-surface', 'intg/cli-command-surface')).full, true);
 });
 
 for (const [path, domain] of [
   ['src/gui/client/gui-main.js', 'gui'], ['tests/test_gui_runtime.py', 'gui'],
-  ['src/mobe/gui_apps.py', 'gui'], ['src/mobe/shell/impl/gui/unpack.py', 'gui'],
+  ['src/mobe/gui_apps.py', 'gui'], ['src/mobe/gui/unpack.py', 'gui'],
   ['sidecar/mobe-tailcat/internal/serve/a.go', 'sidecar'], ['tests/test_sidecar.py', 'sidecar'],
 ]) {
   test(`${domain}: changed paths select suites for every source or target name: ${path}`, t => {
@@ -748,11 +748,11 @@ test('native conformance selects engine inputs and keeps document test inputs on
     ['crates/mobe-core/src/lib.rs', true, false],
     ['conformance/actor_engine/conftest.py', true, false],
     ['src/mobe/_core/actors.abi3.so', true, true],
-    ['src/mobe/kernel/impl/actor_runtime/port/engine.py', true, true],
+    ['src/mobe/core/engine/port/engine.py', true, true],
     ['src/mobe/kernel/interface.py', true, true],
     ['src/mobe/kernel/__init__.py', true, true],
-    ['src/mobe/shell/impl/packaging/native_engine.py', true, true],
-    ['src/mobe/shell/impl/packaging/native_editable.py', true, true],
+    ['src/mobe/cli/packaging/native_engine.py', true, true],
+    ['src/mobe/cli/packaging/native_editable.py', true, true],
     ['src/mobe/gui_build_hook.py', true, true],
     ['scripts/build/build_native_engine.sh', true, false],
     ['scripts/build/manylinux_native_evidence.sh', true, false],
@@ -767,7 +767,7 @@ test('native conformance selects engine inputs and keeps document test inputs on
     ['sidecar/mobe-tailcat/internal/serve/main.go', false, false],
     ['.github/workflows/gate-gui.yml', true, false],
     ['new-component/config.json', true, false],
-    ['src/mobe/daemon/impl/example.py', false, true],
+    ['src/mobe/core/app/example.py', false, true],
     ['tests/kernel/actors/port/test_port_backend_selection.py', false, true],
   ]) {
     const r = repo(t), head = r.commit(path), result = plan(r, pr(r, head));
@@ -969,8 +969,8 @@ test('the --wip-only mode decides from the payload alone, with no checkout or co
 
 test('daemon onboarding paths select both Python and GUI suites on PRs', t => {
   for (const path of [
-    'src/mobe/daemon/impl/application/onboarding/account_lifecycle.py',
-    'src/mobe/daemon/impl/request_catalog/onboarding/handlers.py',
+    'src/mobe/core/app/application/onboarding/account_lifecycle.py',
+    'src/mobe/core/edge/api/request_catalog/onboarding/handlers.py',
   ]) {
     assert.equal(component(path), 'gui', path);
     const r = repo(t), head = r.commit(path);

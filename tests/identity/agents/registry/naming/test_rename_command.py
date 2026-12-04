@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.composition.domains import AgentSessionDomains
-from mobe.daemon.impl.composition.events import (
+from mobe.core.app.composition.domains import AgentSessionDomains
+from mobe.core.app.composition.events import (
     CorrelatedDomainEvents,
 )
-from mobe.daemon.impl.composition.views import AgentDirectoryFacade
+from mobe.core.app.composition.views import AgentDirectoryFacade
 from mobe.identity import AgentActor, AgentRegistry, RenameAgentCommand
 from tests.support.actor_hosts import new_actor_host
 

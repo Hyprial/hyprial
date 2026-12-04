@@ -17,11 +17,11 @@ import pytest
 from typer.testing import CliRunner
 
 
-import mobe.daemon.impl.configuration.network_profile as network_profile
-from mobe.daemon.impl.configuration.network_profile import DEFAULT_INVITE_BASE_URL, PROFILE_FILENAME, NetworkProfile
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.commands.profile.commands as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.core.app.configuration.network_profile as network_profile
+from mobe.core.app.configuration.network_profile import DEFAULT_INVITE_BASE_URL, PROFILE_FILENAME, NetworkProfile
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.profile.commands as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 runner = CliRunner()
 

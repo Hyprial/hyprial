@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.provider_keys.api import AgentRef, LaunchSecret
+from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef, LaunchSecret
 from mobe.identity import AgentSecretStore, SecretResolver, SecretSource
-from mobe.identity.impl.agents import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 LEGACY_VALUE = "LEGACY-SENTINEL-0123456789"
 OWNER_VALUE = "OWNER-SENTINEL-9876543210"
@@ -76,7 +76,7 @@ class Harness:
             _provider_key_agent_resolver=self._resolve,
             agents=self.registry,
         )
-        from mobe.daemon.impl.desired_state.store import DesiredStateStore
+        from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
 
         self.app.desired_state = DesiredStateStore(self.state / "desired-state.json")
 

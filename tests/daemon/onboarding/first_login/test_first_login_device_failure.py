@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.provisioning import (
+from mobe.core.app.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
 from mobe.kernel import RequestPortError, ipc_errors

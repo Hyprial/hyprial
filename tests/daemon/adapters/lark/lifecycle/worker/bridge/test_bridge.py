@@ -9,12 +9,12 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-import mobe.daemon.impl.adapters.lark.worker.entry as lark_worker
-from mobe.daemon.impl.adapters.lark.worker import bridge as lark_worker_bridge
-from mobe.daemon.impl.adapters.lark import ActorTarget, HarnessDelivery
-from mobe.daemon.impl.adapters.lark.worker.process import LarkWorkerProcess
-from mobe.daemon.impl.adapters.lark.worker.bridge import _handle_reply_bridge_frame, _run_reply_bridge, _serve_reply_bridge
-from mobe.daemon.impl.adapters.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
+import mobe.core.edge.adapters.platform.lark.worker.entry as lark_worker
+from mobe.core.edge.adapters.platform.lark.worker import bridge as lark_worker_bridge
+from mobe.core.edge.adapters.platform.lark import ActorTarget, HarnessDelivery
+from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerProcess
+from mobe.core.edge.adapters.platform.lark.worker.bridge import _handle_reply_bridge_frame, _run_reply_bridge, _serve_reply_bridge
+from mobe.core.edge.adapters.platform.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
 
 def test_daemon_worker_control_socket_returns_reply_delivery_receipt(
 ) -> None:
@@ -449,7 +449,7 @@ def test_a_real_worker_process_dies_with_its_daemon_link(tmp_path: Path) -> None
         textwrap.dedent(
             """
             import sys, threading, time
-            from mobe.daemon.impl.adapters.lark.worker.bridge import _run_reply_bridge
+            from mobe.core.edge.adapters.platform.lark.worker.bridge import _run_reply_bridge
             threading.Thread(
                 target=_run_reply_bridge, args=(object(), int(sys.argv[1])), daemon=True
             ).start()

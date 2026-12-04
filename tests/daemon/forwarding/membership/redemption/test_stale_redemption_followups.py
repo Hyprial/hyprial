@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from mobe.daemon.impl.forwarding.membership import migration
+from mobe.core.edge.services.forwarding.membership import migration
 
 
 def _receipt(home, tailnet_id: str, invite_id: str, code: str | None) -> None:

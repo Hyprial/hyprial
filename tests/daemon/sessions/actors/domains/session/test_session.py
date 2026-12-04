@@ -4,9 +4,9 @@ from dataclasses import replace
 from tests.support.runtime.waiting_support import await_recorded
 from pathlib import Path
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.session_actor import SessionActor
-from mobe.daemon.impl.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.app.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired
 
 from ..support import (
     ACTOR,

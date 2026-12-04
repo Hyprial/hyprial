@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark import LarkSdkGateway
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensure
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.domain.cells.user_agent import CREATED, PRESENT, run_user_agent_ensure
 from tests.daemon.routing.test_route_outbound import FakeChatGateway, FakeInbox, _home
 from tests.support.identity.cell_push import bind_user_agent
 
@@ -286,7 +286,7 @@ def test_app_reports_require_the_exact_home_layout_cwd(tmp_path: Path) -> None:
     LOOKS like the layout (elsewhere on disk) or reaches it through a symlink
     from outside; only ``<home>/apps/<app>/agent-home`` itself proves it."""
 
-    from mobe.daemon.impl.path_authz import session_attachment_policy
+    from mobe.core.edge.api.path_authz import session_attachment_policy
 
     home = (tmp_path / "home").resolve()
     real_cwd = home / "apps" / "kanban" / "agent-home"
@@ -357,7 +357,7 @@ def test_root_swapped_for_a_symlink_after_the_policy_is_built_is_not_followed(
 
     import shutil
 
-    from mobe.daemon.impl.path_authz import (
+    from mobe.core.edge.api.path_authz import (
         PathRefused,
         read_authorized_file,
         session_attachment_policy,

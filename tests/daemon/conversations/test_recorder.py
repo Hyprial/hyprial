@@ -32,19 +32,19 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.composition.cells import params as cells_params
-from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
-from mobe.daemon.impl.conversations import (
+from mobe.core.app.composition.cells import params as cells_params
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.domain.messaging.conversations import (
     RECORDS_DATABASE,
     RecordDraft,
     conversation_cell_id,
     conversation_pair_key,
     retry_delay_s,
 )
-from mobe.daemon.impl.conversations.record import recorder as recorder_module
-from mobe.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations.record import recorder as recorder_module
+from mobe.core.domain.messaging.delivery import DEFAULT_BODY_RETENTION_MS
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from mobe.kernel import DISPATCH_MESSAGE_PREFIX, canonical_agent_uri
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
@@ -267,8 +267,8 @@ def test_an_unavailable_thread_authority_delays_the_record(app, tmp_path, monkey
     def unavailable(*_args: Any, **_kwargs: Any) -> str | None:
         raise RuntimeError("thread authority unavailable")
 
-    import mobe.daemon.impl.composition.conversations.wiring as wiring
-    import mobe.daemon.impl.conversations as conversations
+    import mobe.core.app.composition.conversations.wiring as wiring
+    import mobe.core.domain.messaging.conversations as conversations
 
     with monkeypatch.context() as patch:
         patch.setattr(wiring, "direct_key", unavailable)

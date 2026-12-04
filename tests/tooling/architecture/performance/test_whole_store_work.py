@@ -41,7 +41,7 @@ GROWING_TABLES = (
 ALLOWLIST: tuple[tuple[str | int, ...], ...] = (
     # Card af23508b: the legacy delivery lane still filters after LIMIT 128.
     (
-        "src/mobe/daemon/impl/pac/graphs/authority/__init__.py",
+        "src/mobe/core/domain/pac/graphs/authority/__init__.py",
         "_scan_deliveries",
         "R3",
         1,
@@ -49,7 +49,7 @@ ALLOWLIST: tuple[tuple[str | int, ...], ...] = (
     # 0.5.5.2 startup restores bindings from the one desired-state document;
     # the two loops call per-entity helpers that re-read the same snapshot.
     (
-        "src/mobe/daemon/impl/application/actors/agents_registry.py",
+        "src/mobe/core/app/application/actors/agents_registry.py",
         "_seed_agent_bindings",
         "R1",
         2,

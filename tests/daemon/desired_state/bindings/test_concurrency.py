@@ -4,13 +4,13 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.desired_state.bindings.models import (
+from mobe.core.runtime.agent.desired_state.bindings.models import (
     Configuration,
     Operation,
     request_digest,
 )
-from mobe.daemon.impl.desired_state.bindings.schema import insert_operation
-from mobe.daemon.impl.desired_state.store import DesiredStateStore
+from mobe.core.runtime.agent.desired_state.bindings.schema import insert_operation
+from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
 from mobe.kernel import DesiredStateError
 from .test_transactions import candidate, prepare
 
@@ -153,7 +153,7 @@ def test_purge_failure_retains_all_rows_and_agent_marker(tmp_path):
 def test_incremental_writer_cannot_publish_an_old_binding_snapshot(
     tmp_path, monkeypatch
 ):
-    from mobe.daemon.impl.desired_state.documents import PendingSessionAgentEffect
+    from mobe.core.runtime.agent.desired_state.documents import PendingSessionAgentEffect
 
     store = DesiredStateStore(tmp_path / "desired-state.json")
     store.save(store.load())

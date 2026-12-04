@@ -17,7 +17,7 @@ from collections.abc import Callable
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     ActorHandle,
     ActorSpec,
     ActorState,
@@ -25,8 +25,8 @@ from mobe.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
-from mobe.kernel.impl.actor_runtime.port import (
+from mobe.core.engine.effects import EffectCompleted
+from mobe.core.engine.port import (
     ActorEngineConfig,
     ActorPoolSpec,
     create_engine,

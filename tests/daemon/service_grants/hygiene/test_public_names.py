@@ -13,9 +13,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from mobe.daemon.impl.org.network import ipc as org_ipc
-from mobe.daemon.impl.service_connect import models as connect_models
-from mobe.daemon.impl.service_grants import models as grant_models
+from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
+from mobe.core.edge.services.service_connect import models as connect_models
+from mobe.core.domain.cells.service_grants import models as grant_models
 
 ROOT = Path(__file__).resolve().parents[4] / "src"
 SCANNED = (

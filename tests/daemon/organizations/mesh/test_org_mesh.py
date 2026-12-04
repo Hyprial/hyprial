@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.org.document import parse_document, serialize_document
-from mobe.daemon.impl.org.mesh import OrgContextMesh
-from mobe.daemon.impl.org.store import OrgContextStore, OrgStoreError
-from mobe.daemon.impl.transport import KeySpace, TransportSample
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document
+from mobe.core.domain.cells.kinds.org.mesh import OrgContextMesh
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore, OrgStoreError
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -271,7 +271,7 @@ def test_org_context_authority_restart_does_not_repeat_admitted_stage(
 def test_org_context_total_custody_bounds_deferred_and_rebases_restart(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setattr('mobe.daemon.impl.org.mesh._ORG_CONTEXT_CAPACITY', 2)
+    monkeypatch.setattr('mobe.core.domain.cells.kinds.org.mesh._ORG_CONTEXT_CAPACITY', 2)
     store = OrgContextStore(tmp_path / "bounded")
     mesh = OrgContextMesh(_Session(_Bus()), store, "node-local", actor_host=new_actor_host())
     mesh._effects._capacity = 1

@@ -30,11 +30,11 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.runtime.ports import HarnessRestoreProjection
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.runtime.environment import UNIT_USER_ID
 
 NODE = "recovery-node"
@@ -204,7 +204,7 @@ def test_both_recovery_halves_reach_the_launch_summary() -> None:
     outage this work exists to close, one layer up.
     """
 
-    from mobe.shell.impl.cli.commands.common.daemon_start import _SAFE_DAEMON_STARTUP_EVENTS
+    from mobe.cli.commands.common.daemon_start import _SAFE_DAEMON_STARTUP_EVENTS
 
     missing = {"adapter.recovery.completed", "harness.recovery.completed"} - set(
         _SAFE_DAEMON_STARTUP_EVENTS

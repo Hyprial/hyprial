@@ -62,7 +62,7 @@ HTTP 入口提供开发 Swagger，需本地 Swagger UI 5.17.14 的 `swagger-ui.c
 ```sh
 MOBE_REQUEST_HTTP_DEV_SWAGGER=1 \
 MOBE_REQUEST_HTTP_SWAGGER_ASSETS=/absolute/path/to/swagger-ui-dist \
-uv run python -m mobe.shell.impl.request_http serve \
+uv run python -m mobe.core.edge.api.request_http serve \
   --config /absolute/path/to/isolated-http.json
 ```
 

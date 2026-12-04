@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
-from mobe.daemon.impl.request_catalog.setup import SETUP_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.setup import SETUP_BINDINGS
 
 from mobe.kernel import DaemonRequestError
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app
@@ -91,5 +91,5 @@ def test_unsupported_expected_agent_is_not_an_advertised_http_fence():
 
 def test_setup_examples_validate_against_the_same_bindings():
     from mobe.kernel import validate_method_example_sets
-    from mobe.daemon.impl.request_catalog.setup import SETUP_EXAMPLES
+    from mobe.core.edge.api.request_catalog.setup import SETUP_EXAMPLES
     validate_method_example_sets(METHOD_REGISTRY.specs, SETUP_EXAMPLES)

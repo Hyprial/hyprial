@@ -9,19 +9,19 @@ from pathlib import Path
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
+from mobe.core.engine import ActorState, AdmissionResult
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.composition import (
+from mobe.core.app.composition import (
     CorrelatedDomainEvents,
     DomainCommandError,
     HarnessPortClient,
 )
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from mobe.daemon.impl.processes.process_owner import ProcessOwner
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+from mobe.core.app.processes.process_owner import ProcessOwner
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessSessionRefsReconciled,

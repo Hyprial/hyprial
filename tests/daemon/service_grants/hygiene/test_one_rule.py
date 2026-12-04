@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.org.network.grant_docs import ServiceGrantDocuments
-from mobe.daemon.impl.service_grants import models
+from mobe.core.domain.cells.kinds.org.network.grant_docs import ServiceGrantDocuments
+from mobe.core.domain.cells.service_grants import models
 from mobe.identity import SealedEnvelope
 
 SRC = Path(__file__).resolve().parents[4] / "src" / "mobe" / "daemon" / "impl"

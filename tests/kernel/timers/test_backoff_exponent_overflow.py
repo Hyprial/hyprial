@@ -13,25 +13,25 @@ from pathlib import Path
 
 import pytest
 
-import mobe.biz.impl.usage as usage
-from mobe.kernel.impl.actor_runtime import AdmissionResult, SupervisionPolicy
+import mobe.core.app.usage as usage
+from mobe.core.engine import AdmissionResult, SupervisionPolicy
 from mobe.kernel import capped_exponential
 from mobe.kernel.impl.contracts.ports import PortCommandRejected
-from mobe.daemon.impl.harnesses.actor.behaviors import desired as harness_actor
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.desired_state import DesiredState
-from mobe.daemon.impl.desired_state_io import DesiredStateIoCompleted
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.actor.contracts import _Record
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.core.runtime.harness.actor.behaviors import desired as harness_actor
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.agent.desired_state import DesiredState
+from mobe.core.app.desired_state_io import DesiredStateIoCompleted
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.contracts import _Record
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
 from mobe.kernel import (
     MutationProvenance,
 )
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.harnesses import codex
-from mobe.daemon.impl.harnesses.codex import settlement as codex_settlement
-from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import CarrierDeliverySnapshot
-from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.core.edge.adapters.harness import codex
+from mobe.core.edge.adapters.harness.codex import settlement as codex_settlement
+from mobe.core.runtime.harness.carrier.interactive_carrier_runtime import CarrierDeliverySnapshot
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
 
 BIG = 10_000
 

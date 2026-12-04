@@ -1,5 +1,5 @@
 # Decision (OrgFS package D4b, 2026-11-25): the CLI is the built app of
-# ``mobe.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
+# ``mobe.cli.runtime.entry``; ``commands.common.root.app`` holds
 # no command until ``build_app`` has run, so a run of this file alone (or an
 # xdist worker that collected nothing else) failed with "Could not get a
 # command for this Typer instance".
@@ -16,12 +16,12 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime.entry import app
+from mobe.cli.runtime.entry import app
 from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.messaging import orgfs_bridge
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def test_daemon_orgfs_surface_and_local_ro_gate(tmp_path, monkeypatch):
@@ -79,7 +79,7 @@ def test_fs_cli_exposes_frozen_commands_and_version_flags(monkeypatch, tmp_path)
             return {"spaces": [{"space_id": "space-1", "name": "team"}]}
         return {"ok": True}
 
-    monkeypatch.setattr('mobe.shell.impl.cli.commands.common.support._daemon_request', request)
+    monkeypatch.setattr('mobe.cli.commands.common.support._daemon_request', request)
     runner = CliRunner()
     result = runner.invoke(
         app,

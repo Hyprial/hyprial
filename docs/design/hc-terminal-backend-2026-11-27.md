@@ -135,7 +135,7 @@ daemon  启动编排 ──► 分发表 (harness, 模式) ──► 交互 conn
 hc      私有 core ── holder ── 成员终端（TUI）、Codex app-server 终端
 ```
 
-【提议 P1】新增一个 daemon 包 `src/mobe/daemon/impl/terminals/`，放下面前三个组件；connector 放在各 harness 自己的包里。
+【提议 P1】新增一个 daemon 包 `src/mobe/core/app/terminals/`，放下面前三个组件；connector 放在各 harness 自己的包里。
 结构门限是每个模块目录最多 7 个直接文件、每个代码文件最多 1000 行，实现时按此拆子包。
 
 | 组件 | 职责 | 层 | 是否碰启动路径 |
@@ -162,7 +162,7 @@ kernel 不新增业务代码。kernel 现有的本机 IPC 入口在 POSIX 上是
 
 ### 3.3 固定副本的获取与锁
 
-- **锁文件。**【提议 P3】放在 `src/mobe/daemon/impl/terminals/hc-lock.json`，随 wheel 作为包数据分发（运行时要读，不能只留在 `packaging/`）。形状沿用现有的 `packaging/clients/runtime-lock.json`：
+- **锁文件。**【提议 P3】放在 `src/mobe/core/app/terminals/hc-lock.json`，随 wheel 作为包数据分发（运行时要读，不能只留在 `packaging/`）。形状沿用现有的 `packaging/clients/runtime-lock.json`：
 
   ```
   { "version": "X.Y.Z", "generation": 1,
@@ -410,7 +410,7 @@ TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除�
 旧子系统今天的样子：交互会话由 CLI 在前台启动，不受 daemon 监管；harness 一侧的 carrier 再经本机 IPC 回来「登记」，daemon 据此写一行 `InteractiveSession`、绑定 agent、声明路由、让它拉收件箱。每一层都以 actor（agent 的 URI）为键，一个 agent 只能有一个交互会话，没有成员这个维度。
 
 去向三种：**留 cell** 指留在 cell 一侧、键改为成员；**并入** 指改名改键并入 harness 运行时；**删** 指删除。
-表中路径的简写：`registry.py`、`routes.py`、`turns.py` 指 `daemon/impl/application/actors/sessions/` 下的文件；`runtime/` 指 `shell/impl/cli/commands/agent/runtime/`；其余 daemon 路径省略了 `src/mobe/daemon/impl/` 前缀。
+表中路径的简写：`registry.py`、`routes.py`、`turns.py` 指 `daemon/impl/application/actors/sessions/` 下的文件；`runtime/` 指 `shell/impl/cli/commands/agent/runtime/`；其余 daemon 路径省略了 `src/mobe/core/app/` 前缀。
 
 | 部件 | 今天的位置 | 去向 | 说明 |
 | --- | --- | --- | --- |

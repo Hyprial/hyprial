@@ -10,22 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.agy.acp_client import (
+from mobe.core.edge.adapters.harness.agy.acp_client import (
     AgyAcpClient,
     AgySessionNotFoundError,
 )
-from mobe.daemon.impl.harnesses.agy.projection import (
+from mobe.core.edge.adapters.harness.agy.projection import (
     allowed_mobe_tool_names,
     select_permission_option,
     worker_channel_to_acp_mcp_server,
 )
-from mobe.daemon.impl.harnesses.agy.protocol import (
+from mobe.core.edge.adapters.harness.agy.protocol import (
     AgyStartPreconditionError,
     AgyTurnOutcome,
 )
-from mobe.daemon.impl.harnesses.streaming.protocol import ProgressObservation
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
-from mobe.daemon.impl.inbox.tracking.progress import (
+from mobe.core.runtime.harness.streaming.protocol import ProgressObservation
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.domain.messaging.inbox.tracking.progress import (
     PHASE_MESSAGE_SEGMENT,
     PHASE_THINKING,
     PHASE_TOOL_CALL,

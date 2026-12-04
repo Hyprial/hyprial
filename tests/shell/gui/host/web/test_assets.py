@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.gui.host.web.assets import AssetTree, AssetRootError
-from mobe.shell.impl.gui.install import resources
+from mobe.gui.host.web.assets import AssetTree, AssetRootError
+from mobe.gui.install import resources
 from tests.shell.gui.host.support import host_config, run_gateway
 
 COMMIT = "a" * 40

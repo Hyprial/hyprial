@@ -4,18 +4,18 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.cells.actor.actor import CellActorCore, mint_epoch
-from mobe.daemon.impl.cells.actor.contracts import CellActorState
-from mobe.daemon.impl.cells.actor.routing import (
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.domain.cells.actor.actor import CellActorCore, mint_epoch
+from mobe.core.domain.cells.actor.contracts import CellActorState
+from mobe.core.domain.cells.actor.routing import (
     CELL_RETIRED,
     CELL_WORK_REFUSED,
     CellTerminalAction,
     resolve_terminal_routing,
 )
-from mobe.daemon.impl.cells.actor.snapshot import CellActorSnapshot
-from mobe.daemon.impl.cells.structure import StructureConnection
-from mobe.daemon.impl.composition.cell_delivery.headless import HeadlessCellDelivery
+from mobe.core.domain.cells.actor.snapshot import CellActorSnapshot
+from mobe.core.domain.cells.structure import StructureConnection
+from mobe.core.app.composition.cell_delivery.headless import HeadlessCellDelivery
 from tests.daemon.cells.actor.actor_support import Clock, agent_cell, agent_id
 
 
@@ -187,15 +187,15 @@ def test_headless_port_builds_next_hop_envelope_with_incremented_hop_index() -> 
 def test_runtime_bridge_routes_hops_handles_empty_retired_and_refused(tmp_path) -> None:
     import time
 
-    from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-    from mobe.daemon.impl.desired_state import DesiredStateStore
-    from mobe.daemon.impl.inbox import (
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
+    from mobe.core.domain.messaging.inbox import (
         DeliveryLifecycle,
         InboxMessage,
         InboxService,
         MemoryDeliveryTransport,
     )
-    from mobe.daemon.impl.runtime import DaemonEventBridge
+    from mobe.core.app.runtime import DaemonEventBridge
 
     class _Harnesses:
         def __init__(self) -> None:
@@ -366,15 +366,15 @@ def test_runtime_bridge_next_without_cell_delivery_port_fails_closed_pending(
 ) -> None:
     import time
 
-    from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-    from mobe.daemon.impl.desired_state import DesiredStateStore
-    from mobe.daemon.impl.inbox import (
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
+    from mobe.core.domain.messaging.inbox import (
         DeliveryLifecycle,
         InboxMessage,
         InboxService,
         MemoryDeliveryTransport,
     )
-    from mobe.daemon.impl.runtime import DaemonEventBridge
+    from mobe.core.app.runtime import DaemonEventBridge
 
     class _Harnesses:
         def __init__(self) -> None:

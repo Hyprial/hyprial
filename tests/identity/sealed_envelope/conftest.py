@@ -44,17 +44,17 @@ def provider():
 
 @pytest.fixture
 def sealed():
-    return importlib.import_module("mobe.identity.impl.sealed_envelope")
+    return importlib.import_module("mobe.kernel.impl.sealed_envelope")
 
 
 @pytest.fixture
 def sealed_core():
-    return importlib.import_module("mobe.identity.impl.sealed_envelope.core")
+    return importlib.import_module("mobe.kernel.impl.sealed_envelope.core")
 
 
 @pytest.fixture
 def service_grant_mod():
-    return importlib.import_module("mobe.identity.impl.sealed_envelope.service_grant")
+    return importlib.import_module("mobe.kernel.impl.sealed_envelope.service_grant")
 
 
 @pytest.fixture

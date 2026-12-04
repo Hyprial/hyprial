@@ -38,7 +38,7 @@ from _peer_restart_roster import local_member, plant_device  # noqa: E402
 from _peer_restart_parallel import run_cases  # noqa: E402
 from _peer_restart_send import ScenarioRequestError, SubmissionFailure, submit_once  # noqa: E402
 from mobe.kernel import RequestPortError, daemon_request_once  # noqa: E402
-from mobe.daemon.impl.transport.zenoh.config import (  # noqa: E402
+from mobe.core.edge.adapters.transport.transport.zenoh.config import (  # noqa: E402
     DEFAULT_CONNECT_RETRY_MAX_MS,
     DEFAULT_LEASE_MS,
 )

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import websockets
 
-from mobe.daemon.impl.harnesses.codex.transport import open_app_server_connection
+from mobe.core.edge.adapters.harness.codex.transport import open_app_server_connection
 
 _DEFER_WINDOW_SECONDS = 1.5
 

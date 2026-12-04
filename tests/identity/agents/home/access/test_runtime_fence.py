@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from mobe.identity.impl.agents.registry import AgentEntityConflict
+from mobe.core.domain.cells.kinds.agent.registry import AgentEntityConflict
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

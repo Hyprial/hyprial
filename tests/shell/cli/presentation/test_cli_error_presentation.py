@@ -11,7 +11,7 @@ import sys
 import pytest
 from typer._click.exceptions import MissingParameter
 
-from mobe.shell.impl.cli.runtime import entry as _cli_entry
+from mobe.cli.runtime import entry as _cli_entry
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -80,7 +80,7 @@ def test_user_errors_keep_the_structured_json_contract(
 def test_internal_errors_still_escape_with_the_full_traceback(tmp_path: Path) -> None:
     script = """
 import sys
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.runtime import entry as cli
 
 @cli.app.command("internal-error-probe")
 def raise_internal_error():

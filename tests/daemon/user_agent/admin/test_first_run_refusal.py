@@ -16,19 +16,19 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.first_run.selection import (
+from mobe.core.app.application.onboarding.first_run.selection import (
     agent_selection_reader,
 )
-from mobe.daemon.impl.application.onboarding.first_run.service import (
+from mobe.core.app.application.onboarding.first_run.service import (
     FirstRunAttemptService,
     FirstRunAuthorityError,
 )
-from mobe.daemon.impl.onboarding.first_run import (
+from mobe.core.app.onboarding.first_run import (
     FIRST_RUN_CONFIGURATION_CHANGED,
     FirstRunStore,
 )
-from mobe.daemon.impl.onboarding.first_run_attempt import FILENAME, FirstRunAttemptStore
-from mobe.daemon.impl.user_agent import (
+from mobe.core.app.onboarding.first_run_attempt import FILENAME, FirstRunAttemptStore
+from mobe.core.domain.cells.user_agent import (
     USER_AGENT_NAME,
     local_user_agent,
     run_user_agent_ensure,

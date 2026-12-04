@@ -15,7 +15,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from mobe.daemon import daemon_catalog
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
 from mobe.kernel import (
     DaemonRequestError,
     MethodSpecError,
@@ -25,11 +25,11 @@ from mobe.kernel import (
     ipc_errors,
     validate_method_example_sets,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     ONBOARDING_EXAMPLES,
     ONBOARDING_SPECS,
 )
-from mobe.daemon.impl.request_catalog.onboarding.schemas import (
+from mobe.core.edge.api.request_catalog.onboarding.schemas import (
     LOGOUT_FAILURE_REASONS,
     LOGOUT_PARAMS,
     LOGOUT_REMOVED_LABELS,
@@ -37,7 +37,7 @@ from mobe.daemon.impl.request_catalog.onboarding.schemas import (
     LOGOUT_UNKNOWN_REASONS,
     RELOGIN_RESULT,
 )
-from mobe.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     AUTH_OPERATION_CONFLICT,
     AUTH_OPERATION_NOT_FOUND,
     DEVICE_ENSURE_FAILED,

@@ -196,7 +196,7 @@ transport and migrates its leases before the replacement can dial; it never
 retains two live generations with the same derived identity.
 
 Current behavior is **not normally two tunnels per device pair**. Code in
-`src/mobe/daemon/impl/org/network/dialing/__init__.py` orders devices by
+`src/mobe/core/domain/cells/kinds/org/network/dialing/__init__.py` orders devices by
 membership `added_at` and device id: the later device dials the earlier one.
 The executable fixture
 `tests/daemon/org/test_org_dial_direction.py::test_every_pair_has_exactly_one_dialer_and_everyone_dials_the_owner`

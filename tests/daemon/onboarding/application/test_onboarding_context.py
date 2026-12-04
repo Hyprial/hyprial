@@ -13,12 +13,12 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding import (
+from mobe.core.app.application.onboarding import (
     _OnboardingAssemblyMixin,
     admitted_onboarding_context,
     current_onboarding_context,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     CallContext,
     Surface,
 )

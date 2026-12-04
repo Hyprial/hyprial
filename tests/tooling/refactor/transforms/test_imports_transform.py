@@ -40,9 +40,9 @@ class ImportsTransformTests(RepoFixture):
 
     # -- success cases ------------------------------------------------------
     def test_from_import_unaliased_usage_rewritten(self):
-        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump\n\n\ndef go():\n    return Pump()\n")
+        self.write("src/mobe/agents/w.py", "from mobe.core.app.core import Pump\n\n\ndef go():\n    return Pump()\n")
         outcome, ws, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -54,9 +54,9 @@ class ImportsTransformTests(RepoFixture):
         )
 
     def test_alias_keeps_local_name_and_renames_symbol(self):
-        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump as P\n\nx = P\n")
+        self.write("src/mobe/agents/w.py", "from mobe.core.app.core import Pump as P\n\nx = P\n")
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -65,9 +65,9 @@ class ImportsTransformTests(RepoFixture):
         self.assertEqual(self.assertRead("src/mobe/agents/w.py"), "from mobe.kernel.contracts import Pump as P\n\nx = P\n")
 
     def test_alias_renamed_symbol_rewrites_usages(self):
-        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump as P\n\nx = P\n")
+        self.write("src/mobe/agents/w.py", "from mobe.core.app.core import Pump as P\n\nx = P\n")
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="HPump",
@@ -76,9 +76,9 @@ class ImportsTransformTests(RepoFixture):
         self.assertEqual(self.assertRead("src/mobe/agents/w.py"), "from mobe.kernel.contracts import HPump as P\n\nx = P\n")
 
     def test_module_object_chain_usage_and_import_insertion(self):
-        self.write("src/mobe/agents/w.py", "import mobe.daemon.impl.core\n\n\ndef go():\n    return mobe.daemon.impl.core.Pump()\n")
+        self.write("src/mobe/agents/w.py", "import mobe.core.app.core\n\n\ndef go():\n    return mobe.core.app.core.Pump()\n")
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -89,9 +89,9 @@ class ImportsTransformTests(RepoFixture):
         self.assertIn("mobe.kernel.contracts.Pump()", text)
 
     def test_mixed_from_import_splits_across_two_rules(self):
-        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump, Sink\n\nx = Pump\ny = Sink\n")
+        self.write("src/mobe/agents/w.py", "from mobe.core.app.core import Pump, Sink\n\nx = Pump\ny = Sink\n")
         first, ws, ctx = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -100,9 +100,9 @@ class ImportsTransformTests(RepoFixture):
         second = imports.apply_rule(
             make_rule(
                 rule_id="t.import.2",
-                old_module="mobe.daemon.impl.core",
+                old_module="mobe.core.app.core",
                 old_symbol="Sink",
-                new_module="mobe.daemon.impl.io",
+                new_module="mobe.core.app.io",
                 new_symbol="Sink",
             ),
             ctx,
@@ -111,7 +111,7 @@ class ImportsTransformTests(RepoFixture):
         ws.materialize()
         text = self.assertRead("src/mobe/agents/w.py")
         self.assertIn("from mobe.kernel.contracts import Pump\n", text)
-        self.assertIn("from mobe.daemon.impl.io import Sink\n", text)
+        self.assertIn("from mobe.core.app.io import Sink\n", text)
         self.assertIn("x = Pump\ny = Sink\n", text)
 
     def test_multilayer_relative_import_rewrite(self):
@@ -158,10 +158,10 @@ class ImportsTransformTests(RepoFixture):
         self.assertEqual(self.assertRead("src/mobe/agents/w.py"), "from mobe.kernel.leaf2 import LEAF\n\nz = LEAF\n")
 
     def test_module_rule_rewrites_import_from_and_chains(self):
-        self.write("src/mobe/agents/w.py", "import mobe.daemon.impl.io as dio\n\nx = dio.Sink\ny = dio.Sink()\n")
+        self.write("src/mobe/agents/w.py", "import mobe.core.app.io as dio\n\nx = dio.Sink\ny = dio.Sink()\n")
         outcome, _, _ = self.outcome(
             kind="import_module",
-            old_module="mobe.daemon.impl.io",
+            old_module="mobe.core.app.io",
             new_module="mobe.kernel.io2",
             old_symbol=None,
             new_symbol=None,
@@ -173,11 +173,11 @@ class ImportsTransformTests(RepoFixture):
         )
 
     def test_module_rule_without_alias_rewrites_qualified_chains(self):
-        self.write("src/mobe/agents/w.py", "import mobe.daemon.impl.io\n\nx = mobe.daemon.impl.io.Sink\n")
+        self.write("src/mobe/agents/w.py", "import mobe.core.app.io\n\nx = mobe.core.app.io.Sink\n")
         outcome, _, _ = self.outcome(
             expected_matches=2,
             kind="import_module",
-            old_module="mobe.daemon.impl.io",
+            old_module="mobe.core.app.io",
             new_module="mobe.kernel.io2",
             old_symbol=None,
             new_symbol=None,
@@ -192,12 +192,12 @@ class ImportsTransformTests(RepoFixture):
         self.write(
             "src/mobe/agents/w.py",
             "from typing import TYPE_CHECKING as TC\nimport typing as t\n"
-            "if TC:\n    from mobe.daemon.impl.core import Pump\nelse:\n"
-            "    from mobe.daemon.impl.core import Sink\n"
-            "if t.TYPE_CHECKING:\n    from mobe.daemon.impl.core import Hose\n",
+            "if TC:\n    from mobe.core.app.core import Pump\nelse:\n"
+            "    from mobe.core.app.core import Sink\n"
+            "if t.TYPE_CHECKING:\n    from mobe.core.app.core import Hose\n",
         )
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -205,17 +205,17 @@ class ImportsTransformTests(RepoFixture):
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
         text = self.assertRead("src/mobe/agents/w.py")
         self.assertIn("if TC:\n    from mobe.kernel.contracts import Pump", text)
-        self.assertIn("else:\n    from mobe.daemon.impl.core import Sink", text)
-        self.assertIn("if t.TYPE_CHECKING:\n    from mobe.daemon.impl.core import Hose", text)
+        self.assertIn("else:\n    from mobe.core.app.core import Sink", text)
+        self.assertIn("if t.TYPE_CHECKING:\n    from mobe.core.app.core import Hose", text)
 
     def test_function_local_import_scoped_rewrite(self):
         self.write(
             "src/mobe/agents/w.py",
-            "from mobe.daemon.impl.core import Pump\n\n\ndef make():\n    from mobe.daemon.impl.core import Pump as Local\n    return Local()\n\n\ndef use():\n    return Pump()\n",
+            "from mobe.core.app.core import Pump\n\n\ndef make():\n    from mobe.core.app.core import Pump as Local\n    return Local()\n\n\ndef use():\n    return Pump()\n",
         )
         outcome, _, _ = self.outcome(
             expected_matches=2,
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -228,10 +228,10 @@ class ImportsTransformTests(RepoFixture):
     def test_encoding_and_crlf_preserved(self):
         self.write(
             "src/mobe/agents/w.py",
-            b"# coding: latin-1\nfrom mobe.daemon.impl.core import Pump\r\n\r\nX = 'caf\xe9'\r\nx = Pump\r\n",
+            b"# coding: latin-1\nfrom mobe.core.app.core import Pump\r\n\r\nX = 'caf\xe9'\r\nx = Pump\r\n",
         )
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -245,10 +245,10 @@ class ImportsTransformTests(RepoFixture):
     def test_comment_and_parenthesized_layout_preserved_for_remaining_names(self):
         self.write(
             "src/mobe/agents/w.py",
-            "from mobe.daemon.impl.core import (\n    Pump,\n    Sink,  # trailing note\n)\n\nx = Sink\n",
+            "from mobe.core.app.core import (\n    Pump,\n    Sink,  # trailing note\n)\n\nx = Sink\n",
         )
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -261,10 +261,10 @@ class ImportsTransformTests(RepoFixture):
     def test_getattr_with_constant_string_rewritten(self):
         self.write(
             "src/mobe/agents/w.py",
-            "from mobe.daemon.impl.core import Pump\n\nx = getattr(Pump, 'name')\n",
+            "from mobe.core.app.core import Pump\n\nx = getattr(Pump, 'name')\n",
         )
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="HPump",
@@ -277,7 +277,7 @@ class ImportsTransformTests(RepoFixture):
     def test_already_done_when_new_form_present(self):
         self.write("src/mobe/agents/w.py", "from mobe.kernel.contracts import Pump\n\nx = Pump\n")
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -289,14 +289,14 @@ class ImportsTransformTests(RepoFixture):
         # 模块层 if 分支重绑定同一名字：使用处 referents > 1 -> 拒绝
         self.write(
             "src/mobe/agents/w.py",
-            "from mobe.daemon.impl.core import Pump\n"
+            "from mobe.core.app.core import Pump\n"
             "flag = True\n"
             "if flag:\n"
             "    Pump = 3\n"
             "x = Pump\n",
         )
         outcome, ws, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -306,11 +306,11 @@ class ImportsTransformTests(RepoFixture):
     def test_chain_root_shadowed_refused(self):
         self.write(
             "src/mobe/agents/w.py",
-            "import mobe.daemon.impl.core\n\n\ndef go():\n    mobe = object()\n    return mobe.daemon.impl.core\n",
+            "import mobe.core.app.core\n\n\ndef go():\n    mobe = object()\n    return mobe.core.app.core\n",
         )
         outcome, _, _ = self.outcome(
             kind="import_module",
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             new_module="mobe.kernel.io2",
             old_symbol=None,
             new_symbol=None,
@@ -318,9 +318,9 @@ class ImportsTransformTests(RepoFixture):
         self.assertRefused(outcome, "SHADOWED-BINDING")
 
     def test_star_import_of_moved_symbol_refused(self):
-        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import *\n\nx = Pump\n")
+        self.write("src/mobe/agents/w.py", "from mobe.core.app.core import *\n\nx = Pump\n")
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -330,10 +330,10 @@ class ImportsTransformTests(RepoFixture):
     def test_dynamic_getattr_refused(self):
         self.write(
             "src/mobe/agents/w.py",
-            "from mobe.daemon.impl.core import Pump\n\nname = dyn()\nx = getattr(Pump, name)\n",
+            "from mobe.core.app.core import Pump\n\nname = dyn()\nx = getattr(Pump, name)\n",
         )
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="HPump",
@@ -343,11 +343,11 @@ class ImportsTransformTests(RepoFixture):
     def test_dangling_root_refused(self):
         self.write(
             "src/mobe/agents/w.py",
-            "import mobe.daemon.impl.core\n\nx = mobe.daemon.impl.other\n",
+            "import mobe.core.app.core\n\nx = mobe.core.app.other\n",
         )
         outcome, _, _ = self.outcome(
             kind="import_module",
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             new_module="otherpkg.io2",
             old_symbol=None,
             new_symbol=None,
@@ -357,10 +357,10 @@ class ImportsTransformTests(RepoFixture):
     def test_comment_only_removal_refused(self):
         self.write(
             "src/mobe/agents/w.py",
-            "from mobe.daemon.impl.core import (\n    Pump,\n    # keep-me comment\n)\n",
+            "from mobe.core.app.core import (\n    Pump,\n    # keep-me comment\n)\n",
         )
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -368,10 +368,10 @@ class ImportsTransformTests(RepoFixture):
         self.assertRefused(outcome, "COMMENT-ONLY-REMOVAL-UNSUPPORTED")
 
     def test_match_drift_refused(self):
-        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump\nfrom mobe.daemon.impl.core import Pump as P2\nx = P2\n")
+        self.write("src/mobe/agents/w.py", "from mobe.core.app.core import Pump\nfrom mobe.core.app.core import Pump as P2\nx = P2\n")
         outcome, _, _ = self.outcome(
             expected_matches=1,
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -381,7 +381,7 @@ class ImportsTransformTests(RepoFixture):
     def test_expected_matches_zero_without_history_refused(self):
         self.write("src/mobe/agents/w.py", "x = 1\n")
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -391,7 +391,7 @@ class ImportsTransformTests(RepoFixture):
     def test_parse_error_file_refused(self):
         self.write("src/mobe/agents/broken.py", "def nope(:\n")
         outcome, _, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -400,12 +400,12 @@ class ImportsTransformTests(RepoFixture):
 
     def test_rewritten_fixture_still_imports_at_runtime(self):
         self.write("src/mobe/kernel/contracts.py", "class Pump:\n    pass\n")
-        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump\n\n\ndef make():\n    return Pump()\n")
+        self.write("src/mobe/agents/w.py", "from mobe.core.app.core import Pump\n\n\ndef make():\n    return Pump()\n")
         # daemon.core still exists for the BEFORE state; simulate the move
-        self.write("src/mobe/daemon/impl/__init__.py", "")
-        (self.root / "src/mobe/daemon/impl/core.py").write_text("class Pump:\n    pass\n")
+        self.write("src/mobe/core/app/__init__.py", "")
+        (self.root / "src/mobe/core/app/core.py").write_text("class Pump:\n    pass\n")
         outcome, ws, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Pump",
             new_module="mobe.kernel.contracts",
             new_symbol="Pump",
@@ -426,14 +426,14 @@ class ImportsTransformTests(RepoFixture):
         # ``from`` import must not leave a trailing comma (invalid syntax).
         self.write(
             "src/mobe/agents/multi.py",
-            "from mobe.daemon.impl.core import Alpha, Beta, Gamma\n\n\ndef names():\n"
+            "from mobe.core.app.core import Alpha, Beta, Gamma\n\n\ndef names():\n"
             "    return (Alpha.__name__, Beta.__name__)\n",
         )
-        self.write("src/mobe/daemon/impl/__init__.py", "")
-        self.write("src/mobe/daemon/impl/core.py", "class Alpha:\n    pass\n\n\nclass Beta:\n    pass\n\n\nclass Gamma:\n    pass\n")
+        self.write("src/mobe/core/app/__init__.py", "")
+        self.write("src/mobe/core/app/core.py", "class Alpha:\n    pass\n\n\nclass Beta:\n    pass\n\n\nclass Gamma:\n    pass\n")
         self.write("src/mobe/kernel/contracts.py", "class Gamma:\n    pass\n")
         outcome, ws, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Gamma",
             new_module="mobe.kernel.contracts",
             new_symbol="Gamma",
@@ -456,13 +456,13 @@ class ImportsTransformTests(RepoFixture):
     def test_paren_from_import_drop_symbol_keeps_trailing_comment(self):
         self.write(
             "src/mobe/agents/paren.py",
-            "from mobe.daemon.impl.core import (\n    Alpha,\n    Gamma,  # moved to kernel\n)\n\n\ndef names():\n    return Alpha.__name__\n",
+            "from mobe.core.app.core import (\n    Alpha,\n    Gamma,  # moved to kernel\n)\n\n\ndef names():\n    return Alpha.__name__\n",
         )
-        self.write("src/mobe/daemon/impl/__init__.py", "")
-        self.write("src/mobe/daemon/impl/core.py", "class Alpha:\n    pass\n\n\nclass Gamma:\n    pass\n")
+        self.write("src/mobe/core/app/__init__.py", "")
+        self.write("src/mobe/core/app/core.py", "class Alpha:\n    pass\n\n\nclass Gamma:\n    pass\n")
         self.write("src/mobe/kernel/contracts.py", "class Gamma:\n    pass\n")
         outcome, ws, _ = self.outcome(
-            old_module="mobe.daemon.impl.core",
+            old_module="mobe.core.app.core",
             old_symbol="Gamma",
             new_module="mobe.kernel.contracts",
             new_symbol="Gamma",

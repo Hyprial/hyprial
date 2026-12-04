@@ -55,28 +55,28 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 # classified below. Adapter entries are exact paths and complete literal lines:
 # no directory, wildcard or whole-file allowance (owner approval ccaf6019).
 _ADAPTER_PROVIDER_LINES: tuple[tuple[str, str], ...] = (
-    ('src/mobe/daemon/impl/adapters/lark/runtime/runtime.py', '        names = tuple(sorted(spec.name for spec in specs if spec.provider == "lark"))'),
-    ('src/mobe/daemon/impl/adapters/spec.py', 'def is_adapter_provider(value: object) -> bool:'),
-    ('src/mobe/daemon/impl/adapters/spec.py', '    provider: str'),
-    ('src/mobe/daemon/impl/adapters/spec.py', '        if not is_adapter_provider(self.provider):'),
-    ('src/mobe/daemon/impl/adapters/spec.py', '            raise DesiredStateError("adapter has an unsupported provider")'),
-    ('src/mobe/daemon/impl/adapters/storage.py', '    provider TEXT NOT NULL,'),
-    ('src/mobe/daemon/impl/adapters/storage.py', '        for row in db.execute("SELECT provider,name,status,legacy_launch_json FROM adapters ORDER BY rowid")'),
-    ('src/mobe/daemon/impl/adapters/storage.py', '        "INSERT INTO adapters(provider,name,status,legacy_launch_json) VALUES(?,?,?,?)",'),
-    ('src/mobe/daemon/impl/adapters/storage.py', '                       [(spec.provider, spec.name) for spec in state.adapters])'),
-    ('src/mobe/daemon/impl/application/actors/agents_registry.py', 'from mobe.daemon.impl.adapters.spec import is_adapter_provider'),
-    ('src/mobe/daemon/impl/application/actors/agents_registry.py', '            if status.get("adapter") is not None or is_adapter_provider(status.get("runtime")):'),
-    ('src/mobe/daemon/impl/application/actors/lifecycle_ops.py', 'from mobe.daemon.impl.adapters.spec import is_adapter_provider'),
-    ('src/mobe/daemon/impl/application/actors/lifecycle_ops.py', '        if is_adapter_provider(harness):'),
-    ('src/mobe/daemon/impl/application/actors/lifecycle_ops.py', '                    removed.append(f"{adapter.provider}:{adapter.name}")'),
-    ('src/mobe/daemon/impl/application/actors/lifecycle_ops.py', '                    if ((harness is None and target in {adapter.name, f"{adapter.provider}:{adapter.name}"})'),
-    ('src/mobe/daemon/impl/application/actors/lifecycle_ops.py', '                            or (harness == adapter.provider and target == adapter.name)):'),
-    ('src/mobe/daemon/impl/application/actors/lifecycle_ops.py', '                            removed.append(f"{adapter.provider}:{adapter.name}")'),
-    ('src/mobe/daemon/impl/application/actors/lifecycle_ops.py', '            if not removed and not matched_adapter and not is_adapter_provider(harness):'),
-    ('src/mobe/daemon/impl/application/actors/agent_start/__init__.py', 'from mobe.daemon.impl.adapters.spec import is_adapter_provider'),
-    ('src/mobe/daemon/impl/application/actors/agent_start/__init__.py', '        if is_adapter_provider(harness):'),
-    ('src/mobe/daemon/impl/application/messaging/status/snapshots.py', 'from mobe.daemon.impl.adapters.spec import is_adapter_provider'),
-    ('src/mobe/daemon/impl/application/messaging/status/snapshots.py', '            if status.get("adapter") is not None or is_adapter_provider(status.get("runtime")):'),
+    ('src/mobe/core/edge/adapters/platform/lark/runtime/runtime.py', '        names = tuple(sorted(spec.name for spec in specs if spec.provider == "lark"))'),
+    ('src/mobe/core/edge/adapters/platform/spec.py', 'def is_adapter_provider(value: object) -> bool:'),
+    ('src/mobe/core/edge/adapters/platform/spec.py', '    provider: str'),
+    ('src/mobe/core/edge/adapters/platform/spec.py', '        if not is_adapter_provider(self.provider):'),
+    ('src/mobe/core/edge/adapters/platform/spec.py', '            raise DesiredStateError("adapter has an unsupported provider")'),
+    ('src/mobe/core/edge/adapters/platform/storage.py', '    provider TEXT NOT NULL,'),
+    ('src/mobe/core/edge/adapters/platform/storage.py', '        for row in db.execute("SELECT provider,name,status,legacy_launch_json FROM adapters ORDER BY rowid")'),
+    ('src/mobe/core/edge/adapters/platform/storage.py', '        "INSERT INTO adapters(provider,name,status,legacy_launch_json) VALUES(?,?,?,?)",'),
+    ('src/mobe/core/edge/adapters/platform/storage.py', '                       [(spec.provider, spec.name) for spec in state.adapters])'),
+    ('src/mobe/core/app/application/actors/agents_registry.py', 'from mobe.core.edge.adapters.platform.spec import is_adapter_provider'),
+    ('src/mobe/core/app/application/actors/agents_registry.py', '            if status.get("adapter") is not None or is_adapter_provider(status.get("runtime")):'),
+    ('src/mobe/core/app/application/actors/lifecycle_ops.py', 'from mobe.core.edge.adapters.platform.spec import is_adapter_provider'),
+    ('src/mobe/core/app/application/actors/lifecycle_ops.py', '        if is_adapter_provider(harness):'),
+    ('src/mobe/core/app/application/actors/lifecycle_ops.py', '                    removed.append(f"{adapter.provider}:{adapter.name}")'),
+    ('src/mobe/core/app/application/actors/lifecycle_ops.py', '                    if ((harness is None and target in {adapter.name, f"{adapter.provider}:{adapter.name}"})'),
+    ('src/mobe/core/app/application/actors/lifecycle_ops.py', '                            or (harness == adapter.provider and target == adapter.name)):'),
+    ('src/mobe/core/app/application/actors/lifecycle_ops.py', '                            removed.append(f"{adapter.provider}:{adapter.name}")'),
+    ('src/mobe/core/app/application/actors/lifecycle_ops.py', '            if not removed and not matched_adapter and not is_adapter_provider(harness):'),
+    ('src/mobe/core/app/application/actors/agent_start/__init__.py', 'from mobe.core.edge.adapters.platform.spec import is_adapter_provider'),
+    ('src/mobe/core/app/application/actors/agent_start/__init__.py', '        if is_adapter_provider(harness):'),
+    ('src/mobe/core/app/application/messaging/status/snapshots.py', 'from mobe.core.edge.adapters.platform.spec import is_adapter_provider'),
+    ('src/mobe/core/app/application/messaging/status/snapshots.py', '            if status.get("adapter") is not None or is_adapter_provider(status.get("runtime")):'),
 )
 
 # Published ``agent.provider.*`` wire methods and their legacy handler entry.
@@ -237,72 +237,72 @@ _RULES: tuple[tuple[str, str], ...] = (
     # The type-only facade keeps the existing public ProviderKeys alias after
     # interface.py was split to meet the structural line limit.
     (
-        r"^src/mobe/identity/impl/facade/types\.py$",
+        r"^src/mobe/core/app/identity_facade/types\.py$",
         r"^\s*from mobe\.identity\.impl\.provider_keys import ProviderKeys as ProviderKeys$",
     ),
-    *((r"^src/mobe/daemon/impl/request_catalog/setup/specs\.py$", f"^{re.escape(line)}$") for line in _SETUP_SECRET_WIRE_LINES),
-    (r"^src/mobe/daemon/impl/request_catalog/setup/probe\.py$",
+    *((r"^src/mobe/core/edge/api/request_catalog/setup/specs\.py$", f"^{re.escape(line)}$") for line in _SETUP_SECRET_WIRE_LINES),
+    (r"^src/mobe/core/edge/api/request_catalog/setup/probe\.py$",
      r'^METHOD = "agent\.secret\.provider-test"$'),
-    (r"^src/mobe/daemon/impl/cells/observability/model\.py$", r"^    provider_block: bool = False$"),
-    (r"^src/mobe/daemon/impl/cells/observability/reducer\.py$", r"^        elif facts\.provider_block:$"),
-    (r"^src/mobe/daemon/impl/composition/cell_observation/run_states\.py$", r"^\s+provider_block=bool\(blocks\.get\(entity\.uri, entity\.block is not None\)\)\)$"),
-    (r"^src/mobe/shell/impl/cli/output/status/__init__\.py$", r"^\s+(?:# A diagnostic label must never become a raw prompt/provider error renderer\.|text \+= \" provider-blocked=true\")$"),
+    (r"^src/mobe/core/domain/cells/observability/model\.py$", r"^    provider_block: bool = False$"),
+    (r"^src/mobe/core/domain/cells/observability/reducer\.py$", r"^        elif facts\.provider_block:$"),
+    (r"^src/mobe/core/app/composition/cell_observation/run_states\.py$", r"^\s+provider_block=bool\(blocks\.get\(entity\.uri, entity\.block is not None\)\)\)$"),
+    (r"^src/mobe/cli/output/status/__init__\.py$", r"^\s+(?:# A diagnostic label must never become a raw prompt/provider error renderer\.|text \+= \" provider-blocked=true\")$"),
     *((f"^{re.escape(path)}$", f"^{re.escape(line)}$") for path, line in _ADAPTER_PROVIDER_LINES),
     *((
         f"^src/mobe/{re.escape(path)}$",
         f".*{re.escape(term)}.*",
     ) for path, term in _SERVICE_GRANT_PROVIDER_LINES),
-    *((f"^{re.escape('src/mobe/daemon/impl/request_catalog/' + path)}$", f"^{re.escape(line)}$") for path, line in _NATIVE_AUTH_WIRE_LINES),
+    *((f"^{re.escape('src/mobe/core/edge/api/request_catalog/' + path)}$", f"^{re.escape(line)}$") for path, line in _NATIVE_AUTH_WIRE_LINES),
     *(
-        (r"^src/mobe/daemon/impl/request_catalog/agent/provider\.py$", f"^{re.escape(line)}$")
+        (r"^src/mobe/core/edge/api/request_catalog/agent/provider\.py$", f"^{re.escape(line)}$")
         for line in _AGENT_PROVIDER_WIRE_LINES
     ),
     *(
         (
-            r"^src/mobe/daemon/impl/request_catalog/agent/examples/__init__\.py$",
+            r"^src/mobe/core/edge/api/request_catalog/agent/examples/__init__\.py$",
             f"^{re.escape(line)}$",
         )
         for line in _M03_AGENT_PROVIDER_WIRE_LINES
     ),
     *(
-        (r"^src/mobe/daemon/impl/request_catalog/agent/lifecycle\.py$", f"^{re.escape(line)}$")
+        (r"^src/mobe/core/edge/api/request_catalog/agent/lifecycle\.py$", f"^{re.escape(line)}$")
         for line in _AGENT_LIFECYCLE_PROVIDER_LINES
     ),
     *(
-        (r"^src/mobe/daemon/impl/application/actors/agent_start/__init__\.py$", f"^{re.escape(line)}$")
+        (r"^src/mobe/core/app/application/actors/agent_start/__init__\.py$", f"^{re.escape(line)}$")
         for line in _AGENT_LIFECYCLE_OPS_PROVIDER_LINES
     ),
     *(
-        (r"^src/mobe/daemon/impl/request_catalog/agent/relations\.py$", f"^{re.escape(line)}$")
+        (r"^src/mobe/core/edge/api/request_catalog/agent/relations\.py$", f"^{re.escape(line)}$")
         for line in _RELATIONS_PROVIDER_LINES
     ),
     (
-        r"^src/mobe/daemon/impl/request_catalog/registry\.py$",
+        r"^src/mobe/core/edge/api/request_catalog/registry\.py$",
         r"^    from \.agent.provider import AGENT_PROVIDER_BINDINGS$",
     ),
     (
-        r"^src/mobe/daemon/impl/request_catalog/migration\.py$",
+        r"^src/mobe/core/edge/api/request_catalog/migration\.py$",
         r"^        '(?:agent\.provider\.(?:allow|revoke|status|default|login|logout)"
         r"|agent\.secret\.provider-(?:write|list|test)|user\.provider\.(?:list|login|logout|rotate))',$",
     ),
-    (r"^src/mobe/daemon/impl/user_agent/admin\.py$", r'^    "agent\.provider\.(?:login|logout)",$'),
-    (r"^src/mobe/daemon/impl/user_agent/admin\.py$", r'^    "agent\.provider\.revoke",$'),
+    (r"^src/mobe/core/domain/cells/user_agent/admin\.py$", r'^    "agent\.provider\.(?:login|logout)",$'),
+    (r"^src/mobe/core/domain/cells/user_agent/admin\.py$", r'^    "agent\.provider\.revoke",$'),
     (
-        r"^src/mobe/shell/impl/cli/commands/user/key\.py$",
+        r"^src/mobe/cli/commands/user/key\.py$",
         r"^from mobe\.shell\.impl\.cli\.commands\.agent\.provider\.commands import refuse_owner_key_in_worker_shell$",
     ),
     # Preserve the existing host credential filename in the export exclusion
     # set. This exact on-disk name must not be renamed or exported.
-    (r"^(?:src/mobe/daemon/impl/transfer/archive/bundle/_base\.py)$", r'^\s*"user-provider\.json",\s*$'),
+    (r"^(?:src/mobe/core/engine/transfer/archive/bundle/_base\.py)$", r'^\s*"user-provider\.json",\s*$'),
     # The archive envelope's docstring names the same legacy on-disk
     # ``user-provider`` entry (never a harness nickname).
-    (r"^(?:src/mobe/daemon/impl/transfer/archive/envelope\.py)$", r"user-provider"),
+    (r"^(?:src/mobe/core/engine/transfer/archive/envelope\.py)$", r"user-provider"),
     # The controlled Pi loader reads the provider/model a session recorded
     # (the pi SDK's own entry shape) and passes the explicit model-vendor
     # selection through pi's modelProvider field; "provider" here is the
     # model vendor, never a renamed harness.
     (
-        r"^(?:src/mobe/daemon/impl/harnesses/pi/resources/pi_controlled_loader\.mjs)$",
+        r"^(?:src/mobe/core/edge/adapters/harness/pi/resources/pi_controlled_loader\.mjs)$",
         r"recordedProvider|configuredProvider|session\.provider\.rebound|\.provider"
         r"|provider/model|provider calls|provider: \{ maxRetries",
     ),
@@ -310,27 +310,27 @@ _RULES: tuple[tuple[str, str], ...] = (
     # loader; "provider" names the vendor a session was rebound to, never a
     # renamed harness.
     (
-        r"^(?:src/mobe/daemon/impl/harnesses/pi/stderr_warnings\.py)$",
+        r"^(?:src/mobe/core/edge/adapters/harness/pi/stderr_warnings\.py)$",
         r"session's provider|session/provider/model|session\.provider\.rebound",
     ),
     # The daemon lifecycle launch preparation consumes the one model-vendor
     # effort codec; `provider` here is the module name, not a renamed harness.
     (
-        r"^(?:src/mobe/daemon/impl/application/actors/lifecycle_ops\.py)$",
-        re.escape("from mobe.daemon.impl.harnesses.model_provider import ("),
+        r"^(?:src/mobe/core/app/application/actors/lifecycle_ops\.py)$",
+        re.escape("from mobe.core.runtime.harness.model_provider import ("),
     ),
     # User-owned provider keys (#2195): "provider" is the model vendor whose
     # credential the key wraps -- the model-vendor meaning, never a renamed
     # harness. Domain strings and purposes are frozen wire values (R1 v1).
     (
-        r"^(?:src/mobe/identity/impl/provider_keys/(?:__init__|models|ports)\.py)$",
+        r"^(?:src/mobe/core/edge/adapters/provider/provider_keys/(?:__init__|models|ports)\.py)$",
         r"provider-key|def read_grant\(self, agent: str, provider: str\)",
     ),
     (
-        r"^(?:src/mobe/identity/impl/provider_keys/records\.py"
-        r"|src/mobe/daemon/impl/provider_keys/(?:[a-z_]+/)?[a-z_]+\.py"
-        r"|src/mobe/shell/impl/cli/commands/user/provider\.py"
-        r"|src/mobe/shell/impl/cli/commands/agent/provider/access\.py)$",
+        r"^(?:src/mobe/core/edge/adapters/provider/provider_keys/records\.py"
+        r"|src/mobe/core/edge/adapters/provider/provider_key_management/(?:[a-z_]+/)?[a-z_]+\.py"
+        r"|src/mobe/cli/commands/user/provider\.py"
+        r"|src/mobe/cli/commands/agent/provider/access\.py)$",
         r"provider",
     ),
     (
@@ -338,75 +338,75 @@ _RULES: tuple[tuple[str, str], ...] = (
         r"^\s*from mobe\.daemon\.impl\.provider_keys(?:\.[a-z_]+)* import [A-Za-z_, ()]+$",
     ),
     (
-        r"^src/mobe/daemon/impl/org/membership/owner_store\.py$",
+        r"^src/mobe/core/domain/cells/kinds/org/membership/owner_store\.py$",
         r"(?:provider_keys\.storage\.local|directory/provider-(?:keys|grants))",
     ),
     # The user-key docstrings name what they are NOT: the provider envelope,
     # grant, wrap and wire formats owned by provider_keys above.
     (
-        r"^(?:src/mobe/identity/impl/user_key/(?:crypto|purposes|encryption/(?:crypto|models|store))\.py)$",
+        r"^(?:src/mobe/core/domain/cells/kinds/user/user_key/(?:crypto|purposes|encryption/(?:crypto|models|store))\.py)$",
         r"provider (?:envelope|wrap|wire|rewrap)",
     ),
     (r"^(?:src/mobe/error/codes\.py)$", r"User-owned provider envelopes and grants"),
     # Planning validates the model with the launch's own validate_model_selection (#1224).
     # Planning validates the model with the launch's own validate_model_selection (#1224).
-    (r"^(?:src/mobe/daemon/impl/pac/contracts/workflow\.py)$", r"--provider|model_provider=|model_providers\.|harnesses\.model_provider import"),
+    (r"^(?:src/mobe/core/domain/pac/contracts/workflow\.py)$", r"--provider|model_provider=|model_providers\.|harnesses\.model_provider import"),
     # The launch-args merge keeps the model-vendor CLI option name (--provider)
     # as an option spelling; this is the vendor flag, not a renamed harness.
     (r"^(?:src/mobe/kernel/impl/facts/launch_spec/args\.py)$", r'"--provider": \("--provider", True\),'),
     # Workflow launch declarations use provider strictly as a model vendor,
     # separately from the harness field; static matrix selection preserves it.
-    (r"^(?:src/mobe/daemon/impl/pac/contracts/workflow\.py)$", r"choose tier OR explicit harness/provider/model|harness=choice.harness, provider=choice.provider, model=choice.model"),
+    (r"^(?:src/mobe/core/domain/pac/contracts/workflow\.py)$", r"choose tier OR explicit harness/provider/model|harness=choice.harness, provider=choice.provider, model=choice.model"),
     # `agent tiers probe`（plan F2）把 harness:provider:model 组合作为显式探测
     # 入参并在 tiers 视图中原样展示——这里的 provider 是模型厂商段，不是被
     # 改名的 harness（plan F2，2026-10-10）。
-    (r"^(?:src/mobe/shell/impl/cli/commands/agent/runtime/tiers\.py)$", r"provider"),
+    (r"^(?:src/mobe/cli/commands/agent/runtime/tiers\.py)$", r"provider"),
     # squire: "provider" is the correct term for a model vendor.
-    (r"^(?:src/mobe/daemon/impl/adapters/user_delivery/__init__\.py|src/mobe/daemon/impl/adapters/user_delivery/actor\.py|src/mobe/daemon/impl/adapters/user_delivery/ledger_actor\.py|src/mobe/daemon/impl/adapters/user_delivery/receiver\.py|src/mobe/daemon/impl/harnesses/probe\.py|src/mobe/identity/impl/users/runtime_capabilities\.py)$", r"provider"),
+    (r"^(?:src/mobe/core/domain/messaging/user_delivery/__init__\.py|src/mobe/core/domain/messaging/user_delivery/actor\.py|src/mobe/core/domain/messaging/user_delivery/ledger_actor\.py|src/mobe/core/domain/messaging/user_delivery/receiver\.py|src/mobe/core/runtime/harness/probe\.py|src/mobe/core/domain/cells/kinds/user/users/runtime_capabilities\.py)$", r"provider"),
     # provider_auth: the whole package is model-vendor OAuth terminology
     # (kimi-coding/openai-codex credential relogin), the same vocabulary
     # class as squire's — no harness is renamed here.
-    (r"^(?:src/mobe/identity/interface\.py|src/mobe/identity/impl/provider_auth/__init__\.py|src/mobe/identity/impl/provider_auth/actor/__init__\.py|src/mobe/identity/impl/provider_auth/actor/_authority\.py|src/mobe/identity/impl/provider_auth/actor/_base\.py|src/mobe/identity/impl/provider_auth/actor/_episode\.py|src/mobe/identity/impl/provider_auth/classification\.py|src/mobe/identity/impl/provider_auth/coordinator/__init__\.py|src/mobe/identity/impl/provider_auth/coordinator/_base\.py|src/mobe/identity/impl/provider_auth/coordinator/_coordinator\.py|src/mobe/identity/impl/provider_auth/helper\.py|src/mobe/identity/impl/provider_auth/pi_device_login\.mjs)$", r"provider"),
+    (r"^(?:src/mobe/identity/interface\.py|src/mobe/core/edge/adapters/provider/provider_auth/__init__\.py|src/mobe/core/edge/adapters/provider/provider_auth/actor/__init__\.py|src/mobe/core/edge/adapters/provider/provider_auth/actor/_authority\.py|src/mobe/core/edge/adapters/provider/provider_auth/actor/_base\.py|src/mobe/core/edge/adapters/provider/provider_auth/actor/_episode\.py|src/mobe/core/edge/adapters/provider/provider_auth/classification\.py|src/mobe/core/edge/adapters/provider/provider_auth/coordinator/__init__\.py|src/mobe/core/edge/adapters/provider/provider_auth/coordinator/_base\.py|src/mobe/core/edge/adapters/provider/provider_auth/coordinator/_coordinator\.py|src/mobe/core/edge/adapters/provider/provider_auth/helper\.py|src/mobe/core/edge/adapters/provider/provider_auth/pi_device_login\.mjs)$", r"provider"),
     # availability_loud: this module exists to name the model-vendor
     # availability policy and its notification vocabulary; "provider" is the
     # subject of the policy, not a renamed harness.
-    (r"^(?:src/mobe/daemon/impl/correlation/availability_loud\.py)$", r"provider"),
+    (r"^(?:src/mobe/core/app/correlation/availability_loud\.py)$", r"provider"),
     # Fail-loud wiring names the retained owner channel and explains why the
     # raw vendor error text is not copied into a sender-facing notice.
     (
-        r"^(?:src/mobe/daemon/impl/runtime/forwards\.py)$",
+        r"^(?:src/mobe/core/app/runtime/forwards\.py)$",
         r"provider-auth alerts|raw provider text",
     ),
     # PAC says in prose that a diagnostic mark no longer precedes launch.
-    (r"^(?:src/mobe/daemon/impl/pac/actors/coordinator/types\.py)$", r"marked provider is still launched"),
+    (r"^(?:src/mobe/core/domain/pac/actors/coordinator/types\.py)$", r"marked provider is still launched"),
     # The harness seams that carry the provider_auth observer name it in
     # comments/signatures; the observer is model-vendor failure handling.
-    (r"^(?:src/mobe/daemon/impl/harnesses/runtime/launcher\.py|src/mobe/daemon/impl/harnesses/streaming/failure\.py|src/mobe/daemon/impl/harnesses/streaming/process\.py|src/mobe/daemon/impl/harnesses/streaming/protocol\.py|src/mobe/daemon/impl/harnesses/pi/rpc_process\.py|src/mobe/daemon/impl/harnesses/pi/rpc_client\.py|src/mobe/daemon/impl/harnesses/pi/messages\.py)$", r"provider_auth"),
+    (r"^(?:src/mobe/core/runtime/harness/runtime/launcher\.py|src/mobe/core/runtime/harness/streaming/failure\.py|src/mobe/core/runtime/harness/streaming/process\.py|src/mobe/core/runtime/harness/streaming/protocol\.py|src/mobe/core/edge/adapters/harness/pi/rpc_process\.py|src/mobe/core/edge/adapters/harness/pi/rpc_client\.py|src/mobe/core/edge/adapters/harness/pi/messages\.py)$", r"provider_auth"),
     # streaming.py hosts the observer Protocol, whose fields use the squire
     # model-vendor vocabulary (provider/model).
-    (r"^(?:src/mobe/daemon/impl/harnesses/streaming/protocol\.py|src/mobe/daemon/impl/harnesses/streaming/process\.py)$", r"provider/model/name|provider: str \| None"),
+    (r"^(?:src/mobe/core/runtime/harness/streaming/protocol\.py|src/mobe/core/runtime/harness/streaming/process\.py)$", r"provider/model/name|provider: str \| None"),
     (
-        r"^(?:src/mobe/daemon/impl/harnesses/agy/(?:acp_client|process|projection|protocol)\.py)$",
+        r"^(?:src/mobe/core/edge/adapters/harness/agy/(?:acp_client|process|projection|protocol)\.py)$",
         r"model_provider|provider_environment|provider_error|model provider|agy provider",
     ),
     (
-        r"^src/mobe/daemon/impl/harnesses/runtime/launcher\.py$",
+        r"^src/mobe/core/runtime/harness/runtime/launcher\.py$",
         r"^(?:from mobe\.daemon\.impl\.harnesses\.model_provider import agy_provider_environment|        agy_provider_environment\()$",
     ),
     # daemon composition wires the provider_auth coordinator.
-    (r"^(?:src/mobe/daemon/impl/application/__init__\.py|src/mobe/daemon/impl/application/restore\.py|src/mobe/daemon/impl/application/shutdown\.py|src/mobe/daemon/impl/application/startup\.py|src/mobe/daemon/impl/application/wiring/transport\.py|src/mobe/daemon/impl/application/actors/agents_admin/registry_ops\.py|src/mobe/daemon/impl/application/actors/agents_registry\.py|src/mobe/daemon/impl/application/actors/lifecycle_ops\.py|src/mobe/daemon/impl/application/actors/agent_start/__init__\.py|src/mobe/daemon/impl/application/actors/routines\.py|src/mobe/daemon/impl/application/actors/sessions/registry\.py|src/mobe/daemon/impl/application/actors/transfer\.py|src/mobe/daemon/impl/application/messaging/visibility\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/queries\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/send\.py)$", r"provider_auth|provider\.auth\.|provider-auth"),
+    (r"^(?:src/mobe/core/app/application/__init__\.py|src/mobe/core/app/application/restore\.py|src/mobe/core/app/application/shutdown\.py|src/mobe/core/app/application/startup\.py|src/mobe/core/app/application/wiring/transport\.py|src/mobe/core/app/application/actors/agents_admin/registry_ops\.py|src/mobe/core/app/application/actors/agents_registry\.py|src/mobe/core/app/application/actors/lifecycle_ops\.py|src/mobe/core/app/application/actors/agent_start/__init__\.py|src/mobe/core/app/application/actors/routines\.py|src/mobe/core/app/application/actors/sessions/registry\.py|src/mobe/core/app/application/actors/transfer\.py|src/mobe/core/app/application/messaging/visibility\.py|src/mobe/core/app/application/messaging/inbox_surface/queries\.py|src/mobe/core/app/application/messaging/inbox_surface/send\.py)$", r"provider_auth|provider\.auth\.|provider-auth"),
     # The same startup phase name, moved into the shared phase enum (#26); only
     # that one member line, whose value the daemon emits unchanged.
     (r"^(?:src/mobe/kernel/impl/contracts/daemon/daemon_diagnostics\.py)$", r'^\s*RESTORE_PROVIDER_AUTH = "restore-provider-auth"$'),
     # alert.py's shared notify_owner docstring names the provider-auth
     # relogin feature as its first reuse caller.
-    (r"^src/mobe/daemon/impl/autoupdate/alert\.py$", r"provider-auth"),
+    (r"^src/mobe/core/app/autoupdate/alert\.py$", r"provider-auth"),
     # CAPMX matrix uses the exact Squire harness/vendor/model billing key.
-    (r"^(?:src/mobe/daemon/impl/dispatch/matrix\.py|src/mobe/kernel/impl/facts/tier_vocab\.py)$", r"provider"),
+    (r"^(?:src/mobe/core/domain/messaging/dispatch/matrix\.py|src/mobe/kernel/impl/facts/tier_vocab\.py)$", r"provider"),
     # Runtime facts on entities: narrowly allow the model-vendor plumbing,
     # not a return to calling a harness a provider.
     (
-        r"^(?:src/mobe/daemon/impl/application/__init__\.py|src/mobe/daemon/impl/application/restore\.py|src/mobe/daemon/impl/application/shutdown\.py|src/mobe/daemon/impl/application/startup\.py|src/mobe/daemon/impl/application/wiring/transport\.py|src/mobe/daemon/impl/application/actors/agents_admin/registry_ops\.py|src/mobe/daemon/impl/application/actors/agents_registry\.py|src/mobe/daemon/impl/application/actors/lifecycle_ops\.py|src/mobe/daemon/impl/application/actors/agent_start/__init__\.py|src/mobe/daemon/impl/application/actors/routines\.py|src/mobe/daemon/impl/application/actors/sessions/registry\.py|src/mobe/daemon/impl/application/actors/transfer\.py|src/mobe/daemon/impl/application/messaging/visibility\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/queries\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/send\.py)$",
+        r"^(?:src/mobe/core/app/application/__init__\.py|src/mobe/core/app/application/restore\.py|src/mobe/core/app/application/shutdown\.py|src/mobe/core/app/application/startup\.py|src/mobe/core/app/application/wiring/transport\.py|src/mobe/core/app/application/actors/agents_admin/registry_ops\.py|src/mobe/core/app/application/actors/agents_registry\.py|src/mobe/core/app/application/actors/lifecycle_ops\.py|src/mobe/core/app/application/actors/agent_start/__init__\.py|src/mobe/core/app/application/actors/routines\.py|src/mobe/core/app/application/actors/sessions/registry\.py|src/mobe/core/app/application/actors/transfer\.py|src/mobe/core/app/application/messaging/visibility\.py|src/mobe/core/app/application/messaging/inbox_surface/queries\.py|src/mobe/core/app/application/messaging/inbox_surface/send\.py)$",
         r"provider=(?:launch|spec)\.model_provider|provider=option_value"
         r"|existing_agent\.provider|provider: str \| None = None"
         r"|interactive=interactive, provider=provider",
@@ -415,7 +415,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # Agent remains on the same harness. These exact lines preserve that field;
     # they do not use provider as a synonym for harness.
     (
-        r"^src/mobe/daemon/impl/application/actors/agents_registry\.py$",
+        r"^src/mobe/core/app/application/actors/agents_registry\.py$",
         r"effective_provider|^\s*provider\s*$|if provider is not None"
         r"|agent\.provider if same_harness|provider=effective_provider",
     ),
@@ -424,7 +424,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # deliveries; the prose keeps "provider said nothing" distinct from "no
     # record at all" and explains why the field stays provider-scoped.
     (
-        r"^(?:src/mobe/daemon/impl/application/__init__\.py|src/mobe/daemon/impl/application/restore\.py|src/mobe/daemon/impl/application/shutdown\.py|src/mobe/daemon/impl/application/startup\.py|src/mobe/daemon/impl/application/wiring/transport\.py|src/mobe/daemon/impl/application/actors/agents_admin/registry_ops\.py|src/mobe/daemon/impl/application/actors/agents_registry\.py|src/mobe/daemon/impl/application/actors/lifecycle_ops\.py|src/mobe/daemon/impl/application/actors/agent_start/__init__\.py|src/mobe/daemon/impl/application/actors/routines\.py|src/mobe/daemon/impl/application/actors/sessions/registry\.py|src/mobe/daemon/impl/application/actors/transfer\.py|src/mobe/daemon/impl/application/messaging/visibility\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/queries\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/send\.py)$",
+        r"^(?:src/mobe/core/app/application/__init__\.py|src/mobe/core/app/application/restore\.py|src/mobe/core/app/application/shutdown\.py|src/mobe/core/app/application/startup\.py|src/mobe/core/app/application/wiring/transport\.py|src/mobe/core/app/application/actors/agents_admin/registry_ops\.py|src/mobe/core/app/application/actors/agents_registry\.py|src/mobe/core/app/application/actors/lifecycle_ops\.py|src/mobe/core/app/application/actors/agent_start/__init__\.py|src/mobe/core/app/application/actors/routines\.py|src/mobe/core/app/application/actors/sessions/registry\.py|src/mobe/core/app/application/actors/transfer\.py|src/mobe/core/app/application/messaging/visibility\.py|src/mobe/core/app/application/messaging/inbox_surface/queries\.py|src/mobe/core/app/application/messaging/inbox_surface/send\.py)$",
         r"sender's provider reported|as its provider reported|providerMetadata"
         r"|provider reports no origin|provider-reported origin|provider said nothing"
         r"|provider-scoped|isinstance\(provider, str\) and provider",
@@ -436,67 +436,67 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"^src/", r'"provider'),
     # The provider_metadata field is coupled to the "providerMetadata" wire
     # key carried by adapter deliveries.
-    (r"^(?:src/mobe/daemon/impl/adapters/lark/contracts/wire\.py|src/mobe/daemon/impl/adapters/lark/inbound/pipeline\.py|src/mobe/daemon/impl/adapters/lark/inbound/reconcile\.py|src/mobe/daemon/impl/adapters/lark/runtime/statuses\.py|src/mobe/daemon/impl/adapters/lark/ports/ports\.py|src/mobe/daemon/impl/adapters/lark/worker/daemon_link\.py|src/mobe/daemon/impl/adapters/lark/state/recovery\.py|src/mobe/daemon/impl/adapters/lark/state/store\.py)$", r"provider_metadata"),
+    (r"^(?:src/mobe/core/edge/adapters/platform/lark/contracts/wire\.py|src/mobe/core/edge/adapters/platform/lark/inbound/pipeline\.py|src/mobe/core/edge/adapters/platform/lark/inbound/reconcile\.py|src/mobe/core/edge/adapters/platform/lark/runtime/statuses\.py|src/mobe/core/edge/adapters/platform/lark/ports/ports\.py|src/mobe/core/edge/adapters/platform/lark/worker/daemon_link\.py|src/mobe/core/edge/adapters/platform/lark/state/recovery\.py|src/mobe/core/edge/adapters/platform/lark/state/store\.py)$", r"provider_metadata"),
     # squire probe CLI surface in cli.py: harness:provider:model combos are
     # model-vendor terminology.
     (
-        r"^(?:src/mobe/shell/impl/cli/commands/agent/runtime/start\.py|src/mobe/shell/impl/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/shell/impl/cli/commands/agent/runtime/claude\.py|src/mobe/shell/impl/cli/commands/agent/runtime/sessions\.py|src/mobe/shell/impl/cli/commands/login/commands\.py)$",
+        r"^(?:src/mobe/cli/commands/agent/runtime/start\.py|src/mobe/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/cli/commands/agent/runtime/claude\.py|src/mobe/cli/commands/agent/runtime/sessions\.py|src/mobe/cli/commands/login/commands\.py)$",
         r"harness:provider:model|provider, model = parts|provider or None"
         r"|capability\.provider|harness/provider/model|provider may be empty",
     ),
     # Legacy wire-format prose describing the pre-v1 on-disk layout.
     (r"^src/", r"provider array|provider/name|\.provider must be|requires providers"),
     # capabilities.py discusses model vendors on purpose (MODEL_SELECT).
-    (r"^(?:src/mobe/daemon/impl/harnesses/capabilities\.py|src/mobe/kernel/impl/facts/capabilities\.py)$", r"provider"),
+    (r"^(?:src/mobe/core/runtime/harness/capabilities\.py|src/mobe/kernel/impl/facts/capabilities\.py)$", r"provider"),
     # The Agent entity stores a model-vendor preference (agent-entity design
     # §3), reusing squire's RuntimeCapability(harness, provider, model)
     # vocabulary rather than inventing a second word for the same thing.
-    (r"^(?:src/mobe/identity/impl/agents/__init__\.py|src/mobe/identity/impl/agents/actor/__init__\.py|src/mobe/identity/impl/agents/actor/_base\.py|src/mobe/identity/impl/agents/actor/_core\.py|src/mobe/identity/impl/agents/actor/_generation_dispatch\.py|src/mobe/identity/impl/agents/actor/_generation_ops\.py|src/mobe/identity/impl/agents/actor/ports\.py|src/mobe/identity/impl/agents/home/__init__\.py|src/mobe/identity/impl/agents/home/config\.py|src/mobe/identity/impl/agents/home/environment\.py|src/mobe/identity/impl/agents/home/provisioner\.py|src/mobe/identity/impl/agents/migration/__init__\.py|src/mobe/identity/impl/agents/migration/_base\.py|src/mobe/identity/impl/agents/migration/_bindings\.py|src/mobe/identity/impl/agents/migration/actor\.py|src/mobe/identity/impl/agents/migration/coordinator\.py|src/mobe/identity/impl/agents/migration/entry\.py|src/mobe/identity/impl/agents/migration/migration-support-matrix\.json|src/mobe/identity/impl/agents/registry/__init__\.py|src/mobe/identity/impl/agents/registry/_base\.py|src/mobe/identity/impl/agents/registry/_core\.py|src/mobe/identity/impl/agents/registry/_home_create\.py|src/mobe/identity/impl/agents/registry/_lifecycle\.py|src/mobe/identity/impl/agents/registry/_records\.py|src/mobe/identity/impl/agents/runtime/__init__\.py|src/mobe/identity/impl/agents/runtime/capabilities\.py|src/mobe/identity/impl/agents/runtime/context\.py|src/mobe/identity/impl/agents/runtime/enforcement\.py|src/mobe/identity/impl/agents/runtime/grants\.py|src/mobe/identity/impl/agents/runtime/secrets\.py|src/mobe/identity/impl/agents/runtime/visibility\.py|src/mobe/identity/impl/agents/state/__init__\.py|src/mobe/identity/impl/agents/state/activity\.py|src/mobe/identity/impl/agents/state/keep_actor\.py|src/mobe/identity/impl/agents/state/liveness\.py|src/mobe/identity/impl/agents/state/read_port\.py|src/mobe/identity/impl/agents/state/worker_proxy\.py|src/mobe/identity/impl/agents/state/worker_state\.py)$", r"provider"),
+    (r"^(?:src/mobe/core/domain/cells/kinds/agent/__init__\.py|src/mobe/core/domain/cells/kinds/agent/actor/__init__\.py|src/mobe/core/domain/cells/kinds/agent/actor/_base\.py|src/mobe/core/domain/cells/kinds/agent/actor/_core\.py|src/mobe/core/domain/cells/kinds/agent/actor/_generation_dispatch\.py|src/mobe/core/domain/cells/kinds/agent/actor/_generation_ops\.py|src/mobe/core/domain/cells/kinds/agent/actor/ports\.py|src/mobe/core/runtime/agent/home/__init__\.py|src/mobe/core/runtime/agent/home/config\.py|src/mobe/core/runtime/agent/home/environment\.py|src/mobe/core/runtime/agent/home/provisioner\.py|src/mobe/core/domain/cells/kinds/agent/migration/__init__\.py|src/mobe/core/domain/cells/kinds/agent/migration/_base\.py|src/mobe/core/domain/cells/kinds/agent/migration/_bindings\.py|src/mobe/core/domain/cells/kinds/agent/migration/actor\.py|src/mobe/core/domain/cells/kinds/agent/migration/coordinator\.py|src/mobe/core/domain/cells/kinds/agent/migration/entry\.py|src/mobe/core/domain/cells/kinds/agent/migration/migration-support-matrix\.json|src/mobe/core/domain/cells/kinds/agent/registry/__init__\.py|src/mobe/core/domain/cells/kinds/agent/registry/_base\.py|src/mobe/core/domain/cells/kinds/agent/registry/_core\.py|src/mobe/core/domain/cells/kinds/agent/registry/_home_create\.py|src/mobe/core/domain/cells/kinds/agent/registry/_lifecycle\.py|src/mobe/core/domain/cells/kinds/agent/registry/_records\.py|src/mobe/core/domain/cells/kinds/agent/runtime/__init__\.py|src/mobe/core/domain/cells/kinds/agent/runtime/capabilities\.py|src/mobe/core/domain/cells/kinds/agent/runtime/context\.py|src/mobe/core/domain/cells/kinds/agent/runtime/enforcement\.py|src/mobe/core/domain/cells/kinds/agent/runtime/grants\.py|src/mobe/core/domain/cells/kinds/agent/runtime/secrets\.py|src/mobe/core/domain/cells/kinds/agent/runtime/visibility\.py|src/mobe/core/domain/cells/kinds/agent/state/__init__\.py|src/mobe/core/domain/cells/kinds/agent/state/activity\.py|src/mobe/core/domain/cells/kinds/agent/state/keep_actor\.py|src/mobe/core/domain/cells/kinds/agent/state/liveness\.py|src/mobe/core/domain/cells/kinds/agent/state/read_port\.py|src/mobe/core/domain/cells/kinds/agent/state/worker_proxy\.py|src/mobe/core/domain/cells/kinds/agent/state/worker_state\.py)$", r"provider"),
     # Composition projects that same Agent model-vendor field without changing
     # its meaning.
-    (r"^(?:src/mobe/daemon/impl/composition/views\.py)$", r"provider"),
+    (r"^(?:src/mobe/core/app/composition/views\.py)$", r"provider"),
     # `mobe agent create --provider` is that same field's CLI surface, and the
     # daemon glue forwards that one field through to the registry.
     (
-        r"^(?:src/mobe/shell/impl/cli/commands/agent/runtime/start\.py|src/mobe/shell/impl/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/shell/impl/cli/commands/agent/runtime/claude\.py|src/mobe/shell/impl/cli/commands/agent/runtime/sessions\.py|src/mobe/shell/impl/cli/commands/login/commands\.py)$",
+        r"^(?:src/mobe/cli/commands/agent/runtime/start\.py|src/mobe/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/cli/commands/agent/runtime/claude\.py|src/mobe/cli/commands/agent/runtime/sessions\.py|src/mobe/cli/commands/login/commands\.py)$",
         r"--provider|Model vendor|provider: str \| None = typer\.Option"
         r"|if provider is not None",
     ),
     (
-        r"^(?:src/mobe/daemon/impl/application/__init__\.py|src/mobe/daemon/impl/application/restore\.py|src/mobe/daemon/impl/application/shutdown\.py|src/mobe/daemon/impl/application/startup\.py|src/mobe/daemon/impl/application/wiring/transport\.py|src/mobe/daemon/impl/application/actors/agents_admin/registry_ops\.py|src/mobe/daemon/impl/application/actors/agents_registry\.py|src/mobe/daemon/impl/application/actors/lifecycle_ops\.py|src/mobe/daemon/impl/application/actors/agent_start/__init__\.py|src/mobe/daemon/impl/application/actors/routines\.py|src/mobe/daemon/impl/application/actors/sessions/registry\.py|src/mobe/daemon/impl/application/actors/transfer\.py|src/mobe/daemon/impl/application/messaging/visibility\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/queries\.py|src/mobe/daemon/impl/application/messaging/inbox_surface/send\.py)$",
+        r"^(?:src/mobe/core/app/application/__init__\.py|src/mobe/core/app/application/restore\.py|src/mobe/core/app/application/shutdown\.py|src/mobe/core/app/application/startup\.py|src/mobe/core/app/application/wiring/transport\.py|src/mobe/core/app/application/actors/agents_admin/registry_ops\.py|src/mobe/core/app/application/actors/agents_registry\.py|src/mobe/core/app/application/actors/lifecycle_ops\.py|src/mobe/core/app/application/actors/agent_start/__init__\.py|src/mobe/core/app/application/actors/routines\.py|src/mobe/core/app/application/actors/sessions/registry\.py|src/mobe/core/app/application/actors/transfer\.py|src/mobe/core/app/application/messaging/visibility\.py|src/mobe/core/app/application/messaging/inbox_surface/queries\.py|src/mobe/core/app/application/messaging/inbox_surface/send\.py)$",
         r"provider=_optional_string_param|choice\.provider|modelProvider",
     ),
     # Accepted #425 matrix vocabulary and its PAC launch adapters all carry
     # Squire's model-vendor field; none rename a harness to provider.
     (
-        r"^(?:src/mobe/daemon/impl/dispatch/matrix\.py|src/mobe/kernel/impl/facts/tier_vocab\.py)$",
+        r"^(?:src/mobe/core/domain/messaging/dispatch/matrix\.py|src/mobe/kernel/impl/facts/tier_vocab\.py)$",
         r"provider: str|def provider|provider\)|provider, model|provider \(None\)"
         r"|candidate\.provider|selected\.provider",
     ),
     (
-        r"^(?:src/mobe/daemon/impl/pac/actors/coordinator/types\.py)$",
+        r"^(?:src/mobe/core/domain/pac/actors/coordinator/types\.py)$",
         r"provider: str|self\.provider|\"provider\"|value\.get\(\"provider\"\)"
         r"|choice\.provider|provider=provider|provider =",
     ),
-    (r"^(?:src/mobe/daemon/impl/pac/actors/daemon\.py)$", r"model_provider|launch\.provider"),
+    (r"^(?:src/mobe/core/domain/pac/actors/daemon\.py)$", r"model_provider|launch\.provider"),
     # The management facade projects Squire's model-vendor field, while the
     # changed-field token is a frozen public wire value.
     (
-        r"^(?:src/mobe/daemon/impl/operations/management\.py)$",
+        r"^(?:src/mobe/core/app/operations/management\.py)$",
         r"model_provider|\"desiredState\.providers\"",
     ),
     # Public harness model selection is the same model-vendor concept. Keep
     # the whitelist pinned to the adapter modules that translate it; a new
     # ``provider`` hit elsewhere still fails this guard.
     (
-        r"^(?:src/mobe/daemon/interface\.py|src/mobe/daemon/impl/harnesses/agent_sdk/__init__\.py|src/mobe/daemon/impl/harnesses/agy/(?:acp_client|process|projection|protocol)\.py|src/mobe/daemon/impl/harnesses/claude/__init__\.py|src/mobe/daemon/impl/harnesses/codex/app_server\.py|src/mobe/daemon/impl/harnesses/codex/client\.py|src/mobe/daemon/impl/harnesses/codex/native_env\.py|src/mobe/daemon/impl/harnesses/codex/launch/inputs\.py|src/mobe/daemon/impl/harnesses/codex/launch/validation\.py|src/mobe/daemon/impl/harnesses/codex/process\.py|src/mobe/daemon/impl/harnesses/codex/carrier\.py|src/mobe/daemon/impl/harnesses/codex/settlement\.py|src/mobe/daemon/impl/harnesses/pi/__init__\.py|src/mobe/daemon/impl/harnesses/pi/rpc_client\.py|src/mobe/daemon/impl/harnesses/pi/rpc_process\.py|src/mobe/daemon/impl/harnesses/pi/messages\.py|src/mobe/daemon/impl/harnesses/model_provider\.py)$",
+        r"^(?:src/mobe/daemon/interface\.py|src/mobe/core/edge/adapters/harness/agent_sdk/__init__\.py|src/mobe/core/edge/adapters/harness/agy/(?:acp_client|process|projection|protocol)\.py|src/mobe/core/edge/adapters/harness/claude/__init__\.py|src/mobe/core/edge/adapters/harness/codex/app_server\.py|src/mobe/core/edge/adapters/harness/codex/client\.py|src/mobe/core/edge/adapters/harness/codex/native_env\.py|src/mobe/core/edge/adapters/harness/codex/launch/inputs\.py|src/mobe/core/edge/adapters/harness/codex/launch/validation\.py|src/mobe/core/edge/adapters/harness/codex/process\.py|src/mobe/core/edge/adapters/harness/codex/carrier\.py|src/mobe/core/edge/adapters/harness/codex/settlement\.py|src/mobe/core/edge/adapters/harness/pi/__init__\.py|src/mobe/core/edge/adapters/harness/pi/rpc_client\.py|src/mobe/core/edge/adapters/harness/pi/rpc_process\.py|src/mobe/core/edge/adapters/harness/pi/messages\.py|src/mobe/core/runtime/harness/model_provider\.py)$",
         r"provider",
     ),
     # P23-pi's SDK bridge carries only the explicit model-vendor selection
     # from HarnessLaunchSpec/Pi settings into Pi's modelProvider field.  Root,
     # trust, loader, and session identities remain named separately.
     (
-        r"^(?:src/mobe/daemon/impl/harnesses/pi/loader\.py)$",
+        r"^(?:src/mobe/core/edge/adapters/harness/pi/loader\.py)$",
         r"default_provider|--provider|model_provider|modelProvider|model provider",
     ),
     # Card 260: the providerError category.  pi_rpc.py quotes the model
@@ -506,7 +506,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # so the allowance is pinned to exactly those identifiers -- prose in
     # these two modules says "model vendor" / "model backend" instead.
     (
-        r"^(?:src/mobe/daemon/impl/harnesses/turn_delivery/turn/turn_runtime\.py|src/mobe/daemon/impl/harnesses/turn_delivery/turn/__init__\.py|src/mobe/daemon/impl/harnesses/streaming/process\.py|src/mobe/daemon/impl/harnesses/streaming/protocol\.py|src/mobe/daemon/impl/harnesses/streaming/failure\.py)$",
+        r"^(?:src/mobe/core/runtime/harness/turn_delivery/turn/turn_runtime\.py|src/mobe/core/runtime/harness/turn_delivery/turn/__init__\.py|src/mobe/core/runtime/harness/streaming/process\.py|src/mobe/core/runtime/harness/streaming/protocol\.py|src/mobe/core/runtime/harness/streaming/failure\.py)$",
         r"_TERMINAL_PROVIDER_ERROR_MARKERS|provider_failure_is_terminal"
         r"|_turn_provider_error|provider_error|providerError",
     ),
@@ -514,24 +514,24 @@ _RULES: tuple[tuple[str, str], ...] = (
     # field as model_provider / modelProvider, distinct from the legacy
     # harness-valued wire key ``provider``.
     (
-        r"^(?:src/mobe/kernel/impl/facts/launch_spec/spec\.py|src/mobe/daemon/impl/desired_state/documents\.py|src/mobe/daemon/impl/desired_state/sqlite\.py|src/mobe/daemon/impl/harnesses/actor/contracts\.py|src/mobe/daemon/impl/harnesses/runtime/ports\.py|src/mobe/daemon/impl/lifecycle_manager/steps\.py)$",
+        r"^(?:src/mobe/kernel/impl/facts/launch_spec/spec\.py|src/mobe/core/runtime/agent/desired_state/documents\.py|src/mobe/core/runtime/agent/desired_state/sqlite\.py|src/mobe/core/runtime/harness/actor/contracts\.py|src/mobe/core/runtime/harness/runtime/ports\.py|src/mobe/core/app/lifecycle_manager/steps\.py)$",
         r"model_provider|modelProvider|provider`` remains the harness",
     ),
     (
-        r"^src/mobe/daemon/impl/application/messaging/status/snapshots\.py$",
+        r"^src/mobe/core/app/application/messaging/status/snapshots\.py$",
         r"^                or target\.harness\.model_provider != agent\.provider$",
     ),
     # Operator restart guidance renders the persisted model-vendor choice as
     # the public `mobe agent start --provider` flag; it never renames a harness.
     (
-        r"^src/mobe/daemon/impl/application/messaging/operator_alarm\.py$",
+        r"^src/mobe/core/app/application/messaging/operator_alarm\.py$",
         r"model_provider|--provider|harness/provider/model",
     ),
     # ``mobe agent start --provider`` plumbing in the shared CLI. Match only the
     # model-provider identifiers introduced by that path, not every provider
     # spelling in cli.py.
     (
-        r"^(?:src/mobe/shell/impl/cli/commands/agent/runtime/start\.py|src/mobe/shell/impl/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/shell/impl/cli/commands/agent/runtime/claude\.py|src/mobe/shell/impl/cli/commands/agent/runtime/sessions\.py|src/mobe/shell/impl/cli/commands/login/commands\.py)$",
+        r"^(?:src/mobe/cli/commands/agent/runtime/start\.py|src/mobe/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/cli/commands/agent/runtime/claude\.py|src/mobe/cli/commands/agent/runtime/sessions\.py|src/mobe/cli/commands/login/commands\.py)$",
         r"model_provider|provider_(?:spec|environment|args|argv)"
         r"|provider=model_provider|provider: str \| None = None"
         r"|harnesses\.model_provider|modelProvider",
@@ -542,11 +542,11 @@ _RULES: tuple[tuple[str, str], ...] = (
     # the first-run apply path reaches the same operation. Matched as the two
     # literal spellings the squire surface uses, not as a bare `provider`.
     (
-        r"^(?:src/mobe/shell/impl/cli/commands/agent/runtime/start\.py|src/mobe/shell/impl/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/shell/impl/cli/commands/agent/runtime/claude\.py|src/mobe/shell/impl/cli/commands/agent/runtime/sessions\.py|src/mobe/shell/impl/cli/commands/login/commands\.py)$",
+        r"^(?:src/mobe/cli/commands/agent/runtime/start\.py|src/mobe/cli/commands/agent/(?:admin|create|grant|home|restore|secret)\.py|src/mobe/cli/commands/agent/runtime/claude\.py|src/mobe/cli/commands/agent/runtime/sessions\.py|src/mobe/cli/commands/login/commands\.py)$",
         r'provider: str = "deepseek"|provider=provider,',
     ),
     (
-        r"^(?:src/mobe/shell/impl/cli/commands/agent/runtime/interactive\.py)$",
+        r"^(?:src/mobe/cli/commands/agent/runtime/interactive\.py)$",
         r"model_provider|--provider",
     ),
     (
@@ -557,11 +557,11 @@ _RULES: tuple[tuple[str, str], ...] = (
     # is gone — collected by ``profile.controlPlane.kind`` (D-U2-3, design
     # §9.6). This is the opposite of a provider regression: the module must
     # be able to name the retired flag while explaining its replacement.
-    (r"^src/mobe/shell/impl/login/flow\.py$", r"--provider"),
+    (r"^src/mobe/core/app/login/flow\.py$", r"--provider"),
     # OIDC calls the remote issuer the identity provider. ROUND 5 requires
     # this exact operator-facing diagnosis when its ``sub`` shape is unknown.
     (
-        r"^src/mobe/shell/impl/login/oidc\.py$",
+        r"^src/mobe/core/app/login/oidc\.py$",
         r"identity provider returned an id format mobe does not recognise",
     ),
     # `agent provider login` (Allen 2026-10-14): the feature's public surface
@@ -569,14 +569,14 @@ _RULES: tuple[tuple[str, str], ...] = (
     # `agent tiers probe` and squire's own modules already do. The command
     # spelling is operator-facing, so the word is part of the contract here
     # rather than a renamed harness.
-    (r"^src/mobe/shell/impl/cli/commands/agent/provider/.*\.py$", r"provider"),
-    (r"^src/mobe/daemon/impl/application/actors/agents_admin/provider_credential\.py$", r"provider"),
+    (r"^src/mobe/cli/commands/agent/provider/.*\.py$", r"provider"),
+    (r"^src/mobe/core/app/application/actors/agents_admin/provider_credential\.py$", r"provider"),
     (
-        r"^src/mobe/daemon/impl/application/actors/agents_admin/registry_ops\.py$",
+        r"^src/mobe/core/app/application/actors/agents_admin/registry_ops\.py$",
         r"agent\.provider\.login|handle_provider_login|provider_login|provider_credential",
     ),
     (
-        r"^src/mobe/daemon/impl/ipc/router\.py$",
+        r"^src/mobe/core/edge/api/ipc/router\.py$",
         r'^\s*"agent\.provider\.(?:login|logout|default)",\s*$'
         r"|^\s*return self\._handle_agent_provider\(method, params, operator=operator\)\s*$",
     ),
@@ -591,20 +591,20 @@ _RULES: tuple[tuple[str, str], ...] = (
     # `agent create` seeds the new agent through the provider-login package and
     # its help names that command and its revoke path. Pinned to those shapes.
     (
-        r"^src/mobe/shell/impl/cli/commands/agent/create\.py$",
+        r"^src/mobe/cli/commands/agent/create\.py$",
         r"^from mobe\.shell\.impl\.cli\.commands\.agent\.provider\.commands import seed_new_agent$"
         r"|'mobe agent provider$|^\s*agent provider logout'\)",
     ),
     # Doctor prints the exact public provider-login command needed to restore a
     # Codex credential backup; ``provider`` is the command group's model-vendor name.
     (
-        r"^src/mobe/shell/impl/cli/commands/doctor/credential_backups\.py$",
+        r"^src/mobe/cli/commands/doctor/credential_backups\.py$",
         r"mobe agent provider",
     ),
     # The application composes the provider-login mixin exactly as it composes
     # the other agents_admin mixins. Pinned to the one import line.
     (
-        r"^src/mobe/daemon/impl/application/__init__\.py$",
+        r"^src/mobe/core/app/application/__init__\.py$",
         r"^from mobe\.daemon\.impl\.application\.actors\.agents_admin\.provider_credential import _AgentProviderMixin$",
     ),
     (
@@ -616,12 +616,12 @@ _RULES: tuple[tuple[str, str], ...] = (
     # surface, not a renamed harness. Pinned to the registration import and the
     # one add_family line that registers the group.
     (
-        r"^src/mobe/shell/impl/cli/runtime/registration\.py$",
+        r"^src/mobe/cli/runtime/registration\.py$",
         r"^from mobe\.shell\.impl\.cli\.commands\.agent\.provider import "
         r"|^    runtime\.add_family\(provider_app, name=\"provider\", parent=agent_app\)$",
     ),
     (
-        r"^src/mobe/shell/impl/cli/runtime/registration\.py$",
+        r"^src/mobe/cli/runtime/registration\.py$",
         r"^from mobe\.shell\.impl\.cli\.commands\.user\.provider import provider_app as user_provider_app$"
         r"|^    runtime\.add_family\(user_provider_app, name=\"provider\", parent=user_app\)$",
     ),
@@ -632,12 +632,12 @@ _RULES: tuple[tuple[str, str], ...] = (
     # identifier/guard shapes first, then prose shapes; a new provider hit in
     # either file still fails this gate.
     (
-        r"^(?:src/mobe/daemon/impl/transfer/landing/registry\.py|src/mobe/daemon/impl/teleport/wiring/source_ops\.py)$",
+        r"^(?:src/mobe/core/engine/transfer/landing/registry\.py|src/mobe/core/engine/teleport/wiring/source_ops\.py)$",
         r"provider: str \| None|provider=provider,|provider=wiring\.provider,"
         r"|isinstance\(provider, str\) and provider",
     ),
     (
-        r"^(?:src/mobe/daemon/impl/transfer/landing/registry\.py|src/mobe/daemon/impl/teleport/wiring/source_ops\.py)$",
+        r"^(?:src/mobe/core/engine/transfer/landing/registry\.py|src/mobe/core/engine/teleport/wiring/source_ops\.py)$",
         r"provider``/``model``|pre-fix ``provider``|provider/model",
     ),
     # T3 D4: a P2 Codex resume reads the target's own config.toml.  The
@@ -645,14 +645,14 @@ _RULES: tuple[tuple[str, str], ...] = (
     # vendor exactly as the launch spec's model_provider does -- model-vendor
     # vocabulary, not a renamed harness.
     (
-        r"^(?:src/mobe/daemon/impl/harnesses/codex/projection/config\.py)$",
+        r"^(?:src/mobe/core/edge/adapters/harness/codex/projection/config\.py)$",
         r"model_provider|provider-owned",
     ),
     # T3 env-key export: the exclusion docstring names the user-level
     # ``user-provider.json`` entry (same on-disk name as the bundle/_base.py
     # allowance above); it lives outside the agent home and is never exported.
     (
-        r"^(?:src/mobe/daemon/impl/transfer/archive/envelope\.py)$",
+        r"^(?:src/mobe/core/engine/transfer/archive/envelope\.py)$",
         r"user-provider entry",
     ),
     # The mobe-ops skill links the existing reference page by its file name
@@ -666,19 +666,19 @@ _RULES: tuple[tuple[str, str], ...] = (
     # these exact runtime/CLI messages and skill instructions are not a harness
     # rename and are registered line-by-line (no path-wide allowance).
     (
-        r"^src/mobe/daemon/impl/harnesses/claude/runtime\.py$",
+        r"^src/mobe/core/edge/adapters/harness/claude/runtime\.py$",
         r"Claude credential is missing: use agent provider login claude --actor <agent> ",
     ),
     (
-        r"^src/mobe/daemon/impl/ipc/router\.py$",
+        r"^src/mobe/core/edge/api/ipc/router\.py$",
         r"return self\._handle_agent_provider_request\(",
     ),
     (
-        r"^src/mobe/identity/impl/agents/secret_store/defaults\.py$",
+        r"^src/mobe/core/domain/cells/kinds/agent/secret_store/defaults\.py$",
         r"source TEXT NOT NULL CHECK \(source IN \('user-provider','agent-private','agent-shared'\)\), ",
     ),
     (
-        r"^src/mobe/shell/impl/cli/commands/agent/create\.py$",
+        r"^src/mobe/cli/commands/agent/create\.py$",
         "|".join(
             __import__("re").escape(line)
             for line in (
@@ -706,7 +706,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # agent-block vocabulary in #2203. Pinned to exactly these identifiers
     # until that rename is promoted with the contract.
     (
-        r"^(?:src/mobe/daemon/impl/cells/observability/(?:model|reducer)\.py|src/mobe/daemon/impl/composition/cell_observation/run_states\.py|src/mobe/shell/impl/cli/output/status/__init__\.py)$",
+        r"^(?:src/mobe/core/domain/cells/observability/(?:model|reducer)\.py|src/mobe/core/app/composition/cell_observation/run_states\.py|src/mobe/cli/output/status/__init__\.py)$",
         r"provider_block|providerBlocked|\"provider-block\"|provider-blocked=true|prompt/provider error",
     ),
 )
@@ -714,9 +714,9 @@ _RULES: tuple[tuple[str, str], ...] = (
 
 _PROBE_TRANSPORT_LINES = (
     ('src/mobe/kernel/impl/ipc/client.py', '    cancellation = current_request_cancellation() if method == "agent.secret.provider-test" else None'),
-    ('src/mobe/daemon/impl/ipc/server.py', '                if method == "agent.secret.provider-test":'),
-    ('src/mobe/shell/impl/request_http/app.py', '            if name == "agent.secret.provider-test":'),
-    ('src/mobe/shell/impl/request_http/server.py', '        if name == "agent.secret.provider-test" and "timeoutSeconds" in params:'),
+    ('src/mobe/core/edge/api/ipc/server.py', '                if method == "agent.secret.provider-test":'),
+    ('src/mobe/core/edge/api/request_http/app.py', '            if name == "agent.secret.provider-test":'),
+    ('src/mobe/core/edge/api/request_http/server.py', '        if name == "agent.secret.provider-test" and "timeoutSeconds" in params:'),
 )
 _RULES += tuple(("^" + re.escape(path) + "$", "^" + re.escape(line) + "$")
                 for path, line in _PROBE_TRANSPORT_LINES)
@@ -733,21 +733,21 @@ def test_probe_transport_wire_allowance_is_exact(path, line):
 
 
 def test_start_failure_model_vendor_comparison_is_exact() -> None:
-    path = "src/mobe/daemon/impl/application/messaging/status/snapshots.py"
+    path = "src/mobe/core/app/application/messaging/status/snapshots.py"
     line = "                or target.harness.model_provider != agent.provider"
     def accepts(candidate_path: str, candidate: str) -> bool:
         return any(re.search(p, candidate_path) and re.search(c, candidate) for p, c in _RULES)
     assert accepts(path, line)
     assert not accepts(path, line + " or legacy_provider")
     assert not accepts(path, "provider = legacy_harness")
-    assert not accepts("src/mobe/daemon/impl/unrelated.py", line)
+    assert not accepts("src/mobe/core/app/unrelated.py", line)
 
 
 def test_wave2_provider_allowances_are_token_scoped() -> None:
     rules = {path: line for path, line in _RULES}
     for path in (
-        r"^(?:src/mobe/daemon/impl/dispatch/matrix\.py|src/mobe/kernel/impl/facts/tier_vocab\.py)$",
-        r"^(?:src/mobe/daemon/impl/pac/actors/coordinator/types\.py)$",
+        r"^(?:src/mobe/core/domain/messaging/dispatch/matrix\.py|src/mobe/kernel/impl/facts/tier_vocab\.py)$",
+        r"^(?:src/mobe/core/domain/pac/actors/coordinator/types\.py)$",
     ):
         assert rules[path] != r"provider"
         assert ".provider" in rules[path] or "provider:" in rules[path]
@@ -796,13 +796,13 @@ def _grep_hits(repo_root: Path = REPO_ROOT) -> list[tuple[str, str]]:
 def test_untracked_native_source_is_scanned_and_unknown_term_rejected(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     files = {
-        "src/mobe/daemon/impl/unregistered.py": "provider = 'legacy harness'\n",
-        "src/mobe/daemon/impl/squire/unregistered.py": "provider = 'legacy harness'\n",
-        "src/mobe/identity/impl/agents/unregistered.py": "provider = 'legacy harness'\n",
-        "src/mobe/identity/impl/provider_auth/unregistered.py": "provider = 'legacy harness'\n",
-        "src/mobe/daemon/impl/adapters/lark/unregistered.py": "provider_metadata = legacy\n",
+        "src/mobe/core/app/unregistered.py": "provider = 'legacy harness'\n",
+        "src/mobe/core/app/squire/unregistered.py": "provider = 'legacy harness'\n",
+        "src/mobe/core/domain/cells/kinds/agent/unregistered.py": "provider = 'legacy harness'\n",
+        "src/mobe/core/edge/adapters/provider/provider_auth/unregistered.py": "provider = 'legacy harness'\n",
+        "src/mobe/core/edge/adapters/platform/lark/unregistered.py": "provider_metadata = legacy\n",
         "src/mobe/kernel/impl/unregistered_wire.py": 'WIRE_KEY = "provider"\n',
-        "src/mobe/daemon/impl/harnesses/probe.py": "model_provider = vendor\n",
+        "src/mobe/core/runtime/harness/probe.py": "model_provider = vendor\n",
         "src/gui/unknown.py": "provider = 'GUI is a separate source scope'\n",
         "src/mobe/__pycache__/unknown.py": "provider = 'dependency cache'\n",
     }
@@ -815,30 +815,30 @@ def test_untracked_native_source_is_scanned_and_unknown_term_rejected(tmp_path: 
     ), "the negative control must not depend on staging"
     hits = _grep_hits(tmp_path)
     assert {path for path, _ in hits} == {
-        "src/mobe/daemon/impl/unregistered.py",
-        "src/mobe/daemon/impl/squire/unregistered.py",
-        "src/mobe/identity/impl/agents/unregistered.py",
-        "src/mobe/identity/impl/provider_auth/unregistered.py",
-        "src/mobe/daemon/impl/adapters/lark/unregistered.py",
+        "src/mobe/core/app/unregistered.py",
+        "src/mobe/core/app/squire/unregistered.py",
+        "src/mobe/core/domain/cells/kinds/agent/unregistered.py",
+        "src/mobe/core/edge/adapters/provider/provider_auth/unregistered.py",
+        "src/mobe/core/edge/adapters/platform/lark/unregistered.py",
         "src/mobe/kernel/impl/unregistered_wire.py",
-        "src/mobe/daemon/impl/harnesses/probe.py",
+        "src/mobe/core/runtime/harness/probe.py",
     }
     unmatched = [
         path for path, content in hits
         if not any(re.search(p, path) and re.search(c, content) for p, c in _RULES)
     ]
     assert unmatched == [
-        "src/mobe/daemon/impl/adapters/lark/unregistered.py",
-        "src/mobe/daemon/impl/squire/unregistered.py",
-        "src/mobe/daemon/impl/unregistered.py",
-        "src/mobe/identity/impl/agents/unregistered.py",
-        "src/mobe/identity/impl/provider_auth/unregistered.py",
+        "src/mobe/core/edge/adapters/platform/lark/unregistered.py",
+        "src/mobe/core/app/squire/unregistered.py",
+        "src/mobe/core/app/unregistered.py",
+        "src/mobe/core/domain/cells/kinds/agent/unregistered.py",
+        "src/mobe/core/edge/adapters/provider/provider_auth/unregistered.py",
     ]
 
 
 def test_agent_provider_allowance_is_exact_path_and_line(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    relative = "src/mobe/daemon/impl/request_catalog/agent/provider.py"
+    relative = "src/mobe/core/edge/api/request_catalog/agent/provider.py"
     allowed = 'AGENT_PROVIDER_DEFAULT = "agent.provider.default"'
     target = tmp_path / relative
     target.parent.mkdir(parents=True)
@@ -855,7 +855,7 @@ def test_agent_provider_allowance_is_exact_path_and_line(tmp_path: Path) -> None
     )
     assert matched_allowed
     assert not matched_new
-    other_relative = "src/mobe/daemon/impl/request_catalog/unknown.py"
+    other_relative = "src/mobe/core/edge/api/request_catalog/unknown.py"
     other = tmp_path / other_relative
     other.write_text(allowed + "\n", encoding="utf-8")
     assert not any(
@@ -864,28 +864,28 @@ def test_agent_provider_allowance_is_exact_path_and_line(tmp_path: Path) -> None
     )
     for relative, allowed in (
         (
-            "src/mobe/daemon/impl/request_catalog/agent/examples/__init__.py",
+            "src/mobe/core/edge/api/request_catalog/agent/examples/__init__.py",
             _M03_AGENT_PROVIDER_WIRE_LINES[0],
         ),
         (
-            "src/mobe/daemon/impl/request_catalog/registry.py",
+            "src/mobe/core/edge/api/request_catalog/registry.py",
             "    from .agent.provider import AGENT_PROVIDER_BINDINGS",
         ),
         (
-            "src/mobe/daemon/impl/request_catalog/migration.py",
+            "src/mobe/core/edge/api/request_catalog/migration.py",
             "        'agent.provider.allow',",
         ),
         (
-            "src/mobe/daemon/impl/request_catalog/migration.py",
+            "src/mobe/core/edge/api/request_catalog/migration.py",
             "        'agent.secret.provider-write',",
         ),
         (
-            "src/mobe/daemon/impl/request_catalog/migration.py",
+            "src/mobe/core/edge/api/request_catalog/migration.py",
             "        'user.provider.rotate',",
         ),
         (
-            "src/mobe/shell/impl/cli/commands/user/key.py",
-            "from mobe.shell.impl.cli.commands.agent.provider.commands import refuse_owner_key_in_worker_shell",
+            "src/mobe/cli/commands/user/key.py",
+            "from mobe.cli.commands.agent.provider.commands import refuse_owner_key_in_worker_shell",
         ),
     ):
         target = tmp_path / relative
@@ -914,7 +914,7 @@ def test_agent_provider_allowance_is_exact_path_and_line(tmp_path: Path) -> None
     ("setup/probe.py", 'METHOD = "agent.secret.provider-test"'),
 ])
 def test_catalog_wire_allowance_is_exact(relative: str, line: str) -> None:
-    path = "src/mobe/daemon/impl/request_catalog/" + relative
+    path = "src/mobe/core/edge/api/request_catalog/" + relative
 
     def allowed(candidate_path: str, candidate_line: str) -> bool:
         return any(re.search(p, candidate_path) and re.search(c, candidate_line) for p, c in _RULES)
@@ -926,16 +926,16 @@ def test_catalog_wire_allowance_is_exact(relative: str, line: str) -> None:
     if "provider-test" in line:
         assert not allowed(path, line.replace("provider-test", "provider-unregistered"))
     assert not allowed(path, "provider = legacy_harness")
-    assert not allowed("src/mobe/daemon/impl/request_catalog/unregistered.py", line)
+    assert not allowed("src/mobe/core/edge/api/request_catalog/unregistered.py", line)
 
 
 @pytest.mark.parametrize("path", [
-    "src/mobe/daemon/impl/adapters/spec.py",
-    "src/mobe/daemon/impl/adapters/storage.py",
-    "src/mobe/daemon/impl/adapters/lark/runtime/runtime.py",
-    "src/mobe/daemon/impl/adapters/contracts/values.py",
-    "src/mobe/daemon/impl/adapters/common/transport/media.py",
-    "src/mobe/daemon/impl/adapters/telegram/provider.py",
+    "src/mobe/core/edge/adapters/platform/spec.py",
+    "src/mobe/core/edge/adapters/platform/storage.py",
+    "src/mobe/core/edge/adapters/platform/lark/runtime/runtime.py",
+    "src/mobe/core/edge/adapters/platform/contracts/values.py",
+    "src/mobe/core/edge/adapters/platform/common/transport/media.py",
+    "src/mobe/core/edge/adapters/platform/telegram/provider.py",
 ])
 def test_adapter_provider_allowance_does_not_cover_new_lines(path: str) -> None:
     assert not any(
@@ -946,7 +946,7 @@ def test_adapter_provider_allowance_does_not_cover_new_lines(path: str) -> None:
 
 @pytest.mark.parametrize("line", _SETUP_SECRET_WIRE_LINES)
 def test_setup_secret_wire_allowance_is_exact(line: str) -> None:
-    path = "src/mobe/daemon/impl/request_catalog/setup/specs.py"
+    path = "src/mobe/core/edge/api/request_catalog/setup/specs.py"
     assert any(re.search(p, path) and re.search(c, line) for p, c in _RULES)
     assert not any(re.search(p, path) and re.search(c, "provider = legacy_harness") for p, c in _RULES)
     assert not any(re.search(p, "src/mobe/unrelated.py") and re.search(c, line) for p, c in _RULES)

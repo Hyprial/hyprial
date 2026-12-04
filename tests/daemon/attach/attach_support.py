@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.runtime.agents import CUSTODY_PARAM
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.domain.cells.runtime.agents import CUSTODY_PARAM
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError
 from tests.support.golden.app import OWNER_USER
 

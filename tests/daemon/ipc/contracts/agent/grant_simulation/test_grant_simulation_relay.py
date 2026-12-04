@@ -5,8 +5,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support
+from mobe.cli.runtime import entry as cli
 from tests.daemon.workers.test_worker_relay import frame, isolated as isolated, request
 
 

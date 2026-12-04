@@ -20,9 +20,9 @@ from urllib.parse import urlsplit
 import jsonschema
 import pytest
 
-from mobe.shell.impl.cli.output.errors import json_failure
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.errors import GuiError
+from mobe.cli.output.errors import json_failure
+from mobe.gui import launcher
+from mobe.gui.errors import GuiError
 from tests.shell.gui.backend import test_source_session as fixtures
 
 CORPUS = Path(__file__).resolve().parents[4] / "contract" / "cli" / "gui-startup-record.v1.json"

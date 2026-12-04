@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.app.state_db import StateDatabase
 
 
 @pytest.mark.parametrize("closing_kind", ["read", "transaction"])

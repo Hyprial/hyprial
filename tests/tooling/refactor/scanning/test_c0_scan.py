@@ -219,7 +219,7 @@ class ScannerIntegrationTests(unittest.TestCase):
 
     def test_extraction_state_and_argv_observations(self):
         (self.root / "src/mobe/daemon/caller.py").write_text(
-            "class DaemonApplication:\n    def maintain(self):\n        self.count += 1\n        self.flush()\nARGV = ['python', '-m', 'mobe.daemon.impl.caller']\n"
+            "class DaemonApplication:\n    def maintain(self):\n        self.count += 1\n        self.flush()\nARGV = ['python', '-m', 'mobe.core.app.caller']\n"
         )
         c0_scan.scan(self.root, self.out, self.mapping)
         ex = json.loads((self.out / "extraction.json").read_text())
@@ -231,7 +231,7 @@ class ScannerIntegrationTests(unittest.TestCase):
         self.assertTrue(
             any(
                 row["kind"] == "argv-module-entry"
-                and row["value"] == "mobe.daemon.impl.caller"
+                and row["value"] == "mobe.core.app.caller"
                 for row in refs["python_references"]
             )
         )

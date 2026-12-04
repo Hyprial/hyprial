@@ -24,7 +24,7 @@ SPEC = importlib.util.spec_from_file_location("check_windows_portability", SCRIP
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 
-PROBE = "src/mobe/daemon/impl/probe.py"
+PROBE = "src/mobe/core/app/probe.py"
 SEAM = "src/mobe/kernel/impl/manysys/ipc/__init__.py"
 
 AF_UNIX_LISTEN = "import socket\ns = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n"

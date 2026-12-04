@@ -37,7 +37,7 @@
 
 ### 1.2 消费方与 monkeypatch 面清单（读代码 + grep 实测）
 
-产品侧只有三处导入 `mobe.daemon.impl.operations.service`，全部是公开名，包化后路径不变：
+产品侧只有三处导入 `mobe.core.app.operations.service`，全部是公开名，包化后路径不变：
 
 - `S/daemon/impl/__init__.py:28-35`：`LAUNCHD_LABEL` / `ServiceConfig` / `ServiceManager` /
   `ServiceOwnershipError` / `ServiceStatus` / `ServiceTemplates`。
@@ -56,7 +56,7 @@
 
 其余测试只导入公开名（`test_daemon_service.py`、`test_mutation_collisions.py`、
 `test_harness_command_pinning.py` 等），无需改动。无测试导入该模块的 `_` 私有名
-（grep 实测）。`mobe.daemon.impl.onboarding.operations.service` 是另一个模块，不在本范围。
+（grep 实测）。`mobe.core.app.onboarding.operations.service` 是另一个模块，不在本范围。
 
 ### 1.3 Z-8a 验收
 

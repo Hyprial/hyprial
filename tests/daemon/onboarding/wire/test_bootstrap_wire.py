@@ -31,7 +31,7 @@ from mobe.daemon import (
     DaemonStateOwnershipFence,
 )
 from mobe.identity import IdentityTransactionBusy, IdentityTransactionLock
-from mobe.daemon.impl.application.onboarding.bootstrap import wire as wire_module
+from mobe.core.app.application.onboarding.bootstrap import wire as wire_module
 from mobe.kernel import (
     DaemonLaunchResult,
     DaemonRequestError,

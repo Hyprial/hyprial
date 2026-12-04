@@ -7,8 +7,8 @@ import json
 import pytest
 
 from mobe.kernel import daemon_request, ipc_errors
-from mobe.shell.impl.cli.commands.common.support import CliError
-from mobe.shell.impl.cli.commands.doctor.checks import names
+from mobe.cli.commands.common.support import CliError
+from mobe.cli.commands.doctor.checks import names
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
 )
@@ -233,8 +233,8 @@ def _both_modes(tmp_path, monkeypatch, *, ordinary: bool):  # type: ignore[no-un
     An ORDINARY agent that holds the name (an older home) is reported.
     """
 
-    from mobe.daemon.impl.user_agent import USER_AGENT_NAME, ensure_user_agent
-    from mobe.identity.impl.agents import AgentRegistry
+    from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, ensure_user_agent
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
     from tests.identity.agents.registry.entity.support import NODE, OWNER, application
 
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner=OWNER, machine=NODE)
@@ -278,7 +278,7 @@ def test_an_ordinary_agent_holding_the_reserved_name_collides_in_both_modes(monk
 
 
 def test_the_doctor_marker_is_the_daemons_user_agent_marker():
-    from mobe.daemon.impl.agent_templates import TEMPLATE_CAPABILITY
-    from mobe.daemon.impl.user_agent.naming import USER_AGENT_TEMPLATE
+    from mobe.core.domain.cells.agent_templates import TEMPLATE_CAPABILITY
+    from mobe.core.domain.cells.user_agent.naming import USER_AGENT_TEMPLATE
 
     assert names.USER_AGENT_MARKER == (TEMPLATE_CAPABILITY, USER_AGENT_TEMPLATE)

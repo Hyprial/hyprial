@@ -48,7 +48,7 @@ def test_existing_whole_file_grant_preserves_legacy_text(store, raw):
 
 
 def test_private_read_failure_is_typed_and_does_not_expose_error_text(store, monkeypatch):
-    from mobe.identity.impl.agents.runtime import secrets
+    from mobe.core.domain.cells.kinds.agent.runtime import secrets
     from mobe.kernel import PrivateAccessUnsupported
 
     registry, resolver = store
@@ -109,7 +109,7 @@ def test_custom_record_cannot_be_granted_as_whole_json(store):
 
 
 def test_transfer_cannot_export_custom_key_without_its_service_route(store):
-    from mobe.daemon.impl.transfer.archive.env_credentials import resolve_env_credentials
+    from mobe.core.engine.transfer.archive.env_credentials import resolve_env_credentials
 
     registry, resolver = store
     configure(resolver, value="synthetic-routed-key")
@@ -192,7 +192,7 @@ def test_unaware_launch_consumer_cannot_drop_route(store):
 def test_daemon_worker_uses_route_and_granted_key_over_deployment_default(store):
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.application.netendpoints.endpoints import compose_daemon_worker_launch
+    from mobe.core.app.application.netendpoints.endpoints import compose_daemon_worker_launch
     from mobe.kernel import HarnessLaunchSpec
 
     registry, resolver = store
@@ -213,7 +213,7 @@ def test_daemon_worker_uses_route_and_granted_key_over_deployment_default(store)
 
 @pytest.mark.parametrize("grant_first", [False, True])
 def test_interactive_consumer_refuses_configured_user_grant(store, grant_first):
-    from mobe.daemon.impl.application.actors.agents_admin.provider_credential import materialize_agent_secret_environment
+    from mobe.core.app.application.actors.agents_admin.provider_credential import materialize_agent_secret_environment
 
     registry, resolver = store
     if grant_first:

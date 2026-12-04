@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.actor import CellActorSnapshot, CellActorState
-from mobe.daemon.impl.cells.runtime import create_cell_cache
-from mobe.daemon.impl.composition.cell_delivery import compose_headless_cell_delivery
-from mobe.daemon.impl.composition.cell_delivery.headless import HeadlessCellDelivery
-from mobe.daemon.impl.cells.actor.contracts import CellDispatchStamp
-from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.domain.cells.actor import CellActorSnapshot, CellActorState
+from mobe.core.domain.cells.runtime import create_cell_cache
+from mobe.core.app.composition.cell_delivery import compose_headless_cell_delivery
+from mobe.core.app.composition.cell_delivery.headless import HeadlessCellDelivery
+from mobe.core.domain.cells.actor.contracts import CellDispatchStamp
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE
 from tests.daemon.composition.cells.test_cell_runtime_wiring import (
@@ -483,7 +483,7 @@ def test_real_port_defers_on_cache_writer_mismatch_and_recovers_after_cache_move
 ) -> None:
     """OC1a writer mismatch keeps interactive admission fail-closed until cache archive."""
 
-    import mobe.daemon.impl.composition.cells.wiring as wiring
+    import mobe.core.app.composition.cells.wiring as wiring
 
     worker = _agent("worker")
     state = tmp_path / "state"

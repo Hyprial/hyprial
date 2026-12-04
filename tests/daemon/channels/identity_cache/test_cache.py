@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.mcp.channel import ownership
+from mobe.core.edge.api.mcp.channel import ownership
 
 from .support import REFERENCE, probes as probes
 

@@ -35,10 +35,10 @@ from mobe.kernel.impl.contracts.daemon.ipc_errors import (
     DaemonRestoringError,
     TransientDaemonError,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.support as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 REPO = Path(__file__).resolve().parents[4]
 
@@ -227,8 +227,8 @@ def test_cli_json_failure_renders_transient_code() -> None:
 def test_mcp_channel_deserialises_restoring_envelope_to_registered_class(
     env: Path,
 ) -> None:
-    from mobe.daemon.impl.mcp.api import DaemonRequestRejected
-    from mobe.daemon.impl.mcp.unix import UnixDaemonConnection
+    from mobe.core.edge.api.mcp.api import DaemonRequestRejected
+    from mobe.core.edge.api.mcp.unix import UnixDaemonConnection
 
     daemon = EnvelopeDaemon(env / "daemon.sock", ipc_errors.DAEMON_RESTORING)
     try:
@@ -242,8 +242,8 @@ def test_mcp_channel_deserialises_restoring_envelope_to_registered_class(
 
 
 def test_mcp_channel_unknown_code_falls_back_to_rejected(env: Path) -> None:
-    from mobe.daemon.impl.mcp.api import DaemonRequestRejected
-    from mobe.daemon.impl.mcp.unix import UnixDaemonConnection
+    from mobe.core.edge.api.mcp.api import DaemonRequestRejected
+    from mobe.core.edge.api.mcp.unix import UnixDaemonConnection
 
     daemon = EnvelopeDaemon(env / "daemon.sock", "DAEMON_STILL_COMPILING")
     try:
@@ -263,7 +263,7 @@ def test_mcp_channel_unknown_code_falls_back_to_rejected(env: Path) -> None:
 def test_worker_deserialises_restoring_envelope_to_registered_class(
     env: Path,
 ) -> None:
-    from mobe.daemon.impl.adapters.lark.worker.daemon_link import _ipc
+    from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _ipc
 
     daemon = EnvelopeDaemon(env / "daemon.sock", ipc_errors.DAEMON_RESTORING)
     try:
@@ -275,7 +275,7 @@ def test_worker_deserialises_restoring_envelope_to_registered_class(
 
 
 def test_worker_unknown_code_falls_back_to_request_error(env: Path) -> None:
-    from mobe.daemon.impl.adapters.lark.worker.daemon_link import _ipc
+    from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _ipc
     from mobe.kernel import DaemonRequestError
 
     daemon = EnvelopeDaemon(env / "daemon.sock", "DAEMON_STILL_COMPILING")

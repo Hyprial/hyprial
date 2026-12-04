@@ -58,7 +58,7 @@ describe('the host environment and arguments', () => {
     expect(env.MOBE_GUI_PRINCIPAL).toBeUndefined();
     expect(env.MOBE_NODE_ID).toBeUndefined();
     expect(hostArguments({ ...BASE, liveUpstream: 'http://127.0.0.1:5173' }, undefined)).toEqual([
-      '-m', 'mobe.shell.impl.gui.host', 'serve', '--port', '0', '--live-upstream', 'http://127.0.0.1:5173',
+      '-m', 'mobe.gui.host', 'serve', '--port', '0', '--live-upstream', 'http://127.0.0.1:5173',
     ]);
     expect(() => hostArguments({ ...BASE, root: '/dist', liveUpstream: 'http://127.0.0.1:5173' }, '/dist')).toThrow(/not both/);
     expect(hostArguments(BASE, '/dist')).not.toContain('--dev-tools');

@@ -119,7 +119,7 @@ prepared / staging --abort 或 receive失败--> (无)   received / committed --a
 
 ## 5. 模块划分
 
-`src/mobe/daemon/impl/teleport/` 顶层已有 7 个文件，新增代码全部进子包：
+`src/mobe/core/engine/teleport/` 顶层已有 7 个文件，新增代码全部进子包：
 
 | 子包 | 归属 | 内容 |
 | --- | --- | --- |

@@ -18,9 +18,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+from mobe.cli.commands.upgrade import commands as upgrade_commands
 
-from mobe.daemon.impl.updates import (
+from mobe.core.app.updates import (
     Installation,
     RemoteResolution,
     resolution_is_a_downgrade,

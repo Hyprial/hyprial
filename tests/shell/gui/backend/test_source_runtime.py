@@ -10,11 +10,11 @@ import tempfile
 import pytest
 
 from mobe.kernel import harden_private_path
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import source as backend_source
-from mobe.shell.impl.gui.backend.admission import SourceAdmission
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.worktree import AutoGuiWorktree, DependencyInstall
+from mobe.gui import launcher
+from mobe.gui.backend import source as backend_source
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.errors import GuiError
+from mobe.gui.worktree import AutoGuiWorktree, DependencyInstall
 
 
 REPOSITORY = Path(__file__).resolve().parents[4]

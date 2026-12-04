@@ -160,7 +160,7 @@ def test_offline_status_with_no_credential(tmp_path):
 def test_commit_exception_recovers_spki_without_second_server_mutation(
     tmp_path, monkeypatch
 ):
-    from mobe.identity.impl.device import transport_credential as storage
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as storage
 
     with LoopbackAuthority([]) as server:
         c = connect_context(tmp_path, server)

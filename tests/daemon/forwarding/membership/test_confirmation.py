@@ -4,7 +4,7 @@ import pytest
 
 
 def test_noninteractive_remove_requires_yes_before_confirmed_call():
-    from mobe.shell.impl.cli.commands.org.removal import confirmed_removal
+    from mobe.cli.commands.org.removal import confirmed_removal
     calls = []
     class Error(Exception):
         def __init__(self, code, message):
@@ -26,7 +26,7 @@ def test_noninteractive_remove_requires_yes_before_confirmed_call():
 
 @pytest.mark.parametrize('yes', [False, True])
 def test_revision_refresh_cli_shows_changes_before_reconfirmation(monkeypatch, yes):
-    from mobe.shell.impl.cli.commands.org import removal as module
+    from mobe.cli.commands.org import removal as module
     calls, notices = [], []
     class Error(Exception):
         def __init__(self, code, message):
@@ -61,9 +61,9 @@ def test_revision_refresh_cli_shows_changes_before_reconfirmation(monkeypatch, y
 def test_offline_repin_cli_prints_preview_and_requires_confirmation(monkeypatch, tmp_path, yes):
     import json
     from typer.testing import CliRunner
-    from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-    from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-    import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+    from mobe.cli.commands.common.root import app as _cli_root_app
+    from mobe.cli.commands.common.services import get_services as _cli_get_services
+    import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
     monkeypatch.setenv('MOBE_HOME', str(tmp_path))
     monkeypatch.setenv('HARNESS_STATE_DIR', str(tmp_path / 'state'))
     monkeypatch.setattr(_cli_get_services(), 'require_initialized_mobe_home', lambda: None)
@@ -99,9 +99,9 @@ def test_offline_repin_cli_prints_preview_and_requires_confirmation(monkeypatch,
 def test_offline_repin_refuses_when_ownership_fence_is_busy(monkeypatch, tmp_path):
     import json
     from typer.testing import CliRunner
-    from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-    from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-    import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+    from mobe.cli.commands.common.root import app as _cli_root_app
+    from mobe.cli.commands.common.services import get_services as _cli_get_services
+    import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
     monkeypatch.setenv('MOBE_HOME', str(tmp_path))
     monkeypatch.setenv('HARNESS_STATE_DIR', str(tmp_path / 'state'))

@@ -18,18 +18,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.api import (
+from mobe.core.app.api import (
     HarnessDelivery,
 )
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.hooks import DaemonHookService, DeliveryHookService
-from mobe.daemon.impl.inbox.contracts.api import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.hooks import DaemonHookService, DeliveryHookService
+from mobe.core.domain.messaging.inbox.contracts.api import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.core.app.runtime import DaemonEventBridge
 from mobe.kernel import HookBus, HookInterceptPort
 from mobe.kernel.impl.contracts.daemon.daemon_teardown import (
     TURN_HOOK_CLOSE_TIMEOUT_SECONDS,

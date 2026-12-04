@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend.admission import SourceAdmission
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.install import launch as target_launch
+from mobe.gui import launcher
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
 
 from .test_installed_gui import _admission, _assets
 
@@ -55,7 +55,7 @@ def test_installed_plan_goes_through_admission_and_the_python_host(
         sys.executable,
         "-P",
         "-m",
-        "mobe.shell.impl.gui.host",
+        "mobe.gui.host",
         "serve",
         "--root",
         str(root.resolve()),

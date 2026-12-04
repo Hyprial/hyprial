@@ -24,9 +24,9 @@ from typing import Any
 
 import pytest
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
-from mobe.daemon.impl.adapters.lark.credentials.onboarding import (
+from mobe.core.edge.adapters.platform.lark.credentials.onboarding import (
     APP_ID_ENV_VAR,
     APP_SECRET_ENV_VAR,
     LARK_ONBOARDING_REQUIRED_EVENTS,
@@ -40,7 +40,7 @@ from mobe.daemon.impl.adapters.lark.credentials.onboarding import (
     required_capability_scopes_are_covered,
     resolve_lark_app_credential,
 )
-from mobe.daemon.impl.adapters.lark.credentials.scopes import (
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import (
     LARK_GATEWAY_CAPABILITIES,
     OPTIONAL_CAPABILITY_IDS,
     SENSITIVE_CAPABILITY_NOTES,
@@ -379,7 +379,7 @@ def test_required_capability_coverage_helper_detects_a_gap(
     """The invariant helper is a real check, not a constant ``True``."""
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.adapters.lark.credentials.onboarding.LARK_ONBOARDING_REQUIRED_SCOPES",
+        "mobe.core.edge.adapters.platform.lark.credentials.onboarding.LARK_ONBOARDING_REQUIRED_SCOPES",
         ("im:message",),
     )
 
@@ -591,7 +591,7 @@ def test_reauthorize_forwards_transport_overrides_only_when_set() -> None:
 
 
 def test_add_lark_gateway_still_requires_a_route_by_default(tmp_path: Path) -> None:
-    from mobe.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway
     from mobe.kernel import PersistentConfigError
 
     with pytest.raises(PersistentConfigError, match="at least one route"):
@@ -609,7 +609,7 @@ def test_add_lark_gateway_still_requires_a_route_by_default(tmp_path: Path) -> N
 def test_route_less_gateway_loads_through_the_daemon_config_store(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway
     from mobe.kernel import PersistentConfigStore
 
     summary = add_lark_gateway(
@@ -726,8 +726,8 @@ def test_authorize_interactive_next_step_asks_for_reload_not_daemon_restart(
     restart."""
 
     import mobe.daemon as onboarding_module
-    from mobe.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
-    from mobe.shell.impl.cli.commands.adapter.authorize import _authorize_interactively
+    from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.cli.commands.adapter.authorize import _authorize_interactively
 
     home = tmp_path / "home"
     monkeypatch.setenv("MOBE_HOME", str(home))
@@ -924,7 +924,7 @@ def test_name_clash_is_rejected_before_any_credential_is_obtained(
     from a preventable error.
     """
 
-    from mobe.daemon.impl.bootstrap.adapter_registration import (
+    from mobe.core.app.bootstrap.adapter_registration import (
         AdapterExistsError,
         add_lark_gateway,
         ensure_lark_gateway_addable,
@@ -982,7 +982,7 @@ def test_cli_rejects_a_malformed_name_before_registration(tmp_path: Path) -> Non
 
 @pytest.mark.parametrize("name", ["u.ou_" + "b" * 32, "u.6f8b1d21-33a8-4688-a32e-b1b23e87d5d9", "d." + "b" * 32, "a." + "a" * 26, "U.OU_" + "B" * 32, "D." + "B" * 32, "A." + "A" * 26])
 def test_adapter_names_reject_exact_identity_id_shapes(tmp_path: Path, name: str) -> None:
-    from mobe.daemon.impl.bootstrap.adapter_registration import (
+    from mobe.core.app.bootstrap.adapter_registration import (
         ensure_lark_gateway_addable,
     )
     from mobe.kernel import PersistentConfigError
@@ -993,5 +993,5 @@ def test_adapter_names_reject_exact_identity_id_shapes(tmp_path: Path, name: str
 
 @pytest.mark.parametrize("name", ["d.lane", "a.smith", "u.zhang"])
 def test_adapter_names_accept_id_prefix_lookalikes(tmp_path: Path, name: str) -> None:
-    from mobe.daemon.impl.bootstrap.adapter_registration import ensure_lark_gateway_addable
+    from mobe.core.app.bootstrap.adapter_registration import ensure_lark_gateway_addable
     ensure_lark_gateway_addable(mobe_home=tmp_path, name=name)

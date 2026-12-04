@@ -53,8 +53,8 @@ def main(argv: list[str] | None = None) -> int:
 
         # Import only after isolation. This is the same app object composed by
         # mobe.shell.main and therefore by the installed console entry point.
-        from mobe.shell.impl.cli.runtime import entry as cli
-        from mobe.shell.impl.cli.surface import extract_cli_surface, render_cli_surface
+        from mobe.cli.runtime import entry as cli
+        from mobe.cli.surface import extract_cli_surface, render_cli_surface
 
         document = extract_cli_surface(cli.app)
         rendered = render_cli_surface(document)

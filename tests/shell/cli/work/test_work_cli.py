@@ -8,14 +8,14 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
 from mobe.kernel import DaemonRequestError
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.commands.common.root import app
-from mobe.shell.impl.cli.commands.common.services import get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.core.app.daemon_wiring import daemon_dependencies
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.root import app
+from mobe.cli.commands.common.services import get_services
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def _invoke(*args):

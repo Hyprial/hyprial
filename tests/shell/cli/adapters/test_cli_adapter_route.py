@@ -272,8 +272,8 @@ def test_candidates_report_the_chats_inbound_traffic_came_from(tmp_path: Path) -
     database for an adapter that never received anything.
     """
 
-    from mobe.daemon.impl.adapters.lark.state.store import LarkStateStore
-    from mobe.daemon.impl.adapters.lark.state.records import RequestCorrelation
+    from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
+    from mobe.core.edge.adapters.platform.lark.state.records import RequestCorrelation
 
     home = tmp_path / "home"
     _seed(home, "allen-dm=oc_aaa")
@@ -347,10 +347,10 @@ def test_each_route_command_sends_exactly_one_request(monkeypatch, arguments, me
 
     from typer.testing import CliRunner
 
-    from mobe.shell.impl.cli.commands.common import support as cli_support
-    from mobe.shell.impl.cli.commands.common.root import app as root_app
-    from mobe.shell.impl.cli.commands.common.services import get_services
-    import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+    from mobe.cli.commands.common import support as cli_support
+    from mobe.cli.commands.common.root import app as root_app
+    from mobe.cli.commands.common.services import get_services
+    import mobe.cli.runtime.entry  # noqa: F401
 
     calls: list[tuple[str, dict[str, Any]]] = []
     adapter = {"name": "demo", "provider": "lark", "appId": "cli_demo", "routes": [],

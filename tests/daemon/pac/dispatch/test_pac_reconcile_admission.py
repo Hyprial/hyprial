@@ -8,12 +8,12 @@ from collections import Counter
 
 import pytest
 
-import mobe.daemon.impl.pac.graphs.authority as module
+import mobe.core.domain.pac.graphs.authority as module
 from mobe.kernel import AdmissionResult
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority, PacGraphOverloaded, ReconcileActor
-from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority, PacGraphOverloaded, ReconcileActor
+from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore
 
 OWNER = "user:probe-owner"
 CAPACITY = 4

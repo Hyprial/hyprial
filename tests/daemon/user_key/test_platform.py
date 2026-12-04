@@ -12,7 +12,7 @@ import builtins
 original = builtins.__import__
 def no_posix_in_user_key(name, globals=None, locals=None, fromlist=(), level=0):
     module = (globals or {}).get('__name__', '')
-    if name == 'fcntl' and module.startswith('mobe.identity.impl.user_key'):
+    if name == 'fcntl' and module.startswith('mobe.core.domain.cells.kinds.user.user_key'):
         raise ModuleNotFoundError("No module named 'fcntl'", name='fcntl')
     return original(name, globals, locals, fromlist, level)
 builtins.__import__ = no_posix_in_user_key
@@ -29,8 +29,8 @@ def test_public_daemon_import_without_fcntl():
 
 
 def test_unsupported_private_access_is_isolated(tmp_path, monkeypatch):
-    from mobe.identity.impl.user_key import store as storage
-    from mobe.daemon.impl.user_key.ipc import compose
+    from mobe.core.domain.cells.kinds.user.user_key import store as storage
+    from mobe.core.app.user_key.ipc import compose
     monkeypatch.setattr(storage, "private_access_supported", lambda: False)
     app = SimpleNamespace(mobe_home=tmp_path, state_dir=tmp_path / "state", owner="alice")
     signer = compose(app)

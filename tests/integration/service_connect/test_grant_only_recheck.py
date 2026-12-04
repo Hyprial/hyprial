@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.netendpoints import services as services_module
+from mobe.core.app.application.netendpoints import services as services_module
 from tests.integration.service_connect.test_grant_only_startup import _application, _grant
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
@@ -149,9 +149,9 @@ def test_the_recipient_side_shares_the_applications_device_quarantine(
 ) -> None:
     """One quarantine per application: a bad device row is reported once, whoever reads it."""
 
-    from mobe.daemon.impl.org.network.ipc import invalid_device_diagnostics
-    from mobe.daemon.impl.service_grants import ipc as grant_ipc
-    from mobe.daemon.impl.service_grants.consumer import startup as startup_module
+    from mobe.core.domain.cells.kinds.org.network.ipc import invalid_device_diagnostics
+    from mobe.core.domain.cells.service_grants import ipc as grant_ipc
+    from mobe.core.domain.cells.service_grants.consumer import startup as startup_module
 
     app, _controller = _application(tmp_path)
     runtime = app._require_orgfs_runtime()

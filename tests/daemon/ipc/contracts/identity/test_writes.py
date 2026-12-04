@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.identity import IDENTITY_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.identity import IDENTITY_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.identity import UserStore
 from mobe.kernel import DaemonRequestError
 

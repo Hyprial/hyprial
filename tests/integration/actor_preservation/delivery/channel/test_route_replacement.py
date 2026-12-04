@@ -4,11 +4,11 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.route_registration import (
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.route_registration import (
     RouteRegistrationClient,
 )
-from mobe.daemon.impl.operations.session_ports import (
+from mobe.core.app.operations.session_ports import (
     RegisterSessionCommand,
     UnregisterSessionCommand,
 )

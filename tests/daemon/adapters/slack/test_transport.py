@@ -7,12 +7,12 @@ import httpx
 import pytest
 import websockets
 
-from mobe.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     HttpEffectState,
     ResourceCloseState,
 )
-from mobe.daemon.impl.adapters.slack import HttpxSlackTransport, SlackCredentials
-from mobe.daemon.impl.adapters.slack.errors import SlackProtocolError
+from mobe.core.edge.adapters.platform.slack import HttpxSlackTransport, SlackCredentials
+from mobe.core.edge.adapters.platform.slack.errors import SlackProtocolError
 
 from .support import APP_TOKEN, BOT_TOKEN, read_request, send_json
 

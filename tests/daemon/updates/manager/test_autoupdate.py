@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.autoupdate as autoupdate
-from mobe.daemon.impl.autoupdate import (
+import mobe.core.app.autoupdate as autoupdate
+from mobe.core.app.autoupdate import (
     AUTOUPDATE_LABEL,
     LAST_RUN_FILENAME,
     SYSTEMD_SERVICE_UNIT,
@@ -17,8 +17,8 @@ from mobe.daemon.impl.autoupdate import (
     read_last_run,
     write_last_run,
 )
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 
 def completed(

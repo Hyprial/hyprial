@@ -98,7 +98,7 @@ def test_concurrent_edits_have_one_revision_winner(resolver):
 
 
 def test_failed_atomic_replacement_preserves_previous_connection(resolver, monkeypatch):
-    from mobe.identity.impl.agents.runtime import model_records
+    from mobe.core.domain.cells.kinds.agent.runtime import model_records
 
     path = save(resolver)
     before = path.read_bytes()
@@ -113,9 +113,9 @@ def test_failed_atomic_replacement_preserves_previous_connection(resolver, monke
 
 
 def test_v2_connection_cannot_use_legacy_deepseek_launch(resolver):
-    from mobe.daemon.impl.harnesses.model_routes import route_environment
+    from mobe.core.runtime.agent.model_routes import route_environment
     from mobe.kernel import HarnessLaunchSpec
-    from mobe.identity.impl.agents.runtime import model_records
+    from mobe.core.domain.cells.kinds.agent.runtime import model_records
 
     path = save(resolver)
     route = model_records.read(path).routes["key"]

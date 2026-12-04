@@ -22,15 +22,15 @@ from pathlib import Path
 import pytest
 
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.domain.messaging.inbox.authority.read import InboxReadProjection
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -925,7 +925,7 @@ def test_remote_sender_copy_is_idempotent_across_replayed_sends(
 def test_remote_sender_copies_do_not_consume_the_outbox_hold_cap(
     harness: _HistoryHarness, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.inbox.links.pull import HoldPolicy
+    from mobe.core.domain.messaging.inbox.links.pull import HoldPolicy
 
     transport = _remote_delivery(harness, tmp_path)
     harness.inbox.hold_policy = HoldPolicy(max_items=2)

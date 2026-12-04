@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import threading
 
-from mobe.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
+from mobe.core.edge.adapters.harness.pi.loader import PI_CONTROLLED_LOADER
 from .test_binding import binding
 
 

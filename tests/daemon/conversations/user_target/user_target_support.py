@@ -34,7 +34,7 @@ def user_agent_id_address(app: Any, machine: str | None = None) -> str:
     from the record's registry-minted ``agent_id``.
     """
 
-    from mobe.daemon.impl.user_agent import USER_AGENT_NAME
+    from mobe.core.domain.cells.user_agent import USER_AGENT_NAME
     from mobe.kernel import canonical_agent_uri
 
     agent = app.agents.get(USER_AGENT_NAME)

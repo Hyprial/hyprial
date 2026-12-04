@@ -21,11 +21,11 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.lifecycle.stop_reason import (
+from mobe.core.app.application.onboarding.lifecycle.stop_reason import (
     STOP_LOGOUT,
     StopFlags,
 )
-from mobe.daemon.impl.bootstrap.exit_independence import (
+from mobe.core.app.bootstrap.exit_independence import (
     LOGOUT_STOP_REASON,
     exit_guards_wanted,
     process_exit_owned,
@@ -40,10 +40,10 @@ def _program(*, source: str, wedge: bool, close: str, tail: str) -> str:
         f"""
         import os, queue, sys, threading, time
         from types import SimpleNamespace
-        import mobe.daemon.impl.application.startup as startup
-        import mobe.daemon.impl.application.shutdown as shutdown
-        from mobe.daemon.impl.application.startup import _StartupMixin
-        from mobe.daemon.impl.application.shutdown import _ShutdownMixin
+        import mobe.core.app.application.startup as startup
+        import mobe.core.app.application.shutdown as shutdown
+        from mobe.core.app.application.startup import _StartupMixin
+        from mobe.core.app.application.shutdown import _ShutdownMixin
 
         startup.TEARDOWN_BUDGETED_SECONDS = 1.0
         shutdown._EXIT_BACKSTOP_SECONDS = 1.5
@@ -190,8 +190,8 @@ def test_a_logout_overridden_by_any_other_stop_owns_the_exit() -> None:
 
 
 def test_a_backstop_that_expired_before_the_logout_release_does_not_exit(monkeypatch) -> None:
-    import mobe.daemon.impl.application as application_module
-    import mobe.daemon.impl.application.shutdown as shutdown_module
+    import mobe.core.app.application as application_module
+    import mobe.core.app.application.shutdown as shutdown_module
 
     exits: list[int] = []
     monkeypatch.setattr(shutdown_module.os, "_exit", exits.append)

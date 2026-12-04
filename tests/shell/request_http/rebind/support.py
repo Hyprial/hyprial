@@ -21,14 +21,14 @@ import urllib.request
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog
-from mobe.daemon.impl.application.onboarding import gui_host
-from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe.core.app.application.onboarding import gui_host
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import (
     WIRE_POLICY,
     BootstrapDispatcher,
 )
-from mobe.daemon.impl.application.onboarding.gui_host import GuiRuntimeHost
+from mobe.core.app.application.onboarding.gui_host import GuiRuntimeHost
 from mobe.kernel import canonical_user_uri, ipc_errors
-from mobe.shell.impl.request_http.config import (
+from mobe.core.edge.api.request_http.config import (
     DEFAULT_BUDGETS,
     RequestHttpConfig,
     _budgets,

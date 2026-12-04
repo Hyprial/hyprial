@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.ipc import router as router_module
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.core.edge.api.ipc import router as router_module
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 
@@ -87,9 +87,9 @@ ORG_COMMANDS_ROOT = (
 
 
 def test_the_org_subpackages_own_the_bodies_the_group_only_registers() -> None:
-    from mobe.shell.impl.cli.commands.org import commands as org_commands
-    from mobe.shell.impl.cli.commands.org.context import commands as context_commands
-    from mobe.shell.impl.cli.commands.org.member import commands as member_commands
+    from mobe.cli.commands.org import commands as org_commands
+    from mobe.cli.commands.org.context import commands as context_commands
+    from mobe.cli.commands.org.member import commands as member_commands
 
     registered = {
         command.name: command.callback

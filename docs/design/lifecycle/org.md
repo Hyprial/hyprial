@@ -40,8 +40,8 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 用户 | 查看可访问的组织 | 只显示后端确认的组织；状态未知时不造示例组织 | `mobe org list` | `org.list`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/daemon/impl/request_catalog/org/context.py:150-182`；`src/mobe/daemon/impl/org/membership/context/resolver.py:77-81`；dev 仅旧 IPC，未声明契约 |
-| 2 | 用户 | 选择当前组织 | 只改变本 home 后续组织操作的默认目标 | `mobe org use <org>`（PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/daemon/impl/request_catalog/org/context.py:150-182`；`src/mobe/daemon/impl/org/membership/context/resolver.py:52-58` |
+| 1 | 用户 | 查看可访问的组织 | 只显示后端确认的组织；状态未知时不造示例组织 | `mobe org list` | `org.list`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/core/edge/api/request_catalog/org/context.py:150-182`；`src/mobe/core/domain/cells/kinds/org/membership/context/resolver.py:77-81`；dev 仅旧 IPC，未声明契约 |
+| 2 | 用户 | 选择当前组织 | 只改变本 home 后续组织操作的默认目标 | `mobe org use <org>`（PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/core/edge/api/request_catalog/org/context.py:150-182`；`src/mobe/core/domain/cells/kinds/org/membership/context/resolver.py:52-58` |
 
 异常：切换失败时保持原当前组织并显示原因。切换不改变运行中 Agent 的归属或通信权限。
 
@@ -53,9 +53,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 用户 | 填写组织名并提交 | 创建中；阻止重复提交 | `mobe org create <org>` | `org.create` | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/service.py:162-202`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同名创建可恢复且串行；表单防重由客户端负责 |
-| 2 | 系统 | 正常路径建立组织的 Casdoor group、OrgFS 空间和 tailnet；隔离测试路径只建立本地组织数据 | 正常路径全部完成后显示组织可用；隔离路径只表示本地创建完成，不表示跨节点就绪 | `mobe org create <org>`；`mobe org repair <org>`（修复预览） | `org.create`；`org.repair` | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/service.py:202-256`；契约（两方法）：有差异：无契约（MethodSpec 未声明）。行为/字段：`tailnetInitialized` 区分网络初始化；发布设备失败可返回 `devicePublished=false` 并写 active，非设计要求的整体失败 |
-| 3 | 用户 | 决定是否设为当前组织 | 新组织不会自动覆盖当前组织 | `mobe org use <org>`（仅明确选择时；PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/daemon/impl/org/membership/context/resolver.py:52-58`；`src/mobe/daemon/impl/request_catalog/org/context.py:160-182` |
+| 1 | 用户 | 填写组织名并提交 | 创建中；阻止重复提交 | `mobe org create <org>` | `org.create` | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:162-202`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同名创建可恢复且串行；表单防重由客户端负责 |
+| 2 | 系统 | 正常路径建立组织的 Casdoor group、OrgFS 空间和 tailnet；隔离测试路径只建立本地组织数据 | 正常路径全部完成后显示组织可用；隔离路径只表示本地创建完成，不表示跨节点就绪 | `mobe org create <org>`；`mobe org repair <org>`（修复预览） | `org.create`；`org.repair` | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:202-256`；契约（两方法）：有差异：无契约（MethodSpec 未声明）。行为/字段：`tailnetInitialized` 区分网络初始化；发布设备失败可返回 `devicePublished=false` 并写 active，非设计要求的整体失败 |
+| 3 | 用户 | 决定是否设为当前组织 | 新组织不会自动覆盖当前组织 | `mobe org use <org>`（仅明确选择时；PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/core/domain/cells/kinds/org/membership/context/resolver.py:52-58`；`src/mobe/core/edge/api/request_catalog/org/context.py:160-182` |
 
 异常：设备发布失败时整体创建失败，可用同名重试。隔离路径的 null 发布字段表示未尝试，不是失败。`creating` 或 `partial` 时显示“创建未完成”；修复先预览再确认。账号服务不可用或额度已满时显示原因并保留输入。
 
@@ -67,11 +67,11 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.a | 所有者 | 预览并确认改名 | 成功后列表与概览显示新名称 | — | —（改名预览） | 缺口 | dev@4d676ec37 `src/mobe/daemon/impl/ipc/router.py:246-257`；`contract/cli/surface.json:190-200`：org 命令与分发无 rename/preview；PR #2217@06a2aee3b `src/mobe/daemon/impl/request_catalog/org/context.py:178-182` 也不含改名 |
-| 1.b | 所有者 | 预览并确认改名 | 成功后列表与概览显示新名称 | — | —（确认改名） | 缺口 | dev@4d676ec37 `src/mobe/daemon/impl/ipc/router.py:246-257`；`contract/cli/surface.json:190-200`：无组织改名写入口 |
-| 2.a | 成员 | 预览并确认离开 | 本用户的成员关系进入离开结果；组织仍存在 | `mobe org leave <org>`（交互确认前） | `org.leave`（`confirmed=false`） | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/ipc.py:274-284`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同方法用 confirmed=false 预览，不是独立 preview 方法 |
-| 2.b | 成员 | 预览并确认离开 | 本用户的成员关系进入离开结果；组织仍存在 | `mobe org leave <org>`（确认后） | `org.leave`（`confirmed=true`、`operationId`、`deviceIds`） | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/service.py:382-398`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：仅 phase=complete 写 left，不将中间阶段当完成 |
-| 3 | 所有者 | 查看删除能力 | 后端修复前禁用删除并说明原因 | —（`mobe org delete <org>` 是写请求，不作能力查询） | `org.delete`（仅拒绝写入；无能力查询） | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/service.py:416-420`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：授权检查后报 `LAST_AUTHORITY_REFUSED`，没有只读可删除能力字段 |
+| 1.a | 所有者 | 预览并确认改名 | 成功后列表与概览显示新名称 | — | —（改名预览） | 缺口 | dev@4d676ec37 `src/mobe/core/edge/api/ipc/router.py:246-257`；`contract/cli/surface.json:190-200`：org 命令与分发无 rename/preview；PR #2217@06a2aee3b `src/mobe/core/edge/api/request_catalog/org/context.py:178-182` 也不含改名 |
+| 1.b | 所有者 | 预览并确认改名 | 成功后列表与概览显示新名称 | — | —（确认改名） | 缺口 | dev@4d676ec37 `src/mobe/core/edge/api/ipc/router.py:246-257`；`contract/cli/surface.json:190-200`：无组织改名写入口 |
+| 2.a | 成员 | 预览并确认离开 | 本用户的成员关系进入离开结果；组织仍存在 | `mobe org leave <org>`（交互确认前） | `org.leave`（`confirmed=false`） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/ipc.py:274-284`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同方法用 confirmed=false 预览，不是独立 preview 方法 |
+| 2.b | 成员 | 预览并确认离开 | 本用户的成员关系进入离开结果；组织仍存在 | `mobe org leave <org>`（确认后） | `org.leave`（`confirmed=true`、`operationId`、`deviceIds`） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:382-398`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：仅 phase=complete 写 left，不将中间阶段当完成 |
+| 3 | 所有者 | 查看删除能力 | 后端修复前禁用删除并说明原因 | —（`mobe org delete <org>` 是写请求，不作能力查询） | `org.delete`（仅拒绝写入；无能力查询） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:416-420`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：授权检查后报 `LAST_AUTHORITY_REFUSED`，没有只读可删除能力字段 |
 
 异常：离开前的预览版本变化或冲突时重新预览并确认。网络超时不自动重发。删除组织时是否同步删除 Casdoor group 仍属待决 6。
 

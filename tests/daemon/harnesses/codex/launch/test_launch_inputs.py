@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex.launch import build_codex_launch_inputs
-from mobe.daemon.impl.harnesses.codex.launch import inputs as launch_inputs_module
-from mobe.daemon.impl.harnesses.codex.native_env import (
+from mobe.core.edge.adapters.harness.codex.launch import build_codex_launch_inputs
+from mobe.core.edge.adapters.harness.codex.launch import inputs as launch_inputs_module
+from mobe.core.edge.adapters.harness.codex.native_env import (
     CodexAgentHomeError,
     _validate_codex_native_load,
 )

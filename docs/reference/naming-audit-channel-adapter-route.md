@@ -50,7 +50,7 @@
 
 | 位置 | 当前用词 | 实际语义 | 证据 |
 |---|---|---|---|
-| `src/mobe/cli.py:2869-2924` | `mcp_app.command("claude-channel")`,`claude-channel-recover` | 启动/恢复一个 Claude Code 拥有的 stdio Channel server | docstring: "Run one Claude Code-owned stdio Channel server" |
+| `src/mobe/cli/__main__.py:2869-2924` | `mcp_app.command("claude-channel")`,`claude-channel-recover` | 启动/恢复一个 Claude Code 拥有的 stdio Channel server | docstring: "Run one Claude Code-owned stdio Channel server" |
 | `src/mobe/mcp/channel.py`(全文件) | `CHANNEL_CAPABILITY="claude/channel"`,`ClaudeChannelDriver`,`ClaudeChannelAdapter` | 交互式 Claude 会话的唤醒边缘 + 会话级 daemon 适配器 | 模块 docstring 自己把 "Channel" 和 "adapter" 两个词焊在一起 |
 | `src/mobe/contracts/channel.py`(全文件) | `CHANNEL_PROTOCOL_VERSION`,心跳常量,`channel_generation()` | 交互式 MCP Channel 的心跳/存活遥测契约 | docstring: "Additive, non-secret telemetry contract for interactive MCP Channels" |
 | `src/mobe/daemon/desired_state.py:142-146,262-275,517-534` | `channel_confirmed`,`channel_build_version`,`channel_pins`(已死) | `DesiredState.interactive_sessions` 的字段前缀,与 [A][C] 无关 | — |
@@ -63,7 +63,7 @@
 |---|---|---|---|
 | `src/mobe/proto/mapping.py`(全文件) | `envelope_to_lines`/`lines_to_envelope`(别名 `envelope_to_irc`/`irc_to_envelope`),`_channel_target()` | mobe 信封 ⇄ IRCv3 行的双向映射,`_channel_target` 把 `channel:` 地址转成真实 IRC `#name` | 用 `irctokens` 库,规范、无网络 |
 | `src/mobe/proto/codec.py`,`capabilities.py` | `LineCodec`,IRCv3 `CAP` 词表 | sans-I/O 的行编解码 + 能力协商词表 | — |
-| `src/mobe/cli.py:63-64,5643-5690` | `channel_app = typer.Typer(help="Manage IRC channels.")` | `channel join/part/list` 三个子命令 | 参数强制以 `#` 开头 |
+| `src/mobe/cli/__main__.py:63-64,5643-5690` | `channel_app = typer.Typer(help="Manage IRC channels.")` | `channel join/part/list` 三个子命令 | 参数强制以 `#` 开头 |
 | `src/mobe/daemon/application.py:3001-3011` | `channel.join/part/list` RPC handler | **硬编码桩**,`list` 直接返回 `{"ok": True, "channels": []}`,`join/part` 只回显参数 | 注释自陈:"IRC channel-pin 分支...被零个生产条目使用" |
 | `docs/design/design.md:68` | 命名词表 v2(2026-08-07 12:09) | `channel = IRC 频道`,Allen 方向 | 与同文档 §8(11:56)矛盾,见下 |
 
@@ -81,7 +81,7 @@
 
 | 位置 | 当前用词 | 实际语义 | 备注 |
 |---|---|---|---|
-| `src/mobe/cli.py:63` | `adapter_app = typer.Typer(help="Manage external-platform adapters.")` | `mobe adapter add/onboard/.../list/doctor/...` | 与 Allen 的裁定完全一致,是主战场 |
+| `src/mobe/cli/__main__.py:63` | `adapter_app = typer.Typer(help="Manage external-platform adapters.")` | `mobe adapter add/onboard/.../list/doctor/...` | 与 Allen 的裁定完全一致,是主战场 |
 | `src/mobe/adapters/lark/runtime.py` | `AdapterSupervisor` | Lark 长连接进程生命周期管理 | 一致 |
 | `src/mobe/transport/zenoh.py:1` | "Synchronous Zenoh **adapter**..." | 这是 GoF 意义上的"适配器模式",与飞书无关 | 次要重载,英语通用词义,优先级低 |
 | `src/mobe/contracts/wire.py:1-9` | "Python execution **adapter**" | 契约测试执行器,又是第三种"adapter" | 同上,优先级低 |
@@ -113,7 +113,7 @@
 
 ## 3. `mobe channel list` 到底列什么
 
-**验证过程**:读 `src/mobe/cli.py:5684-5690`(`channel_list` 只发 `channel.list` RPC)→ `src/mobe/daemon/application.py:3001-3011`(handler 硬编码返回空数组,不查任何表)。`cli-consol` 分支的隔离黑盒实测(`docs/cli-command-consolidation.md`)同样证实:先 `join #probe` 再 `list`,`list` 仍然是空——**这不是"暂时没数据",是这条代码路径根本不读写任何状态**。
+**验证过程**:读 `src/mobe/cli/__main__.py:5684-5690`(`channel_list` 只发 `channel.list` RPC)→ `src/mobe/daemon/application.py:3001-3011`(handler 硬编码返回空数组,不查任何表)。`cli-consol` 分支的隔离黑盒实测(`docs/cli-command-consolidation.md`)同样证实:先 `join #probe` 再 `list`,`list` 仍然是空——**这不是"暂时没数据",是这条代码路径根本不读写任何状态**。
 
 **它列的是概念 [C](已退役的 IRC 频道成员关系),既不是 [A] 也不是 [B]**:
 
@@ -149,7 +149,7 @@ PAC 原文认为 `channel:lark:*` 是"目前唯一能给飞书发消息的形态
 
 - **只读一处,只为警告**:`src/mobe/updates.py:240-249`(函数 `retired_track_warning`)是全 Python 代码库里唯一读取 `config.json` 的地方。它把文件解析成 dict 后,只检查是否存在 `_RETIRED_TRACK_KEYS = ("updateTrack", "update_track")` 这两个键——**解析出的字典内容本身从未被使用去做任何决策**。测试 `tests/test_updates.py:423-432` 的名字本身就是断言:`test_version_includes_retired_track_warning_without_obeying_it`。
 - **一处小澄清**:Allen 列出的 `natsUrl`/`credsPath`/`enrollUrl`/`stateDir`/`autoUpgrade`/`versionCheckIntervalMs` 这些键,在**当前**代码里完全搜不到任何读取逻辑——现有的 `retired_track_warning` 只检测 `updateTrack`/`update_track` 这两个键,不检测其余几个。这些键名确实是 TS 版遗物(git 历史里能找到 `enrollUrl`/`natsUrl` 相关提交),但它们已经从 Python 侧代码里被**完全删除**,不是"读了但忽略",而是"连读取代码都不存在了"。二者结论一致(都是死的),但死法不同,写文档时应精确到"Python 侧只检测 updateTrack/update_track 键的存在性"。
-- **活的是 `settings.json`**:`src/mobe/updates.py:175-203`(`read_update_track`)解析 `settings.json` 的 `updateTrack`,校验合法值(`dev`/`nightly`/`stable`),并在 `src/mobe/cli.py:4280-4281` 真正驱动 `_perform_upgrade` 的目标 tag 解析。契约测试(`contract/e2e/run-upgrade-continuity.py`)端到端验证了这条链路。
+- **活的是 `settings.json`**:`src/mobe/updates.py:175-203`(`read_update_track`)解析 `settings.json` 的 `updateTrack`,校验合法值(`dev`/`nightly`/`stable`),并在 `src/mobe/cli/__main__.py:4280-4281` 真正驱动 `_perform_upgrade` 的目标 tag 解析。契约测试(`contract/e2e/run-upgrade-continuity.py`)端到端验证了这条链路。
 - **警告文案确实有 UX 缺口**:用户能看到的唯一文案是字面量 `"update track keys in config.json are retired and ignored"`。它**只说"config.json 的 track 键被忽略"**,不提"你的 settings.json 的 track 仍在正常生效中"——这句安心话只存在于 `updates.py:209` 的开发者可见 docstring 里(`"settings.json updateTrack is the live track selector; everything else is residue"`),从未透出到用户可见的输出。一个只设置了 `settings.json`、但机器上还残留一个带 `updateTrack` 键的旧 `config.json` 的用户,看到这条警告后完全有理由怀疑"我的 track 是不是没生效"——Allen 的猜测成立。
 - **这是刻意设计,不是疏漏**:`docs/design/design.md:91`(2026-08-20,Allen 裁定的三轨升级方案)原文写明"蛇形 `update_track` 与 `config.json` track 键仍为退役残留仅警告"——即"只警告不遵从"是**明确决策**,本次复核只指出**文案措辞**可以更清楚,不是说这个行为本身有问题。
 - **旧 TS 状态转换已退役**:2026-09-11 确认旧 TS 机器已无，原转换器与组合清理脚本已经删除。若意外发现旧安装，按当前运维指南归档旧 home 后全新安装；`config.json` 不会进入新 home。
@@ -219,7 +219,7 @@ Allen 的原始裁定是二选一:"channel = IRC"、"adapter = 飞书转发"。�
 ## 附:关键引用位置速查
 
 - IRC 编解码:`src/mobe/proto/mapping.py`、`codec.py`、`capabilities.py`
-- IRC CLI 桩:`src/mobe/cli.py:63-64,1754-1759,5643-5690`;handler:`src/mobe/daemon/application.py:3001-3011`
+- IRC CLI 桩:`src/mobe/cli/__main__.py:63-64,1754-1759,5643-5690`;handler:`src/mobe/daemon/application.py:3001-3011`
 - Lark 转发地址:`src/mobe/daemon/identity.py:55-74,159-190`、`src/mobe/adapters/lark/{adapter,worker,reply_bridge}.py`、`src/mobe/persistent_config.py`、`src/mobe/adapter_registration.py`
 - 交互式唤醒:`src/mobe/mcp/channel.py`、`src/mobe/contracts/channel.py`、`src/mobe/harnesses/worker_channel.py`
 - 发送准入闸门:`src/mobe/daemon/application.py:2619-2713,5329-5352`

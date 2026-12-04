@@ -21,11 +21,11 @@ rollout plan: nothing here is wired into the daemon or CLI yet.
 
 | # | Reading | Source |
 |---|---|---|
-| R1 | Claude headless launch reads `allowedTools` / `disallowedTools` once, when the worker process starts | `src/mobe/daemon/impl/harnesses/agent_sdk/__init__.py:390-396` |
-| R2 | The lists come from the frozen `WorkerChannel` (`allowed_tools` / `disallowed_tools`) | `src/mobe/daemon/impl/harnesses/turn_delivery/channel/worker_channel.py:71-78`, built at `:180-184` from `WORKER_HARNESS_TOOLS` + `WORKER_CLI_ALLOW_TOOLS` (`:52`) + `WORKER_CLI_DENY_TOOLS` (`:55`) |
-| R3 | The worker receives the lists through `MOBE_AGENT_SDK_OPTIONS` and validates them at startup | `src/mobe/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py:203-216` |
+| R1 | Claude headless launch reads `allowedTools` / `disallowedTools` once, when the worker process starts | `src/mobe/core/edge/adapters/harness/agent_sdk/__init__.py:390-396` |
+| R2 | The lists come from the frozen `WorkerChannel` (`allowed_tools` / `disallowed_tools`) | `src/mobe/core/runtime/harness/turn_delivery/channel/worker_channel.py:71-78`, built at `:180-184` from `WORKER_HARNESS_TOOLS` + `WORKER_CLI_ALLOW_TOOLS` (`:52`) + `WORKER_CLI_DENY_TOOLS` (`:55`) |
+| R3 | The worker receives the lists through `MOBE_AGENT_SDK_OPTIONS` and validates them at startup | `src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py:203-216` |
 | R4 | There is no `agent.restart`; the only ways to get a new policy into a running worker are stop and start, which mint a new process | `request_catalog/agent/` has attach/entity/examples/lifecycle/provider/relations/rename/start; no authority method (`git grep -n authority_set origin/dev` at `ba444491` is empty) |
-| R5 | The capability table is the existing harness abstraction: one row per (harness, headless) | `src/mobe/daemon/impl/harnesses/capabilities.py:106-329`; `declare` / `support` at `:347-362` |
+| R5 | The capability table is the existing harness abstraction: one row per (harness, headless) | `src/mobe/core/runtime/harness/capabilities.py:106-329`; `declare` / `support` at `:347-362` |
 | R6 | #2607 head `5a8d94c7` is a per-tool-call `can_use_tool` approval pipe: an in-memory owner store with an 8-character base32 short code and a native reply route. It does not touch `allowedTools` / `disallowedTools`, does not restart a worker, and is not an authority set | closed PR #2607; diff +1841/−8 across 4 files |
 
 R1-R3 are why an authority change is a **task plus a restart**, not a live
@@ -46,7 +46,7 @@ the permission set is part of that launch description.
   with rules sorted. It is deliberately independent of the task version: two
   tasks carrying the same effective policy have the same digest.
 
-## 2. Task model (`src/mobe/daemon/impl/authority_set/model.py`)
+## 2. Task model (`src/mobe/core/app/authority_set/model.py`)
 
 An `AuthoritySet` carries:
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     HoldReason,
     InboxMessage,

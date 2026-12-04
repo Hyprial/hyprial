@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     CustodyReceipt,
     HydratedEvent,
     NativeSubmissionOutcome,
@@ -23,7 +23,7 @@ class _Sink:
 
 
 def _runtime(worker: FakeWorker):
-    from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppRuntime
+    from mobe.core.edge.adapters.platform.whatsapp import ArtifactStatus, WhatsAppRuntime
 
     return WhatsAppRuntime(
         worker,

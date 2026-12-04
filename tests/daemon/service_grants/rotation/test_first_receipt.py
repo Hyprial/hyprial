@@ -8,10 +8,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application.netendpoints import services
-from mobe.daemon.impl.desired_state import ServiceGrantOrigin
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer, keys
+from mobe.core.app.application.netendpoints import services
+from mobe.core.runtime.agent.desired_state import ServiceGrantOrigin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, keys
 from mobe.identity import SecretResolver
 from tests.daemon.service_grants.consumer.support import device_row
 from tests.daemon.service_grants.rotation.test_single_origin_rotation import (

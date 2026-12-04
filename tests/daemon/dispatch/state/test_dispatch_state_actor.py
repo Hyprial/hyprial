@@ -8,7 +8,7 @@ import pytest
 
 from mobe.kernel import ActorCell, ActorSpec, AdmissionResult
 
-from mobe.daemon.impl.dispatch.runtime.state import (
+from mobe.core.domain.messaging.dispatch.runtime.state import (
     DispatchOwnedMap,
     DispatchOwnedSet,
     DispatchStateAuthority,

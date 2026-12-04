@@ -66,10 +66,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.harnesses import codex
-from mobe.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
-from mobe.daemon.impl.harnesses.carrier.contract import INJECTION_FORMAT
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.edge.adapters.harness import codex
+from mobe.core.runtime.harness.carrier.codex_carrier_store import CodexCarrierStore
+from mobe.core.runtime.harness.carrier.contract import INJECTION_FORMAT
 from mobe.kernel import DaemonRequestError, PortAdmission, ipc_errors
 
 ACTOR = "agent:op:node-1:codex-tui"
@@ -326,7 +326,7 @@ def hold_first_turn_started(
     loaded actor whose mailbox lags the pump thread.
     """
 
-    from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+    from mobe.core.runtime.harness.carrier.interactive_carrier_runtime import (
         CarrierTurnStarted,
     )
 
@@ -831,7 +831,7 @@ def test_kept_survives_three_breakpoints(tmp_path: Path, start: Any, monkeypatch
 
 
 def test_carrier_kept_command_is_generation_fenced(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+    from mobe.core.runtime.harness.carrier.interactive_carrier_runtime import (
         CarrierFetched,
         CarrierFinalObserved,
         CarrierKept,
@@ -968,7 +968,7 @@ def test_a_throttle_regression_rereads_the_inbox_without_waiting(
     discriminator.
     """
 
-    from mobe.daemon.impl.harnesses.codex import carrier as codex_carrier
+    from mobe.core.edge.adapters.harness.codex import carrier as codex_carrier
 
     monkeypatch.setattr(codex_carrier, "_IDLE_HOLDS_PER_LIST", 1)
     path = tmp_path / "c.sqlite3"

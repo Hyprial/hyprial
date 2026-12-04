@@ -5,14 +5,14 @@ import urllib.error
 from io import BytesIO
 from pathlib import Path
 from typer.testing import CliRunner
-from mobe.daemon.impl.adapters.lark.credentials.scopes import diagnose_scopes
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import diagnose_scopes
 
 from ..support import (
     _configured_home,
     _interactive_authorize,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_doctor_distinguishes_granted_declared_and_undeclared() -> None:
@@ -93,7 +93,7 @@ def test_adapter_doctor_and_authorize_use_configured_app_with_fake_port(
 
     monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
-    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", FakeClient)
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.scopes.LarkScopeClient", FakeClient)
     runner = CliRunner()
     doctor = runner.invoke(
         _cli_root_app, ["adapter", "scopes", "check", "feishu-main", "--json"]
@@ -126,7 +126,7 @@ def test_authorize_scope_generates_preselected_link_without_lark_calls(
         def __init__(self, *_args: object, **_kwargs: object) -> None:
             raise AssertionError("scope link generation must not build an HTTP client")
 
-    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
     runner = CliRunner()
     arguments = [
         "adapter",
@@ -166,7 +166,7 @@ def test_authorize_scope_rejects_invalid_names_without_lark_calls(
         def __init__(self, *_args: object, **_kwargs: object) -> None:
             raise AssertionError("invalid scopes must be rejected before HTTP setup")
 
-    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
     runner = CliRunner()
     for invalid in ("", "im: message", "im:message,contact:user"):
         result = runner.invoke(
@@ -236,7 +236,7 @@ def test_authorize_dead_end_names_the_interactive_way_out(
 
     monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
-    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", FakeClient)
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.scopes.LarkScopeClient", FakeClient)
     result = CliRunner().invoke(
         _cli_root_app, ["adapter", "scopes", "authorize", "feishu-main", "--json"]
     )
@@ -410,7 +410,7 @@ def test_v6_apply_uses_bearer_token_and_a_truly_empty_post(monkeypatch) -> None:
         return Response(b'{"code":0,"msg":"success"}')
 
     monkeypatch.setattr("urllib.request.urlopen", open_request)
-    from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
+    from mobe.core.edge.adapters.platform.lark.credentials.scopes import LarkScopeClient
 
     result = LarkScopeClient(
         "cli_test", "app-secret", origin="https://fake.invalid"
@@ -419,7 +419,7 @@ def test_v6_apply_uses_bearer_token_and_a_truly_empty_post(monkeypatch) -> None:
 
 
 def test_http_error_business_json_is_bounded_and_secret_safe(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
+    from mobe.core.edge.adapters.platform.lark.credentials.scopes import LarkScopeClient
 
     def fail(payload: bytes):  # type: ignore[no-untyped-def]
         def open_request(_request, timeout):  # type: ignore[no-untyped-def]

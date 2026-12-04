@@ -13,8 +13,8 @@ from typing import Any
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 JSON = ("--json", "Emit JSON only.")
 

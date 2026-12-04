@@ -6,7 +6,7 @@ import threading
 import time
 from pathlib import Path
 
-from mobe.daemon.impl.adapters.lark.outbound.reactions import (
+from mobe.core.edge.adapters.platform.lark.outbound.reactions import (
     ReactionEffectAdmission,
     ReactionEffectKind,
     ReactionEffectsRuntime,

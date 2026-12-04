@@ -31,8 +31,8 @@ import pytest
 
 from tests.support.runtime._daemon_diagnostics import thread_stack_locations, write
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import (
 
 
     DeliveryCustodyCoordinator,
@@ -40,7 +40,7 @@ from mobe.daemon.impl.inbox import (
     MemoryDeliveryTransport,
 )
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.actor_hosts import new_actor_host
 
 

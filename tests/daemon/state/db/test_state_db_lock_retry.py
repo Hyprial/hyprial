@@ -48,7 +48,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.app.state_db import StateDatabase
 
 
 class _WriteLockHolder:

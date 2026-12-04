@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.membership.invites import InviteService
-from mobe.daemon.impl.org.membership.invites.journal import AcceptJournal
-from mobe.daemon.impl.org.membership.invites.recovery import run_bootstrap
-from mobe.daemon.impl.org.network.service import OrgNetworkService
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.domain.cells.kinds.org.membership.invites import InviteService
+from mobe.core.domain.cells.kinds.org.membership.invites.journal import AcceptJournal
+from mobe.core.domain.cells.kinds.org.membership.invites.recovery import run_bootstrap
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.identity import decode_invite, default_role_grants_document, invite_identifier
 
 from .test_selection import _invite
@@ -128,9 +128,9 @@ def test_failure_keeps_pending_and_fresh_service_resumes(tmp_path, phase):
 
 
 def test_accept_draws_on_the_shared_join_budget_like_org_join(tmp_path, monkeypatch):
-    from mobe.daemon.impl.org.membership.invites import recovery
-    from mobe.daemon.impl.org.network.service import OrgNetworkError
-    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.core.domain.cells.kinds.org.membership.invites import recovery
+    from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+    from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
 
     payload, invite = _invite()
     link = decode_invite(invite["link"])
@@ -245,9 +245,9 @@ def test_crash_after_each_checkpoint_resumes(tmp_path, monkeypatch, phase):
 def test_fresh_ipc_services_share_one_flight_and_exact_outcome(tmp_path, monkeypatch, failure):
     from concurrent.futures import ThreadPoolExecutor, Future
     from threading import Event
-    from mobe.daemon.impl.org.membership.invites import flight
-    from mobe.daemon.impl.org.network import ipc
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.domain.cells.kinds.org.membership.invites import flight
+    from mobe.core.domain.cells.kinds.org.network import ipc
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
     from mobe.kernel import DaemonRequestError
 
     _payload, invite = _invite()

@@ -1,15 +1,15 @@
 # P3 MCP runtime
 
 The Python MCP facade uses fixed-identity stdio processes launched by MOBE:
-`python -m mobe.daemon.impl.mcp.entry claude-channel` for an interactive Claude session and
-`python -m mobe.daemon.impl.mcp.entry agent-channel` for a daemon-managed worker or a tool-only
+`python -m mobe.core.edge.api.mcp.entry claude-channel` for an interactive Claude session and
+`python -m mobe.core.edge.api.mcp.entry agent-channel` for a daemon-managed worker or a tool-only
 interactive dsh-tui MCP child. It uses the official `mcp` Python SDK
 high-level server API. The locked SDK is 2.0.0, where the class formerly called
 `FastMCP` is named `MCPServer`; the module retains the high-level decorator
 model rather than dropping to hand-written JSON-RPC.
 
 An interactive dsh-tui launch additionally runs one launcher-owned
-`python -m mobe.daemon.impl.mcp.entry dsh-carrier` process. That process, not the dsh-mcp-client stdio
+`python -m mobe.core.edge.api.mcp.entry dsh-carrier` process. That process, not the dsh-mcp-client stdio
 child, owns session registration, inbox polling and wake scheduling. The MCP
 child is tool-only because dsh-mcp-client probes stdio servers with a separate
 temporary process before starting the serving child; a carrier inside that
@@ -60,14 +60,14 @@ implementations.
 and an isolated carrier process. The patch loads:
 
 - `@deepseek-ai/dsh-mcp-client` as a tool-only stdio server running
-  `python -m mobe.daemon.impl.mcp.entry agent-channel`; and
+  `python -m mobe.core.edge.api.mcp.entry agent-channel`; and
 - a launch-scoped Cordis plugin written by the launcher. The plugin opens a
   private Unix control socket and queues a synthetic user message through
   `agent.followup()` with `source.kind: "plugin"`. It never touches the TUI
   input box and never uses the editor-oriented `prompt.append` /
   `prompt.submit` protocol.
 
-The launcher-owned `python -m mobe.daemon.impl.mcp.entry dsh-carrier` process:
+The launcher-owned `python -m mobe.core.edge.api.mcp.entry dsh-carrier` process:
 
 - registers `source=dsh-channel`, `runtime=dsh_interactive`, with the TUI
   process pid and birth identity;
@@ -96,7 +96,7 @@ Interactive Claude Code sessions can launch one local stdio child with:
 
 ```sh
 MOBE_HOME=/isolated/mobe HARNESS_STATE_DIR=/isolated/state \
-  python -m mobe.daemon.impl.mcp.entry claude-channel \
+  python -m mobe.core.edge.api.mcp.entry claude-channel \
   --actor agent:alice:mac:coordinator \
   --session-ref "$CLAUDE_SESSION_ID" \
   --cwd /workspace \
