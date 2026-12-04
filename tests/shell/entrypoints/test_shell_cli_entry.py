@@ -1,4 +1,4 @@
-"""The thin installed entry and native Shell patch authority are explicit."""
+"""Guard the public CLI entry and its runtime patch points."""
 
 import ast
 import json
@@ -13,21 +13,22 @@ from mobe.cli.commands.common import support as _cli_support
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_installed_root_is_only_a_public_shell_main_delegate():
+def test_module_entry_delegates_to_public_cli_main():
     source = (ROOT / "src/mobe/cli/__main__.py").read_text()
     imports = [node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.ImportFrom)]
     assert len(source.splitlines()) <= 12
     assert [(node.module, [(alias.name, alias.asname) for alias in node.names]) for node in imports] == [
-        ("mobe.shell", [("main", "main")])
+        ("mobe.cli", [("main", "main")])
     ]
     assert "sys.modules" not in source
 
 
-def test_installed_and_public_main_are_the_native_shell_object():
-    from mobe import cli, shell
+def test_module_and_public_main_are_the_runtime_entry():
+    from mobe import cli
+    from mobe.cli import __main__ as module_entry
     from mobe.cli.runtime import entry
 
-    assert cli.main is shell.main is entry.main
+    assert module_entry.main is cli.main is entry.main
     assert cli.__all__ == ["main"]
     assert not hasattr(cli, "_daemon_request")
 
