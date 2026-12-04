@@ -76,7 +76,7 @@ Allen 在 #147（评论 `7400586808`）确认 #163 已合入。#167 调整了 `c
 | 切片 | 目录搬迁后的固定提交及证据 |
 |---|---|
 | UC01 #156 | `12245bcf`，7 个文件。独审 284 项通过（评论 `7402326730`）。云端 gate `47271681091` 实际测试基线 `47797646`，对应 dev gate `47269837217`。已交接（评论 `7402564877`）。云端静态门 16,872 条诊断完全一致；四分片从 32,869 到 32,872 项，420 个失败或错误相同，新增失败 0，缺少基线用例 0；另六项检查通过。 |
-| UC02 #157 | `64b98d7f` 相对 dev + #156 的对照树为 48 文件。上一 head 的四个额外导入造成 13 个 CLI 安装后启动场景失败；修复通用 transport 的导入路径后 13 项全过，投递与组装焦点 47 项通过。结构门和现行模块门通过。等待固定提交独审与 CI。[回归证据](https://github.com/Hyprial/mobe/pull/157#issuecomment-7406030876) · [新 CI](https://github.com/Hyprial/mobe/actions/runs/47298371466) |
+| UC02 #157 | `64b98d7f` 相对 dev + #156 的对照树为 48 文件。上一 head 的四个额外导入造成 13 个 CLI 安装后启动场景失败；修复通用 transport 的导入路径后 13 项全过，投递与组装焦点 47 项通过。结构门和现行模块门通过。独审在旧提交复现 13 红，在本提交 154 项通过，已转正式。实际合并测试基线 `5ec4b319` 的 dev push 运行排队时被取消，正在补对照。[独审](https://github.com/Hyprial/mobe/pull/157#issuecomment-7406451788) · [回归证据](https://github.com/Hyprial/mobe/pull/157#issuecomment-7406030876) · [新 CI](https://github.com/Hyprial/mobe/actions/runs/47298371466) |
 | UC03a #160 | `01e7f9c6`，4 个 tests/docs 文件，17 个样本分为 7/6/4 三组。源码链接改用实际 core 包，58 项通过。云端 gate `47276797022` 与 UC02 新一轮使用同一 dev 基线。四个分片均已核对，250 个失败或错误完全相同，新增 12 项均通过，16,872 条静态诊断相同。独审 58 项通过，已转正式，按顺序交接。[独审与交接](https://github.com/Hyprial/mobe/pull/160#issuecomment-7403866408) · [云端对照](https://github.com/Hyprial/mobe/pull/160#issuecomment-7403124867) |
 | UC03 #162 | `f1750bc9` 通过独审并转正式。17 向量在基线 11 红，在产品提交全过。云端实际第一父 `3954e5c1`，四个分片基线与本片均为 115 红，其中 114 同名。两边静态门相同的 56 条过期项。OrgFS 差异本机在合并树和基线各通过 12 个进程和 64 次用例复跑，等待云端分片复验。[独审](https://github.com/Hyprial/mobe/pull/162#issuecomment-7404346792) · [四片对照](https://github.com/Hyprial/mobe/pull/162#issuecomment-7405574150) |
 
