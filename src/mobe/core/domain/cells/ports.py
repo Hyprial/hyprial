@@ -43,6 +43,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import StrEnum
 from types import MappingProxyType
 from typing import Any, Literal, Protocol
 
@@ -56,8 +57,31 @@ from mobe.core.domain.cells.model import (
     CellScope,
     default_scope,
 )
+from mobe.core.domain.cells.observability.model import RunFacts
 
 SpaceRole = Literal["org", "owner-home"]
+
+
+class CellActorState(StrEnum):
+    """The runtime projection of one cell (plan §A.1)."""
+
+    EMPTY = "empty"
+    ACTIVE = "active"
+    DEGRADED = "degraded"
+    RETIRING = "retiring"
+    RETIRED = "retired"
+
+
+class CellMemberPhase(StrEnum):
+    """One member's process-side phase; never mixed into the cell state."""
+
+    MISSING = "missing"
+    STARTING = "starting"
+    READY = "ready"
+    IN_TURN = "in-turn"
+    STOPPING = "stopping"
+    STOPPED = "stopped"
+    FAILED = "failed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,14 +208,17 @@ class CellSpacesPort(Protocol):
 
 
 __all__ = [
+    "CellActorState",
     "CellIdentity",
     "CellIndex",
+    "CellMemberPhase",
     "CellRuntimeHealth",
     "CellRuntimePort",
     "CellSpacesPort",
     "CellSpec",
     "HealthHook",
     "IndexHook",
+    "RunFacts",
     "SpaceRef",
     "SpaceRole",
     "WriterBindings",

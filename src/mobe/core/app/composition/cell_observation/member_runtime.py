@@ -4,8 +4,7 @@ from dataclasses import replace
 from functools import cached_property
 
 from mobe.kernel import agent_uri_actor
-from mobe.core.domain.cells.actor import CellActorState, CellMemberPhase
-from mobe.core.domain.cells.observability.model import RunFacts
+from mobe.core.domain.cells.ports import CellActorState, CellMemberPhase, RunFacts
 
 from .cell_states import facts_for
 
