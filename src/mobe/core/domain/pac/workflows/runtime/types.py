@@ -17,6 +17,7 @@ from mobe.core.domain.pac.workflows.graphs  import input_token, read_specificati
 TERMINAL = {"completed", "failed", "cancelled"}
 
 if TYPE_CHECKING:  # forward reference to the owner class, no runtime import cycle
+    from mobe.core.domain.pac.contracts.workflow import WorkflowSpec
     from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 
@@ -33,14 +34,14 @@ class WorkflowTickAuthority(Protocol):
     def attach_workflow(self, service: GraphWorkflowService) -> None: ...
     def workflow_tick(self, observed_at_ms: int) -> None: ...
     def probe_workflow(
-        self, *, yaml_text: str, sender: str, operation_key: str,
+        self, *, sender: str, operation_key: str,
         routine_name: str | None = None, task_key: str | None = None,
-        spec: Any | None = None,
+        spec: WorkflowSpec,
     ) -> str | None: ...
     def start_workflow(
-        self, *, yaml_text: str, sender: str, operation_key: str,
+        self, *, sender: str, operation_key: str,
         routine_name: str | None, task_key: str | None,
-        machine: str, local_owner: str, at: int, spec: Any | None = None,
+        machine: str, local_owner: str, at: int, spec: WorkflowSpec,
     ) -> str: ...
     def cancel_workflow(
         self, *, run_id: str, actor: str, reason_ref: str

@@ -27,6 +27,7 @@ from tests.identity.agents.registry.entity.support import (
     register_interactive,
 )
 from tests.support.identity.cell_runtime import registry_cell_runtime
+from tests.support.pac import load_authored_workflow
 
 
 def application(tmp_path: Path):
@@ -92,6 +93,7 @@ def test_gc_on_the_real_runtime_skips_an_interactively_used_worker(
     service = GraphWorkflowService(
         state_dir=state, owner=OWNER, machine=NODE, sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = service.start(
@@ -168,6 +170,7 @@ def test_gc_report_names_the_reason_the_destroy_recheck_refused(
     service = GraphWorkflowService(
         state_dir=tmp_path, owner=OWNER, machine=NODE, sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = service.start(

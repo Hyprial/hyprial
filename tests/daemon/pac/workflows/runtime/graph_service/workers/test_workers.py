@@ -24,6 +24,7 @@ from ..support import (
     service as service,
     start,
 )
+from tests.support.pac import load_authored_workflow
 
 
 def _seed_pending(state_dir, item: HarnessDelivery) -> None:
@@ -58,6 +59,7 @@ def test_workflow_delivery_receipt_returns_to_graph_writer(tmp_path):
         start_thread=True, delivery_receipt=authority,
         graph_authority=authority,
         logger=lambda *args, **fields: events.append((args, fields)),
+        load_authored=load_authored_workflow,
     )
     ticks: list[str] = []
     original_tick = service._tick

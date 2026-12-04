@@ -8,6 +8,7 @@ from mobe.core.domain.pac.contracts.expansion.types import PreparedExpansion
 from mobe.core.domain.pac.contracts.workflow import load_workflow_text
 from mobe.kernel import interface as kernel_contracts
 from mobe.kernel.impl.contracts.daemon import lifecycle_budgets
+from tests.support.pac import TIER_LAUNCHES
 
 
 ORDINARY_CANONICAL = (
@@ -25,7 +26,8 @@ ORDINARY_CANONICAL = (
 
 def _ordinary_spec():
     return load_workflow_text(
-        "version: 2\nname: work\nnodes:\n- id: build\n  task: implement\n"
+        "version: 2\nname: work\nnodes:\n- id: build\n  task: implement\n",
+        tier_launches=TIER_LAUNCHES,
     )
 
 

@@ -16,6 +16,7 @@ from tests.biz.routines.actors.test_routine_actor_registry import (
     VALID,
     wait_for,
 )
+from tests.support.pac import load_authored_routine, load_authored_workflow
 
 
 @pytest.fixture
@@ -30,6 +31,7 @@ def case(tmp_path):
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _: list(tasks),
         event_sink=events.append,
+        load_authored=load_authored_routine,
     )
     result = SimpleNamespace(svc=svc, clock=clock, pac=pac, tasks=tasks, events=events)
     try:
@@ -173,6 +175,7 @@ def test_settlement_survives_restart_with_paused_dirty_record(case, tmp_path, te
         pac=case.pac, alarm=Alarm(), state_dir=tmp_path,
         clock_ms=lambda: case.clock.now_ms,
         event_sink=case.events.append,
+        load_authored=load_authored_routine,
     )
     case.svc.submit_timer()
     wait_for(lambda: not case.svc.status(name="actor-routine")["inFlight"])
@@ -199,6 +202,7 @@ def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="o", machine="n", sender=Sender(),
         clock_ms=lambda: clock.now_ms, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     pac = PacRoutineDispatch(
         state_dir=tmp_path, workflow=workflow, deliver=lambda **_: True,
@@ -207,6 +211,7 @@ def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
     svc = RoutineService(
         pac=pac, alarm=Alarm(), state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
+        load_authored=load_authored_routine,
     )
     try:
         svc.add(yaml_text=SCHEDULED, owner=actor)

@@ -37,6 +37,7 @@ from tests.biz.routines.actors.inflight.test_routine_paused_completion_orphan im
     seed_in_flight,
     wait_for,
 )
+from tests.support.pac import load_authored_routine
 
 LOG_EVENT = "routine.pac.effect_missing_reclaimed"
 
@@ -51,6 +52,7 @@ def _registry(
         clock_ms=lambda: Clock.now_ms,
         logger=logger,
         **kwargs,
+        load_authored=load_authored_routine,
     )
 
 
@@ -225,6 +227,7 @@ def _dispatched(tmp_path: Path, pac: FakePac) -> tuple[RoutineService, str]:
         state_dir=tmp_path / "state",
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
     clock.now_ms += 120_000
@@ -268,6 +271,7 @@ def test_proven_absence_after_restart_reclaims_too(tmp_path: Path) -> None:
         state_dir=tmp_path / "state",
         clock_ms=lambda: Clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         updated = restarted.set(
@@ -381,6 +385,7 @@ def test_mixed_rows_only_reclaim_the_proven_ones(tmp_path: Path) -> None:
         state_dir=tmp_path / "state",
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         busy_code: str | None = None
@@ -422,6 +427,7 @@ def test_unconfirmed_status_is_not_a_circuit_breaker_sample(tmp_path: Path) -> N
         state_dir=tmp_path / "state",
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
@@ -638,6 +644,7 @@ def test_timer_recovers_effectless_cycle_after_proven_absence(tmp_path: Path) ->
         state_dir=state,
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         service.submit_timer()
@@ -656,8 +663,14 @@ def test_duplicate_missing_effect_warns_once_across_restart(tmp_path: Path) -> N
         try:
             if generation == 1:
                 seed_in_flight(store)
-            registry = RoutineRegistry(store=store, generation=generation, publish=lambda _: None,
-                                       clock_ms=lambda: Clock.now_ms, logger=logger)
+            registry = RoutineRegistry(
+                store=store,
+                generation=generation,
+                publish=lambda _: None,
+                clock_ms=lambda: Clock.now_ms,
+                logger=logger,
+                load_authored=load_authored_routine,
+            )
             for index in range(3):
                 registry(_event(state="running", correlation_id=f"old-{index}", generation=generation))
             assert _rows(store) == 1
@@ -674,8 +687,13 @@ def test_orphan_poll_retains_running_graph_until_its_own_pac_proof(tmp_path: Pat
         try:
             if generation == 1:
                 seed_in_flight(store, enabled=False)
-            registry = RoutineRegistry(store=store, generation=generation, publish=published.append,
-                                       clock_ms=lambda: clock.now_ms)
+            registry = RoutineRegistry(
+                store=store,
+                generation=generation,
+                publish=published.append,
+                clock_ms=lambda: clock.now_ms,
+                load_authored=load_authored_routine,
+            )
             registry(RoutineTimerElapsedCommand("tick", generation, 1, clock.now_ms))
             polls = [effect for effect in published if isinstance(effect, RoutinePacEffect)]
             if generation == 1:
@@ -723,8 +741,13 @@ def test_orphaned_paused_cycle_waits_for_full_minute_with_multiple_graphs(tmp_pa
         row = store.get_routine("cli-dev-duty")
         store.apply(routine=replace(row, next_status_check_ms=due),
                     put_in_flight=(InFlightRow(row.name, "second", "graph-two", row.owner, clock.now_ms),))
-        registry = RoutineRegistry(store=store, generation=1, publish=published.append,
-                                   clock_ms=lambda: clock.now_ms)
+        registry = RoutineRegistry(
+            store=store,
+            generation=1,
+            publish=published.append,
+            clock_ms=lambda: clock.now_ms,
+            load_authored=load_authored_routine,
+        )
         registry(RoutineTimerElapsedCommand("early", 1, 1, due - 1))
         assert not any(isinstance(item, RoutinePacEffect) for item in published)
         clock.now_ms = due

@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import pytest
 from mobe.core.domain.pac.routine.execution.source import SourcePermanentError, query_pac_journal
+from tests.support.pac import load_authored_workflow
 
 NOW_MS = 2_000_000
 COORDINATOR = "agent:test:isolated:coordinator"
@@ -100,6 +101,7 @@ def test_managed_workflow_assignments_are_visible_to_the_real_source(tmp_path):
         sender=NullSender(),
         start_thread=False,
         clock_ms=lambda: NOW_MS,
+        load_authored=load_authored_workflow,
     )
     try:
         graph = service.start(
