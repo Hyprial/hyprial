@@ -23,6 +23,7 @@ permissions:
 concurrency:
   group: pypi-publish
   cancel-in-progress: false
+  queue: max
 
 env:
   TAG: ${{ inputs.tag }}
@@ -134,7 +135,7 @@ jobs:
       - run: |
           set -euo pipefail
           uv run --no-project --python 3.12 python scripts/ci/stable_release.py "$TAG" dist
-          uv publish --publish-url https://upload.pypi.org/legacy/ --trusted-publishing always dist/*.whl
+          uv publish --publish-url https://upload.pypi.org/legacy/ --check-url https://pypi.org/simple --trusted-publishing always dist/*.whl
 
   public-digests:
     needs: [release, publish]

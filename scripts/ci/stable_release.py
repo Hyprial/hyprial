@@ -40,7 +40,7 @@ def resolve(tag: str) -> str:
     return sha
 
 
-def verify_release(tag: str, directory: Path, download: bool) -> None:
+def verify_release(tag: str, directory: Path, download: bool) -> str:
     sha = resolve(tag)
     if download:
         repo = os.environ["GITHUB_REPOSITORY"]
@@ -65,6 +65,7 @@ def verify_release(tag: str, directory: Path, download: bool) -> None:
     if output := os.environ.get("GITHUB_OUTPUT"):
         with Path(output).open("a", encoding="utf-8") as stream:
             print(f"sha={sha}", file=stream)
+    return sha
 
 
 if __name__ == "__main__":
@@ -73,6 +74,8 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--download", action="store_true")
     args = parser.parse_args()
-    verify_release(args.tag, args.directory, args.download)
+    expected = verify_release(args.tag, args.directory, args.download)
     for asset in sorted(args.directory.iterdir()):
         verify_public(Object(f"wheel/stable/{asset.name}", asset.read_bytes(), "application/octet-stream"))
+    if resolve(args.tag) != expected:
+        raise ValueError("stable moved during R2 verification")
