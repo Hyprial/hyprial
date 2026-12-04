@@ -17,7 +17,7 @@
 | # | 读数 | 出处 |
 |---|---|---|
 | R1 | `user-proxy` 在合法 harness 集合里 | `src/mobe/daemon/desired_state.py:35` |
-| R2 | `mobe agent start user-proxy` 在参数校验阶段拒绝,码 `UNSUPPORTED_CAPABILITY`,文案 `user-proxy handler contract is not defined` | `src/mobe/cli.py:7452-7456` |
+| R2 | `mobe agent start user-proxy` 在参数校验阶段拒绝,码 `UNSUPPORTED_CAPABILITY`,文案 `user-proxy handler contract is not defined` | `src/mobe/cli/__main__.py:7452-7456` |
 | R3 | 能力表两行九项全 `unsupported`;`HEADLESS_EXEC` / `WAKE_PUSH` 的 note 即上句 | `src/mobe/harnesses/capabilities.py:252-278` |
 | R4 | 并发声明 `HarnessConcurrency("sequential", 1)` | `capabilities.py:283-284` |
 | R5 | daemon 在 `ps` 视图里把 `jev` 与 `user-proxy` 归为同一类(脚本型 worker) | `src/mobe/daemon/application.py:4030` |

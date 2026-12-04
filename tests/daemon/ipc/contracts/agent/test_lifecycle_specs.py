@@ -34,10 +34,10 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from mobe.daemon import daemon_catalog
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
-from mobe.daemon.impl.request_catalog.agent import lifecycle as lifecycle_catalog
-from mobe.daemon.impl.request_catalog.agent.examples import REQUEST_EXAMPLES
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.core.edge.api.request_catalog.agent import lifecycle as lifecycle_catalog
+from mobe.core.edge.api.request_catalog.agent.examples import REQUEST_EXAMPLES
 from mobe.identity import (
     RUNTIME_HEADLESS,
     AgentAlreadyRunning,
@@ -52,8 +52,8 @@ from mobe.kernel import (
     ipc_errors,
     validate_method_example_sets,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
-from mobe.shell.impl.request_http.catalog import _unsupported_reason
+from mobe.core.app.daemon_wiring import daemon_dependencies
+from mobe.core.edge.api.request_http.catalog import _unsupported_reason
 
 OWNER = "lifecycle-owner"
 NODE = "lifecycle-node"
@@ -269,7 +269,7 @@ def test_agent_stop_wraps_down_for_exactly_one_agent(
 def test_agent_stop_deactivates_one_desired_harness(
     app: DaemonApplication,
 ) -> None:
-    from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+    from mobe.core.app.lifecycle_manager.vocabulary import (
         LifecycleResult,
         LifecycleState,
     )
@@ -672,7 +672,7 @@ def test_agent_stop_declares_the_real_lifecycle_error_set() -> None:
 def test_agent_stop_survives_reservation_outcome_unknown(
     app: DaemonApplication,
 ) -> None:
-    from mobe.daemon.impl.lifecycle.lifecycle_coordinator import (
+    from mobe.core.app.lifecycle.lifecycle_coordinator import (
         LifecycleReservationOutcomeUnknown,
     )
 
@@ -755,7 +755,7 @@ def test_agent_stop_survives_a_terminal_lifecycle_failure(
     app: DaemonApplication,
     error_code: str,
 ) -> None:
-    from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+    from mobe.core.app.lifecycle_manager.vocabulary import (
         LifecycleResult,
         LifecycleState,
     )

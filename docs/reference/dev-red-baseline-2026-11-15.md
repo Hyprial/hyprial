@@ -278,7 +278,7 @@ CI 取证方法：读取 `dev` 最近提交的 combined status、当天 2311 条
   “assert all(task.done() for task in tasks)”为 False，随后 teardown 报 “test leaked 4 file descriptor(s)”
   （`store.sqlite` 及其 wal、shm，外加一个 socket）。当天 7 次。
 - 实测：模板运行该 nodeid 5 次，5 次通过。本机不复现。
-- 原因（读代码）：`src/mobe/daemon/impl/adapters/qq/transport.py` 的 `stop()` 只取消并等待 `_background`；
+- 原因（读代码）：`src/mobe/core/edge/adapters/platform/qq/transport.py` 的 `stop()` 只取消并等待 `_background`；
   `_singleflight_fetch()` 另建名为 `qq-token-fetch-*` 的任务并用 `asyncio.shield` 保护。
   测试在 `start_background()` 后只 `sleep(0.01)` 就 `stop()`，若 HTTP 取 token 尚未返回，该任务仍在运行，断言失败，连接随之泄漏。
 - 修复方向：产品侧 `stop()` 同时取消并等待 `_pending`；测试侧把 `sleep(0.01)` 换成等待一次取 token 完成的事件。
@@ -319,7 +319,7 @@ CI 取证方法：读取 `dev` 最近提交的 combined status、当天 2311 条
 - 现象。CI 日志（job 155712，17:30）：“OwnerMigrationAborted: owner migration aborted before writing anything:
   2 value(s) still contain the old owner after the anchored rewrite…”，样例 “agents.agent_id = 'a.zhbq3gcfzpbwds4opzcgr5cs4y'”。
 - 实测：模板运行该 nodeid（两个参数）共 10 次，2 次以同一异常失败（一次 `[id-form]`，样例 id 段含 `ops`；一次 `[name-form]`，样例 `a.tnhmpweopdd4hcdokwlbqx27sa`）。
-- 原因（读代码）：用例里旧 owner 是 `OWNER_A = "op"`。`src/mobe/daemon/impl/owner_migration/planning.py`
+- 原因（读代码）：用例里旧 owner 是 `OWNER_A = "op"`。`src/mobe/core/app/owner_migration/planning.py`
   用 `LIKE '%old%'` 取候选，再以 `old in rewritten` 判定残留。agent id 是随机的小写 base32 串，
   恰好含 `op` 时被判为“仍含旧 owner”，迁移按设计 fail closed。
 - 性质：既是测试的概率性失败，也说明真实用户的短 owner 名可能因随机 id 而无法迁移（推断，未在真实数据上验证）。

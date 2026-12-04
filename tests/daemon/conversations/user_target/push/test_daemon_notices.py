@@ -18,9 +18,9 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
-from mobe.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
-from mobe.daemon.impl.dispatch.alarm import DispatchAlarm
+from mobe.core.domain.messaging.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.conversations.ids import default_conversation_id, endpoint_key
+from mobe.core.domain.messaging.dispatch.alarm import DispatchAlarm
 from tests.daemon.conversations.bypass.bypass_support import settle
 from tests.daemon.conversations.user_target.user_target_support import (
     boot_with_user_agent,

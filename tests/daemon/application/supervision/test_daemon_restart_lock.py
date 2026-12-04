@@ -24,16 +24,16 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.cli.commands.common import daemon_stop, pending_restart
-from mobe.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+from mobe.core.app.application import DaemonApplication
+from mobe.cli.commands.common import daemon_stop, pending_restart
+from mobe.cli.commands.upgrade import commands as upgrade_commands
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.daemon_stop as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.daemon_stop as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _app(tmp_path: Path) -> DaemonApplication:
@@ -171,7 +171,7 @@ def test_operator_stop_waits_for_complete_daemon_teardown(
         },
     )
     monkeypatch.setattr(
-        "mobe.daemon.impl.mcp.channel.ownership._read_process_identity",
+        "mobe.core.edge.api.mcp.channel.ownership._read_process_identity",
         lambda _pid: "pid:test-old",
     )
     # ⚠️ The fake must model a daemon that actually exits. It used to return
@@ -413,7 +413,7 @@ def test_public_stop_does_not_wait_on_replacement_socket(
         },
     )
     monkeypatch.setattr(
-        "mobe.daemon.impl.mcp.channel.ownership._read_process_identity",
+        "mobe.core.edge.api.mcp.channel.ownership._read_process_identity",
         lambda _pid: "pid:old-daemon",
     )
     # The old daemon really goes once it has handed over; see the note in

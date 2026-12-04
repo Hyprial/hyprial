@@ -14,7 +14,7 @@
    方案 T 首轮前 `no rollout found`，首轮后第二连接 resume 带 config 返回成功但无 `mcpServer/startupStatus/updated`、
    `mcpServerStatus/list` 为空、模型工具表无 mobe；方案 P `-c mcp_servers.mobe.*` 下 TUI 线程
    `startupStatus` 带 threadId、status ready。本机复跑 `probe-scripts/smoke.py`（真实 codex 0.162.1 + 生成的 `-c` 参数 +
-   真实 `python -m mobe.daemon.impl.mcp.entry agent-channel`）：`runtimeStatus connected`，harness_* 工具全在，与 `smoke-mount.txt` 一致。
+   真实 `python -m mobe.core.edge.api.mcp.entry agent-channel`）：`runtimeStatus connected`，harness_* 工具全在，与 `smoke-mount.txt` 一致。
    裁定 65 的条件（fence 按 sessionRef 生效）用真实 `DaemonApplication` 探针核（scratch，未提交）：
    `SessionRefFileProxy` + `create_mcp_server` + `app.handle(..., _trusted_message_origin="ipc")`，`harness_read_body`：
    - 未注册、文件不存在：签 `pending`，答 `STALE_SESSION`；
@@ -63,7 +63,7 @@
    - `support("codex", headless=False)` 的 `PROACTIVE_SEND`、`TOOL_INJECTION` 由 unsupported 改为 `native("app_server")`；
      `contract/e2e/run-resident-providers.py` 只读 headless 声明，不受影响。identity 侧运行时 capabilities 字段
      `proactive_send`/`tool_injection` 对 interactive codex 的取值随之变化，WP8 契约需写。
-   - 新增隐藏 CLI 选项 `python -m mobe.daemon.impl.mcp.entry agent-channel --session-ref-file <path>`；占位 sessionRef 为字面值 `pending`。
+   - 新增隐藏 CLI 选项 `python -m mobe.core.edge.api.mcp.entry agent-channel --session-ref-file <path>`；占位 sessionRef 为字面值 `pending`。
    - 审批策略：interactive codex 以 `on-request` 启动（裁定 77，返工后落地），`-a never` 只用于 headless。
    - 真实 TUI 模型调用 + 审批交互的端到端场景归 WP8（BLOCKED-on-WP8）。
 

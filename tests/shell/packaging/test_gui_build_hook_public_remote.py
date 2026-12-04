@@ -35,7 +35,7 @@ from .test_gui_build_hook_source_guard import (
 
 ENV = "MOBE_BUILD_SOURCE_REMOTE"
 INTERNAL_REMOTE = "ssh://git@git.internal.invalid/org/repo.git"
-RESOURCES = REPO / "src/mobe/shell/impl/gui/install/resources.py"
+RESOURCES = REPO / "src/mobe/gui/install/resources.py"
 PUBLISH_SCRIPT = REPO / "scripts/ci/github_publish.py"
 
 

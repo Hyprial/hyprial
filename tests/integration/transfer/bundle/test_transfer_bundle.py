@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 
-from mobe.daemon.impl.transfer.archive.bundle import (
+from mobe.core.engine.transfer.archive.bundle import (
     BUNDLE_SCHEMA_VERSION,
     BundleManifestError,
     BundlePathError,
@@ -266,7 +266,7 @@ def test_export_refuses_unknown_protocol(tmp_path: Path) -> None:
 def test_export_refuses_a_live_source_home(tmp_path: Path) -> None:
     import socket
 
-    from mobe.daemon.impl.transfer.archive.bundle import BundleSourceLive
+    from mobe.core.engine.transfer.archive.bundle import BundleSourceLive
 
     # AF_UNIX paths are short; keep the socket off the deep pytest tmp_path.
     short_root = Path(tempfile.mkdtemp(prefix="at06-live-"))
@@ -306,7 +306,7 @@ def test_export_detects_a_source_change_during_the_copy(
 ) -> None:
     import shutil
 
-    from mobe.daemon.impl.transfer.archive.bundle import BundleSourceChanged
+    from mobe.core.engine.transfer.archive.bundle import BundleSourceChanged
 
     source = _source_home(tmp_path)
     bundle_dir = tmp_path / "bundle"
@@ -338,7 +338,7 @@ def test_export_detects_a_source_change_during_the_copy(
 
 
 def test_export_refuses_identical_source_and_destination(tmp_path: Path) -> None:
-    from mobe.daemon.impl.transfer.archive.bundle import BundleDestinationOverlapsSource
+    from mobe.core.engine.transfer.archive.bundle import BundleDestinationOverlapsSource
 
     home = _source_home(tmp_path)
 
@@ -360,7 +360,7 @@ def test_export_refuses_identical_source_and_destination(tmp_path: Path) -> None
 def test_export_refuses_a_destination_that_contains_the_source(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.transfer.archive.bundle import BundleDestinationOverlapsSource
+    from mobe.core.engine.transfer.archive.bundle import BundleDestinationOverlapsSource
 
     parent = tmp_path / "agents"
     home = parent / "codex-sw"
@@ -385,7 +385,7 @@ def test_export_refuses_a_destination_that_contains_the_source(
 
 
 def test_export_refuses_a_destination_inside_the_source(tmp_path: Path) -> None:
-    from mobe.daemon.impl.transfer.archive.bundle import BundleDestinationOverlapsSource
+    from mobe.core.engine.transfer.archive.bundle import BundleDestinationOverlapsSource
 
     home = _source_home(tmp_path)
 
@@ -404,7 +404,7 @@ def test_export_refuses_a_destination_inside_the_source(tmp_path: Path) -> None:
 
 
 def test_export_refuses_a_non_empty_destination(tmp_path: Path) -> None:
-    from mobe.daemon.impl.transfer.archive.bundle import BundleDestinationNotEmpty
+    from mobe.core.engine.transfer.archive.bundle import BundleDestinationNotEmpty
 
     home = _source_home(tmp_path)
     dest = tmp_path / "unrelated"

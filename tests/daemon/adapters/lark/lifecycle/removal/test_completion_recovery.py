@@ -5,8 +5,8 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from mobe.daemon.impl.adapters.lark.runtime.commands import _IoResult
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.runtime.commands import _IoResult
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
 from mobe.kernel import AdmissionResult, ChannelConfiguration
 from tests.daemon.adapters.lark.lifecycle.test_lark_lifecycle_guards import _Launcher, _gateway
 

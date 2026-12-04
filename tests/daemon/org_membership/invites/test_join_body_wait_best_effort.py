@@ -33,9 +33,9 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.org.network import binding as org_binding
-from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
+from mobe.core.domain.cells.kinds.org.network import binding as org_binding
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
 from mobe.identity import ORG_META_DOC
 from mobe.kernel import DaemonRequestError
 from tests.daemon.org_membership.invites.test_join_late_bodies import (

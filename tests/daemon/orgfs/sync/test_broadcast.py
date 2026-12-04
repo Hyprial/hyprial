@@ -12,10 +12,10 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.orgfs.storage.blobs import BlobStore
-from mobe.daemon.impl.orgfs.sync import UpdateFrame, encode_update, encode_vector
-from mobe.daemon.impl.orgfs.sync.interface import SYNC_ENVELOPE_BYTES, SYNC_INGRESS_CAPACITY
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import BlobStore
+from mobe.core.edge.adapters.storage.replicated_spaces.sync import UpdateFrame, encode_update, encode_vector
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import SYNC_ENVELOPE_BYTES, SYNC_INGRESS_CAPACITY
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from tests.daemon.orgfs.sync.support.bus import Bus
 from tests.daemon.orgfs.sync.support.nodes import SPACE, make_node, same_state, settle, wait_for

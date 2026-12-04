@@ -114,7 +114,7 @@ def test_worker_cwd_name_matchers_track_the_pid_probes(run013) -> None:  # type:
         "claude daemon run --json-path /tmp/daemon.json"
     )
     assert not run013.WORKER_CWD_NAME_MATCHERS["claude"](
-        "python -m mobe.daemon.impl.mcp.entry agent-channel"
+        "python -m mobe.core.edge.api.mcp.entry agent-channel"
     )
     assert run013.WORKER_CWD_NAME_MATCHERS["pi"]("pi")
     assert run013.WORKER_CWD_NAME_MATCHERS["pi"]("pi --mode rpc")

@@ -11,7 +11,7 @@ import base64
 
 import pytest
 
-from mobe.daemon.impl.orgfs.membership import decode_vector
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import decode_vector
 
 from .support import OWNER, Cluster, Node, clone_node, doc_id_of, vector
 

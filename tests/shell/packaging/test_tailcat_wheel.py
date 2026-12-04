@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.network.tailcat import binary as binary_module
-from mobe.shell.impl.packaging.tailcat_wheel import (
+from mobe.core.edge.adapters.transport.network.tailcat import binary as binary_module
+from mobe.cli.packaging.tailcat_wheel import (
     ALLOW_MISSING_ENV,
     BINARY_BASENAME,
     GO_ENV,

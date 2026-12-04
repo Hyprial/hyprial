@@ -16,9 +16,9 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import DaemonLaunchResult, ipc_errors
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
 
 from .support import (
     FRESH_LAUNCH_PING,
@@ -92,7 +92,7 @@ def test_slow_supervised_restart_uses_the_upgrade_hard_cap(
     """A1-supervised: the real manager waits past 10s and 30s, then succeeds."""
 
     from mobe.daemon import ServiceConfig, ServiceManager
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     events = _fake_upgrade(monkeypatch, tmp_path)
     original_request = _cli_support._daemon_request
@@ -225,7 +225,7 @@ def _run_supervised_failure(
     probe_after: dict[str, Any] | BaseException,
 ) -> tuple[Any, list[float], list[str]]:
     _fake_upgrade(monkeypatch, tmp_path)
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     restarted = False
     observed: list[float] = []
@@ -538,7 +538,7 @@ def test_import_drift_guard_rejects_every_module_loading_route(
 
     import mobe.daemon as daemon_facade
 
-    target = "mobe.daemon.impl.configuration.home_guard"
+    target = "mobe.core.app.configuration.home_guard"
     primed = _REAL_PRIME_POST_INSTALL_IMPORTS() - {target}
     monkeypatch.delitem(sys.modules, target, raising=False)
     monkeypatch.delitem(daemon_facade.__dict__, "live_daemon_pid", raising=False)
@@ -582,11 +582,11 @@ import builtins
 import json
 import sys
 import mobe.cli
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
 
-sdk = 'mobe.daemon.impl.adapters.lark.outbound.sdk'
+sdk = 'mobe.core.edge.adapters.platform.lark.outbound.sdk'
 assert sdk not in sys.modules
 primed = _cli_get_services()._prime_post_install_restart_imports()
 assert isinstance(primed, frozenset)
@@ -600,12 +600,12 @@ def old_process_import(name, globals=None, locals=None, fromlist=(), level=0):
 
 builtins.__import__ = old_process_import
 try:
-    import mobe.daemon.impl.adapters.lark.outbound.sdk
+    import mobe.core.edge.adapters.platform.lark.outbound.sdk
 except ImportError:
     refused = True
 else:
     refused = False
-from mobe.shell.impl.cli.commands.daemon.service import restart_supervised_daemon
+from mobe.cli.commands.daemon.service import restart_supervised_daemon
 print(json.dumps({'sdkRefused': refused, 'restart': callable(restart_supervised_daemon)}))
 """
     completed = subprocess.run(
@@ -627,7 +627,7 @@ def test_a_restart_failure_posts_no_im_alert(
     """R2 (owner ruling 2026-11-19): with the daemon down nothing is posted to
     any IM; the failure is in the result, the marker file and the exit code."""
 
-    import mobe.daemon.impl.adapters.lark.outbound.sdk as lark_sdk
+    import mobe.core.edge.adapters.platform.lark.outbound.sdk as lark_sdk
 
     def no_post(*_args: Any, **_kwargs: Any) -> Any:
         pytest.fail("the upgrade must not build an IM gateway")

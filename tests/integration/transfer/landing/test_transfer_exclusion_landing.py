@@ -13,19 +13,19 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.org.network.member_agents.exclusions import (
+from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
     TRANSFER_EXCLUSIONS_RELPATH,
     OrgAgentExclusion,
     OrgAgentExclusionStore,
 )
-from mobe.daemon.impl.transfer.landing import registry as landing_registry
-from mobe.daemon.impl.transfer.landing.registry import (
+from mobe.core.engine.transfer.landing import registry as landing_registry
+from mobe.core.engine.transfer.landing.registry import (
     LandingError,
     LandingFailed,
     _adopt_carried_org_exclusions,
     land_bundle_into_registry,
 )
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 from mobe.kernel import canonical_user_uri, current_uid
 from tests.integration.transfer.landing.test_transfer_registry_landing import (
     ACTOR,
@@ -261,7 +261,7 @@ def test_landing_refuses_broad_mode_carried_exclusions_before_confirm(
 def test_landing_rolls_back_exclusions_when_post_publish_dir_fsync_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import mobe.daemon.impl.org.network.member_agents.exclusions as mod
+    import mobe.core.domain.cells.kinds.org.network.member_agents.exclusions as mod
     from mobe.kernel.impl.manysys.fs import private_access
 
     home = _source_home(tmp_path)
@@ -325,7 +325,7 @@ def test_landing_rolls_back_exclusions_when_post_publish_dir_fsync_fails(
 def test_adopt_for_agent_returns_exact_delta_and_concurrent_writer_is_preserved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import mobe.daemon.impl.org.network.member_agents.exclusions as mod
+    import mobe.core.domain.cells.kinds.org.network.member_agents.exclusions as mod
     from mobe.kernel.impl.manysys.fs import private_access
 
     home = tmp_path / "concurrent-home"

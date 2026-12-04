@@ -11,13 +11,13 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.api import HarnessResultStatus
-from mobe.daemon.impl.harnesses.pi import rpc_client as pi_rpc
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
-from mobe.daemon.impl.harnesses.streaming import process as streaming_process
-from mobe.daemon.impl.harnesses.streaming.protocol import _OBSERVER_STOP
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.edge.adapters.harness.pi import rpc_client as pi_rpc
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.streaming import StreamingTurnProcess
+from mobe.core.runtime.harness.streaming import process as streaming_process
+from mobe.core.runtime.harness.streaming.protocol import _OBSERVER_STOP
 from tests.support.windows_suite.host import pid_alive
 from ..support import (
     FAKE_PI,
@@ -622,8 +622,8 @@ def test_close_total_budget_fits_inside_the_caller_stop_window() -> None:
 
     import inspect
 
-    from mobe.daemon.impl.harnesses.pi import rpc_client as pi_rpc
-    from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
+    from mobe.core.edge.adapters.harness.pi import rpc_client as pi_rpc
+    from mobe.core.runtime.harness.streaming import StreamingTurnProcess
 
     caller_window = inspect.signature(
         StreamingTurnProcess.__init__
@@ -644,7 +644,7 @@ def test_a_stuck_close_stays_within_the_total_budget(
 ) -> None:
     """Every step stuck must still return inside the total budget."""
 
-    from mobe.daemon.impl.harnesses.pi import rpc_client as pi_rpc
+    from mobe.core.edge.adapters.harness.pi import rpc_client as pi_rpc
 
     reached: list[str] = []
 
@@ -779,7 +779,7 @@ def test_a_reaped_child_with_unsettled_pipes_is_not_reported_stopped() -> None:
     instead of converging, which made the retention pointless.
     """
 
-    from mobe.daemon.impl.harnesses.pi import rpc_client as pi_rpc
+    from mobe.core.edge.adapters.harness.pi import rpc_client as pi_rpc
 
     loop_holder: dict[str, asyncio.AbstractEventLoop] = {}
     release = asyncio.Event

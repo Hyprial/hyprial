@@ -9,7 +9,7 @@ pins the same durable content revision on every implementation.
 import json
 from dataclasses import replace
 
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
 from tests.daemon.org_membership.migration.test_migration import OWNER, fixture, implementation, run_step
 
 
@@ -60,7 +60,7 @@ def test_durable_work_space_migration_survives_reopen(tmp_path):
 
 
 def _journal_from_before_s3a(home, *, user_phase):
-    from mobe.daemon.impl.org.membership.migration.journal import digest
+    from mobe.core.domain.cells.kinds.org.membership.migration.journal import digest
 
     path = home / "state" / "org-membership-v1" / "journal.json"
     data = json.loads(path.read_text())

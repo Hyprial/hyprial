@@ -44,30 +44,30 @@
         "every exit removes owned daemon and relay containers, private network and labeled volumes"
       ],
       "covers": [
-        "src/mobe/daemon/impl/inbox/**",
-        "src/mobe/daemon/impl/delivery/**",
-        "src/mobe/daemon/impl/transport/**",
-        "src/mobe/daemon/impl/harnesses/**",
-        "src/mobe/identity/impl/agents/**",
-        "src/mobe/shell/impl/cli/commands/message/**",
-        "src/mobe/shell/impl/cli/commands/agent/**",
+        "src/mobe/core/domain/messaging/inbox/**",
+        "src/mobe/core/domain/messaging/delivery/**",
+        "src/mobe/core/edge/adapters/transport/transport/**",
+        "src/mobe/core/runtime/harness/**",
+        "src/mobe/core/domain/cells/kinds/agent/**",
+        "src/mobe/cli/commands/message/**",
+        "src/mobe/cli/commands/agent/**",
         "contract/wire/**",
         "contract/e2e/_two_machine/**",
         "contract/e2e/_image_inputs.py",
         "contract/e2e/run-two-machine-roundtrip.py",
         "contract/e2e/docker/**",
         "sidecar/mobe-tailcat/**",
-        "src/mobe/daemon/impl/network/tailcat/**",
-        "src/mobe/daemon/impl/forwarding/**",
-        "src/mobe/daemon/impl/forwarding_config.py",
-        "src/mobe/daemon/impl/application/netendpoints/**",
-        "src/mobe/daemon/impl/application/wiring/transport.py",
-        "src/mobe/daemon/impl/org/network/**",
-        "src/mobe/daemon/impl/orgfs/**",
-        "src/mobe/daemon/impl/desired_state/**",
-        "src/mobe/identity/impl/device/**",
-        "src/mobe/identity/impl/org_directory/**",
-        "src/mobe/shell/impl/cli/commands/org/**",
+        "src/mobe/core/edge/adapters/transport/network/tailcat/**",
+        "src/mobe/core/edge/services/forwarding/**",
+        "src/mobe/core/app/forwarding_config.py",
+        "src/mobe/core/app/application/netendpoints/**",
+        "src/mobe/core/app/application/wiring/transport.py",
+        "src/mobe/core/domain/cells/kinds/org/network/**",
+        "src/mobe/core/edge/adapters/storage/replicated_spaces/**",
+        "src/mobe/core/runtime/agent/desired_state/**",
+        "src/mobe/core/domain/cells/kinds/user/device/**",
+        "src/mobe/core/domain/cells/kinds/org/org_directory/**",
+        "src/mobe/cli/commands/org/**",
         "pyproject.toml",
         "uv.lock",
         "VERSION"
@@ -88,12 +88,12 @@
         "system notice remains across list calls until recipient ACK, then disappears"
       ],
       "covers": [
-        "src/mobe/daemon/impl/inbox/**",
-        "src/mobe/daemon/impl/delivery/**",
-        "src/mobe/daemon/impl/lifecycle/**",
-        "src/mobe/daemon/impl/session_actor/**",
-        "src/mobe/kernel/impl/actor_runtime/**",
-        "src/mobe/shell/impl/cli/commands/daemon/**",
+        "src/mobe/core/domain/messaging/inbox/**",
+        "src/mobe/core/domain/messaging/delivery/**",
+        "src/mobe/core/app/lifecycle/**",
+        "src/mobe/core/runtime/harness/session_actor/**",
+        "src/mobe/core/engine/**",
+        "src/mobe/cli/commands/daemon/**",
         "contract/daemon-lifecycle/**"
       ]
     },
@@ -113,9 +113,9 @@
         "unbind via cell apply survives restart"
       ],
       "covers": [
-        "src/mobe/daemon/impl/adapters/**",
-        "src/mobe/daemon/impl/cells/adapter_routing/**",
-        "src/mobe/shell/impl/cli/commands/agent/cell/**",
+        "src/mobe/core/edge/adapters/platform/**",
+        "src/mobe/core/domain/cells/adapter_routing/**",
+        "src/mobe/cli/commands/agent/cell/**",
         "contract/adapter-pins/**",
         "contract/e2e/_fake_lark*.py"
       ]
@@ -143,10 +143,10 @@
         "a blocked run is loud, diagnosable, and exits non-zero"
       ],
       "covers": [
-        "src/mobe/daemon/impl/adapters/lark/**",
-        "src/mobe/daemon/impl/route_registration/**",
-        "src/mobe/daemon/impl/inbox/**",
-        "src/mobe/shell/impl/cli/commands/adapter/**",
+        "src/mobe/core/edge/adapters/platform/lark/**",
+        "src/mobe/core/app/route_registration/**",
+        "src/mobe/core/domain/messaging/inbox/**",
+        "src/mobe/cli/commands/adapter/**",
         "contract/adapters/**",
         "contract/wire/**",
         "contract/e2e/feishu/**"
@@ -172,11 +172,11 @@
         "pyproject.toml",
         "uv.lock",
         "src/mobe/gui_build_hook.py",
-        "src/mobe/shell/impl/packaging/**",
-        "src/mobe/shell/impl/upgrade_bootstrap.py",
-        "src/mobe/shell/impl/cli/commands/init/**",
-        "src/mobe/shell/impl/cli/commands/upgrade/**",
-        "src/mobe/daemon/impl/updates/**",
+        "src/mobe/cli/packaging/**",
+        "src/mobe/core/app/upgrade_bootstrap.py",
+        "src/mobe/cli/commands/init/**",
+        "src/mobe/cli/commands/upgrade/**",
+        "src/mobe/core/app/updates/**",
         "scripts/build/**",
         "scripts/ci/ci-ensure-*.sh",
         "crates/**",
@@ -201,11 +201,11 @@
         "Claude restart generates a fresh session ID"
       ],
       "covers": [
-        "src/mobe/daemon/impl/harnesses/**",
-        "src/mobe/daemon/impl/session_actor/**",
-        "src/mobe/identity/impl/agents/**",
-        "src/mobe/identity/impl/provider_auth/**",
-        "src/mobe/shell/impl/cli/commands/agent/**",
+        "src/mobe/core/runtime/harness/**",
+        "src/mobe/core/runtime/harness/session_actor/**",
+        "src/mobe/core/domain/cells/kinds/agent/**",
+        "src/mobe/core/edge/adapters/provider/provider_auth/**",
+        "src/mobe/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/_resident_evidence.py",
         "contract/e2e/_deepseek.py"
@@ -226,10 +226,10 @@
         "daemon restart restores all four online"
       ],
       "covers": [
-        "src/mobe/daemon/impl/adapters/**",
-        "src/mobe/daemon/impl/desired_state/**",
-        "src/mobe/daemon/impl/lifecycle/**",
-        "src/mobe/shell/impl/cli/commands/adapter/**",
+        "src/mobe/core/edge/adapters/platform/**",
+        "src/mobe/core/runtime/agent/desired_state/**",
+        "src/mobe/core/app/lifecycle/**",
+        "src/mobe/cli/commands/adapter/**",
         "contract/daemon-lifecycle/adapter-model.md",
         "contract/e2e/_fake_lark*.py"
       ]
@@ -250,10 +250,10 @@
       "gate": "gating",
       "layer": 2,
       "covers": [
-        "src/mobe/daemon/impl/harnesses/**",
-        "src/mobe/daemon/impl/session_actor/**",
-        "src/mobe/identity/impl/worker_session.py",
-        "src/mobe/shell/impl/cli/commands/agent/**",
+        "src/mobe/core/runtime/harness/**",
+        "src/mobe/core/runtime/harness/session_actor/**",
+        "src/mobe/core/app/worker_session.py",
+        "src/mobe/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/fixtures/cc-channel-contract-probe.py"
       ]
@@ -272,9 +272,9 @@
         "every retired init onboarding command and old step id exits 2 with no business result"
       ],
       "covers": [
-        "src/mobe/shell/impl/cli/commands/init/**",
-        "src/mobe/shell/impl/cli/commands/login/**",
-        "src/mobe/shell/impl/cli/runtime/registration.py"
+        "src/mobe/cli/commands/init/**",
+        "src/mobe/cli/commands/login/**",
+        "src/mobe/cli/runtime/registration.py"
       ]
     },
     {
@@ -297,33 +297,33 @@
         "in-flight messages survive with stable messageId, fresh deliveryId, FIFO, and no replay after ack"
       ],
       "covers": [
-        "src/mobe/daemon/impl/updates/**",
-        "src/mobe/daemon/impl/upgrade/**",
-        "src/mobe/daemon/impl/desired_state/**",
-        "src/mobe/daemon/impl/inbox/**",
-        "src/mobe/daemon/impl/session_actor/**",
-        "src/mobe/daemon/impl/application/actors/agents_registry.py",
-        "src/mobe/daemon/impl/application/actors/address_admission.py",
-        "src/mobe/daemon/impl/application/actors/sessions/registry.py",
-        "src/mobe/daemon/impl/application/messaging/visibility.py",
-        "src/mobe/daemon/impl/application/messaging/status/views.py",
-        "src/mobe/daemon/impl/operations/session_ports.py",
-        "src/mobe/daemon/impl/mcp/channel/**",
-        "src/mobe/daemon/impl/mcp/server.py",
-        "src/mobe/daemon/impl/inbox_watch.py",
-        "src/mobe/daemon/impl/forwarding_config.py",
-        "src/mobe/identity/impl/agents/registry/**",
-        "src/mobe/identity/impl/agents/addressing.py",
-        "src/mobe/identity/impl/identity_transaction.py",
+        "src/mobe/core/app/updates/**",
+        "src/mobe/core/app/upgrade/**",
+        "src/mobe/core/runtime/agent/desired_state/**",
+        "src/mobe/core/domain/messaging/inbox/**",
+        "src/mobe/core/runtime/harness/session_actor/**",
+        "src/mobe/core/app/application/actors/agents_registry.py",
+        "src/mobe/core/app/application/actors/address_admission.py",
+        "src/mobe/core/app/application/actors/sessions/registry.py",
+        "src/mobe/core/app/application/messaging/visibility.py",
+        "src/mobe/core/app/application/messaging/status/views.py",
+        "src/mobe/core/app/operations/session_ports.py",
+        "src/mobe/core/edge/api/mcp/channel/**",
+        "src/mobe/core/edge/api/mcp/server.py",
+        "src/mobe/core/app/inbox_watch.py",
+        "src/mobe/core/app/forwarding_config.py",
+        "src/mobe/core/domain/cells/kinds/agent/registry/**",
+        "src/mobe/core/domain/cells/kinds/agent/addressing.py",
+        "src/mobe/core/app/identity_transaction.py",
         "src/mobe/identity/interface.py",
         "src/mobe/identity/__init__.py",
         "src/mobe/kernel/impl/manysys/fs/file_lock.py",
         "src/mobe/kernel/interface.py",
         "src/mobe/kernel/__init__.py",
-        "src/mobe/shell/impl/cli/commands/upgrade/**",
-        "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
-        "src/mobe/shell/impl/cli/commands/common/pending_restart.py",
-        "src/mobe/shell/impl/upgrade_bootstrap.py",
+        "src/mobe/cli/commands/upgrade/**",
+        "src/mobe/cli/commands/common/daemon_start.py",
+        "src/mobe/cli/commands/common/pending_restart.py",
+        "src/mobe/core/app/upgrade_bootstrap.py",
         "scripts/build/**",
         "pyproject.toml",
         "uv.lock",
@@ -356,10 +356,10 @@
         "real App creation requires a human device-authorization approval and is BLOCKED without one"
       ],
       "covers": [
-        "src/mobe/daemon/impl/adapters/lark/**",
-        "src/mobe/daemon/impl/onboarding/**",
-        "src/mobe/identity/impl/adapter_contracts/**",
-        "src/mobe/shell/impl/cli/commands/adapter/**",
+        "src/mobe/core/edge/adapters/platform/lark/**",
+        "src/mobe/core/app/onboarding/**",
+        "src/mobe/core/domain/cells/adapter_contracts/**",
+        "src/mobe/cli/commands/adapter/**",
         "contract/lark-authorization/**"
       ]
     },
@@ -381,10 +381,10 @@
         "Codex restart resumes the same app-server thread (persisted threadId; #147)"
       ],
       "covers": [
-        "src/mobe/daemon/impl/harnesses/codex/**",
-        "src/mobe/daemon/impl/session_actor/**",
-        "src/mobe/identity/impl/agents/**",
-        "src/mobe/shell/impl/cli/commands/agent/**",
+        "src/mobe/core/edge/adapters/harness/codex/**",
+        "src/mobe/core/runtime/harness/session_actor/**",
+        "src/mobe/core/domain/cells/kinds/agent/**",
+        "src/mobe/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/_runner_shared/**"
       ]
@@ -422,12 +422,12 @@
         "no App secret byte and no raw native identifier is emitted"
       ],
       "covers": [
-        "src/mobe/daemon/impl/harnesses/**",
-        "src/mobe/daemon/impl/session_actor/**",
-        "src/mobe/daemon/impl/desired_state/**",
-        "src/mobe/daemon/impl/adapters/**",
-        "src/mobe/identity/impl/agents/**",
-        "src/mobe/shell/impl/cli/commands/agent/**",
+        "src/mobe/core/runtime/harness/**",
+        "src/mobe/core/runtime/harness/session_actor/**",
+        "src/mobe/core/runtime/agent/desired_state/**",
+        "src/mobe/core/edge/adapters/platform/**",
+        "src/mobe/core/domain/cells/kinds/agent/**",
+        "src/mobe/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/_harness_lifecycle/**"
       ]
@@ -452,11 +452,11 @@
         "workflow list contains the run; cancel on a finished run is a stable error"
       ],
       "covers": [
-        "src/mobe/daemon/impl/pac/**",
-        "src/mobe/biz/impl/workflow/**",
-        "src/mobe/daemon/impl/harnesses/**",
-        "src/mobe/shell/impl/cli/commands/workflow/**",
-        "src/mobe/shell/impl/cli/commands/work/**",
+        "src/mobe/core/domain/pac/**",
+        "src/mobe/core/domain/pac/workflow/**",
+        "src/mobe/core/runtime/harness/**",
+        "src/mobe/cli/commands/workflow/**",
+        "src/mobe/cli/commands/work/**",
         "contract/pac/**",
         "contract/work-items/**",
         "contract/e2e/run-pac-workflow-unified.py",
@@ -480,9 +480,9 @@
         "targets stay ghost-free after retry-death and prune"
       ],
       "covers": [
-        "src/mobe/daemon/impl/inbox/**",
-        "src/mobe/daemon/impl/delivery/**",
-        "src/mobe/shell/impl/cli/commands/message/**",
+        "src/mobe/core/domain/messaging/inbox/**",
+        "src/mobe/core/domain/messaging/delivery/**",
+        "src/mobe/cli/commands/message/**",
         "contract/inbox-watch/**",
         "contract/daemon-request/**"
       ]
@@ -505,10 +505,10 @@
         "owned daemon cleanup precedes PASS"
       ],
       "covers": [
-        "src/mobe/biz/impl/routine/**",
-        "src/mobe/daemon/impl/pac/**",
-        "src/mobe/shell/impl/cli/commands/routine/**",
-        "src/mobe/shell/impl/cli/commands/workflow/**",
+        "src/mobe/core/domain/pac/routine/**",
+        "src/mobe/core/domain/pac/**",
+        "src/mobe/cli/commands/routine/**",
+        "src/mobe/cli/commands/workflow/**",
         "contract/pac/**",
         "contract/e2e/_pac_complete_codex.py"
       ]
@@ -531,9 +531,9 @@
         "a poison reply body planted in an inbox changes no flag, notification, or projection"
       ],
       "covers": [
-        "src/mobe/daemon/impl/pac/**",
-        "src/mobe/biz/impl/workflow/**",
-        "src/mobe/shell/impl/cli/commands/workflow/**",
+        "src/mobe/core/domain/pac/**",
+        "src/mobe/core/domain/pac/workflow/**",
+        "src/mobe/cli/commands/workflow/**",
         "contract/pac/**"
       ]
     },
@@ -552,9 +552,9 @@
         "FIRST_WAVE B1/B2-ABSENT/C only; positive actor information and A/D are NOT RUN, not stubbed"
       ],
       "covers": [
-        "src/mobe/daemon/impl/pac/**",
-        "src/mobe/biz/impl/workflow/**",
-        "src/mobe/shell/impl/cli/commands/workflow/**",
+        "src/mobe/core/domain/pac/**",
+        "src/mobe/core/domain/pac/workflow/**",
+        "src/mobe/cli/commands/workflow/**",
         "contract/pac/**",
         "contract/e2e/run-pac-public-events.py"
       ]
@@ -576,10 +576,10 @@
         "neither daemon logs zenoh.lock.wait_exceeded or daemon.maintenance.stalled and PID cleanup is clean"
       ],
       "covers": [
-        "src/mobe/daemon/impl/orgfs/**",
-        "src/mobe/daemon/impl/forwarding/**",
-        "src/mobe/daemon/impl/transport/**",
-        "src/mobe/shell/impl/cli/commands/fs/**",
+        "src/mobe/core/edge/adapters/storage/replicated_spaces/**",
+        "src/mobe/core/edge/services/forwarding/**",
+        "src/mobe/core/edge/adapters/transport/transport/**",
+        "src/mobe/cli/commands/fs/**",
         "contract/orgfs/**",
         "contract/sidecar-tailcat/**",
         "sidecar/mobe-tailcat/internal/engine/**",
@@ -604,11 +604,11 @@
         "teardown stops only the owned daemons, sidecars, and labrelay; missing MOBE_TAILCAT_BINARY/LABRELAY is BLOCKED, not a skip"
       ],
       "covers": [
-        "src/mobe/daemon/impl/org/**",
-        "src/mobe/identity/impl/org_membership/**",
-        "src/mobe/daemon/impl/orgfs/**",
-        "src/mobe/daemon/impl/forwarding/**",
-        "src/mobe/shell/impl/cli/commands/org/**",
+        "src/mobe/core/domain/cells/kinds/org/**",
+        "src/mobe/core/domain/cells/kinds/org/org_membership/**",
+        "src/mobe/core/edge/adapters/storage/replicated_spaces/**",
+        "src/mobe/core/edge/services/forwarding/**",
+        "src/mobe/cli/commands/org/**",
         "contract/org-network/**",
         "contract/sidecar-tailcat/**",
         "contract/tailcat-admission/**",
@@ -636,9 +636,9 @@
         "only owned case worker, daemon and sidecar PIDs plus forwarder threads are stopped, with clean teardown on success, failure, timeout and interrupt"
       ],
       "covers": [
-        "src/mobe/daemon/impl/forwarding/**",
-        "src/mobe/daemon/impl/transport/**",
-        "src/mobe/daemon/impl/orgfs/**",
+        "src/mobe/core/edge/services/forwarding/**",
+        "src/mobe/core/edge/adapters/transport/transport/**",
+        "src/mobe/core/edge/adapters/storage/replicated_spaces/**",
         "contract/sidecar-tailcat/**",
         "sidecar/mobe-tailcat/internal/engine/**",
         "sidecar/mobe-tailcat/internal/outbound/**",
@@ -663,9 +663,9 @@
         "a message sent after the return is delivered and acknowledged, and owned process cleanup is clean"
       ],
       "covers": [
-        "src/mobe/daemon/impl/forwarding/**",
-        "src/mobe/daemon/impl/transport/**",
-        "src/mobe/daemon/impl/orgfs/**",
+        "src/mobe/core/edge/services/forwarding/**",
+        "src/mobe/core/edge/adapters/transport/transport/**",
+        "src/mobe/core/edge/adapters/storage/replicated_spaces/**",
         "contract/sidecar-tailcat/**",
         "sidecar/mobe-tailcat/internal/engine/**",
         "sidecar/mobe-tailcat/internal/outbound/**",
@@ -742,12 +742,12 @@
         "teardown leaves no process behind"
       ],
       "covers": [
-        "src/mobe/daemon/impl/application/messaging/inbox_surface/groups/**",
-        "src/mobe/daemon/impl/conversations/groups/**",
-        "src/mobe/daemon/impl/composition/conversations/group_delivery.py",
-        "src/mobe/shell/impl/cli/commands/message/group/**",
-        "src/mobe/shell/impl/cli/commands/message/send.py",
-        "src/mobe/shell/impl/cli/commands/message/threads/**",
+        "src/mobe/core/app/application/messaging/inbox_surface/groups/**",
+        "src/mobe/core/domain/messaging/conversations/groups/**",
+        "src/mobe/core/app/composition/conversations/group_delivery.py",
+        "src/mobe/cli/commands/message/group/**",
+        "src/mobe/cli/commands/message/send.py",
+        "src/mobe/cli/commands/message/threads/**",
         "contract/e2e/_group_conversation/**"
       ]
     },
@@ -770,7 +770,7 @@
       ],
       "covers": [
         "gui/src/features/org/**",
-        "src/mobe/shell/impl/gui/**",
+        "src/mobe/gui/**",
         "tests/support/gui_home/**",
         "gui/tests/support/browser.mjs",
         "contract/e2e/_gui_browser/**",

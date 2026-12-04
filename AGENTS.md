@@ -26,7 +26,7 @@ adapter 接入 Lark 等外部平台，PAC 负责声明式派单与跟踪（不�
   `mobe gui`（可加 `--with-dev-tools`、`--live-source`）和 `mobe gui dev`（即 `mobe gui --with-dev-tools --live-source`，同一条启动路径，不另有实现）；`start|status|stop|upgrade` 返回 `INVALID_ARGUMENT`。
   安装 wheel 的裸 `mobe gui` 校验内置 `mobe/_gui/release.json`（完整 40 位
   sourceCommit、trusted sourceRemote、包/GUI 版本、逐文件 SHA-256）并由仅依赖 Python
-  的 Python 会话 host（`mobe.shell.impl.gui.host`）提供构建资源，并经 admission 通过 host 进程内的
+  的 Python 会话 host（`mobe.gui.host`）提供构建资源，并经 admission 通过 host 进程内的
   `request_http` 接入真实 daemon，不需要源码、Node、npm 或 Git；wheel 未设
   `MOBE_GUI_BACKEND_DRIVER` 时默认 `daemon`，`contract-mock` 返回
   `GUI_MOCK_UNAVAILABLE`；运行时单实例锁走 `kernel.ProcessFileLock`、`--stdin-stop` 按能力投递停止，
@@ -68,7 +68,7 @@ adapter 接入 Lark 等外部平台，PAC 负责声明式派单与跟踪（不�
   `backend_endpoint` 为空串（`record_version` 仍为 1）。`contract-mock` driver 仍另起一个 Node 子进程。文件式 authority 读取与
   `MOBE_GUI_AUTHORITY_PATH` 已删除（owner 2026-11-20 批准）：host 的 authority 只来自进程内的 `on_rebound` 交接
   （daemon driver）或启动时固定的 endpoint+token（contract-mock 或一致性测试宿主），
-  `python -m mobe.shell.impl.request_http serve` 仍存在，但只服务 `local-operator` 配置；给它 `local-gui` 配置时以 `CONFIG_INVALID` 退出码 2 拒绝（GUI 主体只由会话 host 在自己的进程内提供）。
+  `python -m mobe.core.edge.api.request_http serve` 仍存在，但只服务 `local-operator` 配置；给它 `local-gui` 配置时以 `CONFIG_INVALID` 退出码 2 拒绝（GUI 主体只由会话 host 在自己的进程内提供）。
 - 修改产品或测试结构时先执行 `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py`
   与 `uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py`；它们也是早期 CI 硬门。
 
@@ -108,7 +108,7 @@ adapter 接入 Lark 等外部平台，PAC 负责声明式派单与跟踪（不�
 
 GUI 的数据请求只有 daemon request 一条路径（owner 2026-11-14）。`gui/src` 中只有传输模块可以引用 `fetch` 等网络原语、
 构造 `HttpTransport` 或书写请求路径；`gui/tests`、`gui/scripts` 与 Vite 配置不得另起提供业务数据的路由、HTTP 服务，
-浏览器测试不得再新增 `route.fulfill` 伪造应答，数据宿主有两个：Python 会话 host（`src/mobe/shell/impl/gui/host`，Node host 已于 2026-11-16 删除）与 Contract Mock 引擎 `gui/contract-mock`。规则与例外登记方式见
+浏览器测试不得再新增 `route.fulfill` 伪造应答，数据宿主有两个：Python 会话 host（`src/mobe/gui/host`，Node host 已于 2026-11-16 删除）与 Contract Mock 引擎 `gui/contract-mock`。规则与例外登记方式见
 [数据请求只有一条路径](gui/docs/ui-development-standard.zh-CN.md#single-request-path)；门禁是
 `scripts/ci/check_gui_request_paths.mjs`，其 `allowlist`（带理由的例外）与 `pending`（待删存量）都只减不增，
 与基线分支比较，在同一 PR 里新增违规的同时新增清单行会失败；扫描器配置 `scripts/ci/gui-request-paths-scanner.json` 同样与基线分支比较，只许扩大、不许缩小。

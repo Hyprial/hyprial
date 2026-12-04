@@ -5,13 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.cells.model import CellBinding, CellMember
-from mobe.daemon.impl.cells.params import (
+from mobe.core.domain.cells.model import CellBinding, CellMember
+from mobe.core.domain.cells.params import (
     DELIVERY_BODY_RETENTION_MS,
     CellParamView,
     resolve_param,
 )
-from mobe.daemon.impl.cells.ports import CellIndex, CellSpec
+from mobe.core.domain.cells.ports import CellIndex, CellSpec
 
 from tests.daemon.cells.params.param_support import AGENT_ID, AGENT_URI, OWNER, STRANGER, agent
 from tests.daemon.cells.runtime.cell_runtime_support import org_fs, runtime

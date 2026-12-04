@@ -11,11 +11,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.membership.invites import InviteService
-from mobe.daemon.impl.org.membership.invites.journal import AcceptJournal
-from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.membership.invites import InviteService
+from mobe.core.domain.cells.kinds.org.membership.invites.journal import AcceptJournal
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.identity import (
     decode_invite, default_role_grants_document, encode_invite, invite_identifier,
 )

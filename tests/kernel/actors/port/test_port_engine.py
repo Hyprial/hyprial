@@ -20,8 +20,8 @@ from collections.abc import Callable
 
 import pytest
 
-import mobe.kernel.impl.actor_runtime.port.host as port_host
-from mobe.kernel.impl.actor_runtime import (
+import mobe.core.engine.port.host as port_host
+from mobe.core.engine import (
     ActorAdmissionError,
     ActorEvent,
     ActorEventKind,
@@ -34,8 +34,8 @@ from mobe.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from mobe.kernel.impl.actor_runtime.effects import EffectCompleted, EffectRequest
-from mobe.kernel.impl.actor_runtime.port import (
+from mobe.core.engine.effects import EffectCompleted, EffectRequest
+from mobe.core.engine.port import (
     ActorCell,
     ActorEngine,
     ActorEngineConfig,
@@ -548,7 +548,7 @@ def test_ask_returns_identity_timeout_admission_expected_and_failure() -> None:
 
 
 def test_actor_cell_ask_on_a_worker_pool_is_closed() -> None:
-    from mobe.kernel.impl.actor_runtime.port import ActorPoolSpec
+    from mobe.core.engine.port import ActorPoolSpec
 
     host = create_actor_host(_config())
     pool = host.spawn_pool(

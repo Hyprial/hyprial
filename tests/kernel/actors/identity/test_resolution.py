@@ -4,12 +4,12 @@ from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.desired_state import InteractiveSession
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.runtime.agent.desired_state import InteractiveSession
 from mobe.kernel import canonical_agent_uri
 from mobe.identity import DeviceRecord, write_device_record
-from mobe.daemon.impl.configuration.identity import write_settings_identity
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.configuration.identity import write_settings_identity
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
 )

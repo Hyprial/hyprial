@@ -14,14 +14,14 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 from pathlib import Path
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 ACTOR = "agent:allen:mac:hq-adjutant"
 

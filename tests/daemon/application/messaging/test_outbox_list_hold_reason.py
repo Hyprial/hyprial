@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, OutboxItem
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, OutboxItem
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 
 def _item(message_id: str) -> OutboxItem:

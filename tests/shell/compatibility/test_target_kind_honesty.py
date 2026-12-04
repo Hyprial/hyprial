@@ -32,25 +32,25 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.configuration.identity import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.configuration.identity import (
     DELIVERABLE_TARGET_KINDS,
     classify_target_identity,
     target_deliverable,
 )
 from mobe.kernel.impl.primitives.uri import TARGET_KINDS
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxService,
     MemoryDeliveryTransport,
     ZenohInboxEndpoint,
 )
-from mobe.daemon.impl.route_registration import RouteRegistrationClient, RouteRegistrationIo
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.route_registration import RouteRegistrationClient, RouteRegistrationIo
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 NODE = "node-1"
 OWNER = "op"

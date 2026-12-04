@@ -48,8 +48,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.teleport.errors import TELEPORT_CHUNK_BYTES
-from mobe.daemon.impl.transfer.archive.session_files import claude_project_dir_name
+from mobe.core.engine.teleport.errors import TELEPORT_CHUNK_BYTES
+from mobe.core.engine.transfer.archive.session_files import claude_project_dir_name
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "contract/e2e"))

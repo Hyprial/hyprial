@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.mcp.channel import ownership
+from mobe.core.edge.api.mcp.channel import ownership
 
 REFERENCE = json.loads(Path(__file__).with_name('legacy_055_markers.json').read_text())
 

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.actor._core import AgentActor
-from mobe.identity.impl.agents.registry import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.registry import AgentRegistry
 from tests.support.actor_hosts import new_actor_host
 
 

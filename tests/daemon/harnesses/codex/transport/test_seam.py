@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex.transport import open_app_server_connection
+from mobe.core.edge.adapters.harness.codex.transport import open_app_server_connection
 from mobe.kernel.impl.manysys.ipc import local_ipc_backend
 from tests.kernel.ipc.local_ipc.memory_backend import MemoryPipeBackend
 from tests.kernel.ipc.local_ipc.recording_backend import RecordingBackend

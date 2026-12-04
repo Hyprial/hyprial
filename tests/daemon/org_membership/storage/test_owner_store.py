@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.identity import OrgMembership, org_space_name
 
 OWNER = "owner@example"
@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 
 def _owner_scope_cas_worker(home_str: str, owner: str, rel: str, expect_version: str,
                             value: str, tag: str, sync_dir_str: str) -> None:
-    from mobe.daemon.impl.org.membership import LocalOwnerStore
+    from mobe.core.domain.cells.kinds.org.membership import LocalOwnerStore
 
     sync_dir = Path(sync_dir_str)
     scope = LocalOwnerStore(Path(home_str)).open(owner)
@@ -39,7 +39,7 @@ def _owner_scope_cas_worker(home_str: str, owner: str, rel: str, expect_version:
 
 def test_personal_org_symbols_and_module_are_removed() -> None:
     import mobe.daemon as daemon
-    import mobe.daemon.impl.org.membership as membership
+    import mobe.core.domain.cells.kinds.org.membership as membership
 
     for symbol in (
         "ORG_KIND_PERSONAL",
@@ -63,7 +63,7 @@ def test_personal_org_symbols_and_module_are_removed() -> None:
         assert symbol not in daemon.__all__
 
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("mobe.daemon.impl.org.membership.personal")
+        importlib.import_module("mobe.core.domain.cells.kinds.org.membership.personal")
 
     with pytest.raises(ValueError):
         org_space_name("personal-owner-example")
@@ -71,7 +71,7 @@ def test_personal_org_symbols_and_module_are_removed() -> None:
 
 def test_local_owner_store_uses_mobe_home_state_and_exports_public_face(tmp_path: Path) -> None:
     import mobe.daemon as daemon
-    from mobe.daemon.impl.org.membership import (
+    from mobe.core.domain.cells.kinds.org.membership import (
         OWNER_SCOPE_LOCAL,
         LocalOwnerStore,
         OwnerScope,
@@ -133,7 +133,7 @@ def test_source_removes_legacy_binding_json_and_personal_org_markers_and_keeps_m
 
 
 def test_owner_store_cas_stat_version_permissions_and_symlinks(tmp_path: Path) -> None:
-    from mobe.daemon.impl.org.membership import LocalOwnerStore, OwnerStoreUnavailable
+    from mobe.core.domain.cells.kinds.org.membership import LocalOwnerStore, OwnerStoreUnavailable
 
     missing_home = tmp_path / "missing-home"
     with pytest.raises(OwnerStoreUnavailable):
@@ -233,7 +233,7 @@ def test_owner_store_cas_stat_version_permissions_and_symlinks(tmp_path: Path) -
 
 
 def test_owner_store_hardens_existing_nested_dirs_and_cas_lock_on_read_stat_list(tmp_path: Path) -> None:
-    from mobe.daemon.impl.org.membership import LocalOwnerStore
+    from mobe.core.domain.cells.kinds.org.membership import LocalOwnerStore
 
     home = tmp_path / "home"
     home.mkdir(mode=0o700)

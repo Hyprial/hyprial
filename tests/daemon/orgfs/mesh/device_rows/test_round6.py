@@ -23,10 +23,10 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.membership import Accepted, Rejected
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Rejected
 from mobe.identity import directory_device_path, protected_directory_doc_id
-from mobe.identity.impl.org_directory.models import MAX_PROTECTED_DOC_ID_LENGTH
+from mobe.core.domain.cells.kinds.org.org_directory.models import MAX_PROTECTED_DOC_ID_LENGTH
 
 from tests.daemon.orgfs.coordinator.support import EMPTY
 

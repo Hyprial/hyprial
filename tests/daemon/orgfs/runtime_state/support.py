@@ -17,10 +17,10 @@ from pathlib import Path
 import time
 from typing import Any, TypeVar
 
-from mobe.daemon.impl.orgfs import OrgFsError
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.orgfs.state.layout import document_paths
-from mobe.daemon.impl.orgfs.sync import SyncError
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.state.layout import document_paths
+from mobe.core.edge.adapters.storage.replicated_spaces.sync import SyncError
 
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
 

@@ -18,19 +18,19 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
-from mobe.daemon.impl.conversations import (
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.domain.messaging.conversations import (
     ConversationBodies,
     RecordDraft,
     RecordEntry,
     RecordRef,
     conversation_cell_id,
 )
-from mobe.daemon.impl.delivery.ports import BodyRef
-from mobe.daemon.impl.conversations.record import recorder as recorder_module
-from mobe.daemon.impl.inbox import InboxMessage
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.delivery.ports import BodyRef
+from mobe.core.domain.messaging.conversations.record import recorder as recorder_module
+from mobe.core.domain.messaging.inbox import InboxMessage
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
     Log,

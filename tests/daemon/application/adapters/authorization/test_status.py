@@ -2,7 +2,7 @@
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.credentials.authorization import inventory
+from mobe.core.edge.adapters.platform.lark.credentials.authorization import inventory
 from mobe.kernel import DaemonRequestError
 from tests.daemon.application.adapters.test_daemon_adapter_reload import _application, _close_application
 
@@ -73,7 +73,7 @@ def test_admission_precedes_scope_client(app, monkeypatch, params, origin, code)
 
 
 def test_real_http_reads_observation_without_scope_application(app, observations, tmp_path):
-    from mobe.shell.impl.request_http.server import RequestHttpServer
+    from mobe.core.edge.api.request_http.server import RequestHttpServer
     from tests.shell.request_http.test_agent_reference import _config, _fake_request_once, _post
 
     discovery = _fake_request_once([])
@@ -100,7 +100,7 @@ def test_real_http_reads_observation_without_scope_application(app, observations
 def test_scope_client_uses_bounded_socket_timeout_and_only_reads(monkeypatch):
     import io
     import json
-    from mobe.daemon.impl.adapters.lark.credentials import scopes
+    from mobe.core.edge.adapters.platform.lark.credentials import scopes
 
     calls = []
 

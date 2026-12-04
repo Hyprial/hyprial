@@ -25,15 +25,15 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.application.messaging.inbox_surface import queries
+from mobe.core.app.application.messaging.inbox_surface import queries
 from tests.daemon.delivery.origin.test_inbound_origin import _app  # type: ignore[import-not-found]
 from tests.support.actor_hosts import new_actor_host
 

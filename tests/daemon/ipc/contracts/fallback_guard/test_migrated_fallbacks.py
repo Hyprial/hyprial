@@ -4,8 +4,8 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.ipc import router
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.core.edge.api.ipc import router
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 
@@ -43,8 +43,8 @@ def test_missing_one_migrated_binding_never_reaches_a_legacy_handler(monkeypatch
 
 
 def test_upgrade_run_reaches_registered_handler_with_membership_migration(tmp_path, monkeypatch):
-    from mobe.daemon.impl.org.membership.migration import runtime as migration
-    from mobe.daemon.impl.request_catalog.upgrade import methods
+    from mobe.core.domain.cells.kinds.org.membership.migration import runtime as migration
+    from mobe.core.edge.api.request_catalog.upgrade import methods
 
     host = _Host()
     host.state_dir = tmp_path / "state"

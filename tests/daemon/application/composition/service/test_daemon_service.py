@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,
     ServiceTemplates,
 )
-from mobe.daemon.impl.operations.service import identity
+from mobe.core.app.operations.service import identity
 
 
 def test_launchd_template_keeps_daemon_alive_and_preserves_isolated_state(

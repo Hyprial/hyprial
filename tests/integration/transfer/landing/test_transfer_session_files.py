@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transfer.archive.session_files import (
+from mobe.core.engine.transfer.archive.session_files import (
     TRANSFERABLE_HARNESSES,
     SessionFileAmbiguous,
     SessionFileError,

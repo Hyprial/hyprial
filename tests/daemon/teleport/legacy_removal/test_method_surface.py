@@ -12,11 +12,11 @@ from __future__ import annotations
 import ast
 import json
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from mobe.daemon.impl.request_catalog import daemon_catalog, daemon_openapi
-from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.edge.api.request_catalog import daemon_catalog, daemon_openapi
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
 from .support import LEGACY_METHODS, ROOT, product_modules
 

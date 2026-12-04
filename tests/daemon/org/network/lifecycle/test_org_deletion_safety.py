@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.forwarding.membership.hardening.left_orgs import read_left_orgs
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.core.edge.services.forwarding.membership.hardening.left_orgs import read_left_orgs
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 
 from tests.daemon.org.network.lifecycle.test_org_deletion import (
     BOB,

@@ -15,8 +15,8 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.adapters.lark.contracts.errors import AdapterStartError
-from mobe.daemon.impl.adapters.lark.worker.process import ERROR, LarkWorkerProcess, _wait_readable
+from mobe.core.edge.adapters.platform.lark.contracts.errors import AdapterStartError
+from mobe.core.edge.adapters.platform.lark.worker.process import ERROR, LarkWorkerProcess, _wait_readable
 
 from ..support import (
     _gateway,
@@ -239,7 +239,7 @@ def test_worker_exiting_without_a_signal_fails_immediately(tmp_path: Path) -> No
 def test_failed_start_closes_control_socket_when_child_exits_after_ready(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import mobe.daemon.impl.adapters.lark.worker.process as runtime
+    import mobe.core.edge.adapters.platform.lark.worker.process as runtime
 
     script = _write(tmp_path, """
         import json, os, sys
@@ -431,7 +431,7 @@ def test_ready_is_logged_before_start_returns_even_when_the_write_is_slow(
     A slow ready write reproduces that window deterministically.
     """
 
-    from mobe.daemon.impl.adapters.lark.worker import process as worker_process
+    from mobe.core.edge.adapters.platform.lark.worker import process as worker_process
 
     real_adapter = worker_process.Logger.adapter
 

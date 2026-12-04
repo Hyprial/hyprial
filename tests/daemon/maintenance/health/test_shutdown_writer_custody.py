@@ -1,6 +1,6 @@
 """The previous epoch must stop its heartbeat writer before releasing home."""
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies
 import pytest
 
 

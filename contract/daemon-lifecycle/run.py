@@ -14,9 +14,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from mobe.daemon import DesiredStateStore  # noqa: E402
 from mobe.kernel import create_actor_host  # noqa: E402
-from mobe.daemon.impl.runtime import DaemonEventBridge  # noqa: E402
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime  # noqa: E402
-from mobe.daemon.impl.application.messaging.status.refresh import (  # noqa: E402
+from mobe.core.app.runtime import DaemonEventBridge  # noqa: E402
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime  # noqa: E402
+from mobe.core.app.application.messaging.status.refresh import (  # noqa: E402
     CoalescedRefreshAuthority,
 )
 

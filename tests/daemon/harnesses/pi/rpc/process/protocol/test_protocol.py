@@ -8,17 +8,17 @@ import sys
 import time
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.api import HarnessResultStatus, StreamingHarnessProcess
+from mobe.core.app.api import HarnessResultStatus, StreamingHarnessProcess
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient, without_pi_reserved_arguments
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient, without_pi_reserved_arguments
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 from ..support import (
     FAKE_PI,

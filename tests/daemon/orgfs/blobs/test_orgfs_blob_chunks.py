@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.orgfs.storage.blobs import (
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import (
     BlobRangeError,
     BlobStore,
     ORGFS_BLOB_CHUNK_BYTES,

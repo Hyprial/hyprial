@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.desired_state.documents import SUPPORTED_SCHEMA_VERSIONS
-from mobe.daemon.impl import  (
+from mobe.core.runtime.agent.desired_state.documents import SUPPORTED_SCHEMA_VERSIONS
+from mobe.core.app import  (
     DesiredState,
     DesiredStateError,
     DesiredStateStore,
@@ -377,7 +377,7 @@ def test_kp116_legacy_channel_pin_never_binds_a_new_same_name_agent(
 
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+    from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
     from tests.identity.agents.registry.entity.support import (
         _TEST_APPLICATIONS,
         application,
@@ -413,7 +413,7 @@ def test_kp116_legacy_channel_pin_never_binds_a_new_same_name_agent(
             assert connection.execute(
                 "SELECT channel, agent FROM channel_pins"
             ).fetchall() == [("lark-a", "worker")]
-        from mobe.daemon.impl.composition.cells import (
+        from mobe.core.app.composition.cells import (
             agent_adapter_bindings_or_unknown,
         )
         from tests.support.identity.cell_runtime import registry_cell_runtime

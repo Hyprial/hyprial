@@ -14,8 +14,8 @@ from collections.abc import Callable
 
 import pytest
 
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
 from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 _PINNED_LEGACY_DIGEST = (

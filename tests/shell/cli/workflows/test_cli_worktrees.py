@@ -15,11 +15,11 @@ from unittest import mock
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-import mobe.shell.impl.cli.commands.workflow.internal.worktrees as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+import mobe.cli.commands.workflow.internal.worktrees as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 _COMMIT_S = 1577934245  # 2020-01-02T03:04:05Z

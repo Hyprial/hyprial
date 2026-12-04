@@ -13,7 +13,7 @@ from __future__ import annotations
 
 
 from mobe.identity import OrgMembership
-from mobe.identity.impl.org_directory.models import protected_section_for_path
+from mobe.core.domain.cells.kinds.org.org_directory.models import protected_section_for_path
 
 OWNER = "owner@example"
 

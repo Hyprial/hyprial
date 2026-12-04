@@ -9,16 +9,16 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, _BoundedRecipientWakes
-from mobe.daemon.impl.inbox import DEFAULT_HOLD_TTL_MS, DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from mobe.daemon.impl.inbox.actor.custody import DeliveryCustody
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.contracts.ports import WakeOutboxRecipientCommand
-from mobe.daemon.impl.inbox.service import InboxService
-from mobe.daemon.impl.transport.api import TransportSample
-from mobe.daemon.impl.transport.keys import KeySpace
-from mobe.daemon.impl.transport.zenoh.presence import LivelinessDirectory
+from mobe.core.app.application import DaemonApplication, _BoundedRecipientWakes
+from mobe.core.domain.messaging.inbox import DEFAULT_HOLD_TTL_MS, DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox.actor.custody import DeliveryCustody
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.contracts.ports import WakeOutboxRecipientCommand
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
+from mobe.core.edge.adapters.transport.transport.zenoh.presence import LivelinessDirectory
 from tests.support.actor_hosts import new_actor_host
 
 SENDER = "agent:owner:node-a:sender"

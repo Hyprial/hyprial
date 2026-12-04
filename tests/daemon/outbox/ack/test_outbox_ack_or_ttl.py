@@ -16,22 +16,22 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
 )
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.contracts.ports import (
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.contracts.ports import (
     CloseInboxCommand,
     InboxClosed,
     ReceiveMessageCommand,
 )
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.service import InboxService
-from mobe.daemon.impl.inbox.service.policy import RetryPolicy, online_retry_next_attempt_ms
-from mobe.daemon.impl.runtime import settlement
-from mobe.daemon.impl.runtime.reconcile import _BridgeReconcileMixin
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.service.policy import RetryPolicy, online_retry_next_attempt_ms
+from mobe.core.app.runtime import settlement
+from mobe.core.app.runtime.reconcile import _BridgeReconcileMixin
 from mobe.kernel import DEFAULT_POLICIES, EXTERNAL_IO, PortAdmission
 from tests.conftest import _fd_set
 from tests.support.actor_hosts import new_actor_host
@@ -96,7 +96,7 @@ def _engine(
     if kind == "legacy":
         authority: Any = InboxService(database, transport, retry_policy=policy)
     else:
-        import mobe.daemon.impl.inbox.actor.worker as worker_module
+        import mobe.core.domain.messaging.inbox.actor.worker as worker_module
 
         monkeypatch.setattr(
             worker_module,

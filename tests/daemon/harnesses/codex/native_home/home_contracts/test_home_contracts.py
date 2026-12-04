@@ -12,16 +12,16 @@ import time
 from dataclasses import replace
 from pathlib import Path
 import pytest
-from mobe.identity.impl.agents import AgentActor, AgentRegistry
-from mobe.daemon.impl.harnesses.codex import process as codex_module
-from mobe.identity.impl.agents.home.config import AgentConfig, build_native_projection, materialize_native_projection
-from mobe.identity.impl.agents.home.environment import ChildEnvironmentLaunch, CompleteChildEnvironment
-from mobe.identity.impl.agents.runtime import AgentRuntimeError, SharedCredentialBinding, resolve_agent_runtime_context
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentRegistry
+from mobe.core.edge.adapters.harness.codex import process as codex_module
+from mobe.core.runtime.agent.home.config import AgentConfig, build_native_projection, materialize_native_projection
+from mobe.core.runtime.agent.home.environment import ChildEnvironmentLaunch, CompleteChildEnvironment
+from mobe.core.domain.cells.kinds.agent.runtime import AgentRuntimeError, SharedCredentialBinding, resolve_agent_runtime_context
 from mobe.kernel import HarnessLaunchSpec
 from mobe.kernel.impl.log import Logger
 from mobe.identity import load_packaged_support_matrix
-from mobe.daemon.impl.harnesses.codex import CodexAgentHomeError, CodexAppServerClient, CodexInteractiveAppServer, _thread_config, _validate_codex_native_load, prepare_codex_runtime_context, resolve_codex_executable, verify_codex_native_projection
-from mobe.daemon.impl.transfer.archive.session_files import SessionFileNotFound, codex_rollout_file_in_session_root, codex_rollout_target_in_session_root
+from mobe.core.edge.adapters.harness.codex import CodexAgentHomeError, CodexAppServerClient, CodexInteractiveAppServer, _thread_config, _validate_codex_native_load, prepare_codex_runtime_context, resolve_codex_executable, verify_codex_native_projection
+from mobe.core.engine.transfer.archive.session_files import SessionFileNotFound, codex_rollout_file_in_session_root, codex_rollout_target_in_session_root
 
 from ..support import (
     _native_responses,
@@ -377,7 +377,7 @@ def test_t08_codex_consumes_p22_resolved_context_without_deriving_roots(
         # Review 875: the launched executable is resolved only when an arg0
         # alias exists, so a home with no aliases prepares even when codex is
         # not on the daemon's PATH.
-        from mobe.daemon.impl.harnesses.codex import native_env
+        from mobe.core.edge.adapters.harness.codex import native_env
 
         def codex_not_on_path(*_args: object, **_kwargs: object) -> Path:
             raise codex_module.CodexExecutableResolutionError(
@@ -556,7 +556,7 @@ def test_agent_home_authority_materializes_complete_codex_context(
         assert sessions.resolve() == context.roots.session_root.resolve()
         assert Path(context.environment()["GIT_CONFIG_GLOBAL"]).is_file()
         prepare_codex_runtime_context(context)
-        from mobe.daemon.impl.harnesses.codex import CodexInteractiveAppServer
+        from mobe.core.edge.adapters.harness.codex import CodexInteractiveAppServer
 
         install = tmp_path / "install" / "bin"
         install.mkdir(parents=True)

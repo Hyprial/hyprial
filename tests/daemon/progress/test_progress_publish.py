@@ -8,11 +8,11 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.runtime import DaemonEventBridge, _coalesce_progress_events
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.tracking.progress import decode_progress_event, ProgressEvent
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.runtime import DaemonEventBridge, _coalesce_progress_events
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.tracking.progress import decode_progress_event, ProgressEvent
 
 OWNER = "op"
 NODE = "node-1"

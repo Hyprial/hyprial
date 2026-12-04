@@ -5,7 +5,7 @@ import threading
 import pytest
 
 from mobe.kernel import ProcessLiveness, ProcessLivenessState
-from mobe.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
+from mobe.core.app.processes.orphan_processes import OrphanProcessAuthority
 
 
 class _Process:

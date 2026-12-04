@@ -12,7 +12,7 @@ from __future__ import annotations
 import itertools
 from typing import Any
 
-from mobe.daemon.impl.orgfs.document.coordinator.registry import break_cycles
+from mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator.registry import break_cycles
 
 
 def _placed(parents: dict[str, str | None]) -> dict[str, dict[str, Any]]:

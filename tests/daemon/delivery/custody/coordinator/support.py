@@ -8,20 +8,20 @@ from tests.support.runtime.waiting_support import Budget
 
 
 from mobe.kernel import ActorEngineConfig, ActorHost, create_actor_host
-from mobe.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     STATE_AUTHORITY,
     AdmissionResult,
     SupervisionPolicy,
 )
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.inbox.actor import (
+from mobe.core.domain.messaging.inbox.actor import (
     DeliveryCustodyCoordinator,
     DispatchIoCompleted,
     DispatchIoFailed,
 )
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.contracts.ports import (
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.contracts.ports import (
     CloseInboxCommand,
     InboxClosed,
 )
@@ -134,7 +134,7 @@ def _message(message_id: str = "m1") -> InboxMessage:
 #: Derived through ``Budget.from_product`` rather than copied, so a change to
 #: the product's bound moves this one and a rename fails loudly here.
 _SETTLE_BUDGET = Budget.from_product(
-    'mobe.daemon.impl.inbox.authority.facade.DELIVERY_CUSTODY_CALL_TIMEOUT_SECONDS'
+    'mobe.core.domain.messaging.inbox.authority.facade.DELIVERY_CUSTODY_CALL_TIMEOUT_SECONDS'
 )
 
 #: ⛔ NOT derived, and deliberately not a ``Budget``.

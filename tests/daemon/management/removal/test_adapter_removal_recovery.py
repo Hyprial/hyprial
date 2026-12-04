@@ -2,10 +2,10 @@
 
 import pytest
 
-from mobe.daemon.impl.adapters.spec import AdapterSpec
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
-from mobe.daemon.impl.operations.management import AdapterRegistrySnapshot, ManagementError
-from mobe.daemon.impl.operations.management_actor import (
+from mobe.core.edge.adapters.platform.spec import AdapterSpec
+from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
+from mobe.core.app.operations.management import AdapterRegistrySnapshot, ManagementError
+from mobe.core.app.operations.management_actor import (
     EndAdapterRemoval, RegistryManagementAuthority, RollbackAdapterRemoval,
 )
 

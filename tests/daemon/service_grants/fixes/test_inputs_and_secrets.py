@@ -17,10 +17,10 @@ from typing import Any
 import pytest
 
 import mobe.identity as identity
-from mobe.daemon.impl.service_grants import ServiceGrantService
-from mobe.daemon.impl.service_grants import models as grant_models
-from mobe.daemon.impl.service_grants import service as grant_service
-from mobe.daemon.impl.service_connect import models as connect_models
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.core.domain.cells.service_grants import models as grant_models
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.core.edge.services.service_connect import models as connect_models
 from mobe.kernel import DaemonRequestError, ipc_errors, write_private_file_atomic
 
 from tests.daemon.service_grants.test_service_grants_core import (

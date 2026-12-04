@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.agent_templates import (
+from mobe.core.domain.cells.agent_templates import (
     AgentTemplateError,
     load_template,
     template_cell_params,
     template_name_of,
     template_names,
 )
-from mobe.identity.impl.agents import Agent
+from mobe.core.domain.cells.kinds.agent import Agent
 
 
 def test_the_packaged_templates_are_data_with_their_role_in_cell_params() -> None:

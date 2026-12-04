@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.forwarding.membership import migration
-from mobe.daemon.impl.forwarding.membership.settings import durable_json_write
-from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.membership import migration
+from mobe.core.edge.services.forwarding.membership.settings import durable_json_write
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 
 
 def seed(home, tailnet_id, *, stale_code=None):

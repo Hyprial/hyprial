@@ -19,15 +19,15 @@ from uuid import NAMESPACE_URL, uuid5
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.turn_delivery.protocol import (
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.turn_delivery.protocol import (
     TURN_HOOK_CALLBACK_ACTOR,
 )
-from mobe.daemon.impl.harnesses.turn_delivery.service import (
+from mobe.core.runtime.harness.turn_delivery.service import (
     InboxTurnHookInvoker,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
@@ -35,7 +35,7 @@ from mobe.daemon.impl.inbox import (
     InboxMessage,
 )
 from mobe.kernel import TURN_HOOKS_ACTOR_NAME, parse_agent_uri
-from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.core.app.runtime import DaemonEventBridge
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "wp5a-mechanisms"

@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.streaming.turn_io import (
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.runtime.harness.streaming.turn_io import (
     _SteerRejected,
     _SteerUnknown,
 )
@@ -113,7 +113,7 @@ def test_process_steer_folds_a_queued_delivery_into_the_running_turn(
 ) -> None:
     """The real process seam: a queued delivery reaches the live client."""
 
-    from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+    from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
     from tests.daemon.harnesses.pi.rpc.process.support import delivery
 
     def factory() -> PiRpcClient:

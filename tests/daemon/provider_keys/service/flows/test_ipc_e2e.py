@@ -9,8 +9,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import api
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.adapters.provider.provider_key_management import api
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ...ipc.conftest import make_app

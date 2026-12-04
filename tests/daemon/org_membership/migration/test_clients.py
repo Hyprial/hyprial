@@ -5,7 +5,7 @@ import pytest
 
 
 def test_doctor_fix_calls_run_then_status_only(monkeypatch):
-    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.cli.commands.doctor import upgrade_steps as module
     calls = []
 
     def request(method, params=None, **kwargs):
@@ -27,7 +27,7 @@ def test_doctor_fix_calls_run_then_status_only(monkeypatch):
 @pytest.mark.parametrize("transient", [False, True])
 def test_unavailable_daemon_is_pending_without_local_execution(transient):
     from mobe.kernel import RequestPortError, ipc_errors
-    from mobe.shell.impl.cli.commands.upgrade.commands import _run_upgrade_steps
+    from mobe.cli.commands.upgrade.commands import _run_upgrade_steps
 
     def unavailable(*args, **kwargs):
         if transient:
@@ -45,7 +45,7 @@ def test_unavailable_daemon_is_pending_without_local_execution(transient):
 
 @pytest.mark.parametrize("state", ["applied_unconfirmed", "conflict"])
 def test_doctor_distinguishes_receiver_confirmation_state(monkeypatch, state):
-    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.cli.commands.doctor import upgrade_steps as module
 
     def request(*args, **kwargs):
         return {"steps": [{"id": "org-membership-v1", "state": state}],
@@ -60,7 +60,7 @@ def test_doctor_distinguishes_receiver_confirmation_state(monkeypatch, state):
 
 @pytest.mark.parametrize("problem", ["pending", "failed", "conflicts"])
 def test_doctor_unconfirmed_does_not_hide_other_migration_problems(monkeypatch, problem):
-    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.cli.commands.doctor import upgrade_steps as module
 
     def request(*args, **kwargs):
         return {"steps": [{"id": "org-membership-v1", "state": "applied_unconfirmed",
@@ -74,7 +74,7 @@ def test_doctor_unconfirmed_does_not_hide_other_migration_problems(monkeypatch, 
 
 
 def test_upgrade_restart_handoff_calls_daemon_only(monkeypatch):
-    from mobe.shell.impl.cli.commands.upgrade.commands import _run_upgrade_steps
+    from mobe.cli.commands.upgrade.commands import _run_upgrade_steps
     calls = []
 
     def forbidden(*args, **kwargs):

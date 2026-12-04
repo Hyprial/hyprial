@@ -19,21 +19,21 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.cells.reconcile import CellReconcileState
-from mobe.daemon.impl.cells.reconcile.policy import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.reconcile import CellReconcileState
+from mobe.core.domain.cells.reconcile.policy import (
     policy_digest,
     protocol_version,
     resolve_member_policy,
 )
-from mobe.daemon.impl.composition.cells import agents as cell_agents
-from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from mobe.daemon.impl.composition.cells.reconcile import member_launch_policy
-from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
-from mobe.daemon.impl.composition.harness_ports import HarnessPortClient
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.transfer.archive.session_files import claude_project_dir_name
-from mobe.daemon.impl.harnesses.turn_delivery.channel.templates import (
+from mobe.core.app.composition.cells import agents as cell_agents
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.app.composition.cells.reconcile import member_launch_policy
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.harness_ports import HarnessPortClient
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.engine.transfer.archive.session_files import claude_project_dir_name
+from mobe.core.runtime.harness.turn_delivery.channel.templates import (
     load_worker_channel_template,
 )
 from mobe.kernel import HarnessLaunchSpec

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.onboarding.first_run import FirstRunStoreError
-from mobe.daemon.impl.onboarding.first_run_attempt import (
+from mobe.core.app.onboarding.first_run import FirstRunStoreError
+from mobe.core.app.onboarding.first_run_attempt import (
     FIRST_RUN_ATTEMPT_CONFLICT,
     FIRST_RUN_ATTEMPT_NOT_BOUND,
     FIRST_RUN_ATTEMPT_STALE,

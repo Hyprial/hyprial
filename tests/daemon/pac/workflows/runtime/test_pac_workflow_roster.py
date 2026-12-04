@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.dispatch.workflow_observation import observe_node
-from mobe.daemon.impl.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver, RuntimeObservation
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.messaging.dispatch.workflow_observation import observe_node
+from mobe.core.domain.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver, RuntimeObservation
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 
 USER = "user:test"

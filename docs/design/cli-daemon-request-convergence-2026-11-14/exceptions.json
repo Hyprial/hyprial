@@ -3,7 +3,7 @@
   "status": "review-proposals-only; does not modify CI manifests",
   "existingExceptions": [
     {
-      "path": "src/mobe/shell/impl/cli/commands/adapter/admin.py",
+      "path": "src/mobe/cli/commands/adapter/admin.py",
       "module": "mobe.daemon",
       "symbol": "downgrade_adapter_state_result",
       "count": 1,
@@ -11,7 +11,7 @@
       "condition": "adapter downgrade-state; offline direct state rollback while the daemon ownership fence is held; result boundary maps the public refusal (no preview/commit)"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "path": "src/mobe/cli/commands/agent/runtime/claude.py",
       "module": "mobe.daemon",
       "symbol": "validate_legacy_claude_auth",
       "count": 1,
@@ -19,7 +19,7 @@
       "condition": "legacy PTY launch admits only the auth sources this launch already has; no new secret transport is opened"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "path": "src/mobe/cli/commands/agent/runtime/claude.py",
       "module": "mobe.kernel",
       "symbol": "Logger",
       "count": 1,
@@ -27,7 +27,7 @@
       "condition": "single launch-path credential-source telemetry helper shared by both runtime modes; never a transport"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/cli/commands/common/support.py",
       "module": "mobe.identity",
       "symbol": "PAC_PRINCIPAL_UNVERIFIED",
       "count": 1,
@@ -35,7 +35,7 @@
       "condition": "identity error vocabulary used by the worker-binding refusal mapping"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/cli/commands/common/support.py",
       "module": "mobe.identity",
       "symbol": "PacError",
       "count": 1,
@@ -43,7 +43,7 @@
       "condition": "identity error vocabulary used by the worker-binding refusal mapping"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "path": "src/mobe/cli/commands/daemon/commands.py",
       "module": "mobe.daemon",
       "symbol": "wait_for_state_ownership",
       "count": 1,
@@ -51,7 +51,7 @@
       "condition": "daemon run: the bounded first lock attempt loses to a live daemon, then the CLI waits while a serving daemon answers and takes the state lock when it exits (Allen 2026-10-29) instead of exiting into launchd KeepAlive; public fence+probe ports, no direct state write"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/daemon/service.py",
+      "path": "src/mobe/cli/commands/daemon/service.py",
       "module": "mobe.daemon",
       "symbol": "USER_BUS_ADDRESS_UNREACHABLE_REASON",
       "count": 1,
@@ -59,7 +59,7 @@
       "condition": "public diagnostic reason vocabulary for the per-user systemd bus, mapped into `daemon service` output"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/daemon/service.py",
+      "path": "src/mobe/cli/commands/daemon/service.py",
       "module": "mobe.daemon",
       "symbol": "USER_BUS_UNAVAILABLE_REASON",
       "count": 1,
@@ -67,7 +67,7 @@
       "condition": "public diagnostic reason vocabulary for the per-user systemd bus, mapped into `daemon service` output"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "path": "src/mobe/cli/commands/doctor/checks/names.py",
       "module": "mobe.identity",
       "symbol": "AgentRegistry",
       "count": 1,
@@ -75,7 +75,7 @@
       "condition": "B06 only after agent.list/adapter.list raise DAEMON_UNAVAILABLE; no online direct store read"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "path": "src/mobe/cli/commands/doctor/checks/names.py",
       "module": "mobe.kernel",
       "symbol": "ChannelConfiguration",
       "count": 1,
@@ -83,7 +83,7 @@
       "condition": "B06 only after agent.list/adapter.list raise DAEMON_UNAVAILABLE; offline channels.json read"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "path": "src/mobe/cli/commands/doctor/checks/names.py",
       "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
@@ -91,7 +91,7 @@
       "condition": "official public request/transport error vocabulary used to distinguish DaemonUnavailableError from permission/timeouts; no other kernel helper"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "path": "src/mobe/cli/commands/doctor/checks/names.py",
       "module": "mobe.kernel",
       "symbol": "parse_agent_uri",
       "count": 1,
@@ -99,7 +99,7 @@
       "condition": "canonical agent URI parser for online/offline doctor name collision names; no bare split"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/org_metadata.py",
+      "path": "src/mobe/cli/commands/doctor/checks/org_metadata.py",
       "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
@@ -107,7 +107,7 @@
       "condition": "org-metadata check reads `org.network`; on CliError/TransientDaemonError it omits the row (returns None) instead of reporting a pass. `ipc_errors.TransientDaemonError` is the public transport error vocabulary for that distinction, same as before the extraction"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/start_failures.py",
+      "path": "src/mobe/cli/commands/doctor/checks/start_failures.py",
       "module": "mobe.daemon",
       "symbol": "read_start_failures",
       "count": 1,
@@ -115,7 +115,7 @@
       "condition": "doctor reads the persisted state/daemon-start-failures.json unconditionally (read-only local file, no daemon round-trip); the daemon start path writes it, so a restart loop stays visible from the product surface"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/redemption.py",
+      "path": "src/mobe/cli/commands/doctor/checks/redemption.py",
       "module": "mobe.daemon",
       "symbol": "read_degraded_redemption",
       "count": 1,
@@ -123,7 +123,7 @@
       "condition": "doctor reads the persisted tailnet/redemption-degraded.json unconditionally (read-only local file, no daemon round-trip); the daemon start path writes it, so a degraded pending redemption stays visible even when the daemon is not running"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/doctor/route_session.py",
+      "path": "src/mobe/cli/commands/doctor/route_session.py",
       "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
@@ -131,7 +131,7 @@
       "condition": "doctor route-session reads persisted lifecycle errorCode and compares canonical ipc_errors.ROUTE_IO_FAILED only; no backend business helper or new request path"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/message/threads/history.py",
+      "path": "src/mobe/cli/commands/message/threads/history.py",
       "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
@@ -139,7 +139,7 @@
       "condition": "canonical public IPC error vocabulary for message history argument validation; no backend business helper or new request path"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/message/threads/reader.py",
+      "path": "src/mobe/cli/commands/message/threads/reader.py",
       "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
@@ -147,7 +147,7 @@
       "condition": "canonical public IPC error vocabulary and typed transient transport error for thread target resolution and legacy alias fallback; no backend business helper or new request path"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/org/authority.py",
+      "path": "src/mobe/cli/commands/org/authority.py",
       "module": "mobe.daemon",
       "symbol": "OfflineMembership",
       "count": 1,
@@ -155,7 +155,7 @@
       "condition": "only the existing `org pin-authority` and `org migration-status` maintenance commands: the former previews and confirms a settings-only pin (forwarding.tailnet.authorities[<spaceId>]) and refuses an already initialized membership table or a replacement of a different pin; the latter reports local migration state. The context manager acquires NO ownership fence and both commands explicitly allow a running daemon; this is not the stopped-daemon/fence guarantee of TailnetMaintenance and not a general online store fallback (org repin stays the post-import tool)"
     },
     {
-      "path": "src/mobe/shell/impl/cli/commands/org/maintenance.py",
+      "path": "src/mobe/cli/commands/org/maintenance.py",
       "module": "mobe.daemon",
       "symbol": "TailnetMaintenance",
       "count": 1,
@@ -169,7 +169,7 @@
   "proposals": [
     {
       "id": "I078",
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "path": "src/mobe/cli/commands/agent/runtime/claude.py",
       "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
@@ -190,7 +190,7 @@
     },
     {
       "id": "I079",
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "path": "src/mobe/cli/commands/agent/runtime/claude.py",
       "module": "mobe.daemon",
       "symbol": "session_name_for_actor",
       "count": 1,
@@ -211,7 +211,7 @@
     },
     {
       "id": "I095",
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/dsh/launch.py",
+      "path": "src/mobe/cli/commands/agent/runtime/dsh/launch.py",
       "module": "mobe.daemon",
       "symbol": "process_identity_for_tui",
       "count": 1,
@@ -232,7 +232,7 @@
     },
     {
       "id": "I096",
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/dsh/launch.py",
+      "path": "src/mobe/cli/commands/agent/runtime/dsh/launch.py",
       "module": "mobe.daemon",
       "symbol": "write_dsh_tui_plugin",
       "count": 1,
@@ -253,7 +253,7 @@
     },
     {
       "id": "I117",
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py",
+      "path": "src/mobe/cli/commands/agent/runtime/sessions.py",
       "module": "mobe.daemon",
       "symbol": "find_pi_package_root",
       "count": 1,
@@ -274,7 +274,7 @@
     },
     {
       "id": "I123",
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py",
+      "path": "src/mobe/cli/commands/agent/runtime/sessions.py",
       "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
@@ -295,7 +295,7 @@
     },
     {
       "id": "I126",
-      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py",
+      "path": "src/mobe/cli/commands/agent/runtime/sessions.py",
       "module": "mobe.daemon",
       "symbol": "session_name_for_actor",
       "count": 2,
@@ -321,7 +321,7 @@
     },
     {
       "id": "I165",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
+      "path": "src/mobe/cli/commands/common/daemon_start.py",
       "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
@@ -336,13 +336,13 @@
         {
           "line": 523,
           "text": "process_identity = _read_process_identity(process.pid)",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py"
+          "path": "src/mobe/cli/commands/common/daemon_start.py"
         }
       ]
     },
     {
       "id": "I169",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
+      "path": "src/mobe/cli/commands/common/daemon_start.py",
       "module": "mobe.kernel",
       "symbol": "lock_exclusive",
       "count": 1,
@@ -357,13 +357,13 @@
         {
           "line": 416,
           "text": "lock_exclusive(launch_lock.fileno())",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py"
+          "path": "src/mobe/cli/commands/common/daemon_start.py"
         }
       ]
     },
     {
       "id": "I170",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
+      "path": "src/mobe/cli/commands/common/daemon_start.py",
       "module": "mobe.kernel",
       "symbol": "resolve_node_id",
       "count": 1,
@@ -378,13 +378,13 @@
         {
           "line": 475,
           "text": "node_id=resolve_node_id(environment),",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py"
+          "path": "src/mobe/cli/commands/common/daemon_start.py"
         }
       ]
     },
     {
       "id": "I173",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "path": "src/mobe/cli/commands/common/daemon_stop.py",
       "module": "mobe.daemon",
       "symbol": "owner_process_status",
       "count": 2,
@@ -399,18 +399,18 @@
         {
           "line": 370,
           "text": "return _owner_process_status(pid, identity).value in {",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/cli/commands/common/daemon_stop.py"
         },
         {
           "line": 400,
           "text": "status = _owner_process_status(pid, identity).value",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I174",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "path": "src/mobe/cli/commands/common/daemon_stop.py",
       "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
@@ -425,18 +425,18 @@
         {
           "line": 108,
           "text": "read_identity=_read_process_identity,",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/cli/commands/common/daemon_stop.py"
         },
         {
           "line": 132,
           "text": "old_identity = _read_process_identity(old_pid)",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I176",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "path": "src/mobe/cli/commands/common/daemon_stop.py",
       "module": "mobe.kernel",
       "symbol": "lock_exclusive",
       "count": 1,
@@ -451,13 +451,13 @@
         {
           "line": 283,
           "text": "lock_exclusive(stream.fileno(), blocking=False)",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I177",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "path": "src/mobe/cli/commands/common/daemon_stop.py",
       "module": "mobe.kernel",
       "symbol": "probe_process",
       "count": 1,
@@ -472,13 +472,13 @@
         {
           "line": 375,
           "text": "probe_process(pid)",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I178",
-      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "path": "src/mobe/cli/commands/common/daemon_stop.py",
       "module": "mobe.kernel",
       "symbol": "unlock",
       "count": 1,
@@ -493,13 +493,13 @@
         {
           "line": 287,
           "text": "unlock(stream.fileno())",
-          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I182",
-      "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py",
+      "path": "src/mobe/cli/commands/common/pending_restart.py",
       "module": "mobe.daemon",
       "symbol": "updates",
       "count": 1,
@@ -514,43 +514,43 @@
         {
           "line": 76,
           "text": "updates.export_locked_constraints(url, resolution.commit, constraints)",
-          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/cli/commands/common/pending_restart.py"
         },
         {
           "line": 77,
           "text": "except updates.UpdateProbeError as error:",
-          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/cli/commands/common/pending_restart.py"
         },
         {
           "line": 98,
           "text": "env=updates.git_env(),",
-          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/cli/commands/common/pending_restart.py"
         },
         {
           "line": 99,
           "text": "timeout=updates.UV_INSTALL_TIMEOUT,",
-          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/cli/commands/common/pending_restart.py"
         },
         {
           "line": 104,
           "text": "f\"uv tool install timed out after {updates.UV_INSTALL_TIMEOUT:g}s; \"",
-          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/cli/commands/common/pending_restart.py"
         },
         {
           "line": 123,
           "text": "installed = updates.read_installation()",
-          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/cli/commands/common/pending_restart.py"
         },
         {
           "line": 126,
           "text": "updates.write_lock_receipt(",
-          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/cli/commands/common/pending_restart.py"
         }
       ]
     },
     {
       "id": "I191",
-      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/cli/commands/common/support.py",
       "module": "mobe.kernel",
       "symbol": "canonical_user_uri",
       "count": 1,
@@ -565,18 +565,18 @@
         {
           "line": 525,
           "text": "f\"{canonical_user_uri(owner)} yet. Set it up with: mobe squire setup\"",
-          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/cli/commands/common/support.py"
         },
         {
           "line": 768,
           "text": "return canonical_user_uri(resolve_node_owner(mobe_home=home))",
-          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I192",
-      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/cli/commands/common/support.py",
       "module": "mobe.kernel",
       "symbol": "daemon_request",
       "count": 1,
@@ -591,13 +591,13 @@
         {
           "line": 205,
           "text": "return daemon_request(",
-          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I193",
-      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/cli/commands/common/support.py",
       "module": "mobe.kernel",
       "symbol": "daemon_socket_path",
       "count": 1,
@@ -612,13 +612,13 @@
         {
           "line": 142,
           "text": "return daemon_socket_path(services._state_dir, env=os.environ)",
-          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I195",
-      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/cli/commands/common/support.py",
       "module": "mobe.kernel",
       "symbol": "parse_agent_uri",
       "count": 1,
@@ -633,18 +633,18 @@
         {
           "line": 707,
           "text": "parsed = parse_agent_uri(worker_actor) if worker_actor else None",
-          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/cli/commands/common/support.py"
         },
         {
           "line": 759,
           "text": "parsed = parse_agent_uri(peer)",
-          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I196",
-      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/cli/commands/common/support.py",
       "module": "mobe.kernel",
       "symbol": "short_actor_name",
       "count": 1,
@@ -659,13 +659,13 @@
         {
           "line": 666,
           "text": "return short_actor_name(str(value or \"-\"))",
-          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I207",
-      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "path": "src/mobe/cli/commands/daemon/commands.py",
       "module": "mobe.daemon",
       "symbol": "DaemonApplication",
       "count": 1,
@@ -685,7 +685,7 @@
     },
     {
       "id": "I209",
-      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "path": "src/mobe/cli/commands/daemon/commands.py",
       "module": "mobe.daemon",
       "symbol": "DaemonStateOwnershipFence",
       "count": 1,
@@ -713,7 +713,7 @@
     },
     {
       "id": "I210",
-      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "path": "src/mobe/cli/commands/daemon/commands.py",
       "module": "mobe.daemon",
       "symbol": "application_lock_wait_timeout",
       "count": 1,
@@ -737,7 +737,7 @@
     },
     {
       "id": "I212",
-      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "path": "src/mobe/cli/commands/daemon/commands.py",
       "module": "mobe.identity",
       "symbol": "IdentityTransactionLock",
       "count": 1,
@@ -761,7 +761,7 @@
     },
     {
       "id": "I218",
-      "path": "src/mobe/shell/impl/cli/commands/daemon/service.py",
+      "path": "src/mobe/cli/commands/daemon/service.py",
       "module": "mobe.daemon",
       "symbol": "ServiceManager",
       "count": 1,
@@ -781,7 +781,7 @@
     },
     {
       "id": "I228",
-      "path": "src/mobe/shell/impl/cli/commands/doctor/commands.py",
+      "path": "src/mobe/cli/commands/doctor/commands.py",
       "module": "mobe.daemon",
       "symbol": "verify_tailcat_sidecar",
       "count": 1,
@@ -801,7 +801,7 @@
     },
     {
       "id": "I242",
-      "path": "src/mobe/shell/impl/cli/commands/fs/commands.py",
+      "path": "src/mobe/cli/commands/fs/commands.py",
       "module": "mobe.kernel",
       "symbol": "parse_orgfs_uri",
       "count": 1,
@@ -816,13 +816,13 @@
         {
           "line": 87,
           "text": "parsed = parse_orgfs_uri(target)",
-          "path": "src/mobe/shell/impl/cli/commands/fs/commands.py"
+          "path": "src/mobe/cli/commands/fs/commands.py"
         }
       ]
     },
     {
       "id": "I244",
-      "path": "src/mobe/shell/impl/cli/commands/init/init.py",
+      "path": "src/mobe/cli/commands/init/init.py",
       "module": "mobe.daemon",
       "symbol": "node_owner_or_none",
       "count": 1,
@@ -842,7 +842,7 @@
     },
     {
       "id": "I245",
-      "path": "src/mobe/shell/impl/cli/commands/init/init.py",
+      "path": "src/mobe/cli/commands/init/init.py",
       "module": "mobe.daemon",
       "symbol": "resolve_node_owner",
       "count": 1,
@@ -862,7 +862,7 @@
     },
     {
       "id": "I267",
-      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "path": "src/mobe/cli/commands/login/flow.py",
       "module": "mobe.daemon",
       "symbol": "DaemonStateOwnershipFence",
       "count": 1,
@@ -882,7 +882,7 @@
     },
     {
       "id": "I271",
-      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "path": "src/mobe/cli/commands/login/flow.py",
       "module": "mobe.daemon",
       "symbol": "live_daemon_pid",
       "count": 1,
@@ -902,7 +902,7 @@
     },
     {
       "id": "I273",
-      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "path": "src/mobe/cli/commands/login/flow.py",
       "module": "mobe.daemon",
       "symbol": "owner_process_status",
       "count": 1,
@@ -922,7 +922,7 @@
     },
     {
       "id": "I279",
-      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "path": "src/mobe/cli/commands/login/flow.py",
       "module": "mobe.kernel",
       "symbol": "probe_process",
       "count": 1,
@@ -942,7 +942,7 @@
     },
     {
       "id": "I282",
-      "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py",
+      "path": "src/mobe/cli/commands/message/observe/trajectory.py",
       "module": "mobe.kernel",
       "symbol": "parse_agent_uri",
       "count": 1,
@@ -957,13 +957,13 @@
         {
           "line": 209,
           "text": "if parse_agent_uri(sender) is not None",
-          "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py"
+          "path": "src/mobe/cli/commands/message/observe/trajectory.py"
         }
       ]
     },
     {
       "id": "I283",
-      "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py",
+      "path": "src/mobe/cli/commands/message/observe/trajectory.py",
       "module": "mobe.kernel",
       "symbol": "short_actor_name",
       "count": 1,
@@ -978,13 +978,13 @@
         {
           "line": 314,
           "text": "actor_names = {short_actor_name(actor) for actor in actors}",
-          "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py"
+          "path": "src/mobe/cli/commands/message/observe/trajectory.py"
         }
       ]
     },
     {
       "id": "I290",
-      "path": "src/mobe/shell/impl/cli/commands/meta/commands.py",
+      "path": "src/mobe/cli/commands/meta/commands.py",
       "module": "mobe.daemon",
       "symbol": "updates",
       "count": 1,
@@ -1020,7 +1020,7 @@
     },
     {
       "id": "I306",
-      "path": "src/mobe/shell/impl/cli/commands/profile/commands.py",
+      "path": "src/mobe/cli/commands/profile/commands.py",
       "module": "mobe.daemon",
       "symbol": "read_profile",
       "count": 3,
@@ -1052,7 +1052,7 @@
     },
     {
       "id": "I307",
-      "path": "src/mobe/shell/impl/cli/commands/profile/commands.py",
+      "path": "src/mobe/cli/commands/profile/commands.py",
       "module": "mobe.daemon",
       "symbol": "validate_profile",
       "count": 1,
@@ -1072,7 +1072,7 @@
     },
     {
       "id": "I308",
-      "path": "src/mobe/shell/impl/cli/commands/profile/commands.py",
+      "path": "src/mobe/cli/commands/profile/commands.py",
       "module": "mobe.daemon",
       "symbol": "write_profile",
       "count": 1,
@@ -1092,7 +1092,7 @@
     },
     {
       "id": "I314",
-      "path": "src/mobe/shell/impl/cli/commands/routine/commands.py",
+      "path": "src/mobe/cli/commands/routine/commands.py",
       "module": "mobe.biz",
       "symbol": "template_text",
       "count": 1,
@@ -1107,13 +1107,13 @@
         {
           "line": 68,
           "text": "text = template_text(name)",
-          "path": "src/mobe/shell/impl/cli/commands/routine/commands.py"
+          "path": "src/mobe/cli/commands/routine/commands.py"
         }
       ]
     },
     {
       "id": "I327",
-      "path": "src/mobe/shell/impl/cli/commands/squire/squire.py",
+      "path": "src/mobe/cli/commands/squire/squire.py",
       "module": "mobe.kernel",
       "symbol": "parse_channel_uri",
       "count": 1,
@@ -1128,13 +1128,13 @@
         {
           "line": 268,
           "text": "parsed_channel = parse_channel_uri(channel)",
-          "path": "src/mobe/shell/impl/cli/commands/squire/squire.py"
+          "path": "src/mobe/cli/commands/squire/squire.py"
         }
       ]
     },
     {
       "id": "I339",
-      "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py",
+      "path": "src/mobe/cli/commands/squire/user_proxy.py",
       "module": "mobe.kernel",
       "symbol": "agent_uri_actor",
       "count": 1,
@@ -1149,13 +1149,13 @@
         {
           "line": 193,
           "text": "and agent_uri_actor(candidate[\"uri\"]) == proxy_name",
-          "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py"
+          "path": "src/mobe/cli/commands/squire/user_proxy.py"
         }
       ]
     },
     {
       "id": "I341",
-      "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py",
+      "path": "src/mobe/cli/commands/squire/user_proxy.py",
       "module": "mobe.kernel",
       "symbol": "parse_channel_uri",
       "count": 1,
@@ -1170,13 +1170,13 @@
         {
           "line": 151,
           "text": "parse_channel_uri(squire_adapter)",
-          "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py"
+          "path": "src/mobe/cli/commands/squire/user_proxy.py"
         }
       ]
     },
     {
       "id": "I342",
-      "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py",
+      "path": "src/mobe/cli/commands/squire/user_proxy.py",
       "module": "mobe.kernel",
       "symbol": "parse_route_uri",
       "count": 1,
@@ -1191,13 +1191,13 @@
         {
           "line": 112,
           "text": "if parse_route_uri(route_uri) is None:",
-          "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py"
+          "path": "src/mobe/cli/commands/squire/user_proxy.py"
         }
       ]
     },
     {
       "id": "I344",
-      "path": "src/mobe/shell/impl/cli/commands/transfer/runtime.py",
+      "path": "src/mobe/cli/commands/transfer/runtime.py",
       "module": "mobe.daemon",
       "symbol": "probe_smolvm",
       "count": 1,
@@ -1212,13 +1212,13 @@
         {
           "line": 59,
           "text": "lambda: probe_smolvm(binary=smolvm, rootfs=rootfs, output=output, resize2fs=resize2fs),",
-          "path": "src/mobe/shell/impl/cli/commands/transfer/runtime.py"
+          "path": "src/mobe/cli/commands/transfer/runtime.py"
         }
       ]
     },
     {
       "id": "I376",
-      "path": "src/mobe/shell/impl/cli/commands/workflow/inspect.py",
+      "path": "src/mobe/cli/commands/workflow/inspect.py",
       "module": "mobe.daemon",
       "symbol": "follow_lifetime",
       "count": 1,
@@ -1233,13 +1233,13 @@
         {
           "line": 142,
           "text": "with follow_lifetime(follow) as output:",
-          "path": "src/mobe/shell/impl/cli/commands/workflow/inspect.py"
+          "path": "src/mobe/cli/commands/workflow/inspect.py"
         }
       ]
     },
     {
       "id": "I409",
-      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "path": "src/mobe/cli/runtime/services.py",
       "module": "mobe.daemon",
       "symbol": "process_cpu_seconds",
       "count": 1,
@@ -1254,18 +1254,18 @@
         {
           "line": 54,
           "text": "from mobe.daemon import process_cpu_seconds as _real",
-          "path": "src/mobe/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/cli/runtime/services.py"
         },
         {
           "line": 56,
           "text": "return _real(*args, **kwargs)",
-          "path": "src/mobe/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I414",
-      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "path": "src/mobe/cli/runtime/services.py",
       "module": "mobe.kernel",
       "symbol": "configured_mobe_home",
       "count": 1,
@@ -1280,13 +1280,13 @@
         {
           "line": 207,
           "text": "configured_mobe_home=configured_mobe_home,",
-          "path": "src/mobe/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I415",
-      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "path": "src/mobe/cli/runtime/services.py",
       "module": "mobe.kernel",
       "symbol": "default_mobe_home",
       "count": 1,
@@ -1301,13 +1301,13 @@
         {
           "line": 208,
           "text": "default_mobe_home=default_mobe_home,",
-          "path": "src/mobe/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I416",
-      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "path": "src/mobe/cli/runtime/services.py",
       "module": "mobe.kernel",
       "symbol": "initialize_mobe_home",
       "count": 1,
@@ -1322,13 +1322,13 @@
         {
           "line": 40,
           "text": "return _kernel_initialize(",
-          "path": "src/mobe/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I417",
-      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "path": "src/mobe/cli/runtime/services.py",
       "module": "mobe.kernel",
       "symbol": "require_initialized_mobe_home",
       "count": 1,
@@ -1343,7 +1343,7 @@
         {
           "line": 213,
           "text": "require_initialized_mobe_home=require_initialized_mobe_home,",
-          "path": "src/mobe/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/cli/runtime/services.py"
         }
       ]
     }

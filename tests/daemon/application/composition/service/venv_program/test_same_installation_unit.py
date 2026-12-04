@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,

@@ -1,4 +1,4 @@
-"""Tests for the lark-cli user-credential watchdog (mobe.daemon.impl.adapters.lark.credentials.reauth).
+"""Tests for the lark-cli user-credential watchdog (mobe.core.edge.adapters.platform.lark.credentials.reauth).
 
 The negative cases are the point: a *ready* credential must never bother the
 human, and a token the lazy refresh can save must never escalate into a
@@ -16,8 +16,8 @@ from typing import Any
 import pytest
 import typer
 
-from mobe.daemon.impl.adapters.lark import reauth
-from mobe.daemon.impl.adapters.lark.credentials.reauth import (
+from mobe.core.edge.adapters.platform.lark import reauth
+from mobe.core.edge.adapters.platform.lark.credentials.reauth import (
     ReauthError,
     ReauthState,
     check,
@@ -613,7 +613,7 @@ def test_cli_check_refuses_notify_from_isolated_anchor(
 ) -> None:
     """CLI level: the guard fires before any device flow is minted."""
 
-    from mobe.shell.impl.cli.commands.adapter.lark_auth import lark_auth_check
+    from mobe.cli.commands.adapter.lark_auth import lark_auth_check
 
     (tmp_path / "isolated-home").mkdir(mode=0o700)
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "isolated-home"))
@@ -706,7 +706,7 @@ def test_check_refuses_a_retired_route_uri_before_any_lark_cli_call(tmp_path: Pa
 def test_the_cli_posts_the_notice_through_one_adapter_routes_send_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.shell.impl.cli.commands.adapter import lark_auth
+    from mobe.cli.commands.adapter import lark_auth
 
     seen: list[tuple[str, dict[str, Any]]] = []
 
@@ -729,7 +729,7 @@ def test_the_cli_posts_the_notice_through_one_adapter_routes_send_request(
 def test_the_timer_check_still_runs_under_a_remembered_retired_notify_route(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
-    from mobe.shell.impl.cli.commands.adapter import lark_auth
+    from mobe.cli.commands.adapter import lark_auth
 
     state_path = tmp_path / "state.json"
     save_state(state_path, ReauthState(notify_route="route:app:dm", sender="agent:o:m:w"))

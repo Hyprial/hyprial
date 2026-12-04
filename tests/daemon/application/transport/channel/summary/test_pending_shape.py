@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 
 from ..support import (
     FakeInbox,

@@ -1,7 +1,7 @@
 # WP7：未回复提醒与 openRequestsFrom（实施规格）
 
 - 设计依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §4.5、§8.2、§14
-- 缝：`src/mobe/daemon/impl/links/ports.py`（WP0）
+- 缝：`src/mobe/core/app/links/ports.py`（WP0）
 - 分支：`wp7/send-links`，base `refactor/org-structure-constrain`
 - 依赖：WP0（已合）。与 WP3、WP5 无代码依赖；行为上在 WP5 合并后才有完整意义（见 §0.3）。
 
@@ -48,9 +48,9 @@ WP5 合并前，headless 载体轮末自动回复并 ack，`turn.completed` 时 
 
 | 文件 | 新建/修改 | 要点 |
 | --- | --- | --- |
-| `src/mobe/biz/impl/hooks/reminder/__init__.py` | 新建 | 导出 `ReplyReminderConsumer`、`REPLY_REMINDER_EVENTS`、`reply_reminder_text` |
-| `src/mobe/biz/impl/hooks/reminder/consumer.py` | 新建 | `ReplyReminderConsumer.observe(event)`：按 §0.1 维护每个 actor 的 turn 状态，在 turn.completed 时调用 port 查询并按 §2.3 的幂等规则写提醒。在 bus lane 线程上运行，所有 port 异常都捕获后记 `reply_reminder.failed`，不向 bus 抛出。状态有上限：最多 1024 个 actor，按 LRU 淘汰；每个 actor 最多记 256 个已提醒 id，按 FIFO 淘汰。只 import `mobe.kernel` 与 `mobe.daemon`（公共面） |
-| `src/mobe/biz/impl/hooks/reminder/text.py` | 新建 | `reply_reminder_text(ids, *, max_bytes) -> str`，纯函数，措辞见 §2.4 |
+| `src/mobe/core/app/biz_hooks/reminder/__init__.py` | 新建 | 导出 `ReplyReminderConsumer`、`REPLY_REMINDER_EVENTS`、`reply_reminder_text` |
+| `src/mobe/core/app/biz_hooks/reminder/consumer.py` | 新建 | `ReplyReminderConsumer.observe(event)`：按 §0.1 维护每个 actor 的 turn 状态，在 turn.completed 时调用 port 查询并按 §2.3 的幂等规则写提醒。在 bus lane 线程上运行，所有 port 异常都捕获后记 `reply_reminder.failed`，不向 bus 抛出。状态有上限：最多 1024 个 actor，按 LRU 淘汰；每个 actor 最多记 256 个已提醒 id，按 FIFO 淘汰。只 import `mobe.kernel` 与 `mobe.daemon`（公共面） |
+| `src/mobe/core/app/biz_hooks/reminder/text.py` | 新建 | `reply_reminder_text(ids, *, max_bytes) -> str`，纯函数，措辞见 §2.4 |
 | `src/mobe/biz/interface.py` | 修改 | 懒导出表、TYPE_CHECKING 与 `__all__` 三处各加 `ReplyReminderConsumer`、`REPLY_REMINDER_EVENTS` |
 
 `biz/impl/hooks/` 的直接文件数不变（1）；`reminder/` 3 个文件。
@@ -59,16 +59,16 @@ WP5 合并前，headless 载体轮末自动回复并 ack，`turn.completed` 时 
 
 | 文件 | 新建/修改 | 要点 |
 | --- | --- | --- |
-| `src/mobe/daemon/impl/application/ports.py` | 修改 | 新增 `ReplyReminderPort`（Protocol）与 `ReplyReminderConsumerFactory = Callable[[ReplyReminderPort], Any]`，写法与 `QuotaHookConsumerFactory` 相同，见 §2.2 |
+| `src/mobe/core/app/application/ports.py` | 修改 | 新增 `ReplyReminderPort`（Protocol）与 `ReplyReminderConsumerFactory = Callable[[ReplyReminderPort], Any]`，写法与 `QuotaHookConsumerFactory` 相同，见 §2.2 |
 | `src/mobe/daemon/interface.py` | 修改 | 导出 `ReplyReminderPort`、`ReplyReminderConsumerFactory`（指向 `application.ports`）与 `SUMMARY_MAX_BYTES`（指向 `links.ports`）。三处同步：TYPE_CHECKING、懒导出表、`__all__` |
-| `src/mobe/daemon/impl/application/messaging/inbox_surface/reply_reminders.py` | 新建 | (a) `open_requests_by_sender(inbox, *, recipient, senders, now_ms) -> dict[str, tuple[str, ...]]`：读一次 `pending_messages(recipient)`，按 `sender` 分组，只保留 `intent == "request"`，组内按 arrival 顺序。(b) `InboxReplyReminders`：`ReplyReminderPort` 的实现，持有 inbox、`node_id` 与时钟，见 §2.2。目录直接文件数 5 → 6 |
-| `src/mobe/daemon/impl/application/messaging/inbox_surface/send.py` | 修改 | `_ipc_message_send`：在 targets 循环前，当 `params.get("replyTo") is None` 时，用 `open_requests_by_sender(self._inbox, recipient=source, senders=requested_targets 中非 route: 的项, ...)` 查一次。每个命中的 delivery 项加 `openRequestsFrom`；返回体顶层加 `openRequestsFrom`，值为各项按 target 顺序合并去重后的列表。两处都只在非空时出现。查询抛 `InboxAuthorityUnavailable`、`InboxAuthorityTimeout` 时省略该字段，记一条 warn `send.open_requests_unavailable`，发送照常进行。727 行，加约 20 行 |
-| `src/mobe/daemon/impl/inbox/authority/read.py` | 修改 | 新增 `fetched_between(recipient, *, since_ms, until_ms, since_inclusive) -> tuple[str, ...]`：只读 SQL，条件为 `recipient = ? AND fetched_at_ms` 落在窗口内，按 `arrival_id` 排序，返回 message id。669 行 |
-| `src/mobe/daemon/impl/inbox/authority/facade.py` | 修改 | 加 `fetched_between` 透传。624 行 |
-| `src/mobe/daemon/impl/inbox/service/projection.py` | 修改 | `InboxService` 加同名同义只读方法，带 `@_synchronized`。测试和单进程路径直接用 `InboxService`。412 行 |
-| `src/mobe/daemon/impl/application/wiring/reply_reminder_hooks.py` | 新建 | `wire_reply_reminder_hooks(*, inbox, node_id, clock_ms, consumer_factory, daemon_hooks)`：`consumer_factory` 为 None 时不做任何事；否则构造 `InboxReplyReminders`，再调用 `daemon_hooks.register_consumer("reply-reminder", consumer_factory(port), REPLY_REMINDER_EVENT_NAMES)`。事件名常量 `("turn.started", "turn.completed", "turn.failed")` 在 daemon 侧单独定义，daemon 不 import biz。目录直接文件数 6 → 7（到上限） |
-| `src/mobe/daemon/impl/application/wiring/transport.py` | 修改 | 在 `wire_quota_hooks(...)` 之后加一次 `wire_reply_reminder_hooks(...)` 调用和一行 import。⚠️ 文件现有 982 行，净增不得超过 10 行；超出时把 quota 与 reminder 两次调用一起移进 `reply_reminder_hooks.py` 的一个 helper，不得压缩其它代码凑行数 |
-| `src/mobe/daemon/impl/application/__init__.py` | 修改 | `DaemonApplication.__init__` 与第二个构造入口（约 892 行，与 `hook_consumers` 并列）各加关键字参数 `reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None`，存为 `self._reply_reminder_consumer_factory`。936 行，加约 6 行 |
+| `src/mobe/core/app/application/messaging/inbox_surface/reply_reminders.py` | 新建 | (a) `open_requests_by_sender(inbox, *, recipient, senders, now_ms) -> dict[str, tuple[str, ...]]`：读一次 `pending_messages(recipient)`，按 `sender` 分组，只保留 `intent == "request"`，组内按 arrival 顺序。(b) `InboxReplyReminders`：`ReplyReminderPort` 的实现，持有 inbox、`node_id` 与时钟，见 §2.2。目录直接文件数 5 → 6 |
+| `src/mobe/core/app/application/messaging/inbox_surface/send.py` | 修改 | `_ipc_message_send`：在 targets 循环前，当 `params.get("replyTo") is None` 时，用 `open_requests_by_sender(self._inbox, recipient=source, senders=requested_targets 中非 route: 的项, ...)` 查一次。每个命中的 delivery 项加 `openRequestsFrom`；返回体顶层加 `openRequestsFrom`，值为各项按 target 顺序合并去重后的列表。两处都只在非空时出现。查询抛 `InboxAuthorityUnavailable`、`InboxAuthorityTimeout` 时省略该字段，记一条 warn `send.open_requests_unavailable`，发送照常进行。727 行，加约 20 行 |
+| `src/mobe/core/domain/messaging/inbox/authority/read.py` | 修改 | 新增 `fetched_between(recipient, *, since_ms, until_ms, since_inclusive) -> tuple[str, ...]`：只读 SQL，条件为 `recipient = ? AND fetched_at_ms` 落在窗口内，按 `arrival_id` 排序，返回 message id。669 行 |
+| `src/mobe/core/domain/messaging/inbox/authority/facade.py` | 修改 | 加 `fetched_between` 透传。624 行 |
+| `src/mobe/core/domain/messaging/inbox/service/projection.py` | 修改 | `InboxService` 加同名同义只读方法，带 `@_synchronized`。测试和单进程路径直接用 `InboxService`。412 行 |
+| `src/mobe/core/app/application/wiring/reply_reminder_hooks.py` | 新建 | `wire_reply_reminder_hooks(*, inbox, node_id, clock_ms, consumer_factory, daemon_hooks)`：`consumer_factory` 为 None 时不做任何事；否则构造 `InboxReplyReminders`，再调用 `daemon_hooks.register_consumer("reply-reminder", consumer_factory(port), REPLY_REMINDER_EVENT_NAMES)`。事件名常量 `("turn.started", "turn.completed", "turn.failed")` 在 daemon 侧单独定义，daemon 不 import biz。目录直接文件数 6 → 7（到上限） |
+| `src/mobe/core/app/application/wiring/transport.py` | 修改 | 在 `wire_quota_hooks(...)` 之后加一次 `wire_reply_reminder_hooks(...)` 调用和一行 import。⚠️ 文件现有 982 行，净增不得超过 10 行；超出时把 quota 与 reminder 两次调用一起移进 `reply_reminder_hooks.py` 的一个 helper，不得压缩其它代码凑行数 |
+| `src/mobe/core/app/application/__init__.py` | 修改 | `DaemonApplication.__init__` 与第二个构造入口（约 892 行，与 `hook_consumers` 并列）各加关键字参数 `reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None`，存为 `self._reply_reminder_consumer_factory`。936 行，加约 6 行 |
 
 daemon 级 lane 走 `register_consumer`，不放进 `hook_consumers` 映射。原因：映射里的消费者受各 agent 的 hooks.json 门控（`_ConsumerLane` 只对 `registrations(event)` 中点名的 consumer 回调），而提醒必须对所有 actor 生效。quota 也是同样的处理。`register_consumer` 把事件并入 `_daemon_consumer_events`，所以 `observe_started` 与 `observe_turn` 的 `_publishes` 对任意 actor 为真。
 
@@ -76,8 +76,8 @@ daemon 级 lane 走 `register_consumer`，不放进 `hook_consumers` 映射。�
 
 | 文件 | 新建/修改 | 要点 |
 | --- | --- | --- |
-| `src/mobe/shell/impl/daemon_wiring/hooks.py` | 修改 | 新增 `reply_reminder_consumer_factory(port)`，返回 `ReplyReminderConsumer(port=port, logger=...)`。logger 取 port 携带的 logger（见 §2.2 中 `log`），使 shell 不再依赖第二个 deps 对象 |
-| `src/mobe/shell/impl/daemon_wiring/__init__.py` | 修改 | `daemon_dependencies()` 加键 `"reply_reminder_consumer_factory"` |
+| `src/mobe/core/app/daemon_wiring/hooks.py` | 修改 | 新增 `reply_reminder_consumer_factory(port)`，返回 `ReplyReminderConsumer(port=port, logger=...)`。logger 取 port 携带的 logger（见 §2.2 中 `log`），使 shell 不再依赖第二个 deps 对象 |
+| `src/mobe/core/app/daemon_wiring/__init__.py` | 修改 | `daemon_dependencies()` 加键 `"reply_reminder_consumer_factory"` |
 
 `shell/impl/daemon_wiring/` 已有 7 个文件，本包**不在该目录新建文件**。
 
@@ -181,7 +181,7 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 
 | # | 文件 | 测什么 | 先红形状 |
 | --- | --- | --- | --- |
-| B1 | `test_reply_reminder_consumer.py` | 有未回复：turn.started(A, d1, t0) → turn.completed(A, d1, t1)；port 返回 `("d1",)`。断言 port 收到 `delivery_ids={"d1"}`、`fetched_since_ms=t0`、`since_inclusive=True`、`fetched_until_ms=t1`；`post_reply_reminder` 被调用一次，参数为 `("A", ("d1",), "1 条请求未回复：d1；回复用 reply，无需回复用 ack")` | `ModuleNotFoundError: mobe.biz.impl.hooks.reminder` |
+| B1 | `test_reply_reminder_consumer.py` | 有未回复：turn.started(A, d1, t0) → turn.completed(A, d1, t1)；port 返回 `("d1",)`。断言 port 收到 `delivery_ids={"d1"}`、`fetched_since_ms=t0`、`since_inclusive=True`、`fetched_until_ms=t1`；`post_reply_reminder` 被调用一次，参数为 `("A", ("d1",), "1 条请求未回复：d1；回复用 reply，无需回复用 ack")` | `ModuleNotFoundError: mobe.core.app.biz_hooks.reminder` |
 | B2 | 同上 | 全部已回复：port 返回 `()`，不调用 post | 同上 |
 | B3 | 同上 | 幂等：(a) 同一个 turn.completed 事件投递两次，只 post 一次；(b) 下一 turn 未回复集合为 {d1}（子集），不 post；(c) 再下一 turn 为 {d1, d2}，post 一次，列出两个 id | 同上；实现后若缺 R 集合，(a) 的形状为 `assert 2 == 1` |
 | B4 | 同上 | interactive 退化，没有 turn.started：(a) actor 的第一个 turn.completed 带 `deliveryId=""` → 不调用 port，不 post；(b) 第二个 turn.completed(t2) → port 收到 `fetched_since_ms=t1`（上一 turn 的 endedAtMs）、`since_inclusive=False`、`delivery_ids=∅`；(c) 第一个 turn.completed 带 `deliveryId="d9"` → port 收到 `fetched_since_ms=None`、`delivery_ids={"d9"}` | 同上 |
@@ -221,8 +221,8 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 3. `uv run --with libcst==1.9.0 pytest tests/` 全量通过；若有与本包无关的既有失败，PR 正文逐条列出，并附 base 分支上同样失败的证明。
 4. `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py` 均无违规。
 5. `uv run ruff check .` 干净。
-6. `grep -rn "mobe.daemon.impl" src/mobe/biz/impl/hooks/reminder` 无输出；`grep -rn "mobe.biz" src/mobe/daemon` 无输出。
-7. `wc -l src/mobe/daemon/impl/application/wiring/transport.py` ≤ 1000；`find src/mobe/shell/impl/daemon_wiring -maxdepth 1 -type f | wc -l` 仍为 7。
+6. `grep -rn "mobe.core.app" src/mobe/core/app/biz_hooks/reminder` 无输出；`grep -rn "mobe.biz" src/mobe/daemon` 无输出。
+7. `wc -l src/mobe/core/app/application/wiring/transport.py` ≤ 1000；`find src/mobe/core/app/daemon_wiring -maxdepth 1 -type f | wc -l` 仍为 7。
 8. `uv run python -c "import mobe.daemon as d; d.ReplyReminderPort; d.ReplyReminderConsumerFactory; d.SUMMARY_MAX_BYTES"` 与 `uv run python -c "import mobe.biz as b; b.ReplyReminderConsumer; b.REPLY_REMINDER_EVENTS"` 退出码均为 0。
 9. 先红证据：提交历史中，测试提交早于实现提交；在测试提交上运行 §4.1 的命令，失败形状与 §3 表中所写一致（守护条目除外）。
 10. PR 正文含 `Contract-Impact: message.send 新增可选返回字段 openRequestsFrom（仅非空时出现）；contract/ 同步由 WP8 承担（send-links-impl/README.md 工作包 8）`，`scripts/verify/check_contract_impact.py` 通过。Skill-Impact：none（CLI 提示行与 skill 说明在 WP6/WP8）。

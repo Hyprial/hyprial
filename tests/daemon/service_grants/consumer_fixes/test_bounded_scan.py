@@ -27,13 +27,13 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.service_grants import queries
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer, has_effective_grant
-from mobe.daemon.impl.service_grants.consumer import keys as keys_module
-from mobe.daemon.impl.service_grants.consumer import maintenance as maintenance_module
-from mobe.daemon.impl.service_grants.consumer import startup as startup_module
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, ServiceGrantOrigin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants import queries
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, has_effective_grant
+from mobe.core.domain.cells.service_grants.consumer import keys as keys_module
+from mobe.core.domain.cells.service_grants.consumer import maintenance as maintenance_module
+from mobe.core.domain.cells.service_grants.consumer import startup as startup_module
 from mobe.identity import org_space_name, read_user_provider_value
 from tests.daemon.service_connect.support import FakeController
 from tests.daemon.service_grants.consumer.support import KEY_FIELD, ORG, SECRET, as_author, device_row, grantor

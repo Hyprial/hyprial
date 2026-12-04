@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl import (
+from mobe.core.app import (
     DaemonEventBridge,
     DesiredStateStore,
     HarnessLaunchSpec,
     ManagedHarnessRuntime,
 )
 from mobe.kernel import canonical_agent_uri
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxAuthorityUnavailable, InboxMessage
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxAuthorityUnavailable, InboxMessage
 from tests.support.runtime._desired_state import write_v1
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
@@ -831,7 +831,7 @@ def test_retry_pump_yields_on_stale_command_without_error(
 def test_prune_yields_on_fence_race_and_retries_next_tick(
     tmp_path: Path, *, actor_host
 ) -> None:
-    from mobe.daemon.impl.inbox.contracts.api import InboxPruneItem
+    from mobe.core.domain.messaging.inbox.contracts.api import InboxPruneItem
 
     item = InboxPruneItem("expired", "agent:o:n:worker", "TTL_EXPIRED", 1, 2)
 

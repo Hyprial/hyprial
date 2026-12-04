@@ -16,10 +16,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mobe.biz.impl.routine.contracts.ports import RoutinePacIoCompleted
-from mobe.biz.impl.routine.execution.registry import RoutineRegistry
-from mobe.biz.impl.routine.execution.service import RoutineService
-from mobe.biz.impl.routine.storage.store import (
+from mobe.core.domain.pac.routine.contracts.ports import RoutinePacIoCompleted
+from mobe.core.domain.pac.routine.execution.registry import RoutineRegistry
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.storage.store import (
     InFlightRow,
     RoutineCycleRow,
     RoutineRow,
@@ -532,7 +532,7 @@ class ProbeAuditPac(AbsentPac):
 
 def test_graph_absent_is_read_only_and_closes_every_path(tmp_path: Path) -> None:
     from mobe.daemon import PacGraphStore, default_database_path
-    from mobe.biz.impl.routine.execution.pac_dispatch import PacRoutineDispatch
+    from mobe.core.domain.pac.routine.execution.pac_dispatch import PacRoutineDispatch
 
     state = tmp_path / "state"
     state.mkdir(parents=True, exist_ok=True)
@@ -541,7 +541,7 @@ def test_graph_absent_is_read_only_and_closes_every_path(tmp_path: Path) -> None
     writer.close()  # an empty, well-formed store: every read succeeds
 
     seen: list[tuple[str, bool]] = []
-    import mobe.biz.impl.routine.execution.pac_dispatch as module
+    import mobe.core.domain.pac.routine.execution.pac_dispatch as module
 
     original = module.PacGraphStore
 

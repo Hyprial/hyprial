@@ -30,12 +30,12 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.status import build_actor_status_snapshot
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.status import build_actor_status_snapshot
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 OWNER = "op"
@@ -146,7 +146,7 @@ def _patch_counting_read_document(
     monkeypatch: pytest.MonkeyPatch,
 ) -> list[int]:
     """Count SQLite document reads (the intg authority; U0a-2)."""
-    from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
 
     reads = [0]
     real = DesiredStateSqliteShadow.read_document
@@ -228,7 +228,7 @@ def test_t1b_request_snapshot_and_actor_snapshot_share_one_load(
 def test_status_projection_never_opens_sqlite_and_tracks_committed_write(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
 
     app = _application(tmp_path)
     app._harnesses = _Harnesses(())  # type: ignore[assignment]
@@ -373,7 +373,7 @@ def _top_snapshot_document_reads(
     O(actors x connectors) path after card 259 fixed ``ps``.
     """
 
-    from mobe.daemon.impl.application import _LocalPresence
+    from mobe.core.app.application import _LocalPresence
 
     app = _application(tmp_path)
     app._harnesses = _Harnesses(_seed_workers(app))  # type: ignore[assignment]
@@ -418,7 +418,7 @@ def _maintenance_liveness_document_reads(
 ) -> int:
     """SQLite desired-state reads for one maintenance-tick liveness pass."""
 
-    from mobe.daemon.impl.application import _LocalPresence
+    from mobe.core.app.application import _LocalPresence
 
     app = _application(tmp_path)
     app._harnesses = _Harnesses(_seed_workers(app))  # type: ignore[assignment]
@@ -470,7 +470,7 @@ def _runtime_dispatch_document_reads(
 ) -> int:
     """SQLite desired-state reads for one runtime delivery pass with a snapshot."""
 
-    from mobe.daemon.impl.runtime import DaemonEventBridge
+    from mobe.core.app.runtime import DaemonEventBridge
 
     app = _application(tmp_path)
     rows = _seed_workers(app, actors)

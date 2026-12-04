@@ -7,8 +7,8 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 
 
 def _plain(value: Any) -> Any:

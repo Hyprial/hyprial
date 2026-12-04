@@ -32,9 +32,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.runtime import HARNESS_FAILURE_BACKOFF_MS, HARNESS_FAILURE_MAX_ATTEMPTS
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.service import InboxService
+from mobe.core.app.runtime import HARNESS_FAILURE_BACKOFF_MS, HARNESS_FAILURE_MAX_ATTEMPTS
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
 
 RECIPIENT = "agent:owner:node:worker"
 SENDER = "agent:owner:node:sender"

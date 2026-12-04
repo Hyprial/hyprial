@@ -1,10 +1,10 @@
 # WP6：CLI 与 MCP 工具面（规格）
 
 - 设计依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §7、§8.2、§8.3、§9、§14
-- 缝：`src/mobe/daemon/impl/links/ports.py`（WP0）
+- 缝：`src/mobe/core/app/links/ports.py`（WP0）
 - 分支：`wp6/send-links`，基于集成分支 `refactor/org-structure-constrain`
 - 依赖：WP0（已合）。IPC 返回形状依赖 WP2（link.*、top 的 W 与在途）、WP3（message.send/reply/read_body/pending.list）、WP4（top 的入站等待注入）、WP7（openRequestsFrom）。本包对这些形状**按本文 §2 的字段名编码并容忍缺失**，不等它们合并。
-- 规则：shell 只经 IPC，不 import `mobe.daemon.impl.*`；结构门：每目录 ≤7 个直接文件，每文件 ≤1000 行。
+- 规则：shell 只经 IPC，不 import `mobe.core.app.*`；结构门：每目录 ≤7 个直接文件，每文件 ≤1000 行。
 
 ## 0. 基线读数（2026-10-14，本 worktree，HEAD 177929d26）
 
@@ -18,9 +18,9 @@
 
 | 文件 | 要点 |
 | --- | --- |
-| `src/mobe/shell/impl/cli/commands/link/__init__.py` | 一行 docstring。 |
-| `src/mobe/shell/impl/cli/commands/link/commands.py` | `link_app = typer.Typer(help=…, no_args_is_help=True)`；四个子命令 `list`、`stats`、`add`、`drop`，写法照 `commands/agent/grant.py` 与 `commands/message/outbox.py`：`services._execute(operation, json_output=…)`，operation 返回 `CliResult(data, render=…)`。方法名用 `IPC_LINK_LIST/STATS/ADD/DROP`（经 daemon 公共面导入，见 1.5）。`--from` 复用 `commands/message/send.py` 的 `_validate_from_identity` 回调；参数用 `_message_claim_params(source)` 组装，使 managed worker 的 `sessionRef` 照常携带。每个参数都写 `help=`。约 150 行。 |
-| `src/mobe/shell/impl/cli/commands/link/render.py` | 纯函数：`render_link_list(data) -> str`、`render_link_stats(data) -> str`、`render_link_change(data) -> str`。只用 `output.tables.render_table` 与已有的时长格式（可从 `commands/daemon/top.py` 导入 `_format_top_age`）。缺失或类型不对的字段一律渲染为 `—`（U+2014）。不 print。约 150 行。 |
+| `src/mobe/cli/commands/link/__init__.py` | 一行 docstring。 |
+| `src/mobe/cli/commands/link/commands.py` | `link_app = typer.Typer(help=…, no_args_is_help=True)`；四个子命令 `list`、`stats`、`add`、`drop`，写法照 `commands/agent/grant.py` 与 `commands/message/outbox.py`：`services._execute(operation, json_output=…)`，operation 返回 `CliResult(data, render=…)`。方法名用 `IPC_LINK_LIST/STATS/ADD/DROP`（经 daemon 公共面导入，见 1.5）。`--from` 复用 `commands/message/send.py` 的 `_validate_from_identity` 回调；参数用 `_message_claim_params(source)` 组装，使 managed worker 的 `sessionRef` 照常携带。每个参数都写 `help=`。约 150 行。 |
+| `src/mobe/cli/commands/link/render.py` | 纯函数：`render_link_list(data) -> str`、`render_link_stats(data) -> str`、`render_link_change(data) -> str`。只用 `output.tables.render_table` 与已有的时长格式（可从 `commands/daemon/top.py` 导入 `_format_top_age`）。缺失或类型不对的字段一律渲染为 `—`（U+2014）。不 print。约 150 行。 |
 
 ### 1.2 shell：`commands/message/`（6 → 7 个文件，到上限）
 
@@ -35,32 +35,32 @@
 - `_render_top` 在 `Q` 与 `STATE` 之间加三列：`W`、`OUT`、`INJQ`。取每行 actor 的 `capacityW`、`outboundInFlight`、`inboundAwaitingInjection`；字段缺失、为 `None`、或不是 `int`（`bool` 也算不是）时显示 `—`，不报错、不抛异常。
 - `--json` 不加占位：daemon 没给的键在 JSON 里依然没有。
 - `top_status` 的 docstring 补一句三列的来源与 `—` 的含义。443 → 约 465 行。
-- 字段由 daemon `top.snapshot`（`src/mobe/daemon/impl/operations/top.py`）提供，**不在本包实现**：`capacityW`、`outboundInFlight` 由 WP2（来自 `LinkQueries.stats` 的 W 与在途出站合计），`inboundAwaitingInjection` 由 WP4（W 准入挡在 inbox、未注入的行数）。见 §6 对缝的建议。
+- 字段由 daemon `top.snapshot`（`src/mobe/core/app/operations/top.py`）提供，**不在本包实现**：`capacityW`、`outboundInFlight` 由 WP2（来自 `LinkQueries.stats` 的 W 与在途出站合计），`inboundAwaitingInjection` 由 WP4（W 准入挡在 inbox、未注入的行数）。见 §6 对缝的建议。
 
 ### 1.4 shell：注册与清单
 
 | 文件 | 要点 |
 | --- | --- |
-| `src/mobe/shell/impl/cli/runtime/entry.py` | 导入 `from …commands.message.read import read_body`（放在 `reply` 导入之后，使 `read` 在注册顺序上落在 `reply` 与 `query` 之间，不影响 `test_transfer_registration_retains_its_original_slot_before_upgrade` 检查的 `down…gui` 切片）；导入 `link_app` 及四个子命令函数；在 group wiring 区 `app.add_typer(outbox_app, …)` 之后加 `app.add_typer(link_app, name="link")`；`__all__` 加 `link_app`、`link_list`、`link_stats`、`link_add`、`link_drop`、`read_body`。484 → 约 495 行。 |
+| `src/mobe/cli/runtime/entry.py` | 导入 `from …commands.message.read import read_body`（放在 `reply` 导入之后，使 `read` 在注册顺序上落在 `reply` 与 `query` 之间，不影响 `test_transfer_registration_retains_its_original_slot_before_upgrade` 检查的 `down…gui` 切片）；导入 `link_app` 及四个子命令函数；在 group wiring 区 `app.add_typer(outbox_app, …)` 之后加 `app.add_typer(link_app, name="link")`；`__all__` 加 `link_app`、`link_list`、`link_stats`、`link_add`、`link_drop`、`read_body`。484 → 约 495 行。 |
 | `tests/shell/entrypoints/test_shell_cli_entry.py` | `test_whole_registered_command_inventory_stays_on_native_app`：子集加 `"link"`、`"read"`、`"reply"`；**去掉 `"dispatch"`**（它与 `test_dispatch_is_not_a_top_level_command` 矛盾，是 §0 记录的基线红）。这是本包点名要更新的「命令清单」测试。 |
 | `tests/shell/cli/presentation/test_cli_help_inventory.py` | `test_help_inventory_matches_registered_top_level_tree` 的可见集合子集加 `"link"`、`"read"`；新增断言 `set(root.commands["link"].commands) == {"list", "stats", "add", "drop"}`（等值，冻住子命令）。 |
 | `tests/shell/cli/presentation/test_cli_help_coverage.py` | **不改**。所有新参数都写 `help=`，`_UNDOCUMENTED_BUDGET` 保持 54；若这项测试变红，说明漏写 help，修参数而不是改预算。 |
 
 ### 1.5 daemon 公共面：IPC 方法名经 facade 导出
 
-shell 不能 import `mobe.daemon.impl.links.ports`（`scripts/ci/check_module_boundaries.py` 会拦）。在 `src/mobe/daemon/interface.py` 的三处（`TYPE_CHECKING` 导入、`_FACADE_EXPORTS`、`__all__`）各加：`IPC_LINK_LIST`、`IPC_LINK_STATS`、`IPC_LINK_ADD`、`IPC_LINK_DROP`、`IPC_MESSAGE_READ_BODY`、`HOLD_REASONS`、`SUMMARY_MAX_BYTES`，都指向 `mobe.daemon.impl.links.ports`。shell 用 `from mobe.daemon import IPC_LINK_LIST, …`，在函数体内惰性导入（照 entry.py 对 `mobe.daemon` 的现有写法），以免拖慢 CLI 启动。只加导出，不改行为。
+shell 不能 import `mobe.core.app.links.ports`（`scripts/ci/check_module_boundaries.py` 会拦）。在 `src/mobe/daemon/interface.py` 的三处（`TYPE_CHECKING` 导入、`_FACADE_EXPORTS`、`__all__`）各加：`IPC_LINK_LIST`、`IPC_LINK_STATS`、`IPC_LINK_ADD`、`IPC_LINK_DROP`、`IPC_MESSAGE_READ_BODY`、`HOLD_REASONS`、`SUMMARY_MAX_BYTES`，都指向 `mobe.core.app.links.ports`。shell 用 `from mobe.daemon import IPC_LINK_LIST, …`，在函数体内惰性导入（照 entry.py 对 `mobe.daemon` 的现有写法），以免拖慢 CLI 启动。只加导出，不改行为。
 
 ### 1.6 daemon IPC：注册 `link.*`
 
 ports.py 的注释写明「WP6 registers link.*」。`daemon/impl/ipc/` 已满 7 个文件，不新建文件：
 
-- `src/mobe/daemon/impl/ipc/router.py`（850 行）：allow-list 加四个方法名（用 ports 常量，不写字面量）；dispatch 加一个分支 `if method in (IPC_LINK_LIST, IPC_LINK_STATS, IPC_LINK_ADD, IPC_LINK_DROP): return self._ipc_link(method, params, _trusted_message_origin=…)`；`_ipc_link` 约 30 行：
+- `src/mobe/core/edge/api/ipc/router.py`（850 行）：allow-list 加四个方法名（用 ports 常量，不写字面量）；dispatch 加一个分支 `if method in (IPC_LINK_LIST, IPC_LINK_STATS, IPC_LINK_ADD, IPC_LINK_DROP): return self._ipc_link(method, params, _trusted_message_origin=…)`；`_ipc_link` 约 30 行：
   - 链接服务取 `getattr(self, "_link_service", None)`（由 WP2 在 composition 里赋值）；为 `None` 时抛 `DaemonRequestError(DAEMON_NOT_READY, "link service is not wired")`。
   - `link.list`、`link.stats`：只读，与 `top.snapshot` 同级（只有本机 socket 能到）；`from` 只是 actor 选择器，按现有 canonical 解析，调用 `list_links(actor)` / `stats(actor)`，结果 `{"ok": True, **mapping}`。
   - `link.add`、`link.drop`：会改状态，主体用 `self._authenticated_message_caller(params, method=method, trusted_origin=…)` 取 `caller.subject`（与 `message.ack` 同一道门：actor 本人凭 session 围栏，或本机 owner 操作者），`peer` 用 `_required_string`，调用 `add(actor=…, peer=…)` / `drop(actor=…, peer=…)`。
 - 增长约 45 行，到 ~895 行，在 1000 行内。add/drop 的协议见 §6 建议 1。
 
-### 1.7 MCP：`src/mobe/daemon/impl/mcp/server.py` 与 channel adapter
+### 1.7 MCP：`src/mobe/core/edge/api/mcp/server.py` 与 channel adapter
 
 | 文件 | 要点 |
 | --- | --- |
@@ -83,7 +83,7 @@ ports.py 的注释写明「WP6 registers link.*」。`daemon/impl/ipc/` 已满 7
 | `tests/daemon/channels/mcp/contracts/test_mcp_channel.py` | 工具名集合加 `"harness_read_body"`；`harness_reply` 调用补 summary。文件现 901 行，只允许个位数增长。 |
 | `tests/daemon/harnesses/pi/extension/test_pi_mobe_extension.py` | 工具清单断言加 `harness_read_body`；send/reply 调用补 summary。 |
 
-不在本包：`src/mobe/skills/mobe-ops/SKILL.md`、`src/mobe/daemon/impl/squire/SKILL-template.md` 里的 `mobe send` 示例（WP8）；`contract/wire` 的 summary golden（WP8）；`mobe outbox list` 的原因与等待时长列（design §9 列了，但 outbox.list 是通用渲染，原因字段由 WP2 写进行内即可透传；本包不做专门渲染）。
+不在本包：`src/mobe/skills/mobe-ops/SKILL.md`、`src/mobe/core/app/squire/SKILL-template.md` 里的 `mobe send` 示例（WP8）；`contract/wire` 的 summary golden（WP8）；`mobe outbox list` 的原因与等待时长列（design §9 列了，但 outbox.list 是通用渲染，原因字段由 WP2 写进行内即可透传；本包不做专门渲染）。
 
 ### 1.9 结构核对（实施后必须成立）
 
@@ -271,7 +271,7 @@ mobe read <messageId> --from <actor> [--json]
 | T21 | 命令清单：`test_whole_registered_command_inventory_stays_on_native_app` 子集含 `link`、`read`、`reply`，不含 `dispatch`；`test_help_inventory_matches_registered_top_level_tree` 的 `link` 子命令集合等于 `{"list","stats","add","drop"}` | 前者现状本就红（dispatch，见 §0）；加 `link` 后在实现前仍红；后者 `KeyError: 'link'` | `tests/shell/entrypoints/test_shell_cli_entry.py`、`tests/shell/cli/presentation/test_cli_help_inventory.py` |
 | T22 | help 覆盖：`test_undocumented_parameters_do_not_grow` 保持 54 | 新参数漏写 help 时变红 | `tests/shell/cli/presentation/test_cli_help_coverage.py`（不改，只跑） |
 | T23 | MCP 契约脚本：`mcp-tools: PASS 32/32` | 现状输出 `31/31` | `contract/mcp-tools/run.py` + `tests/shell/compatibility/test_unreachable_surface_retirement.py` |
-| T24 | 模块边界：shell 不 import `mobe.daemon.impl`（`check_module_boundaries.py` 通过）；`from mobe.daemon import IPC_LINK_LIST, IPC_MESSAGE_READ_BODY, HOLD_REASONS, SUMMARY_MAX_BYTES` 可用，且与 ports 中的对象是同一个（`is`） | 现状 `AttributeError` | `tests/shell/cli/links/test_cli_link.py`（facade 断言一条） |
+| T24 | 模块边界：shell 不 import `mobe.core.app`（`check_module_boundaries.py` 通过）；`from mobe.daemon import IPC_LINK_LIST, IPC_MESSAGE_READ_BODY, HOLD_REASONS, SUMMARY_MAX_BYTES` 可用，且与 ports 中的对象是同一个（`is`） | 现状 `AttributeError` | `tests/shell/cli/links/test_cli_link.py`（facade 断言一条） |
 
 已有测试同步（§1.8 所列文件）不算新测试，但必须全绿。
 
@@ -286,9 +286,9 @@ mobe read <messageId> --from <actor> [--json]
 4. `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `… check_module_boundaries.py` 退出 0。
 5. `uv run python contract/mcp-tools/run.py` 输出恰为 `mcp-tools: PASS 32/32`。
 6. `./contract/run-all.sh --isolated-only` 退出 0（含 cli-blackbox 新增的 `isolated send without summary fails locally`）。
-7. `grep -rn "mobe.daemon.impl" src/mobe/shell/impl/cli/commands/link src/mobe/shell/impl/cli/commands/message/read.py` 无输出。
-8. `grep -n '"link\.\(list\|stats\|add\|drop\)"\|"message.read_body"' src/mobe/shell src/mobe/daemon/impl/ipc/router.py src/mobe/daemon/impl/mcp/server.py` 无输出（方法名只用常量；ts 文件除外，它不能导入 Python 常量，由 T19 守）。
-9. 结构计数：`find src/mobe/shell/impl/cli/commands/message -maxdepth 1 -type f | wc -l` ≤ 7；`wc -l` 下 `send.py`、`top.py`、`router.py`、`server.py`、`entry.py` 都 ≤ 1000。
+7. `grep -rn "mobe.core.app" src/mobe/cli/commands/link src/mobe/cli/commands/message/read.py` 无输出。
+8. `grep -n '"link\.\(list\|stats\|add\|drop\)"\|"message.read_body"' src/mobe/shell src/mobe/core/edge/api/ipc/router.py src/mobe/core/edge/api/mcp/server.py` 无输出（方法名只用常量；ts 文件除外，它不能导入 Python 常量，由 T19 守）。
+9. 结构计数：`find src/mobe/cli/commands/message -maxdepth 1 -type f | wc -l` ≤ 7；`wc -l` 下 `send.py`、`top.py`、`router.py`、`server.py`、`entry.py` 都 ≤ 1000。
 10. 「本地即报」在无 daemon 的已初始化隔离 home 上成立：由第 6 条中 cli-blackbox 的 `isolated send without summary fails locally` 检查判定（`code == "SUMMARY_REQUIRED"`，不是 `DAEMON_UNAVAILABLE`，退出 1）。
 11. `mobe --help`、`mobe help --json` 列出 `link` 与 `read`；`mobe link --help` 列出四个子命令。
 

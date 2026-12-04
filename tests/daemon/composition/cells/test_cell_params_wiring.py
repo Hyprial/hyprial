@@ -8,20 +8,20 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.model import CellBinding, CellMember
-from mobe.daemon.impl.cells.params import (
+from mobe.core.domain.cells.model import CellBinding, CellMember
+from mobe.core.domain.cells.params import (
     DELIVERY_BODY_RETENTION_MS,
     CellParamSnapshot,
     resolve_param,
 )
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.composition.cells import (
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.app.composition.cells import (
     cell_params,
     cell_runtime,
     close_cell_runtime,
 )
-from mobe.daemon.impl.composition.cells import params as params_wiring
-from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.app.composition.cells import params as params_wiring
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 from mobe.identity import org_space_name
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, uid_for
 

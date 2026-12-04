@@ -34,10 +34,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from mobe.daemon.impl.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
-from mobe.daemon.impl.user_agent import admin
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
+from mobe.core.domain.cells.user_agent import admin
 from mobe.kernel import ipc_errors
 from tests.identity.agents.registry.entity.support import (
     OWNER,

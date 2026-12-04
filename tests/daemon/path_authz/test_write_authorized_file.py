@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.path_authz import (
+from mobe.core.edge.api.path_authz import (
     PathRefused,
     operator_policy,
     session_policy,
 )
-from mobe.daemon.impl.path_authz import write as write_module
-from mobe.daemon.impl.path_authz.write import authorize_write_path, write_authorized_file
+from mobe.core.edge.api.path_authz import write as write_module
+from mobe.core.edge.api.path_authz.write import authorize_write_path, write_authorized_file
 from mobe.kernel import posix_metadata_enforced
 
 

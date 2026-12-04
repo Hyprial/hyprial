@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.cells.params import (
+from mobe.core.domain.cells.params import (
     COMBINE_MODES,
     DELIVERY_BODY_RETENTION_MS,
     PARAM_REGISTRY,

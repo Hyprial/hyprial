@@ -139,7 +139,7 @@ mobe agent secret grant <agent> \
   --grant-id <grant-id> --revision 1
 ```
 
-（命令与参数名**对照 CLI 源码核实**：`src/mobe/shell/impl/cli/commands/agent/secret.py` 的 `agent secret grant`；**未做**带 agent 的端到端启动实测。）
+（命令与参数名**对照 CLI 源码核实**：`src/mobe/cli/commands/agent/secret.py` 的 `agent secret grant`；**未做**带 agent 的端到端启动实测。）
 `<ENV_NAME>` 是注入给 agent 的环境变量名（例如应用期望的 `API_KEY`），`<grant-id>` 是你给这次绑定起的名字，与授权 id 无关。
 
 给多个 agent 绑同一个 Key：
@@ -241,7 +241,7 @@ Key 成功存好时发一条 `service.grant.received`（info 级别），同样�
 | 未登录（没有已提交的账号） | **没有**：本机无法证明自己是谁，连 `@members` 的授权也不推导 | 没有 |
 
 - 已登录但没有加密密钥：密钥就绪后的下一个接收方同步周期自动补上 Key，不需要重启（**实测**：`test_keys.py`）。
-- 未登录：没有账号的 home 上 daemon 只运行登录前的引导阶段，没有 service-connect。登录后 daemon 在同一进程里新建服务阶段，启动时照第 1 节的规则推导；登出时服务阶段整体停止（**读代码推断**：`src/mobe/daemon/impl/application/onboarding/lifecycle/ownerless.py`，未在真实 daemon 上实测）。
+- 未登录：没有账号的 home 上 daemon 只运行登录前的引导阶段，没有 service-connect。登录后 daemon 在同一进程里新建服务阶段，启动时照第 1 节的规则推导；登出时服务阶段整体停止（**读代码推断**：`src/mobe/core/app/application/onboarding/lifecycle/ownerless.py`，未在真实 daemon 上实测）。
 
 ## 7. 已知边界
 

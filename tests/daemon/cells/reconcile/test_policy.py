@@ -21,8 +21,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.cells.reconcile import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.reconcile import (
     CellReconcileCoordinator,
     CellReconcileState,
     DictLocalMemberFacts,
@@ -34,7 +34,7 @@ from mobe.daemon.impl.cells.reconcile import (
     ReconcileStepKind,
     plan_cell_reconcile,
 )
-from mobe.daemon.impl.cells.reconcile.policy import (
+from mobe.core.domain.cells.reconcile.policy import (
     POLICY_HARNESSES,
     MemberLaunchPolicies,
     PolicyHandshakeError,
@@ -44,19 +44,19 @@ from mobe.daemon.impl.cells.reconcile.policy import (
     resolve_member_policy,
     supports_policy,
 )
-from mobe.daemon.impl.cells.structure import (
+from mobe.core.domain.cells.structure import (
     MEMBERS_POLICY_OVERLAP,
     MEMBERS_POLICY_TYPE,
     parse_structure,
 )
-from mobe.daemon.impl.composition.cells.reconcile import AppMemberEffectPort
-from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
-from mobe.daemon.impl.composition.harness_ports import HarnessPortClient
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.capabilities import support
-from mobe.daemon.impl.state_db import StateDatabase
-from mobe.identity.impl.agents import Agent
+from mobe.core.app.composition.cells.reconcile import AppMemberEffectPort
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.harness_ports import HarnessPortClient
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.capabilities import support
+from mobe.core.app.state_db import StateDatabase
+from mobe.core.domain.cells.kinds.agent import Agent
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 from mobe.kernel import (
     DECLARED_HARNESSES,
@@ -69,7 +69,7 @@ from tests.daemon.cells.actor.actor_support import wait_until
 
 WORKER_MODEL = (
     Path(__file__).resolve().parents[4]
-    / "src/mobe/daemon/impl/harnesses/agent_sdk/authority_model.py"
+    / "src/mobe/core/edge/adapters/harness/agent_sdk/authority_model.py"
 )
 REFUSE_RULE = "Bash(refuse-ack:*)"
 

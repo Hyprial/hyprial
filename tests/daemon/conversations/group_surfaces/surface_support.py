@@ -25,12 +25,12 @@ from mcp.client.session import ClientSession
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from mobe.daemon.impl.mcp.api import DaemonRequestRejected
-from mobe.shell.impl.request_http.catalog import build_view
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.api.mcp.api import DaemonRequestRejected
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.daemon.conversations.group_requests.group_request_support import GroupDaemon
 from tests.support.golden.app import OWNER as OWNER_NAME, SESSIONS
 

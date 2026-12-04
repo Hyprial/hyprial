@@ -208,7 +208,7 @@ def main() -> int:
                 # on intg/daemon-readiness (U0a-2) it reads SQLite, and the next
                 # storage change must not break this box again (E2E-007 box 5
                 # on intg bb3b8757: "[Errno 2] ... desired-state.json.v1").
-                from mobe.daemon.impl.desired_state import DesiredStateStore
+                from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
                 store = DesiredStateStore(daemon.root / "state" / "desired-state.json")
                 desired = store.load()

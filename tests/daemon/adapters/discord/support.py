@@ -10,12 +10,12 @@ from typing import Awaitable, Callable
 
 import websockets
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     CustodyReceipt,
     frozen_json_digest_v1,
 )
-from mobe.daemon.impl.adapters.discord import DiscordCredentials
+from mobe.core.edge.adapters.platform.discord import DiscordCredentials
 
 REASONS = {
     200: "OK",

@@ -63,15 +63,15 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
-from mobe.daemon.impl.composition.conversations.placement import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.app.composition.conversations.placement import (
     OwnerHomeGroupPlacement,
     OwnerHomePlacement,
 )
-from mobe.daemon.impl.conversations import ConversationDocuments, SegmentStore
-from mobe.daemon.impl.conversations.document import SWEEP_S
-from mobe.daemon.impl.conversations.groups import (
+from mobe.core.domain.messaging.conversations import ConversationDocuments, SegmentStore
+from mobe.core.domain.messaging.conversations.document import SWEEP_S
+from mobe.core.domain.messaging.conversations.groups import (
     CLASS_INTERACTION,
     CLASS_SYSTEM,
     EVENT_CREATED,
@@ -82,9 +82,9 @@ from mobe.daemon.impl.conversations.groups import (
     GroupMember,
     SystemEvent,
 )
-from mobe.daemon.impl.conversations.keys import direct_key
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.domain.messaging.conversations.keys import direct_key
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import ORGFS_CONTENT_PENDING, mint_group_id, parse_agent_uri
 from tests.daemon.conversations.document.document_support import cell_of, ids
 from tests.daemon.conversations.two_node.support import (

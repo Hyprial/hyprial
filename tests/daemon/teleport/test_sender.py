@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transport import KeySpace, TransportSample
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
 
 from .support import (
     FROZEN_ERROR_CODES,

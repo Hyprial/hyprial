@@ -13,11 +13,11 @@ import time
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.docs import LocalOrgFs
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.orgfs.composition.vocabulary import _CheckoutSpace
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.vocabulary import _CheckoutSpace
 
 
 def _wait_for(predicate) -> None:
@@ -35,7 +35,7 @@ def _restart(cell) -> int:
 
 
 def test_facade_total_custody_bounds_deferred_and_rebases_restart(monkeypatch) -> None:
-    monkeypatch.setattr('mobe.daemon.impl.orgfs.document.space_state._SPACE_STATE_CAPACITY', 2)
+    monkeypatch.setattr('mobe.core.edge.adapters.storage.replicated_spaces.document.space_state._SPACE_STATE_CAPACITY', 2)
     facade = LocalOrgFs()
     space = facade.create_space("bounded facade")
     facade.mkdir(space.space_id, "seed")

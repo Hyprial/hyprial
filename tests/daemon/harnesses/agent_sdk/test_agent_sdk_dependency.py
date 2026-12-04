@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import (
+from mobe.core.edge.adapters.harness.agent_sdk import (
     AGENT_SDK_VERSION,
     IsolatedAgentSdkClient,
     create_claude_sdk_client,

@@ -9,10 +9,10 @@ import textwrap
 from typing import Any, get_args
 from mobe.kernel.impl.contracts.ports import PortAdmission
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessCommand, HarnessLaunchProjection, HarnessTimerElapsedCommand, RestoreEligibilityProjection, UpdateRestoreEligibilityCommand, harness_desired_generation, RemoveHarnessCommand
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessCommand, HarnessLaunchProjection, HarnessTimerElapsedCommand, RestoreEligibilityProjection, UpdateRestoreEligibilityCommand, harness_desired_generation, RemoveHarnessCommand
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 from ..support import (
     _AgentIdentity,
@@ -222,7 +222,7 @@ def test_two_members_offering_the_same_origin_reserve_once() -> None:
             self.processes.append(process)
             return process
 
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
@@ -263,7 +263,7 @@ def test_two_independent_runtime_actors_both_accept_the_same_origin() -> None:
     owner a multi-actor composition must add before M′ holds there.
     """
 
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
@@ -305,7 +305,7 @@ def test_a_member_that_left_before_the_offer_is_refused_and_retried() -> None:
         def start(self, _spec: HarnessLaunchSpec) -> object:
             return self.process
 
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
@@ -344,12 +344,12 @@ def test_a_uri_member_resolves_through_the_agent_identity_projection() -> None:
             self.asked.append(actor)
             return "worker" if actor == "agent:op:node:worker" else None
 
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
-    from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-    from mobe.daemon.impl.harnesses.runtime.ports import (
+    from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+    from mobe.core.runtime.harness.runtime.ports import (
         EnsureHarnessCommand,
         HarnessLaunchProjection,
     )
@@ -410,8 +410,8 @@ def _ready_supervisor() -> tuple[Any, Any, Any]:
 
 
 def test_the_dispatch_entry_refuses_a_steer_envelope() -> None:
-    from mobe.daemon.impl.api import HarnessDelivery
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.app.api import HarnessDelivery
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
@@ -474,13 +474,13 @@ def test_an_unresolvable_uri_member_is_refused_while_a_bare_name_matches() -> No
             self.asked.append(actor)
             return "worker" if actor == "agent:op:node:worker" else None
 
-    from mobe.daemon.impl.api import HarnessDelivery
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.app.api import HarnessDelivery
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
-    from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-    from mobe.daemon.impl.harnesses.runtime.ports import (
+    from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+    from mobe.core.runtime.harness.runtime.ports import (
         EnsureHarnessCommand,
         HarnessLaunchProjection,
     )
@@ -527,8 +527,8 @@ def test_an_unresolvable_uri_member_is_refused_while_a_bare_name_matches() -> No
 
 
 def test_diagnostics_never_gate_execution() -> None:
-    from mobe.daemon.impl.api import HarnessDelivery
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.app.api import HarnessDelivery
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )

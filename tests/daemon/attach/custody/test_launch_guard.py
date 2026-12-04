@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
-from mobe.daemon.impl.desired_state import DesiredState
+from mobe.core.app.application.actors.lifecycle_ops import _LifecycleOpsMixin
+from mobe.core.runtime.agent.desired_state import DesiredState
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.attach.attach_support import attach
 from tests.support.golden.app import golden_daemon as golden_daemon

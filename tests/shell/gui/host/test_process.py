@@ -20,7 +20,7 @@ import pytest
 from tests.shell.gui.host.support import GRANT, UPSTREAM_TOKEN
 
 COMMIT = "b" * 40
-MODULE = "mobe.shell.impl.gui.host"
+MODULE = "mobe.gui.host"
 
 
 def asset_root(tmp_path: Path) -> Path:

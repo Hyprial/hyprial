@@ -4,10 +4,10 @@ import threading
 import time
 from types import SimpleNamespace
 
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.actor import HarnessSettlementReceipt
-from mobe.daemon.impl.harnesses.actor import facade as facade_module
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessSettlementReceipt
+from mobe.core.runtime.harness.actor import facade as facade_module
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 from mobe.kernel import HarnessLaunchSpec
 from tests.support.network_owner_context import OwnerContextTracer
 

@@ -17,10 +17,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 CANONICAL = "agent:acme:mobe-node:worker-1"
 IDENTITY_KEYS = ("MOBE_WORKER_ACTOR", "MOBE_WORKER_SESSION_REF")
@@ -50,7 +50,7 @@ def test_channel_identity_environment_is_the_two_names_plus_pinning() -> None:
 
 
 def test_pi_carrier_keeps_the_identity() -> None:
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     spec = HarnessLaunchSpec(harness="pi", name="pi-worker", headless=True)
     client = PiRpcClient(spec, "stable-session", worker_channel=_channel())
@@ -105,7 +105,7 @@ def test_without_a_channel_no_identity_is_injected() -> None:
 def test_all_three_carriers_emit_identical_identity_env() -> None:
     """The coverage table as an executable: same channel, byte-identical
     identity on every carrier -- isomorphism, not three implementations."""
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     channel = _channel()
     pi = PiRpcClient(
@@ -135,14 +135,14 @@ def test_child_env_whitelist_carries_both_names_when_present() -> None:
     PAC write would fail closed.  This tree does not carry the whitelist
     module yet (PR #513, feat/agent-home-p1a-data); when it merges, this
     same test turns into the combination check instead of skipping."""
-    if importlib.util.find_spec("mobe.identity.impl.agents.home.environment") is None:
+    if importlib.util.find_spec("mobe.core.runtime.agent.home.environment") is None:
         pytest.skip(
             "agents.environment lands with PR #513 (feat/agent-home-p1a-data); "
             "cross-point: this branch's two names are verified against that "
             "branch's GENERATED_CHILD_ENVIRONMENT_NAMES and must be re-run "
             "when #513 merges"
         )
-    from mobe.identity.impl.agents.home.environment import GENERATED_CHILD_ENVIRONMENT_NAMES
+    from mobe.core.runtime.agent.home.environment import GENERATED_CHILD_ENVIRONMENT_NAMES
 
     assert "MOBE_WORKER_ACTOR" in GENERATED_CHILD_ENVIRONMENT_NAMES
     assert "MOBE_WORKER_SESSION_REF" in GENERATED_CHILD_ENVIRONMENT_NAMES

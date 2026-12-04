@@ -20,13 +20,13 @@ from typing import Any
 import pytest
 from tests.support.tailnet_membership import confirm_removal
 
-from mobe.daemon.impl.orgfs.api import OrgFsError, SpaceStatus
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError, SpaceStatus
 from mobe.kernel import ORGFS_CONTENT_PENDING
-from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from mobe.identity.impl.device import DeviceRecord, write_device_record
-from mobe.identity.impl.org_directory import (
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.org_directory import (
     DIRECTORY_DIR,
     INVITES_DIR,
     ORG_META_DOC,
@@ -59,7 +59,7 @@ def _invite_clock(monkeypatch: pytest.MonkeyPatch) -> None:
             return TEST_NOW.astimezone(tz)
 
     monkeypatch.setattr(
-        "mobe.identity.impl.org_directory.invite.datetime", FrozenDateTime
+        "mobe.core.domain.cells.kinds.org.org_directory.invite.datetime", FrozenDateTime
     )
 
 
@@ -615,7 +615,7 @@ def _invite_link(
     inviter_device: str = "node-b",
     address: str = INVITER_ADDRESS,
 ) -> str:
-    from mobe.identity.impl.org_directory import (
+    from mobe.core.domain.cells.kinds.org.org_directory import (
         InviteLink,
         bootstrap_yaml,
         default_bootstrap,
@@ -828,7 +828,7 @@ def test_confirmed_leave_revokes_without_bootstrap_peer_cache(home: Path) -> Non
 def test_execute_rejects_a_bad_link(home: Path) -> None:
     fs = FakeFs()
     service = _service(fs, home)
-    from mobe.identity.impl.org_directory import InviteError
+    from mobe.core.domain.cells.kinds.org.org_directory import InviteError
 
     with pytest.raises(InviteError):
         service.execute("mobe-invite:v1:not-base64!!!")
@@ -838,7 +838,7 @@ def test_execute_rejects_a_bad_link(home: Path) -> None:
 def test_join_accepts_all_three_invite_forms(home: Path, form: str) -> None:
     """``join`` is ``execute`` over every §5.1 link form (token/https/deep)."""
 
-    from mobe.identity.impl.org_directory import (
+    from mobe.core.domain.cells.kinds.org.org_directory import (
         INVITE_SCHEME,
         invite_deep_link,
         invite_https_url,
@@ -868,7 +868,7 @@ def test_join_accepts_all_three_invite_forms(home: Path, form: str) -> None:
 
 
 def test_an_explicit_join_undoes_an_earlier_leave(home: Path) -> None:
-    from mobe.daemon.impl.org.network.state import add_left_org, read_left_orgs
+    from mobe.core.domain.cells.kinds.org.network.state import add_left_org, read_left_orgs
 
     add_left_org(home, "group-acme")
     fs = FakeFs()
@@ -885,7 +885,7 @@ def test_a_join_clears_the_leave_even_when_a_later_step_fails(home: Path) -> Non
     """The spaces are joined once join-org succeeds; a failing later step must
     not leave the org marked left (anti-entropy would skip a joined org)."""
 
-    from mobe.daemon.impl.org.network.state import add_left_org, read_left_orgs
+    from mobe.core.domain.cells.kinds.org.network.state import add_left_org, read_left_orgs
 
     add_left_org(home, "group-acme")
     fs = FakeFs()
@@ -908,7 +908,7 @@ def test_a_join_clears_the_leave_even_when_a_later_step_fails(home: Path) -> Non
 def test_join_rejects_a_malformed_link(home: Path) -> None:
     fs = FakeFs()
     service = _service(fs, home)
-    from mobe.identity.impl.org_directory import InviteError
+    from mobe.core.domain.cells.kinds.org.org_directory import InviteError
 
     with pytest.raises(InviteError):
         service.join("https://invite.example.org/wrong#v1.abc")

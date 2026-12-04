@@ -3,7 +3,7 @@ import ast
 import inspect
 import textwrap
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import DaemonStartupPhase
 
 

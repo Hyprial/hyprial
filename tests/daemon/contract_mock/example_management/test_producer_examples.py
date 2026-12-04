@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from mobe.daemon.impl.org.network.status.view import network_view
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.request_catalog.org.management_examples import (
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.status.view import network_view
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.api.request_catalog.org.management_examples import (
     ORG_MANAGEMENT_EXAMPLES,
 )
 from mobe.identity import DirectoryDevice
@@ -46,7 +46,7 @@ def test_network_example_matches_real_three_pane_producer():
             {"contentPending": []},
         ),
     )
-    from mobe.daemon.impl.application.netendpoints.forwarding import (
+    from mobe.core.app.application.netendpoints.forwarding import (
         _ForwardingOpsMixin,
     )
 
@@ -123,7 +123,7 @@ def test_removal_examples_match_real_journal(tmp_path, monkeypatch):
     import uuid
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.forwarding.membership.removal.uuid.uuid4",
+        "mobe.core.edge.services.forwarding.membership.removal.uuid.uuid4",
         lambda: uuid.UUID(int=1),
     )
     for method, owner, device, local, role in (
@@ -152,7 +152,7 @@ def test_removal_examples_match_real_journal(tmp_path, monkeypatch):
 
 
 def test_network_empty_example_matches_real_forwarding_off_projection():
-    from mobe.daemon.impl.application.netendpoints.forwarding import (
+    from mobe.core.app.application.netendpoints.forwarding import (
         _ForwardingOpsMixin,
     )
 
@@ -186,8 +186,8 @@ def test_network_empty_example_matches_real_forwarding_off_projection():
 
 def test_network_unknown_space_example_is_a_real_translated_error():
     import pytest
-    from mobe.daemon.impl.org.network.ipc import _translate
-    from mobe.daemon.impl.orgfs.api import OrgFsError
+    from mobe.core.domain.cells.kinds.org.network.ipc import _translate
+    from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 
     case = example("org.network", "unknown-space")
     with pytest.raises(OrgFsError) as caught:

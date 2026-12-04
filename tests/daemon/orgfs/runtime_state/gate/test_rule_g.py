@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
 
 from ..support import Peer, Peers
 from .probe import OWNER, device

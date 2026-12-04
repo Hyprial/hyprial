@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.shell.impl.gui.host.web.assets import AssetTree
+from mobe.gui.host.web.assets import AssetTree
 from tests.shell.gui.host.support import run_gateway
 from tests.shell.gui.host.web.test_assets import build_root
 

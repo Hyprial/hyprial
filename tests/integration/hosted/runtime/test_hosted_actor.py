@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.registry._base import Agent, AgentError, AgentNotFoundError
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._base import Agent, AgentError, AgentNotFoundError
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 
 
 # Exact agents DDL from origin/intg/transfer@73b0b936, before hosted_by.
@@ -143,7 +143,7 @@ def test_create_rejects_foreign_uri_without_minting_a_native_alias(
 
 
 def test_receive_authority_creation_is_insert_only(registry: AgentRegistry) -> None:
-    from mobe.identity.impl.agents.registry._base import AgentExistsError
+    from mobe.core.domain.cells.kinds.agent.registry._base import AgentExistsError
 
     record = registry.create_transfer_hosted("worker", pinned_owner="source-owner")
     assert record.uri == f"agent:source-owner:target-node:{record.agent_id}"

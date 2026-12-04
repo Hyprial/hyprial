@@ -11,10 +11,10 @@ from mcp.client.session import ClientSession
 
 from mobe import __version__
 from mobe.kernel import CHANNEL_PROTOCOL_VERSION
-from mobe.daemon.impl import DesiredState, InteractiveSession
+from mobe.core.app import DesiredState, InteractiveSession
 from mobe.kernel.impl.log import Logger
-from mobe.daemon.impl.inbox_watch import Heartbeat, Ok
-from mobe.daemon.impl.mcp import (
+from mobe.core.app.inbox_watch import Heartbeat, Ok
+from mobe.core.edge.api.mcp import (
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
     StatelessDaemonProxy,
@@ -172,7 +172,7 @@ async def test_channel_discover_stays_on_handshake_era() -> None:
     from mcp.server.lowlevel import Server as LowlevelServer
     from mcp_types.version import HANDSHAKE_PROTOCOL_VERSIONS
 
-    from mobe.daemon.impl.mcp.channel.adapter import _install_legacy_discover_handler
+    from mobe.core.edge.api.mcp.channel.adapter import _install_legacy_discover_handler
 
     server = LowlevelServer("mobe", version=__version__)
     _install_legacy_discover_handler(server)
@@ -198,11 +198,11 @@ async def test_enveloped_discover_then_initialize_succeeds_on_the_channel() -> N
     from mcp.server.lowlevel import Server as LowlevelServer
     from mcp.shared.message import SessionMessage
 
-    from mobe.daemon.impl.mcp.channel.adapter import (
+    from mobe.core.edge.api.mcp.channel.adapter import (
         _install_legacy_discover_handler,
         channel_initialization_options,
     )
-    from mobe.daemon.impl.mcp.channel.session import serve_handshake_era
+    from mobe.core.edge.api.mcp.channel.session import serve_handshake_era
 
     server = LowlevelServer("mobe", version=__version__)
     _install_legacy_discover_handler(server)
@@ -973,6 +973,6 @@ async def test_d2_a_lone_surrogate_is_repaired_and_the_wake_still_goes_out() -> 
 def test_repairs_follow_the_documented_payload_rules(
     params: dict[str, Any], sent: dict[str, Any] | None, problems: tuple[str, ...]
 ) -> None:
-    from mobe.daemon.impl.mcp.channel.notifier import repair_channel_params
+    from mobe.core.edge.api.mcp.channel.notifier import repair_channel_params
 
     assert repair_channel_params(params) == (sent, problems)

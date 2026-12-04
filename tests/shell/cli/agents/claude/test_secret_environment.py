@@ -13,22 +13,22 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.model_provider import (
     AgentProviderCredentialMissing,
 )
 from mobe.identity import AgentSecretStore
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 CANARY = "MOBE-CANARY-c81e32a1-430a-42d4-a097-41b1c4d1a6be"
@@ -72,7 +72,7 @@ def _prepare(
     monkeypatch.setattr(_cli_get_services(), "uuid4", lambda: uuid.UUID(SESSION))
     monkeypatch.setattr(_cli_get_services(), "_create_agent_for_start", lambda **_kwargs: {})
     monkeypatch.setattr(
-        "mobe.daemon.impl.mcp.channel.ownership._read_process_identity",
+        "mobe.core.edge.api.mcp.channel.ownership._read_process_identity",
         lambda _pid: None,
     )
     app = DaemonApplication(

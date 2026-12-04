@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.application as application_module
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.core.app.application as application_module
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def test_agent_worker_callback_has_snapshot_state_before_domains_return(

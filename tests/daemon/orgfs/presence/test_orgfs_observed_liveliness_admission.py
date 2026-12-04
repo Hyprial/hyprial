@@ -11,8 +11,8 @@ from __future__ import annotations
 import json
 import time
 
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.transport import KeySpace, TransportSample
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
 
 
 def _settle(runtime: OrgFsRuntime, action: str, sample: TransportSample) -> None:

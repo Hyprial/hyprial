@@ -26,7 +26,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
 
 WORKER = Path(agent_sdk_module.__file__).with_name("_agent_sdk_worker.py")
 

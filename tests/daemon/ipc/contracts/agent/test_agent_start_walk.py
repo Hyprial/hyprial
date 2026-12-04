@@ -16,8 +16,8 @@ from pathlib import Path
 import pytest
 
 import tempfile
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl.request_catalog.agent import lifecycle as lifecycle_catalog
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.agent import lifecycle as lifecycle_catalog
 from mobe.kernel import HarnessLaunchSpec, ipc_errors, PortAdmission
 
 
@@ -38,8 +38,8 @@ class _ProbeHarnesses:
 
 
 def _application(root: Path):
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     app = DaemonApplication(
         state_dir=root,
@@ -134,7 +134,7 @@ class _SettledBase:
         return PortAdmission.ACCEPTED
 
     def wait(self, operation_id: str, _timeout: float):
-        from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+        from mobe.core.app.lifecycle_manager.vocabulary import (
             LifecycleResult,
             LifecycleState,
         )
@@ -170,7 +170,7 @@ def test_agent_start_is_registered_with_its_real_handler(app) -> None:
 def test_agent_start_launches_a_registered_agent_through_the_funnel(app) -> None:
     class _SettlingManager(_SettledBase):
         def wait(self, operation_id: str, _timeout: float):
-            from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+            from mobe.core.app.lifecycle_manager.vocabulary import (
                 LifecycleResult,
                 LifecycleState,
             )
@@ -205,7 +205,7 @@ def test_agent_start_launches_a_registered_agent_through_the_funnel(app) -> None
 
 
 def test_agent_start_reports_running_false_without_readiness_evidence(app) -> None:
-    from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+    from mobe.core.app.lifecycle_manager.vocabulary import (
         LifecycleResult,
         LifecycleState,
     )
@@ -301,7 +301,7 @@ def test_agent_start_creates_a_missing_agent_through_agent_create(app) -> None:
             return PortAdmission.ACCEPTED
 
         def wait(self, operation_id: str, _timeout: float):
-            from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+            from mobe.core.app.lifecycle_manager.vocabulary import (
                 LifecycleResult,
                 LifecycleState,
             )
@@ -337,7 +337,7 @@ def test_agent_start_over_af_unix_is_accepted_with_evidence(app) -> None:
             return PortAdmission.ACCEPTED
 
         def wait(self, operation_id: str, _timeout: float):
-            from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+            from mobe.core.app.lifecycle_manager.vocabulary import (
                 LifecycleResult,
                 LifecycleState,
             )
@@ -445,7 +445,7 @@ class _FailingManager:
         return PortAdmission.ACCEPTED
 
     def wait(self, operation_id: str, _timeout: float):
-        from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+        from mobe.core.app.lifecycle_manager.vocabulary import (
             LifecycleResult,
             LifecycleState,
         )
@@ -561,7 +561,7 @@ def test_running_refusal_still_precedes_every_mutation(app) -> None:
 def test_agent_start_surfaces_invalid_name_as_a_typed_daemon_request_error(
     app,
 ) -> None:
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
     from mobe.kernel import DaemonRequestError
 
     with pytest.raises(DaemonRequestError) as routed:

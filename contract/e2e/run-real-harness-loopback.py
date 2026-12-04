@@ -365,8 +365,8 @@ def _prewarm_claude_sdk(daemon: IsolatedDaemon, name: str) -> float:
     from the product's own builders, never a copied layout.
     """
 
-    from mobe.daemon.impl.harnesses.agent_sdk import sdk_worker_command
-    from mobe.identity.impl.agents.runtime.context import derive_runtime_roots
+    from mobe.core.edge.adapters.harness.agent_sdk import sdk_worker_command
+    from mobe.core.domain.cells.kinds.agent.runtime.context import derive_runtime_roots
 
     agent_home = Path(daemon.root) / "home" / "agents" / name
     if not agent_home.is_dir():

@@ -18,7 +18,7 @@ Codex arg0 npm shim 二次验收判词（2026-10-16）
 
 返工的产品与测试差异仅有 2 个文件：
 
-- src/mobe/daemon/impl/harnesses/codex/process.py。
+- src/mobe/core/edge/adapters/harness/codex/process.py。
 - tests/daemon/harnesses/codex/native_home/home_contracts/test_codex_arg0_npm_shim.py。
 
 返工另有读数文档。本轮验收没有修改产品或测试。
@@ -106,7 +106,7 @@ test_npm_shim_missing_platform_binary_keeps_launched 在先红时通过。
 
 结构门的 2 项违规在 62465dbec 上亲自复现：
 
-- src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行，上限 1000 行。
+- src/mobe/core/app/application/actors/agents_admin/registry_ops.py：1005 行，上限 1000 行。
 - tests/daemon/outbox：8 个直接文件，上限 7 个。
 
 本轮没有新增结构违规。

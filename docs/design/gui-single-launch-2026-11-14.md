@@ -33,7 +33,7 @@ CLI 之外 ──┬─ ⑦ npm run dev + MOBE_GUI_DEV_PREVIEW=1   fixture 数�
 
 ### 2.1 三份 host
 
-backend 本身只有一份：`src/mobe/shell/impl/request_http/`（FastAPI + uvicorn）。
+backend 本身只有一份：`src/mobe/core/edge/api/request_http/`（FastAPI + uvicorn）。
 分叉发生在浏览器与它之间的 same-origin session host（launch grant、HttpOnly
 cookie、CSRF、转发 `/daemon/*`）：
 
@@ -41,7 +41,7 @@ cookie、CSRF、转发 `/daemon/*`）：
 |---|---|---|
 | Node（Vite 插件） | `gui/server/daemon-request/` | ③④⑤⑥ |
 | Rust | `clients/native/src-tauri/src/runtime/gui_host/` | ⑩ |
-| Python 静态服务（无 session，无转发） | `src/mobe/shell/impl/gui/install/server.py` | ①② |
+| Python 静态服务（无 session，无转发） | `src/mobe/gui/install/server.py` | ①② |
 
 ### 2.2 已确认的不一致
 
@@ -259,7 +259,7 @@ owner 已确认全部删除。
 
 ## 7a. 待办：session host 并入 request_http（owner 2026-11-15）
 
-PR 2 把浏览器 session 层做成独立的 Python 进程（`mobe.shell.impl.gui.host`），
+PR 2 把浏览器 session 层做成独立的 Python 进程（`mobe.gui.host`），
 位置等同于被删除的 Node host：浏览器连它，它持 bearer 把 `/daemon/*` 转发给
 `request_http`（或 Contract Mock）。wheel 内因此有两个 Python 进程，用户只看到一个地址。
 

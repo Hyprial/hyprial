@@ -3,14 +3,14 @@ from __future__ import annotations
 import time
 from tests.support.runtime.waiting_support import await_recorded
 from pathlib import Path
-import mobe.daemon.impl.session_actor as session_module
-from mobe.identity.impl.agents import AgentActor, AgentRegistry
-from mobe.identity.impl.agents.actor.ports import AgentMutationCompleted, CreateAgentCommand
+import mobe.core.runtime.harness.session_actor as session_module
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted, CreateAgentCommand
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.session_actor import SessionActor
-from mobe.daemon.impl.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired, SessionLeaseSweepCompleted, SessionMutationCompleted, UnregisterSessionCommand
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.app.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired, SessionLeaseSweepCompleted, SessionMutationCompleted, UnregisterSessionCommand
 
 from ..support import (
     ACTOR,

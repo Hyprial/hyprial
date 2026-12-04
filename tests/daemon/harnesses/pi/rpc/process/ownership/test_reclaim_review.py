@@ -14,8 +14,8 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
-from mobe.daemon.impl.harnesses.streaming.protocol import _OBSERVER_STOP, _STOP
+from mobe.core.runtime.harness.streaming import StreamingTurnProcess
+from mobe.core.runtime.harness.streaming.protocol import _OBSERVER_STOP, _STOP
 from mobe.kernel import AdmissionResult
 
 

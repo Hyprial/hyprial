@@ -16,8 +16,8 @@ from pathlib import Path
 from typing import Any
 
 from mobe.biz import RecapHookConsumer
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.hooks import DaemonHookService
+from mobe.core.app.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.core.app.hooks import DaemonHookService
 from mobe.kernel import HookBus
 
 from mobe.kernel.impl.contracts.daemon.daemon_teardown import (

@@ -6,15 +6,15 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.netendpoints import services as services_module
-from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.netendpoints import services as services_module
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
 from mobe.kernel import DAEMON_CLOSE_STEP_BUDGETS
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _daemon_dependencies,
 )
 from tests.daemon.service_connect.support import FakeController, write_access
-from mobe.daemon.impl.service_connect import ServiceConnectError
+from mobe.core.edge.services.service_connect import ServiceConnectError
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )

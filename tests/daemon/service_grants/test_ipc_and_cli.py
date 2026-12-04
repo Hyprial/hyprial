@@ -16,14 +16,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.forwarding.store import ExposureStore
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.services.forwarding.store import ExposureStore
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.identity import DeviceRecord, DirectoryDevice, write_device_record
 from mobe.kernel import DaemonRequestError, RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.service import commands, grants as cli_grants
+from mobe.cli.commands.service import commands, grants as cli_grants
 
 ORG = "group-acme"
 GRANT_ID = "sg.abcdefghijklmnopqrstuvwxyz"
@@ -84,7 +84,7 @@ class _FakeCliServices:
         return self.response
 
     def _execute(self, operation: Any, *, json_output: bool, **_: object) -> None:
-        from mobe.shell.impl.cli.output import run_command
+        from mobe.cli.output import run_command
 
         run_command(operation, json_output=json_output, require_home=None)
 

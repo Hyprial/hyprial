@@ -17,11 +17,11 @@ from unittest.mock import patch
 
 import pytest
 
-from mobe.biz.impl.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
-from mobe.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
-from mobe.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from mobe.biz.impl.routine.templates import render_template
-from mobe.biz.impl.routine.execution.source import (
+from mobe.core.domain.pac.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
+from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.core.domain.pac.routine.templates import render_template
+from mobe.core.domain.pac.routine.execution.source import (
     SOURCE_ERROR_CAP,
     SourcePermanentError,
     SourceTask,
@@ -29,7 +29,7 @@ from mobe.biz.impl.routine.execution.source import (
     query_taskwarrior,
     route_decision,
 )
-from mobe.biz.impl.routine.storage.store import RoutineStore
+from mobe.core.domain.pac.routine.storage.store import RoutineStore
 
 VALID = """
 version: 1
@@ -729,7 +729,7 @@ class _EventRecorder:
 
 
 def _seed_stored_routine(root: Path, yaml_text: str) -> None:
-    from mobe.biz.impl.routine.storage.store import RoutineRow, RoutineStore
+    from mobe.core.domain.pac.routine.storage.store import RoutineRow, RoutineStore
 
     store = RoutineStore(root / "routines.sqlite3")
     store.apply(

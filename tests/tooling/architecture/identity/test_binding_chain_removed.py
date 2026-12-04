@@ -24,16 +24,16 @@ ROOT = Path(__file__).resolve().parents[4]
 SOURCE = ROOT / "src" / "mobe"
 
 DELETED_MODULES = (
-    "mobe.daemon.impl.identity.resolver",
-    "mobe.daemon.impl.identity.store",
-    "mobe.daemon.impl.identity.models",
-    "mobe.daemon.impl.identity.ipc",
-    "mobe.daemon.impl.identity.bindings",
-    "mobe.daemon.impl.identity.audit",
-    "mobe.daemon.impl.identity.mutation",
-    "mobe.daemon.impl.application.messaging.identity_binding",
-    "mobe.daemon.impl.request_catalog.identity.audit",
-    "mobe.identity.impl.users.store._lazy",
+    "mobe.core.app.identity.resolver",
+    "mobe.core.app.identity.store",
+    "mobe.core.app.identity.models",
+    "mobe.core.app.identity.ipc",
+    "mobe.core.app.identity.bindings",
+    "mobe.core.app.identity.audit",
+    "mobe.core.app.identity.mutation",
+    "mobe.core.app.application.messaging.identity_binding",
+    "mobe.core.edge.api.request_catalog.identity.audit",
+    "mobe.core.domain.cells.kinds.user.users.store._lazy",
 )
 DELETED_TOKENS = (
     "identity.sqlite3",
@@ -111,15 +111,15 @@ def test_scanners_find_imports_and_tokens_in_synthetic_source(tmp_path: Path) ->
     (package / "__init__.py").write_text("from .resolver import X\n", encoding="utf-8")
     (package / "clean.py").write_text("import json\n", encoding="utf-8")
     (root / "reader.py").write_text(
-        "from mobe.daemon.impl.identity.mutation.overrides import Y\n"
+        "from mobe.core.app.identity.mutation.overrides import Y\n"
         "PATH = 'state/identity.sqlite3'\n",
         encoding="utf-8",
     )
 
     assert import_findings(root) == [
-        "mobe/daemon/impl/identity/__init__.py imports mobe.daemon.impl.identity.resolver",
-        "mobe/daemon/impl/identity/__init__.py imports mobe.daemon.impl.identity.resolver.X",
-        "mobe/reader.py imports mobe.daemon.impl.identity.mutation.overrides",
-        "mobe/reader.py imports mobe.daemon.impl.identity.mutation.overrides.Y",
+        "mobe/core/app/identity/__init__.py imports mobe.core.app.identity.resolver",
+        "mobe/core/app/identity/__init__.py imports mobe.core.app.identity.resolver.X",
+        "mobe/reader.py imports mobe.core.app.identity.mutation.overrides",
+        "mobe/reader.py imports mobe.core.app.identity.mutation.overrides.Y",
     ]
     assert token_findings(root) == ["mobe/reader.py names identity.sqlite3"]

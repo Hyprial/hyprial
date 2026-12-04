@@ -8,14 +8,14 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.conversations.groups import (
+from mobe.core.domain.messaging.conversations.groups import (
     GROUP_RECORD_FORMAT,
     GroupEntry,
     ReplyTo,
     fold_group,
     member_id_for,
 )
-from mobe.daemon.impl.user_agent.naming import USER_AGENT_NAME
+from mobe.core.domain.cells.user_agent.naming import USER_AGENT_NAME
 from mobe.kernel import is_group_id_segment
 from tests.daemon.conversations.groups.group_support import (
     GROUP,

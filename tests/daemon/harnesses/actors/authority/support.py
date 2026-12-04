@@ -21,11 +21,11 @@ from typing import Any, get_args
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.actor import (
+from mobe.core.runtime.harness.actor import (
     HarnessRuntimeActor,
     ProcessIoPort,
 )
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.runtime.ports import (
     HarnessCommand,
 )
 
@@ -44,7 +44,7 @@ class _Process:
 def _envelope(delivery: Any, *, member: str = "worker") -> Any:
     """A production-shaped dispatch envelope around one captured delivery."""
 
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
@@ -62,7 +62,7 @@ def _envelope(delivery: Any, *, member: str = "worker") -> Any:
 def _steer_envelope(member: str, delivery_id: str) -> Any:
     """A production-shaped steer envelope for one in-flight delivery id."""
 
-    from mobe.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
         DISPATCH_STEER,

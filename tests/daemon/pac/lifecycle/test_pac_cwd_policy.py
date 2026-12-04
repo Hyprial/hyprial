@@ -3,12 +3,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.pac.actors.coordinator import (
+from mobe.core.domain.pac.actors.coordinator import (
     FileLaunchResolver,
     LaunchSpec,
     RuntimeObservation,
 )
-from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
+from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
 
 
 def test_daemon_runtime_creates_cwd_only_for_explicit_create_policy(

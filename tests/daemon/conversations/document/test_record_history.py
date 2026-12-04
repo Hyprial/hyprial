@@ -14,10 +14,10 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from mobe.daemon.impl.conversations import RecordEntry, SegmentStore
-from mobe.daemon.impl.conversations.record.store import SKIPPED_PREFIX
-from mobe.daemon.impl.delivery.ports import SOURCE_INBOX
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations import RecordEntry, SegmentStore
+from mobe.core.domain.messaging.conversations.record.store import SKIPPED_PREFIX
+from mobe.core.domain.messaging.delivery.ports import SOURCE_INBOX
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from tests.daemon.conversations.conversation_support import record_lines
 from tests.daemon.conversations.document.document_support import (
     RecordDaemon,

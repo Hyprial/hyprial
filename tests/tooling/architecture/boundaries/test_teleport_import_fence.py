@@ -1,11 +1,11 @@
 """Shell and GUI code never import the daemon's private teleport package.
 
 Handoff §3: CLI and GUI only wrap the ``teleport.run`` daemon request; they
-neither choose the next step nor import ``mobe.daemon.impl.teleport``.
+neither choose the next step nor import ``mobe.core.engine.teleport``.
 Python sources under ``src/mobe/shell`` are checked by AST (every import
 form) plus dynamic-import strings; the root ``gui/`` tree is checked by text,
 because it is TypeScript/JavaScript and must not even name the path.  The CLI
-command lives in ``mobe.shell.impl.cli.commands.agent.teleport`` so the
+command lives in ``mobe.cli.commands.agent.teleport`` so the
 fence is known to cover it.
 """
 
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[4]
 SHELL = ROOT / "src" / "mobe" / "shell"
 GUI = ROOT / "gui"
 CLI_COMMAND = SHELL / "impl" / "cli" / "commands" / "agent" / "teleport" / "__init__.py"
-PRIVATE = "mobe.daemon.impl.teleport"
+PRIVATE = "mobe.core.engine.teleport"
 GUI_SUFFIXES = {".py", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".json", ".vue"}
 GUI_SKIP = {"node_modules", "dist", ".vite", "coverage"}
 
@@ -38,7 +38,7 @@ def python_offences(source: str) -> list[str]:
         elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
             if _private(node.module):
                 found.append(node.module)
-            elif node.module == "mobe.daemon.impl":
+            elif node.module == "mobe.core.app":
                 found.extend(
                     f"{node.module}.{alias.name}"
                     for alias in node.names
@@ -52,11 +52,11 @@ def python_offences(source: str) -> list[str]:
 
 def test_checker_catches_every_import_form() -> None:
     for sample in (
-        "import mobe.daemon.impl.teleport\n",
-        "import mobe.daemon.impl.teleport.source as s\n",
-        "from mobe.daemon.impl.teleport.source import AgentTeleportService\n",
-        "from mobe.daemon.impl import teleport\n",
-        "import importlib\nimportlib.import_module('mobe.daemon.impl.teleport')\n",
+        "import mobe.core.engine.teleport\n",
+        "import mobe.core.engine.teleport.source as s\n",
+        "from mobe.core.engine.teleport.source import AgentTeleportService\n",
+        "from mobe.core.app import teleport\n",
+        "import importlib\nimportlib.import_module('mobe.core.engine.teleport')\n",
     ):
         assert python_offences(sample), sample
     assert python_offences("from mobe.daemon import daemon_catalog\n") == []

@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[3]
 SCAN_ROOTS = (
     ROOT / "src/mobe/skills",
     ROOT / ".agents/skills",
-    ROOT / "src/mobe/biz/impl/routine/templates",
+    ROOT / "src/mobe/core/domain/pac/routine/templates",
     ROOT / "src/mobe/routine/pac_dispatch.py",
-    ROOT / 'src/mobe/daemon/impl/pac/workflows/runtime/__init__.py',
+    ROOT / 'src/mobe/core/domain/pac/workflows/runtime/__init__.py',
     ROOT / "contract",
 )
 TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml"}

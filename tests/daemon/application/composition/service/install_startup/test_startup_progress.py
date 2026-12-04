@@ -13,13 +13,13 @@ from types import SimpleNamespace
 
 import pytest
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
-from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common import daemon_start
-from mobe.shell.impl.cli.commands.daemon import service as service_cli
-from mobe.shell.impl.cli.commands.daemon import unit_observation
-from mobe.shell.impl.cli.commands.common.services import get_services
+from mobe.cli.commands.common import daemon_start
+from mobe.cli.commands.daemon import service as service_cli
+from mobe.cli.commands.daemon import unit_observation
+from mobe.cli.commands.common.services import get_services
 
 UNIT = "com.hyprial.mobe.daemon"
 

@@ -1,7 +1,7 @@
 import threading
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.transport.query_actor import QueryIoOwner
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.transport.transport.query_actor import QueryIoOwner
 
 
 class Query:

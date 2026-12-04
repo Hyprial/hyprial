@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.credentials.authorization import service as authorization
+from mobe.core.edge.adapters.platform.lark.credentials.authorization import service as authorization
 from mobe.kernel import DaemonRequestError
 from tests.daemon.application.adapters.authorization.test_status import app as app_fixture
 from tests.daemon.adapters.lark.identity.authorization.test_service import Registrar

@@ -9,13 +9,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 import pytest
-import mobe.daemon.impl.adapters.lark.worker.entry as lark_worker
-from mobe.daemon.impl.adapters.lark import HarnessDelivery, ReconcileReport
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.adapters.lark.worker.bridge import _serve_reply_bridge
-from mobe.daemon.impl.adapters.lark.worker.entry import _bounded_integer, _bounded_seconds, _rebuild_after_stale, _recovery_timing_from_environment
-from mobe.daemon.impl.adapters.lark.worker.process import LarkWorkerProcess, ONLINE
-from mobe.daemon.impl.adapters.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
+import mobe.core.edge.adapters.platform.lark.worker.entry as lark_worker
+from mobe.core.edge.adapters.platform.lark import HarnessDelivery, ReconcileReport
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.worker.bridge import _serve_reply_bridge
+from mobe.core.edge.adapters.platform.lark.worker.entry import _bounded_integer, _bounded_seconds, _rebuild_after_stale, _recovery_timing_from_environment
+from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerProcess, ONLINE
+from mobe.core.edge.adapters.platform.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
 from mobe.kernel import Logger
 from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 

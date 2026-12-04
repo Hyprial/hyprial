@@ -4,7 +4,7 @@
 - Tree read: the 6pre worktree (`dev` @ `9932b2b63` plus an unrelated small deletion), package version `0.5.5.4`. Read-only.
 - Status: investigation and plan only. No repository file was edited. Nothing was installed into launchd/systemd.
 - Evidence marks: **M** = measured in this investigation, **R** = read from code/docs, **U** = unknown.
-- Paths are relative to the repository root unless absolute. `…/cli/commands/` = `src/mobe/shell/impl/cli/commands/`.
+- Paths are relative to the repository root unless absolute. `…/cli/commands/` = `src/mobe/cli/commands/`.
 
 ## 0. Summary
 
@@ -22,7 +22,7 @@
 | Interpreter | `.venv/bin/{mobe,python}` of the 6pre worktree, `PYTHONDONTWRITEBYTECODE=1`, cwd outside the worktree |
 | Isolation | fresh `/tmp/dlc.*` and `/tmp/dlp.*` roots (short paths because of the AF_UNIX path limit); `HOME`, all `XDG_*`, `MOBE_HOME`, `HARNESS_STATE_DIR` inside the root; `MOBE_NETWORK_ISOLATED=1`, empty Zenoh endpoints, `MOBE_PEER_DISCOVERY=0`, explicit `MOBE_NODE_ID`; `MOBE_HOME` was never `$HOME/.mobe`, and `init` / `daemon service install` were never run |
 | Initialized home | `settings.json` `{"version":1,"owner":"dl-owner"}` (the GUI forbids `MOBE_OWNER`, `admission.py:106-110`) |
-| GUI backend | the real `python -m mobe.shell.impl.request_http serve --config …` child with the same `local-gui` document `write_request_http_config` emits (`gui/backend/source.py:229-281`), and the real `admit_source()` |
+| GUI backend | the real `python -m mobe.core.edge.api.request_http serve --config …` child with the same `local-gui` document `write_request_http_config` emits (`gui/backend/source.py:229-281`), and the real `admit_source()` |
 | Real CLI | `mobe gui --no-open --json --port 47931` was run for state 3 only. For states 1 and 2 the launcher would continue into `npm run build` inside `6pre/gui` (no `node_modules` there, and writing into that worktree is forbidden), so the Node/browser half was **not** exercised: launcher-after-admission is **U** in this run |
 | First-run promotion | driven with `docs/notes/gui-single-launch-prototypes-2026-11-15/daemon-lifecycle-prototype/measure_promotion_relaunch.py`, which reuses the child entry of `tests/integration/request_http/onboarding/test_gui_live_lifecycle.py:149-190`. Real HTTP, real locks, real `DaemonApplication`; **identity commit and device provisioning are controlled ports** (no real account). Real OIDC login: **BLOCKED** (needs an account and network) |
 | Cleanup | every process stopped (`pgrep` empty), both temp roots removed, `git status` of `6pre` unchanged by this work |

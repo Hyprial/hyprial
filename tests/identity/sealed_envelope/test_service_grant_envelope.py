@@ -250,7 +250,7 @@ def test_provider_key_envelope_does_not_open_as_service_grant(sealed, vector):
 def test_transplanted_provider_key_row_and_payload_fails_crypto_check(
     sealed, sealed_core, service_grant_mod, vector,
 ):
-    from mobe.identity.impl.provider_keys import envelope as provider_envelope
+    from mobe.core.edge.adapters.provider.provider_keys import envelope as provider_envelope
 
     row = vector["recipients"][0]
     private = base64.b64decode(row["private"])
@@ -269,7 +269,7 @@ def test_transplanted_provider_key_row_and_payload_fails_crypto_check(
 
 
 def test_wrap_domain_separates_profiles(sealed, sealed_core, service_grant_mod, header, envelope):
-    from mobe.identity.impl.provider_keys import envelope as provider_envelope
+    from mobe.core.edge.adapters.provider.provider_keys import envelope as provider_envelope
 
     assert service_grant_mod.SERVICE_GRANT.wrap_domain != provider_envelope.PROFILE.wrap_domain
     swapped = dataclasses.replace(service_grant_mod.SERVICE_GRANT,

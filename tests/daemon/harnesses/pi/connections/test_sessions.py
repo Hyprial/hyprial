@@ -7,7 +7,7 @@ import signal
 import pytest
 
 from .support import options, refused, reservation, running
-from mobe.daemon.impl.harnesses.pi.loader import PiLoaderReceipt
+from mobe.core.edge.adapters.harness.pi.loader import PiLoaderReceipt
 
 
 def test_real_rpc_receipt_and_eof_release(tmp_path):

@@ -163,7 +163,7 @@ checkout 构建默认记录 `remote.origin.url`，内网构建者因此会把内
 
 - 发布构建设置 `MOBE_BUILD_SOURCE_REMOTE=https://github.com/Hyprial/mobe.git`
   （`wheel-release.yml` 的构建步骤已设置）。钩子只接受这一个值
-  （`PUBLIC_SOURCE_REMOTE`，`src/mobe/shell/impl/gui/install/resources.py`）；
+  （`PUBLIC_SOURCE_REMOTE`，`src/mobe/gui/install/resources.py`）；
   空值、带凭据或其他值是构建错误；在无 `.git` 的快照树上设置同样是构建错误，因为
   快照由 `gui/gui-source.json` 的 stamp 决定（其 remote 即 `github_publish.py` 的
   `DEFAULT_TARGET_REMOTE`，测试钉成同值）。`sourceCommit` 不受影响。
@@ -183,7 +183,7 @@ checkout 构建默认记录 `remote.origin.url`，内网构建者因此会把内
 ### 原生 actor 引擎阶段（actor-rustify 线）
 
 Hatch hook（`src/mobe/gui_build_hook.py`）在 tailcat 与 GUI 之后运行 native 阶段，
-逻辑在 `src/mobe/shell/impl/packaging/native_engine.py`
+逻辑在 `src/mobe/cli/packaging/native_engine.py`
 （[构建/分发 ADR](../design/actor-rustify-build-distribution-adr-2026-10-24.md) 第 3 节，模块路径按 HQ R5）：
 
 - wheel：执行 `cargo build --release --locked --manifest-path crates/Cargo.toml -p mobe-py --features extension-module`，

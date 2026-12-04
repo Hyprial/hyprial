@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import CustodyReceipt, frozen_json_digest_v1
-from mobe.daemon.impl.adapters.qq.errors import (
+from mobe.core.edge.adapters.platform.contracts import CustodyReceipt, frozen_json_digest_v1
+from mobe.core.edge.adapters.platform.qq.errors import (
     QQFatalGatewayClose,
     QQGatewayClosedClean,
 )
-from mobe.daemon.impl.adapters.qq.transport import (
+from mobe.core.edge.adapters.platform.qq.transport import (
     REFRESH_TOKEN_CLOSE_CODES,
     close_action,
 )
@@ -183,7 +183,7 @@ class _Env:
     ledger = None
 
     async def build(self, *, generation: int = 2, ledger_value: str | None = None):
-        from mobe.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
+        from mobe.core.edge.adapters.platform.qq.provider import QQOfficialBotRuntime
 
         self.components = build_components(
             http=self.http,

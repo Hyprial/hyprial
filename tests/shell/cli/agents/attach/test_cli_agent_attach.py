@@ -8,7 +8,7 @@ the daemon object itself (exercised end to end in
 
 from __future__ import annotations
 
-from mobe.shell.impl.cli.commands.agent.attach import render_attachment
+from mobe.cli.commands.agent.attach import render_attachment
 
 BASE = {
     "ok": True,

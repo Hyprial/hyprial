@@ -21,14 +21,14 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.reconcile import CellReconcileState, ReconcileMemberPhase
-from mobe.daemon.impl.composition.cells import agents as cell_agents
-from mobe.daemon.impl.composition.cells import reconcile as effects_module
-from mobe.daemon.impl.composition.cells import close_cell_runtime
-from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
-from mobe.daemon.impl.composition.harness_ports import HarnessPortClient
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.turn_delivery.channel.templates import (
+from mobe.core.domain.cells.reconcile import CellReconcileState, ReconcileMemberPhase
+from mobe.core.app.composition.cells import agents as cell_agents
+from mobe.core.app.composition.cells import reconcile as effects_module
+from mobe.core.app.composition.cells import close_cell_runtime
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.harness_ports import HarnessPortClient
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.turn_delivery.channel.templates import (
     load_worker_channel_template,
 )
 from tests.daemon.application.actors.harness_args_lifecycle import test_policy_reconcile as base

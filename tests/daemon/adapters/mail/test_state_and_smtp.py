@@ -4,8 +4,8 @@ import asyncio
 import hashlib
 import threading
 
-from mobe.daemon.impl.adapters.contracts import AdapterInstanceRef
-from mobe.daemon.impl.adapters.mail import (
+from mobe.core.edge.adapters.platform.contracts import AdapterInstanceRef
+from mobe.core.edge.adapters.platform.mail import (
     MailConnectionConfig,
     MailCredentials,
     MailStateStore,

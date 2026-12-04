@@ -27,8 +27,8 @@ CLI、Web GUI、Native GUI 以及 GUI adapter/BFF 应只完成：
 
 `scripts/ci/check_daemon_request_architecture.py` 扫描：
 
-- `src/mobe/shell/impl/cli/commands/**`
-- `src/mobe/shell/impl/gui/{live,adapter,backend/onboarding}/**`
+- `src/mobe/cli/commands/**`
+- `src/mobe/gui/{live,adapter,backend/onboarding}/**`
 - `clients/native/src-tauri/src/**/*.rs`，排除测试代码
 
 当前 finding 类型：
@@ -110,11 +110,11 @@ owner。transport layer 内由参数驱动的通用 `invoke(method)` 不按动�
 ### 2.4 Method registration 误报修复
 
 `scripts/ci/check_method_registration.py` 原先会把
-`src/mobe/daemon/impl/adapters/` 中 Slack 等上游 provider 的
+`src/mobe/core/edge/adapters/platform/` 中 Slack 等上游 provider 的
 `chat.postMessage`、`files.upload` 等方法当成 daemon IPC 方法，并产生 legacy shadow
 误报。修正采用两条窄规则：
 
-- 只排除 `src/mobe/daemon/impl/adapters/`；adapter 外的同名 bridge 仍须登记。
+- 只排除 `src/mobe/core/edge/adapters/platform/`；adapter 外的同名 bridge 仍须登记。
 - 对 `MIGRATED_METHODS` / `MIGRATED_FAMILIES` 的 fail-closed raise 不再视为 legacy
   shadow；若同名分支能继续执行 legacy route，测试仍要求 FAIL。
 

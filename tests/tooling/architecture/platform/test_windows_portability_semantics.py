@@ -21,8 +21,8 @@ SPEC = importlib.util.spec_from_file_location("check_windows_portability_semanti
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 
-PROBE = "src/mobe/daemon/impl/probe.py"
-EXAMPLES = "src/mobe/daemon/impl/request_catalog/probe/examples.py"
+PROBE = "src/mobe/core/app/probe.py"
+EXAMPLES = "src/mobe/core/edge/api/request_catalog/probe/examples.py"
 SEAM = "src/mobe/kernel/impl/manysys/probe.py"
 OLD_PLATFORM = "src/mobe/kernel/impl/platform/probe.py"
 OLD_OWNED_PROCESS = "src/mobe/kernel/impl/processes/owned_process.py"

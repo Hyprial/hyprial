@@ -8,17 +8,17 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.actors.cell_admin import (
+from mobe.core.app.application.actors.cell_admin import (
     get_agent_cell,
     update_agent_cell,
 )
-from mobe.daemon.impl.cells.actor import (
+from mobe.core.domain.cells.actor import (
     CellActorMemberSnapshot,
     CellActorSnapshot,
     CellActorState,
     CellMemberPhase,
 )
-from mobe.daemon.impl.cells.model import (
+from mobe.core.domain.cells.model import (
     Cell,
     CellBinding,
     CellError,
@@ -26,8 +26,8 @@ from mobe.daemon.impl.cells.model import (
     CellPermissions,
     CellScope,
 )
-from mobe.daemon.impl.cells.ports import CellRuntimeHealth
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.domain.cells.ports import CellRuntimeHealth
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.kernel import (
     DaemonRequestError,
     canonical_agent_uri,

@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.kernel.actors.identity.support import _registered
@@ -96,8 +96,8 @@ def _outbox_payloads(app: DaemonApplication) -> list[dict[str, Any]]:
 
 
 def test_the_relay_verification_method_is_not_registered(tmp_path: Path) -> None:
-    from mobe.daemon.impl.request_catalog import MIGRATED_METHODS
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import MIGRATED_METHODS
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
     assert "message.relay.verify" not in METHOD_REGISTRY.names
     assert "message.relay.verify" not in MIGRATED_METHODS
@@ -143,4 +143,4 @@ def test_a_relay_key_on_send_is_an_ordinary_unknown_key(tmp_path: Path, key: str
 def test_the_relay_package_module_is_gone() -> None:
     import importlib.util
 
-    assert importlib.util.find_spec("mobe.daemon.impl.inbox.relay") is None
+    assert importlib.util.find_spec("mobe.core.domain.messaging.inbox.relay") is None

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transfer.archive.bundle import load_manifest, validate_bundle
+from mobe.core.engine.transfer.archive.bundle import load_manifest, validate_bundle
 
 from ..support import teleport
 from .samples import HOME_FILES, Member, make_bundle, stored_names, stream, write_tar

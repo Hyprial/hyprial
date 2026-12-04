@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from mobe.kernel import ProcessLiveness, ProcessLivenessState
-from mobe.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
+from mobe.core.app.processes.orphan_processes import OrphanProcessRegistry
 
 
 class _Process:
@@ -125,7 +125,7 @@ def test_disappeared_harness_entries_do_not_resurrect(tmp_path: Path) -> None:
 
 def test_confirmed_remove_signals_orphan_retirement(tmp_path: Path) -> None:
     from mobe.kernel import HarnessLaunchSpec
-    from mobe.daemon.impl import ManagedHarnessRuntime
+    from mobe.core.app import ManagedHarnessRuntime
 
     class Process:
         running = True

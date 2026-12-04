@@ -30,7 +30,7 @@ mock 组合集中在 `src/dev/parity-composition.tsx`；`src/main.tsx` 只按编
 2. 业务控制器负责操作状态、重试与结果确认；展示组件不直接调用 CLI、系统 API 或网络。
 3. 真实模式不得注入开发会话、模拟 Agent 或模拟凭据。未提供的数据标记未知，不能转换为“已连接”或零条记录。
 4. 新增状态同时检查开发场景与真实控制器。`unknown` 不等于失败，更不等于成功；保留原请求标识，避免重复发送。
-5. 开发预览使用 `mobe gui dev --gui-home <工作树>/gui`，正式入口在该工作树内运行 `mobe gui`（不带 `--gui-home`）。修改均在自己的分支完成，目标由集成负责人统一收拢。 两个入口自 2026-11-16 起经同一个 Python 会话 host（`src/mobe/shell/impl/gui/host`）：`mobe gui` 由它提供构建后的 `gui/dist`，`mobe gui dev` 由它反向代理 Vite dev server（Vite 不持有 backend 变量，已无 Node host 与 `npm start`），所以会话、`/daemon/*` 与同源规则只有一份实现。
+5. 开发预览使用 `mobe gui dev --gui-home <工作树>/gui`，正式入口在该工作树内运行 `mobe gui`（不带 `--gui-home`）。修改均在自己的分支完成，目标由集成负责人统一收拢。 两个入口自 2026-11-16 起经同一个 Python 会话 host（`src/mobe/gui/host`）：`mobe gui` 由它提供构建后的 `gui/dist`，`mobe gui dev` 由它反向代理 Vite dev server（Vite 不持有 backend 变量，已无 Node host 与 `npm start`），所以会话、`/daemon/*` 与同源规则只有一份实现。
 
 ## 本次交互调整，交产品同步
 

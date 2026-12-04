@@ -24,19 +24,19 @@ from typing import Any
 import pytest
 
 from mobe.kernel import DaemonRequestError
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.orgfs.membership import Accepted, Rejected
-from mobe.daemon.impl.org.network.directory import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Rejected
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from mobe.daemon.impl.org.network.ipc import ipc_org_delete, ipc_org_list
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from mobe.daemon.impl.org.network.state import left_orgs_path, read_left_orgs
-from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_delete, ipc_org_list
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.state import left_orgs_path, read_left_orgs
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 from mobe.identity import protected_directory_doc_id, protected_directory_node_id
-from mobe.identity.impl.org_directory import (
+from mobe.core.domain.cells.kinds.org.org_directory import (
     ORG_META_DOC,
     DirectoryDevice,
 )
@@ -612,7 +612,7 @@ def test_r11_stale_leave_does_not_remove_a_rejoined_member_with_skewed_clocks(
         )
     runtime.facade.remove_member(space_id, f"user:{BOB}")
     monkeypatch.setattr(
-        "mobe.daemon.impl.orgfs.document.coordinator.spaces.timestamp",
+        "mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator.spaces.timestamp",
         lambda: "2000-01-01T00:00:00+00:00",
     )
     runtime.facade.invite(space_id, f"user:{BOB}", "rw")
@@ -635,7 +635,7 @@ def test_r11_fresh_leave_records_pending_removal_with_skewed_clocks(
     runtime.facade.invite(space_id, f"user:{BOB}", "rw")
     runtime.facade.remove_member(space_id, f"user:{BOB}")
     monkeypatch.setattr(
-        "mobe.daemon.impl.orgfs.document.coordinator.spaces.timestamp",
+        "mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator.spaces.timestamp",
         lambda: "2099-01-01T00:00:00+00:00",
     )
     runtime.facade.invite(space_id, f"user:{BOB}", "rw")

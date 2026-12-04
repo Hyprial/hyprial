@@ -8,10 +8,10 @@ import time
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog
 from mobe.kernel import DaemonRequestError, RequestPortError, ipc_errors
-from mobe.shell.impl.request_http.catalog import build_view
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.errors import HttpFailure, retryable
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.errors import HttpFailure, retryable
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 PING = {
     "version": __version__,

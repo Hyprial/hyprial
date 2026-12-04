@@ -6,7 +6,7 @@ import json
 import pytest
 
 from mobe.identity import ModelConnection
-from mobe.daemon.impl.harnesses.pi.bindings import PiModelBinding
+from mobe.core.edge.adapters.harness.pi.bindings import PiModelBinding
 
 
 def binding(**overrides):

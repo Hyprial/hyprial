@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.startup import _StartupMixin
+from mobe.core.app.application.startup import _StartupMixin
 from mobe.kernel import DAEMON_LAUNCH_ID_ENV
-from mobe.shell.impl.login.generation import take_launch_id
-from mobe.shell.impl.cli.commands.common import support
+from mobe.core.app.login.generation import take_launch_id
+from mobe.cli.commands.common import support
 
 
 def _state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, marker: dict[str, Any]) -> None:
@@ -79,11 +79,11 @@ def test_daemon_run_pops_the_nonce_so_descendants_cannot_inherit_it() -> None:
 def test_launcher_sets_a_fresh_nonce_on_every_platform_and_waits_on_it(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (CLI composition)
-    from mobe.daemon.impl.mcp import channel as mcp_channel
+    import mobe.cli.runtime.entry  # noqa: F401  (CLI composition)
+    from mobe.core.edge.api.mcp import channel as mcp_channel
     from mobe.kernel import ipc_errors
-    from mobe.shell.impl.cli.commands.common import daemon_start
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common import daemon_start
+    from mobe.cli.commands.common.services import get_services
 
     services = get_services()
     monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))

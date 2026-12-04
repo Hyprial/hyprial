@@ -164,7 +164,7 @@ test('audited native CLI changes preserve every GUI gate and Python integration'
 });
 for (const path of ['src/gui/integration/new-helper.mjs', 'src/gui/integration/pac-service.py',
   'src/gui/scripts/install-local.sh', 'src/gui/package-lock.json', '.github/workflows/gate-python.yml',
-  'src/gui/scripts/ci-scope.mjs', 'src/mobe/cli.py', 'tests/conftest.py']) {
+  'src/gui/scripts/ci-scope.mjs', 'src/mobe/cli/__main__.py', 'tests/conftest.py']) {
   test(`native CLI mixed with ${path} retains full Python`, () => {
     assert.equal(classify([nativeSource, path], 'all').python, true);
   });
@@ -205,7 +205,7 @@ test('missing audited CLI history and manual execution cannot select a subset', 
 
 for (const target of ['dev', 'main', 'intg/gui']) {
   for (const path of ['README.md', 'src/gui/client/gui-workspace.inc.js', nativeSource,
-    'src/mobe/cli.py', '.github/workflows/gate-python.yml', 'src/gui/integration/unknown.mjs']) {
+    'src/mobe/cli/__main__.py', '.github/workflows/gate-python.yml', 'src/gui/integration/unknown.mjs']) {
     test(`tier ${target}: ${path}`, t => {
       const r = repository(t);
       const base = r.commit('README.md', 'base');

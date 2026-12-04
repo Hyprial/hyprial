@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.pac.views.context import node_context
+from mobe.core.domain.pac.views.context import node_context
 from mobe.kernel import RequestPortError, daemon_request, ipc_errors
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 from tests.daemon.workers.test_worker_relay import isolated as isolated
@@ -14,10 +14,10 @@ from tests.support.pac.builders import build_allen_graph
 
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
-from mobe.shell.impl.cli.commands.common import support as cli_support
-from mobe.shell.impl.cli.commands.common.root import app as cli_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as cli_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def test_context_is_registered_as_private_safe_ipc():
@@ -57,7 +57,7 @@ def workflow_socket(plan_socket, tmp_path):
 
 
 def test_real_socket_cli_context_matches_old_snapshot(workflow_socket, monkeypatch):
-    import mobe.daemon.impl.pac.views.context as context_module
+    import mobe.core.domain.pac.views.context as context_module
 
     app, store, graph_id = workflow_socket
     poison = app.state_dir / "notes" / "allen-example.md"
@@ -134,8 +134,8 @@ def test_worker_relay_does_not_expose_context(isolated):
 
 
 def test_actor_association_uses_daemon_identity_not_client_environment(plan_socket, tmp_path, monkeypatch):
-    from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+    from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+    from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 
     plan_socket.state_dir = tmp_path
     plan_socket.owner = "allen"
@@ -169,7 +169,7 @@ def test_untrusted_identity_or_path_parameters_are_not_accepted(plan_socket):
 
 
 def test_restore_rejects_before_read(plan_socket, monkeypatch):
-    import mobe.daemon.impl.pac.views.context as context_module
+    import mobe.core.domain.pac.views.context as context_module
 
     monkeypatch.setattr(context_module, "snapshot", lambda *args: pytest.fail("read during restore"))
     plan_socket._restore_done.clear()
@@ -187,7 +187,7 @@ def test_offline_cli_reports_daemon_unavailable_without_local_fallback(workflow_
     calls = []
     monkeypatch.setattr(cli_support, "_daemon_request", lambda method, params=None, **kw:
         calls.append((method, params)) or (_ for _ in ()).throw(ipc_errors.DaemonUnavailableError("offline")))
-    import mobe.daemon.impl.pac.views.context as context_module
+    import mobe.core.domain.pac.views.context as context_module
     monkeypatch.setattr(context_module, "snapshot", lambda *args: pytest.fail("local fallback"))
     result = CliRunner().invoke(cli_app, ["workflow", "inspect", graph_id, "--node", "pm-helper", "--context", "--json"])
     assert result.exit_code == 1
@@ -198,9 +198,9 @@ def test_offline_cli_reports_daemon_unavailable_without_local_fallback(workflow_
 
 def test_formal_error_examples_match_real_socket(plan_socket, tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from mobe.daemon.impl.pac.graphs import edits
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-    from mobe.daemon.impl.request_catalog.registry import daemon_openapi
+    from mobe.core.domain.pac.graphs import edits
+    from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+    from mobe.core.edge.api.request_catalog.registry import daemon_openapi
     from tests.daemon.workers.test_worker_relay import frame, request
 
     plan_socket.state_dir = tmp_path
@@ -224,8 +224,8 @@ def test_formal_error_examples_match_real_socket(plan_socket, tmp_path, monkeypa
 
 
 def test_clock_guard_field_survives_real_registry_projection(plan_socket, tmp_path):
-    from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+    from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+    from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 
     plan_socket.state_dir = tmp_path
     store = PacGraphStore(default_database_path(tmp_path))

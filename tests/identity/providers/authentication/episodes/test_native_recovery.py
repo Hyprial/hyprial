@@ -3,12 +3,12 @@
 import threading
 import time
 from types import SimpleNamespace
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-from mobe.identity.impl.provider_auth.coordinator._base import (
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.provider.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.core.edge.adapters.provider.provider_auth.coordinator._base import (
     AuthNoticeIntent,
 )
-from mobe.identity.impl.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
+from mobe.core.edge.adapters.provider.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
 
 from .support import (
     _authority,

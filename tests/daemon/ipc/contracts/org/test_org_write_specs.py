@@ -21,7 +21,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from mobe.daemon import daemon_catalog, daemon_openapi
-from mobe.daemon.impl.request_catalog.org import (
+from mobe.core.edge.api.request_catalog.org import (
     ORG_BINDINGS,
     ORG_CREATE_SPEC,
     ORG_INVITE_SPEC,
@@ -30,15 +30,15 @@ from mobe.daemon.impl.request_catalog.org import (
     org_invite,
     org_join,
 )
-from mobe.daemon.impl.org.network.service import OrgNetworkError
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.request_catalog.registry import (
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.api.request_catalog.registry import (
     METHOD_REGISTRY,
     MIGRATED_FAMILIES,
     MethodRegistry,
 )
 from mobe.kernel import LEGACY_KEBAB_CODES, DaemonRequestError, ipc_errors
-from mobe.shell.impl.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.catalog import build_view
 
 PING = {
     "version": "test",
@@ -348,7 +348,7 @@ def test_join_result_carries_the_executed_steps_only() -> None:
 def test_every_handler_forwards_to_the_real_ipc_entry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     calls: list[tuple[str, Any, dict[str, Any]]] = []
     results = {
@@ -473,7 +473,7 @@ def test_declared_lifecycle_errors_keep_code_and_data_through_the_registry(
     code: str,
     data: dict[str, Any],
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     def failing(_app: Any, _params: dict[str, Any], **_kwargs: Any) -> Any:
         raise DaemonRequestError(code, "refused", data)
@@ -572,7 +572,7 @@ def test_real_ipc_producer_errors_reach_the_registry_with_code_and_data(
     AF_UNIX caller.  ``OrgFsError`` consumes its internal message key, which
     is why the declared lowercase ``invalid-argument`` data is ``{}``.
     """
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     class FailingService:
         def create(self, _org: str) -> dict[str, Any]:
@@ -593,7 +593,7 @@ def test_real_ipc_producer_errors_reach_the_registry_with_code_and_data(
 def test_an_undeclared_lowercase_code_cannot_claim_the_lifecycle_contract(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     def failing(_app: Any, _params: dict[str, Any], **_kwargs: Any) -> Any:
         raise DaemonRequestError("brand-new-code", "not declared")

@@ -28,13 +28,13 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
 from mobe.kernel.impl.contracts.daemon import ipc_errors
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.storage.blobs import ORGFS_BLOB_CHUNK_BYTES
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.mcp import DaemonRequestRejected, create_mcp_server
-from mobe.daemon.impl.orgfs.membership.contract import Accepted
-from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import ORGFS_BLOB_CHUNK_BYTES
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.api.mcp import DaemonRequestRejected, create_mcp_server
+from mobe.core.edge.adapters.storage.replicated_spaces.membership.contract import Accepted
+from mobe.core.edge.adapters.transport.transport import KeySpace, ZenohConfig, ZenohTransport
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StatePeers,
     open_state_peers,
@@ -283,7 +283,7 @@ def test_text_required_frontier_blocks_stale_read_then_converges(state_peers: St
 
 
 def test_daemon_orgfs_json_uses_content_state_wire_key() -> None:
-    from mobe.daemon.impl.orgfs.api import NodeInfo
+    from mobe.core.edge.adapters.storage.replicated_spaces.api import NodeInfo
 
     value = DaemonApplication._orgfs_json(
         NodeInfo(

@@ -33,8 +33,8 @@ Node 为 v24.21.0。
 
 2.1 org status 没有恢复正文中的可展示字段。
 
-位置：src/mobe/daemon/impl/org/store.py:400-446。
-位置：src/mobe/shell/impl/cli/commands/org/commands.py:753-767。
+位置：src/mobe/core/domain/cells/kinds/org/store.py:400-446。
+位置：src/mobe/cli/commands/org/commands.py:753-767。
 正文可解析、但对应采纳记录缺失时，status 返回成功和警告。
 不过结果没有正文的 version、publisher 或摘要。
 警告声称 showing the parsed body only，与实际输出不符。
@@ -62,7 +62,7 @@ tests/daemon/organizations/store/test_org_store.py 的对应测试也未核正�
 
 2.2 人读模式的警告同时进入 stdout。
 
-位置：src/mobe/shell/impl/cli/commands/org/commands.py:723-737、763-766。
+位置：src/mobe/cli/commands/org/commands.py:723-737、763-766。
 org show、org show --full、org status 均调用 warn 输出 stderr。
 三条命令又把 warnings 放入结果，由通用渲染器写入 stdout。
 因此警告并非只走 stderr。
@@ -87,7 +87,7 @@ JSON 模式符合纪律：stdout 恰好 1 个对象，warnings 位于对象内�
 
 2.3 R1 的原始字节读取改动使 CRLF 格式预检退化。
 
-位置：src/mobe/shell/impl/cli/commands/org/commands.py:106-131。
+位置：src/mobe/cli/commands/org/commands.py:106-131。
 validate 从 read_text 改成 read_bytes 后直接 decode，再交给 parser。
 原始字节用于摘要是正确的，但 parser 的围栏规则只接受 LF。
 把同一合法样本的换行全部改成 CRLF 后，--path 预检现在失败。

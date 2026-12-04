@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.onboarding.first_run import (
+from mobe.core.app.onboarding.first_run import (
     FIRST_RUN_CONFIGURATION_CHANGED,
     FIRST_RUN_REPLY_UNVERIFIED,
     FirstRunAttempt,

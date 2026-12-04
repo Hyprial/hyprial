@@ -20,12 +20,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from mobe.daemon.impl.upgrade import run_upgrade_steps, upgrade_step_status
-from mobe.daemon.impl.upgrade.steps.mcp_entry import (
+from mobe.core.app.upgrade import run_upgrade_steps, upgrade_step_status
+from mobe.core.app.upgrade.steps.mcp_entry import (
     legacy_processes,
     migrate_persisted_argv,
 )
-from mobe.daemon.impl.upgrade.steps.autoupdate_timer import (
+from mobe.core.app.upgrade.steps.autoupdate_timer import (
     AUTOUPDATE_LABEL,
     SYSTEMD_SERVICE_UNIT,
     SYSTEMD_TIMER_UNIT,
@@ -76,10 +76,10 @@ def test_mcp_step_rewrites_exact_legacy_argv_and_is_idempotent(tmp_path: Path) -
 
     rewritten = json.loads(config.read_text())
     assert rewritten["mcpServers"]["mobe"]["args"][:3] == [
-        "-m", "mobe.daemon.impl.mcp.entry", "agent-channel",
+        "-m", "mobe.core.edge.api.mcp.entry", "agent-channel",
     ]
     assert rewritten["hooks"]["SessionStart"][0]["hooks"][0]["args"][:3] == [
-        "-m", "mobe.daemon.impl.mcp.entry", "claude-channel-recover",
+        "-m", "mobe.core.edge.api.mcp.entry", "claude-channel-recover",
     ]
     assert result["rewritten"] == [str(config)]
     assert config.read_bytes() != before
@@ -114,7 +114,7 @@ def test_live_process_scan_marks_relaunch_without_signalling() -> None:
             command,
             stdout=(
                 "  101 python -m mobe.cli mcp agent-channel --actor agent:op:n:a --session-ref s1\n"
-                "  202 python -m mobe.daemon.impl.mcp.entry agent-channel --actor b\n"
+                "  202 python -m mobe.core.edge.api.mcp.entry agent-channel --actor b\n"
                 "  303 python -m mobe.cli daemon status\n"
             ),
         )
@@ -145,7 +145,7 @@ def test_runner_records_done_and_retries_failed(tmp_path: Path) -> None:
 
     # A test-only registry entry is injected through the public runner's
     # explicit steps parameter; production cannot add one this way.
-    from mobe.daemon.impl.upgrade import UpgradeStep
+    from mobe.core.app.upgrade import UpgradeStep
 
     step = UpgradeStep("flaky-v1", flaky)
     first = run_upgrade_steps(state, steps=(step,))
@@ -270,7 +270,7 @@ def test_marker_done_still_rescans_for_new_legacy_files(tmp_path: Path) -> None:
     run_upgrade_steps(state, only=("mcp-entry-v1",))
 
     assert json.loads(late.read_text())["mcpServers"]["x"]["args"][:3] == [
-        "-m", "mobe.daemon.impl.mcp.entry", "agent-channel",
+        "-m", "mobe.core.edge.api.mcp.entry", "agent-channel",
     ]
 
 
@@ -419,7 +419,7 @@ def test_real_retired_templates_are_accepted_and_removed(tmp_path: Path) -> None
 
 
 def test_mcp_rewrite_calls_fsync_for_file_and_directory(tmp_path: Path, monkeypatch) -> None:
-    from mobe.daemon.impl.upgrade.steps import mcp_entry
+    from mobe.core.app.upgrade.steps import mcp_entry
 
     state = tmp_path / "state"
     state.mkdir()
@@ -438,7 +438,7 @@ def test_mcp_rewrite_calls_fsync_for_file_and_directory(tmp_path: Path, monkeypa
 
 
 def test_marker_write_calls_fsync_and_is_owner_only(tmp_path: Path, monkeypatch) -> None:
-    from mobe.daemon.impl.upgrade import runner
+    from mobe.core.app.upgrade import runner
 
     calls: list[int] = []
     real = runner.os.fsync

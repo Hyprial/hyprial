@@ -8,13 +8,13 @@ from threading import Event
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.first_run.service import (
+from mobe.core.app.application.onboarding.first_run.service import (
     AgentSelection,
     FirstRunAttemptService,
     FirstRunAuthorityError,
     RequestBinding,
 )
-from mobe.daemon.impl.onboarding.first_run import (
+from mobe.core.app.onboarding.first_run import (
     FirstRunReply,
     FirstRunStore,
     FirstRunStoreError,
@@ -22,7 +22,7 @@ from mobe.daemon.impl.onboarding.first_run import (
     FIRST_RUN_CONFIGURATION_CHANGED,
     FIRST_RUN_REPLY_UNVERIFIED,
 )
-from mobe.daemon.impl.onboarding.first_run_attempt import (
+from mobe.core.app.onboarding.first_run_attempt import (
     FIRST_RUN_ATTEMPT_CONFLICT,
     FirstRunAttemptStore,
     FirstRunCredentialBinding,

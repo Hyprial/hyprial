@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
+from mobe.core.domain.cells.kinds.agent.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
 from mobe.kernel.impl.contracts.channels.channel import CHANNEL_HEARTBEAT_INTERVAL_SECONDS
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError, _LocalPresence
-from mobe.daemon.impl.harnesses.codex import CodexInteractiveCarrier
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication, DaemonRequestError, _LocalPresence
+from mobe.core.edge.adapters.harness.codex import CodexInteractiveCarrier
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 ACTOR = "agent:probe:isolated:codex-probe"
 REF = "isolated-codex-thread"

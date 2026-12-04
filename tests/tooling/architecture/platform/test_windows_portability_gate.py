@@ -37,7 +37,7 @@ SPEC.loader.exec_module(GATE)
 # release/v0.5.5.4, recorded as debt-0.5.5.4; no new code (402 pending
 # Allen's confirmation).
 MAX_BASELINE_FINDINGS = 36
-PROBE = "src/mobe/daemon/impl/probe.py"
+PROBE = "src/mobe/core/app/probe.py"
 
 
 def rules(source: str, path: str = PROBE) -> list[str]:
@@ -356,7 +356,7 @@ def test_the_base_comparison_rejects_new_keys_and_raised_counts() -> None:
 
 
 def test_first_seed_against_git_base_passes_once_and_locks_thereafter(tmp_path: Path) -> None:
-    other = "src/mobe/daemon/impl/other.py"
+    other = "src/mobe/core/app/other.py"
     root = _tree(tmp_path, KILLPG + "    if not hasattr(os, 'fork'):\n        raise RuntimeError('x')\n")
     (root / other).write_text("import os\ndef g():\n    if os.name == 'nt':\n        raise RuntimeError('x')\n",
                               encoding="utf-8")
@@ -550,9 +550,9 @@ def test_the_fixed_0_5_5_3_4_blockers_stay_out_of_the_baseline() -> None:
 
     keys = set(GATE.load_baseline(ROOT / GATE.BASELINE_RELATIVE_PATH))
     for blocked in [
-        ("src/mobe/shell/impl/cli/commands/common/daemon_start.py", "W004"),
-        ("src/mobe/daemon/impl/upgrade/runner.py", "W007"),
-        ("src/mobe/daemon/impl/upgrade/steps/mcp_entry.py", "W007"),
-        ("src/mobe/shell/impl/request_http/config.py", "W001"),
+        ("src/mobe/cli/commands/common/daemon_start.py", "W004"),
+        ("src/mobe/core/app/upgrade/runner.py", "W007"),
+        ("src/mobe/core/app/upgrade/steps/mcp_entry.py", "W007"),
+        ("src/mobe/core/edge/api/request_http/config.py", "W001"),
     ]:
         assert blocked not in keys, blocked

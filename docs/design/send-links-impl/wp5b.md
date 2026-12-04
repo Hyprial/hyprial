@@ -7,7 +7,7 @@
 
 ## 1. 已知事实与待证点
 
-- headless 用 thread/start、thread/resume 的 `config` 挂 thread-scoped MCP（`codex/native_env.py:658` `_worker_channel_config`，服务名 `MOBE_MCP_SERVER_NAME = "mobe"`），stdio 服务器为 `python -m mobe.daemon.impl.mcp.entry agent-channel --actor … --session-ref …`（`serve_worker_stdio`，固定 actor 与 sessionRef）。
+- headless 用 thread/start、thread/resume 的 `config` 挂 thread-scoped MCP（`codex/native_env.py:658` `_worker_channel_config`，服务名 `MOBE_MCP_SERVER_NAME = "mobe"`），stdio 服务器为 `python -m mobe.core.edge.api.mcp.entry agent-channel --actor … --session-ref …`（`serve_worker_stdio`，固定 actor 与 sessionRef）。
 - interactive codex 由 `shell/.../agent/runtime/sessions.py::_start_interactive_codex` 启动：先起 `CodexInteractiveAppServer`（插件 MCP 经 `config_args` 挂在 app-server 进程上，「Plugin MCP servers run in the app server, not the remote TUI」），TUI 以 `--remote` 连入并自行发 thread/start；sessionRef 在 app-server 启动之后才发现并注册（`session.register`，runtime `codex_interactive`）。
 - 因此 thread-scoped 挂载与固定 sessionRef 都有时序问题：thread/start 由 TUI 发，不经 mobe；app-server 启动时 sessionRef 尚未确定。
 - `native_env.py` 注释记录：`-a never` 下 codex 拒绝 MCP 工具调用（需要审批），`-a on-request` 下 native reply 成功。interactive 的审批策略由用户 TUI 决定。
@@ -54,7 +54,7 @@
 
 1. `PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/harnesses/codex -q` 通过；Y1–Y7 七个名字都存在（`grep -c "def test_" tests/daemon/harnesses/codex/test_codex_interactive_mcp.py` ≥ 7）。
 2. wp5.md §8 第 3–5 条同样执行。
-3. `grep -n "PROACTIVE_SEND: _unsupported\|TOOL_INJECTION: _unsupported" src/mobe/daemon/impl/harnesses/capabilities.py` 的输出中不含 `("codex", False)` 块内的行（以 `sed -n '/("codex", False)/,/},/p' src/mobe/daemon/impl/harnesses/capabilities.py | grep -c "_unsupported"` → `0` 核）。
-4. `grep -n "auto-reply" src/mobe/daemon/impl/harnesses/capabilities.py` 无输出。
-5. `git diff --name-only <base>..HEAD -- src/mobe/daemon/impl/harnesses/codex/settlement.py src/mobe/daemon/impl/harnesses/carrier src/mobe/daemon/impl/mcp/server.py src/mobe/kernel src/mobe/daemon/impl/links src/mobe/daemon/impl/inbox` 无输出。
+3. `grep -n "PROACTIVE_SEND: _unsupported\|TOOL_INJECTION: _unsupported" src/mobe/core/runtime/harness/capabilities.py` 的输出中不含 `("codex", False)` 块内的行（以 `sed -n '/("codex", False)/,/},/p' src/mobe/core/runtime/harness/capabilities.py | grep -c "_unsupported"` → `0` 核）。
+4. `grep -n "auto-reply" src/mobe/core/runtime/harness/capabilities.py` 无输出。
+5. `git diff --name-only <base>..HEAD -- src/mobe/core/edge/adapters/harness/codex/settlement.py src/mobe/core/runtime/harness/carrier src/mobe/core/edge/api/mcp/server.py src/mobe/kernel src/mobe/core/app/links src/mobe/core/domain/messaging/inbox` 无输出。
 6. `docs/evidence/org-structure-constrain-2026-10-14/wp5b/probe.txt` 存在，写明选定方案、codex 版本、审批策略与原始事件行；`blocked.txt` 列出真实 TUI 未实测项。

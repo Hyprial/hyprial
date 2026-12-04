@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.network.tailcat import (
+from mobe.core.edge.adapters.transport.network.tailcat import (
     BINARY_ENV,
     SIDECAR_BINARY_NAME,
     TAILCAT_COMMIT,
@@ -18,8 +18,8 @@ from mobe.daemon.impl.network.tailcat import (
     sidecar_binary_path,
     verify_tailcat_sidecar,
 )
-from mobe.daemon.impl.network.tailcat import binary as binary_module
-from mobe.daemon.impl.network.tailcat.binary import (
+from mobe.core.edge.adapters.transport.network.tailcat import binary as binary_module
+from mobe.core.edge.adapters.transport.network.tailcat.binary import (
     SIDECAR_PROTOCOL_VERSION,
     wheel_binary_path,
 )

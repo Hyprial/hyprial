@@ -29,10 +29,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 _NATIVE = runpy.run_path(
-    str(ROOT / "src/mobe/shell/impl/packaging/native_engine.py")
+    str(ROOT / "src/mobe/cli/packaging/native_engine.py")
 )
 _TAILCAT = runpy.run_path(
-    str(ROOT / "src/mobe/shell/impl/packaging/tailcat_wheel.py")
+    str(ROOT / "src/mobe/cli/packaging/tailcat_wheel.py")
 )
 _NATIVE_ERROR = _NATIVE["NativeEngineError"]
 RECEIPT_SCHEMA = "mobe.native-prebuilt-receipt/v1"

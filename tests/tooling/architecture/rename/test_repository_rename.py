@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import mobe.daemon.impl.updates as updates
+import mobe.core.app.updates as updates
 
 
 ROOT = Path(__file__).resolve().parents[4]

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.pac.workflows.runtime import operations
+from mobe.core.domain.pac.workflows.runtime import operations
 
 from .support import build_scale, measured_tick
 

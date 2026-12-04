@@ -304,9 +304,9 @@ What proves the two owner requirements:
 |---|---|---|---|
 | 4b-G | `gui/tests/dev-tools/import-graph.test.ts:201-204` | 4 | replaced by the mount case |
 | 4b-G | `gui/tests/dev-tools/tool-chunk.test.mjs:18-29` | 12 | imports the gate's set |
-| 4b-S2 | `src/mobe/shell/impl/http_contract/swagger.py` | 239 | whole file |
-| 4b-S2 | `src/mobe/shell/impl/http_contract/__init__.py:46-58` and the eight names in `__all__` (67-95) | ≈ 20 | |
-| 4b-S2 | `src/mobe/shell/impl/request_http/app.py`: imports 48-52; `"/docs"` in 79; 81 (`_DOCS_ASSET_NAME`); 371-375; in 421-423 the `/docs` and `/docs-assets/` terms; 650-668; 775-802; 857-869 | ≈ 75 | the only edits to `request_http`; `/openapi.json` stays |
+| 4b-S2 | `src/mobe/core/edge/api/http_contract/swagger.py` | 239 | whole file |
+| 4b-S2 | `src/mobe/core/edge/api/http_contract/__init__.py:46-58` and the eight names in `__all__` (67-95) | ≈ 20 | |
+| 4b-S2 | `src/mobe/core/edge/api/request_http/app.py`: imports 48-52; `"/docs"` in 79; 81 (`_DOCS_ASSET_NAME`); 371-375; in 421-423 the `/docs` and `/docs-assets/` terms; 650-668; 775-802; 857-869 | ≈ 75 | the only edits to `request_http`; `/openapi.json` stays |
 | 4b-S2 | `tests/shell/http_contract/test_swagger.py` | 102 | host tests H-5/H-6 replace it |
 | 4b-S2 | `tests/shell/request_http/test_server.py:25-26,333,660-720` | ≈ 65 | |
 | 4b-S2 | `gui/docs/http-request-client.md` Swagger paragraph | few | |
