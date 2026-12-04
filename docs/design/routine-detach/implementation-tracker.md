@@ -26,7 +26,13 @@ Git 保存范围、可复验的验收条件和最终合并证据。本机 Kanban
 3. `cc-routine-detach-review` 在独立检出审核固定提交，出具通过或退回意见。开发者逐项修改，提交变更后重新送审。实施 PR 审核通过才移出 Draft。
 4. 移出 Draft 后运行并核对 CI。当前 gate 监听 opened、synchronize、reopened，ready 本身不会触发。若该 head 的检查已提前结束，重新运行对应 gate；尚在运行则等待。修复 CI 时恢复 Draft，使用新提交重走独审与 CI，记录最后一次检查的 SHA、结果和链接。
 5. 同一 head 独审与 CI 均通过后，在 Kanban 登记“待合并”、完整 head 及 CI 链接，释放名额，等待 Owner 按依赖顺序合并。换 head 时旧记录失效，重新计入在制；若两个名额均已占用，优先处理返工，暂停领取后续卡。合入 dev 后记录 merge SHA 并归档。已登记待合并与已合入分开计数。
-6. 从最新 dev 开分支。依赖尚未合入的前片时，从前片固定提交开发，以该提交为独审的增量基线。实施 PR 以 dev 为 GitHub 目标，使当前 head 能运行正式 CI。正文列出前片、增量 diff、dev 基线和合并顺序。若已使用临时 PR base，在进入正式 CI 前切回 dev，并复核累计差异和合并树。前片实际合入后再次核对目标、差异和 CI。head 变化须重新独审。[User Cell #157 的增量审核与 CI](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387070575) 全部实施片均合入 dev 或有经独审确认的等效落点后，回填本文件的最终证据，再对 #127 最终提交独审、移出 Draft、跑 CI、等待合并。
+6. 从最新 dev 开分支。依赖尚未合入的前片时，从前片固定提交开发，以该提交为独审的增量基线。实施 PR 以 dev 为 GitHub 目标，使当前 head 能运行正式 CI。正文列出前片、增量 diff、dev 基线和合并顺序。若已使用临时 PR base，在进入正式 CI 前切回 dev，并复核累计差异和合并树。前片实际合入后再次核对目标、差异和 CI。head 变化须重新独审。全部实施片均合入 dev 或有经独审确认的等效落点后，回填本文件的最终证据，再对 #127 最终提交独审、移出 Draft、跑 CI、等待合并。
+
+### dev 合入窗口与产品改名
+
+2026 年 12 月 4 日，#155 合入后进入 dev 冻结窗口，最晚北京时间 03:00 冻结合入。在途实施 PR 可以在 dev 目标上验证，按上述顺序由 Owner 安排合并。[#157 独立审核](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387082197) · [#157 固定提交的 CI](https://github.com/Hyprial/mobe/pull/157#issuecomment-7388710462)
+
+若分支跨过产品改名，等 #152 实际合入 dev，固定其合并版本。从该版本取得 `scripts/rename/`，先在各自分支按说明执行幂等改名，再合并更新后的 dev。固定新 base、head、tree，重新独立审核，并核实该 head 的正式 CI。此后的模块搬迁按 0 → 6 → 7 → 1–5 → 8–9，涉及已落地步骤的分支重放对应 AST manifest。模型绑定在第 7 步后接入，交叉冲突以 #97 与 #135 为准。[Allen 的合入窗口与迁移顺序](https://github.com/Hyprial/mobe/pull/157#issuecomment-7385838420)
 
 ## 验证入口和交接
 
