@@ -48,6 +48,17 @@ Decision notes (group chat design draft §3 "Examples", brief GC2 item 3):
   agent members with their ``a.<id>`` ids (matching what the GUI sends and
   ``selectorParams`` checks); ``conversations.members.remove`` adds
   ``remove-worker`` so removing either agent in the story group works.
+- Product rename (2026-12-03): every derived id of the story was recorded
+  again. ``GROUP_ID`` comes from the group mint tag, which names the product,
+  so it moved with the rename; the owner ruled that the derivation seeds
+  follow the rename as a breaking migration (R2). The three messages come
+  from ``<product>:send:`` and ``<product>:reply:`` over the group id, so
+  they moved twice over. The create, add and remove entry ids use a
+  namespace that holds no product name, but their input is the group id, so
+  they moved with it. The same standard-library formulas reproduce the
+  previous literals from the source before the rename (merge parent
+  ``0ca475467e``) and give these on the renamed source. The published
+  contract carries the new values.
 """
 
 from __future__ import annotations
@@ -57,19 +68,19 @@ from typing import Any
 from mobe.kernel import MethodExample, MethodExampleError, MethodExampleSet, ipc_errors
 
 OPERATOR = "user:alice"
-GROUP_ID = "g.4lvgrfdnb4vtmpxk36wa55phb4"
+GROUP_ID = "g.5nwm5tv7i6fkxiryphjufinzvu"
 WORKER_ID = "a.workeraaaaaaaaaaaaaaaaaaaa"
 REVIEWER_ID = "a.revieweraaaaaaaaaaaaaaaaaa"
 WORKER_ADDRESS = "agent:alice:node:a.workeraaaaaaaaaaaaaaaaaaaa"
 REVIEWER_ADDRESS = "agent:alice:node:a.revieweraaaaaaaaaaaaaaaaaa"
 CREATED_AT_MS = 1790000120000
 TITLE = "release"
-_ADD_ENTRY = "f4c36e3a-2b42-5e79-b9e8-4eee2d76d69d"
-_REMOVE_ENTRY = "6ec9a083-b66c-5e7f-89c6-6a81c2d5a6cf"
-_REMOVE_WORKER_ENTRY = "a15f9ec5-94e9-57ce-a8b4-1b3d26f399cf"
-_ASKED = "8a6a4329-6c56-52bd-bf24-4f2dfe08022a"
-_POSTED = "4adbe4a7-0c35-5e04-95ea-f5b7ffca27b4"
-_ANSWERED = "b602ca69-3f2b-51ff-ac6b-4aa7a54cde63"
+_ADD_ENTRY = "058578ff-4309-5f4e-9261-c5424bc445c9"
+_REMOVE_ENTRY = "aba9be73-451f-5ce8-b9aa-b864e56c0b13"
+_REMOVE_WORKER_ENTRY = "f3fbb8c8-631c-5b70-acdf-ef44c98a213b"
+_ASKED = "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44"
+_POSTED = "177b169b-10bc-5b64-b466-385489614053"
+_ANSWERED = "e92ae14b-dccb-57c9-ae32-6ec373320caa"
 _ASKED_AT_MS = CREATED_AT_MS + 60000
 _POSTED_AT_MS = CREATED_AT_MS + 120000
 _ANSWERED_AT_MS = CREATED_AT_MS + 180000
@@ -337,9 +348,9 @@ GROUP_EXAMPLES = (
 )
 
 _CREATE_ENTRIES = (
-    "5ab32029-8c44-5b8e-bcbe-c86ec030c109",
-    "1671b8fb-a962-5c8b-8691-d1b916ad24f1",
-    "8b41f47b-b650-54ea-bd75-560d3a59193b",
+    "167aa57a-a088-589d-9f8c-0bdd17980c55",
+    "e69a67a1-4c5b-5882-9eb1-3f2cf52fda99",
+    "aeb4877f-228d-5c54-a7d3-d9efdde85930",
 )
 
 

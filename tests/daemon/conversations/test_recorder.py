@@ -8,6 +8,16 @@ SYSTEM rows are recorded with their class (plan slice S1), a row between
 ends with no thread is filed under its pair key, a row with an unaddressed
 end keeps its body, an authority that cannot be resolved records and grants
 nothing, and an OrgFS outage only delays the records.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+``THREAD`` and ``CELL`` changed; nothing else in the file names a derived id.
 """
 
 from __future__ import annotations
@@ -146,8 +156,8 @@ def test_a_lost_local_index_does_not_append_a_record_twice(app, tmp_path) -> Non
 def test_a_threaded_cell_id_is_unchanged_by_the_pair_rule() -> None:
     """Plan slice S1: literal ids computed on dev before the pair key existed."""
 
-    assert THREAD == "t.pcemxskk5bbr2ehimzv5ibfgyi"
-    assert CELL == "c.oaaogrvkivlie6ggdg34u6gbsu"
+    assert THREAD == "t.pxx3qyijyb3ilfqxxysycmbz4m"
+    assert CELL == "c.awde2cjxr4gzrrbjxmrngt7cgq"
 
 
 def test_system_rows_are_recorded_with_their_class_and_granted(app, tmp_path) -> None:

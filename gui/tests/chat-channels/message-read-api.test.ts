@@ -91,8 +91,8 @@ it('separates group heads from direct heads when kinds includes group and valida
         conversations: [
           {
             kind: 'group',
-            conversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
-            legacyConversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+            conversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
+            legacyConversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
             title: 'release',
             memberCount: 3,
             lastMessageAtMs: 20,
@@ -116,8 +116,8 @@ it('separates group heads from direct heads when kinds includes group and valida
     }
     return {
       ok: true,
-      conversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
-      legacyConversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+      conversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
+      legacyConversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
       threadId: null,
       nextCursor: null,
       memberNames: {
@@ -129,9 +129,9 @@ it('separates group heads from direct heads when kinds includes group and valida
         {
           kind: 'message',
           messageId: 'm-sys',
-          conversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+          conversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
           from: 'user:alice',
-          to: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+          to: 'g.5nwm5tv7i6fkxiryphjufinzvu',
           intent: 'request',
           createdAtMs: 1,
           message: 'alice created the group "release"',
@@ -142,9 +142,9 @@ it('separates group heads from direct heads when kinds includes group and valida
         {
           kind: 'message',
           messageId: 'm-msg',
-          conversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+          conversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
           from: 'user:alice',
-          to: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+          to: 'g.5nwm5tv7i6fkxiryphjufinzvu',
           intent: 'reply',
           createdAtMs: 2,
           message: 'please tag',
@@ -161,14 +161,14 @@ it('separates group heads from direct heads when kinds includes group and valida
   const listed = await read.conversations(undefined, ['direct', 'group']);
   expect(listed).toEqual({
     entries: [{ documentId: 'c.cell', conversationId: 'conv-1', peer: 'agent:alice:node:worker', lastMessageAtMs: 10 }],
-    groups: [{ conversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4', title: 'release', memberCount: 3, lastMessageAtMs: 20 }],
+    groups: [{ conversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu', title: 'release', memberCount: 3, lastMessageAtMs: 20 }],
     nextCursor: null,
     recordAvailable: true,
   });
   expect(calls[0].params).toEqual({ kinds: ['direct', 'group'] });
 
   const groupRead = createGroupChatReadApiFromClient(client);
-  const page = await groupRead.history('g.4lvgrfdnb4vtmpxk36wa55phb4', undefined, 'tail');
+  const page = await groupRead.history('g.5nwm5tv7i6fkxiryphjufinzvu', undefined, 'tail');
   expect(page.entries).toHaveLength(2);
   expect(page.memberNames).toEqual({
     'user:alice': 'alice',

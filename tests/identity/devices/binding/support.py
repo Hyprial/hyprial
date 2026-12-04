@@ -3,6 +3,16 @@
 Nothing here imports the product canonicalizer: the expected digest is produced
 by the standard library JSON encoder, and the frozen vectors pin that reference
 byte for byte.  ``test_jcs_vectors`` asserts both encoders agree.
+
+Decision (2026-12-03, product rename): the frozen vectors were recorded again
+for the renamed ``profile`` claim. ``profile`` is one of the ten signed claims,
+so it is inside the digest; the first pass of the rename changed the claim in
+the vector file and left the three values derived from it as they were, a state
+that never existed. Before re-recording, the reference encoder here reproduced
+all nine derived values of the previous file (file sha256 ``7ea026cb…1240``),
+so the same encoder produced the new ones from the new claim. The binding URI
+namespace did not change: it is a company identifier (R3) and stayed on its
+domain. ``canonicalize`` (Node) was not run again over the new values.
 """
 
 from __future__ import annotations
@@ -45,7 +55,7 @@ CLAIM_FIELDS = (
     "trustBundleId",
 )
 FROZEN_VECTORS_SHA256 = (
-    "7ea026cb44399d24ef5685a3d195a43e8c8cf62faa4b806387b372a279da1240"
+    "ef52b31a0cd2f4eb92874fd351a46976de7d329d60ef07be385bfb3aa7f59e47"
 )
 FIXTURES = Path(__file__).parent / "fixtures"
 

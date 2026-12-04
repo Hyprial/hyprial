@@ -168,6 +168,8 @@
 | KP-180 | 授权人身份来自 OrgFS「作者等于路径主体」规则，作者没有签名 | 接受（与 `devices` 段同等强度） |
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
 | KP-182 | E2E-015 本机工作流的首个受管节点在接收任务前到期 | 待查 |
+| KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
+| KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -289,7 +291,7 @@
 
 ## KP-018 受限 macOS 全量验证的基线失败与超时
 
-- 2026-12-04，[RD02](https://github.com/Hyprial/mobe/pull/159) 与前置基线 `57d0ce0f` 在 macOS 隔离目录分别运行 `uv run pytest tests/daemon/onboarding/first_login/test_first_login_wait.py`，结果均为 10 passed、3 failed。三项均在夹具 `leftovers()` 枚举 `/proc/self/fd` 时收到 `FileNotFoundError`。macOS 的这三项保留 FAIL，首次登录的文件描述符验收交给具备 procfs 的 Linux 环境。RD02 执行者负责关联该提交的 CI 结果。
+- 2026-12-04，RD02（PR #159） 与前置基线 `57d0ce0f` 在 macOS 隔离目录分别运行 `uv run pytest tests/daemon/onboarding/first_login/test_first_login_wait.py`，结果均为 10 passed、3 failed。三项均在夹具 `leftovers()` 枚举 `/proc/self/fd` 时收到 `FileNotFoundError`。macOS 的这三项保留 FAIL，首次登录的文件描述符验收交给具备 procfs 的 Linux 环境。RD02 执行者负责关联该提交的 CI 结果。
 - 同一轮在两侧复跑，`tests/tooling/ci/acquisition/test_ci_ensure_uv.py` 各 1 passed、6 failed，`tests/tooling/ci/uv_resilience/test_download_retries.py::test_uv_archive_download_is_retried_and_the_digest_check_is_not` 均为 FAIL。这些缓存、重试和摘要断言使用 Linux 归档，安装脚本在 Darwin 按平台拒绝该缓存路径。对应验收交给 Linux CI。
 - 现象：在冻结基线 `89de5d013fbcd28e0521ff25dd7589c5ae36703f` 与 Claude resume 候选上回放同一 78 个失败/错误 ID，基线 41 failed / 37 passed / 1 teardown error；修正本轮九项新增失败后的候选为 42 failed / 36 passed / 1 teardown error。额外的 Lark authorization cleanup 用例单独重复后两侧均报 `authorization worker cleanup is unconfirmed`。
 - 影响：候选完整运行在收集 18500 项后按时限中断，留下部分 66 failed / 18315 passed / 39 skipped / 7 xfailed / 2 xpassed / 14 errors；不是完整全量结论。共同失败还包含 Codex 子进程提前退出、ps 与 /var/tmp 权限拒绝、hosted preexec 失败、CLI org remove --device 快照漂移、membership removal 的 IPC 字符串常量、CI/build context 清单等。会话注册超时的顺序/负载原因未定。
@@ -1976,5 +1978,32 @@
 - 现象：在隔离的 macOS home 运行 `uv run python contract/e2e/run-pac-workflow.py`，首图 `isolated-chain` 的 build 节点在 30 秒时以 `pac:deadline-expired` 失败。worker 回执显示已启动并完成原生 thread/start，未观测到 turn/start。watchdog 随后记录该节点工作消息到期。
 - 影响：本机脚本在第一张图退出，后续 routine 断言和串行入口里的跨节点场景无法执行。真实 provider 和其他平台的影响尚待核实。
 - 规避：分别运行 `contract/e2e/run-pac-cross-node.py` 与本机末绑定进程验收来核对对应场景。本机首图仍须沿原入口验证。
-- 决定与依据：待查。RD01 `57d0ce0f`、RD02 `538271a9`、RD03 `add6d7e3` 三次在同一节点以相同原因到期。RD03 单独运行跨节点脚本通过，本机直接验收也观察到自有进程退出、借用进程存活。复验记录见 [#161](https://github.com/Hyprial/mobe/pull/161)。
+- 决定与依据：待查。RD01 `57d0ce0f`、RD02 `538271a9`、RD03 `add6d7e3` 三次在同一节点以相同原因到期。RD03 单独运行跨节点脚本通过，本机直接验收也观察到自有进程退出、借用进程存活。复验记录见 PR #161。
 - 跟踪：由 #161 作者保留复现和日志，PAC 与本机消息接收路径的根因待定位。
+
+## KP-190 tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名
+
+- 现象：`contract/tailnet-credentials/golden/local-enroll-v1.json` 的四个十六进制字段（`requestHex`、`responseHex`、`businessRejection.requestHex`、`businessRejection.responseHex`）解码后，版本串与签名后的凭据里仍是改名前的产品名，共 6 处：传输版本串在每个字段各 1 处，`responseHex` 里另有凭据版本串与关联版本串各 1 处。同一个文件的明文部分（`association.version`）已是新名。
+- 影响：产品改名时派生了新的版本串，这份 golden 不再是现行报文的样本。它是一份历史记录，产品不读它；没有测试按名读取它。对照它去理解现行报文会得到错误的版本串。
+- 规避：需要现行报文样本时，不要用这份 golden；以 `src/mobe/identity/` 里的版本常量为准。改名收尾时对全仓库做过一次十六进制与 base64 解码扫描：解码后仍带旧产品名的只剩这一个文件（4 个字段、6 处）。
+- 决定：不修。报文带签名，签名用的私钥从未入库（`contract/tailnet-credentials/README.md` 记的是「private keys remain under /tmp」），所以改不了版本串再重签；把十六进制里的产品名直接替换会留下一份签名对不上的样本。
+- 依据：产品改名（2026-12-03，`docs/design/product-rename-mobe-2026-12-03.md`）；t1rd 代表负责人裁定（2026-12-03）：这类签名覆盖旧域名、又无法重签的样本登记为已知问题，不卡改名合入。文本规则够不到十六进制编码的内容，所以它不在防回流门的白名单里：门按明文扫描，这个文件里没有明文旧名。
+- 负责人：rename 线登记；裁定归负责人。下次有人能重新采集本地登记报文时，用新版本串重新生成这份 golden 并删除本条。
+
+## KP-191 `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库
+
+- 现象：`scripts/verify/` 的 `intggate.sh`、`onbranch.sh`、`postmerge.sh`、`premerge.sh`、`tagaccept.sh` 里各写死了一个 Forgejo 仓库：组织是 Forgejo 上的旧组织，仓库名是产品更早的名字（改名前 `devcheck.sh` 的默认值也是它）。其中 `intggate.sh` 可以用环境变量 `INTG_REPO` 覆盖，其余 4 个不能。`devcheck.sh` 的默认值已改为现仓库（见该脚本头部的决定记录）。
+- 影响：这些仪器靠 `tea api` 读 Forgejo、靠 `docker` 读 Forgejo 的任务日志（`tagaccept.sh`）。Forgejo 已归档（R9），按读码它们在现行 checkout 上取不到读数、给不出判决；**实际运行未测（BLOCKED）**：需要已登录的 `tea` 与 Forgejo 容器，这两样在归档后都不再提供。它们不在任何 CI 工作流里（`.github/workflows/` 没有调用），所以合并门不受影响。`scripts/verify/README.md` 仍把它们列为现行工具，`INTG_REPO` 的默认值也还写着旧仓库。
+- 规避：改用 GitHub 上的对应读数（PR 页、Actions 页、分支保护页）；`intggate.sh` 可设 `INTG_REPO`，但读数仍来自 Forgejo，设了也解决不了。
+- 决定：待裁定。2026-12-03 的裁定只点了 `devcheck.sh`（t1rd：「scripts/verify/ 不动是针对 request contract 门的冻结快照讲的」），其余 5 个是随 Forgejo 一起退役、还是逐个把默认值改到现仓库，由负责人决定。裁定之前它们保持原字节：这些写法是受保护的 Forgejo 历史引用（R9），改名规则不动它们。
+- 依据：`scripts/verify/README.md`；`docs/design/product-rename-mobe-2026-12-03.md` R9；改名 PR #152。
+- 负责人：rename 线登记；裁定归负责人，裁定后在本条补上执行的线。
+
+## KP-192 服务管理测试的夹具用真实家目录做「假」家目录，用户名恰为旧产品名时 `installed` 误报
+
+- 现象：`tests/daemon/application/composition/service/test_service_supervision.py` 的 `_systemd_manager` 给 `ServiceManager` 传的 `service_home` 是写死的 `/home/<旧产品名>`，不是 `tmp_path`。`test_exit_four_without_any_fragment_output_reports_not_loaded` 断言 `status.installed is False`，而 `installed` 的定义是单元文件是否存在于磁盘（`manager.status()` 里 `self.unit_path.is_file()`）。在一台用户名就是这个旧产品名、并且装过旧名 systemd 用户单元的机器上，这个文件真实存在，断言失败。改名把夹具里的字面值换成了新名字，那个目录在现有机器上不存在，测试转绿。
+- 影响：这个测试的结果取决于运行它的机器。旧名下已实测：在一台用户名是旧产品名、旧单元装在 `~/.config/systemd/user/` 下的机器上，dev 基线全量运行里它失败。新名下是推断、未实测（NOT_RUN）：代码路径没有变，在一台用户名是新名字、同样装了新单元的机器上会以同样的方式失败。改名只是把夹具里的字面值换成了新名字，隐患原样保留：`_systemd_manager` 仍然指向一个写死的真实路径，而不是临时目录。受影响的只有经由 `_systemd_manager` 的这一个测试；同文件其它断言 `installed is False` 的测试都以 `tmp_path` 作 `service_home`，不受影响。它只做存在性探测（`is_file()`），不写；`status()` 对外的两条命令都经打桩的 runner，不会真的调用 `systemctl` 或 `loginctl`。
+- 规避：在这类机器上跑这个文件时，把这一次失败当作已知误报；判定时以 `loaded` 与 `status()` 的其余字段为准。
+- 决定：暂不修，不在改名 PR 里修。修法是让 `_systemd_manager` 像 `test_a_derived_home_addresses_its_own_unit_everywhere` 那样接受 `tmp_path`，但它改变的是 dev 上既有测试的夹具，按线归属应由服务管理（service）线或负责人安排，不并入改名。发现于改名前后的全量对比：这一条在 dev 基线上失败、在改名分支上通过，是三个「失败消失」之一，记录在此以免被误读成改名修好了产品缺陷——产品代码没有变，`unit_path()` 一直按传入的 `service_home` 解析，这是对的。
+- 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/daemon/impl/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录。
+- 负责人：rename 线登记；修复归服务管理线，由负责人指派。

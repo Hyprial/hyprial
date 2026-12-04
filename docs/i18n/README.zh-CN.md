@@ -31,7 +31,7 @@ Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 mobe 是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
 它让每个人和每个 agent 都有持久身份、可靠的收件箱、共享的工作流，以及关掉终端后仍会继续运行的
-routine。命令行工具、Python 包和本仓库名为 `mobe`。
+routine。
 
 你继续使用已有的工具：**connector** 把 Claude Code、Codex、Pi、DSH 等 harness 接进来，
 **adapter** 把 Lark（飞书）等人的沟通渠道接到同一张网络。每台机器运行一个 **daemon**，

@@ -1,4 +1,14 @@
-"""Negative controls for the conservative IPC-to-network reachability gate."""
+"""Negative controls for the conservative IPC-to-network reachability gate.
+
+Decision (2026-12-03, product rename): ``PRE_RENAME_FINGERPRINTS`` are the
+fingerprints of the baseline as it stood under the previous product name
+(``origin/dev`` at the rename, the merge parent ``0ca475467e``), in file order.
+A fingerprint is the sha256 of the ``root``, ``caller`` and ``boundary`` names,
+so it changes when the package does.  ``PRE_RENAME_REFS`` names the refs that
+may hold the pre-rename baseline, tried in order: the first parent of a
+pull-request merge commit on a shallow CI runner, the base branch on a full
+clone, the merge parent of the rename in history.
+"""
 
 from __future__ import annotations
 
@@ -237,3 +247,93 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     assert [row["caller"] for row in report["violations"]] == [
         "mobe.daemon.impl.dispatch.remote.RemoteWorkflow.admit"
     ]
+
+
+PRE_RENAME_FINGERPRINTS = (
+    "af1cbdc7961d670b46bb7760453d3d8c400f8aa631d0d300276c48aa9de6e98f",
+    "b9cdbd2f05f04a8cdfa1712d259ad0370c9b0154fc9fa4953c73580abc3964f0",
+    "bd3eae46fdaeac0172f0ba2a1a849b1c2779826bc2a9b719eca1a73bce52bb43",
+    "278606fdffc9168511b2ec9dfb8a7a14601f9091aad301bbe661b1e17fc2fefc",
+    "03f918b356762caf9f2972006a3490f1df8a53279903bf8c190b60504d50bc6b",
+    "f609ec2d8bdabc2a991fb41ffcb263576b11f030788dccde773fcbc473eabe07",
+    "98b357e4ba685ff9be5789463465df4bc29348179195aa4bce6ffff0cacfbd28",
+    "8efad6bd5c5431f1796856b423d2acb6521358e345ce5279d01b79c0fccbb447",
+    "b848a335dd9c4043c658f58dce5316e84bae1a57fae1113df45a11055213a867",
+    "b19078a7b9dd5c8a48c49f36a73d983be007c8400b788b26521fcd207fb811cf",
+    "1655d9c50dc176cbefc7bee2d889d9f3c4e177ebd03fc00cd3fe61d9ae25caad",
+    "357f257e239c65932a6f3f58720e5ae2d8686ecbf010bc552104b522f0f9deb9",
+    "c8724abf52364d83d13225e7cb3157fa59574c4af00430529ec56d4c66b82e33",
+    "ea341752b850bf46ea85729dad1b6a605b8a7171bd317e040cf63191b2d01a05",
+    "b5d3146a97ac95d37bd7e5c9417aa9a0e6796d40f5f00aa45302837100a35723",
+    "244b6f583a0b1274fceeb0e2e11a0aae19a6339f45defce1849db5f31511bace",
+    "cb408e0789015247e6657da953e3d5b98fbde7fdf9db89821ae67787ace9edfc",
+)
+BASELINE = ROOT / "scripts/ci/network-reachability-baseline.json"
+PRE_RENAME_REFS = ("HEAD^1", "origin/dev", "0ca475467e")
+
+
+def _rename_rules():
+    spec = importlib.util.spec_from_file_location(
+        "network_reachability_rename_rules", ROOT / "scripts/rename/impl/rules.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _renamed_fingerprint(row: dict[str, str], rules) -> str:
+    """The fingerprint of one pre-rename row once its three names are renamed."""
+
+    root, _ = rules.apply_rules(row["root"])
+    caller, _ = rules.apply_rules(row["caller"])
+    boundary, _ = rules.apply_rules(row["boundary"])
+    return GATE._fingerprint(root, caller, boundary)
+
+
+def test_the_baseline_fingerprints_are_the_renamed_pre_renamed_ones() -> None:
+    """Decision (2026-12-03, product rename): the 17 anchors are kept as a pair.
+
+    The fingerprints in ``96196fd1d8`` were recomputed without review.  A
+    fingerprint is the digest of three names that all hold the package name,
+    so each of the 17 moved with the rename.  The previous fingerprints stay
+    here as the pre-rename anchor.  Where a pre-rename baseline is at hand,
+    every one of its rows renamed through the rename's rules must give the
+    fingerprint of the current row in the same place, with no row added or
+    lost.  A shallow runner without such an object checks the current file
+    against itself and its digests against the anchor instead of skipping.
+    """
+
+    rules = _rename_rules()
+    current = json.loads(BASELINE.read_text())["violations"]
+    current_fingerprints = tuple(row["fingerprint"] for row in current)
+
+    assert len(current) == len(PRE_RENAME_FINGERPRINTS) == 17
+    assert not set(current_fingerprints) & set(PRE_RENAME_FINGERPRINTS)
+    for row in current:
+        assert row["fingerprint"] == GATE._fingerprint(row["root"], row["caller"], row["boundary"])
+        for key in ("root", "caller", "boundary", "boundarySite"):
+            renamed, replaced = rules.apply_rules(row[key])
+            assert (renamed, replaced) == (row[key], 0)
+
+    pre_renamed = None
+    for ref in PRE_RENAME_REFS:
+        shown = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{ref}:{BASELINE.relative_to(ROOT).as_posix()}"],
+            check=False,
+            capture_output=True,
+        )
+        if shown.returncode == 0 and b"hyp" + b"rial." in shown.stdout:
+            pre_renamed = json.loads(shown.stdout)["violations"]
+            break
+    if pre_renamed is None:
+        return
+    assert tuple(row["fingerprint"] for row in pre_renamed) == PRE_RENAME_FINGERPRINTS
+    assert [
+        _renamed_fingerprint(row, rules) for row in pre_renamed
+    ] == list(current_fingerprints)
+    for old, new in zip(pre_renamed, current, strict=True):
+        assert old["fingerprint"] != new["fingerprint"]
+        for key in ("root", "caller", "boundary", "boundarySite"):
+            assert rules.apply_rules(old[key])[0] == new[key]

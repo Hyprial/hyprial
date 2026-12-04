@@ -15,8 +15,8 @@ docs/design/cell-thread-conversation-model-2026-11-03.md（11-03 的原始设计
 
 | 术语 | 定义 | 退役/易混淆 | 锚点 |
 |---|---|---|---|
-| mobe | 本产品的正式名称（Allen 2026-11-24 定名，2026-11-30 品牌拆分后生效）；一律小写，句首也小写；副标 *mesh of beings*；产品品牌为 Living Cells，吉祥物写作 mobé | 不是 Hyprial（公司品牌）；改名不涉及 CLI 与 Python 包 `mobe`、仓库 `Hyprial/mobe`、`dl.hyprial.com` 与 `MOBE_*` 环境变量 | README.md、docs/design/mobe-logo/README.md |
-| Hyprial | 公司品牌（拟像未来），mobe 的出品方与法律主体 | 不是产品名；Hyprial 的 HYP 标志不用于 mobe；命令、包名与仓库名中的 `hyprial` 是技术标识，不是品牌称呼 | README.md |
+| mobe | 本产品的正式名称（Allen 2026-11-24 定名，2026-11-30 品牌拆分后生效）；一律小写，句首也小写；副标 *mesh of beings*；产品品牌为 Living Cells，吉祥物写作 mobé | 不是 Hyprial（公司品牌）；命令、Python 包与仓库都已是 `mobe`（2026-12-03 产品改名），`MOBE_*` 环境变量同名；仓库为 `Hyprial/mobe`，下载域名仍是公司的 `dl.hyprial.com` | README.md、docs/design/mobe-logo/README.md |
+| Hyprial | 公司品牌（拟像未来），mobe 的出品方与法律主体 | 不是产品名；Hyprial 的 HYP 标志不用于 mobe；小写 `hyprial` 不再是命令、包或仓库的名字，只留在公司标识（域名、反向域名前缀、GitHub 组织）与历史记录中 | README.md |
 | daemon | 持有传输会话、durable inbox、路由与受管运行时状态的长驻进程；消息与恢复的权威边界 | 不是"server"（去中心，无中心服务器） | src/mobe/daemon/ |
 | host | 运行一个 mobe daemon 的环境（一个 mobe home + 其 daemon）；agent 住在 host 上、在 host 之间 move，host 决定是否接纳外来 agent。用户可见的唯一称呼 | ~~node~~、~~machine~~、~~device~~（均改为 host，Allen 2026-10-27）；只作名词，不作动词；不等于网络主机名 | docs/design/daemon-request/handoff-2026-10-27.md §7 |
 | harness | 运行 AI agent 的宿主程序（Claude Code、Codex、Pi 等） | 不指本仓代码本身 | src/mobe/daemon/impl/harnesses/ |

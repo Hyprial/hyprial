@@ -1544,27 +1544,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hyprial-desktop"
-version = "0.2.0"
-dependencies = [
- "hyprial-shell-launcher",
- "open",
- "tauri",
- "tauri-build",
- "tauri-plugin-single-instance",
-]
-
-[[package]]
-name = "hyprial-shell-launcher"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "url",
-]
-
-[[package]]
 name = "iana-time-zone"
 version = "0.1.65"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2095,6 +2074,28 @@ checksum = "20521a903f02b0a573cd6840e9d0a5a0cc043d361fe924092cd70f8556cc9c4a"
 dependencies = [
  "libc",
  "wasi",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "mobe-desktop"
+version = "0.2.0"
+dependencies = [
+ "mobe-shell-launcher",
+ "open",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-single-instance",
+]
+
+[[package]]
+name = "mobe-shell-launcher"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "url",
  "windows-sys 0.61.2",
 ]
 
