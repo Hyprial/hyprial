@@ -38,6 +38,7 @@ from mobe.core.engine.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
+from mobe.core.edge.adapters.storage.bundle_stream.interface import unpack_stream
 from mobe.core.edge.adapters.transport.transport import KeySpace
 from mobe.core.app.daemon_wiring import daemon_dependencies
 
@@ -98,6 +99,7 @@ def test_start_purges_staging_and_registers_the_handler(app: DaemonApplication) 
         KeySpace().agent_teleport_all(NODE)
     ]
     assert app._teleport_target.registration is session.registrations[0]
+    assert app._teleport_target.service._unpack_stream is unpack_stream
 
 
 def test_registered_service_speaks_for_this_daemon(

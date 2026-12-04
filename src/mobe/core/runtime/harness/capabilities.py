@@ -6,8 +6,8 @@ actually do tonight.  Consumers query this table instead of scattering
 phase means changing this table and its tests in the same PR, so capability
 changes are explicit and reviewable.
 
-Terminology: a *harness* is the agent runtime (claude=cc, pi, codex, jev); a
-*provider* is a model vendor and never appears here.
+A harness declares its support by mode. Explicit launch model selections
+use the runtime's model selection validator.
 """
 
 from __future__ import annotations
@@ -312,6 +312,24 @@ def support(
     """One capability's support, or None for an unknown kind/mode/capability."""
 
     return _DECLARATIONS.get((harness, headless), {}).get(capability)
+
+
+def launch_model_selection_error(
+    harness: str,
+    model_vendor: str | None,
+    model: str | None,
+    *,
+    context: str | None = None,
+) -> str | None:
+    """Return the diagnostic for an invalid explicit launch selection."""
+
+    from .model_provider import ModelProviderError, validate_model_selection
+
+    try:
+        validate_model_selection(harness, model_vendor, model, context=context)
+    except ModelProviderError as error:
+        return str(error)
+    return None
 
 
 def concurrency(harness: str, *, headless: bool) -> HarnessConcurrency:

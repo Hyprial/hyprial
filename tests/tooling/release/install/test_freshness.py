@@ -14,8 +14,8 @@ def test_sequential_stale_retry_cannot_roll_back_manifest(wheels, source_repo, t
     old, new = tmp_path / "old", tmp_path / "new"
     old.mkdir()
     new.mkdir()
-    distribution(old, f"0.0.1+g{source_repo.old[:7]}")
-    distribution(new, f"0.0.2+g{source_repo.new[:7]}")
+    distribution(old, track, source_repo.old)
+    distribution(new, track, source_repo.new, base="0.0.2")
     source_repo.move(track, source_repo.new, annotated=annotated)
     wheels["publish"](new, track, CREDS, source_sha=source_repo.new, endpoint=s3.url, public_base=s3.url)
     latest = dict(s3.objects)
@@ -31,7 +31,7 @@ def test_sequential_stale_retry_cannot_roll_back_manifest(wheels, source_repo, t
 def test_mid_upload_move_preserves_manifest(wheels, source_repo, tmp_path, s3, monkeypatch, track, annotated):
     import r2_upload
 
-    names = distribution(tmp_path, f"0.0.1+g{source_repo.old[:7]}")
+    names = distribution(tmp_path, track, source_repo.old)
     prefix = f"wheel/{track}/"
     s3.objects[prefix + "SHA256SUMS"] = b"previous manifest\n"
     original = r2_upload.verify_public
@@ -51,7 +51,7 @@ def test_mid_upload_move_preserves_manifest(wheels, source_repo, tmp_path, s3, m
 
 @pytest.mark.parametrize("failure", ["missing", "unreachable"])
 def test_unresolvable_track_has_no_uploads(wheels, source_repo, tmp_path, s3, failure):
-    distribution(tmp_path)
+    distribution(tmp_path, "internal", source_repo.old)
     if failure == "missing":
         source_repo.git("push", "origin", ":refs/tags/internal")
     else:
@@ -64,7 +64,7 @@ def test_unresolvable_track_has_no_uploads(wheels, source_repo, tmp_path, s3, fa
 def test_manifest_retry_rechecks_track_after_backoff(wheels, source_repo, tmp_path, s3, monkeypatch):
     import r2_upload
 
-    distribution(tmp_path)
+    distribution(tmp_path, "internal", source_repo.old)
     key = "wheel/internal/SHA256SUMS"
     s3.objects[key] = b"previous manifest\n"
     s3.fail_put = key

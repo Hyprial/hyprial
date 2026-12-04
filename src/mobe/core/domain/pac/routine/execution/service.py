@@ -61,7 +61,7 @@ from mobe.core.domain.pac.routine.execution.registry  import (
     RoutinePacEffect,
 )
 from mobe.core.domain.pac.routine.execution.registry.effects import ClaimRoutineStart, RoutineStartAdmission
-from mobe.core.domain.pac.routine.contracts.schema  import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.contracts.schema  import RoutineLoader, RoutineSchemaError
 from mobe.core.domain.pac.routine.execution.source  import (
     FilePacJournal,
     PacJournalV2,
@@ -146,6 +146,7 @@ class RoutineFacade:
         pac: PacPort,
         alarm: AlarmSink,
         state_dir: Path,
+        load_authored: RoutineLoader,
         clock_ms: Callable[[], int] | None = None,
         source_query: SourceQuery | None = None,
         pac_journal: PacJournalV2 | None = None,
@@ -157,6 +158,7 @@ class RoutineFacade:
         actor_host: ActorHost | None = None,
     ) -> None:
         self._pac = pac
+        self._load_authored = load_authored
         self._binding_key = binding_key
         self._alarm = alarm
         self._migrate_address = migrate_address
@@ -211,6 +213,7 @@ class RoutineFacade:
             registry = RoutineRegistry(
                 store=store,
                 generation=generation,
+                load_authored=self._load_authored,
                 publish=self._publish,
                 clock_ms=self._clock_ms,
                 migrate_address=self._migrate_address,
@@ -484,7 +487,7 @@ class RoutineFacade:
         schema_error: str | None = None
         spec = None
         try:
-            spec = load_routine_text(
+            spec = self._load_authored(
                 row.yaml_text, label=f"stored routine {row.name}"
             )
             produces = spec.produces

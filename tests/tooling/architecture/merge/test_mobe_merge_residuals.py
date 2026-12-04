@@ -235,6 +235,35 @@ def test_unknown_untracked_native_source_is_scanned_and_rejected(
     assert "residues=1" in output
 
 
+def test_exact_organization_secret_is_classified_separately(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    guard, _ = _workspace_guard(tmp_path, monkeypatch)
+    relative = "ci.yml"
+    secret = f"{OLD_UPPER}_DEEPSEEK_API_KEY"
+    _write(tmp_path, relative, f"token: ${{{{ secrets.{secret} }}}}\n")
+
+    assert guard.main([]) == 0
+    assert "residues=0 failures=0" in capsys.readouterr().out
+
+    lookalikes = (
+        f"{OLD_UPPER}_OTHER_API_KEY",
+        f"{secret}_OTHER",
+        f"PREFIX_{secret}",
+        f"{OLD.capitalize()}_DEEPSEEK_API_KEY",
+    )
+    with (tmp_path / relative).open("a", encoding="utf-8") as stream:
+        stream.write("\n".join(lookalikes) + "\n")
+
+    assert guard.main([]) == 1
+    output = capsys.readouterr().out
+    residues = [line for line in output.splitlines() if line.startswith("RESIDUE ")]
+    assert residues == [
+        f"RESIDUE {relative}:{line} {spelling}: not in the allowlist"
+        for line, spelling in enumerate((OLD_UPPER, OLD_UPPER, OLD_UPPER, OLD.capitalize()), start=2)
+    ]
+
+
 def test_deleted_tracked_source_is_not_worktree_scope(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

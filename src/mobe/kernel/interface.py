@@ -146,6 +146,7 @@ from mobe.kernel.impl.contracts.execution.session import (
     SESSION_CARRIER_SOURCES,
     session_fetch_params,
 )
+from mobe.kernel.impl.contracts.execution.worker_session import read_worker_session_claim
 from mobe.kernel.impl.contracts.pac_gc import (
     PAC_GC_INTERVAL_SECONDS,
     PAC_GC_JITTER_RATIO,
@@ -195,13 +196,6 @@ from mobe.kernel.impl.facts.lifecycle_vocab import (
     LifecycleMutationCompleted,
     LifecycleMutationRequest,
     MutationProvenance,
-)
-from mobe.kernel.impl.facts.pac_dispatch_vocab import (
-    DEADLINE_NODE,
-    operation_key,
-    STATE_DONE,
-    STATE_ESCALATED,
-    WORK_NODE,
 )
 from mobe.kernel.impl.facts.tier_vocab import (
     _candidate,
@@ -477,7 +471,6 @@ __all__ = [
     "daemon_socket_absent",
     "daemon_socket_path",
     "DangerousArg",
-    "DEADLINE_NODE",
     "DEFAULT_GIT_URL",
     "default_mobe_home",
     "darwin_group_has_live_members",
@@ -628,7 +621,6 @@ __all__ = [
     "MutationProvenance",
     "OFFICIAL_GIT_URL",
     "ObserverHook",
-    "operation_key",
     "ORGFS_CONTENT_PENDING",
     "ORGFS_URI_PREFIX",
     "orgfs_web_url",
@@ -670,6 +662,7 @@ __all__ = [
     "private_metadata_violation",
     "private_tree_violation",
     "read_private_file",
+    "read_worker_session_claim",
     "secure_private_directory",
     "write_private_file_atomic",
     "hidden_subprocess_kwargs",
@@ -705,8 +698,6 @@ __all__ = [
     "short_actor_name",
     "stamp_std_streams",
     "STATE_AUTHORITY",
-    "STATE_DONE",
-    "STATE_ESCALATED",
     "SupervisionPolicy",
     "SupportLevel",
     "TARGET_KIND_AGENT",
@@ -730,7 +721,6 @@ __all__ = [
     "validate_method_example_set",
     "validate_method_example_sets",
     "windows_process_identity",
-    "WORK_NODE",
     "WorkerBinding",
     "WorkerChannelError",
     "worker_cleanup_complete_event_payload",

@@ -42,5 +42,5 @@ jobs:
       - name: Evaluate or record the author's explanation
         env:
           GH_TOKEN: ${{ github.token }}
-          DEEPSEEK_API_KEY: ${{ github.event_name != 'issue_comment' && secrets.HYPRIAL_DEEPSEEK_API_KEY || '' }}
+          DEEPSEEK_API_KEY: ${{ github.event_name != 'issue_comment' && secrets[format('{0}_DEEPSEEK_API_KEY', github.repository_owner)] || '' }}
         run: uv run --no-project --python 3.12 python -I scripts/ci/architecture_review.py
