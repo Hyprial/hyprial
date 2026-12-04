@@ -22,7 +22,7 @@ from mobe.cli.runtime import CliRuntime
 from mobe.cli.commands.common import support as _cli_support
 
 ROOT = Path(__file__).resolve().parents[4]
-CLI_RUNTIME = ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "runtime"
+CLI_RUNTIME = ROOT / "src" / "mobe" / "cli" / "runtime"
 
 
 def test_a_bc_family_registers_and_uses_only_the_public_runtime() -> None:
@@ -152,6 +152,7 @@ def test_registration_module_does_not_import_the_process_entry() -> None:
             imported.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module)
+    assert "mobe.cli.runtime.composition" in imported
     assert not {module for module in imported if "runtime.entry" in module}
 
 

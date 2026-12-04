@@ -46,7 +46,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.d5fzl7j5u5tggtslc7hrxd723q",
+      "agentId": "a.drznbcruiwqnwun6ihze7i4egy",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -84,7 +84,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "c6d8d6dfbac2d5f136fcc735dfe76320",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
        "revision": 4
       }
@@ -124,7 +124,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.u4i7jmpyp4wpl64m3g4fikxwxe",
+      "agentId": "a.wy2q6y7az5dpcp4radhn34gvi4",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -162,7 +162,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "2001edd7c2dec5329bf1a25f2435773a",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
        "revision": 4
       }
@@ -202,7 +202,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.w3hpft2evf5hzrpfb5bezwmaxy",
+      "agentId": "a.wztf7chvdlusl65cnth7cuvtim",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -240,7 +240,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "02ba9a70b26e81107837e023b0d12572",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
        "revision": 4
       }
@@ -296,7 +296,7 @@
      "createdAtMs": 1800000000000,
      "hosted": false,
      "hostedBy": null,
-     "agentId": "a.d5fzl7j5u5tggtslc7hrxd723q",
+     "agentId": "a.drznbcruiwqnwun6ihze7i4egy",
      "displayName": null,
      "status": "online",
      "harness": "claude",
@@ -329,7 +329,7 @@
        "quietAfterMs": null
       },
       "lastKnown": null,
-      "runtimeIncarnation": "c6d8d6dfbac2d5f136fcc735dfe76320",
+      "runtimeIncarnation": "<runtime-incarnation:str>",
       "epoch": "<uuid4#1>",
       "revision": 5
      }
@@ -386,7 +386,7 @@
      "createdAtMs": 1800000000000,
      "hosted": false,
      "hostedBy": null,
-     "agentId": "a.vfmppvk5idrfxsxx3eccqy3k64",
+     "agentId": "a.2ambv6wfnqjl3g3rbsv5yxx7bi",
      "displayName": null,
      "status": "offline",
      "harness": null,
@@ -419,7 +419,7 @@
        "quietAfterMs": null
       },
       "lastKnown": null,
-      "runtimeIncarnation": "8b38508322481122e42f53e7d1447e1d",
+      "runtimeIncarnation": "<runtime-incarnation:str>",
       "epoch": "<uuid4#1>",
       "revision": 6
      }
@@ -485,7 +485,7 @@
      "createdAtMs": 1800000000000,
      "hosted": false,
      "hostedBy": null,
-     "agentId": "a.vfmppvk5idrfxsxx3eccqy3k64",
+     "agentId": "a.2ambv6wfnqjl3g3rbsv5yxx7bi",
      "displayName": null,
      "status": "offline",
      "harness": null,
@@ -518,7 +518,7 @@
        "quietAfterMs": null
       },
       "lastKnown": null,
-      "runtimeIncarnation": "8b38508322481122e42f53e7d1447e1d",
+      "runtimeIncarnation": "<runtime-incarnation:str>",
       "epoch": "<uuid4#1>",
       "revision": 7
      }
@@ -583,7 +583,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.d5fzl7j5u5tggtslc7hrxd723q",
+      "agentId": "a.drznbcruiwqnwun6ihze7i4egy",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -621,7 +621,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "c6d8d6dfbac2d5f136fcc735dfe76320",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -661,7 +661,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.u4i7jmpyp4wpl64m3g4fikxwxe",
+      "agentId": "a.wy2q6y7az5dpcp4radhn34gvi4",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -699,7 +699,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "2001edd7c2dec5329bf1a25f2435773a",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -730,7 +730,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.vfmppvk5idrfxsxx3eccqy3k64",
+      "agentId": "a.2ambv6wfnqjl3g3rbsv5yxx7bi",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -768,7 +768,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "8b38508322481122e42f53e7d1447e1d",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -808,7 +808,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.w3hpft2evf5hzrpfb5bezwmaxy",
+      "agentId": "a.wztf7chvdlusl65cnth7cuvtim",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -846,7 +846,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "02ba9a70b26e81107837e023b0d12572",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -870,7 +870,7 @@
    "result": {
     "ok": true,
     "cell": {
-     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
+     "cellId": "c.6mq3yxoxrsmy5sencoz22s4pvq",
      "revision": 1,
      "members": [
       {
@@ -881,13 +881,13 @@
      "params": {}
     },
     "snapshot": {
-     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
+     "cellId": "c.6mq3yxoxrsmy5sencoz22s4pvq",
      "epoch": "ce-00000000000000000001-<uuid4#2>",
      "sequence": 1,
      "revision": 1,
      "effectiveRevision": 1,
-     "observedDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
-     "effectiveDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
+     "observedDocumentDigest": "5848486a7188deb9ba3a0ab3a47b692273215969ea1a4b05626865a9a10f3d2c",
+     "effectiveDocumentDigest": "5848486a7188deb9ba3a0ab3a47b692273215969ea1a4b05626865a9a10f3d2c",
      "entryMember": "agent:op:node-1:delta",
      "state": "active",
      "reason": null,
@@ -945,7 +945,7 @@
    },
    "result": {
     "ok": true,
-    "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
+    "cellId": "c.6mq3yxoxrsmy5sencoz22s4pvq",
     "revision": 2,
     "appliedRevision": 1,
     "state": "active"
@@ -962,7 +962,7 @@
    "result": {
     "ok": true,
     "cell": {
-     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
+     "cellId": "c.6mq3yxoxrsmy5sencoz22s4pvq",
      "revision": 2,
      "members": [
       {
@@ -985,13 +985,13 @@
      }
     },
     "snapshot": {
-     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
+     "cellId": "c.6mq3yxoxrsmy5sencoz22s4pvq",
      "epoch": "ce-00000000000000000001-<uuid4#2>",
      "sequence": 1,
      "revision": 1,
      "effectiveRevision": 1,
-     "observedDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
-     "effectiveDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
+     "observedDocumentDigest": "5848486a7188deb9ba3a0ab3a47b692273215969ea1a4b05626865a9a10f3d2c",
+     "effectiveDocumentDigest": "5848486a7188deb9ba3a0ab3a47b692273215969ea1a4b05626865a9a10f3d2c",
      "entryMember": "agent:op:node-1:delta",
      "state": "active",
      "reason": null,

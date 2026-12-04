@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-DELIVERY = ROOT / "src" / "mobe" / "daemon" / "impl" / "delivery"
+DELIVERY = ROOT / "src/mobe/core/domain/messaging/delivery"
 FORBIDDEN = (
     "mobe.core.edge.adapters.storage.replicated_spaces",
     "mobe.core.domain.cells",
@@ -52,11 +52,13 @@ def _violations(source: str) -> set[str]:
 
 
 def _modules() -> list[Path]:
-    return sorted(DELIVERY.rglob("*.py"))
+    paths = sorted(DELIVERY.rglob("*.py"))
+    assert paths, DELIVERY
+    return paths
 
 
 def test_the_package_exists_with_its_public_faces() -> None:
-    names = {path.name for path in _modules()}
+    names = {path.relative_to(DELIVERY).as_posix() for path in _modules()}
     assert {"__init__.py", "ports.py"} <= names
 
 

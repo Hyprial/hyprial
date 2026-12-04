@@ -177,6 +177,9 @@ class _InlineLifecycleManager:
     def wait(self, operation_id: str, _timeout: float) -> LifecycleResult:
         return self._results[operation_id]
 
+    def read_runtime_receipts(self):
+        return {}, {}
+
     def drain(self, _timeout: float) -> bool:
         # Every operation settles synchronously in submit().
         return True
