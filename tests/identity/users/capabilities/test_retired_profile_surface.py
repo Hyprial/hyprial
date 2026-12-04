@@ -1,8 +1,8 @@
 """S3c: the user profile, users.json readers and the squire probe label are gone.
 
 Decision notes: ``users.json`` may be named only by
-``identity/impl/onboarding/home_binding.py`` (the list of business files an
-adopted home leaves alone); nothing reads it.  The scan is textual on purpose:
+``core/domain/cells/kinds/user/onboarding/home_binding.py`` (the stat-only
+list of business files an adopted home leaves alone). The scan is textual on purpose:
 it also catches a reader hidden behind a variable or a docstring-only mention
 that is really a path builder.
 """
@@ -20,7 +20,7 @@ import mobe.identity
 import mobe.kernel
 
 SOURCE_ROOT = Path(mobe.__file__).resolve().parent
-USERS_JSON_ALLOWED = {Path("identity/impl/onboarding/home_binding.py")}
+HOME_BINDING = Path("core/domain/cells/kinds/user/onboarding/home_binding.py")
 
 
 def product_files() -> list[Path]:
@@ -78,18 +78,17 @@ def test_the_capability_store_module_is_the_one_survivor_of_users() -> None:
 
 
 def test_only_home_binding_names_users_json() -> None:
-    offenders = sorted(
-        str(path.relative_to(SOURCE_ROOT))
+    hits = [
+        path.relative_to(SOURCE_ROOT)
         for path in product_files()
         if "users.json" in path.read_text(encoding="utf-8", errors="ignore")
-        and path.relative_to(SOURCE_ROOT) not in USERS_JSON_ALLOWED
-    )
+    ]
 
-    assert offenders == []
+    assert hits == [HOME_BINDING]
 
 
 def test_home_binding_only_lists_users_json_as_a_file_to_leave_alone() -> None:
-    path = SOURCE_ROOT / "identity/impl/onboarding/home_binding.py"
+    path = SOURCE_ROOT / HOME_BINDING
     text = path.read_text(encoding="utf-8")
 
     assert text.count("users.json") == 1
