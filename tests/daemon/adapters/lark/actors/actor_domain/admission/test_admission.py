@@ -3,13 +3,13 @@ from __future__ import annotations
 import threading
 import time
 import pytest
-from hyprial.kernel import ActorState
-from hyprial.daemon.impl.adapters.lark import ActorTarget, HarnessDelivery
-from hyprial.daemon.impl.adapters.lark.contracts.errors import AdapterStartError
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.adapters.lark.ports.ports import AdapterMutationCompleted, StartAdapterCommand
-from hyprial.kernel import PortAdmission
-from hyprial.kernel import ChannelConfiguration, LarkGatewayConfig
+from mobe.kernel import ActorState
+from mobe.daemon.impl.adapters.lark import ActorTarget, HarnessDelivery
+from mobe.daemon.impl.adapters.lark.contracts.errors import AdapterStartError
+from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.daemon.impl.adapters.lark.ports.ports import AdapterMutationCompleted, StartAdapterCommand
+from mobe.kernel import PortAdmission
+from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 
 from ..support import (
     _DesiredState,

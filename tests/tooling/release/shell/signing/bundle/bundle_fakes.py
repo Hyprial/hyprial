@@ -1,7 +1,7 @@
-"""Fake macOS tools and a synthetic HyprialOS.app for sign_bundle.py.
+"""Fake macOS tools and a synthetic mobe.app for sign_bundle.py.
 
 ``sign_bundle.py`` takes every tool from ``/usr/bin:/bin:/usr/sbin:/sbin``
-unless the test-only variable ``HYPRIAL_SIGN_BUNDLE_TOOL_PATH`` names a PATH
+unless the test-only variable ``MOBE_SIGN_BUNDLE_TOOL_PATH`` names a PATH
 to use instead (the same pattern as ``identity_fakes``). ``Bench`` builds that
 PATH from scratch: one fake written in Python stands in for ``codesign``,
 ``security``, ``xcrun`` (``notarytool`` and ``stapler``), ``hdiutil``,
@@ -71,7 +71,7 @@ from tests.tooling.release.shell.support import load
 stage_runtime = load("stage_runtime")
 
 TEAM = "ABCDE12345"
-PROFILE = "hyprial-notary-test"
+PROFILE = "mobe-notary-test"
 COMMIT = "a" * 40
 VERSION = "0.2.0"
 LEAF = "fake leaf certificate one"
@@ -334,7 +334,7 @@ def hdiutil():
         images.mkdir(exist_ok=True)
         shutil.copytree(source, images / out.name, symlinks=True)
         if knob("FAKE_TAMPER").startswith("image-"):
-            tamper(images / out.name / "HyprialOS.app", knob("FAKE_TAMPER"))
+            tamper(images / out.name / "mobe.app", knob("FAKE_TAMPER"))
         out.write_bytes(b"fake dmg of " + source.name.encode())
         return 0
     if ARGS[0] == "attach":
@@ -401,20 +401,20 @@ def write_manifest(runtime: Path) -> None:
     """(Re)write the runtime manifest the way stage_runtime.py does."""
 
     lock = {"python": "3.12.12", "pbsTag": "20261110", "targets": {"aarch64-apple-darwin": {"sha256": "b" * 64}}}
-    facts = {"file": f"hyprial-{VERSION}-cp312-abi3-macosx_13_0_arm64.whl", "version": VERSION, "sha256": "c" * 64, "sourceCommit": COMMIT}
+    facts = {"file": f"mobe-{VERSION}-cp312-abi3-macosx_13_0_arm64.whl", "version": VERSION, "sha256": "c" * 64, "sourceCommit": COMMIT}
     manifest = stage_runtime.build_manifest(runtime, lock, "aarch64-apple-darwin", facts)
     write(runtime / stage_runtime.MANIFEST_NAME, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
 
 
 def make_app(root: Path) -> Path:
-    """A tiny HyprialOS.app whose Mach-O files are recognisable only by magic."""
+    """A tiny mobe.app whose Mach-O files are recognisable only by magic."""
 
-    app = root / "HyprialOS.app"
+    app = root / "mobe.app"
     contents = app / "Contents"
-    write(contents / "Info.plist", plistlib.dumps({"CFBundleExecutable": "hyprial-desktop", "CFBundleIdentifier": "com.hyprial.hyprialos", "CFBundleShortVersionString": VERSION}))
-    write(contents / "MacOS" / "hyprial-desktop", MACHO + b"main", 0o755)
+    write(contents / "Info.plist", plistlib.dumps({"CFBundleExecutable": "mobe-desktop", "CFBundleIdentifier": "com.hyprial.mobe", "CFBundleShortVersionString": VERSION}))
+    write(contents / "MacOS" / "mobe-desktop", MACHO + b"main", 0o755)
     write(contents / "Resources" / "icon.icns", b"icns")
-    (contents / "Resources" / "main-link").symlink_to("../MacOS/hyprial-desktop")
+    (contents / "Resources" / "main-link").symlink_to("../MacOS/mobe-desktop")
     runtime = contents / "Resources" / "runtime"
     write(runtime / "bin" / "python3.12", MACHO + b"python", 0o755)
     write(runtime / "lib" / "libpython3.12.dylib", FAT + b"fat library")
@@ -476,7 +476,7 @@ class Bench:
         self.out.parent.mkdir()
         self.unfinished = self.out.with_name(self.out.name + ".unfinished")
         self.evidence = tmp_path / "evidence" / "sign.json"
-        self.env = {"HYPRIAL_SIGN_BUNDLE_TOOL_PATH": str(self.bin)}
+        self.env = {"MOBE_SIGN_BUNDLE_TOOL_PATH": str(self.bin)}
         self.knob(FAKE_IDENTITIES=json.dumps([[SHA1, DEVID, LEAF]]), FAKE_TEAM=TEAM)
 
     def knob(self, **values: str) -> None:

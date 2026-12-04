@@ -12,10 +12,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.daemon.impl.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
 
 SENDER = "agent:owner:node-a:sender"
 RECIPIENT = "agent:owner:node-b:recipient"

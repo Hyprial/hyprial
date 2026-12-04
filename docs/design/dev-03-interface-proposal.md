@@ -117,7 +117,7 @@ type MessageChannelView = {
 
 ## 待协调依赖
 
-- work-developer 的准确 Hyprial URI；三个冻结文档的位置与版本：`module-boundaries-r3.md`、`product-handoff-r3.md`、`shared-file-ownership-r1.md`。
+- work-developer 的准确 mobe URI；三个冻结文档的位置与版本：`module-boundaries-r3.md`、`product-handoff-r3.md`、`shared-file-ownership-r1.md`。
 - dev-03 是否已有其他执行者，避免双写；上述私有清单、共页拆分与共享接线归属确认。
 - demo request 三项证据或已 ready 的替代标准版本、接口与范围。
 - 共享浏览器脚本的 Linux 执行方式。

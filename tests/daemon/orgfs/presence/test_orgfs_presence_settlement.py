@@ -16,11 +16,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.sync.space import StateSpaceSync
-from hyprial.daemon.impl.transport import KeySpace, LivelinessDirectory, TransportSample
-from hyprial.daemon.impl.transport.presence_actor import PresenceAuthority
-from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.sync.space import StateSpaceSync
+from mobe.daemon.impl.transport import KeySpace, LivelinessDirectory, TransportSample
+from mobe.daemon.impl.transport.presence_actor import PresenceAuthority
+from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
 
 
 class ControlledSession:
@@ -155,8 +155,8 @@ def test_query_confirmed_delete_notifies_orgfs_and_preserves_inbox_slot(
 
 @pytest.mark.parametrize("presence_first", [True, False], ids=["settled-first", "settled-last"])
 def test_catchup_survives_presence_settlement_order(tmp_path, monkeypatch, presence_first):
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     entered, release, settled = (threading.Event() for _ in range(3))
     sync_called, worker_finished, raw_processed = (threading.Event() for _ in range(3))
     calls = []
@@ -274,7 +274,7 @@ def test_committed_supplier_delete_still_fences_queued_sync(tmp_path, monkeypatc
         assert directory._authority._online_subscribers == {}
         # A snapshotted callback that races unsubscribe still hits closed
         # directory admission; it cannot resurrect the runtime or mesh.
-        from hyprial.daemon.impl.transport.presence_actor import ActorOnlineTransition
+        from mobe.daemon.impl.transport.presence_actor import ActorOnlineTransition
 
         runtime._supplier_became_online(ActorOnlineTransition(1, "node-a", 2))
         assert not runtime._meshes

@@ -1,8 +1,8 @@
-"""DL-1 against real processes: ``hyprial gui`` starts an owned home's daemon.
+"""DL-1 against real processes: ``mobe gui`` starts an owned home's daemon.
 
 An isolated home with an owner and no daemon, an installed-shaped asset tree
 (the wheel's ``_gui`` replaced by a small verified directory) and the real
-``hyprial gui --no-open --json`` command.  The GUI process starts the daemon
+``mobe gui --no-open --json`` command.  The GUI process starts the daemon
 through the one launch primitive, a second invocation reuses it, and ending a
 GUI never stops it; the test shuts the daemon down itself.
 
@@ -27,8 +27,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import daemon_request_once
-from hyprial.shell.impl.gui.install import resources
+from mobe.kernel import daemon_request_once
+from mobe.shell.impl.gui.install import resources
 from tests.support.windows_suite.host import pid_alive
 
 KILL = getattr(signal, "SIGKILL", signal.SIGTERM)
@@ -36,13 +36,13 @@ KILL = getattr(signal, "SIGKILL", signal.SIGTERM)
 GUI_CHILD = r'''
 import sys
 from pathlib import Path
-from hyprial.shell.impl.gui.install import launch as target_launch
+from mobe.shell.impl.gui.install import launch as target_launch
 
 root = Path(sys.argv[1])
 target_launch.installed_asset_root = lambda: root
-from hyprial.cli import main
+from mobe.cli import main
 
-sys.argv = ["hyprial", "gui", "--no-open", "--json", "--port", sys.argv[2]]
+sys.argv = ["mobe", "gui", "--no-open", "--json", "--port", sys.argv[2]]
 main()
 '''
 
@@ -58,14 +58,14 @@ def _free_port() -> int:
 def _wheel_assets(root: Path) -> Path:
     directory = root / "wheel-gui"
     directory.mkdir()
-    (directory / "index.html").write_text("<!doctype html><title>Hyprial</title>\n", encoding="utf-8")
+    (directory / "index.html").write_text("<!doctype html><title>mobe</title>\n", encoding="utf-8")
     resources.write_manifest(
         directory,
         resources.build_manifest(
             directory,
             package_version="0.0.0",
             source_commit="d" * 40,
-            source_remote="https://example.invalid/hyprial",
+            source_remote="https://example.invalid/mobe",
             gui_version="0.0.0",
         ),
     )
@@ -192,10 +192,10 @@ def test_gui_starts_the_owned_daemon_and_exit_leaves_it_running(
     isolation: Any, driver: str | None
 ) -> None:
     env = dict(isolation.env)
-    env.pop("HYPRIAL_OWNER", None)
-    env.pop("HYPRIAL_GUI_BACKEND_DRIVER", None)
+    env.pop("MOBE_OWNER", None)
+    env.pop("MOBE_GUI_BACKEND_DRIVER", None)
     if driver is not None:
-        env["HYPRIAL_GUI_BACKEND_DRIVER"] = driver
+        env["MOBE_GUI_BACKEND_DRIVER"] = driver
     env["PYTHONPATH"] = str(Path(__file__).resolve().parents[4] / "src")
     assets = _wheel_assets(isolation.root)
     stderr_path = isolation.root / "gui.stderr"

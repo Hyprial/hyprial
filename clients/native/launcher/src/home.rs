@@ -1,33 +1,33 @@
-//! Which `HYPRIAL_HOME` the app's `hyprial gui` child uses.
+//! Which `MOBE_HOME` the app's `mobe gui` child uses.
 //!
 //! Decisions (macos-handoff.md stage 3; #2840 merge comment, obligation 3;
 //! packaging/clients/README.md "App home"):
-//! - The app has its own home, separate from the CLI's default `~/.hyprial`:
+//! - The app has its own home, separate from the CLI's default `~/.mobe`:
 //!   the daemon requires an exact package-version match and one lock holder
-//!   per home, and the app carries its own hyprial version.
-//! - Location `<user home>/.hyprialos` (`len(<user home>) + 11` bytes). Unix
+//!   per home, and the app carries its own mobe version.
+//! - Location `<user home>/.mobe` (`len(<user home>) + 11` bytes). Unix
 //!   sockets the product binds under a home: `<home>/state/daemon.sock`
 //!   (home + 18 bytes, against the macOS AF_UNIX limit of 103, i.e. 104 with
 //!   the NUL) and, when a DSH TUI agent runtime starts,
 //!   `<home>/state/dsh-tui-<16 hex>/bridge.sock` (home + 43, which DSH caps at
 //!   100 bytes itself); `tailnet/zenoh.sock` is shorter, smolvm and tmux
-//!   sockets live under `/tmp`. With `~/.hyprialos` the daemon socket fits a
+//!   sockets live under `/tmp`. With `~/.mobe` the daemon socket fits a
 //!   user home of up to 74 bytes and the DSH socket one of up to 46 bytes
 //!   (a 39-character user name under the 7-byte macOS user-home prefix).
-//!   `~/Library/Application Support/com.hyprial.hyprialos` (the user home
+//!   `~/Library/Application Support/com.hyprial.mobe` (the user home
 //!   plus 50 bytes) would fit the daemon socket only up to a 35-byte user home and the
 //!   DSH socket up to 7 bytes, i.e. never, so it was not taken.
 //!   Measurements: evidence `02-socket-limit.txt` of PR 6c.
-//! - An explicit, non-empty `HYPRIAL_HOME` in the app's environment wins and
+//! - An explicit, non-empty `MOBE_HOME` in the app's environment wins and
 //!   is passed through together with whatever `HARNESS_STATE_DIR` came with
 //!   it: tests and smokes redirect the app that way and never touch the real
 //!   per-user app home.
-//! - Without an explicit home, the app sets `HYPRIAL_HOME` and removes
+//! - Without an explicit home, the app sets `MOBE_HOME` and removes
 //!   `HARNESS_STATE_DIR`, so a state directory inherited from a terminal (for
 //!   example the default home's) can never be paired with the app home; the
 //!   state then lives at `<app home>/state`.
 //! - The home the app chooses is created (mode 0700, the user home must
-//!   already exist) before the child starts: `hyprial gui` refuses a missing
+//!   already exist) before the child starts: `mobe gui` refuses a missing
 //!   home with `GUI_HOME_NOT_INITIALIZED` (measured on the bundle, PR 6c
 //!   evidence 22). An explicit home is never created by the app.
 //! - What is at the app home path is looked at with `lstat` (never followed):
@@ -36,7 +36,7 @@
 //!   each with the path in the message and nothing created or changed. An
 //!   existing real directory is kept exactly as it is: its mode and owner are
 //!   neither inspected nor repaired (no silent `chmod`); whether a loose
-//!   mode or a foreign owner is acceptable is left to `hyprial gui` and the
+//!   mode or a foreign owner is acceptable is left to `mobe gui` and the
 //!   daemon. Creation uses mode 0700; when it fails with `AlreadyExists`
 //!   (another process won the race) the path is looked at again and a real
 //!   directory is accepted, a symbolic link or file is refused as above. Any
@@ -57,9 +57,9 @@
 //!   mode has no Windows counterpart: the launcher creates the directory with
 //!   the default `DirBuilder` and asserts nothing about its privacy.
 //! - Windows privacy (review B-3, 2026-11-23): whether the app home is private
-//!   enough is decided and, where needed, hardened by hyprial itself (the
+//!   enough is decided and, where needed, hardened by mobe itself (the
 //!   `fix/windows-bootstrap-private-acl` line), not by the launcher. Whether a
-//!   directory created here is then accepted by `hyprial gui` on Windows is
+//!   directory created here is then accepted by `mobe gui` on Windows is
 //!   UNKNOWN until that line lands and a real Windows run confirms it. The
 //!   creation test therefore only claims "created"; the 0700 claim is a
 //!   separate Unix-only test.
@@ -67,8 +67,8 @@
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
-pub const APP_HOME_DIR: &str = ".hyprialos";
-pub const HOME_VARIABLE: &str = "HYPRIAL_HOME";
+pub const APP_HOME_DIR: &str = ".mobe";
+pub const HOME_VARIABLE: &str = "MOBE_HOME";
 pub const STATE_VARIABLE: &str = "HARNESS_STATE_DIR";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -83,8 +83,8 @@ pub struct NoHome;
 impl std::fmt::Display for NoHome {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(
-            "no user home directory was found and HYPRIAL_HOME is not set; \
-             the app cannot choose its own hyprial home",
+            "no user home directory was found and MOBE_HOME is not set; \
+             the app cannot choose its own mobe home",
         )
     }
 }
@@ -124,13 +124,13 @@ impl std::fmt::Display for AppHomeError {
             Self::Symlink(path) => write!(
                 f,
                 "the app home {} is a symbolic link; the app does not follow it \
-                 (remove it, or set HYPRIAL_HOME to use another home)",
+                 (remove it, or set MOBE_HOME to use another home)",
                 path.display()
             ),
             Self::NotADirectory(path) => write!(
                 f,
                 "the app home {} exists but is not a directory \
-                 (remove it, or set HYPRIAL_HOME to use another home)",
+                 (remove it, or set MOBE_HOME to use another home)",
                 path.display()
             ),
             Self::Io { path, kind } => {
@@ -261,8 +261,8 @@ mod tests {
                 changes,
                 vec![
                     EnvChange::Set(
-                        "HYPRIAL_HOME".into(),
-                        someone().join(".hyprialos").into_os_string()
+                        "MOBE_HOME".into(),
+                        someone().join(".mobe").into_os_string()
                     ),
                     EnvChange::Remove("HARNESS_STATE_DIR".into()),
                 ]
@@ -276,7 +276,7 @@ mod tests {
         let EnvChange::Set(_, value) = &changes[0] else {
             panic!("first change sets the home");
         };
-        assert_ne!(Path::new(value), someone().join(".hyprial"));
+        assert_ne!(Path::new(value), someone().join(".mobe"));
     }
 
     #[test]
@@ -286,7 +286,7 @@ mod tests {
             app_environment(None, Some(Path::new("relative/home"))),
             Err(NoHome)
         );
-        assert!(NoHome.to_string().contains("HYPRIAL_HOME"));
+        assert!(NoHome.to_string().contains("MOBE_HOME"));
     }
 
     #[cfg(windows)]
@@ -322,7 +322,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let changes = app_environment(None, Some(dir.path())).unwrap();
         ensure_app_home(&changes).unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         assert!(home.is_dir());
         ensure_app_home(&changes).unwrap();
 
@@ -338,7 +338,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
         ensure_app_home(&app_environment(None, Some(dir.path())).unwrap()).unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         let mode = std::fs::metadata(&home).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o700);
     }
@@ -348,7 +348,7 @@ mod tests {
     fn an_existing_directory_is_kept_as_it_is_whatever_its_mode() {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         std::fs::create_dir(&home).unwrap();
         std::fs::write(home.join("keep"), b"x").unwrap();
         std::fs::set_permissions(&home, std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -364,7 +364,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let target = dir.path().join("elsewhere");
         std::fs::create_dir(&target).unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         std::os::unix::fs::symlink(&target, &home).unwrap();
         let error = ensure_app_home(&app_environment(None, Some(dir.path())).unwrap());
         assert_eq!(error, Err(AppHomeError::Symlink(home.clone())));
@@ -390,7 +390,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let target = dir.path().join("elsewhere");
         std::fs::create_dir(&target).unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         let status = std::process::Command::new("cmd")
             .arg("/c")
             .arg("mklink")
@@ -409,7 +409,7 @@ mod tests {
     #[test]
     fn a_regular_file_at_the_app_home_is_refused() {
         let dir = tempfile::tempdir().unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         std::fs::write(&home, b"not a directory").unwrap();
         let error = ensure_app_home(&app_environment(None, Some(dir.path())).unwrap());
         assert_eq!(error, Err(AppHomeError::NotADirectory(home.clone())));
@@ -420,7 +420,7 @@ mod tests {
     #[test]
     fn a_directory_that_appears_between_the_check_and_the_create_is_accepted() {
         let dir = tempfile::tempdir().unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         let concurrent = home.clone();
         ensure_directory(&home, move || std::fs::create_dir(&concurrent).unwrap()).unwrap();
         assert!(home.is_dir());
@@ -430,7 +430,7 @@ mod tests {
     #[test]
     fn a_symlink_that_appears_between_the_check_and_the_create_is_refused() {
         let dir = tempfile::tempdir().unwrap();
-        let home = dir.path().join(".hyprialos");
+        let home = dir.path().join(".mobe");
         let (target, link) = (dir.path().to_path_buf(), home.clone());
         let error = ensure_directory(&home, move || {
             std::os::unix::fs::symlink(&target, &link).unwrap()
@@ -441,17 +441,17 @@ mod tests {
     #[test]
     fn app_home_errors_reach_the_status_page_as_their_own_launcher_error() {
         use crate::child::LauncherError;
-        let error = LauncherError::from(AppHomeError::NotADirectory("/x/.hyprialos".into()));
+        let error = LauncherError::from(AppHomeError::NotADirectory("/x/.mobe".into()));
         assert!(matches!(error, LauncherError::AppHome(_)));
         let text = error.to_string();
-        assert!(text.contains("/x/.hyprialos") && text.contains("not a directory"));
+        assert!(text.contains("/x/.mobe") && text.contains("not a directory"));
         assert!(!text.contains("launcher process I/O failed"));
     }
 
     #[test]
     fn a_missing_user_home_is_a_typed_io_error() {
         let dir = tempfile::tempdir().unwrap();
-        let home = dir.path().join("no-such-user-home").join(".hyprialos");
+        let home = dir.path().join("no-such-user-home").join(".mobe");
         let error = ensure_directory(&home, || {}).unwrap_err();
         assert_eq!(
             error,
@@ -467,7 +467,7 @@ mod tests {
     fn apply_sets_replaces_and_removes() {
         let base = vec![
             (OsString::from("PATH"), OsString::from("/usr/bin")),
-            (OsString::from("HYPRIAL_HOME"), OsString::from("/old")),
+            (OsString::from("MOBE_HOME"), OsString::from("/old")),
             (
                 OsString::from("HARNESS_STATE_DIR"),
                 OsString::from("/old/state"),
@@ -480,8 +480,8 @@ mod tests {
             vec![
                 (OsString::from("PATH"), OsString::from("/usr/bin")),
                 (
-                    OsString::from("HYPRIAL_HOME"),
-                    someone().join(".hyprialos").into_os_string()
+                    OsString::from("MOBE_HOME"),
+                    someone().join(".mobe").into_os_string()
                 ),
             ]
         );

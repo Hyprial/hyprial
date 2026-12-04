@@ -15,12 +15,12 @@ def test_known_limitation_accepts_only_the_historical_failure(mutation, case):
         "RESULT FAIL E2E-010 upgrade-continuity-known-limitation-pre051 pass=5 fail=1 blocked=0\n"
     )
     if case == "cross-minor":
-        output = output.replace("rich.table", "hyprial.identity.impl.identity_transaction")
+        output = output.replace("rich.table", "mobe.identity.impl.identity_transaction")
         output = output.replace("known-limitation-pre051", "known-limitation-cross-minor")
-        output = output.replace("Channel probe exited during upgrade-auto-restart", "hyprial upgrade --json exited 1")
+        output = output.replace("Channel probe exited during upgrade-auto-restart", "mobe upgrade --json exited 1")
     code = 1
     if mutation == "wrong-error":
-        output = output.replace("rich.table", "unrelated").replace("hyprial.identity.impl.identity_transaction", "unrelated")
+        output = output.replace("rich.table", "unrelated").replace("mobe.identity.impl.identity_transaction", "unrelated")
     elif mutation == "success":
         code = 0
     elif mutation == "no-start":

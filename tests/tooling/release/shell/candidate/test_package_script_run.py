@@ -80,7 +80,7 @@ def test_a_full_run_goes_through_the_stages_in_order_and_collects_the_candidate(
     assert set(rows.values()) == {"PASSED"} and "collect" in rows and len(rows) == 13
     out = repo / "dist" / "shell-macos"
     assert _names(out) == sorted(
-        ["BUILD-INFO.txt", "HyprialOS_0.0.0_aarch64.dmg", "SHA256SUMS", "runtime-manifest.json", "smoke-kill9.json", "smoke-sigterm.json", "verify-bundle.json", "verify-staged.json"]
+        ["BUILD-INFO.txt", "mobe_0.0.0_aarch64.dmg", "SHA256SUMS", "runtime-manifest.json", "smoke-kill9.json", "smoke-sigterm.json", "verify-bundle.json", "verify-staged.json"]
     )
     info = (out / "BUILD-INFO.txt").read_text(encoding="utf-8")
     assert f"commit: {head}" in info and "tree dirty: no" in info and "requested source sha: none" in info
@@ -109,7 +109,7 @@ def test_a_failed_smoke_fails_the_run_but_keeps_the_built_candidate(tmp_path: Pa
     rows = _summary(result.stdout)
     assert rows["build_app"] == "PASSED" and rows["smoke_sigterm"] == "FAILED" and rows["smoke_kill9"] == "PASSED"
     out = repo / "dist" / "shell-macos"
-    assert "HyprialOS_0.0.0_aarch64.dmg" in _names(out) and "SHA256SUMS" in _names(out)
+    assert "mobe_0.0.0_aarch64.dmg" in _names(out) and "SHA256SUMS" in _names(out)
     assert "NOT-BUILT.txt" not in _names(out)
 
 

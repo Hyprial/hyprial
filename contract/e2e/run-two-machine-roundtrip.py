@@ -41,15 +41,15 @@ Normal org invite/join initializes membership before the scenario proves:
            the sender pulls it back across containers
 
 Cleanup is GUARANTEED, not best-effort: every resource uses the fixed
-`hyprial-e2e001-*` prefix; a pre-clean removes leftovers from previous abnormal
+`mobe-e2e001-*` prefix; a pre-clean removes leftovers from previous abnormal
 exits before anything is created; the whole run is wrapped in try/finally with
 SIGINT/SIGTERM handlers; and the script ends with a `docker ps -a` /
 `docker network ls` / `docker volume ls` self-check that fails loudly if
 anything under the prefix (or carrying the label) survived.  The image itself
-is reused only when its `hyprial.e2e001.inputs` label matches a hash of the
+is reused only when its `mobe.e2e001.inputs` label matches a hash of the
 Dockerfile's build inputs (spec-e2e001 追加 1+4), and only the newest two
 labeled images are retained.  On failure only the evidence files are kept
-(`/tmp/hyprial-e2e001-failure-<ts>/`), never the containers.
+(`/tmp/mobe-e2e001-failure-<ts>/`), never the containers.
 
 `--local` runs the loopback dual-home fallback (no Docker); it covers the same
 persistence contract but not the cross-network semantics, and it does NOT run
@@ -87,7 +87,7 @@ from _daemon_runner import (
     IsolatedDaemon,
     artifacts_root,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
 )
 from _image_inputs import describe as describe_inputs
 from _image_inputs import dirty_inputs, inputs_hash
@@ -200,7 +200,7 @@ def _two_machine_ports() -> _TwoMachinePorts:
         datetime=datetime,
         driver_uri_local=driver_uri_local,
         free_tcp_endpoint=free_tcp_endpoint,
-        hyprial_executable=hyprial_executable,
+        mobe_executable=mobe_executable,
         json=json,
         pending_ids_local=pending_ids_local,
         redact_argv=redact_argv,
@@ -218,9 +218,9 @@ def _two_machine_ports() -> _TwoMachinePorts:
 
 ROOT = Path(__file__).resolve().parents[2]
 # Fixed resource prefix: containers, network, image label.  The image keeps a
-# fixed tag (hyprial-e2e001:local) so rebuilds overwrite instead of piling up
+# fixed tag (mobe-e2e001:local) so rebuilds overwrite instead of piling up
 # dangling images; dangling labeled layers are pruned after each build.
-PREFIX = "hyprial-e2e001"
+PREFIX = "mobe-e2e001"
 IMAGE = f"{PREFIX}:local"
 NETWORK = f"{PREFIX}-net"
 RELAY = f"{PREFIX}-relay"
@@ -244,12 +244,12 @@ _TRACE_CAPTURE_FAILURES = 0
 
 
 def _ci_capture_enabled() -> bool:
-    return bool(os.environ.get("HYPRIAL_E2E_ARTIFACTS") or os.environ.get("HYPRIAL_E2E_ROOT"))
+    return bool(os.environ.get("MOBE_E2E_ARTIFACTS") or os.environ.get("MOBE_E2E_ROOT"))
 # Reuse identity for the fixed tag (spec-e2e001 追加 1+4): the label carries
 # a hash of the Dockerfile's actual build inputs, and an image is reused only
 # when that hash matches the tested tree.  "Image exists" alone proves
 # nothing about which source it was built from.
-INPUTS_LABEL = "hyprial.e2e001.inputs"
+INPUTS_LABEL = "mobe.e2e001.inputs"
 # An actor nobody ever registers, addressed to a node that DOES exist.  A
 # message to it is accepted and queued (`target-not-visible`) and can only
 # end by the holder's TTL -- but the recipient's node is alive and answers
@@ -337,7 +337,7 @@ print(json.dumps({"ok": True, **json.loads(buffer.split(b"\\n")[0])["result"]}))
 def exec_json(
     node: str, *cli_args: str, timeout: float = 30.0, check: bool = True
 ) -> dict[str, object]:
-    """Run one hyprial CLI command inside a container and parse its JSON output."""
+    """Run one mobe CLI command inside a container and parse its JSON output."""
 
     if cli_args == ("ps",):
         completed = sh(
@@ -347,7 +347,7 @@ def exec_json(
         )
     else:
         completed = sh(
-            ["docker", "exec", node, "hyprial", *cli_args, "--json"],
+            ["docker", "exec", node, "mobe", *cli_args, "--json"],
             timeout=timeout,
             check=check,
         )
@@ -355,14 +355,14 @@ def exec_json(
         value = json.loads(completed.stdout)
     except json.JSONDecodeError as error:
         raise AssertionError(
-            f"{node} hyprial {' '.join(cli_args)} did not emit one JSON object: "
+            f"{node} mobe {' '.join(cli_args)} did not emit one JSON object: "
             f"{completed.stdout!r}"
         ) from error
     if not isinstance(value, dict):
         # Deliberate: contract violations are classified as RESULT FAIL by the
         # runner's AssertionError boundary.
         raise AssertionError(  # noqa: TRY004
-            f"{node} hyprial {' '.join(cli_args)} returned a non-object"
+            f"{node} mobe {' '.join(cli_args)} returned a non-object"
         )
     if cli_args:
         try:
@@ -528,7 +528,7 @@ def image_inputs_label() -> str | None:
 
 
 def labeled_image_entries() -> list[tuple[str, str]]:
-    "``(createdAt, fullId)`` for every image carrying the inputs label,\n    dangling ones included (a dangling image is just an overwritten tag,\n    and it keeps its labels).\n\n    Selection is keyed on ``hyprial.e2e001.inputs`` — the label only this\n    runner's builds carry — never on the broader ``hyprial-e2e001=1``\n    (批复 §1b): an image missing the inputs label must never be a sweep\n    candidate, no matter what other labels it has.\n    "
+    "``(createdAt, fullId)`` for every image carrying the inputs label,\n    dangling ones included (a dangling image is just an overwritten tag,\n    and it keeps its labels).\n\n    Selection is keyed on ``mobe.e2e001.inputs`` — the label only this\n    runner's builds carry — never on the broader ``mobe-e2e001=1``\n    (批复 §1b): an image missing the inputs label must never be a sweep\n    candidate, no matter what other labels it has.\n    "
     return _image_ops.labeled_image_entries(_two_machine_ports(), )
 
 
@@ -561,7 +561,7 @@ def build_image(*, force: bool) -> None:
 
 
 def container_environment(node: str, *, extra_env: dict[str, str] | None=None) -> dict[str, str]:
-    'Every E2E-001 container\'s environment, built the way _daemon_runner\n    builds IsolatedDaemon\'s: the isolation defines the identity.\n\n    #361 made the node\'s owner mandatory (HYPRIAL_OWNER, else settings.json\n    "owner", else the daemon refuses to start) and U5 removed `init --owner`;\n    the container mounts a fresh HYPRIAL_HOME with no settings.json, so\n    without HYPRIAL_OWNER the daemon never comes up ("user identity is not\n    set" -- isolated-macos task 9379/9294, red on every nightly since).\n    The value is fixed, never inherited from the host shell: GHOST_ACTOR\n    already mints `agent:e2e:...`, and driver_uri reads the owner back from\n    the daemon\'s own report, so every wire identity stays on `e2e`.  A phase\n    needing a different owner passes it via extra_env, which merges last and\n    therefore wins (the same rule _daemon_runner documents).\n    '
+    'Every E2E-001 container\'s environment, built the way _daemon_runner\n    builds IsolatedDaemon\'s: the isolation defines the identity.\n\n    #361 made the node\'s owner mandatory (MOBE_OWNER, else settings.json\n    "owner", else the daemon refuses to start) and U5 removed `init --owner`;\n    the container mounts a fresh MOBE_HOME with no settings.json, so\n    without MOBE_OWNER the daemon never comes up ("user identity is not\n    set" -- isolated-macos task 9379/9294, red on every nightly since).\n    The value is fixed, never inherited from the host shell: GHOST_ACTOR\n    already mints `agent:e2e:...`, and driver_uri reads the owner back from\n    the daemon\'s own report, so every wire identity stays on `e2e`.  A phase\n    needing a different owner passes it via extra_env, which merges last and\n    therefore wins (the same rule _daemon_runner documents).\n    '
     return _image_ops.container_environment(_two_machine_ports(), node, extra_env=extra_env)
 
 
@@ -832,7 +832,7 @@ def main() -> int:
     parser.add_argument(
         "--rebuild",
         action="store_true",
-        help="force a Docker image rebuild even if hyprial-e2e001:local exists",
+        help="force a Docker image rebuild even if mobe-e2e001:local exists",
     )
     parser.add_argument(
         "--keep-evidence",

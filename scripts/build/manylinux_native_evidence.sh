@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Produce linux/amd64 manylinux_2_17 build evidence for the native actor
-# engine extension `hyprial._core.actors` (crate crates/hyprial-py, PyO3
+# engine extension `mobe._core.actors` (crate crates/mobe-py, PyO3
 # abi3-py312), as required by the linux/amd64 hard cell of
 # docs/design/actor-rustify-build-distribution-adr-2026-10-24.md section 2.1.
 #
@@ -31,17 +31,17 @@
 #   the evidence shows the feature is load-bearing.
 # - Checks: `readelf -d` NEEDED list must contain no libpython; the highest
 #   GLIBC_ symbol version from `objdump -T` must be <= 2.17; a throwaway
-#   wheel wrapping the .so as hyprial/_core/actors.abi3.so (tag
+#   wheel wrapping the .so as mobe/_core/actors.abi3.so (tag
 #   cp312-abi3-linux_x86_64) must be reported by `auditwheel show` as
 #   consistent with manylinux_2_17_x86_64 and must survive
 #   `auditwheel repair --plat manylinux_2_17_x86_64`.
-# - Import checks stage the .so as <stage>/hyprial/_core/actors.abi3.so with
-#   empty hyprial/__init__.py and hyprial/_core/__init__.py, then import it
+# - Import checks stage the .so as <stage>/mobe/_core/actors.abi3.so with
+#   empty mobe/__init__.py and mobe/_core/__init__.py, then import it
 #   under every standard-GIL CPython >= 3.12 the image ships (cp312, cp313,
 #   cp314 are required). Free-threaded (t) interpreters are run and reported
 #   as informational only: the ADR does not support them and requires an
 #   explicit error there.
-# - The public-call check runs crates/hyprial-py/tests/engine_behavior.py from
+# - The public-call check runs crates/mobe-py/tests/engine_behavior.py from
 #   the same archived ref against the staged module on cp312, cp313 and
 #   cp314 (`--skip-behavior` omits it and reports SKIPPED, never PASS).
 # - Proxy egress: HTTPS_PROXY/https_proxy are forwarded and the container
@@ -59,7 +59,7 @@ OUT=""
 IMAGE="quay.io/pypa/manylinux2014_x86_64"
 RUST_VERSION="1.93.1"
 CA_BUNDLE="${SSL_CERT_FILE:-}"
-CACHE_VOLUME="hyprial-manylinux-evidence-cache"
+CACHE_VOLUME="mobe-manylinux-evidence-cache"
 NO_CACHE=0
 SKIP_BEHAVIOR=0
 
@@ -106,7 +106,7 @@ PULL_SECONDS=$((SECONDS - T0))
 DIGEST="$(docker image inspect "${IMAGE}" --format '{{join .RepoDigests " "}}')"
 
 if [[ "${NO_CACHE}" == "1" ]]; then
-    CACHE_VOLUME="hyprial-manylinux-evidence-$$-${RANDOM}"
+    CACHE_VOLUME="mobe-manylinux-evidence-$$-${RANDOM}"
 fi
 docker volume create "${CACHE_VOLUME}" >/dev/null
 
@@ -186,7 +186,7 @@ cd /work/src
 T=${SECONDS}
 section "product build (--features extension-module)"
 set -x
-CARGO_TARGET_DIR=/work/target-ext cargo build --release --locked --manifest-path crates/Cargo.toml -p hyprial-py --features extension-module >/work/out/build-ext.log 2>&1 && EXT_RC=0 || EXT_RC=$?
+CARGO_TARGET_DIR=/work/target-ext cargo build --release --locked --manifest-path crates/Cargo.toml -p mobe-py --features extension-module >/work/out/build-ext.log 2>&1 && EXT_RC=0 || EXT_RC=$?
 set +x
 tail -3 /work/out/build-ext.log
 BUILD_EXT_SECONDS=$((SECONDS - T))
@@ -202,7 +202,7 @@ fi
 T=${SECONDS}
 section "negative control build (no extension-module)"
 set -x
-CARGO_TARGET_DIR=/work/target-noext cargo build --release --locked --manifest-path crates/Cargo.toml -p hyprial-py >/work/out/build-noext.log 2>&1 && NOEXT_RC=0 || NOEXT_RC=$?
+CARGO_TARGET_DIR=/work/target-noext cargo build --release --locked --manifest-path crates/Cargo.toml -p mobe-py >/work/out/build-noext.log 2>&1 && NOEXT_RC=0 || NOEXT_RC=$?
 set +x
 tail -3 /work/out/build-noext.log
 BUILD_NOEXT_SECONDS=$((SECONDS - T))
@@ -260,12 +260,12 @@ import zipfile
 
 so, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
-name, version, tag = "hyprial", "0.0.0", "cp312-abi3-linux_x86_64"
+name, version, tag = "mobe", "0.0.0", "cp312-abi3-linux_x86_64"
 dist = f"{name}-{version}.dist-info"
 files = {
-    "hyprial/__init__.py": b"",
-    "hyprial/_core/__init__.py": b"",
-    "hyprial/_core/actors.abi3.so": open(so, "rb").read(),
+    "mobe/__init__.py": b"",
+    "mobe/_core/__init__.py": b"",
+    "mobe/_core/actors.abi3.so": open(so, "rb").read(),
     f"{dist}/METADATA": f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n".encode(),
     f"{dist}/WHEEL": f"Wheel-Version: 1.0\nGenerator: manylinux_native_evidence\nRoot-Is-Purelib: false\nTag: {tag}\n".encode(),
 }
@@ -302,10 +302,10 @@ PYWHEEL
 
     section "import checks"
     rm -rf /work/out/stage
-    mkdir -p /work/out/stage/hyprial/_core
-    : >/work/out/stage/hyprial/__init__.py
-    : >/work/out/stage/hyprial/_core/__init__.py
-    cp "${SO}" /work/out/stage/hyprial/_core/actors.abi3.so
+    mkdir -p /work/out/stage/mobe/_core
+    : >/work/out/stage/mobe/__init__.py
+    : >/work/out/stage/mobe/_core/__init__.py
+    cp "${SO}" /work/out/stage/mobe/_core/actors.abi3.so
     for tagdir in /opt/python/cp3*; do
         tag="$(basename "${tagdir}")"
         minor="$(sed -E 's/^cp3([0-9]+)-.*/\1/' <<<"${tag}")"
@@ -318,7 +318,7 @@ PYWHEEL
         esac
         py="${tagdir}/bin/python"
         set +e
-        outp="$(cd / && timeout 60 "${py}" -I -c "import sys; sys.path.insert(0, '/work/out/stage'); import sysconfig; import hyprial._core.actors as m; print(m.ENGINE_ABI_VERSION, sys.version.split()[0], 'gil_disabled=' + str(sysconfig.get_config_var('Py_GIL_DISABLED')), m.__file__)" 2>&1)"
+        outp="$(cd / && timeout 60 "${py}" -I -c "import sys; sys.path.insert(0, '/work/out/stage'); import sysconfig; import mobe._core.actors as m; print(m.ENGINE_ABI_VERSION, sys.version.split()[0], 'gil_disabled=' + str(sysconfig.get_config_var('Py_GIL_DISABLED')), m.__file__)" 2>&1)"
         rc=$?
         set -e
         echo "[${tag}] exit=${rc} ${outp}" | head -5
@@ -329,7 +329,7 @@ PYWHEEL
         fi
     done
 
-    section "public-call behaviour suite (crates/hyprial-py/tests/engine_behavior.py)"
+    section "public-call behaviour suite (crates/mobe-py/tests/engine_behavior.py)"
     BEHAVIOR_SECONDS=0
     if [[ "${SKIP_BEHAVIOR}" == "1" ]]; then
         verdict SKIPPED "engine_behavior.py (--skip-behavior)" informational
@@ -339,7 +339,7 @@ PYWHEEL
             py="/opt/python/${tag}/bin/python"
             [[ -x "${py}" ]] || { verdict FAIL "engine_behavior ${tag}: interpreter missing" required; continue; }
             set +e
-            (cd / && PYTHONPATH=/work/out/stage timeout 600 "${py}" /work/src/crates/hyprial-py/tests/engine_behavior.py) >"/work/out/behavior-${tag}.log" 2>&1
+            (cd / && PYTHONPATH=/work/out/stage timeout 600 "${py}" /work/src/crates/mobe-py/tests/engine_behavior.py) >"/work/out/behavior-${tag}.log" 2>&1
             rc=$?
             set -e
             summary="$(grep -E 'groups passed' "/work/out/behavior-${tag}.log" | tail -1)"
@@ -375,7 +375,7 @@ if [[ "${NOEXT_RC}" == "0" && -f "${NOEXT}" ]]; then
         verdict FAIL "negative control: no observable difference without extension-module" required
     fi
     set +e
-    nc_imp="$(cd / && mkdir -p /work/out/stage-noext/hyprial/_core && : >/work/out/stage-noext/hyprial/__init__.py && : >/work/out/stage-noext/hyprial/_core/__init__.py && cp "${NOEXT}" /work/out/stage-noext/hyprial/_core/actors.abi3.so && timeout 60 /opt/python/cp314-cp314/bin/python -I -c "import sys; sys.path.insert(0, '/work/out/stage-noext'); import hyprial._core.actors as m; print(m.ENGINE_ABI_VERSION)" 2>&1)"
+    nc_imp="$(cd / && mkdir -p /work/out/stage-noext/mobe/_core && : >/work/out/stage-noext/mobe/__init__.py && : >/work/out/stage-noext/mobe/_core/__init__.py && cp "${NOEXT}" /work/out/stage-noext/mobe/_core/actors.abi3.so && timeout 60 /opt/python/cp314-cp314/bin/python -I -c "import sys; sys.path.insert(0, '/work/out/stage-noext'); import mobe._core.actors as m; print(m.ENGINE_ABI_VERSION)" 2>&1)"
     nc_rc=$?
     set -e
     echo "negative-control import on cp314: exit=${nc_rc} $(tail -1 <<<"${nc_imp}")"

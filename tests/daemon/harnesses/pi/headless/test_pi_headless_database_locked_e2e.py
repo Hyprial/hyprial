@@ -24,7 +24,7 @@ reservation keeps its original custody and completes after the lock clears.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import shutil
 import sqlite3
@@ -58,7 +58,7 @@ def _open_write_lock_holder(db_path: Path) -> sqlite3.Connection:
 
 @pytest.fixture()
 def harness() -> Iterator[IsolatedHarness]:
-    root = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprial-dblock-"))
+    root = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobe-dblock-"))
     value = IsolatedHarness(root)
     value.write_owner(OWNER)
     value.start_daemon()

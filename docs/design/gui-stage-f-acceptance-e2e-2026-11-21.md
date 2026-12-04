@@ -14,7 +14,7 @@ GUI 启动模式统一的实施线已结束（单一启动路径、daemon-first�
 
 - 验收以 E2E 场景的形式落在 `contract/e2e/`：场景文档、runner、`scenarios.json` 里的条目与 `covers`，
   与现有场景相同的三态纪律（PASS / FAIL / BLOCKED，skip 不是结论）。
-- 被测对象是产品真实入口：隔离 home 上的真实 daemon、`hyprial gui` 启动的宿主进程、真实浏览器。
+- 被测对象是产品真实入口：隔离 home 上的真实 daemon、`mobe gui` 启动的宿主进程、真实浏览器。
   不读取或改动生产 daemon、凭据与用户级配置。
 - 八行的断言文字以 `1e-4-stage-f-acceptance.md` 的表为准，本文不重述。
 
@@ -40,13 +40,13 @@ Contract Mock 驱动的浏览器脚本承担；DROP＝该行的对象即将删�
   `requestSubmit()` 连组件级覆盖也没有。
 - 真实 daemon 的 GUI 今天进不了组织页：`AppShell.tsx` 在账号已认证、设备 `ready`、首次运行已记录或已跳过之前都转到首次运行页，
   而 e2e 机制只设置 owner。补这个缺口的是 #3048（`tests/support/gui_home/`，尚未合入）。
-- `contract/e2e/` 里没有任何场景驱动浏览器或启动 `hyprial gui`；Python 依赖里没有浏览器。唯一把真实 daemon、`hyprial gui`
+- `contract/e2e/` 里没有任何场景驱动浏览器或启动 `mobe gui`；Python 依赖里没有浏览器。唯一把真实 daemon、`mobe gui`
   和 Chromium 接起来的是 `gui/tests/daemon-request-host/browser-acceptance.mjs`，它不在任何 workflow 里，且 16 个用例有 10 个是红的
   （KP-076，owner 裁定不修）。
 - 现在没有任何场景的 `covers` 包含 `gui/**`。让新场景覆盖 `gui/src/features/org/**`，会给之后每个组织页 PR 增加一行
   `E2E-Impact` 声明。
 - 下一个空场景号是 E2E-032。
-- e2e 里创建或加入组织不联系公网身份发行方（owner 来自环境变量或设备密钥）；`hyprial login` 会联系，不能用。OC3 之后加入要向
+- e2e 里创建或加入组织不联系公网身份发行方（owner 来自环境变量或设备密钥）；`mobe login` 会联系，不能用。OC3 之后加入要向
   owner 的机器出示登录 token，届时加入路径会需要发行方或 token 夹具（推断，依据计划）。
 - 5 行 MOCK 没有一行是 Contract Mock 今天能产生的。需要新增的能力：在错误应答后或第 N 次调用后触发的状态转移（第 3 行）、
   可控放行的应答（第 5 行）、目录变体（第 8 行）、若干具名示例（第 2、6 行）。`1e.md` 3.5 节只列了预设、具名示例和“是否要状态转移”，

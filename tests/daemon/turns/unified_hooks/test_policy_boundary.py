@@ -4,7 +4,7 @@ Restored per review #1228 on #1306 (it guarded the retired v1 configuration
 module before).  Per design-turn-hooks-recap §2 the daemon and its unified
 hook path carry mechanism only: changing categories, wording, the classifier
 agent, questions or which messages are hooked must need no change in
-``src/hyprial``.  This is the grep the reviewer runs, kept executable.
+``src/mobe``.  This is the grep the reviewer runs, kept executable.
 """
 
 from __future__ import annotations
@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[4]
 #: The mechanism-only hook path (unified-hooks H2 layout) plus the delivery
 #: prompt renderer a before-delivery hook may inject into.
 SCANNED_DIRECTORIES = (
-    ROOT / "src/hyprial/kernel/impl/hooks",
-    ROOT / "src/hyprial/daemon/impl/hooks",
-    ROOT / "src/hyprial/biz/impl/hooks",
+    ROOT / "src/mobe/kernel/impl/hooks",
+    ROOT / "src/mobe/daemon/impl/hooks",
+    ROOT / "src/mobe/biz/impl/hooks",
 )
 
 #: Same vocabulary as the original v1 boundary test: our organisation's
@@ -29,7 +29,7 @@ FORBIDDEN_VOCABULARY = ("jev", "pac", "task category", "routing table", "hint te
 
 
 def test_hook_path_contains_no_embedded_policy_vocabulary() -> None:
-    from hyprial.daemon.impl import api as daemon_api
+    from mobe.daemon.impl import api as daemon_api
 
     sources = [
         path.read_text(encoding="utf-8")

@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import CustodyReceipt, frozen_json_digest_v1
-from hyprial.daemon.impl.adapters.qq.errors import (
+from mobe.daemon.impl.adapters.contracts import CustodyReceipt, frozen_json_digest_v1
+from mobe.daemon.impl.adapters.qq.errors import (
     QQFatalGatewayClose,
     QQGatewayClosedClean,
 )
-from hyprial.daemon.impl.adapters.qq.transport import (
+from mobe.daemon.impl.adapters.qq.transport import (
     REFRESH_TOKEN_CLOSE_CODES,
     close_action,
 )
@@ -183,7 +183,7 @@ class _Env:
     ledger = None
 
     async def build(self, *, generation: int = 2, ledger_value: str | None = None):
-        from hyprial.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
+        from mobe.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
 
         self.components = build_components(
             http=self.http,
@@ -221,7 +221,7 @@ def _rest_handler():
         if request.path == "/app/getAppAccessToken":  # type: ignore[attr-defined]
             return json_response(200, {"access_token": "tok-1", "expires_in": 7200})
         if request.path == "/users/@me":  # type: ignore[attr-defined]
-            return json_response(200, {"id": BOT_ID, "username": "hyprial", "bot": True})
+            return json_response(200, {"id": BOT_ID, "username": "mobe", "bot": True})
         return json_response(404, {"message": "not found"})
 
     return respond

@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.org.orgfs.read_examples import ORGFS_READ_EXAMPLES
-from hyprial.kernel import DaemonRequestError, parse_orgfs_uri
-from hyprial.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.request_catalog.org.orgfs.read_examples import ORGFS_READ_EXAMPLES
+from mobe.kernel import DaemonRequestError, parse_orgfs_uri
+from mobe.daemon.impl.orgfs.api import OrgFsError
 
 from .producers import observation, plain
 

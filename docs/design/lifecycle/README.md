@@ -65,19 +65,19 @@ docs/design/lifecycle/
 
 以 `dev` 分支最新版本为准（本 PR 的基线较旧，查现状时请看 `dev`）。从总表到细节分四步。
 
-1. **CLI 命令全集。** `contract/cli/surface.json` 是已安装 `hyprial` 命令树的完整快照：
+1. **CLI 命令全集。** `contract/cli/surface.json` 是已安装 `mobe` 命令树的完整快照：
    每条命令路径、参数、选项、默认值、隐藏标记和一行说明。
-   想看某一族的说明，在任意机器上执行 `hyprial <命令族> --help`（只读，不连 daemon）。
+   想看某一族的说明，在任意机器上执行 `mobe <命令族> --help`（只读，不连 daemon）。
 2. **daemon 方法全集。** `docs/design/daemon-request/ipc-inventory.md` 列出 daemon 现有的 195 个方法，
    每个方法附源码位置和对应的 CLI 命令族。
    `docs/design/daemon-request/cli-inventory.md` 反过来列出每条 CLI 命令用了哪些方法，
    并分类：`I` 已走 daemon；`N` 业务逻辑还在 CLI 进程里；`I+N` 混合；`B` 引导；`P` 纯展示；`D` 暂不迁。
    这两份表的基线是 `4a5177`，之后新增的方法以源码为准（见下一步）。
 3. **已声明契约的方法。** `contract/daemon-request/openapi.json` 由 daemon 的 `MethodSpec` 生成：
-   `x-hyprial-methods` 是已声明的全部方法，含参数、返回、错误码 schema；
+   `x-mobe-methods` 是已声明的全部方法，含参数、返回、错误码 schema；
    `paths` 只含开放给 HTTP 的方法。每个方法的示例在 `MethodSpec` 的 examples 里。
    这一层是 GUI 能直接使用的接口；方法名在 inventory 里但不在这里，说明它还没有契约，GUI 不能直接用。
-4. **看实现逻辑。** 从 inventory 的“分发来源”列跳到源码（`src/hyprial/daemon/impl/...`），
+4. **看实现逻辑。** 从 inventory 的“分发来源”列跳到源码（`src/mobe/daemon/impl/...`），
    看这个方法读写什么状态、什么时候报错。看不懂的，在 PR 里留言，由 R&D 负责人补充说明，
    不要自己猜。
 
@@ -90,7 +90,7 @@ docs/design/lifecycle/
 
 | 列 | 怎么填 |
 | --- | --- |
-| CLI 命令 | 完成这一步的现有命令，例如 `hyprial org invite`。没有就写 `—` |
+| CLI 命令 | 完成这一步的现有命令，例如 `mobe org invite`。没有就写 `—` |
 | daemon 方法 | 这一步实际调用的方法，例如 `org.invite`。来自 cli-inventory 或源码 |
 | 现状 | 四选一：`已有`（方法和契约都在，行为一致）；`有差异`（方法在，但行为或字段和设计不一致，写出差在哪）；`仅 CLI`（逻辑只在 CLI 进程里，cli-inventory 标 N）；`缺口`（没有方法） |
 | 依据 | 源码位置、契约位置或实测记录；没有依据的不写“已有” |
@@ -123,5 +123,5 @@ docs/design/lifecycle/
 > `contract/cli/surface.json`、`docs/design/daemon-request/ipc-inventory.md`、
 > `docs/design/daemon-request/cli-inventory.md`、`contract/daemon-request/openapi.json` 和相关源码。
 > 每一个“已有”都要写出依据（文件和行号）；找不到依据就写“缺口”或“待确认”，不要推断。
-> 不执行任何会改变本机 hyprial 状态的命令，不读取 `~/.hyprial`，不碰凭据。
+> 不执行任何会改变本机 mobe 状态的命令，不读取 `~/.mobe`，不碰凭据。
 > 完成后把发现的差异和缺口追加到 `gaps.md`，并列出需要人来决定的问题。

@@ -49,11 +49,11 @@ def test_reseal_reproduces_baseline_bytes(provider, vector, baseline, materials,
 
 
 def test_provider_key_binding_runs_on_the_primitive(sealed):
-    from hyprial.identity.impl.provider_keys import envelope
+    from mobe.identity.impl.provider_keys import envelope
 
     profile = envelope.PROFILE
     assert isinstance(profile, sealed.Profile)
-    assert profile.wrap_domain == b"hyprial/provider-key/wrap/v1"
+    assert profile.wrap_domain == b"mobe/provider-key/wrap/v1"
     assert profile.signature is not None
     assert profile.reject_weak_recipients is False
     assert profile.header_fields == frozenset(
@@ -62,7 +62,7 @@ def test_provider_key_binding_runs_on_the_primitive(sealed):
 
 def test_profile_rejects_weak_recipients_by_default(sealed):
     profile = sealed.Profile(
-        name="default-check", wrap_domain=b"hyprial/test/wrap/v1",
+        name="default-check", wrap_domain=b"mobe/test/wrap/v1",
         header_fields=frozenset({"v"}), check_header=lambda h: None,
         signature=None, error=ValueError, invalid="INVALID", unseal="UNSEAL",
         missing="MISSING", argument="ARGUMENT",
@@ -71,7 +71,7 @@ def test_profile_rejects_weak_recipients_by_default(sealed):
 
 
 def test_unwrap_row_helper_is_removed(sealed, sealed_core):
-    from hyprial.identity.impl.provider_keys import envelope
+    from mobe.identity.impl.provider_keys import envelope
 
     assert not hasattr(sealed, "unwrap_row")
     assert not hasattr(sealed_core, "unwrap_row")
@@ -79,7 +79,7 @@ def test_unwrap_row_helper_is_removed(sealed, sealed_core):
 
 
 def test_primitive_with_provider_profile_reproduces_contract_vector(sealed_core, vector, materials, entropy):
-    from hyprial.identity.impl.provider_keys import envelope
+    from mobe.identity.impl.provider_keys import envelope
 
     signer, owner, recipients = materials
     entropy(vector["randomValues"])
@@ -92,7 +92,7 @@ def test_primitive_with_provider_profile_reproduces_contract_vector(sealed_core,
 
 
 def test_signed_profile_refuses_a_missing_signer(sealed_core, vector, materials):
-    from hyprial.identity.impl.provider_keys import envelope
+    from mobe.identity.impl.provider_keys import envelope
 
     _, _, recipients = materials
     with pytest.raises(envelope.Error) as caught:
@@ -111,7 +111,7 @@ def test_signed_profile_refuses_an_unsigned_envelope(provider, vector, materials
 
 @pytest.mark.parametrize("public", [bytes(32), bytes([1]) + bytes(31)], ids=["zero", "one"])
 def test_provider_profile_keeps_its_weak_recipient_code(provider, vector, materials, public):
-    from hyprial.identity.impl.user_key.encryption.crypto import key_id
+    from mobe.identity.impl.user_key.encryption.crypto import key_id
 
     signer, _, _ = materials
     weak = provider.Recipient(key_id(public), public)

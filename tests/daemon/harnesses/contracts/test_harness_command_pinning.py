@@ -18,16 +18,16 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel.impl.contracts.daemon.lifecycle_budgets import (
+from mobe.kernel.impl.contracts.daemon.lifecycle_budgets import (
     LIFECYCLE_IPC_MARGIN_SECONDS,
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.kernel import DesiredStateError
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import DesiredStateError
+from mobe.kernel import HarnessLaunchSpec
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _spec_json(**overrides: object) -> dict[str, object]:
@@ -115,7 +115,7 @@ def test_launcher_default_factory_resolves_the_pinned_command(
     bypass the very wiring under test, so the fake sits at the
     CodexAppServerProcess symbol the default lambda constructs."""
 
-    import hyprial.daemon.impl.harnesses.runtime.launcher as launcher_mod
+    import mobe.daemon.impl.harnesses.runtime.launcher as launcher_mod
 
     seen: list[object] = []
 
@@ -146,7 +146,7 @@ def test_cli_start_pins_the_absolute_binary_into_registration(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(shutil, "which", lambda name: f"/fake/bin/{name}")
     calls: list[tuple[str, Any, dict[str, Any]]] = []
@@ -183,11 +183,11 @@ def test_cli_start_fails_loud_when_binary_missing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Registration-time resolution doubles as the fail-loud gate: no binary
-    on the operator's PATH is a clear error at `hyprial agent start`, not a daemon that
+    on the operator's PATH is a clear error at `mobe agent start`, not a daemon that
     wedges at the next autoupdate restart."""
 
     (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(shutil, "which", lambda name: None)
     calls: list[str] = []
@@ -208,13 +208,13 @@ def test_cli_start_fails_loud_when_binary_missing(
 
 
 def test_service_config_default_path_env_includes_user_local_bin() -> None:
-    from hyprial.daemon.impl.operations.service import ServiceConfig
+    from mobe.daemon.impl.operations.service import ServiceConfig
 
     config = ServiceConfig(
-        executable=Path("/x/hyprial"),
+        executable=Path("/x/mobe"),
         home=Path("/x"),
-        hyprial_home=Path("/x/.hyprial"),
-        state_dir=Path("/x/.hyprial/state"),
+        mobe_home=Path("/x/.mobe"),
+        state_dir=Path("/x/.mobe/state"),
     )
     assert str(Path.home() / ".local" / "bin") in config.path_env.split(":")
 
@@ -239,7 +239,7 @@ def test_bare_binary_does_not_spawn_without_path() -> None:
 
     with pytest.raises(FileNotFoundError):
         subprocess.run(
-            ["definitely-not-a-real-binary-hyprial"],
+            ["definitely-not-a-real-binary-mobe"],
             env={"PATH": "/nonexistent"},
             capture_output=True,
         )

@@ -3,7 +3,7 @@
  *
  * Decision record:
  * - The browser is the one `gui/tests/support/browser.mjs` selects
- *   (HYPRIAL_BROWSER_EXECUTABLE, installed Chrome, then Playwright's
+ *   (MOBE_BROWSER_EXECUTABLE, installed Chrome, then Playwright's
  *   Chromium) and `playwright-core` is resolved from `gui/package.json`, so
  *   the version is the one the GUI lockfile pins. It is started with
  *   `launchServer` (detached in its own process group) so that its pid can

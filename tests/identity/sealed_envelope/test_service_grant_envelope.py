@@ -16,7 +16,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 import pytest
 
-from hyprial.identity import UserKey
+from mobe.identity import UserKey
 
 SECRET = b"SYNTHETIC-SERVICE-GRANT-KEY-NEVER-VALID"
 GRANT_ID = "sg." + "abcdefghijklmnopqrstuvwxyz"
@@ -113,7 +113,7 @@ def test_seal_matches_independent_fixed_vector(sealed, header, entropy):
     shared = X25519PrivateKey.from_private_bytes(ephemeral).exchange(
         X25519PrivateKey.from_private_bytes(BOB_PRIVATE).public_key())
     kek = HKDF(algorithm=hashes.SHA256(), length=32, salt=epk + recipient,
-               info=b"hyprial/service-grant/wrap/v1\0" + aad + b"\0" + key_id.encode()).derive(shared)
+               info=b"mobe/service-grant/wrap/v1\0" + aad + b"\0" + key_id.encode()).derive(shared)
     assert result == {
         "header": header,
         "recipients": [{"recipientKeyId": key_id, "epk": b64(epk), "nonce": b64(wrap_nonce),
@@ -125,7 +125,7 @@ def test_seal_matches_independent_fixed_vector(sealed, header, entropy):
 def test_profile_is_unsigned_with_its_own_wrap_domain(service_grant_mod):
     profile = service_grant_mod.SERVICE_GRANT
     assert profile.signature is None
-    assert profile.wrap_domain == b"hyprial/service-grant/wrap/v1"
+    assert profile.wrap_domain == b"mobe/service-grant/wrap/v1"
     assert profile.reject_weak_recipients is True
     assert profile.header_fields == frozenset(
         {"v", "alg", "wrap", "org", "grantId", "service", "recipient", "encryptionKeyId"})
@@ -250,7 +250,7 @@ def test_provider_key_envelope_does_not_open_as_service_grant(sealed, vector):
 def test_transplanted_provider_key_row_and_payload_fails_crypto_check(
     sealed, sealed_core, service_grant_mod, vector,
 ):
-    from hyprial.identity.impl.provider_keys import envelope as provider_envelope
+    from mobe.identity.impl.provider_keys import envelope as provider_envelope
 
     row = vector["recipients"][0]
     private = base64.b64decode(row["private"])
@@ -269,7 +269,7 @@ def test_transplanted_provider_key_row_and_payload_fails_crypto_check(
 
 
 def test_wrap_domain_separates_profiles(sealed, sealed_core, service_grant_mod, header, envelope):
-    from hyprial.identity.impl.provider_keys import envelope as provider_envelope
+    from mobe.identity.impl.provider_keys import envelope as provider_envelope
 
     assert service_grant_mod.SERVICE_GRANT.wrap_domain != provider_envelope.PROFILE.wrap_domain
     swapped = dataclasses.replace(service_grant_mod.SERVICE_GRANT,

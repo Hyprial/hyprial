@@ -10,7 +10,7 @@
    c. owner 的请求同样被提醒（不因没有 orgfs link 文件而过滤）。
    d. 四种 LINK_* hold 下 send 返回字段保真（ok、accepted、queued、holdReason 不变）：若无法在本分支测（WP2/WP4 未合），在证据里明确写 BLOCKED-on-WP2/WP4 并给出将来的测试名与断言。
 2. 规格 §5 要求的 UNKNOWN/BLOCKED 清单落进 docs/evidence/org-structure-constrain-2026-10-14/wp7/（新文件 blocked.txt 或追加到 green.txt）：W1 的 pending 投影级断言 BLOCKED-on-WP3-A；真实 interactive 的 turn 上报 BLOCKED-on-WP5；1d 若 BLOCKED 也列入。
-3. gates.txt 对 §4.6 第二条 grep（`grep -rn "hyprial.biz" src/hyprial/daemon`）记录不如实：实际 2 行 docstring 命中（application/ports.py:3 为 base 既有；wiring/reply_reminder_hooks.py:6 为本包新增）。改写 reply_reminder_hooks.py 的 docstring 使 grep 不命中，并在 gates.txt 如实记录命令输出。
+3. gates.txt 对 §4.6 第二条 grep（`grep -rn "mobe.biz" src/mobe/daemon`）记录不如实：实际 2 行 docstring 命中（application/ports.py:3 为 base 既有；wiring/reply_reminder_hooks.py:6 为本包新增）。改写 reply_reminder_hooks.py 的 docstring 使 grep 不命中，并在 gates.txt 如实记录命令输出。
 
 ## 建议（采纳的在证据里写明）
 - consumer.py 的 `_completed` 在 finally 里无条件清 started_at_ms 并回写 last_end_ms：若旧 completed 事件在下一个 turn.started 之后被重放，会清掉新 turn 的起点。改为只在非重放（window_key 与本事件不同）时推进状态，并加测试。

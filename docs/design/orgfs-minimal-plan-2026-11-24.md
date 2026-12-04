@@ -139,7 +139,7 @@ C1、C2、C3、C4、C6、C7 互不写同一目录，可以同时进行。C5 依�
 E1 删除 `storage/store`、`storage/replica*`、旧 `network/*`、retirement/snapshot。
 E2 删除 C7 标为 journal 专属的测试。E3 `contract/`、openapi、GUI 生成客户端、
 `docs/reference/cli-command-inventory.json` 重新生成。E4 更新 skill
-（`.agents/skills/hyprial-e2e`、`hyprial-ops`）、`docs/guides`、`known-problems.md`、
+（`.agents/skills/mobe-e2e`、`mobe-ops`）、`docs/guides`、`known-problems.md`、
 CHANGELOG，写迁移说明。E5 关闭被取代的 PR（§7）。
 
 ## 5. 多 agent 并行的规则
@@ -167,7 +167,7 @@ CHANGELOG，写迁移说明。E5 关闭被取代的 PR（§7）。
 | 契约投影 | `scripts/verify/dump_daemon_openapi.py --check`；`check_daemon_contract_diff.py` | 动到请求方法时 |
 | 全量 | `uv run --with libcst==1.9.0 pytest tests/`；`uv run ruff check .` | 每个阶段结束 |
 | 跨实现契约 | `./contract/run-all.sh --isolated-only` | 阶段 D、E |
-| 真实多节点 | 按 `.agents/skills/hyprial-e2e` 选场景：两节点建空间、互相写、成员加入与移除、断网重连、重启 | 阶段 D，切换前 |
+| 真实多节点 | 按 `.agents/skills/mobe-e2e` 选场景：两节点建空间、互相写、成员加入与移除、断网重连、重启 | 阶段 D，切换前 |
 | 规模 | C6 的测试；另用合成数据测 2.5 万文档的开启时间 | 阶段 D |
 
 结果只用 PASS / FAIL / BLOCKED / 未运行 四种写法。真实多节点验证在云端容器里
@@ -246,7 +246,7 @@ CHANGELOG，写迁移说明。E5 关闭被取代的 PR（§7）。
 | 2026-11-25 | 阶段 D 施工图 | 完成，已合入（`6ac79dfbf0`）并审定 | `orgfs-minimal-phase-d-plan-2026-11-25.md`（527 行）：接缝清单、协调者落点、三种并存策略的比较、13 个工作包及文件所有权、必须保住的行为与对应契约、19 条风险、13 个真实多节点场景。未跑测试；`network/`、`storage/store`、请求面与 GUI 只 grep 未读。集成者的裁定在设计 §9：采用双宿主并存；R1–R19 逐条决定 |
 | 2026-11-25 | D0 facade 钩子重构 | 完成，已合入（`669a0bb9b6`）| 1 个提交，7 个文件，+521 / -346；`projection.py` 持平于 961 行、`directory.py` 976 → 962。agent 实测：重构前后用 junit 逐条比较，`tests/daemon/orgfs` 1488 条结果完全相同（另加 5 条新钩子测试），`tests/daemon/org`、`organizations`、`org_membership`、`cells`、`provider_keys`、`tests/integration/orgfs`、`actor_preservation` 2342 条完全相同；四个门 PASS。全量未运行。比施工图多出的钩子：`_new_content_doc` / `_put_content_doc` / `_drop_content_doc`，`_stamp_versions` 多一个 `changed` 参数。报告：`orgfs-min/reports/d0-report.md` |
 | 2026-11-25 | P0 阶段 D 前置 | 完成，已合入（`c1dc0eb9d4`）| 4 个提交，22 个文件，+748 / -195：登记 `ORGFS_LAYOUT_UNSUPPORTED`；`BlobStore.unpin`；提交 helper 改为 `local_commit`（向量未前进才加时钟）；成员行 `removedAt` 与准入规则；tree 行 `via`；`outcome_kind` 按类型识别。每项都有先失败的记录（`orgfs-min/reports/p0/red-*.txt`）。生成物待重生：openapi 与 GUI 生成类型里的错误码枚举（与 D4a 一起重生）。报告：`orgfs-min/reports/p0-report.md` |
-| 2026-11-25 | 登记项变更（错误码表，P0）| 已加 | `src/hyprial/error/codes.py` 与 kernel 再导出新增 `ORGFS_LAYOUT_UNSUPPORTED`；`tests/daemon/ipc/error/test_ipc_error_code_registry.py` 的 `FROZEN_CODES` 同步。属新实现引入的新错误码（设计 §2.7），合回 dev 前随其他登记项一并交 owner 过目 |
+| 2026-11-25 | 登记项变更（错误码表，P0）| 已加 | `src/mobe/error/codes.py` 与 kernel 再导出新增 `ORGFS_LAYOUT_UNSUPPORTED`；`tests/daemon/ipc/error/test_ipc_error_code_registry.py` 的 `FROZEN_CODES` 同步。属新实现引入的新错误码（设计 §2.7），合回 dev 前随其他登记项一并交 owner 过目 |
 | 2026-11-25 | D4a 删除内容清除等公共面 | 完成，已合入；生成物已重生（`b4fe6f5d73`）| 2 个提交，47 个文件，+211 / -1037。删 `orgfs.purge_plan` / `purge` / `purge_status` / `unban` 的请求方法、MCP `orgfs_purge_status`、CLI `org fs purge plan|status|unban`、`OrgFs` 上的六个方法（含 `parked_commits`、`document_covers_member_add`）、`contract/orgfs/content-purge.md`、GUI 适配层的内容清除入口；旧宿主类上的实现保留到包 S。agent 实测：新测试 6 条先 FAIL 后 PASS；`tests/daemon/orgfs` 1335 passed / 0 failed；第二批与起点逐条比较，多出的失败只有 6 条生成物未重生加 2 条计划 §10 的既有失败；GUI `tsc`、模块边界、请求路径门、mock 来源门 PASS。生成物重生后各 `--check`、golden / CLI surface / request-contract-gate 73 passed、GUI `tsc` PASS；方法数 175 → 167。报告：`orgfs-min/reports/d4a-report.md` |
 | 2026-11-25 | 集成分支 `b4fe6f5d73`（P0、D0、D4a 合入，生成物已重生）| PASS，除已知的可达性基线 | GUI 全量（node v22.23.4）：239 个文件、2990 passed、1 skipped、4 todo、0 failed；`tsc --noEmit`、模块边界、请求路径门、mock 来源门 PASS（`orgfs-min/reports/gui-full-d4a/`）。后端 13 个目录（`tests/daemon/orgfs`、`ipc`、`channels/mcp`、`contract_mock`、`user_agent`、`org`、`golden`、`tests/shell/cli/surface`、`cli/presentation`、`compatibility`、`request_http`、`tests/tooling/architecture`、`tests/integration/native_harnesses`）：6383 passed、151 xfailed、1 failed，失败即上面登记的网络可达性基线（`orgfs-min/reports/focus-d4a.txt`）。全量 pytest：未运行，留到 D2 合入后 |
 | 2026-11-25 | 登记项变更（D4a）| 已删 | `MIGRATED_METHODS` 去掉 `'orgfs.purge'`、`'orgfs.purge_plan'`、`'orgfs.purge_status'`、`'orgfs.unban'` |
@@ -271,7 +271,7 @@ CHANGELOG，写迁移说明。E5 关闭被取代的 PR（§7）。
 | 2026-11-25 | 阶段 D：V 第二轮（`68c775377e`，三个真实节点，身份门已注入）| 切换前提 5 项中 **4 项 PASS（第 1、2、4、7 项），第 8 项 FAIL** | 隔离 PASS（全程复核）。**规则 G 在真实 sidecar 上工作**：1580 次门决定、59 次拒绝，其中 52 次是正确的成员资格拒绝，7 次发生在新成员加入后名册修订传播的约 23 s 窗口内并自愈；两个来源从未矛盾。PASS：join 三种情形、双向互写（≤0.31 s，20 MiB 经 import/export 哈希一致）、停机期间的改动重启后追上、写入后 0.6 ms 被杀对端仍拿到正文、移除成员后分区写不进入其他节点。FAIL：第 8 项（leave 请求 owner 不处理、成员资格不撤；受保护目录内移动报裸 `not-a-member`）；第 3 项文本正确性（带 `baseVersion` 的三方合并回退损坏文本，2026-10-06 的存量代码，静默数据损坏）；第 11 项（2.5 万文档空间 join 返回成功但树为空，首次追赶失败后 9 分钟不重试）；第 10 项（A 分区时重启的 C 连不上 B，属传输层的对端发现，OrgFS 之外）。其余新实现问题：远端 blob 到达不产生 watch 事件；重启后核对节奏导致 `synced` 长时间为假（F1 第二轮已改，待复测）。OrgFS 之外、已报 owner：sidecar 停顿约 3 分钟后转发宕到 daemon 重启（`MEMBERSHIP_STORE_INVALID`）；重启节点只经 owner 学到对端；invite 返回 `ok:false USER_DELIVERY_TIMEOUT` 但成员已加入；IPC 请求超过 8 MiB 直接断开不回错误。**证据缺失**：第一轮的 9 个钩子日志在第二轮脱敏时被一个 shell 循环清空，原 home 已删无法再生，第一轮引用它们的结论只剩报告文字（`reports/v/S/LOST-round1-hook-logs.txt`）；第一轮证据里 base64 编码的地址未被脱敏，已全部重做并扫描为 0 命中。未覆盖：member agent 清单（测试 home 目录权限导致未发布）。报告 hq `wt/orgfs-min-hq/reports/v-report-2.md` |
 | 2026-11-25 | 阶段 D：F4（真实节点第二轮的 OrgFS 缺陷）| 完成，已合入（`3068fb0e6a`）| 修复四项，均先红后绿：在线持有方目录领先时带退避地再拉取，blob 每块固定 10 s 超时；`base_version` 三方合并改为按行；受保护目录内移动报 `protected-path`；二进制文件取回后发一次 `modified`。裁定后补一项：`status.synced` 在目录落后时为 `False`（设计 §4.6 已改）。leave 查清不是 OrgFS 缺陷（owner 需确认），验收改为包含确认。里程碑批次（orgfs、org、startup、integration/orgfs）2110 passed、0 failed；补充批次 466 passed。留给负责人：同一行并发编辑后写者胜且不报错；leave 待确认没有日志（`org/**`）。报告 `orgfs-min/reports/f4-report.md` |
 | 2026-11-25 | 阶段 D：S（切换默认装配并删除旧实现）第一步 | 已回报，未合入 | 新类改名接管 `LocalOrgFs` / `OrgFsRuntime`，演练开关删除；产品删 23 个文件（src 净约 −15 650 行），测试整删 55 个文件；`orgfs.status` 线路 schema 与 `ORGFS_LAYOUT_UNSUPPORTED` 声明先红后绿；网络可达性基线 −20 / +6（旧 orgfs 路径换成新 sync 的同类路径，其余因旧 sync 删除而不可达）。全量（修复提交之前）119 failed / 30 897 passed：本机既有 44、负载敏感 3、包 O 18、生成物未重生 11、已修 17、T1 缺陷复现 6（合入 F2 后应消失）、**切换相关未修 26**（contract mock 例子回放 21、会话双节点 5）。第二步：合入集成分支，例子回放把 `version` 当不透明值归一化，会话双节点探针改写，查证 user-key 路径在非 org 空间的保护。合入条件仍是 V 第三轮通过。报告 `orgfs-min/reports/s-report.md` |
-| 2026-11-25 | **事故**：S 子代理误启动指向默认 home 的 daemon | 已停止，已报负责人 | 北京时间 09:15–09:19。子代理用脚本逐个导入 `tests/` 下的非测试模块，命令没有设置 `HYPRIAL_HOME`；`tests/integration/daemon_lifecycle/child_entry.py` 导入即执行 `hyprial daemon run --json`（读码判断，未复现），输出里出现一行飞书长连接已连上。约 4 分钟后被终止。集成者核对：无残留进程，测试机上原有的 daemon 仍在运行。对默认 home 的写入与事件分流未核实（本线不读该 home），交负责人检查。措施：公共任务说明新增硬规则——任何会运行 hyprial 代码的命令必须显式设置隔离的 `HYPRIAL_HOME`，禁止批量导入 `tests/` 模块。说明 `orgfs-min/reports/s/incident-lark.md` |
+| 2026-11-25 | **事故**：S 子代理误启动指向默认 home 的 daemon | 已停止，已报负责人 | 北京时间 09:15–09:19。子代理用脚本逐个导入 `tests/` 下的非测试模块，命令没有设置 `MOBE_HOME`；`tests/integration/daemon_lifecycle/child_entry.py` 导入即执行 `mobe daemon run --json`（读码判断，未复现），输出里出现一行飞书长连接已连上。约 4 分钟后被终止。集成者核对：无残留进程，测试机上原有的 daemon 仍在运行。对默认 home 的写入与事件分流未核实（本线不读该 home），交负责人检查。措施：公共任务说明新增硬规则——任何会运行 mobe 代码的命令必须显式设置隔离的 `MOBE_HOME`，禁止批量导入 `tests/` 模块。说明 `orgfs-min/reports/s/incident-lark.md` |
 | 2026-11-25 | 阶段 D：S 第二步；V 第三轮、D4b、O 开工 | S 完成并推送候选（`refactor/orgfs-switch-to-state` @ `2fcad47905`），未合入；其余进行中 | S 合入 F1–F4 无冲突；例子回放把 `version` 按出现顺序绑定为占位符后 369 passed；会话双节点探针改用公开面，8 passed、1 条 strict xfail（会话读取方 `_ABSENT_CODES` 写的是不存在的码，`content-pending` 被当成记录不可用，交包 O）。查证：`directory/user-keys/**` 只在 org 目录空间受保护，旧实现经产品路径也是如此，且没有代码从 OrgFS 读该路径，可接受。全量 30 997 passed、68 failed：本机既有 35、负载敏感 4（单跑 PASS）、包 O 18、生成物未重生 11；切换相关与 T1 缺陷复现均为 0。V 第三轮在候选提交上运行；D4b（`feat/orgfs-surface-minimal`）与 O（`refactor/org-callers-state-status`）基于候选提交并行 |
 | 2026-11-25 | 阶段 D：D4b（公开面收尾）、O（org 调用方）、G（GUI）、F5（切换后的零碎）| 完成，已合入 | D4b：`orgfs.remove` 加 `permanent`、恢复不带版本、公开面只剩一种 `SpaceStatus`、`orgfs.checkout` 对旧布局原样报 `ORGFS_LAYOUT_UNSUPPORTED`、错误码门覆盖新包（32 个文件，+490 / -184）。O：`org.network` 目录状态去掉 `parkedCommits`；节点形式的 `org.fetch` 来源取自 org 目录空间的设备行；org cell 测试改用真实副本；会话读取把 `content-pending` 当作缺席段（1601 passed、1 条属 D4b 的失败，后已消失）。G：文件与文件夹恢复都走不带版本的 `orgfs.restore`，删除 `ORG_FOLDER_RESTORE_UNSUPPORTED`；真实 daemon 验收 PASS，**真实浏览器点击 BLOCKED**（需要已登录的隔离测试账号）。F5：`orgfs.space_purge` 对旧布局空间报 `ORGFS_LAYOUT_UNSUPPORTED` 且不动目录；删除无调用方的遗留函数；验收批次 3754 passed、0 failed。报告 `orgfs-min/reports/{d4b,o,g,f5}-report.md` |
 | 2026-11-25 | 登记项变更（S、D4b 之后）| 已删 / 已加 | 冻结错误码表去掉 8 个只属于旧实现的码（确切清单见 PR 正文，**待 owner 过目，可恢复**）；native resident 清单去掉旧实现的 23 行历史行、加 `orgfs/storage/vocabulary.py` 一行；GUI `unavailable-copy` 允许清单去掉文件夹恢复那一行；网络可达性基线 −20 / +6 |
@@ -320,14 +320,14 @@ CHANGELOG，写迁移说明。E5 关闭被取代的 PR（§7）。
   （断言经 systemd / launchd 管理器启停，共约 14 条）；`tests/shell/cli/agents/test_cli_pi_interactive.py`
   2 条（本机 pi 安装）；`tests/integration/orgfs/commands/test_orgfs_cli_daemon.py::test_fs_cli_exposes_frozen_commands_and_version_flags`
   （`RuntimeError: Could not get a command for this Typer instance`）。原因均未查。GUI 侧：工作树
-  没装 Python venv 时 `gui/tests/daemon-request-host/*` 等 78 条因 `No module named 'hyprial'` 失败。
+  没装 Python venv 时 `gui/tests/daemon-request-host/*` 等 78 条因 `No module named 'mobe'` 失败。
 - **云端容器里的测试基线**：未编译原生 actor 扩展，需设
-  `HYPRIAL_ACTOR_BACKEND=reference-abi`；即便如此，会拉起子进程 daemon 的测试仍失败
+  `MOBE_ACTOR_BACKEND=reference-abi`；即便如此，会拉起子进程 daemon 的测试仍失败
   （`authority/test_orgfs_authority_corrections.py` 一条、`purge/test_orgfs_purge_receipt.py`
   三条），在未改动的 dev 上同样失败。
 - **多个 worktree 共用一个虚拟环境时**，editable 安装指向的是建环境的那个 checkout。
   在别的 worktree 里跑测试必须显式 `PYTHONPATH=<worktree>/src`，并核对
-  `hyprial.__file__`。不要在测试运行期间对同一工作区做 `git stash` 或切分支。
+  `mobe.__file__`。不要在测试运行期间对同一工作区做 `git stash` 或切分支。
 - **pycrdt 的 `Subscription` 绑定创建线程**，被另一线程释放会 panic。store 是多线程
   使用的，不要用 `Doc.observe` 做跨线程的失效通知。
 - **pycrdt 的 `get_state()` 字节顺序不固定**，比较 state vector 必须先解码成时钟。
@@ -372,8 +372,8 @@ A1 报告 §2。
    是钉了基线 SHA 的静态盘点，不改；`CHANGELOG.md` 的 Removed。
 8. **生成物（只由集成者做，按此顺序）。** `uv run python scripts/verify/dump_daemon_openapi.py
    --write` → `npm --prefix gui run client:reference`（同时重生 GUI 客户端与 contract mock）→
-   golden manifest（`HYPRIAL_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden -k "not manifest"`，
-   再 `HYPRIAL_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden/test_golden_manifest.py`；RECORD
+   golden manifest（`MOBE_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden -k "not manifest"`，
+   再 `MOBE_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden/test_golden_manifest.py`；RECORD
    是否会去掉多余条目未验证，不行就手工删条目）→ 各 `--check` 再跑一遍
    （`dump_daemon_openapi.py --check`、`npm --prefix gui run client:reference:check`、
    `scripts/ci/check_request_contracts.py --base-ref <base> --json`、

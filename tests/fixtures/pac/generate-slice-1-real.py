@@ -33,7 +33,7 @@ def main():
     sys.modules[package.__name__] = package
     hashes = {}
     for name in ("errors", "store", "graph", "reactor", "projection"):
-        path = f"src/hyprial/daemon/impl/pac/{name}.py"
+        path = f"src/mobe/daemon/impl/pac/{name}.py"
         source = subprocess.check_output(["git", "show", f"{BASE}:{path}"])
         hashes[path] = hashlib.sha256(source).hexdigest()
         module = types.ModuleType(f"{package.__name__}.{name}")
@@ -44,7 +44,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="pac-original-fixture-") as raw:
         state = Path(raw) / "state"
         state.mkdir()
-        os.environ.update(HYPRIAL_HOME=str(Path(raw) / "home"), HARNESS_STATE_DIR=str(state), HYPRIAL_OWNER="fixture-owner")
+        os.environ.update(MOBE_HOME=str(Path(raw) / "home"), HARNESS_STATE_DIR=str(state), MOBE_OWNER="fixture-owner")
         store = package.store.PacGraphStore(state / "pac.sqlite3")
         try:
             gid = package.graph.create_graph(store, name="legacy-generated", created_by="fixture-owner")["graphId"]

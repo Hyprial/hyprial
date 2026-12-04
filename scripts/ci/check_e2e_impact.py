@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 REGISTRY = "contract/e2e/scenarios.json"
-COVERAGE_SCHEMA = "hyprial-e2e-coverage/v1"
+COVERAGE_SCHEMA = "mobe-e2e-coverage/v1"
 PROTECTED_PREFIXES = (
     "src/", "gui/", "clients/", "crates/", "sidecar/", "contract/", "packaging/",
     "scripts/build/", "scripts/ci/", "scripts/verify/", ".github/",
@@ -77,7 +77,7 @@ class Snapshot:
 
     def registry(self) -> dict:
         value = json.loads(self.text(REGISTRY))
-        if not isinstance(value, dict) or value.get("schema") != "hyprial-e2e-scenarios/v1":
+        if not isinstance(value, dict) or value.get("schema") != "mobe-e2e-scenarios/v1":
             raise InvalidMapping("unsupported E2E scenario registry schema")
         return value
 
@@ -225,7 +225,7 @@ def unchanged_reason(reason: str) -> bool:
 
 
 def assess(repo: Path, base: str, head: str, body: str, plan_only: bool = False) -> tuple[dict, int]:
-    report = {"schema": "hyprial-e2e-impact/v1", "execution": "NOT_EVALUATED", "errors": [], "review_required": []}
+    report = {"schema": "mobe-e2e-impact/v1", "execution": "NOT_EVALUATED", "errors": [], "review_required": []}
     try:
         baseline, candidate = Snapshot(repo, base), Snapshot(repo, head)
         merge_base = git(repo, "merge-base", baseline.revision, candidate.revision).decode().strip()
@@ -302,7 +302,7 @@ def validate(repo: Path, head: str = "HEAD") -> tuple[dict, int]:
     """
 
     report = {
-        "schema": "hyprial-e2e-impact/v1",
+        "schema": "mobe-e2e-impact/v1",
         "mode": "validate-only",
         "execution": "NOT_EVALUATED",
         "errors": [],

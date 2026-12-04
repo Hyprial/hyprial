@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
+from mobe.identity.impl.agents.registry._core import AgentRegistry
 
 from ..stream.samples import stream
 from ..support import teleport
@@ -35,7 +35,7 @@ from ..target.support import (
 )
 from .test_registry_host import _bundle
 
-WIRING = "hyprial.daemon.impl.teleport.wiring.target"
+WIRING = "mobe.daemon.impl.teleport.wiring.target"
 
 _OPENED: list[AgentRegistry] = []
 
@@ -71,13 +71,13 @@ def _host(tmp_path: Path, **collaborators):
 
     home = tmp_path / "target-home"
     home.mkdir()
-    registry = AgentRegistry(home / "agents.sqlite3", owner=OWNER, machine=NODE, hyprial_home=home)
+    registry = AgentRegistry(home / "agents.sqlite3", owner=OWNER, machine=NODE, mobe_home=home)
     _OPENED.append(registry)
     host = importlib.import_module(WIRING).RegistryTargetHost(
         node_id=NODE,
         owner=OWNER,
         registry=registry,
-        hyprial_home=home,
+        mobe_home=home,
         runtime_available=lambda _harness: True,
         **collaborators,
     )

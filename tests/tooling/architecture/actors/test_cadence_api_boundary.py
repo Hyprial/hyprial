@@ -4,9 +4,9 @@ import ast
 import inspect
 from textwrap import dedent
 
-from hyprial.biz.impl.routine.execution.service import RoutineFacade
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.runtime.bridge import DaemonEventBridge
+from mobe.biz.impl.routine.execution.service import RoutineFacade
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.runtime.bridge import DaemonEventBridge
 
 
 def _methods(target: type) -> set[str]:

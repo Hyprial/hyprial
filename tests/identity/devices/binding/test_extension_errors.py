@@ -13,7 +13,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.x509.oid import ExtensionOID
 
-from hyprial.identity.interface import (
+from mobe.identity.interface import (
     TransportClientError,
     TransportCredentialError,
     binding_claims,

@@ -9,9 +9,9 @@ from dataclasses import dataclass
 
 import pytest
 
-from hyprial.daemon.impl.ipc.ipc_stats import ipc_stats_payload
-from hyprial.daemon.impl.state_persistence.alarm import CpuOwnerBudgetAlarm
-from hyprial.kernel import (
+from mobe.daemon.impl.ipc.ipc_stats import ipc_stats_payload
+from mobe.daemon.impl.state_persistence.alarm import CpuOwnerBudgetAlarm
+from mobe.kernel import (
     RUNTIME_OVERFLOW_OWNER,
     ActorEngineConfig,
     ActorSpec,
@@ -24,7 +24,7 @@ from hyprial.kernel import (
     create_engine,
     runtime_cpu_counters,
 )
-from hyprial.kernel.impl.facts.cost_counters import _RUNTIME_EXCLUDED_OWNERS
+from mobe.kernel.impl.facts.cost_counters import _RUNTIME_EXCLUDED_OWNERS
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -197,7 +197,7 @@ def test_failing_accounting_never_changes_effect_or_dispatch_outcome() -> None:
 
 def test_excluded_owner_names_are_declared_by_real_components() -> None:
     names: set[str] = set()
-    for path in (ROOT / "src" / "hyprial").rglob("*.py"):
+    for path in (ROOT / "src" / "mobe").rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.keyword) and node.arg == "name":
                 if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):

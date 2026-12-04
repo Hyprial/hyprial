@@ -36,7 +36,7 @@ Windows 的 CPython 与 Rust `std` 都没有可用的 AF_UNIX 本机 IPC，Power
 - host 以 `--tcp-port 0`（**不带** `--expose-port`）启动，只 bind `127.0.0.1`；端口由 OS 选择，
   readiness 回报实际 `tcpHost`/`tcpPort`；不调用 `network.expose`，不监听非 loopback 地址。
 - 为区分本机其它进程，starting owner 生成本轮随机 request token，只放进 host 子进程环境
-  （`HYPRIAL_APP_CORE_REQUEST_TOKEN`）与 managed endpoint；Rust relay 每帧附带 `token`，host 在
+  （`MOBE_APP_CORE_REQUEST_TOKEN`）与 managed endpoint；Rust relay 每帧附带 `token`，host 在
   分发前校验，缺失/不匹配返回 definitive `unauthorized`。页面永远拿不到 token。
 - 该 token 是传输层的本机能力，不是 N-A2 身份信封，也不改变五操作或发送者权威；把 loopback
   TCP 当远端暴露仍被 `--expose-port` 的远端档与 N-A2 gate 约束，本 head 继续 fail-closed。
@@ -87,11 +87,11 @@ Windows 的 CPython 与 Rust `std` 都没有可用的 AF_UNIX 本机 IPC，Power
 
 | 变量 | 取值 | 说明 |
 | --- | --- | --- |
-| `HYPRIAL_APP_CORE_CONFIG` | 绝对路径 | 应用级配置文件位置；默认 `<app home>/app-core.json` |
-| `HYPRIAL_APP_CORE_STATE_DIR` | 绝对路径 | 本地 IPC state 目录；默认 `<app home>/app-core` |
-| `HYPRIAL_APP_CORE_REMOTE` | `on` / `off` | 远端 expose 开关；缺省 `off`，其他值报错 |
-| `HYPRIAL_APP_CORE_TCP_PORT` | `0..65535` 整数 | 远端 loopback 端口；缺省 `0`；Windows 本机档固定用 `0`，不读该值 |
-| `HYPRIAL_APP_CORE_EXPOSE_PORT` | `1..65535` 整数 | 远端 tailnet 暴露端口；远端开启时必填 |
+| `MOBE_APP_CORE_CONFIG` | 绝对路径 | 应用级配置文件位置；默认 `<app home>/app-core.json` |
+| `MOBE_APP_CORE_STATE_DIR` | 绝对路径 | 本地 IPC state 目录；默认 `<app home>/app-core` |
+| `MOBE_APP_CORE_REMOTE` | `on` / `off` | 远端 expose 开关；缺省 `off`，其他值报错 |
+| `MOBE_APP_CORE_TCP_PORT` | `0..65535` 整数 | 远端 loopback 端口；缺省 `0`；Windows 本机档固定用 `0`，不读该值 |
+| `MOBE_APP_CORE_EXPOSE_PORT` | `1..65535` 整数 | 远端 tailnet 暴露端口；远端开启时必填 |
 
 不接受带空白的布尔值、`true/1/yes` 等别名或越界端口；非法值必须报出**变量名与约束**，不回退默认值。
 
@@ -99,9 +99,9 @@ Windows 的 CPython 与 Rust `std` 都没有可用的 AF_UNIX 本机 IPC，Power
 
 | 变量 | 取值 | 说明 |
 | --- | --- | --- |
-| `HYPRIAL_APP_CORE_SOCKET` | 绝对路径 | 该构建要连接的 AF_UNIX host 端点；不传给任何子进程 |
-| `HYPRIAL_APP_CORE_LOCAL_TCP_PORT` | `1..65535` 整数 | 该构建在无 AF_UNIX 平台连接的本机 loopback 端口 |
-| `HYPRIAL_APP_CORE_REQUEST_TOKEN` | 非空字符串 | 与主机启动时使用的本机 request token 配对 |
+| `MOBE_APP_CORE_SOCKET` | 绝对路径 | 该构建要连接的 AF_UNIX host 端点；不传给任何子进程 |
+| `MOBE_APP_CORE_LOCAL_TCP_PORT` | `1..65535` 整数 | 该构建在无 AF_UNIX 平台连接的本机 loopback 端口 |
+| `MOBE_APP_CORE_REQUEST_TOKEN` | 非空字符串 | 与主机启动时使用的本机 request token 配对 |
 
 它们不是 PowerPack 发布的 operator 输入；PowerPack 的端点只来自自己启动并握手的 host。
 
@@ -151,12 +151,12 @@ Windows 的 CPython 与 Rust `std` 都没有可用的 AF_UNIX 本机 IPC，Power
 
 - 仅当**默认路径**缺失时生成；内容严格为 `{"sender":"user:<owner>","sessions":{}}`。
   不带 `address`（本地、远端关闭），不带任何 target、conversationId 或 sessionRef。
-- `owner` 来自上述可信登录态，不来自页面、CLI 参数或 `HYPRIAL_OWNER`；必须是
+- `owner` 来自上述可信登录态，不来自页面、CLI 参数或 `MOBE_OWNER`；必须是
   非空、无首尾空白、不含 `:` 的规范用户 owner。
 - 使用 `create_new` 排他创建并 `flush`/`sync`；Unix 权限 `0600`。已存在字节永不重写、
   永不重新归属；并发创建失败时保留胜者内容。
 - 已有但损坏的配置报 `APP_CORE_CONFIG` 并原样保留；未登录/身份未知报
-  `APP_CORE_IDENTITY_UNKNOWN`；显式 `HYPRIAL_APP_CORE_CONFIG` 指向的缺失路径报
+  `APP_CORE_IDENTITY_UNKNOWN`；显式 `MOBE_APP_CORE_CONFIG` 指向的缺失路径报
   `APP_CORE_CONFIG_MISSING`，壳从不代为创建。
 - 空 `sessions` 表示“已连接、暂无绑定”，不是聊天完成，也不触发任何发现。
 
@@ -203,7 +203,7 @@ operator 只需提供：
 
 - 需要真实目标/绑定时，应用级 `app-core.json` 的 `sender`、`sessions` 与（按需）`address`；
   正常首启无需预先提供，壳只为已登录本机 owner 生成最小的本地 `sender` + 空 `sessions`；
-- 需要远端时显式设置 `HYPRIAL_APP_CORE_REMOTE=on` 与 `HYPRIAL_APP_CORE_EXPOSE_PORT`；
+- 需要远端时显式设置 `MOBE_APP_CORE_REMOTE=on` 与 `MOBE_APP_CORE_EXPOSE_PORT`；
 - 实际生产端口在其环境中决定，本节点不写入、不修改任何生产端点。
 
 禁止进入该配置/日志/PR 的内容：token、私钥、完整认证配置、设备密钥、浏览器可读凭据、生产凭据。
@@ -215,7 +215,7 @@ operator 只需提供：
 | 无任何配置，已登录正常首启 | 默认路径排他生成 `sender=user:<owner>`、空 `sessions`、远端 off；无 target；已有字节不重写 |
 | 无任何配置，但身份未知（smoke/probe 未登录） | `APP_CORE_IDENTITY_UNKNOWN`；不生成文件；无匿名远端 |
 | 默认配置损坏 | `APP_CORE_CONFIG`；原字节保留；host 不启动 |
-| 显式 `HYPRIAL_APP_CORE_CONFIG` 缺失 | `APP_CORE_CONFIG_MISSING`；壳从不创建显式路径 |
+| 显式 `MOBE_APP_CORE_CONFIG` 缺失 | `APP_CORE_CONFIG_MISSING`；壳从不创建显式路径 |
 | 配置文件 + 默认地址 | 远端 off；socket 在 app 私有 state；端点只进入 managed state；不再有 GUI 子进程，页面拿不到 socket/token |
 | env 覆盖 config | env 值生效；非法 env 报出变量名，不回退 |
 | Windows 本机档（模拟） | `--tcp-port 0` 无 expose；只 bind `127.0.0.1`；readiness 回报实际端口；缺/错 request token definitive 拒绝 |
@@ -286,7 +286,7 @@ operator 只需提供：
 ## 9. 当前 head 的未决项（诚实记录）
 
 - 裁决文件实存于 coordinator 工作区
-  `/Volumes/HyprialDev/HyprialOS/agents/gui-coordinator/worker-records/GD-MVP-UNBLOCK-20261017.md`；
+  `/Volumes/MobeDev/HyprialOS/agents/gui-coordinator/worker-records/GD-MVP-UNBLOCK-20261017.md`；
   本 worker 工具域不可读属可达性缺口，不是文件不存在。D8/D9 裁决要点已由 coordinator 消息
   `f3557831`/`ab298c08` 摘要提供，本契约按该摘要复核：默认本机档 + 显式远端档、loopback
   listener + daemon `network.expose`、operator 显式端口、地址/节点身份 daemon 权威、
@@ -301,8 +301,8 @@ operator 只需提供：
   `app_core_call` 执行的 `capabilities.get` / `sessions.list` / `sessions.history`，三项缺一
   或任一失败都不算通过。`guiMounted` 仍要求 `data-connection="connected"`、`data-demo!="true"`
   且至少一个会话。`ShutdownReport` 的旧 `host` 键已更名为 `app_core`，不再输出 `host`。
-- 真实聊天验收语义（2026-10-18）：`--hyprial-smoke-chat <session> --hyprial-smoke-marker <token>`
-  （必须同时给出、且要求 `--hyprial-smoke-test`）让同一次 smoke 再用页面自身的会话行、输入框、
+- 真实聊天验收语义（2026-10-18）：`--mobe-smoke-chat <session> --mobe-smoke-marker <token>`
+  （必须同时给出、且要求 `--mobe-smoke-test`）让同一次 smoke 再用页面自身的会话行、输入框、
   发送与刷新控件完成一轮聊天；结果写入 `guiChat`，`ok` 要求发送被页面接受 **且** 刷新后出现
   含 marker 的 `assistant` 行。marker 只能来自该会话真实绑定的 agent，发出的用户文本不算回复。
   未给出这两个 flag 时 `guiChat` 为 `null`，默认 smoke 保持只读；半组或非法 token 以命名错误

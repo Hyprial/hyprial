@@ -14,7 +14,7 @@
   ],
   "forbidden_prefixes": [
     "gui/",
-    "src/hyprial/",
+    "src/mobe/",
     "contract/",
     "tests/daemon/",
     "tests/shell/onboarding/",
@@ -40,8 +40,8 @@
     "import \"react",
     "from 'vite",
     "from \"vite",
-    "@hyprial/gui-app",
-    "src/hyprial"
+    "@mobe/gui-app",
+    "src/mobe"
   ],
   "legacy_account_permission": "allow-account-invoke",
   "ownership": "docs/design/packaging-host-split-20261113/OWNERSHIP.tsv",

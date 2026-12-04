@@ -1,11 +1,11 @@
-//! Which program the shell starts as `hyprial gui`.
+//! Which program the shell starts as `mobe gui`.
 //!
 //! Decisions (shell-6.md §B.3 step 3, OD-11):
-//! - `HYPRIAL_SHELL_LAUNCHER`, when set and not empty, names the program and is
+//! - `MOBE_SHELL_LAUNCHER`, when set and not empty, names the program and is
 //!   started with the fixed CLI arguments only (tests, development, and release
 //!   builds alike: same trust as the user's environment).
 //! - Otherwise the bundled runtime `<resources>/runtime/bin/python3.12` is
-//!   started as `python3.12 -I -m hyprial.cli` followed by the fixed arguments.
+//!   started as `python3.12 -I -m mobe.cli` followed by the fixed arguments.
 //! - Neither present is a typed error the shell shows on its status page; the
 //!   shell never falls back to a `python3.12` found on `PATH`.
 //! - Resolution is a pure function of its inputs (no environment reads), so
@@ -19,7 +19,7 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
 pub const RUNTIME_INTERPRETER: &str = "runtime/bin/python3.12";
-pub const RUNTIME_PREFIX: &[&str] = &["-I", "-m", "hyprial.cli"];
+pub const RUNTIME_PREFIX: &[&str] = &["-I", "-m", "mobe.cli"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LaunchCommand {
@@ -73,8 +73,8 @@ pub struct NoRuntime;
 impl std::fmt::Display for NoRuntime {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(
-            "no bundled runtime was found and HYPRIAL_SHELL_LAUNCHER is not set; \
-             this build cannot start hyprial gui",
+            "no bundled runtime was found and MOBE_SHELL_LAUNCHER is not set; \
+             this build cannot start mobe gui",
         )
     }
 }
@@ -107,8 +107,8 @@ mod tests {
         fs::create_dir_all(dir.path().join("runtime/bin")).unwrap();
         fs::write(dir.path().join(RUNTIME_INTERPRETER), "").unwrap();
         let command =
-            resolve_command(Some(OsStr::new("/opt/fake-hyprial")), Some(dir.path())).unwrap();
-        assert_eq!(command.program(), Path::new("/opt/fake-hyprial"));
+            resolve_command(Some(OsStr::new("/opt/fake-mobe")), Some(dir.path())).unwrap();
+        assert_eq!(command.program(), Path::new("/opt/fake-mobe"));
         assert!(command.prefix().is_empty());
     }
 
@@ -119,7 +119,7 @@ mod tests {
         fs::write(dir.path().join(RUNTIME_INTERPRETER), "").unwrap();
         let command = resolve_command(None, Some(dir.path())).unwrap();
         assert_eq!(command.program(), dir.path().join("runtime/bin/python3.12"));
-        assert_eq!(command.prefix(), ["-I", "-m", "hyprial.cli"]);
+        assert_eq!(command.prefix(), ["-I", "-m", "mobe.cli"]);
     }
 
     #[test]
@@ -137,6 +137,6 @@ mod tests {
         fs::create_dir_all(dir.path().join("runtime/bin/python3.12")).unwrap();
         assert_eq!(resolve_command(None, Some(dir.path())), Err(NoRuntime));
         assert_eq!(resolve_command(None, None), Err(NoRuntime));
-        assert!(NoRuntime.to_string().contains("HYPRIAL_SHELL_LAUNCHER"));
+        assert!(NoRuntime.to_string().contains("MOBE_SHELL_LAUNCHER"));
     }
 }

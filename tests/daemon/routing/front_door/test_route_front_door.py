@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
 from tests.daemon.routing.front_door.support import ADAPTER, Gateway, Inbox, make_app
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 

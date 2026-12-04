@@ -6,9 +6,9 @@ import hashlib
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.ports import CellIndex
-from hyprial.kernel import subject_cell_id
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.daemon.impl.cells.ports import CellIndex
+from mobe.kernel import subject_cell_id
 
 
 def owner_authority(owner: str) -> str:
@@ -19,7 +19,7 @@ def owner_authority(owner: str) -> str:
 
 
 def bound_cell(agent: Any, adapters: tuple[str, ...]) -> Cell:
-    from hyprial.daemon.impl.user_agent import is_user_agent
+    from mobe.daemon.impl.user_agent import is_user_agent
 
     if is_user_agent(agent) and not adapters:
         return Cell(

@@ -125,7 +125,7 @@ Schema version 1. The key set is fixed.
 - Empty snapshot: `itemCount: 0`, `items: []`, `delivery.text: ""`. Connectors
   do not inject an empty batch.
 - `inlineLimitBytes` is the daemon's configured aggregate budget
-  (`HYPRIAL_INBOX_BATCH_INLINE_BYTES`, 1024..1048576, default 16384; an invalid
+  (`MOBE_INBOX_BATCH_INLINE_BYTES`, 1024..1048576, default 16384; an invalid
   value is a startup configuration error). `daemonEpoch` is diagnostics only
   and is not part of cursor identity.
 - If the rendering needs a spill file and no private actor state root is
@@ -136,7 +136,7 @@ Schema version 1. The key set is fixed.
 
 The cursor is opaque: canonical JSON encoded as URL-safe base64 and MACed with
 the installation's persistent, domain-separated inbox identity
-(`hyprial/inbox-batch/v1`). It carries the actor digest, both source
+(`mobe/inbox-batch/v1`). It carries the actor digest, both source
 high-waters, the shared capture arrival ordinal, the exact ordered admitted
 members, the exact deferred (unavailable at capture time, e.g. held by another acquirer) members, and — for a successor — the
 predecessor's digest. It is self-contained, is not a second durable store, and
@@ -181,9 +181,9 @@ connector, CLI observation or batch path.
 
 Every connector consumes `delivery.text` byte for byte at its own injection
 edge and never re-renders: Claude Code MCP channel wake and `harness_read`,
-DSH, pi interactive attach, pi harness bridge, the managed worker MCP
+DSH, pi interactive attach, pi mobe, the managed worker MCP
 `harness_read`, the Codex interactive app-server carrier, and the daemon-managed
-model turn dispatch. `hyprial message batch` emits the same text (human output) or
+model turn dispatch. `mobe message batch` emits the same text (human output) or
 exactly one response object (`--json`). Mechanism/Python-worker hook frames stay
 scalar by contract and are not concatenated with model text.
 
@@ -268,7 +268,7 @@ Structured worker diagnostics (no message text):
   regenerated once pressure clears; the runtime's expected_stage/attempt
   fencing makes a duplicate a no-op.
 
-The launcher uses `$HYPRIAL_HOME/state/logs/workers/codex-<safe(actor)>.jsonl`,
+The launcher uses `$MOBE_HOME/state/logs/workers/codex-<safe(actor)>.jsonl`,
 not `state/logs/daemon.jsonl`. `HARNESS_STATE_DIR` overrides the state root.
 `safe` replaces each `[^A-Za-z0-9._-]` character with `_`, strips leading and
 trailing `.`, and uses `unnamed` for an empty result. Existing recovery records

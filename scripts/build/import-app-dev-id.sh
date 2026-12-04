@@ -58,7 +58,7 @@
 # - Options: --keychain <path> chooses another keychain (default: the login
 #   keychain); --allow-other-type is for tests with a self-signed placeholder
 #   and is announced on stderr. Tools come from /usr/bin:/bin:/usr/sbin:/sbin,
-#   or from the test-only HYPRIAL_SIGNING_SETUP_TOOL_PATH (announced).
+#   or from the test-only MOBE_SIGNING_SETUP_TOOL_PATH (announced).
 # - Exit status: 0 every step done; 1 a step failed, the owner quit, or the
 #   input ended; 2 a usage error or not macOS; 130 interrupted.
 # - Works with the bash 3.2 of macOS.
@@ -75,9 +75,9 @@ G2_NAME="DeveloperIDG2CA.cer"
 G2_URL="https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer"
 EMAIL_PATTERN='^[^@[:space:]/]+@[^@[:space:]/]+[.][^@[:space:]/]+$'
 
-if [ -n "${HYPRIAL_SIGNING_SETUP_TOOL_PATH:-}" ]; then
-    PATH="${HYPRIAL_SIGNING_SETUP_TOOL_PATH}"
-    printf '%s: test tool path in use (HYPRIAL_SIGNING_SETUP_TOOL_PATH)\n' "${PROG}" >&2
+if [ -n "${MOBE_SIGNING_SETUP_TOOL_PATH:-}" ]; then
+    PATH="${MOBE_SIGNING_SETUP_TOOL_PATH}"
+    printf '%s: test tool path in use (MOBE_SIGNING_SETUP_TOOL_PATH)\n' "${PROG}" >&2
 else
     PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 fi

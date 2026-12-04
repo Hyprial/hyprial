@@ -15,9 +15,9 @@ from tests.integration.request_http.conftest import (
 )
 
 _REGISTRATION = '''
-from hyprial.daemon.impl.request_catalog import registry as registry
-import hyprial.daemon.impl.request_catalog as package
-from hyprial.daemon.impl.request_catalog.identity import IDENTITY_BINDINGS
+from mobe.daemon.impl.request_catalog import registry as registry
+import mobe.daemon.impl.request_catalog as package
+from mobe.daemon.impl.request_catalog.identity import IDENTITY_BINDINGS
 
 def build():
     names = {spec.name for spec, _ in IDENTITY_BINDINGS}

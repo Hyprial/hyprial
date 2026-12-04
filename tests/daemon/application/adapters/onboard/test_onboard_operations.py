@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.application.adapters.authorization.test_status import app as app_fixture
 
 app = app_fixture
@@ -25,7 +25,7 @@ class Effect:
 
 @pytest.fixture
 def factory(monkeypatch):
-    from hyprial.daemon.impl.adapters.lark.credentials.onboard import service
+    from mobe.daemon.impl.adapters.lark.credentials.onboard import service
 
     effects = []
 
@@ -90,7 +90,7 @@ def test_cancel_reaps_worker_without_claiming_remote_rollback(app, factory):
     assert result["remoteOutcomeUnknown"] is True
     assert effect.closed
     assert begin(app)["status"] == "cancelled"
-    assert not (app.hyprial_home / "secrets/lark-new-demo.json").exists()
+    assert not (app.mobe_home / "secrets/lark-new-demo.json").exists()
 
 
 @pytest.mark.parametrize("params,origin,code", [
@@ -115,18 +115,18 @@ def test_name_collision_after_remote_creation_never_overwrites(app, factory):
     assert result["configured"] is False
     assert result["appId"] == "cli_created"
     assert result["errorCode"] == "APP_CREATED_NOT_SAVED"
-    assert "cli_other" in (app.hyprial_home / "channels.json").read_text()
+    assert "cli_other" in (app.mobe_home / "channels.json").read_text()
     assert begin(app)["operationId"] == started["operationId"]
 
 
 def test_restarted_receipt_does_not_restart_remote_creation(app, factory):
-    from hyprial.daemon.impl.adapters.lark.credentials.onboard.service import LarkOnboardingService
+    from mobe.daemon.impl.adapters.lark.credentials.onboard.service import LarkOnboardingService
 
     started = begin(app)
     effect = await_effect(factory)
     app._close_adapter_operations()
     assert effect.closed
-    service = LarkOnboardingService(app.hyprial_home, app.state_dir, register=lambda *_: pytest.fail("must not commit"))
+    service = LarkOnboardingService(app.mobe_home, app.state_dir, register=lambda *_: pytest.fail("must not commit"))
     try:
         result = service.current_operation("new-demo")
         assert result["operationId"] == started["operationId"]
@@ -138,7 +138,7 @@ def test_restarted_receipt_does_not_restart_remote_creation(app, factory):
 
 
 def test_receipt_failure_before_effect_fences_creation(app, factory, monkeypatch):
-    from hyprial.daemon.impl.adapters.lark.credentials.onboard import journal
+    from mobe.daemon.impl.adapters.lark.credentials.onboard import journal
 
     def fail(*_args, **_kwargs):
         raise OSError("synthetic failure")
@@ -154,7 +154,7 @@ def test_receipt_failure_before_effect_fences_creation(app, factory, monkeypatch
 
 
 def test_cancel_write_failure_still_reaps_worker(app, factory, monkeypatch):
-    from hyprial.daemon.impl.adapters.lark.credentials.onboard import journal
+    from mobe.daemon.impl.adapters.lark.credentials.onboard import journal
 
     started = begin(app)
     effect = await_effect(factory)
@@ -173,7 +173,7 @@ def test_cancel_write_failure_still_reaps_worker(app, factory, monkeypatch):
 
 def test_worker_uses_official_creation_and_ignores_ambient_app(monkeypatch):
     import lark_oapi
-    from hyprial.daemon.impl.adapters.lark.credentials.authorization.worker import run
+    from mobe.daemon.impl.adapters.lark.credentials.authorization.worker import run
 
     calls = []
     published = []
@@ -183,8 +183,8 @@ def test_worker_uses_official_creation_and_ignores_ambient_app(monkeypatch):
         callback({"url": "https://accounts.feishu.cn/authorize", "expire_in": 600})
         return {"client_id": "cli_created", "client_secret": "synthetic-created"}
 
-    monkeypatch.setenv("HYPRIAL_LARK_APP_ID", "cli_ambient")
-    monkeypatch.setenv("HYPRIAL_LARK_APP_SECRET", "synthetic-ambient")
+    monkeypatch.setenv("MOBE_LARK_APP_ID", "cli_ambient")
+    monkeypatch.setenv("MOBE_LARK_APP_SECRET", "synthetic-ambient")
     monkeypatch.setattr(lark_oapi, "register_app", register)
     run({"action": "onboard", "adapter": "new-demo"}, published.append)
     assert len(calls) == 1 and calls[0]["create_only"] is True

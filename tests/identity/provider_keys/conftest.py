@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import AgentRegistry
+from mobe.identity import AgentRegistry
 
 
 @pytest.fixture
@@ -16,7 +16,7 @@ def provider_registry(tmp_path: Path):
     (config / "config.toml").write_text('cli_auth_credentials_store = "file"\n')
     registry = AgentRegistry(
         tmp_path / "agents.sqlite3", owner="test-owner", machine="test-node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     try:
         registry.create(

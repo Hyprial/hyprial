@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import yaml
 
-from hyprial.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.dispatch.identity import dispatch_message_id
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.dispatch.identity import dispatch_message_id
+from mobe.daemon.impl.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     InboxMessage,
@@ -19,9 +19,9 @@ from hyprial.daemon.impl.inbox import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.daemon.impl.inbox.contracts.api import InboxPruneItem
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.inbox.contracts.api import InboxPruneItem
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
 
 AGENT = "agent:test:machine:worker"

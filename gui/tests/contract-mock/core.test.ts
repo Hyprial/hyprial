@@ -61,31 +61,31 @@ describe('projection', () => {
     expect(table.methods['demo.list'].selectors).toEqual([]);
   });
 
-  it('projects x-hyprial-mock-echo, drops echo keys from selectors, and rejects invalid echo rules', () => {
+  it('projects x-mobe-mock-echo, drops echo keys from selectors, and rejects invalid echo rules', () => {
     const document = syntheticOpenapi();
     const operation = document.paths['/daemon/request/demo.write'].post;
     operation.requestBody.content['application/json'].schema.properties.idempotencyKey = { type: 'string' };
     operation.requestBody.content['application/json'].schema.properties.sharedTag = { type: 'string' };
     operation.responses['200'].content['application/json'].schema.properties.commandId = { type: 'string' };
     operation.responses['200'].content['application/json'].schema.properties.sharedTag = { type: 'string' };
-    operation['x-hyprial-mock-echo'] = { idempotencyKey: 'commandId', sharedTag: 'sharedTag' };
+    operation['x-mobe-mock-echo'] = { idempotencyKey: 'commandId', sharedTag: 'sharedTag' };
     const table = syntheticTable(document);
     expect(table.methods['demo.write'].echo).toEqual({ idempotencyKey: 'commandId', sharedTag: 'sharedTag' });
     expect(table.methods['demo.write'].selectors).toEqual(['actor']);
     expect(table.methods['demo.get'].echo).toEqual({});
 
     const badTarget = clone(document);
-    badTarget.paths['/daemon/request/demo.write'].post['x-hyprial-mock-echo'] = { idempotencyKey: 'missingField' };
-    expect(() => syntheticTable(badTarget)).toThrow(/x-hyprial-mock-echo/);
+    badTarget.paths['/daemon/request/demo.write'].post['x-mobe-mock-echo'] = { idempotencyKey: 'missingField' };
+    expect(() => syntheticTable(badTarget)).toThrow(/x-mobe-mock-echo/);
 
     const badParam = clone(document);
-    badParam.paths['/daemon/request/demo.write'].post['x-hyprial-mock-echo'] = { missingParam: 'commandId' };
-    expect(() => syntheticTable(badParam)).toThrow(/x-hyprial-mock-echo/);
+    badParam.paths['/daemon/request/demo.write'].post['x-mobe-mock-echo'] = { missingParam: 'commandId' };
+    expect(() => syntheticTable(badParam)).toThrow(/x-mobe-mock-echo/);
 
     for (const echo of [null, {}]) {
       const badEcho = clone(document);
-      badEcho.paths['/daemon/request/demo.write'].post['x-hyprial-mock-echo'] = echo;
-      expect(() => syntheticTable(badEcho)).toThrow(/x-hyprial-mock-echo/);
+      badEcho.paths['/daemon/request/demo.write'].post['x-mobe-mock-echo'] = echo;
+      expect(() => syntheticTable(badEcho)).toThrow(/x-mobe-mock-echo/);
     }
   });
 
@@ -97,24 +97,24 @@ describe('projection', () => {
       httpExposed: false,
       paramsSchema: clone(operation.requestBody.content['application/json'].schema),
       resultSchema: clone(operation.responses['200'].content['application/json'].schema),
-      'x-hyprial-examples': clone(operation['x-hyprial-examples']),
+      'x-mobe-examples': clone(operation['x-mobe-examples']),
     };
     for (const echo of [null, {}]) {
       const badDeclaration = clone(source);
-      badDeclaration['x-hyprial-methods'] = [{ ...declaration, 'x-hyprial-mock-echo': echo }];
-      expect(() => syntheticTable(badDeclaration)).toThrow(/x-hyprial-mock-echo/);
+      badDeclaration['x-mobe-methods'] = [{ ...declaration, 'x-mobe-mock-echo': echo }];
+      expect(() => syntheticTable(badDeclaration)).toThrow(/x-mobe-mock-echo/);
     }
     const missingDeclaration = clone(source);
-    missingDeclaration['x-hyprial-methods'] = [declaration];
+    missingDeclaration['x-mobe-methods'] = [declaration];
     expect(() => syntheticTable(missingDeclaration)).not.toThrow();
   });
 
   it('skips a method without examples instead of faking it', () => {
     const document = syntheticOpenapi();
-    delete document.paths['/daemon/request/demo.list'].post['x-hyprial-examples'];
+    delete document.paths['/daemon/request/demo.list'].post['x-mobe-examples'];
     const table = syntheticTable(document);
     expect(Object.keys(table.methods)).toEqual(['demo.get', 'demo.write']);
-    expect(table.skipped).toEqual({ 'demo.list': 'no x-hyprial-examples' });
+    expect(table.skipped).toEqual({ 'demo.list': 'no x-mobe-examples' });
     const reply = mock({ scenario: 'success' }, document).handle('demo.list', {});
     expect(reply.status).toBe(404);
     expect(reply.payload.code).toBe('METHOD_NOT_FOUND');
@@ -122,7 +122,7 @@ describe('projection', () => {
 
   it('blocks a document without any mockable method', () => {
     const document = syntheticOpenapi();
-    for (const item of Object.values<any>(document.paths)) delete item.post['x-hyprial-examples'];
+    for (const item of Object.values<any>(document.paths)) delete item.post['x-mobe-examples'];
     expect(() => projectContract(document, envelope)).toThrow(/no mockable methods/);
   });
 
@@ -206,7 +206,7 @@ describe('responses', () => {
     ['present', { reason: 'restore' }],
   ])('preserves %s optional error data exactly as the example declares it', (_label, data) => {
     const document = syntheticOpenapi();
-    const examples = document.paths['/daemon/request/demo.list'].post['x-hyprial-examples'];
+    const examples = document.paths['/daemon/request/demo.list'].post['x-mobe-examples'];
     const failing = examples.find((example: any) => example.name === 'unknown-filter');
     if (data === undefined) delete failing.error.data;
     else failing.error.data = data;
@@ -293,12 +293,12 @@ describe('responses', () => {
         responses: {
           '200': { content: { 'application/json': { schema: { type: 'object', properties: { ok: { const: true } }, required: ['ok'] } } }, description: 'ok' },
         },
-        'x-hyprial-examples': [
+        'x-mobe-examples': [
           { name: 'accepted', kind: 'success', description: 'synthetic accepted write', params: { key: 'mock-key' }, result: { ok: true } },
           { name: 'bad-body', kind: 'invalid-params', description: 'object required', params: [], error: { code: 'INVALID_ARGUMENT', message: 'object required' } },
         ],
-        'x-hyprial-example-gaps': { empty: 'a write returns one result', domainErrors: 'synthetic write has no domain condition' },
-        'x-hyprial-mutates': true,
+        'x-mobe-example-gaps': { empty: 'a write returns one result', domainErrors: 'synthetic write has no domain condition' },
+        'x-mobe-mutates': true,
       },
     };
     const served = mock({ scenario: 'success' }, document);
@@ -342,7 +342,7 @@ describe('responses', () => {
 
   it('cuts error messages to 512 code points without line breaks', () => {
     const document = syntheticOpenapi();
-    const cases = document.paths['/daemon/request/demo.list'].post['x-hyprial-examples'];
+    const cases = document.paths['/daemon/request/demo.list'].post['x-mobe-examples'];
     cases.find((item: any) => item.name === 'unknown-filter').error.message = `a\r\nb${'😀'.repeat(600)}`;
     const reply = mock({ scenario: 'error', cases: { 'demo.list': 'unknown-filter' } }, document).handle('demo.list', { filter: 'unknown' });
     const message = reply.payload.message as string;
@@ -352,7 +352,7 @@ describe('responses', () => {
 
   it('uses the default status for an unmapped code', () => {
     const document = syntheticOpenapi();
-    const cases = document.paths['/daemon/request/demo.list'].post['x-hyprial-examples'];
+    const cases = document.paths['/daemon/request/demo.list'].post['x-mobe-examples'];
     cases.find((item: any) => item.name === 'daemon-restoring').error.code = 'SOMETHING_NEW';
     const reply = mock({ scenario: 'error' }, document).handle('demo.list', { filter: null });
     expect(reply.status).toBe(500);
@@ -371,7 +371,7 @@ describe('selection', () => {
     expect(reply.payload.result).toEqual({ ok: true, id: 'one', idempotencyKey: 'key-1', entries: [{ text: 'fixed' }] });
   });
 
-  it('echoes x-hyprial-mock-echo keys on success replies only and never mutates the example or errors', () => {
+  it('echoes x-mobe-mock-echo keys on success replies only and never mutates the example or errors', () => {
     const document = syntheticOpenapi();
     const operation = document.paths['/daemon/request/demo.write'].post;
     operation.requestBody.content['application/json'].schema = {
@@ -386,8 +386,8 @@ describe('selection', () => {
       required: ['ok'],
       additionalProperties: false,
     };
-    operation['x-hyprial-mock-echo'] = { idempotencyKey: 'commandId' };
-    operation['x-hyprial-examples'] = [
+    operation['x-mobe-mock-echo'] = { idempotencyKey: 'commandId' };
+    operation['x-mobe-examples'] = [
       {
         name: 'accepted',
         kind: 'success',
@@ -493,18 +493,18 @@ describe('metadata', () => {
     expect(document.methods['demo.write'].mutates).toBe(true);
   });
 
-  it('publishes mutates equal to x-hyprial-mutates for every method of the real contract', () => {
+  it('publishes mutates equal to x-mobe-mutates for every method of the real contract', () => {
     const openapi = realOpenapi();
     const served = createContractMock(withDigest(projectContract(openapi, envelope)), { scenario: 'success' });
     const document = served.describe() as any;
     const declared: Record<string, boolean> = {};
     for (const [path, item] of Object.entries<any>(openapi.paths)) {
       const operation = item.post;
-      const examples = operation?.['x-hyprial-examples'];
-      if (Array.isArray(examples) && examples.length > 0) declared[path.slice('/daemon/request/'.length)] = operation['x-hyprial-mutates'] === true;
+      const examples = operation?.['x-mobe-examples'];
+      if (Array.isArray(examples) && examples.length > 0) declared[path.slice('/daemon/request/'.length)] = operation['x-mobe-mutates'] === true;
     }
-    const ipcOnlyWithExamples = openapi['x-hyprial-methods']
-      .filter((entry: any) => !entry.httpExposed && Array.isArray(entry['x-hyprial-examples']) && entry['x-hyprial-examples'].length > 0)
+    const ipcOnlyWithExamples = openapi['x-mobe-methods']
+      .filter((entry: any) => !entry.httpExposed && Array.isArray(entry['x-mobe-examples']) && entry['x-mobe-examples'].length > 0)
       .map((entry: any) => entry.name);
     expect(ipcOnlyWithExamples.length).toBeGreaterThan(0);
     for (const name of ipcOnlyWithExamples) expect(document.methods).not.toHaveProperty([name]);

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from hyprial.daemon.impl.desired_state import ServiceRegistry
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.biz.impl.service.discovery import discover_installed_services
-from hyprial.daemon.impl.service_connect import (
+from mobe.daemon.impl.desired_state import ServiceRegistry
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.biz.impl.service.discovery import discover_installed_services
+from mobe.daemon.impl.service_connect import (
     CatalogRegistry,
     ServiceConnectError,
     parse_catalog_document,

@@ -32,7 +32,7 @@ describe('first-run source metadata is composition input', () => {
     expect(screen.getByText('隔离预览场景')).toBeInTheDocument();
     expect(screen.getByText(/所有成功状态仅由本地隔离回调返回/)).toBeInTheDocument();
     expect(screen.getByText('隔离预览 · 不访问网络、不写存储')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await user.click(screen.getByRole('button', { name: '登录 mobe' }));
     expect(await screen.findByText('账号已登录')).toBeInTheDocument();
     expect(screen.getByText('隔离预览：账号确认仅由本地隔离回调返回。')).toBeInTheDocument();
   });

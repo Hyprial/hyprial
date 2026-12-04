@@ -138,7 +138,7 @@ def test_verify_only_rechecks_the_finished_output_and_changes_nothing(bench: Ben
         assert name not in names
     assert names.count("stapler-validate") == 2 and names.count("spctl") == 2
     verified = [call["argv"][-1] for call in bench.of("codesign-verify")]
-    app = str(bench.out / "app" / "HyprialOS.app")
+    app = str(bench.out / "app" / "mobe.app")
     assert app in verified and any(item.endswith("-signed.dmg") for item in verified)
     shown = {call["argv"][-1] for call in bench.of("codesign-show")}
     assert len(shown) >= 7

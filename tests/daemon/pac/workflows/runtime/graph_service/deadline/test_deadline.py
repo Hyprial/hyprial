@@ -1,6 +1,6 @@
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.graphs.reactor import PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
 from ..support import (
     AGENT,

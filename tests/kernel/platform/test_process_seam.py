@@ -21,7 +21,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hyprial.kernel.impl.manysys.process import spawn as seam
+from mobe.kernel.impl.manysys.process import spawn as seam
 
 POSIX_SIGNALS = SimpleNamespace(
     SIGINT=signal.SIGINT,

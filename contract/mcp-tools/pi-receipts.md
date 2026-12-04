@@ -69,7 +69,7 @@ headers do not change these body requirements or prove notification/readership.
 
 ## Executable coverage
 
-- tests/daemon/harnesses/pi/extension/test_pi_harness_bridge_extension.py
+- tests/daemon/harnesses/pi/extension/test_pi_mobe_extension.py
 - tests/daemon/harnesses/pi/extension/test_pi_reply_settlement.py
 - tests/daemon/harnesses/pi/rpc/test_pi_final_text.py
 

@@ -18,15 +18,15 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents
-from hyprial.daemon.impl.composition.ports import LarkPortClient
-from hyprial.shell.impl.cli.commands.common.root import app
-from hyprial.daemon.impl.application import DaemonApplication
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
+from mobe.daemon.impl.composition.ports import LarkPortClient
+from mobe.shell.impl.cli.commands.common.root import app
+from mobe.daemon.impl.application import DaemonApplication
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.cli.commands.common import support as _cli_support
 from tests.support.identity.cell_runtime import bound_cell, cell_runtime_stub
 
 OWNER = "alice"

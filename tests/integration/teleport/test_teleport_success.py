@@ -3,7 +3,7 @@
 Decision record:
 
 - Two arms on one daemon pair: the raw ``teleport.run`` request and the real
-  CLI ``hyprial agent teleport NAME --to NODE --yes --json`` against the source
+  CLI ``mobe agent teleport NAME --to NODE --yes --json`` against the source
   daemon's socket.  Each arm moves its own agent, so the arms do not share
   state.
 - The workspace carries ``3 * CHUNK`` random bytes plus small files, so the

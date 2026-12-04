@@ -22,9 +22,9 @@ from typing import Any
 import pytest
 from pycrdt import Doc, Map
 
-from hyprial.daemon.impl.org.network.member_agents import MemberAgentDirectory
-from hyprial.daemon.impl.orgfs.membership import Rejected, tree_row_wire
-from hyprial.identity import parse_protected_directory_node_id
+from mobe.daemon.impl.org.network.member_agents import MemberAgentDirectory
+from mobe.daemon.impl.orgfs.membership import Rejected, tree_row_wire
+from mobe.identity import parse_protected_directory_node_id
 
 from tests.daemon.orgfs.coordinator.support import EMPTY
 from tests.daemon.orgfs.membership.support import forge_update
@@ -36,9 +36,9 @@ MEMBER = "member@example"
 
 @pytest.fixture
 def peers(monkeypatch: pytest.MonkeyPatch, tmp_path):
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     group = Peers(tmp_path / "nodes")
     try:
         yield group

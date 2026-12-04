@@ -27,9 +27,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.transport.zenoh import transport as transport_module
-from hyprial.daemon.impl.transport.zenoh.config import ZenohConfig
-from hyprial.daemon.impl.transport.zenoh.transport import ZenohTransport
+from mobe.daemon.impl.transport.zenoh import transport as transport_module
+from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
+from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport
 
 
 class _FakeSample:
@@ -572,7 +572,7 @@ def test_map_peer_remaps_have_a_counter_separate_from_link_deletes(
 def test_a_waiter_gives_up_and_names_the_holder_with_its_stack(
     opener: _Opener, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_ZENOH_LOCK_WAIT_SECONDS", "0.3")
+    monkeypatch.setenv("MOBE_ZENOH_LOCK_WAIT_SECONDS", "0.3")
     transport = ZenohTransport(ZenohConfig())
     held = threading.Event()
     release = threading.Event()
@@ -664,7 +664,7 @@ def test_a_blocked_subscriber_never_blocks_the_delivering_thread(opener: _Opener
 def test_a_full_hand_off_queue_is_reported_not_silent(
     opener: _Opener, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_ZENOH_CALLBACK_QUEUE_CAPACITY", "2")
+    monkeypatch.setenv("MOBE_ZENOH_CALLBACK_QUEUE_CAPACITY", "2")
     caplog.set_level(logging.ERROR, logger=transport_module.__name__)
     transport = ZenohTransport(ZenohConfig())
     session = opener.sessions[0]
@@ -691,7 +691,7 @@ def test_close_releases_a_callback_lane_that_was_full(
 ) -> None:
     """A full queue must not make its fixed worker miss the stop sentinel."""
 
-    monkeypatch.setenv("HYPRIAL_ZENOH_CALLBACK_QUEUE_CAPACITY", "1")
+    monkeypatch.setenv("MOBE_ZENOH_CALLBACK_QUEUE_CAPACITY", "1")
     transport = ZenohTransport(ZenohConfig())
     session = opener.sessions[0]
     entered = threading.Event()
@@ -819,7 +819,7 @@ def test_a_liveliness_callback_that_publishes_cannot_wedge_a_rebuild(
     wait it still ground on, 30 s per sample, with the tick stuck in
     forwarding.timer."""
 
-    monkeypatch.setenv("HYPRIAL_ZENOH_LOCK_WAIT_SECONDS", "2")
+    monkeypatch.setenv("MOBE_ZENOH_LOCK_WAIT_SECONDS", "2")
     sessions: list[_LivelySession] = []
 
     def open_session(_config: Any) -> _LivelySession:

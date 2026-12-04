@@ -46,13 +46,13 @@ timestamps before changing the record. Inventory exposes an invalid stored
 confirmation as null; an invalid stored import time also prevents capturing or
 publishing a confirmation for that record.
 
-`x-hyprial-methods` is the complete declared catalog (including methods that
+`x-mobe-methods` is the complete declared catalog (including methods that
 are not HTTP-exposed). `paths` contains only `http_exposed=true` methods, one
 `POST /daemon/request/<method>` projection each. `daemon.catalog` is the read-only
 authority the HTTP entry consumes at runtime; it is catalogued with
 `httpExposed=false` and has no path.
 
-`httpBinding` (catalog entry and `x-hyprial-http-binding` path extension) is a
+`httpBinding` (catalog entry and `x-mobe-http-binding` path extension) is a
 **transport binding**, not an authorization claim. An explicit binding names the
 HTTP identity mode/selector parameter and the readiness probe key. A declaration
 with `http_exposed=true` but no explicit binding is still eligible for the
@@ -87,7 +87,7 @@ A missing HTTP reply remains an unknown outcome and is never automatically retri
 `agent.destroy.preview({name})` and `agent.destroy({operationId})` are a paired
 confirmation surface. Execute accepts only the operation ID; the former
 name-based execute payload is rejected on both IPC and HTTP. The CLI keeps
-`hyprial agent destroy NAME`, but always obtains a preview first, including with
+`mobe agent destroy NAME`, but always obtains a preview first, including with
 `--yes` (which only omits the interactive prompt).
 
 A preview expires after 300 seconds and belongs to one daemon epoch, caller,
@@ -161,7 +161,7 @@ conversation does not move when the agent's owner or machine segment changes;
 every other end (name-form agent, `user:`, `adapter:`) is keyed by
 its canonical address. A `user:` end stays keyed by `user:<owner>` (UA2,
 2026-11-18): a target or a reply recipient that is a user agent address (any
-machine's name form `agent:<owner>:<machine>:hyprial-user`, or this machine's
+machine's name form `agent:<owner>:<machine>:mobe-user`, or this machine's
 user agent in any spelling) is rewritten to `user:<owner>` before the id is
 derived (a user agent address as the sender is refused, see
 `wire/message-sender-auth.md`), so every machine of the owner derives the same
@@ -176,7 +176,7 @@ first target's, so for a single-target send the two agree. The delivery field
 is optional in the schema: a result relayed from a daemon older than this
 change omits it. The derivation is
 `endpoint_key` and `default_conversation_id` in
-`hyprial.daemon.impl.conversations.ids`; clients must
+`mobe.daemon.impl.conversations.ids`; clients must
 read the id from the response and must not re-derive it.
 
 Over HTTP the stored sender is the server-injected `user:<owner>` (the
@@ -274,7 +274,7 @@ its established unknown-field admission, coercion and error order; it never
 weakens the HTTP body, which still uses the strict projected schema, nor the
 registry's declared-error and result checks. The catalog exports
 `ipcParamValidation` only for non-default methods, and OpenAPI carries
-`x-hyprial-ipc-param-validation`. Do not opt in unless that handler is the
+`x-mobe-ipc-param-validation`. Do not opt in unless that handler is the
 authoritative validator for the method.
 
 ## Historical lowercase error codes
@@ -283,7 +283,7 @@ MethodSpec and the H-03 HTTP projector accept the uppercase error-code grammar
 or an exact member of the frozen list below. These are compatibility entries
 (historical lowercase code, kept for compatibility; 历史小写码，保留兼容): the
 lowercase spelling stays on the wire, and a new lowercase spelling cannot
-enter by matching a pattern. `src/hyprial/kernel/impl/contracts/daemon/legacy_error_codes/`
+enter by matching a pattern. `src/mobe/kernel/impl/contracts/daemon/legacy_error_codes/`
 is the single source; both `http-envelope.schema.json` and
 `contract/http-request/http-contract.v1.json` carry the same enum, and tests
 keep the three copies equal. Adding a member requires an explicit snapshot and
@@ -345,7 +345,7 @@ an epoch-local protocol: durable business recovery belongs to the domain.
 
 Personal organization receiver storage was removed (OC4 / J21) and S3a deleted
 `org.receivers.get`, `org.receivers.set` and `receivers.json`. Local credentials and owner
-records are stored locally under `<HYPRIAL_HOME>/state/`, not in an OrgFS
+records are stored locally under `<MOBE_HOME>/state/`, not in an OrgFS
 personal space.
 
 ## Per-method migration discipline
@@ -373,7 +373,7 @@ a time:
 `openapi.json` also carries the validated development examples when a method has
 an example set:
 
-- `x-hyprial-examples` on the operation: labelled success, empty/unconfigured,
+- `x-mobe-examples` on the operation: labelled success, empty/unconfigured,
   a true schema-invalid `invalid-params` case, and schema-valid
   `semantic-param-error`/`domain-error` cases.  The kind declares the validation
   boundary; the error code does not.  Legacy handlers keep authority over
@@ -383,7 +383,7 @@ an example set:
   object-universal schema such as `agent.provider.default/login`, that is the
   only true structural negative and the declaration is not tightened to create
   an object negative;
-- `x-hyprial-example-gaps`: explicit reasons when a method has no legal
+- `x-mobe-example-gaps`: explicit reasons when a method has no legal
   empty/unconfigured state or no non-parameter domain error;
 - JSON Schema `examples` inside the projected request/result schemas.
 
@@ -396,7 +396,7 @@ explicit JSON `null`. Serialized contract examples reject an explicit `data:null
 as the OpenAPI error schema does. Error responses require only `code` and `message`.
 
 The cases are declared in
-`src/hyprial/daemon/impl/request_catalog/examples.py` and validated against the
+`src/mobe/daemon/impl/request_catalog/examples.py` and validated against the
 owning `MethodSpec` schemas by `export_openapi()`. The current combination
 candidate contains the five Agent methods and 23 cases; the gate passes:
 
@@ -420,7 +420,7 @@ Per-method overrides use `--method-scenario METHOD=SCENARIO` and
 exits. The startup line prints the synthetic bearer token and the contract
 digest. `GET /healthz` is unauthenticated; `GET /mock/contract`
 reports the selected scenario, gaps, skipped un-mockable methods and each method's
-declared `mutates` (`x-hyprial-mutates`, the value the GUI host turns into CSRF
+declared `mutates` (`x-mobe-mutates`, the value the GUI host turns into CSRF
 requirements). A method
 with no selected scenario returns 409 `MOCK_SCENARIO_MISSING` rather than a
 fabricated result. A method whose selected scenario has cases but none whose
@@ -429,7 +429,7 @@ declared selector fields describe the request returns 409
 `conversationId`, `view`, `spaceId` or other published object.
 
 A pull request that changes `contract/daemon-request/openapi.json` (a new,
-changed or removed method, a `x-hyprial-mutates` or example change) MUST
+changed or removed method, a `x-mobe-mutates` or example change) MUST
 regenerate `gui/src/dev/contract-mock/contract.generated.json` in the same PR with
 `node gui/scripts/generate-reference-client.mjs`. That file is generated and is
 never edited by hand; `npm --prefix gui run client:reference:check` fails when it
@@ -506,7 +506,7 @@ seconds run out, with the current record. The wait spans the listener swap: a ca
 parked while the daemon starts serving is answered by the serving daemon. For any
 other operation, and on a serving daemon, the parameter is ignored and the call
 answers at once. The parameter exists on the daemon's own wire only: it is
-`x-hyprial-http-forbidden`, so the HTTP projection does not accept it.
+`x-mobe-http-forbidden`, so the HTTP projection does not accept it.
 
 `until: serving` is refused with `IDENTITY_CONFLICT` by a daemon that already has an
 account (including one whose owner comes from the environment), with

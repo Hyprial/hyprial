@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 import lark_oapi as lark
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     ActorTarget,
     HarnessDelivery,
     HarnessReceipt,
@@ -286,7 +286,7 @@ def start_gateway(
     environment = dict(os.environ)
     environment.update(
         {
-            "HYPRIAL_HOME": str(root / "home"),
+            "MOBE_HOME": str(root / "home"),
             "HARNESS_STATE_DIR": str(root / "state"),
         }
     )

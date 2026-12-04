@@ -1,7 +1,7 @@
 """Defects found by the real macOS (launchd) drill, 2026-11-21.
 
 Decisions pinned here:
-- ``HYPRIAL_NODE_ID`` in the caller's environment is dropped from every live
+- ``MOBE_NODE_ID`` in the caller's environment is dropped from every live
   CLI command: the product's units never set it, so a supervised daemon reads
   ``<home>/node-id``, and the CLI must resolve the node the same way.  The
   summary names every dropped variable that was set (never its value);
@@ -26,28 +26,28 @@ NODE = "node-from-the-shell-0123"
 
 
 def test_an_ambient_node_id_is_dropped_and_named_in_the_summary(tmp_path, monkeypatch) -> None:
-    monkeypatch.setenv("HYPRIAL_NODE_ID", NODE)
-    monkeypatch.setenv("HYPRIAL_OWNER", "someone")
+    monkeypatch.setenv("MOBE_NODE_ID", NODE)
+    monkeypatch.setenv("MOBE_OWNER", "someone")
     instance, host = build_apply(tmp_path)
 
     rc = instance.finish(instance.run_apply())
 
     assert rc == smoke.EXIT_OK
-    hyprial_envs = [
-        env for command, env in zip(host.calls, host.envs) if command[0].endswith("hyprial")
+    mobe_envs = [
+        env for command, env in zip(host.calls, host.envs) if command[0].endswith("mobe")
     ]
-    assert hyprial_envs
-    assert all(env is not None and "HYPRIAL_NODE_ID" not in env for env in hyprial_envs)
+    assert mobe_envs
+    assert all(env is not None and "MOBE_NODE_ID" not in env for env in mobe_envs)
     summary = summary_of(instance)
-    assert summary["droppedEnvironment"] == ["HYPRIAL_NODE_ID", "HYPRIAL_OWNER"]
+    assert summary["droppedEnvironment"] == ["MOBE_NODE_ID", "MOBE_OWNER"]
     text = (instance.artifacts_dir / "summary.json").read_text()
     text += (instance.artifacts_dir / "commands.json").read_text()
     assert NODE not in text
 
 
 def test_no_dropped_variables_means_an_empty_list(tmp_path, monkeypatch) -> None:
-    monkeypatch.delenv("HYPRIAL_NODE_ID", raising=False)
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_NODE_ID", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
     instance, host = build_apply(tmp_path)
 
@@ -89,9 +89,9 @@ def test_paths_resolve_names_what_is_missing(tmp_path) -> None:
 
 def test_a_failed_routine_list_is_reported_as_a_failure(tmp_path) -> None:
     instance, host = build_apply(tmp_path, extra=["--expect-routine", "nightly"])
-    original = host.hyprial
+    original = host.mobe
 
-    def hyprial(command):
+    def mobe(command):
         if command[1:3] == ["routine", "list"]:
             return result(
                 command, 1,
@@ -99,7 +99,7 @@ def test_a_failed_routine_list_is_reported_as_a_failure(tmp_path) -> None:
             )
         return original(command)
 
-    host.hyprial = hyprial
+    host.mobe = mobe
 
     instance.finish(instance.run_apply())
 
@@ -112,16 +112,16 @@ def test_a_failed_routine_list_is_reported_as_a_failure(tmp_path) -> None:
 
 def test_a_listed_routine_still_passes(tmp_path) -> None:
     instance, host = build_apply(tmp_path, extra=["--expect-routine", "nightly"])
-    original = host.hyprial
+    original = host.mobe
 
-    def hyprial(command):
+    def mobe(command):
         if command[1:3] == ["routine", "list"]:
             return result(command, 0, json.dumps(
                 {"ok": True, "routines": [{"name": "nightly", "enabled": True}]}
             ))
         return original(command)
 
-    host.hyprial = hyprial
+    host.mobe = mobe
 
     rc = instance.finish(instance.run_apply())
 
@@ -155,7 +155,7 @@ def test_fallback_cli_directory_is_first_on_live_path_while_uv_tool_bin_dir_stay
     bin_dir.mkdir()
     tool_dir = tmp_path / "tool"
     (tool_dir / "bin").mkdir(parents=True)
-    fallback_cli = tool_dir / "bin" / "hyprial"
+    fallback_cli = tool_dir / "bin" / "mobe"
     fallback_cli.write_text("#!/bin/sh\nexit 0\n")
     fallback_cli.chmod(0o755)
     (tool_dir / "bin" / "python").write_text("#!/bin/sh\nexit 0\n")
@@ -164,7 +164,7 @@ def test_fallback_cli_directory_is_first_on_live_path_while_uv_tool_bin_dir_stay
         [
             "preflight",
             "--new-wheel",
-            str(tmp_path / "hyprial-0.2.0-py3-none-any.whl"),
+            str(tmp_path / "mobe-0.2.0-py3-none-any.whl"),
             "--wheelhouse",
             str(tmp_path),
             "--artifacts-dir",

@@ -9,7 +9,7 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
 
 
 class Recorder:

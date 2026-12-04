@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import legacy, storage
-from hyprial.identity import ProviderKeys, SecretSource
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import legacy, storage
+from mobe.identity import ProviderKeys, SecretSource
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ..conftest import NOW, SECRET
 

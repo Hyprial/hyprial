@@ -8,13 +8,13 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver, RuntimeObservation
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver, RuntimeObservation
+from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 
 class Sender:
@@ -56,23 +56,23 @@ class LocalWorkerPort:
 
 @pytest.fixture(params=["direct", "authority"])
 def world(tmp_path, monkeypatch, request):
-    home, state = tmp_path / "hyprial", tmp_path / "state"
+    home, state = tmp_path / "mobe", tmp_path / "state"
     home.mkdir(mode=0o700)
     state.mkdir(mode=0o700)
     (home / "settings.json").write_text(json.dumps({"version": 1, "owner": "owner-probe"}))
     for key, value in {
         "HOME": str(tmp_path / "os-home"), "XDG_CONFIG_HOME": str(tmp_path / "config"),
         "XDG_STATE_HOME": str(tmp_path / "xdg-state"), "XDG_CACHE_HOME": str(tmp_path / "cache"),
-        "HYPRIAL_HOME": str(home), "HARNESS_STATE_DIR": str(state),
-        "HYPRIAL_OWNER": "owner-probe", "HYPRIAL_NETWORK_ISOLATED": "1",
-        "HYPRIAL_ZENOH_LISTEN": "", "HYPRIAL_ZENOH_CONNECT": "",
+        "MOBE_HOME": str(home), "HARNESS_STATE_DIR": str(state),
+        "MOBE_OWNER": "owner-probe", "MOBE_NETWORK_ISOLATED": "1",
+        "MOBE_ZENOH_LISTEN": "", "MOBE_ZENOH_CONNECT": "",
     }.items():
         monkeypatch.setenv(key, value)
     for key in ("DBUS_SESSION_BUS_ADDRESS", "HARNESS_SOCKET_PATH", "HARNESS_CONFIG",
-                "HYPRIAL_WORKER_ACTOR", "HYPRIAL_WORKER_SESSION_REF", "HYPRIAL_MANAGED_WORKER"):
+                "MOBE_WORKER_ACTOR", "MOBE_WORKER_SESSION_REF", "MOBE_MANAGED_WORKER"):
         monkeypatch.delenv(key, raising=False)
     app = DaemonApplication(state_dir=state, socket_path=tmp_path / "daemon.sock",
-                            hyprial_home=home, node_id="owner-probe-node", owner="owner-probe",
+                            mobe_home=home, node_id="owner-probe-node", owner="owner-probe",
                             **daemon_dependencies())
     runtime = LocalWorkerPort(app)
     app._harnesses = SimpleNamespace(status=runtime.status,
@@ -80,7 +80,7 @@ def world(tmp_path, monkeypatch, request):
     app._inbox = SimpleNamespace(pending_messages=lambda _actor: ())
     app._presence = SimpleNamespace(online_actors=lambda: ())
     app._restore_done.set()
-    from hyprial.daemon.impl.pac.storage.store import default_database_path
+    from mobe.daemon.impl.pac.storage.store import default_database_path
     authority = (PacGraphAuthority(default_database_path(state), Sender(), agent_reader=app.agents.current)
                  if request.param == "authority" else None)
     service = GraphWorkflowService(state_dir=state, owner=app.owner, machine=app.node_id,
@@ -244,9 +244,9 @@ def test_current_registry_read_failure_refuses_managed_owner(world, monkeypatch,
 
 @pytest.mark.parametrize("fault", [None, "missing-token", "rotate-after-preflight"])
 def test_managed_expansion_checks_live_identity_at_preflight_and_commit(world, monkeypatch, fault):
-    policy = {"version": 1, "workRoot": str(world.app.hyprial_home),
+    policy = {"version": 1, "workRoot": str(world.app.mobe_home),
               "limits": {"owners": ["user:owner-probe"]}}
-    (world.app.hyprial_home / "pac-expansion.json").write_text(json.dumps(policy))
+    (world.app.mobe_home / "pac-expansion.json").write_text(json.dumps(policy))
     world.service.admit = world.app._workflow_admit
     parent = world.service.start(
         yaml_text=yaml.safe_dump({"version": 2, "name": "managed-expansion", "nodes": [

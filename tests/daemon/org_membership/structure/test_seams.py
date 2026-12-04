@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.ipc import router as router_module
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.ipc import router as router_module
+from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 
 class _RestoredDispatchHost:
@@ -66,7 +66,7 @@ def test_a_method_outside_the_migration_tables_still_uses_its_legacy_branch(
 def test_the_daemon_facade_table_and_allowlist_still_agree() -> None:
     """P0 re-laid out ``__all__`` only; the public names are unchanged."""
 
-    from hyprial.daemon import interface
+    from mobe.daemon import interface
 
     assert set(interface._FACADE_EXPORTS) == set(interface.__all__)
     assert len(interface.__all__) == len(set(interface.__all__))
@@ -77,7 +77,7 @@ def test_the_daemon_facade_table_and_allowlist_still_agree() -> None:
 ORG_COMMANDS_ROOT = (
     Path(__file__).resolve().parents[4]
     / "src"
-    / "hyprial"
+    / "mobe"
     / "shell"
     / "impl"
     / "cli"
@@ -87,9 +87,9 @@ ORG_COMMANDS_ROOT = (
 
 
 def test_the_org_subpackages_own_the_bodies_the_group_only_registers() -> None:
-    from hyprial.shell.impl.cli.commands.org import commands as org_commands
-    from hyprial.shell.impl.cli.commands.org.context import commands as context_commands
-    from hyprial.shell.impl.cli.commands.org.member import commands as member_commands
+    from mobe.shell.impl.cli.commands.org import commands as org_commands
+    from mobe.shell.impl.cli.commands.org.context import commands as context_commands
+    from mobe.shell.impl.cli.commands.org.member import commands as member_commands
 
     registered = {
         command.name: command.callback
@@ -122,7 +122,7 @@ def test_the_org_subpackages_own_the_bodies_the_group_only_registers() -> None:
 def test_the_extracted_org_command_modules_import_no_backend_module() -> None:
     """The CLI->backend import ledger is per file, so the move adds no edge."""
 
-    backend = {"hyprial.kernel", "hyprial.identity", "hyprial.daemon", "hyprial.biz"}
+    backend = {"mobe.kernel", "mobe.identity", "mobe.daemon", "mobe.biz"}
     for relative in (
         "context/commands.py",
         "member/commands.py",

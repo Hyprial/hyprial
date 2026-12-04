@@ -358,7 +358,7 @@
 
 - 共享冲突热点：`gui/src/App.tsx`、`gui/src/app/AppShell.tsx`、`gui/package.json`、`gui/src/dev-mode/dev-module-index.css`
 - 共享入口、外壳、全局状态、适配器、运行时、共享测试、构建配置、全局样式（`gui/src/styles/*`）
-- `src/hyprial/`、`contract/`、`.forgejo/`、根 `scripts/`
+- `src/mobe/`、`contract/`、`.forgejo/`、根 `scripts/`
 - 现有共享测试：`gui/tests/settings-first-run.test.tsx`、`gui/tests/app-shell.test.tsx` 等；本 track 不直接修改
 
 ### 9.5 需要集成人处理的共享提案
@@ -486,7 +486,7 @@ B 分支和 B 文件未修改。B 的 `AccountCredentialForm`、`ApiKeyForm`、
 | `gui/tests/dev01-onboarding-browser.test.mjs` | 现有 `npm test`/Vitest 的 node-environment 入口；无 Chromium 时跳过，不修改共享浏览器脚本 |
 
 没有修改 `App`、`AppShell`、共享路由、共享状态、适配器、运行时、共享测试、
-`gui/src/styles/*`、`src/hyprial`、`contract`、`.forgejo` 或根脚本。未新增 HTTP、
+`gui/src/styles/*`、`src/mobe`、`contract`、`.forgejo` 或根脚本。未新增 HTTP、
 daemon 或聊天协议，不依赖 #2043。
 
 ### 14.3 四步语义
@@ -529,7 +529,7 @@ daemon 或聊天协议，不依赖 #2043。
 需要回归并收敛临时补丁。没有新增全局样式。
 
 截图证据位于工作区（不提交）：
-`/home/chloemartin/.hyprial/agents/local-windows-worker/workspace/evidence/gui-dev01-onboarding-20261028-browser/`。
+`/home/chloemartin/.mobe/agents/local-windows-worker/workspace/evidence/gui-dev01-onboarding-20261028-browser/`。
 375/760/1440 各有初始账号页和完成对话引导页截图，均由隔离脚本实际渲染生成。
 该 Linux/WSL Chromium 宿主缺少可用 CJK 字形回退，截图中中文字符显示为豆腐块；
 这不改变 DOM/语义断言的通过结果，也不冒充可读视觉验收。宿主字体安装或提供
@@ -657,7 +657,7 @@ DOM 语义和 0 副作用断言均通过；不把截图中的豆腐块文字冒�
 直接运行独立脚本的首次尝试在工具层被拒：
 
 ```text
-DEV01_SCREENSHOT_DIR=/home/chloemartin/.hyprial/agents/local-windows-worker/workspace/evidence/gui-dev01-onboarding-20261028-browser node /home/chloemartin/HyprialOS/.worktrees/gui-dev01-onboarding-20261028/gui/tests/dev01-onboarding-browser.mjs
+DEV01_SCREENSHOT_DIR=/home/chloemartin/.mobe/agents/local-windows-worker/workspace/evidence/gui-dev01-onboarding-20261028-browser node /home/chloemartin/HyprialOS/.worktrees/gui-dev01-onboarding-20261028/gui/tests/dev01-onboarding-browser.mjs
 This command requires approval
 ```
 
@@ -711,7 +711,7 @@ Error: Google Chrome is required at
 建议由共享脚本 owner 另开任务处理，方案边界如下：
 
 - 两个脚本共用一个浏览器入口解析 helper：优先读取显式环境变量
-  （例如 `HYPRIAL_CHROME_EXECUTABLE` 或 `CHROME_PATH`），其次按平台尝试已安装
+  （例如 `MOBE_CHROME_EXECUTABLE` 或 `CHROME_PATH`），其次按平台尝试已安装
   Chrome/Chromium 和 Playwright 缓存中的 Chromium；找不到时输出检查过的路径，
   不静默改成其他浏览器。
 - 校验候选路径存在且可执行；不把 URL、token、用户目录或凭据放进 argv/日志。

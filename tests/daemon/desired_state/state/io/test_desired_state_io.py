@@ -5,15 +5,15 @@ import time
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.desired_state import DesiredState
-from hyprial.daemon.impl.desired_state_io import (
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.daemon.impl.desired_state import DesiredState
+from mobe.daemon.impl.desired_state_io import (
     DesiredStateIoCompleted,
     DesiredStateIoPort,
     DesiredStateIoRequest,
     DesiredStateOperation,
 )
-from hyprial.daemon.impl.state_persistence import (
+from mobe.daemon.impl.state_persistence import (
     StateCommandCompleted,
     StateCostOrigin,
     StatePersistenceTimeout,

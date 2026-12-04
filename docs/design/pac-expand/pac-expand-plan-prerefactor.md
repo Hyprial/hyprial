@@ -29,7 +29,7 @@ C11 COMPLETION RETRY IS NOT GRAPH REPLAY. workflow_graph.py:63-92 compares creat
 
 C12 DURABLE BINDING/GENERATION. Two parent columns in design :67-68 are not enough. Persist UNIQUE(parent_graph_id,parent_node_id), child id UNIQUE, planner node/request, generation=1, author digest, captured effective limits, acceptance time and D. Child parent columns need paired-null consistency/composite parent-node FK/index. workflow_nodes.generation increments on requests and is not an expansion retry counter. Reject planner/placeholder reset after binding with PAC_EXPANSION_ALREADY_BOUND; no generation 2. Other ancestor invalidation follows C06. The binding and completion receipt are written with child and parent flag.
 
-C13 ORG DEFAULTS HAVE NO EXISTING CONFIGURATION. workflow_schema.py:24 is generic MAX_NODES=100; :67-115 ordinary launch validation; dispatch/matrix.py:54-81 model choices; persistent_config.py:203-228 loads channels/users. None is an org expansion policy/work root. Add trusted daemon policy, not hard-coded HQ paths or defaults supplied by planner YAML. Proposed <HYPRIAL_HOME>/pac-expansion.json with version/workRoot/optional limits; missing limits defaults to 12,fast+strong,no owners,[workRoot]. Missing/invalid workRoot fails closed for expansion-enabled runs only. Graph overrides must tighten; empty list means none, not unlimited; wider parent limits -> WORKFLOW_SCHEMA_ERROR. Snapshot effective limits in immutable parent spec/binding. Later widening cannot widen that parent; later tightening also constrains NEW admissions, not mutation of running children. This is a node-local trusted copy of org policy, not an existing distributed org-policy service.
+C13 ORG DEFAULTS HAVE NO EXISTING CONFIGURATION. workflow_schema.py:24 is generic MAX_NODES=100; :67-115 ordinary launch validation; dispatch/matrix.py:54-81 model choices; persistent_config.py:203-228 loads channels/users. None is an org expansion policy/work root. Add trusted daemon policy, not hard-coded HQ paths or defaults supplied by planner YAML. Proposed <MOBE_HOME>/pac-expansion.json with version/workRoot/optional limits; missing limits defaults to 12,fast+strong,no owners,[workRoot]. Missing/invalid workRoot fails closed for expansion-enabled runs only. Graph overrides must tighten; empty list means none, not unlimited; wider parent limits -> WORKFLOW_SCHEMA_ERROR. Snapshot effective limits in immutable parent spec/binding. Later widening cannot widen that parent; later tightening also constrains NEW admissions, not mutation of running children. This is a node-local trusted copy of org policy, not an existing distributed org-policy service.
 
 C14 VALIDATION DETAIL. Validate every effective launch/default; explicit unknown model rejected; actual resolved tier must be allowed. tier_for_model returns HIGHEST tier (matrix.py:60-81): explicit astra/fable are super despite appearing in strong; document rejection under fast+strong. Check resolved models for tier launches too. Enforce canonical Path.resolve containment, not startswith; reject '..'/symlink escape, omitted cwd except an authorized managed default, relative paths, model/cwd override args. Existing schema.py:67-115 filters only some model args and is not a sandbox; recommended v1 expansions reject all nonempty native args. Count business nodes, not generated actors/clocks. Owner allowlists are exact canonical URIs; borrowed ownership cannot change cwd/model or authorize cleanup. Empty org owners means remote borrowed nodes unavailable until admin grants them. Bound YAML bytes/depth/aliases and use duplicate-key protection.
 
@@ -54,7 +54,7 @@ C22 OUTLINE/DOC ACCURACY. Include authority.py, application.py, dispatch/remote_
 Freeze the following proposed interfaces before dispatch:
 
 F1 CONFIG/YAML:
-Trusted <HYPRIAL_HOME>/pac-expansion.json:
+Trusted <MOBE_HOME>/pac-expansion.json:
  {"version":1,"workRoot":"/absolute/root","limits":{"maxNodes":12,"tiers":["fast","strong"],"owners":[],"cwdUnder":["/absolute/root"]}}
 Only version/workRoot required; absent individual limits get shown defaults. maxNodes strict int 1..100, unique lists; cwdUnder contained in workRoot. Graph limits same four fields plus optional worktree:{repo:<absolute>,base:<git-ref>}; graph cannot change workRoot. No policy fallback to process cwd/HQ path. Managed path = <workRoot>/.pac-worktrees/<childGraphId>/<nodeId>, and must fit any narrower cwdUnder too. Org admins may alter their own ceilings, graphs may only tighten.
 Parent additions: planner task/role:plan/expands:<placeholder>; placeholder {id,kind:expansion,after:[planner],timeout,limits?}, optional task generated if absent. No placeholder owner/worker/launch/expands; exactly its planner incoming edge; no back edges touching planner/placeholder. Wrong-kind expands/limits invalid.
@@ -95,10 +95,10 @@ Parallel rule: no worker edits shared integration seams (authority/application/l
 
 S1 POLICY — Goal: grammar, trusted ceilings and pure validators.
 EXACT OWNED FILES:
- src/hyprial/pac/workflow_schema.py
- src/hyprial/pac/errors.py
- src/hyprial/pac/expansion_policy.py (new)
- src/hyprial/pac/workflow_expansion.py (new)
+ src/mobe/pac/workflow_schema.py
+ src/mobe/pac/errors.py
+ src/mobe/pac/expansion_policy.py (new)
+ src/mobe/pac/workflow_expansion.py (new)
  tests/test_pac_expansion_schema.py (new)
  tests/test_pac_expansion_policy.py (new)
 Implement F1/F2/F4, additive WorkflowNode expands/limits defaulted fields and system ownership serialization; no DB/daemon effects. Preserve ordinary canonical shape when fields absent.
@@ -108,13 +108,13 @@ ISOLATED CHECK:
 
 S2 ENGINE — Goal: atomic binding, retry receipts, placeholder projection, cascade/query facts.
 EXACT OWNED FILES:
- src/hyprial/pac/migrations.py
- src/hyprial/pac/store.py
- src/hyprial/pac/workflow_graph.py
- src/hyprial/pac/workflow_runtime.py
- src/hyprial/pac/reactor.py
- src/hyprial/pac/workflow_roster.py
- src/hyprial/pac/expansion_runtime.py (new helper/value seam)
+ src/mobe/pac/migrations.py
+ src/mobe/pac/store.py
+ src/mobe/pac/workflow_graph.py
+ src/mobe/pac/workflow_runtime.py
+ src/mobe/pac/reactor.py
+ src/mobe/pac/workflow_roster.py
+ src/mobe/pac/expansion_runtime.py (new helper/value seam)
  tests/test_pac_expansion_transactions.py (new)
  tests/test_pac_expansion_projection.py (new)
  tests/test_pac_expansion_migrations.py (new)
@@ -133,7 +133,7 @@ ISOLATED CHECK:
 
 S3 GIT EFFECTS — Goal: idempotent prepare and non-destructive removal without PAC/daemon writer dependencies.
 EXACT OWNED FILES:
- src/hyprial/pac/workflow_worktrees.py (new)
+ src/mobe/pac/workflow_worktrees.py (new)
  tests/test_pac_expansion_worktrees.py (new)
 FROZEN FUNCTIONS:
  resolve_base(repo:Path,base_ref:str)->str
@@ -146,10 +146,10 @@ ISOLATED CHECK:
 
 S4 SURFACES — Goal: CLI/MCP/overview against frozen JSON.
 EXACT OWNED FILES:
- src/hyprial/workflow/cli.py
- src/hyprial/mcp/server.py
- src/hyprial/pac/overview.py
- src/hyprial/pac/overview_page.html
+ src/mobe/workflow/cli.py
+ src/mobe/mcp/server.py
+ src/mobe/pac/overview.py
+ src/mobe/pac/overview_page.html
  tests/test_cli_workflow_expansion.py (new)
  tests/test_mcp_workflow_expansion.py (new)
  tests/test_pac_expansion_overview.py (new)
@@ -162,7 +162,7 @@ $PY is the worker's exact PRE-BUILT interpreter provided by supervisor. This pla
 
 3. INTEGRATION — SINGLE OWNER AFTER MERGES
 
-I1 Merge/review S1,S2,S3,S4 in dependency order; builds remain parallel. After workers stop editing, integrator owns wiring in src/hyprial/pac/authority.py, src/hyprial/pac/lifecycle.py, src/hyprial/daemon/application.py, src/hyprial/daemon/pac_actor.py, src/hyprial/dispatch/remote_workflow.py, src/hyprial/dispatch/workflow_observation.py, policy startup, and necessary amendments to merged slice files. Confirm current dev migration version; fix every positional remote INSERT affected by added columns.
+I1 Merge/review S1,S2,S3,S4 in dependency order; builds remain parallel. After workers stop editing, integrator owns wiring in src/mobe/pac/authority.py, src/mobe/pac/lifecycle.py, src/mobe/daemon/application.py, src/mobe/daemon/pac_actor.py, src/mobe/dispatch/remote_workflow.py, src/mobe/dispatch/workflow_observation.py, policy startup, and necessary amendments to merged slice files. Confirm current dev migration version; fix every positional remote INSERT affected by added columns.
 
 I2 Load trusted daemon-home policy; snapshot parent effective defaults at preview/start. Extend typed SetFlag and handler/auth/error data forwarding, attach validators/admission. Preserve graph-authority timeout semantics (authority.py:1681-1701: timeout doesn't cancel accepted mutation). Never trust client-supplied machine/policy/base. Preflight remote-owner admission and base resolution on bounded lanes; under lock validate current request/policy/binding and consume prepared facts. Parent operation-key replay uses original accepted snapshot, not new policy. Dry run never reserves id or creates worktree/artifact. Ordinary workflow run remains compatible.
 
@@ -183,7 +183,7 @@ FOCUSED GUARDS:
  $PY -m pytest -q tests/test_cli_help_inventory.py tests/test_ci_cli_help_inventory.py tests/test_no_pac_cli_spellings.py tests/test_ipc_error_code_registry.py
 This planning node did not execute help commands: only inspect/complete are permitted here.
 
-I8 SKILL-IMPACT: updated. Integrator edits .agents/skills/hyprial-workflow/SKILL.md for planner completion field, origin dry run, request-bound retry/inspect, tightening defaults, per-node worktrees, dirty retention/cancellation and manual integration. No .agents/skills/h2b-workflow in this checkout; do not edit host-installed skill as project deliverable. Review dispatch/template guidance for false mutation/automatic PR claims. Final integration report includes literal “Skill-Impact: updated” plus focused evidence. No push/PR needed for acceptance.
+I8 SKILL-IMPACT: updated. Integrator edits .agents/skills/mobe-workflow/SKILL.md for planner completion field, origin dry run, request-bound retry/inspect, tightening defaults, per-node worktrees, dirty retention/cancellation and manual integration. No .agents/skills/h2b-workflow in this checkout; do not edit host-installed skill as project deliverable. Review dispatch/template guidance for false mutation/automatic PR claims. Final integration report includes literal “Skill-Impact: updated” plus focused evidence. No push/PR needed for acceptance.
 
 4. RISKS / STOP CONDITIONS
 

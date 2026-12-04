@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 METHOD = "agent.secret.provider-test"
 PARAMS = {"provider": "deepseek", "secret": "synthetic-secret", "model": "test-model"}
@@ -45,8 +45,8 @@ def test_invalid_input_is_redacted():
 
 
 def test_capacity_refuses_without_sending_and_is_released_after_failure(monkeypatch):
-    from hyprial.daemon.impl.request_catalog.setup import probe as handler
-    from hyprial.daemon.impl import model_probe
+    from mobe.daemon.impl.request_catalog.setup import probe as handler
+    from mobe.daemon.impl import model_probe
     import threading
 
     capacity = threading.BoundedSemaphore(1)

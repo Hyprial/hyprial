@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hyprial.biz.impl.routine.storage.store import RoutineStore
-from hyprial.biz.impl.routine.templates import render_template
+from mobe.biz.impl.routine.storage.store import RoutineStore
+from mobe.biz.impl.routine.templates import render_template
 from tests.identity.agents.registry.entity.support import (
     OWNER,
     _close_test_applications as _close_test_applications,

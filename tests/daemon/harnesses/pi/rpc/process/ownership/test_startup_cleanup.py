@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
 
 from ..support import FAKE_PI, _owned_pipe_fds, spec
 
@@ -130,7 +130,7 @@ def test_ready_probe_failure_closes_pipes_tasks_and_auxiliary_threads(
         thread.name
         for thread in threading.enumerate()
         if thread not in before_threads
-        and thread.name.startswith(("hyprial-pi-rpc", "hyprial-turn", "_RuntimeActor"))
+        and thread.name.startswith(("mobe-pi-rpc", "mobe-turn", "_RuntimeActor"))
     ]
     assert leaked == []
 
@@ -165,7 +165,7 @@ def test_failed_process_start_reclaims_its_threads_after_stop(
             for thread in threading.enumerate()
             if thread not in before
             and thread.name.startswith(
-                ("hyprial-pi-rpc", "hyprial-turn", "_RuntimeActor", "failed-start")
+                ("mobe-pi-rpc", "mobe-turn", "_RuntimeActor", "failed-start")
             )
         ]
         if not leaked:
@@ -179,7 +179,7 @@ def test_failed_process_start_reclaims_its_threads_after_stop(
 def test_definite_model_start_failure_stops_reconnects(tmp_path, marker):
     attempts = []
     launch = spec()
-    child = "import sys; sys.stderr.write(" + repr("HYPRIAL_PI_START_FAILURE:MODEL_UNAVAILABLE\n" if marker else "temporary connection failure\n") + "); sys.exit(1)"
+    child = "import sys; sys.stderr.write(" + repr("MOBE_PI_START_FAILURE:MODEL_UNAVAILABLE\n" if marker else "temporary connection failure\n") + "); sys.exit(1)"
 
     def client():
         attempts.append(1)

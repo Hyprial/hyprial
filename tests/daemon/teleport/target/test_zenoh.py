@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
 
 from ..support import teleport
 from .support import (
@@ -47,9 +47,9 @@ def _port() -> int:
 def mesh(tmp_path_factory) -> Iterator[tuple[ZenohTransport, ZenohTransport]]:
     patcher = pytest.MonkeyPatch()
     base = tmp_path_factory.mktemp("teleport-target-mesh")
-    patcher.setenv("HYPRIAL_HOME", str(base / "home"))
+    patcher.setenv("MOBE_HOME", str(base / "home"))
     patcher.setenv("HARNESS_STATE_DIR", str(base / "state"))
-    patcher.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    patcher.setenv("MOBE_PEER_DISCOVERY", "0")
     endpoint = f"tcp/127.0.0.1:{_port()}"
     target_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     source_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))

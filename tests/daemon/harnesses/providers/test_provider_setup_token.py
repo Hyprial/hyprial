@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.identity import AgentSecretStore, resolve_agent_secrets
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.identity import AgentSecretStore, resolve_agent_secrets
+from mobe.kernel import DaemonRequestError
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.runtime import entry as cli
 from tests.daemon.harnesses.providers.test_daemon_provider_login import provider_app as provider_app
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
@@ -27,8 +27,8 @@ def login(app, **extra):
 
 def test_setup_token_cli_single_store_and_clear(provider_app, monkeypatch):
     app = provider_app
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params=None, **_kwargs: app.handle(method, {} if params is None else params))
     runner = CliRunner()
     token = secrets.token_hex(24)
@@ -50,7 +50,7 @@ def test_setup_token_cli_single_store_and_clear(provider_app, monkeypatch):
         grant, = app._agent_registry.secret_inventory(actor)
         assert grant.owner_actor == "worker"
         resolved, = resolve_agent_secrets(registry=app._agent_registry,
-            hyprial_home=app.hyprial_home, agent_name=actor)
+            mobe_home=app.mobe_home, agent_name=actor)
         assert resolved.value == token
     cleared = app.handle("agent.provider.default", {"clear": True})
     assert cleared["provider"] is None
@@ -89,7 +89,7 @@ def test_default_token_requires_operator(provider_app):
 
 
 def test_removed_secret_default_surface(provider_app, monkeypatch):
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     result = CliRunner().invoke(cli.app, ["agent", "secret", "default", "--help"])
     assert result.exit_code != 0
     with pytest.raises(DaemonRequestError) as caught:
@@ -100,8 +100,8 @@ def test_removed_secret_default_surface(provider_app, monkeypatch):
 @pytest.mark.parametrize("args,input_value", [(["--source", "/unused"], "synthetic"),
     ([], "\n"), ([], "a b"), ([], "a\x00b"), ([], "x" * 16384 + "\n\nignored")])
 def test_setup_token_rejects_bad_input(provider_app, monkeypatch, args, input_value):
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params=None, **_kwargs: pytest.fail("must reject before IPC"))
     result = CliRunner().invoke(cli.app, ["agent", "provider", "login", "claude", "--setup-token",
         "--actor", "worker", "--json", *args], input=input_value)
@@ -151,7 +151,7 @@ def test_default_excludes_visitors_and_other_harnesses(provider_app, native):
 def test_legacy_default_read_has_explicit_migration_hint(provider_app, monkeypatch):
     app = provider_app
     app.handle("agent.provider.default", {"provider": "claude"})
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params=None, **_kwargs: app.handle(method, {} if params is None else params))
     result = CliRunner().invoke(cli.app, ["agent", "provider", "default", "--json"])
     assert result.exit_code == 0

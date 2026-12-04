@@ -65,13 +65,13 @@ ID_FORM_URI = re.compile(r"agent:[^:\s\"']+:[^:\s\"']+:a\.[a-z2-7]+")
 SEED = """
 import hashlib, json, os
 from pathlib import Path
-from hyprial.agents.registry import AgentRegistry
-from hyprial.agents.secrets import SecretSource
-import hyprial.agents.registry as module
+from mobe.agents.registry import AgentRegistry
+from mobe.agents.secrets import SecretSource
+import mobe.agents.registry as module
 source = Path(module.__file__).resolve()
 assert source.is_relative_to(Path(os.environ['AT01_SOURCE']) / 'src')
-home, state = Path(os.environ['HYPRIAL_HOME']), Path(os.environ['HARNESS_STATE_DIR'])
-registry = AgentRegistry(state/'agents.sqlite3', owner='host-owner', machine='host-node', hyprial_home=home)
+home, state = Path(os.environ['MOBE_HOME']), Path(os.environ['HARNESS_STATE_DIR'])
+registry = AgentRegistry(state/'agents.sqlite3', owner='host-owner', machine='host-node', mobe_home=home)
 registry.create('native')
 registry.create_transfer_hosted('hosted', pinned_owner='host-owner')
 for name in ('native', 'hosted'):
@@ -89,7 +89,7 @@ print(json.dumps({'module': str(source), 'sha256': hashlib.sha256(source.read_by
 def id_form_uris(root):
     """Every id-form agent URI held by the state P4 rewrites under ``root``.
 
-    The restored databases plus the HYPRIAL_HOME org state (org ACL grants);
+    The restored databases plus the MOBE_HOME org state (org ACL grants);
     the message stores are not P4's (ruling X) and are deliberately not read.
     """
     found = set()

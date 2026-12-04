@@ -18,8 +18,8 @@ import time
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.application.messaging.maintenance import _MaintenanceMixin
-from hyprial.daemon.impl.application.netendpoints.forwarding import _ForwardingOpsMixin
+from mobe.daemon.impl.application.messaging.maintenance import _MaintenanceMixin
+from mobe.daemon.impl.application.netendpoints.forwarding import _ForwardingOpsMixin
 
 
 class _App(_ForwardingOpsMixin):
@@ -146,7 +146,7 @@ class _OrgApp(_App):
 
     def __init__(self, home, actor_host: Any) -> None:
         super().__init__(actor_host)
-        self.hyprial_home = home
+        self.mobe_home = home
         self.node_id = "node-a"
         self.owner = "owner@example"
 
@@ -161,7 +161,7 @@ class _OrgApp(_App):
 
 
 def _bootstrap_service(app: _OrgApp):
-    from hyprial.daemon.impl.org.network.ipc import _build_service
+    from mobe.daemon.impl.org.network.ipc import _build_service
 
     service = _build_service(app)
     service._tailnet_candidates = lambda _space_id=None: {}  # nothing to map
@@ -205,9 +205,9 @@ def test_bootstrap_redial_waits_on_the_cadence_instead_of_reconciling_inline(
 def test_bootstrap_redial_wait_is_bounded_with_a_typed_code(
     tmp_path, monkeypatch, actor_host
 ) -> None:
-    from hyprial.daemon.impl.org.network import ipc
-    from hyprial.daemon.impl.org.network.service import OrgNetworkError
-    from hyprial.kernel import ipc_errors
+    from mobe.daemon.impl.org.network import ipc
+    from mobe.daemon.impl.org.network.service import OrgNetworkError
+    from mobe.kernel import ipc_errors
 
     monkeypatch.setattr(ipc, "REQUEST_MEMBERSHIP_WAIT_SECONDS", 0.2)
     app = _OrgApp(tmp_path, actor_host)
@@ -239,7 +239,7 @@ class _FailingOrgApp(_OrgApp):
 
 
 def _bootstrap_failure(tmp_path, error: Exception, actor_host: Any):
-    from hyprial.daemon.impl.org.network.service import OrgNetworkError
+    from mobe.daemon.impl.org.network.service import OrgNetworkError
 
     app = _FailingOrgApp(tmp_path, error, actor_host)
     app._forwarding_supervisor = object()
@@ -257,7 +257,7 @@ def test_uncoded_reconcile_failure_maps_to_forwarding_reconcile_failed(
     tmp_path, actor_host
 ) -> None:
     """Review 4089eadcb P2: the exception type name leaked into the IPC code."""
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     caught = _bootstrap_failure(
         tmp_path, RuntimeError("slot table unreadable"), actor_host
@@ -269,8 +269,8 @@ def test_uncoded_reconcile_failure_maps_to_forwarding_reconcile_failed(
 
 
 def test_coded_reconcile_failure_keeps_its_code(tmp_path, actor_host) -> None:
-    from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
-    from hyprial.kernel import ipc_errors
+    from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.kernel import ipc_errors
 
     caught = _bootstrap_failure(
         tmp_path,

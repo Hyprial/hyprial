@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.gui.backend.admission import SourceAdmission, admit_source
-from hyprial.shell.impl.gui.errors import GuiError
+from mobe import __version__
+from mobe.daemon import daemon_catalog
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.gui.backend.admission import SourceAdmission, admit_source
+from mobe.shell.impl.gui.errors import GuiError
 
 
 OWNER = "source-owner"
@@ -34,10 +34,10 @@ def _home(tmp_path: Path, *, owner: str | None = OWNER) -> Path:
 def _environment(home: Path) -> dict[str, str]:
     return {
         "HOME": str(home.parent / "user"),
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
-        "HYPRIAL_NODE_ID": NODE,
-        "HYPRIAL_GUI_BACKEND_DRIVER": "daemon",
+        "MOBE_NODE_ID": NODE,
+        "MOBE_GUI_BACKEND_DRIVER": "daemon",
     }
 
 
@@ -106,7 +106,7 @@ def test_daemon_admission_rejects_any_owner_override(
 ) -> None:
     home = _home(tmp_path)
     environ = _environment(home)
-    environ["HYPRIAL_OWNER"] = override
+    environ["MOBE_OWNER"] = override
     called = False
 
     def request(*args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -134,7 +134,7 @@ def test_daemon_admission_rejects_missing_home_before_contact(tmp_path: Path) ->
 def test_nonprivate_home_is_refused_before_identity_or_daemon_effects(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: str | None, mode: int,
 ) -> None:
-    from hyprial.shell.impl.gui.backend import admission as boundary
+    from mobe.shell.impl.gui.backend import admission as boundary
 
     home = _home(tmp_path, owner=owner)
     home.chmod(mode)
@@ -158,7 +158,7 @@ def test_nonprivate_home_is_refused_before_identity_or_daemon_effects(
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX mode bits are not Windows access control")
 def test_corrected_home_can_be_admitted_and_save_its_first_key(tmp_path: Path) -> None:
-    from hyprial.identity import SecretResolver
+    from mobe.identity import SecretResolver
 
     home = _home(tmp_path, owner=None)
     home.chmod(0o755)
@@ -181,8 +181,8 @@ def test_corrected_home_can_be_admitted_and_save_its_first_key(tmp_path: Path) -
 def test_home_privacy_check_failure_is_sanitized_and_never_starts_a_daemon(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str,
 ) -> None:
-    from hyprial.kernel import PrivateAccessUnsupported
-    from hyprial.shell.impl.gui.backend import admission as boundary
+    from mobe.kernel import PrivateAccessUnsupported
+    from mobe.shell.impl.gui.backend import admission as boundary
 
     home = _home(tmp_path)
 
@@ -221,7 +221,7 @@ def test_daemon_admission_rejects_a_principal_on_an_ownerless_home(
 ) -> None:
     home = _home(tmp_path, owner=None)
     environ = _environment(home)
-    environ["HYPRIAL_GUI_PRINCIPAL"] = ACTOR
+    environ["MOBE_GUI_PRINCIPAL"] = ACTOR
     contacted = False
 
     def request(*args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -287,7 +287,7 @@ def test_daemon_admission_rejects_socket_mismatch_before_contact(tmp_path: Path)
 def test_daemon_admission_rejects_explicit_principal_mismatch(tmp_path: Path) -> None:
     home = _home(tmp_path)
     environ = _environment(home)
-    environ["HYPRIAL_GUI_PRINCIPAL"] = f"agent:{OWNER}:{NODE}:someone-else"
+    environ["MOBE_GUI_PRINCIPAL"] = f"agent:{OWNER}:{NODE}:someone-else"
     with pytest.raises(GuiError) as caught:
         admit_source(
             environ,
@@ -365,14 +365,14 @@ def test_daemon_admission_rejects_catalog_failure(
 @pytest.mark.parametrize(
     "name",
     [
-        "HYPRIAL_BACKEND_ENDPOINT",
-        "HYPRIAL_GUI_AUTH",
-        "HYPRIAL_GUI_SETUP",
-        "HYPRIAL_GUI_SETUP_CLI",
-        "HYPRIAL_GUI_UPSTREAM_TOKEN",
-        "HYPRIAL_GUI_LAUNCH_GRANT",
-        "HYPRIAL_GUI_HANDOFF_PATH",
-        "HYPRIAL_GUI_PUBLICATION_PATH",
+        "MOBE_BACKEND_ENDPOINT",
+        "MOBE_GUI_AUTH",
+        "MOBE_GUI_SETUP",
+        "MOBE_GUI_SETUP_CLI",
+        "MOBE_GUI_UPSTREAM_TOKEN",
+        "MOBE_GUI_LAUNCH_GRANT",
+        "MOBE_GUI_HANDOFF_PATH",
+        "MOBE_GUI_PUBLICATION_PATH",
     ],
 )
 def test_source_admission_rejects_legacy_or_preseeded_secrets(
@@ -390,8 +390,8 @@ def test_contract_mock_admission_needs_no_home_or_daemon(tmp_path: Path) -> None
     admission = admit_source(
         {
             "HOME": str(tmp_path / "user"),
-            "HYPRIAL_HOME": str(tmp_path / "missing-home"),
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_HOME": str(tmp_path / "missing-home"),
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
         },
         request_once=lambda *args, **kwargs: (_ for _ in ()).throw(
             AssertionError("mock admission must not contact a daemon")
@@ -407,9 +407,9 @@ def test_contract_mock_admission_needs_no_home_or_daemon(tmp_path: Path) -> None
 def test_missing_or_unknown_driver_is_rejected(tmp_path: Path) -> None:
     home = _home(tmp_path)
     for value in (None, "", "fixture", "live"):
-        environ = {"HYPRIAL_HOME": str(home)}
+        environ = {"MOBE_HOME": str(home)}
         if value is not None:
-            environ["HYPRIAL_GUI_BACKEND_DRIVER"] = value
+            environ["MOBE_GUI_BACKEND_DRIVER"] = value
         with pytest.raises(GuiError) as caught:
             admit_source(environ, request_once=lambda *args, **kwargs: {})
         assert caught.value.code == "GUI_BACKEND_DRIVER"
@@ -418,8 +418,8 @@ def test_missing_or_unknown_driver_is_rejected(tmp_path: Path) -> None:
 def test_daemon_admission_rejects_env_symlink_and_reparse_home_before_effects(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.kernel import link_directory, manysys
-    from hyprial.shell.impl.gui.backend import admission as boundary
+    from mobe.kernel import link_directory, manysys
+    from mobe.shell.impl.gui.backend import admission as boundary
 
     real_home = _home(tmp_path)
     linked_home = tmp_path / "linked-home"
@@ -432,7 +432,7 @@ def test_daemon_admission_rejects_env_symlink_and_reparse_home_before_effects(
 
     linked_env = {
         **_environment(real_home),
-        "HYPRIAL_HOME": str(linked_home),
+        "MOBE_HOME": str(linked_home),
         "HARNESS_STATE_DIR": str(linked_home / "state"),
     }
     with pytest.raises(GuiError) as caught:
@@ -448,7 +448,7 @@ def test_daemon_admission_rejects_env_symlink_and_reparse_home_before_effects(
 
     reparse_env = {
         **_environment(reparse_home),
-        "HYPRIAL_HOME": str(reparse_home),
+        "MOBE_HOME": str(reparse_home),
         "HARNESS_STATE_DIR": str(reparse_home / "state"),
     }
     with pytest.raises(GuiError) as caught:
@@ -460,8 +460,8 @@ def test_daemon_admission_rejects_env_symlink_and_reparse_home_before_effects(
 def test_daemon_admission_enforces_hard_gate_on_external_harness_state_dir(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.kernel import link_directory, manysys, posix_metadata_enforced
-    from hyprial.shell.impl.gui.backend import admission as boundary
+    from mobe.kernel import link_directory, manysys, posix_metadata_enforced
+    from mobe.shell.impl.gui.backend import admission as boundary
 
     home = _home(tmp_path)
     real_state = tmp_path / "real-external-state"

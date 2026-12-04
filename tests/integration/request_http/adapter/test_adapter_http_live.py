@@ -34,16 +34,16 @@ def configured_adapter_http(isolation):
         "import json, os, sys, time\n"
         "from pathlib import Path\n"
         "name = sys.argv[1]\n"
-        "with Path(os.environ['HYPRIAL_TEST_MARKER']).open('a') as marker: marker.write(name + '\\n')\n"
+        "with Path(os.environ['MOBE_TEST_MARKER']).open('a') as marker: marker.write(name + '\\n')\n"
         "if name == 'fail': sys.exit(2)\n"
         "if name == 'slow': time.sleep(1)\n"
-        "os.write(int(os.environ['HYPRIAL_LARK_READY_FD']), json.dumps({'status': 'online', 'name': name}).encode() + b'\\n')\n"
+        "os.write(int(os.environ['MOBE_LARK_READY_FD']), json.dumps({'status': 'online', 'name': name}).encode() + b'\\n')\n"
         "while True: time.sleep(0.05)\n",
         encoding="utf-8",
     )
-    isolation.env["HYPRIAL_LARK_WORKER_COMMAND"] = json.dumps([sys.executable, str(worker)])
+    isolation.env["MOBE_LARK_WORKER_COMMAND"] = json.dumps([sys.executable, str(worker)])
     marker = isolation.root / "adapter-starts.txt"
-    isolation.env["HYPRIAL_TEST_MARKER"] = str(marker)
+    isolation.env["MOBE_TEST_MARKER"] = str(marker)
     daemon = DaemonProcess(isolation)
     try:
         daemon.start()

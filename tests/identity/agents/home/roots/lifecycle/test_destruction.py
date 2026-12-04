@@ -7,22 +7,22 @@ import shutil
 import time
 from pathlib import Path
 import pytest
-from hyprial.identity.impl.agents import (
+from mobe.identity.impl.agents import (
     AgentHomeError,
     SecretResolver,
     SecretResolutionError,
     SecretSource,
 )
-from hyprial.identity import AgentSecretStore
-import hyprial.identity.impl.agents.addressing as addressing
-from hyprial.identity.impl.agents.home.provisioner import HomeReceipt
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.identity import AgentSecretStore
+import mobe.identity.impl.agents.addressing as addressing
+from mobe.identity.impl.agents.home.provisioner import HomeReceipt
+from mobe.identity.impl.agents.actor._core import AgentActor
+from mobe.identity.impl.agents.actor.ports import (
     CleanupRevokedAgentHomeCommand,
     CreateAgentCommand,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.application import DaemonRequestError
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.daemon.impl.application import DaemonRequestError
 
 from .support import (
     _AgentEvents,

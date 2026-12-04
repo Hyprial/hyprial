@@ -4,18 +4,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.identity.impl.agents.registry import AgentRegistry
+from mobe.identity.impl.agents.actor._core import AgentActor
+from mobe.identity.impl.agents.registry import AgentRegistry
 from tests.support.actor_hosts import new_actor_host, wrap_cell
 
 
 @pytest.fixture
 def home_owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "process-home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "process-home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "process-state"))
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3", owner="test-owner",
-        machine="test-node", hyprial_home=tmp_path / "agent-home",
+        machine="test-node", mobe_home=tmp_path / "agent-home",
     )
     actors = []
 

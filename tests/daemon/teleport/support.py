@@ -6,7 +6,7 @@ Decisions recorded here (see docs/design/agent-teleport-acceptance.md, slice 2):
   missing package fails each test on its own with ``ModuleNotFoundError``
   instead of failing collection for the whole directory.
 - The public surface consumed by tests is the package
-  ``hyprial.daemon.impl.teleport`` itself; the implementer may split it into
+  ``mobe.daemon.impl.teleport`` itself; the implementer may split it into
   private submodules freely as long as the package re-exports these names.
 - ``ScriptedSession`` is a ``TransportSession``-shaped fake whose ``query``
   replies are produced by a scripted responder, so sender behaviour (waiting,
@@ -24,9 +24,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from types import ModuleType
 
-from hyprial.daemon.impl.transport import TransportSample
+from mobe.daemon.impl.transport import TransportSample
 
-PACKAGE = "hyprial.daemon.impl.teleport"
+PACKAGE = "mobe.daemon.impl.teleport"
 CHUNK = 768_000
 
 FROZEN_ERROR_CODES = frozenset(

@@ -26,19 +26,19 @@ class PlanApplyEquivalenceTests(RepoFixture):
 
     def _build(self):
         standard_repo(self.root)
-        self.write("src/hyprial/kernel/backoff.py", "DEFAULT = 3\n")
+        self.write("src/mobe/kernel/backoff.py", "DEFAULT = 3\n")
         self.write(
-            "src/hyprial/daemon/desired.py",
-            "import hyprial.kernel.backoff as backoff\n\n\nclass LaunchSpec:\n    r = backoff.DEFAULT\n",
+            "src/mobe/daemon/desired.py",
+            "import mobe.kernel.backoff as backoff\n\n\nclass LaunchSpec:\n    r = backoff.DEFAULT\n",
         )
         self.write(
-            "src/hyprial/agents/user.py",
-            "import hyprial.daemon.impl.desired\n\nx = hyprial.daemon.impl.desired.LaunchSpec\n",
+            "src/mobe/agents/user.py",
+            "import mobe.daemon.impl.desired\n\nx = mobe.daemon.impl.desired.LaunchSpec\n",
         )
         self.write("docs/evidence/refactor-c0-2026-10-01/scan-final/references.json",
                    json.dumps({"python_references": [], "tracked_text_path_references": []}))
         self.head = self.commit_all()
-        s1_source = (self.root / "src/hyprial/daemon/desired.py").read_bytes()
+        s1_source = (self.root / "src/mobe/daemon/desired.py").read_bytes()
         # stage-input pin: S2's rule pins the file AS S1 LEAVES IT; the exact
         # hash is taken from the plan report's post-stage hashes
         self.rules = [
@@ -49,12 +49,12 @@ class PlanApplyEquivalenceTests(RepoFixture):
                 "status": "approved",
                 "expected_matches": 1,
                 "reason": "extract shared contract",
-                "source_path": "src/hyprial/daemon/desired.py",
+                "source_path": "src/mobe/daemon/desired.py",
                 "source_sha256": sha(s1_source),
                 "symbols": ["LaunchSpec"],
-                "target_path": "src/hyprial/kernel/contracts.py",
+                "target_path": "src/mobe/kernel/contracts.py",
                 "dependencies": [
-                    {"name": "backoff", "provision": "import", "module": "hyprial.kernel.backoff"}
+                    {"name": "backoff", "provision": "import", "module": "mobe.kernel.backoff"}
                 ],
             },
             {
@@ -64,8 +64,8 @@ class PlanApplyEquivalenceTests(RepoFixture):
                 "status": "approved",
                 "expected_matches": 2,
                 "reason": "consumer rewrite",
-                "old_module": "hyprial.daemon.impl.desired",
-                "new_module": "hyprial.kernel.contracts",
+                "old_module": "mobe.daemon.impl.desired",
+                "new_module": "mobe.kernel.contracts",
                 "old_symbol": None,
                 "new_symbol": None,
             },
@@ -143,7 +143,7 @@ class PlanApplyEquivalenceTests(RepoFixture):
             self.assertIn(rel, applied_paths, rel)
         self.assertEqual(
             changed,
-            {rel for rel in ("src/hyprial/kernel/contracts.py", "src/hyprial/daemon/desired.py", "src/hyprial/agents/user.py")},
+            {rel for rel in ("src/mobe/kernel/contracts.py", "src/mobe/daemon/desired.py", "src/mobe/agents/user.py")},
             "the changed set must match the plan's declared outputs",
         )
 
@@ -194,7 +194,7 @@ class FailpointTests(RepoFixture):
         super().setUp()
         self._toolchain = Path(__file__).resolve().parents[4]
         standard_repo(self.root)
-        self.write("src/hyprial/daemon/desired.py", "class Spec:\n    pass\n")
+        self.write("src/mobe/daemon/desired.py", "class Spec:\n    pass\n")
         self.head = self.commit_all()
         self.rule = {
             "rule_id": "extract",
@@ -203,10 +203,10 @@ class FailpointTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "t",
-            "source_path": "src/hyprial/daemon/desired.py",
-            "source_sha256": sha((self.root / "src/hyprial/daemon/desired.py").read_bytes()),
+            "source_path": "src/mobe/daemon/desired.py",
+            "source_sha256": sha((self.root / "src/mobe/daemon/desired.py").read_bytes()),
             "symbols": ["Spec"],
-            "target_path": "src/hyprial/kernel/contracts.py",
+            "target_path": "src/mobe/kernel/contracts.py",
             "dependencies": [],
         }
         self.mp = self.write_manifest(
@@ -253,7 +253,7 @@ class FailpointTests(RepoFixture):
         self.assertEqual(failure["status"], "failed")
         self.assertEqual(failure["phase"], "materialize")
         # nothing materialized: the target file must not exist
-        self.assertFalse((self.root / "src/hyprial/kernel/contracts.py").exists())
+        self.assertFalse((self.root / "src/mobe/kernel/contracts.py").exists())
 
     def test_applied_stage_is_not_verified(self):
         # a completed apply records "applied"; only a passing verify records
@@ -296,17 +296,17 @@ class EdgeSemanticsTests(RepoFixture):
             "class_name": "DaemonApplication",
             "symbols": methods,
             "new_class_name": "Collab",
-            "target_path": "src/hyprial/daemon/_collab.py",
+            "target_path": "src/mobe/daemon/_collab.py",
             "host_attribute": "_collab",
             "dependencies": [],
             "shim_methods": list(methods),
             "wiring": {"method": "__init__", "code": "pass"},
         }
         rule.update(kw)
-        self.write("src/hyprial/daemon/application.py", source)
-        rule["source_path"] = "src/hyprial/daemon/application.py"
+        self.write("src/mobe/daemon/application.py", source)
+        rule["source_path"] = "src/mobe/daemon/application.py"
         rule["source_sha256"] = sha(
-            (self.root / "src/hyprial/daemon/application.py").read_bytes()
+            (self.root / "src/mobe/daemon/application.py").read_bytes()
         )
         ws, ctx = self.build_workspace()
         outcome = symbols.apply_rule(Rule(rule), ctx)
@@ -324,9 +324,9 @@ class EdgeSemanticsTests(RepoFixture):
         )
         outcome = self._extract_methods(source, ["_drain"])
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
-        collab = self.assertRead("src/hyprial/daemon/_collab.py")
+        collab = self.assertRead("src/mobe/daemon/_collab.py")
         self.assertIn("async def _drain(self):", collab)
-        host = self.assertRead("src/hyprial/daemon/application.py")
+        host = self.assertRead("src/mobe/daemon/application.py")
         self.assertIn("async def _drain(self):", host)
         self.assertIn("return await self._collab._drain()", host)
 
@@ -341,10 +341,10 @@ class EdgeSemanticsTests(RepoFixture):
         )
         outcome = self._extract_methods(source, ["_walk"])
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
-        host = self.assertRead("src/hyprial/daemon/application.py")
+        host = self.assertRead("src/mobe/daemon/application.py")
         # a generator shim MUST return the delegated generator object
         self.assertIn("return self._collab._walk()", host)
-        collab = self.assertRead("src/hyprial/daemon/_collab.py")
+        collab = self.assertRead("src/mobe/daemon/_collab.py")
         self.assertIn("yield 1", collab)
 
     def test_decorated_method_shim_keeps_decorator(self):
@@ -358,7 +358,7 @@ class EdgeSemanticsTests(RepoFixture):
         )
         outcome = self._extract_methods(source, ["ready"])
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
-        host = self.assertRead("src/hyprial/daemon/application.py")
+        host = self.assertRead("src/mobe/daemon/application.py")
         self.assertIn("@property", host)
         self.assertIn("return self._collab.ready\n", host)
 
@@ -372,7 +372,7 @@ class EdgeSemanticsTests(RepoFixture):
         )
         outcome = self._extract_methods(source, ["_send"])
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
-        host = self.assertRead("src/hyprial/daemon/application.py")
+        host = self.assertRead("src/mobe/daemon/application.py")
         self.assertIn("def _send(self, stream: str, count: int = 0) -> bool:", host)
 
 
@@ -385,7 +385,7 @@ class FacadeConvertPinTests(RepoFixture):
 
         standard_repo(self.root)
         old = "VERSION = '1.0'\n"
-        self.write("src/hyprial/kernel/__init__.py", old)
+        self.write("src/mobe/kernel/__init__.py", old)
         ws, ctx = self.build_workspace()
         outcome = facades.apply_rule(
             R(
@@ -396,9 +396,9 @@ class FacadeConvertPinTests(RepoFixture):
                     "status": "approved",
                     "expected_matches": 1,
                     "reason": "t",
-                    "facade_path": "src/hyprial/kernel/__init__.py",
-                    "facade_module": "hyprial.kernel",
-                    "provider_module": "hyprial.kernel.impl",
+                    "facade_path": "src/mobe/kernel/__init__.py",
+                    "facade_module": "mobe.kernel",
+                    "provider_module": "mobe.kernel.impl",
                     "symbol": "Thing",
                     "convert_pin": {"content_sha256": sha(old.encode())},
                 }
@@ -407,14 +407,14 @@ class FacadeConvertPinTests(RepoFixture):
         )
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
         ws.materialize()
-        self.assertIn("_FACADE_EXPORTS", self.assertRead("src/hyprial/kernel/__init__.py"))
+        self.assertIn("_FACADE_EXPORTS", self.assertRead("src/mobe/kernel/__init__.py"))
 
     def test_convert_with_wrong_pin_refused(self):
         from scripts.refactor.transforms import facades
         from scripts.refactor.transforms.common import Rule as R
 
         standard_repo(self.root)
-        self.write("src/hyprial/kernel/__init__.py", "VERSION = '1.0'\n")
+        self.write("src/mobe/kernel/__init__.py", "VERSION = '1.0'\n")
         ws, ctx = self.build_workspace()
         outcome = facades.apply_rule(
             R(
@@ -425,9 +425,9 @@ class FacadeConvertPinTests(RepoFixture):
                     "status": "approved",
                     "expected_matches": 1,
                     "reason": "t",
-                    "facade_path": "src/hyprial/kernel/__init__.py",
-                    "facade_module": "hyprial.kernel",
-                    "provider_module": "hyprial.kernel.impl",
+                    "facade_path": "src/mobe/kernel/__init__.py",
+                    "facade_module": "mobe.kernel",
+                    "provider_module": "mobe.kernel.impl",
                     "symbol": "Thing",
                     "convert_pin": {"content_sha256": "0" * 64},
                 }

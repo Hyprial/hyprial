@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden-manifest/v1",
+ "schema": "mobe-golden-manifest/v1",
  "harnessArtifacts": [
   "No user profile or squire is configured: a user:op sender records replyPathUnavailable: true (message/operator.json) while the UserDelivery double still accepts user: sends; a real home without a squire refuses them with TARGET_UNRESOLVED (TARGET_SQUIRE_UNCONFIGURED before S10).",
   "_adapters is None and no LarkReplyBridgeTransport is built: channel:lark reply bridging is not exercised, and route: sends reach the recording ChatGateway double.",

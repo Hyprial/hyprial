@@ -28,11 +28,11 @@ Options:
 USAGE
 }
 
-NO_OPEN="${HYPRIAL_GUI_NO_OPEN:-0}"
-REQUESTED_PORT="${HYPRIAL_GUI_PORT:-0}"
-NETWORK_MODE="${HYPRIAL_GUI_NETWORK_MODE:-networked}"
-BASE_ROOT="${HYPRIAL_GUI_RUN_ROOT:-}"
-GO_CACHE_HOME="${HYPRIAL_GUI_GO_CACHE_HOME:-${ORIGINAL_HOME}}"
+NO_OPEN="${MOBE_GUI_NO_OPEN:-0}"
+REQUESTED_PORT="${MOBE_GUI_PORT:-0}"
+NETWORK_MODE="${MOBE_GUI_NETWORK_MODE:-networked}"
+BASE_ROOT="${MOBE_GUI_RUN_ROOT:-}"
+GO_CACHE_HOME="${MOBE_GUI_GO_CACHE_HOME:-${ORIGINAL_HOME}}"
 
 while (($#)); do
   case "$1" in
@@ -58,13 +58,13 @@ done
 OS_NAME="$(uname -s)"
 case "${OS_NAME}" in
   Darwin)
-    : "${BASE_ROOT:=/private/tmp/hyprial-nightly-gui}"
+    : "${BASE_ROOT:=/private/tmp/mobe-nightly-gui}"
     DEFAULT_GO_CACHE="${ORIGINAL_HOME}/Library/Caches/go-build"
     DEFAULT_BREW_BIN="/opt/homebrew/bin"
     [[ -d /usr/local/bin ]] && DEFAULT_BREW_BIN="${DEFAULT_BREW_BIN}:/usr/local/bin"
     ;;
   Linux)
-    : "${BASE_ROOT:=${TMPDIR:-/tmp}/hyprial-nightly-gui}"
+    : "${BASE_ROOT:=${TMPDIR:-/tmp}/mobe-nightly-gui}"
     DEFAULT_GO_CACHE="${ORIGINAL_HOME}/.cache/go-build"
     DEFAULT_BREW_BIN="${ORIGINAL_HOME}/.linuxbrew/bin"
     ;;
@@ -109,7 +109,7 @@ export GOTOOLCHAIN="${GOTOOLCHAIN:-local}"
 # real native daemon run rather than an editable environment that fails later
 # on its first actor operation.  The hook enforces the repository's pinned
 # Rust toolchain and fails closed when it is unavailable.
-export HYPRIAL_BUILD_NATIVE=1
+export MOBE_BUILD_NATIVE=1
 # Keep the runtime root short: macOS AF_UNIX paths are limited to 103 bytes,
 # and daemon.sock sits below this directory plus the generated run id.
 CURRENT_FILE="${BASE_ROOT}/current"
@@ -241,17 +241,17 @@ trap 'exit 143' TERM
 # injecting only the values owned by this isolated instance.
 for var in $(compgen -e); do
   case "${var}" in
-    HYPRIAL_*|HARNESS_*|XDG_*|*_API_KEY|*_API_TOKEN|*_TOKEN|*_SECRET)
+    MOBE_*|HARNESS_*|XDG_*|*_API_KEY|*_API_TOKEN|*_TOKEN|*_SECRET)
       unset "${var}"
       ;;
   esac
 done
 
-LOCAL_BIN="${HYPRIAL_GUI_LOCAL_BIN:-${ORIGINAL_HOME}/.local/bin}"
-BREW_BIN="${HYPRIAL_GUI_BREW_BIN:-${DEFAULT_BREW_BIN}}"
+LOCAL_BIN="${MOBE_GUI_LOCAL_BIN:-${ORIGINAL_HOME}/.local/bin}"
+BREW_BIN="${MOBE_GUI_BREW_BIN:-${DEFAULT_BREW_BIN}}"
 export PATH="${LOCAL_BIN}:${BREW_BIN}:${PATH}"
 export HOME="${RUN_ROOT}/os-home"
-export HYPRIAL_HOME="${RUN_ROOT}/home"
+export MOBE_HOME="${RUN_ROOT}/home"
 export HARNESS_STATE_DIR="${RUN_ROOT}/state"
 export XDG_CONFIG_HOME="${RUN_ROOT}/xdg-config"
 export XDG_CACHE_HOME="${RUN_ROOT}/xdg-cache"
@@ -264,20 +264,20 @@ export XDG_RUNTIME_DIR="${RUN_ROOT}/runtime"
 export TMPDIR="${RUN_ROOT}/tmp"
 export TMP="${TMPDIR}"
 export TEMP="${TMPDIR}"
-export HYPRIAL_GUI_BACKEND_DRIVER=daemon
-export HYPRIAL_PEER_DISCOVERY=0
-export HYPRIAL_ZENOH_CONNECT=
+export MOBE_GUI_BACKEND_DRIVER=daemon
+export MOBE_PEER_DISCOVERY=0
+export MOBE_ZENOH_CONNECT=
 export NO_PROXY="127.0.0.1,localhost,::1"
 export no_proxy="${NO_PROXY}"
 
 # New isolated homes need the canonical node identity before the GUI admission
 # check can attach to the daemon. Mint only into this fresh home; never copy a
 # host node id or any login/device material into the disposable environment.
-if [[ ! -s "${HYPRIAL_HOME}/node-id" ]]; then
-  uv run --no-sync python - "${HYPRIAL_HOME}" <<'PY'
+if [[ ! -s "${MOBE_HOME}/node-id" ]]; then
+  uv run --no-sync python - "${MOBE_HOME}" <<'PY'
 from pathlib import Path
 import sys
-from hyprial.kernel.impl.primitives.node_identity import mint_node_id
+from mobe.kernel.impl.primitives.node_identity import mint_node_id
 
 home = Path(sys.argv[1])
 home.mkdir(parents=True, exist_ok=True)
@@ -289,33 +289,33 @@ case "${NETWORK_MODE}" in
   isolated)
     # This mode is for local UI-only work.  It deliberately disables the
     # forwarding sidecar, so org invite/join is unavailable by design.
-    export HYPRIAL_NETWORK_ISOLATED=1
-    export HYPRIAL_ZENOH_LISTEN=
+    export MOBE_NETWORK_ISOLATED=1
+    export MOBE_ZENOH_LISTEN=
     ;;
   labrelay)
     # Keep the daemon, state, device material and forwarding backend private,
     # while retaining the full org/Tailcat path through an owned loopback DERP.
-    unset HYPRIAL_NETWORK_ISOLATED
+    unset MOBE_NETWORK_ISOLATED
     # Let the daemon start in bootstrap before login provisions this isolated
     # home's device key; auto enables forwarding as soon as that key exists.
-    export HYPRIAL_FORWARDING=auto
+    export MOBE_FORWARDING=auto
     install -d -m 700 "${RUN_ROOT}/home/net"
-    export HYPRIAL_ZENOH_LISTEN="unixsock-stream/${RUN_ROOT}/home/net/zenoh.sock"
+    export MOBE_ZENOH_LISTEN="unixsock-stream/${RUN_ROOT}/home/net/zenoh.sock"
     ;;
   networked)
     # Keep the home/state/socket private, but use the real Tailcat forwarding
     # path so this disposable device can reach an existing organization.  No
     # host daemon or host state is reused; login/device provisioning happens in
     # this run's isolated home.
-    unset HYPRIAL_NETWORK_ISOLATED
-    export HYPRIAL_FORWARDING=auto
-    export HYPRIAL_USAGE_DISABLE=1
-    export HYPRIAL_ZENOH_GOSSIP=0
+    unset MOBE_NETWORK_ISOLATED
+    export MOBE_FORWARDING=auto
+    export MOBE_USAGE_DISABLE=1
+    export MOBE_ZENOH_GOSSIP=0
     install -d -m 700 "${RUN_ROOT}/home/net"
-    export HYPRIAL_ZENOH_LISTEN="unixsock-stream/${RUN_ROOT}/home/net/zenoh.sock"
+    export MOBE_ZENOH_LISTEN="unixsock-stream/${RUN_ROOT}/home/net/zenoh.sock"
     ;;
   *)
-    echo "HYPRIAL_GUI_NETWORK_MODE must be isolated, labrelay, or networked" >&2
+    echo "MOBE_GUI_NETWORK_MODE must be isolated, labrelay, or networked" >&2
     exit 2
     ;;
 esac
@@ -330,7 +330,7 @@ else
   }
 fi
 
-echo "native_core=$(uv run --no-sync python -c 'import hyprial._core.actors as m; print(f"{m.__file__} abi={m.ENGINE_ABI_VERSION}")')" >&2
+echo "native_core=$(uv run --no-sync python -c 'import mobe._core.actors as m; print(f"{m.__file__} abi={m.ENGINE_ABI_VERSION}")')" >&2
 
 NODE_BIN="$(command -v node)"
 NODE_VERSION="$("${NODE_BIN}" --version)"
@@ -343,13 +343,13 @@ fi
 npm --prefix gui ci --ignore-scripts --no-audit --no-fund
 npm --prefix gui run build
 
-TAILCAT="${RUN_ROOT}/bin/hyprial-tailcat"
+TAILCAT="${RUN_ROOT}/bin/mobe-tailcat"
 (
-  cd "${ROOT}/sidecar/hyprial-tailcat"
-  go build -mod=readonly -trimpath -o "${TAILCAT}" ./cmd/hyprial-tailcat
+  cd "${ROOT}/sidecar/mobe-tailcat"
+  go build -mod=readonly -trimpath -o "${TAILCAT}" ./cmd/mobe-tailcat
 )
 chmod 700 "${TAILCAT}"
-export HYPRIAL_TAILCAT_BINARY="${TAILCAT}"
+export MOBE_TAILCAT_BINARY="${TAILCAT}"
 if ! TAILCAT_VERSION="$("${TAILCAT}" version 2>&1)"; then
   echo "Tailcat version probe failed: ${TAILCAT_VERSION}" >&2
   exit 2
@@ -360,10 +360,10 @@ if [[ "${TAILCAT_VERSION}" != *'"v":7'* ]]; then
 fi
 
 if [[ "${NETWORK_MODE}" == "labrelay" ]]; then
-  LABRELAY="${RUN_ROOT}/bin/hyprial-tailcat-labrelay"
+  LABRELAY="${RUN_ROOT}/bin/mobe-tailcat-labrelay"
   (
-    cd "${ROOT}/sidecar/hyprial-tailcat"
-    go build -mod=readonly -trimpath -o "${LABRELAY}" ./cmd/hyprial-tailcat-labrelay
+    cd "${ROOT}/sidecar/mobe-tailcat"
+    go build -mod=readonly -trimpath -o "${LABRELAY}" ./cmd/mobe-tailcat-labrelay
   )
   chmod 700 "${LABRELAY}"
   LABRELAY_STDOUT="${RUN_ROOT}/labrelay.stdout"
@@ -402,7 +402,7 @@ for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
 raise SystemExit("labrelay did not publish a DERP configuration")
 PY
 )"
-  export HYPRIAL_TAILCAT_DERP="${DERP_JSON}"
+  export MOBE_TAILCAT_DERP="${DERP_JSON}"
 fi
 
 for tool in uv node npm claude codex pi; do
@@ -421,6 +421,6 @@ GUI_ARGS=(dev --gui-home "${ROOT}/gui" --port "${REQUESTED_PORT}" --json)
 if [[ "${NO_OPEN}" == "1" ]]; then
   GUI_ARGS+=(--no-open)
 fi
-uv run --no-sync hyprial gui "${GUI_ARGS[@]}" &
+uv run --no-sync mobe gui "${GUI_ARGS[@]}" &
 GUI_PID=$!
 wait "${GUI_PID}"

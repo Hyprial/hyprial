@@ -5,9 +5,9 @@ import threading
 from dataclasses import replace
 from pathlib import Path
 import pytest
-import hyprial.daemon.impl.application as daemon_application
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.operations.session_ports import (
+import mobe.daemon.impl.application as daemon_application
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.operations.session_ports import (
     RegisterSessionCommand,
     UnregisterSessionCommand,
 )
@@ -257,7 +257,7 @@ def test_channel_session_registration_and_pending_read_are_daemon_authoritative(
         transport.release.set()
     assert transport.published.wait(IPC_WAIT_SECONDS)
     assert transport.puts == [
-        ("hyprial/v1/fetch-receipt/agent:bob/message-1", b"ack")
+        ("mobe/v1/fetch-receipt/agent:bob/message-1", b"ack")
     ]
 
     # The durable body is no longer a pending-row field; ``message.read_body``

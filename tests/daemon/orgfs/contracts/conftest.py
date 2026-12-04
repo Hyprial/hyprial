@@ -20,9 +20,9 @@ from .support import OrgFsImpl, StateImpl
 
 @pytest.fixture(params=[pytest.param("state", id="state")])
 def orgfs_impl(monkeypatch: pytest.MonkeyPatch, tmp_path) -> Iterator[OrgFsImpl]:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     impl: OrgFsImpl = StateImpl()
     try:
         yield impl

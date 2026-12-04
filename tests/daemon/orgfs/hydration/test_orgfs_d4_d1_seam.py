@@ -31,7 +31,7 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StatePeers,
     open_state_peers,

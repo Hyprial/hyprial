@@ -22,9 +22,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
-from hyprial.identity.interface import DeviceRecord, stage_transport_credential, write_device_record
+from mobe.identity.interface import DeviceRecord, stage_transport_credential, write_device_record
 
-PROFILE = "hyprial.transport.binding.v1"
+PROFILE = "mobe.transport.binding.v1"
 BINDING_URI_NAMESPACE = "https://auth.hyprial.com/transport/binding/"
 BINDING_URI_PREFIX = BINDING_URI_NAMESPACE + "v1/sha256/"
 POLICY_ISSUER = "https://authority.example.test"

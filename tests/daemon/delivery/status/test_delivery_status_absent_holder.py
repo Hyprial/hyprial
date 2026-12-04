@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import DaemonRequestError, canonical_agent_uri
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.kernel import DaemonRequestError, canonical_agent_uri
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     DeliveryStatus,
@@ -23,10 +23,10 @@ from hyprial.daemon.impl.inbox import (
     encode_status_frame,
     query_delivery_status,
 )
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.transport import KeySpace, TransportSample
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SENDER = "agent:alice:node-alice:sender"
 RECIPIENT = "agent:bob:node-bob:worker"
@@ -353,7 +353,7 @@ def test_recipient_undecodable_reply_preserves_expired_reason(
     malformed_record["state"] = "future-state"
     payload = json.dumps(
         {
-            "schema": "hyprial-delivery-status/v1",
+            "schema": "mobe-delivery-status/v1",
             "holder": "node-bob",
             "records": [malformed_record],
         }
@@ -491,7 +491,7 @@ def test_local_recipient_survives_an_undecodable_frame_naming_this_node(
         key=KeySpace().message_status(SENDER, "msg-1"),
         payload=json.dumps(
             {
-                "schema": "hyprial-delivery-status/v1",
+                "schema": "mobe-delivery-status/v1",
                 "holder": "node-alice",
                 "records": [{"not": "a record"}],
             }
@@ -607,7 +607,7 @@ def test_pull_counts_legacy_frames_and_undecodable_envelopes_per_name() -> None:
         key=KeySpace().message_status_root(SENDER),
         payload=json.dumps(
             {
-                "schema": "hyprial-delivery-status/v1",
+                "schema": "mobe-delivery-status/v1",
                 "holder": "node-old",
                 "records": [{"not": "a record"}],
             }

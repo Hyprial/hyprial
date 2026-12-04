@@ -36,77 +36,77 @@
       "name": "agent.list",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/agent/__init__.py#L425"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/agent/__init__.py#L425"
       ]
     },
     {
       "name": "agent.provider.default",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/agent/provider.py#L255"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/agent/provider.py#L255"
       ]
     },
     {
       "name": "agent.provider.login",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/agent/provider.py#L274"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/agent/provider.py#L274"
       ]
     },
     {
       "name": "agent.provider.logout",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/agent/provider.py#L289"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/agent/provider.py#L289"
       ]
     },
     {
       "name": "agent.secret.list",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/agent/__init__.py#L446"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/agent/__init__.py#L446"
       ]
     },
     {
       "name": "daemon.catalog",
       "status": "declared in gui-init catalog; no direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/catalog.py#L182"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/catalog.py#L182"
       ]
     },
     {
       "name": "link.add",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/link.py#L241"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/link.py#L241"
       ]
     },
     {
       "name": "link.drop",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/link.py#L256"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/link.py#L256"
       ]
     },
     {
       "name": "link.list",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/link.py#L203"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/link.py#L203"
       ]
     },
     {
       "name": "link.stats",
       "status": "declared in gui-init catalog; direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/link.py#L222"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/link.py#L222"
       ]
     },
     {
       "name": "message.send.lookup",
       "status": "declared in gui-init catalog; no direct CLI entry",
       "sourceEvidence": [
-        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/hyprial/daemon/impl/request_catalog/message_lookup.py#L61"
+        "0fe92dda00123dd3eccca382547d6cb0cf1498ae:src/mobe/daemon/impl/request_catalog/message_lookup.py#L61"
       ]
     }
   ],
@@ -117,12 +117,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.login.commands",
+        "module": "mobe.shell.impl.cli.commands.login.commands",
         "symbol": "login",
         "line": 17
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/login/commands.py#L17"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/login/commands.py#L17"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -139,12 +139,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.login.commands",
+        "module": "mobe.shell.impl.cli.commands.login.commands",
         "symbol": "logout",
         "line": 175
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/login/commands.py#L175"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/login/commands.py#L175"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -161,12 +161,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.meta.commands",
+        "module": "mobe.shell.impl.cli.commands.meta.commands",
         "symbol": "help_command",
         "line": 54
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/meta/commands.py#L54"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/meta/commands.py#L54"
       ],
       "currentCapabilities": [
         "presentation"
@@ -183,12 +183,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.meta.commands",
+        "module": "mobe.shell.impl.cli.commands.meta.commands",
         "symbol": "version",
         "line": 68
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/meta/commands.py#L68"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/meta/commands.py#L68"
       ],
       "currentCapabilities": [
         "presentation"
@@ -205,12 +205,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.doctor.commands",
+        "module": "mobe.shell.impl.cli.commands.doctor.commands",
         "symbol": "doctor",
         "line": 950
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/doctor/commands.py#L950"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/doctor/commands.py#L950"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -227,12 +227,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.log.log",
+        "module": "mobe.shell.impl.cli.commands.log.log",
         "symbol": "log_command",
         "line": 87
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/log/log.py#L87"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/log/log.py#L87"
       ],
       "currentCapabilities": [
         "local-business"
@@ -249,12 +249,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.gui.commands",
+        "module": "mobe.shell.impl.cli.commands.gui.commands",
         "symbol": "gui_command",
         "line": 97
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/gui/commands.py#L97"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/gui/commands.py#L97"
       ],
       "currentCapabilities": [
         "excluded"
@@ -271,12 +271,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_downgrade_state",
         "line": 25
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L25"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L25"
       ],
       "currentCapabilities": [
         "local-business"
@@ -293,12 +293,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_add",
         "line": 392
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L392"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L392"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -320,12 +320,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_remove",
         "line": 532
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L532"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L532"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -347,12 +347,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_start",
         "line": 594
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L594"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L594"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -374,12 +374,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_stop",
         "line": 608
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L608"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L608"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -401,12 +401,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_status",
         "line": 621
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L621"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L621"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -428,12 +428,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_reload",
         "line": 635
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L635"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L635"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -455,12 +455,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_list",
         "line": 645
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L645"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L645"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -482,12 +482,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.pins",
+        "module": "mobe.shell.impl.cli.commands.adapter.pins",
         "symbol": "adapter_pin",
         "line": 10
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/pins.py#L10"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/pins.py#L10"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -505,12 +505,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.pins",
+        "module": "mobe.shell.impl.cli.commands.adapter.pins",
         "symbol": "adapter_unpin",
         "line": 36
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/pins.py#L36"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/pins.py#L36"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -528,12 +528,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.routes",
+        "module": "mobe.shell.impl.cli.commands.adapter.routes",
         "symbol": "adapter_route_list",
         "line": 85
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/routes.py#L85"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/routes.py#L85"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -550,12 +550,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.routes",
+        "module": "mobe.shell.impl.cli.commands.adapter.routes",
         "symbol": "adapter_route_candidates",
         "line": 101
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/routes.py#L101"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/routes.py#L101"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -572,12 +572,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.routes",
+        "module": "mobe.shell.impl.cli.commands.adapter.routes",
         "symbol": "adapter_route_add",
         "line": 121
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/routes.py#L121"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/routes.py#L121"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -594,12 +594,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.routes",
+        "module": "mobe.shell.impl.cli.commands.adapter.routes",
         "symbol": "adapter_route_remove",
         "line": 153
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/routes.py#L153"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/routes.py#L153"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -616,12 +616,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.data",
+        "module": "mobe.shell.impl.cli.commands.adapter.data",
         "symbol": "adapter_identities_sync",
         "line": 57
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/data.py#L57"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/data.py#L57"
       ],
       "currentCapabilities": [
         "local-business"
@@ -638,12 +638,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.data",
+        "module": "mobe.shell.impl.cli.commands.adapter.data",
         "symbol": "adapter_identities_list",
         "line": 94
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/data.py#L94"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/data.py#L94"
       ],
       "currentCapabilities": [
         "local-business"
@@ -660,12 +660,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.data",
+        "module": "mobe.shell.impl.cli.commands.adapter.data",
         "symbol": "adapter_identities_find",
         "line": 120
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/data.py#L120"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/data.py#L120"
       ],
       "currentCapabilities": [
         "local-business"
@@ -682,12 +682,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.data",
+        "module": "mobe.shell.impl.cli.commands.adapter.data",
         "symbol": "adapter_media_get",
         "line": 164
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/data.py#L164"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/data.py#L164"
       ],
       "currentCapabilities": [
         "local-business"
@@ -704,12 +704,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.admin",
+        "module": "mobe.shell.impl.cli.commands.adapter.admin",
         "symbol": "adapter_doctor",
         "line": 655
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/admin.py#L655"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/admin.py#L655"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -731,12 +731,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.authorize",
+        "module": "mobe.shell.impl.cli.commands.adapter.authorize",
         "symbol": "adapter_authorize",
         "line": 137
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/authorize.py#L137"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/authorize.py#L137"
       ],
       "currentCapabilities": [
         "local-business"
@@ -753,12 +753,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.lark_auth",
+        "module": "mobe.shell.impl.cli.commands.adapter.lark_auth",
         "symbol": "lark_auth_check",
         "line": 111
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/lark_auth.py#L111"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/lark_auth.py#L111"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -775,12 +775,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.adapter.lark_auth",
+        "module": "mobe.shell.impl.cli.commands.adapter.lark_auth",
         "symbol": "lark_auth_complete",
         "line": 187
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/adapter/lark_auth.py#L187"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/adapter/lark_auth.py#L187"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -797,12 +797,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.commands",
+        "module": "mobe.shell.impl.cli.commands.daemon.commands",
         "symbol": "daemon_status",
         "line": 61
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/commands.py#L61"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/commands.py#L61"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -819,12 +819,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.commands",
+        "module": "mobe.shell.impl.cli.commands.daemon.commands",
         "symbol": "daemon_start",
         "line": 111
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/commands.py#L111"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/commands.py#L111"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -841,12 +841,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.commands",
+        "module": "mobe.shell.impl.cli.commands.daemon.commands",
         "symbol": "daemon_run",
         "line": 274
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/commands.py#L274"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/commands.py#L274"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -863,12 +863,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.commands",
+        "module": "mobe.shell.impl.cli.commands.daemon.commands",
         "symbol": "daemon_stop",
         "line": 440
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/commands.py#L440"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/commands.py#L440"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -885,12 +885,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.restart",
+        "module": "mobe.shell.impl.cli.commands.daemon.restart",
         "symbol": "restart_command",
         "line": 186
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/restart.py#L186"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/restart.py#L186"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -907,12 +907,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.service",
+        "module": "mobe.shell.impl.cli.commands.daemon.service",
         "symbol": "daemon_service_status",
         "line": 264
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/service.py#L264"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/service.py#L264"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -929,12 +929,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.service",
+        "module": "mobe.shell.impl.cli.commands.daemon.service",
         "symbol": "daemon_service_install",
         "line": 285
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/service.py#L285"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/service.py#L285"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -951,12 +951,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.service",
+        "module": "mobe.shell.impl.cli.commands.daemon.service",
         "symbol": "daemon_service_uninstall",
         "line": 304
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/service.py#L304"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/service.py#L304"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -973,12 +973,12 @@
       "hidden": false,
       "kind": "group",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.upgrade.commands",
+        "module": "mobe.shell.impl.cli.commands.upgrade.commands",
         "symbol": "upgrade",
         "line": 615
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/upgrade/commands.py#L615"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/upgrade/commands.py#L615"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -996,12 +996,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.upgrade.autoupdate",
+        "module": "mobe.shell.impl.cli.commands.upgrade.autoupdate",
         "symbol": "autoupdate_status",
         "line": 26
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/upgrade/autoupdate.py#L26"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/upgrade/autoupdate.py#L26"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -1019,12 +1019,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.upgrade.autoupdate",
+        "module": "mobe.shell.impl.cli.commands.upgrade.autoupdate",
         "symbol": "autoupdate_restart",
         "line": 222
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/upgrade/autoupdate.py#L222"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/upgrade/autoupdate.py#L222"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -1042,12 +1042,12 @@
       "hidden": true,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.upgrade.autoupdate",
+        "module": "mobe.shell.impl.cli.commands.upgrade.autoupdate",
         "symbol": "autoupdate_run",
         "line": 309
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/upgrade/autoupdate.py#L309"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/upgrade/autoupdate.py#L309"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -1065,12 +1065,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.socialware.commands",
+        "module": "mobe.shell.impl.cli.commands.socialware.commands",
         "symbol": "install",
         "line": 20
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/socialware/commands.py#L20"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/socialware/commands.py#L20"
       ],
       "currentCapabilities": [
         "local-business"
@@ -1087,12 +1087,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.send",
+        "module": "mobe.shell.impl.cli.commands.message.send",
         "symbol": "send",
         "line": 248
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/send.py#L248"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/send.py#L248"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1109,12 +1109,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.send",
+        "module": "mobe.shell.impl.cli.commands.message.send",
         "symbol": "probe_delivery_paths",
         "line": 403
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/send.py#L403"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/send.py#L403"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1129,12 +1129,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.ack",
+        "module": "mobe.shell.impl.cli.commands.message.ack",
         "symbol": "ack",
         "line": 13
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/ack.py#L13"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/ack.py#L13"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1151,12 +1151,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.reply",
+        "module": "mobe.shell.impl.cli.commands.message.reply",
         "symbol": "reply",
         "line": 16
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/reply.py#L16"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/reply.py#L16"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1173,12 +1173,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.read",
+        "module": "mobe.shell.impl.cli.commands.message.read",
         "symbol": "read_body",
         "line": 33
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/read.py#L33"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/read.py#L33"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1195,12 +1195,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.threads.history",
+        "module": "mobe.shell.impl.cli.commands.message.threads.history",
         "symbol": "message_history",
         "line": 66
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/threads/history.py#L66"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/threads/history.py#L66"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1215,12 +1215,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.observe.batch",
+        "module": "mobe.shell.impl.cli.commands.message.observe.batch",
         "symbol": "message_batch",
         "line": 34
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/observe/batch.py#L34"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/observe/batch.py#L34"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1237,12 +1237,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.observe.inbox",
+        "module": "mobe.shell.impl.cli.commands.message.observe.inbox",
         "symbol": "message_inbox",
         "line": 14
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/observe/inbox.py#L14"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/observe/inbox.py#L14"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1259,12 +1259,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.observe.status",
+        "module": "mobe.shell.impl.cli.commands.message.observe.status",
         "symbol": "message_status",
         "line": 14
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/observe/status.py#L14"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/observe/status.py#L14"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1281,12 +1281,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.observe.targets",
+        "module": "mobe.shell.impl.cli.commands.message.observe.targets",
         "symbol": "message_targets",
         "line": 59
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/observe/targets.py#L59"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/observe/targets.py#L59"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1303,12 +1303,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.observe.trajectory",
+        "module": "mobe.shell.impl.cli.commands.message.observe.trajectory",
         "symbol": "message_trajectory",
         "line": 364
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/observe/trajectory.py#L364"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/observe/trajectory.py#L364"
       ],
       "currentCapabilities": [
         "legacy-ipc",
@@ -1327,12 +1327,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.outbox",
+        "module": "mobe.shell.impl.cli.commands.message.outbox",
         "symbol": "outbox_list",
         "line": 96
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/outbox.py#L96"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/outbox.py#L96"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1351,12 +1351,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.outbox",
+        "module": "mobe.shell.impl.cli.commands.message.outbox",
         "symbol": "outbox_prune",
         "line": 123
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/outbox.py#L123"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/outbox.py#L123"
       ],
       "currentCapabilities": [
         "local-business"
@@ -1375,12 +1375,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.delivery",
+        "module": "mobe.shell.impl.cli.commands.message.delivery",
         "symbol": "delivery_status",
         "line": 16
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/delivery.py#L16"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/delivery.py#L16"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1397,12 +1397,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.threads.conversation",
+        "module": "mobe.shell.impl.cli.commands.message.threads.conversation",
         "symbol": "conversation_list",
         "line": 65
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/threads/conversation.py#L65"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/threads/conversation.py#L65"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1417,12 +1417,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.group.groups",
+        "module": "mobe.shell.impl.cli.commands.message.group.groups",
         "symbol": "group_create",
         "line": 46
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/group/groups.py#L46"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/group/groups.py#L46"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1437,12 +1437,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.group.groups",
+        "module": "mobe.shell.impl.cli.commands.message.group.groups",
         "symbol": "group_show",
         "line": 70
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/group/groups.py#L70"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/group/groups.py#L70"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1457,12 +1457,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.group.groups",
+        "module": "mobe.shell.impl.cli.commands.message.group.groups",
         "symbol": "group_list",
         "line": 88
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/group/groups.py#L88"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/group/groups.py#L88"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1477,12 +1477,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.group.members",
+        "module": "mobe.shell.impl.cli.commands.message.group.members",
         "symbol": "members_add",
         "line": 16
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/group/members.py#L16"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/group/members.py#L16"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1497,12 +1497,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.message.group.members",
+        "module": "mobe.shell.impl.cli.commands.message.group.members",
         "symbol": "members_remove",
         "line": 41
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/message/group/members.py#L41"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/message/group/members.py#L41"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1517,12 +1517,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.config.settings",
+        "module": "mobe.shell.impl.cli.commands.config.settings",
         "symbol": "config_set",
         "line": 15
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/config/settings.py#L15"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/config/settings.py#L15"
       ],
       "currentCapabilities": [
         "local-business"
@@ -1539,12 +1539,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.create",
+        "module": "mobe.shell.impl.cli.commands.agent.create",
         "symbol": "agent_create",
         "line": 17
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/create.py#L17"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/create.py#L17"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1561,12 +1561,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.attach",
+        "module": "mobe.shell.impl.cli.commands.agent.attach",
         "symbol": "agent_attach",
         "line": 70
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/attach/__init__.py#L70"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/attach/__init__.py#L70"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1581,12 +1581,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.attach",
+        "module": "mobe.shell.impl.cli.commands.agent.attach",
         "symbol": "agent_detach",
         "line": 97
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/attach/__init__.py#L97"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/attach/__init__.py#L97"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1601,12 +1601,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.admin",
+        "module": "mobe.shell.impl.cli.commands.agent.admin",
         "symbol": "agent_list",
         "line": 43
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/admin.py#L43"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/admin.py#L43"
       ],
       "currentCapabilities": [
         "method-spec"
@@ -1626,12 +1626,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.home",
+        "module": "mobe.shell.impl.cli.commands.agent.home",
         "symbol": "agent_readiness",
         "line": 32
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/home.py#L32"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/home.py#L32"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1655,12 +1655,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.home",
+        "module": "mobe.shell.impl.cli.commands.agent.home",
         "symbol": "agent_ensure_home",
         "line": 128
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/home.py#L128"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/home.py#L128"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1684,12 +1684,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.teleport",
+        "module": "mobe.shell.impl.cli.commands.agent.teleport",
         "symbol": "agent_teleport",
         "line": 70
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/teleport/__init__.py#L70"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/teleport/__init__.py#L70"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1704,12 +1704,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.admin",
+        "module": "mobe.shell.impl.cli.commands.agent.admin",
         "symbol": "agent_unblock",
         "line": 92
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/admin.py#L92"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/admin.py#L92"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1729,12 +1729,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.admin",
+        "module": "mobe.shell.impl.cli.commands.agent.admin",
         "symbol": "agent_rename",
         "line": 105
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/admin.py#L105"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/admin.py#L105"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -1749,12 +1749,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.restore",
+        "module": "mobe.shell.impl.cli.commands.agent.restore",
         "symbol": "agent_restore",
         "line": 15
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/restore.py#L15"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/restore.py#L15"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1772,12 +1772,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.grant",
+        "module": "mobe.shell.impl.cli.commands.agent.grant",
         "symbol": "agent_grant",
         "line": 14
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/grant.py#L14"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/grant.py#L14"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1796,12 +1796,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.grant",
+        "module": "mobe.shell.impl.cli.commands.agent.grant",
         "symbol": "agent_grants",
         "line": 220
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/grant.py#L220"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/grant.py#L220"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1820,12 +1820,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.admin",
+        "module": "mobe.shell.impl.cli.commands.agent.admin",
         "symbol": "agent_destroy",
         "line": 126
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/admin.py#L126"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/admin.py#L126"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1845,12 +1845,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.daemon.top",
+        "module": "mobe.shell.impl.cli.commands.daemon.top",
         "symbol": "top_status",
         "line": 353
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/daemon/top.py#L353"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/daemon/top.py#L353"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1867,12 +1867,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.runtime.start",
+        "module": "mobe.shell.impl.cli.commands.agent.runtime.start",
         "symbol": "start",
         "line": 74
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/runtime/start.py#L74"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/runtime/start.py#L74"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1892,12 +1892,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.runtime.down",
+        "module": "mobe.shell.impl.cli.commands.agent.runtime.down",
         "symbol": "agent_stop",
         "line": 15
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/runtime/down.py#L15"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/runtime/down.py#L15"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -1914,12 +1914,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_set",
         "line": 471
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L471"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L471"
       ],
       "currentCapabilities": [
         "local-business"
@@ -1936,12 +1936,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_rotate",
         "line": 500
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L500"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L500"
       ],
       "currentCapabilities": [
         "local-business"
@@ -1958,12 +1958,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_remove",
         "line": 527
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L527"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L527"
       ],
       "currentCapabilities": [
         "local-business"
@@ -1980,12 +1980,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_history",
         "line": 629
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L629"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L629"
       ],
       "currentCapabilities": [
         "local-business"
@@ -2002,12 +2002,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_entry_write",
         "line": 669
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L669"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L669"
       ],
       "currentCapabilities": [
         "local-business"
@@ -2027,12 +2027,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_grant",
         "line": 701
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L701"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L701"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2052,12 +2052,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_grants",
         "line": 736
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L736"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L736"
       ],
       "currentCapabilities": [
         "method-spec"
@@ -2077,12 +2077,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_list",
         "line": 749
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L749"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L749"
       ],
       "currentCapabilities": [
         "local-business"
@@ -2099,12 +2099,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.secret",
+        "module": "mobe.shell.impl.cli.commands.agent.secret",
         "symbol": "agent_secret_revoke",
         "line": 793
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/secret.py#L793"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/secret.py#L793"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2124,12 +2124,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.home",
+        "module": "mobe.shell.impl.cli.commands.agent.home",
         "symbol": "agent_home_census",
         "line": 20
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/home.py#L20"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/home.py#L20"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2153,12 +2153,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.home",
+        "module": "mobe.shell.impl.cli.commands.agent.home",
         "symbol": "agent_migrate_preflight",
         "line": 401
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/home.py#L401"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/home.py#L401"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2182,12 +2182,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.home",
+        "module": "mobe.shell.impl.cli.commands.agent.home",
         "symbol": "agent_migrate_execute",
         "line": 433
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/home.py#L433"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/home.py#L433"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2211,12 +2211,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.home",
+        "module": "mobe.shell.impl.cli.commands.agent.home",
         "symbol": "agent_migrate_rollback",
         "line": 460
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/home.py#L460"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/home.py#L460"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2240,12 +2240,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.config_rebind",
+        "module": "mobe.shell.impl.cli.commands.agent.config_rebind",
         "symbol": "agent_config_rebind",
         "line": 15
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/config_rebind/__init__.py#L15"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/config_rebind/__init__.py#L15"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2262,12 +2262,12 @@
       "hidden": false,
       "kind": "group",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.runtime.tiers",
+        "module": "mobe.shell.impl.cli.commands.agent.runtime.tiers",
         "symbol": "agent_tiers",
         "line": 55
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/runtime/tiers.py#L55"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py#L55"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2284,12 +2284,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.runtime.tiers",
+        "module": "mobe.shell.impl.cli.commands.agent.runtime.tiers",
         "symbol": "tiers_probe",
         "line": 79
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/runtime/tiers.py#L79"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py#L79"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2306,12 +2306,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.provider.commands",
+        "module": "mobe.shell.impl.cli.commands.agent.provider.commands",
         "symbol": "agent_provider_login",
         "line": 236
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/provider/commands.py#L236"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/provider/commands.py#L236"
       ],
       "currentCapabilities": [
         "method-spec"
@@ -2330,12 +2330,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.provider.commands",
+        "module": "mobe.shell.impl.cli.commands.agent.provider.commands",
         "symbol": "agent_provider_default",
         "line": 387
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/provider/commands.py#L387"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/provider/commands.py#L387"
       ],
       "currentCapabilities": [
         "method-spec"
@@ -2354,12 +2354,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.provider.commands",
+        "module": "mobe.shell.impl.cli.commands.agent.provider.commands",
         "symbol": "agent_provider_logout",
         "line": 417
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/provider/commands.py#L417"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/provider/commands.py#L417"
       ],
       "currentCapabilities": [
         "method-spec"
@@ -2378,12 +2378,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.provider.access",
+        "module": "mobe.shell.impl.cli.commands.agent.provider.access",
         "symbol": "agent_provider_allow",
         "line": 57
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/provider/access.py#L57"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/provider/access.py#L57"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2398,12 +2398,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.provider.access",
+        "module": "mobe.shell.impl.cli.commands.agent.provider.access",
         "symbol": "agent_provider_revoke",
         "line": 91
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/provider/access.py#L91"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/provider/access.py#L91"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2418,12 +2418,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.provider.access",
+        "module": "mobe.shell.impl.cli.commands.agent.provider.access",
         "symbol": "agent_provider_status",
         "line": 118
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/provider/access.py#L118"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/provider/access.py#L118"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2438,12 +2438,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.provider.grant_key",
+        "module": "mobe.shell.impl.cli.commands.agent.provider.grant_key",
         "symbol": "agent_provider_grant_key",
         "line": 42
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/provider/grant_key.py#L42"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/provider/grant_key.py#L42"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -2461,12 +2461,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.authority",
+        "module": "mobe.shell.impl.cli.commands.agent.authority",
         "symbol": "authority_set",
         "line": 118
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/authority/__init__.py#L118"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/authority/__init__.py#L118"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2481,12 +2481,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.authority",
+        "module": "mobe.shell.impl.cli.commands.agent.authority",
         "symbol": "authority_get",
         "line": 168
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/authority/__init__.py#L168"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/authority/__init__.py#L168"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2501,12 +2501,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.authority",
+        "module": "mobe.shell.impl.cli.commands.agent.authority",
         "symbol": "authority_list",
         "line": 196
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/authority/__init__.py#L196"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/authority/__init__.py#L196"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2521,12 +2521,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.harness_args",
+        "module": "mobe.shell.impl.cli.commands.agent.harness_args",
         "symbol": "show",
         "line": 196
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/harness_args/__init__.py#L196"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/harness_args/__init__.py#L196"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2541,12 +2541,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.harness_args",
+        "module": "mobe.shell.impl.cli.commands.agent.harness_args",
         "symbol": "validate",
         "line": 282
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/harness_args/__init__.py#L282"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/harness_args/__init__.py#L282"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2561,12 +2561,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.harness_args",
+        "module": "mobe.shell.impl.cli.commands.agent.harness_args",
         "symbol": "set_group",
         "line": 210
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/harness_args/__init__.py#L210"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/harness_args/__init__.py#L210"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2581,12 +2581,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.agent.harness_args",
+        "module": "mobe.shell.impl.cli.commands.agent.harness_args",
         "symbol": "clear",
         "line": 304
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/agent/harness_args/__init__.py#L304"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/agent/harness_args/__init__.py#L304"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2601,12 +2601,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.maintenance",
+        "module": "mobe.shell.impl.cli.commands.org.maintenance",
         "symbol": "org_repin",
         "line": 8
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/maintenance.py#L8"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/maintenance.py#L8"
       ],
       "currentCapabilities": [
         "local-business"
@@ -2623,12 +2623,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.authority",
+        "module": "mobe.shell.impl.cli.commands.org.authority",
         "symbol": "org_pin_authority",
         "line": 25
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/authority.py#L25"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/authority.py#L25"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2645,12 +2645,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.authority",
+        "module": "mobe.shell.impl.cli.commands.org.authority",
         "symbol": "org_migration_status",
         "line": 73
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/authority.py#L73"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/authority.py#L73"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2667,12 +2667,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.commands",
+        "module": "mobe.shell.impl.cli.commands.org.commands",
         "symbol": "org_create",
         "line": 111
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/commands.py#L111"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/commands.py#L111"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2689,12 +2689,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.commands",
+        "module": "mobe.shell.impl.cli.commands.org.commands",
         "symbol": "org_repair",
         "line": 137
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/commands.py#L137"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/commands.py#L137"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2711,12 +2711,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.member.commands",
+        "module": "mobe.shell.impl.cli.commands.org.member.commands",
         "symbol": "org_invite",
         "line": 36
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/member/commands.py#L36"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/member/commands.py#L36"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2733,12 +2733,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.member.commands",
+        "module": "mobe.shell.impl.cli.commands.org.member.commands",
         "symbol": "org_join",
         "line": 114
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/member/commands.py#L114"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/member/commands.py#L114"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2755,12 +2755,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.member.commands",
+        "module": "mobe.shell.impl.cli.commands.org.member.commands",
         "symbol": "org_leave",
         "line": 128
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/member/commands.py#L128"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/member/commands.py#L128"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2777,12 +2777,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.member.commands",
+        "module": "mobe.shell.impl.cli.commands.org.member.commands",
         "symbol": "org_remove",
         "line": 148
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/member/commands.py#L148"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/member/commands.py#L148"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2799,12 +2799,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.commands",
+        "module": "mobe.shell.impl.cli.commands.org.commands",
         "symbol": "org_delete",
         "line": 189
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/commands.py#L189"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/commands.py#L189"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2821,12 +2821,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.commands",
+        "module": "mobe.shell.impl.cli.commands.org.commands",
         "symbol": "org_use",
         "line": 226
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/commands.py#L226"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/commands.py#L226"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -2841,12 +2841,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.commands",
+        "module": "mobe.shell.impl.cli.commands.org.commands",
         "symbol": "org_list",
         "line": 245
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/commands.py#L245"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/commands.py#L245"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2863,12 +2863,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.member.commands",
+        "module": "mobe.shell.impl.cli.commands.org.member.commands",
         "symbol": "org_pending",
         "line": 192
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/member/commands.py#L192"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/member/commands.py#L192"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2885,12 +2885,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.commands",
+        "module": "mobe.shell.impl.cli.commands.org.commands",
         "symbol": "org_network",
         "line": 263
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/commands.py#L263"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/commands.py#L263"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2907,12 +2907,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.acl",
+        "module": "mobe.shell.impl.cli.commands.org.acl",
         "symbol": "acl_grant",
         "line": 82
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/acl.py#L82"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/acl.py#L82"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2929,12 +2929,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.acl",
+        "module": "mobe.shell.impl.cli.commands.org.acl",
         "symbol": "acl_revoke",
         "line": 114
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/acl.py#L114"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/acl.py#L114"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2951,12 +2951,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.acl",
+        "module": "mobe.shell.impl.cli.commands.org.acl",
         "symbol": "acl_ls",
         "line": 137
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/acl.py#L137"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/acl.py#L137"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2973,12 +2973,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.context.commands",
+        "module": "mobe.shell.impl.cli.commands.org.context.commands",
         "symbol": "org_context_validate",
         "line": 52
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/context/commands.py#L52"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/context/commands.py#L52"
       ],
       "currentCapabilities": [
         "excluded"
@@ -2995,12 +2995,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.context.commands",
+        "module": "mobe.shell.impl.cli.commands.org.context.commands",
         "symbol": "org_show",
         "line": 162
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/context/commands.py#L162"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/context/commands.py#L162"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3017,12 +3017,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.context.commands",
+        "module": "mobe.shell.impl.cli.commands.org.context.commands",
         "symbol": "org_status",
         "line": 247
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/context/commands.py#L247"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/context/commands.py#L247"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3039,12 +3039,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.context.commands",
+        "module": "mobe.shell.impl.cli.commands.org.context.commands",
         "symbol": "org_fetch",
         "line": 264
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/context/commands.py#L264"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/context/commands.py#L264"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3061,12 +3061,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.context.commands",
+        "module": "mobe.shell.impl.cli.commands.org.context.commands",
         "symbol": "org_import",
         "line": 298
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/context/commands.py#L298"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/context/commands.py#L298"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3083,12 +3083,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.org.member.commands",
+        "module": "mobe.shell.impl.cli.commands.org.member.commands",
         "symbol": "org_invite",
         "line": 36
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/org/member/commands.py#L36"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/org/member/commands.py#L36"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3105,12 +3105,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.commands",
+        "module": "mobe.shell.impl.cli.commands.service.commands",
         "symbol": "connect",
         "line": 32
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/commands.py#L32"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/commands.py#L32"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3127,12 +3127,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.commands",
+        "module": "mobe.shell.impl.cli.commands.service.commands",
         "symbol": "disconnect",
         "line": 47
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/commands.py#L47"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/commands.py#L47"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3149,12 +3149,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.commands",
+        "module": "mobe.shell.impl.cli.commands.service.commands",
         "symbol": "list_services",
         "line": 62
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/commands.py#L62"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/commands.py#L62"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3171,12 +3171,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.commands",
+        "module": "mobe.shell.impl.cli.commands.service.commands",
         "symbol": "guide",
         "line": 76
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/commands.py#L76"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/commands.py#L76"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3193,12 +3193,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.network",
+        "module": "mobe.shell.impl.cli.commands.service.network",
         "symbol": "service_expose",
         "line": 23
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/network.py#L23"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/network.py#L23"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3215,12 +3215,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.network",
+        "module": "mobe.shell.impl.cli.commands.service.network",
         "symbol": "service_unexpose",
         "line": 54
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/network.py#L54"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/network.py#L54"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3237,12 +3237,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.network",
+        "module": "mobe.shell.impl.cli.commands.service.network",
         "symbol": "service_exposures",
         "line": 72
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/network.py#L72"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/network.py#L72"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3259,12 +3259,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.service.network",
+        "module": "mobe.shell.impl.cli.commands.service.network",
         "symbol": "service_whois",
         "line": 104
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/service/network.py#L104"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/service/network.py#L104"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3281,12 +3281,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.work.commands",
+        "module": "mobe.shell.impl.cli.commands.work.commands",
         "symbol": "work_list",
         "line": 26
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/work/commands.py#L26"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/work/commands.py#L26"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3303,12 +3303,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.work.commands",
+        "module": "mobe.shell.impl.cli.commands.work.commands",
         "symbol": "work_show",
         "line": 40
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/work/commands.py#L40"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/work/commands.py#L40"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3325,12 +3325,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_ls",
         "line": 68
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L68"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L68"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3347,12 +3347,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_resolve",
         "line": 79
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L79"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L79"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3369,12 +3369,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_read",
         "line": 107
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L107"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L107"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3391,12 +3391,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_write",
         "line": 123
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L123"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L123"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3413,12 +3413,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_mkdir",
         "line": 142
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L142"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L142"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3435,12 +3435,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_mv",
         "line": 152
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L152"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L152"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3457,12 +3457,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_rm",
         "line": 167
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L167"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L167"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3479,12 +3479,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_history",
         "line": 177
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L177"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L177"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3501,12 +3501,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_watch",
         "line": 192
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L192"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L192"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3523,12 +3523,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_import",
         "line": 217
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L217"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L217"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3545,12 +3545,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_export",
         "line": 237
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L237"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L237"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3567,12 +3567,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_spaces",
         "line": 51
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L51"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L51"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3589,12 +3589,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_create",
         "line": 58
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L58"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L58"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3611,12 +3611,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_join",
         "line": 342
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L342"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L342"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3633,12 +3633,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_web",
         "line": 351
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L351"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L351"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3655,12 +3655,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_status",
         "line": 456
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L456"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L456"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3677,12 +3677,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_serve",
         "line": 465
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L465"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L465"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3699,12 +3699,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_checkout",
         "line": 479
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L479"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L479"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3721,12 +3721,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_invite",
         "line": 261
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L261"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L261"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3743,12 +3743,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_remove_member",
         "line": 323
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L323"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L323"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3765,12 +3765,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_members",
         "line": 333
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L333"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L333"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3787,12 +3787,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_trash",
         "line": 430
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L430"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L430"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3809,12 +3809,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_restore",
         "line": 440
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L440"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L440"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3831,12 +3831,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_purge_plan",
         "line": 497
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L497"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L497"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3853,12 +3853,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_purge",
         "line": 526
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L526"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L526"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3875,12 +3875,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_purge_status",
         "line": 585
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L585"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L585"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3897,12 +3897,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.fs.commands",
+        "module": "mobe.shell.impl.cli.commands.fs.commands",
         "symbol": "fs_unban",
         "line": 599
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/fs/commands.py#L599"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/fs/commands.py#L599"
       ],
       "currentCapabilities": [
         "excluded"
@@ -3919,12 +3919,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.profile.commands",
+        "module": "mobe.shell.impl.cli.commands.profile.commands",
         "symbol": "profile_list",
         "line": 75
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/profile/commands.py#L75"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/profile/commands.py#L75"
       ],
       "currentCapabilities": [
         "local-business"
@@ -3941,12 +3941,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.profile.commands",
+        "module": "mobe.shell.impl.cli.commands.profile.commands",
         "symbol": "profile_show",
         "line": 103
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/profile/commands.py#L103"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/profile/commands.py#L103"
       ],
       "currentCapabilities": [
         "local-business"
@@ -3963,12 +3963,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.profile.commands",
+        "module": "mobe.shell.impl.cli.commands.profile.commands",
         "symbol": "profile_use",
         "line": 127
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/profile/commands.py#L127"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/profile/commands.py#L127"
       ],
       "currentCapabilities": [
         "local-business"
@@ -3985,12 +3985,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.profile.commands",
+        "module": "mobe.shell.impl.cli.commands.profile.commands",
         "symbol": "profile_create",
         "line": 171
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/profile/commands.py#L171"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/profile/commands.py#L171"
       ],
       "currentCapabilities": [
         "local-business"
@@ -4007,12 +4007,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.host.hosts",
+        "module": "mobe.shell.impl.cli.commands.host.hosts",
         "symbol": "host_list",
         "line": 42
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/host/hosts.py#L42"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/host/hosts.py#L42"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4029,12 +4029,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.host.hosts",
+        "module": "mobe.shell.impl.cli.commands.host.hosts",
         "symbol": "host_status",
         "line": 89
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/host/hosts.py#L89"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/host/hosts.py#L89"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4051,12 +4051,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.host.hosts",
+        "module": "mobe.shell.impl.cli.commands.host.hosts",
         "symbol": "host_create",
         "line": 98
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/host/hosts.py#L98"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/host/hosts.py#L98"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4073,12 +4073,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.run",
+        "module": "mobe.shell.impl.cli.commands.workflow.run",
         "symbol": "plan",
         "line": 101
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/run.py#L101"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/run.py#L101"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4097,12 +4097,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.run",
+        "module": "mobe.shell.impl.cli.commands.workflow.run",
         "symbol": "run",
         "line": 164
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/run.py#L164"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/run.py#L164"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4121,12 +4121,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.inspect",
+        "module": "mobe.shell.impl.cli.commands.workflow.inspect",
         "symbol": "list_workflows",
         "line": 25
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/inspect.py#L25"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/inspect.py#L25"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4143,12 +4143,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.inspect",
+        "module": "mobe.shell.impl.cli.commands.workflow.inspect",
         "symbol": "inspect",
         "line": 68
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/inspect.py#L68"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/inspect.py#L68"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4165,12 +4165,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.inspect",
+        "module": "mobe.shell.impl.cli.commands.workflow.inspect",
         "symbol": "cancel",
         "line": 119
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/inspect.py#L119"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/inspect.py#L119"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4187,12 +4187,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.inspect",
+        "module": "mobe.shell.impl.cli.commands.workflow.inspect",
         "symbol": "events",
         "line": 127
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/inspect.py#L127"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/inspect.py#L127"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4209,12 +4209,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.control",
+        "module": "mobe.shell.impl.cli.commands.workflow.control",
         "symbol": "reset",
         "line": 63
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/control.py#L63"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/control.py#L63"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4231,12 +4231,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.control",
+        "module": "mobe.shell.impl.cli.commands.workflow.control",
         "symbol": "complete",
         "line": 173
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/control.py#L173"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/control.py#L173"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4253,12 +4253,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.control",
+        "module": "mobe.shell.impl.cli.commands.workflow.control",
         "symbol": "fail",
         "line": 221
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/control.py#L221"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/control.py#L221"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4275,12 +4275,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.misc",
+        "module": "mobe.shell.impl.cli.commands.workflow.misc",
         "symbol": "workflow_gc",
         "line": 22
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/misc.py#L22"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/misc.py#L22"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4297,12 +4297,12 @@
       "hidden": true,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.inspect",
+        "module": "mobe.shell.impl.cli.commands.workflow.inspect",
         "symbol": "history_list",
         "line": 179
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/inspect.py#L179"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/inspect.py#L179"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4319,12 +4319,12 @@
       "hidden": true,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.inspect",
+        "module": "mobe.shell.impl.cli.commands.workflow.inspect",
         "symbol": "history_status",
         "line": 187
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/inspect.py#L187"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/inspect.py#L187"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4341,12 +4341,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.overview",
+        "module": "mobe.shell.impl.cli.commands.workflow.overview",
         "symbol": "overview_show",
         "line": 82
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/overview.py#L82"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/overview.py#L82"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4363,12 +4363,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.overview",
+        "module": "mobe.shell.impl.cli.commands.workflow.overview",
         "symbol": "overview_publish",
         "line": 111
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/overview.py#L111"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/overview.py#L111"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4385,12 +4385,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.control",
+        "module": "mobe.shell.impl.cli.commands.workflow.control",
         "symbol": "worker_stop",
         "line": 100
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/control.py#L100"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/control.py#L100"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4407,12 +4407,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.control",
+        "module": "mobe.shell.impl.cli.commands.workflow.control",
         "symbol": "worker_restart",
         "line": 109
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/control.py#L109"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/control.py#L109"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4429,12 +4429,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.control",
+        "module": "mobe.shell.impl.cli.commands.workflow.control",
         "symbol": "notify_resend",
         "line": 118
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/control.py#L118"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/control.py#L118"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4451,12 +4451,12 @@
       "hidden": true,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.workflow.control",
+        "module": "mobe.shell.impl.cli.commands.workflow.control",
         "symbol": "migration_status",
         "line": 137
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/workflow/control.py#L137"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/workflow/control.py#L137"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4473,12 +4473,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "plan",
         "line": 75
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L75"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L75"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4501,12 +4501,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "routine_add",
         "line": 125
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L125"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L125"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4529,12 +4529,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "routine_list",
         "line": 190
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L190"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L190"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4557,12 +4557,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "routine_status",
         "line": 219
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L219"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L219"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4585,12 +4585,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "routine_remove",
         "line": 237
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L237"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L237"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4613,12 +4613,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "routine_set",
         "line": 257
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L257"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L257"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4641,12 +4641,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "routine_pause",
         "line": 286
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L286"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L286"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4669,12 +4669,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "routine_resume",
         "line": 306
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L306"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L306"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4697,12 +4697,12 @@
       "hidden": false,
       "kind": "group",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "templates",
         "line": 37
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L37"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L37"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4725,12 +4725,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.routine.commands",
+        "module": "mobe.shell.impl.cli.commands.routine.commands",
         "symbol": "template_show",
         "line": 57
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/routine/commands.py#L57"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/routine/commands.py#L57"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4753,12 +4753,12 @@
       "hidden": false,
       "kind": "group",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.init.init",
+        "module": "mobe.shell.impl.cli.commands.init.init",
         "symbol": "init",
         "line": 188
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/init/init.py#L188"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/init/init.py#L188"
       ],
       "currentCapabilities": [
         "bootstrap-exemption"
@@ -4775,12 +4775,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.commands",
+        "module": "mobe.shell.impl.cli.commands.user.commands",
         "symbol": "user_list",
         "line": 76
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/commands.py#L76"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/commands.py#L76"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4802,12 +4802,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.commands",
+        "module": "mobe.shell.impl.cli.commands.user.commands",
         "symbol": "user_add",
         "line": 92
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/commands.py#L92"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/commands.py#L92"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4829,12 +4829,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.commands",
+        "module": "mobe.shell.impl.cli.commands.user.commands",
         "symbol": "user_show",
         "line": 153
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/commands.py#L153"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/commands.py#L153"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4856,12 +4856,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.squire.user_proxy",
+        "module": "mobe.shell.impl.cli.commands.squire.user_proxy",
         "symbol": "user_proxy_status",
         "line": 66
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/squire/user_proxy.py#L66"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/squire/user_proxy.py#L66"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4881,12 +4881,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.squire.user_proxy",
+        "module": "mobe.shell.impl.cli.commands.squire.user_proxy",
         "symbol": "user_proxy_setup",
         "line": 87
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/squire/user_proxy.py#L87"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/squire/user_proxy.py#L87"
       ],
       "currentCapabilities": [
         "legacy-ipc"
@@ -4906,12 +4906,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.key",
+        "module": "mobe.shell.impl.cli.commands.user.key",
         "symbol": "status",
         "line": 35
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/key.py#L35"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/key.py#L35"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -4926,12 +4926,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.key",
+        "module": "mobe.shell.impl.cli.commands.user.key",
         "symbol": "renew",
         "line": 41
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/key.py#L41"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/key.py#L41"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -4946,12 +4946,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.key",
+        "module": "mobe.shell.impl.cli.commands.user.key",
         "symbol": "rotate",
         "line": 47
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/key.py#L47"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/key.py#L47"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -4966,12 +4966,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.key",
+        "module": "mobe.shell.impl.cli.commands.user.key",
         "symbol": "revoke",
         "line": 53
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/key.py#L53"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/key.py#L53"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -4986,12 +4986,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.provider",
+        "module": "mobe.shell.impl.cli.commands.user.provider",
         "symbol": "list_keys",
         "line": 100
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/provider.py#L100"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/provider.py#L100"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -5006,12 +5006,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.provider",
+        "module": "mobe.shell.impl.cli.commands.user.provider",
         "symbol": "logout",
         "line": 119
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/provider.py#L119"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/provider.py#L119"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -5026,12 +5026,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.provider",
+        "module": "mobe.shell.impl.cli.commands.user.provider",
         "symbol": "login",
         "line": 151
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/provider.py#L151"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/provider.py#L151"
       ],
       "currentCapabilities": [
         "UNKNOWN"
@@ -5046,12 +5046,12 @@
       "hidden": false,
       "kind": "leaf",
       "callback": {
-        "module": "hyprial.shell.impl.cli.commands.user.provider",
+        "module": "mobe.shell.impl.cli.commands.user.provider",
         "symbol": "rotate",
         "line": 181
       },
       "sourceEvidence": [
-        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/hyprial/shell/impl/cli/commands/user/provider.py#L181"
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/shell/impl/cli/commands/user/provider.py#L181"
       ],
       "currentCapabilities": [
         "UNKNOWN"

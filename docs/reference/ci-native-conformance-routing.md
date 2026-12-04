@@ -34,11 +34,11 @@ commit SHA 冒充最终 head。
 
 以下路径选择完整原生矩阵：
 
-- `crates/`、`conformance/`、生成/暂存目录 `src/hyprial/_core/`；
-- `src/hyprial/kernel/impl/actor_runtime/`，以及公共出口
-  `src/hyprial/kernel/interface.py`、`src/hyprial/kernel/__init__.py`；
-- `src/hyprial/shell/impl/packaging/native_engine.py`、
-  `src/hyprial/gui_build_hook.py`；
+- `crates/`、`conformance/`、生成/暂存目录 `src/mobe/_core/`；
+- `src/mobe/kernel/impl/actor_runtime/`，以及公共出口
+  `src/mobe/kernel/interface.py`、`src/mobe/kernel/__init__.py`；
+- `src/mobe/shell/impl/packaging/native_engine.py`、
+  `src/mobe/gui_build_hook.py`；
 - `pyproject.toml`、`uv.lock`（`crates/Cargo.lock` 已由 `crates/` 覆盖）；
 - ABI 规范及其 clarifications、native build/distribution ADR 三份精确设计输入；普通设计文档
   不因标题包含 actor 就自动选择，避免把引擎路径规则扩张成文档目录豁免或全量触发；
@@ -47,9 +47,9 @@ commit SHA 冒充最终 head。
 - `native-conformance.yml`、`gate-python.yml`、`kp027-native-candidate.yml`、
   `wheel-release.yml`。其它 workflow/policy 和共享 CI 输入按 fail-closed 规则也选择完整矩阵。
 
-选择依据是实际 import/build 边界：`src/hyprial/kernel/impl/actor_runtime/backends/abi.py`
+选择依据是实际 import/build 边界：`src/mobe/kernel/impl/actor_runtime/backends/abi.py`
 驱动 actor-runtime public port（reference-abi 或 native ABI 模块），原生后端加载
-`hyprial._core.actors`，构建脚本编译 `crates/`
+`mobe._core.actors`，构建脚本编译 `crates/`
 并暂存扩展。普通 daemon 业务代码、无关 `gui/` 和 `sidecar/` 不在这个闭包内，不选择矩阵。
 新的未知路径、共享 CI/build 输入、workflow/policy 改动选择完整矩阵，避免 allowlist 漏判。
 
@@ -140,8 +140,8 @@ WIP PR（标题以区分大小写的 `WIP:` 开头）由 `makePlan` 给出 `wip=
 2. 从内部 SSH 重新取得 dev 和 PR 分支：
 
    ```bash
-   git clone --branch dev --single-branch ssh://git@git.internal.example.com/HyprialOS/hyprial.git hyprial
-   cd hyprial
+   git clone --branch dev --single-branch ssh://git@git.internal.example.com/HyprialOS/hyprial.git mobe
+   cd mobe
    git fetch origin dev ci/native-conformance-scope
    git switch -c ci/native-conformance-scope origin/ci/native-conformance-scope
    git rev-parse HEAD
@@ -150,7 +150,7 @@ WIP PR（标题以区分大小写的 `WIP:` 开头）由 `makePlan` 给出 `wip=
 
 3. 将 HEAD 与 PR 正文声明的验证 SHA 比对；不同就以 Forgejo 最新 head 重新验证，不能拼接
    不同 SHA 的结果。 diff 应只含 CI/workflow、选路、测试和说明文档，不应出现 `gui/`、
-   `src/hyprial/shell/impl/gui/`、`clients/`、`packaging/` 或产品源码改动。
+   `src/mobe/shell/impl/gui/`、`clients/`、`packaging/` 或产品源码改动。
 4. 复跑焦点验证（Python 一律经 uv）：
 
    ```bash

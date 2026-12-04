@@ -80,8 +80,8 @@ const AGENT_HARNESS_LABELS: Readonly<Record<(typeof AGENT_HARNESS_OPTIONS)[numbe
 };
 
 const KEY_PROVIDERS_BY_HARNESS: Readonly<Record<string, readonly string[]>> = {
-  claude: ['anthropic', 'deepseek', 'hyprial'],
-  codex: ['deepseek', 'hyprial'],
+  claude: ['anthropic', 'deepseek', 'mobe'],
+  codex: ['deepseek', 'mobe'],
   pi: ['openai', 'anthropic', 'deepseek', 'kimi-coding', 'moonshotai'],
   agy: ['google'],
 };

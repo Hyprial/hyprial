@@ -335,7 +335,7 @@ def test_a_relative_home_and_state_dir_are_made_absolute_once(
     again.home = again._resolve_home({})
     again.state_dir = again._resolve_state_dir({})
     assert again.live_home_variables() == {
-        "HYPRIAL_HOME": str(tmp_path / "rel-home"),
+        "MOBE_HOME": str(tmp_path / "rel-home"),
         "HARNESS_STATE_DIR": str(tmp_path / "rel-home" / "state"),
     }
 

@@ -16,19 +16,19 @@
 
 ## 1. 重构树上的依赖台账
 
-扫描模式：`tsnet|headscale|head\.hyprial|preauth|run_join|tailscale status|tailscale whoami|LocalAPI|WhoIs|MagicDNS|\.ts\.net|tailscaled|tailnet`（不区分大小写）。grep 命中只用来定位，不能证明运行时依赖（§14.5），每一项仍需按调用关系确认。
+扫描模式：`tsnet|headscale|head\.mobe|preauth|run_join|tailscale status|tailscale whoami|LocalAPI|WhoIs|MagicDNS|\.ts\.net|tailscaled|tailnet`（不区分大小写）。grep 命中只用来定位，不能证明运行时依赖（§14.5），每一项仍需按调用关系确认。
 
 | 表面 | 命中文件数 | 说明 |
 |---|---|---|
-| `src/hyprial/**/*.py` | 47 | 见下表按 §13.2 类别归并 |
-| `sidecar/hyprial-tsnet/` | 37 | Go 边车，4458 行；协议 v2 ops：`up/status/down/map-peer/unmap-peer/expose/unexpose/whois`，事件 `hello/state/peer-mapped` |
+| `src/mobe/**/*.py` | 47 | 见下表按 §13.2 类别归并 |
+| `sidecar/mobe-tsnet/` | 37 | Go 边车，4458 行；协议 v2 ops：`up/status/down/map-peer/unmap-peer/expose/unexpose/whois`，事件 `hello/state/peer-mapped` |
 | `tests/` | 46 | 含 `test_tsnet_*`、`test_forwarding_*`、`test_login*`、`test_e2e_headscale_prod.py`、`test_orgfs_webserver.py`、`test_desktop_network.py` 等 |
 | `contract/` | 9 | `e2e/22-public-install-tailnet`、`run-public-install-tailnet.py`、`scenarios.json`、uv 安装流、`migration/drill-guard.py` |
 | `.forgejo/` | 6 | `workflows/sidecar.yml`、`e2e-controlled.yml`、`github-publish*`、`ci-downloads.json` |
 | `scripts/` | 13 | 未逐个归类，M6 处理 |
 | `src/gui/src`、`desktop/src` | 0 | GUI 经 Python `shell/impl/desktop_network.py` 间接依赖 |
 
-Python 侧按 §13.2 的八类归并（路径相对 `src/hyprial/`）：
+Python 侧按 §13.2 的八类归并（路径相对 `src/mobe/`）：
 
 | 类别 | 主要文件（命中数） | 去向（工作包） |
 |---|---|---|
@@ -49,8 +49,8 @@ Python 侧按 §13.2 的八类归并（路径相对 `src/hyprial/`）：
 
 | 新组件 | 建议位置 | 理由 |
 |---|---|---|
-| Tailcat 引擎进程 | 新 Go 模块 `sidecar/hyprial-tailcat/`（独立版本与 tag，同 tsnet 模式） | Tailcat 是 Go 库。沿用 stdio JSON 边车边界，Python 侧改动面最小；不复用 tsnet 的 `up`（Headscale join）语义 |
-| 边车协议 v3 | `sidecar/hyprial-tailcat/internal/proto` + `contract/` 新契约 | 建议 ops：`hello/start/status/allow/disallow/disconnect/dial-map/unmap/expose/unexpose/peer-key`。`whois` 改为返回完整公钥，由 Python 映射主体。属于已发布语义变更，必须同步 `contract/` |
+| Tailcat 引擎进程 | 新 Go 模块 `sidecar/mobe-tailcat/`（独立版本与 tag，同 tsnet 模式） | Tailcat 是 Go 库。沿用 stdio JSON 边车边界，Python 侧改动面最小；不复用 tsnet 的 `up`（Headscale join）语义 |
+| 边车协议 v3 | `sidecar/mobe-tailcat/internal/proto` + `contract/` 新契约 | 建议 ops：`hello/start/status/allow/disallow/disconnect/dial-map/unmap/expose/unexpose/peer-key`。`whois` 改为返回完整公钥，由 Python 映射主体。属于已发布语义变更，必须同步 `contract/` |
 | 设备密钥与登记 PoP | `identity/impl/device/`（新） | 设备身份属于 identity 域；私钥只在边车/受控文件，不进 argv/日志（§18.2） |
 | 组织目录与授权客户端 | `identity/impl/org_directory/`（新，消费 Casdoor + 控制面 API） | 「谁属于哪组、哪个 key 是哪台设备」是身份问题，daemon 只消费结果 |
 | 连接适配与转发监督 | 新子包 `daemon/impl/network/tailcat/`，最终替换 `tsnet_join.py`/`tsnet_sidecar.py`；`forwarding/` 复用 supervisor 结构 | 保留 `ForwardingEndpoints` → Zenoh connect 的形状（§17.1） |
@@ -64,7 +64,7 @@ Python 侧按 §13.2 的八类归并（路径相对 `src/hyprial/`）：
 
 1. **M0-a 基线**：重构提交落地后取 SHA，重跑 §1 扫描并更新本表；把 `daemon/interface.py` 中的网络符号列成契约清单。
 2. **M0-b 裁决**：完成 §4 全部项目，并把结果写回本文（失联韧性：决策不能只留在消息里）。
-3. **M2-spike**（可以与 M1 并行，使用假控制面）：`sidecar/hyprial-tailcat` 最小骨架（固定 Tailcat `b4dc28e8…`）+ 协议 v3 契约测试 + 两 daemon 经 loopback 入口完成 Zenoh 往返。隔离 home/端口，强制本地 DERP，按三态报告结果。
+3. **M2-spike**（可以与 M1 并行，使用假控制面）：`sidecar/mobe-tailcat` 最小骨架（固定 Tailcat `b4dc28e8…`）+ 协议 v3 契约测试 + 两 daemon 经 loopback 入口完成 Zenoh 往返。隔离 home/端口，强制本地 DERP，按三态报告结果。
 4. **M1 契约评审**：设备 PoP、目录 API、权限版本与租期、撤权传播。在实现前冻结。
 5. 后续 M3–M7 按上游 §14.2 推进。
 
@@ -75,18 +75,18 @@ Python 侧按 §13.2 的八类归并（路径相对 `src/hyprial/`）：
 | # | 事项 | 状态 | 内容 / 依据 |
 |---|---|---|---|
 | D1 | DERP/STUN 来源 | **已裁决：使用 Tailscale 官方 DERP** | 约束：Tailcat 首次连接与地址交换都要经过 DERP（上游 §17.2），因此官方 DERP 是启动依赖，不只是兜底中继；共享 DERP 有速率限制（Tailcat CHANGELOG 关于 `perf --via-derp` 的说明），验收时需要分别记录直连和中继性能；不能指向 Headscale 内嵌 DERP |
-| D2 | 控制面状态放在哪里 | **已裁决（第二轮）** | Casdoor（auth.hyprial.com）只承载标准 IAM 内容：用户、组织（Group）、成员、角色与权限。Hyprial 特有的数据——设备 Tailcat 公钥绑定、节点/服务目录、key 代次与租期——存放在 **OrgFS**；操作入口是 `hyprial org`。M1 需要解决的设计点：① 首次接入的引导问题（OrgFS 本身经网络同步，新设备在拿到目录之前无法连网，邀请需要携带种子节点的连接资料）；② OrgFS 写入授权（现有 ingress 依赖「受信任 tailnet」假设，必须改为由设备持钥签名并对照 Casdoor 成员资格校验）；③ 带 PSK 的连接地址不能以明文进入组织内可广泛读取的 OrgFS 文档 |
+| D2 | 控制面状态放在哪里 | **已裁决（第二轮）** | Casdoor（auth.hyprial.com）只承载标准 IAM 内容：用户、组织（Group）、成员、角色与权限。mobe 特有的数据——设备 Tailcat 公钥绑定、节点/服务目录、key 代次与租期——存放在 **OrgFS**；操作入口是 `mobe org`。M1 需要解决的设计点：① 首次接入的引导问题（OrgFS 本身经网络同步，新设备在拿到目录之前无法连网，邀请需要携带种子节点的连接资料）；② OrgFS 写入授权（现有 ingress 依赖「受信任 tailnet」假设，必须改为由设备持钥签名并对照 Casdoor 成员资格校验）；③ 带 PSK 的连接地址不能以明文进入组织内可广泛读取的 OrgFS 文档 |
 | D3 | Tailcat 版本 | **已裁决（第二轮）：固定在实验提交 `b4dc28e8aa8936f0a90a41ad8293a64e3d6b645f`**，有正式发布后再议 | 该提交包含 `AllowClient` 钩子与 `DisconnectClient`；v0.7.0 不含（见第一轮记录） |
-| D4 | 用户身份来源 | **已裁决（第二轮）：完全退役 self-host 以及所有不经 auth.hyprial.com 的用户身份创建路径** | 退役对象：`hyprial init` 的 self-host 分支、`identity/impl/tailnet_identity.py`、`setup/selfhost.py`；不新增本地模式。`HYPRIAL_OWNER` **保留**（第三轮裁决），只作测试/托管覆盖，不作为产品身份路径；已有 self-host home 需要显式迁移提示（owner 会变，旧 URI 失效） |
+| D4 | 用户身份来源 | **已裁决（第二轮）：完全退役 self-host 以及所有不经 auth.hyprial.com 的用户身份创建路径** | 退役对象：`mobe init` 的 self-host 分支、`identity/impl/tailnet_identity.py`、`setup/selfhost.py`；不新增本地模式。`MOBE_OWNER` **保留**（第三轮裁决），只作测试/托管覆盖，不作为产品身份路径；已有 self-host home 需要显式迁移提示（owner 会变，旧 URI 失效） |
 | D5 | §14.5 验收数值 | **已裁决（第二轮）：采纳默认值** | 撤权 ≤30s、离线租期 ≤5min、重连 ≤60s、已确认消息与文件零丢失零重复、切换窗口 30min（含 15min 回滚） |
-| D6 | `org` 新子命令与网络状态命令 | **部分裁决（第三轮）**：增加 `hyprial org network`；新增 `hyprial org join <link>`（原 `org execute`；CLI 已于 R3 删除、并入 `join`，见 D2 流程） | 其余子命令名（create/invite/join/leave/remove/delete/list）在 M1 前确定 |
+| D6 | `org` 新子命令与网络状态命令 | **部分裁决（第三轮）**：增加 `mobe org network`；新增 `mobe org join <link>`（原 `org execute`；CLI 已于 R3 删除、并入 `join`，见 D2 流程） | 其余子命令名（create/invite/join/leave/remove/delete/list）在 M1 前确定 |
 | D7 | 首批切换组织/窗口 | **移出 M0**，到 M4/M5 再定 | 只影响切换执行，不影响开发 |
 | D8 | 工作包责任人 | **已裁决（第二轮）：M0–M7 均由 Claude 负责** | 执行节点用 pi-subworker（pi 调用 glm/kimi/deepseek，按档选择）；开发在独立 worktree `tailnet/cutover` 中进行，完成后交给重构主 agent 合并；Allen 评审 |
 
 ### 4.1 D2 组织网络建立流程（Allen 第三轮构想，待细化）
 
 1. org-owner 创建 org network，同时建立该组织新的 OrgFS 空间；owner 的 daemon 是首个节点。
-2. org-owner 用 `hyprial org invite` 邀请新用户。被邀请者执行通用命令 `hyprial org join <link>`：daemon 先确认链接来源属于已授权范围，再读取链接指向的 workflow yaml 并执行。执行过程中与 org-owner 建立连接，并获得 OrgFS 访问权。整个流程由 hyprial 处理。
+2. org-owner 用 `mobe org invite` 邀请新用户。被邀请者执行通用命令 `mobe org join <link>`：daemon 先确认链接来源属于已授权范围，再读取链接指向的 workflow yaml 并执行。执行过程中与 org-owner 建立连接，并获得 OrgFS 访问权。整个流程由 mobe 处理。
 3. 被邀请者通过 OrgFS 中的信息与其他成员建立连接，并读取初始化所需的其他信息。
 
 这个流程解决了此前 D2 设计点 ①（新设备首次接入）：邀请链接本身就是引导入口。待细化：链接的签名与一次性/时效约束；join 入口在 Tailcat 准入层如何接纳尚未登记的设备 key；workflow yaml 允许的动作范围；成员记录在 OrgFS 中的写入授权；撤权后的 key/PSK 处理；owner 离线时由谁接纳邀请。

@@ -26,8 +26,8 @@ from collections.abc import Callable
 
 import pytest
 
-from hyprial.kernel import StdinStopWatcher, deliver_main_termination
-from hyprial.kernel.impl.manysys.signals import stdin_stop, termination
+from mobe.kernel import StdinStopWatcher, deliver_main_termination
+from mobe.kernel.impl.manysys.signals import stdin_stop, termination
 
 _WSAENOTSOCK = 10038
 

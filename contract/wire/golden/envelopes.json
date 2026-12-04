@@ -1,5 +1,5 @@
 {
-  "schema": "hyprial-wire-golden-envelopes/v1",
+  "schema": "mobe-wire-golden-envelopes/v1",
   "envelopes": [
     {"fixture_id":"request-basic","version":1,"messageId":"msg-request-basic","conversationId":"dm:alice:bob","intent":"request","from":{"actorId":"agent:alice:mac:sender","actorKey":"actor-key-sender","endpointId":"endpoint-alice"},"to":[{"actorId":"agent:bob:pc:worker","actorKey":"actor-key-worker"}],"type":"text","content":{"text":"hello"},"resources":[],"timestamp":1786032000000,"trace":{"origin":"endpoint-alice","hopCount":0},"summary":"hello"},
     {"fixture_id":"request-second","version":1,"messageId":"msg-request-second","conversationId":"dm:alice:bob","intent":"request","from":{"actorId":"agent:alice:mac:sender","actorKey":"actor-key-sender","endpointId":"endpoint-alice"},"to":[{"actorId":"agent:bob:pc:worker","actorKey":"actor-key-worker"}],"type":"text","content":{"text":"second"},"resources":[],"timestamp":1786032001000,"trace":{"origin":"endpoint-alice","hopCount":0},"summary":"second"},

@@ -51,7 +51,7 @@ A deliberate exception is allowed only in the first 20 lines of its source
 file:
 
 ```python
-# hyprial-unbounded-wait-allow: join - shutdown closed every producer first
+# mobe-unbounded-wait-allow: join - shutdown closed every producer first
 ```
 
 The reason is mandatory. Inline suppression is ignored. An unused header entry
@@ -85,7 +85,7 @@ actor-lifecycle rows are hard assertions; a skip is never accepted as evidence.
 ## Deployment acceptance
 
 CI bounds isolated mechanisms; it does not prove a deployed daemon is healthy.
-The `hyprial-e2e` skill therefore adds a read-only saturation check. It requires
+The `mobe-e2e` skill therefore adds a read-only saturation check. It requires
 all of these observations after deploy:
 
 1. `ps --json` reports `daemon.ipcClients.active < limit` and

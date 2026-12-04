@@ -194,7 +194,7 @@ jobs:
           set -euo pipefail
           npm install -g --no-audit --no-fund @earendil-works/pi-coding-agent@0.85.1
           test "$(pi --version)" = "0.85.1"
-          echo "HYPRIAL_REQUIRE_PI_SDK=1" >> "${GITHUB_ENV}"
+          echo "MOBE_REQUIRE_PI_SDK=1" >> "${GITHUB_ENV}"
       - name: Install the locked environment
         if: steps.select_tests.outputs.run_shard == 'true'
         run: |
@@ -207,10 +207,10 @@ jobs:
           set -euo pipefail
           rustup toolchain install "${RUST_VERSION}" --profile minimal
           bash scripts/build/build_native_engine.sh
-          uv run --locked --no-sync python -c 'import hyprial._core.actors as a; print(a.ENGINE_ABI_VERSION)'
+          uv run --locked --no-sync python -c 'import mobe._core.actors as a; print(a.ENGINE_ABI_VERSION)'
       - name: Run the shard
         env:
-          HYPRIAL_CI_PROFILE: "1"
+          MOBE_CI_PROFILE: "1"
         run: |
           set -euo pipefail
           validate_metadata() {
@@ -270,8 +270,8 @@ jobs:
             exit 1
           fi
           test -s "${RUNNER_TEMP}/shard-files.txt"
-          export HYPRIAL_BIN="${PWD}/.venv/bin/hyprial"
-          test -x "${HYPRIAL_BIN}"
+          export MOBE_BIN="${PWD}/.venv/bin/mobe"
+          test -x "${MOBE_BIN}"
           mkdir -p "${RUNNER_TEMP}/pytest-results"
           remaining=$(( SHARD_DEADLINE - $(date +%s) ))
           uv run --locked --no-sync --with libcst==1.9.0 python scripts/ci/gate_shard.py \

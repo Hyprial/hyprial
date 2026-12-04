@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
 
 from .config_rebind_support import (
     close_application,

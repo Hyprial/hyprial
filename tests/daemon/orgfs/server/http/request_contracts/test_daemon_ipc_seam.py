@@ -13,12 +13,12 @@ from typing import Any
 
 from tests.kernel.ipc.local_ipc.memory_backend import MemoryPipeBackend
 
-from hyprial.daemon.impl.orgfs.webserver.ipc import (
+from mobe.daemon.impl.orgfs.webserver.ipc import (
     DirectoryNodeKeyResolver,
     daemon_request,
 )
-from hyprial.kernel import listen_local_ipc
-from hyprial.kernel.impl.manysys.ipc import local_ipc_backend
+from mobe.kernel import listen_local_ipc
+from mobe.kernel.impl.manysys.ipc import local_ipc_backend
 
 OWNER = "alice@org-a.example"
 

@@ -16,25 +16,25 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.turn_delivery import (
+from mobe.daemon.impl.api import HarnessDelivery
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.turn_delivery import (
     InboxTurnHookInvoker,
     is_hook_request,
 )
-from hyprial.daemon.impl.hooks import DaemonHookService, DeliveryHookService
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.identity.impl.agents.registry import InvalidAgentNameError
-from hyprial.kernel import HookBus, HookInterceptPort
-from hyprial.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.daemon.impl.hooks import DaemonHookService, DeliveryHookService
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.identity.impl.agents.registry import InvalidAgentNameError
+from mobe.kernel import HookBus, HookInterceptPort
+from mobe.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
+from mobe.daemon.impl.inbox.links.zenoh_link import (
     ZenohDeliveryTransport,
     ZenohInboxEndpoint,
 )
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
 
 from ..support import (
     HANDLER,
@@ -268,7 +268,7 @@ def test_non_hook_payload_skips_json_decode(monkeypatch: pytest.MonkeyPatch) -> 
         raise AssertionError("ordinary delivery must not parse hook JSON")
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.turn_delivery.service.json.loads",
+        "mobe.daemon.impl.harnesses.turn_delivery.service.json.loads",
         fail_decode,
     )
     assert not is_hook_request(message)

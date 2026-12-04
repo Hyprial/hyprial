@@ -1,4 +1,4 @@
-"""The custom ``hyprial help`` inventory follows the registered Typer root."""
+"""The custom ``mobe help`` inventory follows the registered Typer root."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ import typer
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.inventory import (
+from mobe.shell.impl.cli.inventory import (
     registered_command_tree,
     registered_root_parameters,
     render_top_level_help,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.message.observe.batch import message_batch
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.message.observe.batch import message_batch
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -32,7 +32,7 @@ class _ProbeMode(str, enum.Enum):
     b = "b"
 
 
-COMMAND_GUIDANCE = re.compile(r"`hyprial\s+([^`]+)`")
+COMMAND_GUIDANCE = re.compile(r"`mobe\s+([^`]+)`")
 EMBEDDED_JS_GUIDANCE: dict[tuple[str, str], str] = {}
 
 
@@ -54,8 +54,8 @@ def _listed_top_level(usage: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
             destination = visible
         elif line == "Hidden commands (internal):":
             destination = hidden
-        elif line.startswith("  hyprial ") and destination is not None:
-            destination.append(line.removeprefix("  hyprial "))
+        elif line.startswith("  mobe ") and destination is not None:
+            destination.append(line.removeprefix("  mobe "))
     return tuple(visible), tuple(hidden)
 
 
@@ -136,8 +136,8 @@ def test_guidance_validator_rejects_unregistered_top_level_command() -> None:
 def test_scan_rejects_a_retired_command_hidden_behind_js_interpolation() -> None:
     """``${...}`` is not an exclusion; only the exact allowlisted span is."""
 
-    text = 'Full body: `hyprial missing-command ${{ignored}}`.'
-    assert _unregistered_guidance(text, "src/hyprial/example.py") == [
+    text = 'Full body: `mobe missing-command ${{ignored}}`.'
+    assert _unregistered_guidance(text, "src/mobe/example.py") == [
         "missing-command ${{ignored}}"
     ]
 
@@ -145,8 +145,8 @@ def test_scan_rejects_a_retired_command_hidden_behind_js_interpolation() -> None
 def test_scan_excludes_only_the_embedded_js_log_in_its_own_file(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    text = 'ctx.logger?.warn?.(`hyprial bridge socket failed: ${String(error)}`)'
-    allowed = "src/hyprial/daemon/impl/synthetic_js_plugin.py"
+    text = 'ctx.logger?.warn?.(`mobe bridge socket failed: ${String(error)}`)'
+    allowed = "src/mobe/daemon/impl/synthetic_js_plugin.py"
     monkeypatch.setitem(
         EMBEDDED_JS_GUIDANCE,
         (allowed, "bridge socket failed: ${String(error)}"),
@@ -154,7 +154,7 @@ def test_scan_excludes_only_the_embedded_js_log_in_its_own_file(
     )
 
     assert _unregistered_guidance(text, allowed) == []
-    assert _unregistered_guidance(text, "src/hyprial/daemon/impl/example.py") == [
+    assert _unregistered_guidance(text, "src/mobe/daemon/impl/example.py") == [
         "bridge socket failed: ${String(error)}"
     ]
 
@@ -163,7 +163,7 @@ def test_every_declared_exclusion_is_still_found_in_the_source() -> None:
     """A stale allowlist entry would silently widen the guard; assert it hits."""
 
     found = set()
-    for path in (ROOT / "src/hyprial").rglob("*.py"):
+    for path in (ROOT / "src/mobe").rglob("*.py"):
         relative = path.relative_to(ROOT).as_posix()
         for _line, text in _runtime_strings(path):
             for match in COMMAND_GUIDANCE.finditer(text):
@@ -177,7 +177,7 @@ def test_every_declared_exclusion_is_still_found_in_the_source() -> None:
 
 def test_user_facing_command_guidance_names_registered_commands() -> None:
     seen: set[str] = set()
-    for path in (ROOT / "src/hyprial").rglob("*.py"):
+    for path in (ROOT / "src/mobe").rglob("*.py"):
         relative = path.relative_to(ROOT).as_posix()
         for line, text in _runtime_strings(path):
             offenders = _unregistered_guidance(text, relative)

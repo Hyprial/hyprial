@@ -9,7 +9,7 @@ from __future__ import annotations
 import time
 from uuid import uuid4
 
-from hyprial.kernel import RequestPortError
+from mobe.kernel import RequestPortError
 
 
 SUBMIT_BUDGET_SECONDS = 4.0

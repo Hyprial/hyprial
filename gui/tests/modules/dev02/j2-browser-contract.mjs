@@ -8,8 +8,8 @@ import { browserExecutable, isStaticFavicon } from '../../support/browser.mjs';
 import { parityUrl, startParityProductionServer } from '../../support/dev-parity-browser.mjs';
 
 const chromePath = browserExecutable();
-const evidenceDir = process.env.HYPRIAL_BROWSER_EVIDENCE_DIR
-  ? resolve(process.env.HYPRIAL_BROWSER_EVIDENCE_DIR)
+const evidenceDir = process.env.MOBE_BROWSER_EVIDENCE_DIR
+  ? resolve(process.env.MOBE_BROWSER_EVIDENCE_DIR)
   : null;
 
 const viewports = [
@@ -29,10 +29,10 @@ const staticTypes = new Set([
   'font',
 ]);
 
-process.env.HYPRIAL_GUI_HOME = resolve(import.meta.dirname, '../../..');
-process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-process.env.HYPRIAL_DEV_MODULE_LABELS = '1';
-process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+process.env.MOBE_GUI_HOME = resolve(import.meta.dirname, '../../..');
+process.env.MOBE_BACKEND_ENDPOINT = '';
+process.env.MOBE_DEV_MODULE_LABELS = '1';
+process.env.MOBE_GUI_DEV_PREVIEW = '1';
 
 async function openDevTools(page) {
   const toggle = page.getByTestId('dev-tools-fab');

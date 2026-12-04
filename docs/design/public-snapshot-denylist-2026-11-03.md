@@ -12,10 +12,10 @@
 
 ## 1. 现状
 
-`github-publish` 只把 `SNAPSHOT_WHITELIST` 中的路径推到 `Hyprial/hyprial`：
+`github-publish` 只把 `SNAPSHOT_WHITELIST` 中的路径推到 `Hyprial/mobe`：
 
 ```text
-src/  sidecar/hyprial-tailcat/{go.mod,go.sum,cmd/,internal/}
+src/  sidecar/mobe-tailcat/{go.mod,go.sum,cmd/,internal/}
 pyproject.toml  uv.lock  VERSION  README.md  LICENSE  CONTRIBUTING.md
 ```
 
@@ -173,7 +173,7 @@ gitleaks 47 条按目录：`scripts/refactor` 13、`tests/daemon` 9、`contract/
 
 - 快照 4660 个文件 / 45.2 MB；
 - 内网标记 0 处未豁免、233 处已豁免、0 条失效；gitleaks 0 条；
-- 构建出 `hyprial-0.5.5.3.1-py3-none-manylinux_2_17_x86_64` wheel，含 Tailcat 与 GUI 资源。
+- 构建出 `mobe-0.5.5.3.1-py3-none-manylinux_2_17_x86_64` wheel，含 Tailcat 与 GUI 资源。
 
 ## 9. 安全评审 REJECT 与修复（2026-11-03）
 

@@ -1,19 +1,19 @@
 {
-  "schema": "hyprial-local-ipc-endpoint-samples/v1",
-  "authority": "src/hyprial/kernel/impl/manysys/ipc/windows_pipe.py (PipeListener.__init__ writes, connect() validates)",
+  "schema": "mobe-local-ipc-endpoint-samples/v1",
+  "authority": "src/mobe/kernel/impl/manysys/ipc/windows_pipe.py (PipeListener.__init__ writes, connect() validates)",
   "endpointMaxBytes": 4096,
   "cases": [
     {
       "id": "valid-canonical",
       "expect": "resolve",
-      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}",
-      "endpoint": "\\\\.\\pipe\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}",
+      "endpoint": "\\\\.\\pipe\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0"
     },
     {
       "id": "valid-unknown-fields-ignored",
       "expect": "resolve",
-      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"note\": \"unknown members are ignored\", \"writtenBy\": {\"pid\": 42}}",
-      "endpoint": "\\\\.\\pipe\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"note\": \"unknown members are ignored\", \"writtenBy\": {\"pid\": 42}}",
+      "endpoint": "\\\\.\\pipe\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0"
     },
     {
       "id": "reject-not-json",
@@ -38,12 +38,12 @@
     {
       "id": "reject-transport-wrong",
       "expect": "reject",
-      "file": "{\"transport\": \"unix-socket\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
+      "file": "{\"transport\": \"unix-socket\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
     },
     {
       "id": "reject-transport-missing",
       "expect": "reject",
-      "file": "{\"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
+      "file": "{\"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
     },
     {
       "id": "reject-pipe-prefix-wrong",
@@ -58,22 +58,22 @@
     {
       "id": "reject-suffix-31-chars",
       "expect": "reject",
-      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f\"}"
+      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f\"}"
     },
     {
       "id": "reject-suffix-33-chars",
       "expect": "reject",
-      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f00\"}"
+      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f00\"}"
     },
     {
       "id": "reject-suffix-uppercase",
       "expect": "reject",
-      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0F1E2D3C4B5A69788796A5B4C3D2E1F0\"}"
+      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0F1E2D3C4B5A69788796A5B4C3D2E1F0\"}"
     },
     {
       "id": "reject-suffix-non-hex",
       "expect": "reject",
-      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a6978zg96a5b4c3d2e1f0\"}"
+      "file": "{\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a6978zg96a5b4c3d2e1f0\"}"
     },
     {
       "id": "reject-pipe-not-a-string",
@@ -83,7 +83,7 @@
     {
       "id": "reject-over-4096-bytes",
       "expect": "reject",
-      "file": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        {\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
+      "file": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        {\"transport\": \"windows-pipe-v1\", \"pipe\": \"\\\\\\\\.\\\\pipe\\\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
     }
   ]
 }

@@ -20,11 +20,11 @@ from typing import Any
 
 import pytest
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
-import hyprial.kernel.impl.ipc.client as client_module
-from hyprial.kernel.impl.contracts.daemon import ipc_errors
-from hyprial.kernel.impl.contracts.ports import RequestPortError
+import mobe.kernel.impl.ipc.client as client_module
+from mobe.kernel.impl.contracts.daemon import ipc_errors
+from mobe.kernel.impl.contracts.ports import RequestPortError
 
 
 JsonObject = dict[str, Any]
@@ -118,7 +118,7 @@ class _DaemonDouble:
 
 @pytest.fixture
 def socket_root() -> Iterator[Path]:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-kipc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-kipc-", dir=mobe_test_tmp_root()))
     yield root
     shutil.rmtree(root, ignore_errors=True)
 
@@ -236,7 +236,7 @@ def test_restoring_refusal_is_waited_out_then_served(
 ) -> None:
     """DAEMON_RESTORING is the only retried refusal, and each try is new."""
 
-    monkeypatch.setenv("HYPRIAL_DAEMON_RESTORE_WAIT_SECONDS", "2")
+    monkeypatch.setenv("MOBE_DAEMON_RESTORE_WAIT_SECONDS", "2")
     monkeypatch.setattr(client_module, "_RESTORE_WAIT_POLL_SECONDS", 0.01)
     counter = {"n": 0}
 

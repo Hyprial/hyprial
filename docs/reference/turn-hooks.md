@@ -71,7 +71,7 @@ provider (`InterceptContextProvider`; the recap consumer serves
 `recentRecaps` through it) and is `{}` when none is registered or the
 provider fails; the request is built on the invocation thread, so a provider
 may read disk without touching the delivery pump. A nonempty reply is inserted verbatim between
-`<<<HYPRIAL-HOOK>>>` and `<<<END-HYPRIAL-HOOK>>>`. Timeout, error, empty text,
+`<<<MOBE-HOOK>>>` and `<<<END-MOBE-HOOK>>>`. Timeout, error, empty text,
 a reply landing after the deadline, a full intercept pool, and an invalid or
 unavailable configuration all fail open: the message is delivered unchanged.
 The handler must be a different actor whose own config does not point back.

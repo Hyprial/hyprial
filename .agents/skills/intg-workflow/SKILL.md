@@ -154,14 +154,14 @@ file     git show <sha>:<path> | <the check that prints the expected line>
 
 Each work package gets one ordinary document under the org space's `work/`
 directory; keep the checklist decidable. `org work ls/show` are read shortcuts.
-Get the actual space ID from `hyprial org list --json`, then read, edit the
+Get the actual space ID from `mobe org list --json`, then read, edit the
 complete text, and write against that exact version:
 
 ```sh
-hyprial org work ls --org "<org>" --json
-hyprial org work show "<filename>" --org "<org>" --json
-hyprial org fs read "<space-id>" "work/<filename>" --json
-hyprial org fs write "<space-id>" "work/<filename>" "<complete updated text>" \
+mobe org work ls --org "<org>" --json
+mobe org work show "<filename>" --org "<org>" --json
+mobe org fs read "<space-id>" "work/<filename>" --json
+mobe org fs write "<space-id>" "work/<filename>" "<complete updated text>" \
   --expect-version "<version returned by read>" --json
 ```
 

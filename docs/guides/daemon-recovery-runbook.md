@@ -10,7 +10,7 @@
 
 | 读数 | 判定 | 去向 |
 |---|---|---|
-| `hyprial doctor` 全绿，`hyprial host list` 骨干逐节点消失，消息 `queued/target-not-visible` | 转发面/对端分区，**本机 daemon 未死** | §5 分区纪律 + 找对端运维面 |
+| `mobe doctor` 全绿，`mobe host list` 骨干逐节点消失，消息 `queued/target-not-visible` | 转发面/对端分区，**本机 daemon 未死** | §5 分区纪律 + 找对端运维面 |
 | doctor `daemon IPC` 失败 / daemon 进程不在 | 本机 daemon 死 | §1 正规启动 |
 | daemon 在但 tailcat 子进程缺失 / hosts 恒空 | 安装缺件（平台二进制丢失） | §1 陷阱 B |
 
@@ -19,18 +19,18 @@
 
 ## 1. 正规启动与两个陷阱
 
-正规路径只有一条：**`hyprial init`**（自带守护监督与平滑重启：停旧代、验证退出、启换代、验证在线）。
+正规路径只有一条：**`mobe init`**（自带守护监督与平滑重启：停旧代、验证退出、启换代、验证在线）。
 
-- **陷阱 A（daemon run + nohup）**：`hyprial daemon run` 挂在工具 shell 下再 nohup，
+- **陷阱 A（daemon run + nohup）**：`mobe daemon run` 挂在工具 shell 下再 nohup，
   会被进程组清理连带杀死（本事故夜间 HQ daemon 两次重启期间的多代漂移与此同类）。
   工具 shell 里的任何启动方式都不得作为常驻手段；发现即按 §1 正规 init 重启。
 - **陷阱 B（editable 源码树安装丢平台二进制）**：editable/源码树安装会丢
-  `_bin/hyprial-tailcat` 平台二进制 → daemon 起得来、sidecar 缺件 → **跨机孤立**
+  `_bin/mobe-tailcat` 平台二进制 → daemon 起得来、sidecar 缺件 → **跨机孤立**
   （本机现象即"daemon 健康但 mesh 不通"）。修复：从 uv 缓存或正式 wheel 补齐，
-  然后 `hyprial init` 重启；验证 `hyprial doctor` 的 `tailcat-sidecar` 项为
+  然后 `mobe init` 重启；验证 `mobe doctor` 的 `tailcat-sidecar` 项为
   `sidecar verified`。
 
-启动后验收：doctor 全绿 + `hyprial host list` 出现骨干 peer + 一条实测消息 fetched。
+启动后验收：doctor 全绿 + `mobe host list` 出现骨干 peer + 一条实测消息 fetched。
 
 ## 2. orphan 注册表膨胀：识别与过渡修剪
 
@@ -47,7 +47,7 @@
 1. **备份**注册表（整体复制，保 0600）；
 2. **修剪**已判定 orphan 的条目（无 pid 且**距最后 seen ≥ 24h，或跨 ≥ 3 个 daemon epoch**
    ——与 restore 缺省 12h 阈值同量级取整，避免"当日"在代际漂移下误判刚起的新代）；
-3. `hyprial init` 重启后核对条目数与 hosts。
+3. `mobe init` 重启后核对条目数与 hosts。
 
 不可跳序：不备份直接修剪，一旦误删存活 agent 条目将放大故障。
 
@@ -56,10 +56,10 @@
 **daemon 恢复会复活未完成的处置动作**——重启前悬置的 down / rm / close 一类破坏性回合，
 可能在恢复后自动续跑。恢复完成后、放行常规作业前，依次：
 
-1. 看 `hyprial daemon restart` 输出中的 interrupted worker turns 报告；
-2. `hyprial workflow status` 逐图核对 in-flight：确认没有应当作废的旧请求被复活续跑；
-3. `hyprial routine list` 核对 IN-FLIGHT 列：routine 的在途任务是否与实际相符；
-4. `hyprial message outbox list` + `hyprial message status`：分清"该补投"与"该作废"
+1. 看 `mobe daemon restart` 输出中的 interrupted worker turns 报告；
+2. `mobe workflow status` 逐图核对 in-flight：确认没有应当作废的旧请求被复活续跑；
+3. `mobe routine list` 核对 IN-FLIGHT 列：routine 的在途任务是否与实际相符；
+4. `mobe message outbox list` + `mobe message status`：分清"该补投"与"该作废"
    （已 TTL 过期的旧请求不要盲目重发原 ID，按 §5 重发新副本）。
 
 ## 4. 离线 agent restore 重试 = 注册表增长引擎
@@ -75,9 +75,9 @@ daemon 重启后按 restore 策略复活离线 agent；**重试风暴本身会�
 ## 5. 长分区下的分区纪律（受影响端实践）
 
 - **默认 TTL ≈ 30 分钟**：`accepted+queued` 不等于必达。关键报告不要依赖单次入队，
-  用**可见性触发重发 + `fetched` 终态确认**的状态机兜底：轮询 `hyprial host list`，
+  用**可见性触发重发 + `fetched` 终态确认**的状态机兜底：轮询 `mobe host list`，
   目标可见且上一副本非 `pending` 即发新副本，`fetched` 后停。
-- `hyprial message status` 四态（`pending / fetched / expired / unknown`）是唯一可信送达判据；
+- `mobe message status` 四态（`pending / fetched / expired / unknown`）是唯一可信送达判据；
   "发出去过"不算数。
 - **直连用户通道（Lark adapter，公网）不受 mesh 分区影响**：分区期间用于向 owner 同步与请求人工介入。
 - **时钟疑报纪律**：shell 日期与文件 mtime / daemon epoch 相差"整天级"时，先排除
@@ -89,7 +89,7 @@ daemon 重启后按 restore 策略复活离线 agent；**重试风暴本身会�
 ## 6. 恢复完成判据（验收清单）
 
 - [ ] doctor 全绿（含 `tailcat-sidecar verified`）
-- [ ] `hyprial host list` 骨干全员在线且稳定 ≥ 2 个连续读数窗口
+- [ ] `mobe host list` 骨干全员在线且稳定 ≥ 2 个连续读数窗口
 - [ ] 关键消息 `delivery status = fetched`（逐条核对，不以发送动作为准）
 - [ ] workflow in-flight / routine IN-FLIGHT 与实际作业一致，无复活悬置回合
 - [ ] 注册表条目数恢复增长前的合理水位，无持续 orphan 增长

@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-import hyprial.daemon.impl.composition.cells.agents as registrar_module
+import mobe.daemon.impl.composition.cells.agents as registrar_module
 from tests.daemon.acceptance.acceptance_support import boot_like_services
 from tests.daemon.attach.attach_support import attach, detach
 from tests.support.golden.app import golden_daemon as golden_daemon

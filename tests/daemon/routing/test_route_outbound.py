@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.network.route_delivery import (
+from mobe.daemon.impl.adapters.lark import LarkSdkGateway
+from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.network.route_delivery import (
     RouteDeliveryError,
     map_lark_send_error,
     resolve_gateway_routes,
 )
-from hyprial.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from hyprial.kernel import ChannelConfiguration
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.kernel import ChannelConfiguration
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class FakeChatGateway:
@@ -115,9 +115,9 @@ def _home(tmp_path: Path) -> Path:
                 "gateways": [
                     {
                         "provider": "lark",
-                        "name": "alicesmith-hyprial-e2e",
+                        "name": "alicesmith-mobe-e2e",
                         "appId": "cli_sender_app",
-                        "credentialRef": "lark-alicesmith-hyprial-e2e",
+                        "credentialRef": "lark-alicesmith-mobe-e2e",
                         "routes": ROUTES,
                     }
                 ],
@@ -125,7 +125,7 @@ def _home(tmp_path: Path) -> Path:
         ),
         encoding="utf-8",
     )
-    (home / "secrets" / "lark-alicesmith-hyprial-e2e.json").write_text(
+    (home / "secrets" / "lark-alicesmith-mobe-e2e.json").write_text(
         json.dumps({"appSecret": "isolated-sender-secret"}),
         encoding="utf-8",
     )
@@ -143,7 +143,7 @@ def _application(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="sender-mac",
-        hyprial_home=home,
+        mobe_home=home,
         owner="alice",
     **_deep_module_daemon_dependencies())
     inbox = FakeInbox()
@@ -362,7 +362,7 @@ def test_channel_scheme_keeps_its_specific_guidance(
     with pytest.raises(DaemonRequestError) as failure:
         _send(
             app,
-            "channel:alice:mac:feishu-main:hyprial-all-member",
+            "channel:alice:mac:feishu-main:mobe-all-member",
             **{"from": app.agents.get("worker").uri},
         )
 

@@ -4,11 +4,11 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.identity.impl.agents.actor._base import (
+from mobe.identity.impl.agents.actor._base import (
     _ConfirmLandingHomeCommand, _MaterialiseLandingHomeCommand, _PrepareRuntimeCommand,
 )
-from hyprial.identity.impl.agents.actor._home_calls import command_fingerprint
-from hyprial.identity.impl.agents.home.provisioner import HomePayloadFile
+from mobe.identity.impl.agents.actor._home_calls import command_fingerprint
+from mobe.identity.impl.agents.home.provisioner import HomePayloadFile
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

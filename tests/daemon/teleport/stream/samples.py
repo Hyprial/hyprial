@@ -2,7 +2,7 @@
 
 Decisions pinned by these tests (docs/design/agent-teleport-protocol.md §1):
 
-- The public surface is ``hyprial.daemon.impl.teleport.stream`` exporting
+- The public surface is ``mobe.daemon.impl.teleport.stream`` exporting
   ``PackedStream``, ``pack_bundle`` and ``unpack_stream``, imported lazily via
   ``stream()``.
 - ``pack_bundle(bundle_dir, dest)`` writes the tar to the file path ``dest``
@@ -34,9 +34,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle
+from mobe.daemon.impl.transfer.archive.bundle import export_bundle
 
-STREAM = "hyprial.daemon.impl.teleport.stream"
+STREAM = "mobe.daemon.impl.teleport.stream"
 CREATED_AT = "2026-11-12T00:00:00Z"
 
 HOME_FILES: tuple[tuple[str, bytes, int], ...] = (

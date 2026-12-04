@@ -1,4 +1,4 @@
-//! Supervise the `hyprial gui` child: spawn, read its stdout, stop it.
+//! Supervise the `mobe gui` child: spawn, read its stdout, stop it.
 //!
 //! Decisions (shell-6.md §B.3 steps 3, 4, 7, 8 and §D.3 6b-4):
 //! - The child runs with stdin a pipe the shell keeps open, stdout a pipe and
@@ -23,7 +23,7 @@
 //!   the gentle stop; on Windows the job handle closes with it and
 //!   `KILL_ON_JOB_CLOSE` ends every member, as it does when the shell exits.
 //! - A startup-read timeout only returns `Timeout`; the caller (`start`) then
-//!   runs the same three-stage stop as any other stop, so `hyprial gui` can
+//!   runs the same three-stage stop as any other stop, so `mobe gui` can
 //!   clean up its own children (they live in their own sessions, or outside
 //!   the job, out of reach of a group stop). Review round 2, GUI line decision.
 //! - stdout is read line by line with a 64 KiB bound enforced while reading

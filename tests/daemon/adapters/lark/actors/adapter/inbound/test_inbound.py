@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from hyprial.daemon.impl.adapters.lark import ActorTarget, LarkStateStore, QuotedMessage, ReplyRoute
-from hyprial.kernel import Logger
+from mobe.daemon.impl.adapters.lark import ActorTarget, LarkStateStore, QuotedMessage, ReplyRoute
+from mobe.kernel import Logger
 
 from ..support import (
     BOT_OPEN_ID,
@@ -69,14 +69,14 @@ def test_lark_help_is_consumed_locally_and_never_enters_agent_prompt(
         adapter.handle_sdk_event,
         event_id="evt_help",
         message_id="om_help",
-        text="/hyprial",
+        text="/mobe",
     )
 
     assert harness.requests == []
     assert lark.last_reply_text is not None
-    assert "/hyprial agents" in lark.last_reply_text
-    assert "/hyprial ask <runtime-target> <message>" in lark.last_reply_text
-    assert "/hyprial org" in lark.last_reply_text
+    assert "/mobe agents" in lark.last_reply_text
+    assert "/mobe ask <runtime-target> <message>" in lark.last_reply_text
+    assert "/mobe org" in lark.last_reply_text
     assert "route" not in lark.last_reply_text.casefold()
     assert "pin" not in lark.last_reply_text.casefold()
 
@@ -288,8 +288,8 @@ def test_direct_media_requests_name_the_exact_fetch_command(
         )
         request = harness.requests[-1]
         assert ref in request.text
-        assert "hyprial adapter media get bot <ref>" in request.text
-        assert request.text.count("hyprial adapter media get bot <ref>") == 1
+        assert "mobe adapter media get bot <ref>" in request.text
+        assert request.text.count("mobe adapter media get bot <ref>") == 1
 
 
 def test_merge_forward_event_is_expanded_into_its_children(
@@ -326,9 +326,9 @@ def test_merge_forward_event_is_expanded_into_its_children(
         in request.text
     )
     assert (
-        "hyprial adapter media get bot <ref>" in request.text
+        "mobe adapter media get bot <ref>" in request.text
     )
-    assert request.text.count("hyprial adapter media get bot <ref>") == 1
+    assert request.text.count("mobe adapter media get bot <ref>") == 1
     assert request.text != "[Lark merged-forward message]"
     # Exactly one bounded platform fetch, and it happens before the inbound
     # lock rather than inside it.
@@ -520,7 +520,7 @@ def test_group_mention_of_this_bot_without_a_binding_is_a_loud_no_target(
 
     assert harness.requests == []
     assert lark.last_reply_text is not None
-    assert "hyprial agent cell" in lark.last_reply_text
+    assert "mobe agent cell" in lark.last_reply_text
     # And the body is preserved as a dead letter, not silently gone.
     assert any(
         letter.message_id == "om_group_unpinned"

@@ -17,9 +17,9 @@ from pathlib import Path
 import re
 from uuid import UUID
 
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import _OrgFsBridgeMixin
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.request_catalog.org.orgfs.read_specs import BATCH3_ORGFS_BINDINGS
+from mobe.daemon.impl.application.messaging.orgfs_bridge import _OrgFsBridgeMixin
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.request_catalog.org.orgfs.read_specs import BATCH3_ORGFS_BINDINGS
 
 SPACE = "b363d762-a06e-496d-94d0-e4695b66e206"
 NODE = "89fd8adf4f8f43f48f475bef6914c61f"

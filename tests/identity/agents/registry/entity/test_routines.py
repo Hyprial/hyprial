@@ -3,11 +3,11 @@
 from __future__ import annotations
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.dispatch.matrix import meets_tier
-from hyprial.daemon.impl.harnesses.capabilities import declare as _declare
-from hyprial.identity.impl.agents.runtime.capabilities import runtime_capabilities
-from hyprial.kernel import tier_for_model
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.dispatch.matrix import meets_tier
+from mobe.daemon.impl.harnesses.capabilities import declare as _declare
+from mobe.identity.impl.agents.runtime.capabilities import runtime_capabilities
+from mobe.kernel import tier_for_model
 
 from .support import (
     URI,
@@ -84,7 +84,7 @@ def test_pac_lifecycle_agent_creation_seam_gets_no_default_routine(
 def test_agent_create_rolls_back_when_default_routine_registration_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.biz.impl.routine.execution.service import RoutineServiceError
+    from mobe.biz.impl.routine.execution.service import RoutineServiceError
 
     app = application(tmp_path)
     enable_routines(app, tmp_path)
@@ -131,8 +131,8 @@ def test_last_routine_cannot_be_removed_but_one_of_two_can(tmp_path: Path) -> No
         app.handle("routine.remove", {"name": default, "actor": "user:op"})
     assert failure.value.code == "ROUTINE_LAST_BINDING"
     assert failure.value.data == {"routine": default, "actor": address(app, "foo")}
-    assert "hyprial routine add" in str(failure.value)
-    assert "hyprial routine set" in str(failure.value)
+    assert "mobe routine add" in str(failure.value)
+    assert "mobe routine set" in str(failure.value)
 
     app.handle(
         "routine.add",
@@ -167,7 +167,7 @@ def test_last_routine_rejection_data_survives_typed_coordinator(
         )
     assert failure.value.code == "ROUTINE_LAST_BINDING"
     assert failure.value.data == {"routine": name, "actor": address(app, "foo")}
-    assert "hyprial routine add" in str(failure.value)
+    assert "mobe routine add" in str(failure.value)
 
 
 def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
@@ -193,7 +193,7 @@ def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
     assert changed["name"] == name
     assert after["actor"] == address(app, "foo")
     assert after["actorOwnership"] == "borrowed"
-    from hyprial.biz.impl.routine.storage.store import RoutineStore
+    from mobe.biz.impl.routine.storage.store import RoutineStore
     import yaml
 
     store = RoutineStore(tmp_path / "routines.sqlite3")
@@ -224,7 +224,7 @@ def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
 def test_agent_create_for_start_refuses_before_a_tui_is_spawned(
     tmp_path: Path,
 ) -> None:
-    """`hyprial agent start` calls this first, so the refusal costs nothing to recover.
+    """`mobe agent start` calls this first, so the refusal costs nothing to recover.
 
     The error arrives before any Claude process exists -- and it is an
     AGENT_ALREADY_RUNNING, not an AGENT_EXISTS: the name is fine, the agent is
@@ -360,7 +360,7 @@ def test_capmx_interactive_registration_refreshes_capabilities(tmp_path):
 
 
 def test_capmx_codex_interactive_sends_and_injects_natively():
-    # WP5-B (rulings 57/65/77): interactive codex mounts the harness-bridge
+    # WP5-B (rulings 57/65/77): interactive codex mounts the mobe
     # MCP under on-request approvals, so proactive send and tool injection
     # are native rather than unsupported.
     caps = runtime_capabilities(
@@ -380,7 +380,7 @@ def test_capmx_unknown_session_harness_preserves_unknown_support():
 
 
 def test_capmx_application_supplies_native_capability_declarer(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.harnesses import capabilities as capability_provider
+    from mobe.daemon.impl.harnesses import capabilities as capability_provider
 
     native_declare = capability_provider.declare
     calls = []
@@ -406,7 +406,7 @@ def test_capmx_application_supplies_native_capability_declarer(tmp_path, monkeyp
 
 
 def test_capmx_application_declaration_failure_does_not_create_identity(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.harnesses import capabilities as capability_provider
+    from mobe.daemon.impl.harnesses import capabilities as capability_provider
 
     error = RuntimeError("synthetic capability declaration failure")
 
@@ -429,7 +429,7 @@ def test_capmx_capabilities_are_json_not_stringified(tmp_path):
             "nested": {"tools": ["send", True]}}
     app.handle("agent.create", {"name": "foo", "capabilities": caps})
     assert app.agents.require("foo").capabilities == caps
-    from hyprial.identity.impl.agents import normalize_capabilities, AgentError
+    from mobe.identity.impl.agents import normalize_capabilities, AgentError
     for invalid in ({"bad": object()}, {"bad": float("nan")}, {1: "bad"}):
         with pytest.raises(AgentError):
             normalize_capabilities(invalid)

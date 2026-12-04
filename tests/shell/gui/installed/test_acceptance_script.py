@@ -60,7 +60,7 @@ def test_a_given_wheel_skips_the_build_and_a_missing_one_is_blocked(tmp_path, mo
         raise AssertionError("a given wheel must not trigger a command")
 
     monkeypatch.setattr(acceptance, "command", no_build)
-    wheel = tmp_path / "hyprial-0-cp312-abi3-linux_x86_64.whl"
+    wheel = tmp_path / "mobe-0-cp312-abi3-linux_x86_64.whl"
     wheel.write_bytes(b"")
     steps: list[acceptance.Step] = []
     assert acceptance.obtain_wheel(_args(tmp_path, wheel=wheel), tmp_path, steps, {}) == [wheel.resolve()]

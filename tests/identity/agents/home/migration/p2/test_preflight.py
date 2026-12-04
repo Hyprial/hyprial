@@ -3,11 +3,11 @@
 from __future__ import annotations
 from pathlib import Path
 import pytest
-from hyprial.identity.impl.agents.migration._base import (
+from mobe.identity.impl.agents.migration._base import (
     AgentHomeMigrationError,
     MigrationEntry,
 )
-from hyprial.identity.impl.agents.migration.coordinator import (
+from mobe.identity.impl.agents.migration.coordinator import (
     AgentMigrationCoordinator,
     )
 

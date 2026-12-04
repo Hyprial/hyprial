@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.kernel import ProcessLiveness, ProcessLivenessState
-from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
+from mobe.kernel import ProcessLiveness, ProcessLivenessState
+from mobe.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
 
 
 class _Process:
@@ -124,8 +124,8 @@ def test_disappeared_harness_entries_do_not_resurrect(tmp_path: Path) -> None:
 
 
 def test_confirmed_remove_signals_orphan_retirement(tmp_path: Path) -> None:
-    from hyprial.kernel import HarnessLaunchSpec
-    from hyprial.daemon.impl import ManagedHarnessRuntime
+    from mobe.kernel import HarnessLaunchSpec
+    from mobe.daemon.impl import ManagedHarnessRuntime
 
     class Process:
         running = True

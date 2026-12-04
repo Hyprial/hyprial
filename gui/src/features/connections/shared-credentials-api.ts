@@ -174,7 +174,7 @@ export function createSharedCredentialsApiFromClient(
     },
   } : {};
   const test = typeof client.agent?.secret?.providerTest === 'function' ? {
-    testProviders: ['deepseek', 'openai', 'anthropic', 'hyprial'],
+    testProviders: ['deepseek', 'openai', 'anthropic', 'mobe'],
     async testKey(request: CredentialTestRequest): Promise<CredentialProbe> {
       assertMethodAvailable(access, 'agent.secret.provider-test', request);
       const result = await client.agent.secret.providerTest(request);

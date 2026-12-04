@@ -88,7 +88,7 @@ FAST_GATE_COMMAND = "node --test --test-concurrency=2 scripts/ci/*.test.mjs"
 # shell-quotable and carry PYTHONPATH=src itself.
 #
 # `--noconftest` is REQUIRED, not cosmetic: the repo-level tests/conftest.py
-# imports `hyprial.*` (the file-descriptor prewarm) and would drag pykka -- and
+# imports `mobe.*` (the file-descriptor prewarm) and would drag pykka -- and
 # therefore the whole locked environment -- in without the project env.  The
 # price is that bypassing the conftest also skips its fixtures and that fd
 # prewarm; these two files do not depend on either today, and the equivalence
@@ -97,7 +97,7 @@ FAST_GATE_COMMAND = "node --test --test-concurrency=2 scripts/ci/*.test.mjs"
 # would need the locked environment and undo the cheapness that is the point.
 #
 # `tests/tooling/architecture/lint/test_boundaries.py` (the login tripwire) is
-# deliberately OUT: it imports `hyprial.*` and needs the locked env, so it stays
+# deliberately OUT: it imports `mobe.*` and needs the locked env, so it stays
 # in e2e's assembly step, which runs it by name.
 TREE_LEVEL_TESTS = (
     "tests/tooling/architecture/lint/test_provider_term_lint.py",
@@ -130,7 +130,7 @@ GIT_TOKEN_ENV = "PR_HYGIENE_GIT_TOKEN"
 # author's: it must never be inferred from the checkout.
 GATE_IDENTITY = (
     "-c", "user.name=pr-hygiene",
-    "-c", "user.email=pr-hygiene@hyprial.invalid",
+    "-c", "user.email=pr-hygiene@mobe.invalid",
 )
 
 
@@ -159,7 +159,7 @@ def _git_env() -> dict[str, str]:
     return hardened_git_environment(
         os.environ,
         config_entry=config_entry,
-        identity=("pr-hygiene", "pr-hygiene@hyprial.invalid"),
+        identity=("pr-hygiene", "pr-hygiene@mobe.invalid"),
     )
 
 

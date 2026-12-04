@@ -16,7 +16,7 @@ from threading import Event
 import time
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
 
 DIGEST = "d" * 64
 

@@ -21,13 +21,13 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
-from hyprial.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.kernel import ipc_errors
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+from mobe.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.daemon.path_authz.test_send_gate import (
     ACTOR_NAME,
     SESSION,

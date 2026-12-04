@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 
 RETIRED_METHODS = (

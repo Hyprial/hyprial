@@ -18,8 +18,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
 
 from ..support import Peers, eventually, holds, text
 

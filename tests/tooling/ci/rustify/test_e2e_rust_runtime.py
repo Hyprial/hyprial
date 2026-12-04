@@ -33,9 +33,9 @@ def tools(tmp_path: Path) -> dict[str, str]:
     return {
         "PATH": f"{commands}:/usr/bin:/bin",
         "HOME": str(home),
-        "HYPRIAL_E2E_ROOT": str(tmp_path / "run"),
-        "HYPRIAL_E2E_RUST_CACHE": str(tmp_path / "cache"),
-        "HYPRIAL_E2E_RUST_SEED": str(seed),
+        "MOBE_E2E_ROOT": str(tmp_path / "run"),
+        "MOBE_E2E_RUST_CACHE": str(tmp_path / "cache"),
+        "MOBE_E2E_RUST_SEED": str(seed),
         "GITHUB_ENV": str(tmp_path / "github-env"),
         "GITHUB_PATH": str(tmp_path / "github-path"),
         "CARGO_HOME": str(tmp_path / "ambient-cargo"),
@@ -62,12 +62,12 @@ def test_seed_supplies_real_child_paths_without_global_home_mutation(tools: dict
     result = run(tools)
     assert result.returncode == 0, result.stderr
     published = published_environment(tools)
-    for key in ("CARGO_HOME", "RUSTUP_HOME", "HYPRIAL_CARGO"):
-        assert Path(published[key]).is_relative_to(Path(tools["HYPRIAL_E2E_ROOT"]))
+    for key in ("CARGO_HOME", "RUSTUP_HOME", "MOBE_CARGO"):
+        assert Path(published[key]).is_relative_to(Path(tools["MOBE_E2E_ROOT"]))
     assert published["RUSTUP_TOOLCHAIN"] == "1.93.1"
     path = Path(tools["GITHUB_PATH"]).read_text().strip()
     child = subprocess.run(
-        [published["HYPRIAL_CARGO"], "--version"],
+        [published["MOBE_CARGO"], "--version"],
         env={**tools, **published, "PATH": path + os.pathsep + tools["PATH"]},
         capture_output=True, text=True, timeout=5,
     )
@@ -82,17 +82,17 @@ def test_seed_supplies_real_child_paths_without_global_home_mutation(tools: dict
 
 def test_invalid_configuration_fails_before_announcing_tools(tools: dict[str, str], case: str) -> None:
     if case == "missing-root":
-        tools.pop("HYPRIAL_E2E_ROOT")
+        tools.pop("MOBE_E2E_ROOT")
     elif case == "global-cargo":
-        tools["HYPRIAL_E2E_ROOT"] = str(Path(tools["HOME"]) / ".cargo")
+        tools["MOBE_E2E_ROOT"] = str(Path(tools["HOME"]) / ".cargo")
     elif case == "root-directory":
-        tools["HYPRIAL_E2E_ROOT"] = "/"
+        tools["MOBE_E2E_ROOT"] = "/"
     elif case == "newline":
-        tools["HYPRIAL_E2E_ROOT"] += "\nOTHER=value"
+        tools["MOBE_E2E_ROOT"] += "\nOTHER=value"
     elif case == "foreign-version":
         tools["RUST_VERSION"] = "stable"
     else:
-        tools["HYPRIAL_BUILD_SKIP_NATIVE"] = "1"
+        tools["MOBE_BUILD_SKIP_NATIVE"] = "1"
     result = run(tools)
     assert result.returncode != 0
     assert "e2e-rust:" in result.stderr
@@ -102,7 +102,7 @@ def test_invalid_configuration_fails_before_announcing_tools(tools: dict[str, st
 
 
 def test_seed_version_or_host_mismatch_is_refused(tools: dict[str, str], part: str) -> None:
-    seed = Path(tools["HYPRIAL_E2E_RUST_SEED"])
+    seed = Path(tools["MOBE_E2E_RUST_SEED"])
     if part == "cargo-version":
         executable(seed / "bin/cargo", '#!/bin/sh\necho "cargo 1.92.0 (fixture)"\n')
     else:
@@ -124,7 +124,7 @@ def test_unknown_arguments_are_not_silently_accepted(tools: dict[str, str]) -> N
 
 
 def test_bad_bootstrap_checksum_never_executes_or_publishes(tools: dict[str, str], tmp_path: Path) -> None:
-    tools.pop("HYPRIAL_E2E_RUST_SEED")
+    tools.pop("MOBE_E2E_RUST_SEED")
     marker = tmp_path / "bootstrap-executed"
     payload = tmp_path / "untrusted-bootstrap"
     payload.write_text(f"#!/bin/sh\ntouch {shlex.quote(str(marker))}\n")
@@ -143,7 +143,7 @@ cp {shlex.quote(str(payload))} "$out"
 
 
 def test_download_failure_is_not_a_ready_toolchain(tools: dict[str, str]) -> None:
-    tools.pop("HYPRIAL_E2E_RUST_SEED")
+    tools.pop("MOBE_E2E_RUST_SEED")
     commands = Path(tools["PATH"].split(":", 1)[0])
     executable(commands / "curl", '#!/bin/sh\necho "fixture download refused" >&2\nexit 22\n')
     result = run(tools)
@@ -153,7 +153,7 @@ def test_download_failure_is_not_a_ready_toolchain(tools: dict[str, str]) -> Non
 
 
 def test_existing_manager_receives_only_run_owned_homes(tools: dict[str, str], tmp_path: Path) -> None:
-    seed = Path(tools.pop("HYPRIAL_E2E_RUST_SEED"))
+    seed = Path(tools.pop("MOBE_E2E_RUST_SEED"))
     manager = tmp_path / "manager"
     record = tmp_path / "manager-call"
     prefetch = tmp_path / "prefetch-call"
@@ -172,12 +172,12 @@ mkdir -p "$bin"
 cp {shlex.quote(str(seed / 'bin/rustc'))} "$bin/rustc"
 cp {shlex.quote(str(seed / 'bin/cargo'))} "$bin/cargo"
 ''')
-    tools["HYPRIAL_RUSTUP"] = str(manager)
+    tools["MOBE_RUSTUP"] = str(manager)
     result = run(tools)
     assert result.returncode == 0, result.stderr
     cargo, rustup, version, command = record.read_text().splitlines()
-    assert Path(cargo).is_relative_to(Path(tools["HYPRIAL_E2E_ROOT"]))
-    assert Path(rustup).is_relative_to(Path(tools["HYPRIAL_E2E_ROOT"]))
+    assert Path(cargo).is_relative_to(Path(tools["MOBE_E2E_ROOT"]))
+    assert Path(rustup).is_relative_to(Path(tools["MOBE_E2E_ROOT"]))
     assert version == "1.93.1" and command == "toolchain install 1.93.1 --profile minimal --no-self-update"
     assert not Path(tools["CARGO_HOME"]).exists()
     assert not Path(tools["RUSTUP_HOME"]).exists()
@@ -193,7 +193,7 @@ def test_global_home_symlink_is_refused_without_writing_through(tools: dict[str,
     sentinel.write_text("leave unchanged")
     link = tmp_path / "aliased-root"
     link.symlink_to(global_home, target_is_directory=True)
-    tools["HYPRIAL_E2E_ROOT"] = str(link)
+    tools["MOBE_E2E_ROOT"] = str(link)
     result = run(tools)
     assert result.returncode != 0
     assert "global user home" in result.stderr
@@ -206,7 +206,7 @@ def test_nested_toolchain_symlink_cannot_create_directories_in_global_home(tools
     global_home.mkdir(mode=0o700)
     sentinel = global_home / "sentinel"
     sentinel.write_text("leave unchanged")
-    root = Path(tools["HYPRIAL_E2E_ROOT"])
+    root = Path(tools["MOBE_E2E_ROOT"])
     root.mkdir()
     (root / "toolchain").symlink_to(global_home, target_is_directory=True)
     result = run(tools)
@@ -217,9 +217,9 @@ def test_nested_toolchain_symlink_cannot_create_directories_in_global_home(tools
 
 
 def test_corrupt_cached_bootstrap_is_not_executed_or_replaced(tools: dict[str, str], tmp_path: Path) -> None:
-    tools.pop("HYPRIAL_E2E_RUST_SEED")
+    tools.pop("MOBE_E2E_RUST_SEED")
     marker = tmp_path / "bootstrap-executed"
-    archive = Path(tools["HYPRIAL_E2E_RUST_CACHE"]) / "bootstrap" / f"rustup-init-1.28.2-{HOST}"
+    archive = Path(tools["MOBE_E2E_RUST_CACHE"]) / "bootstrap" / f"rustup-init-1.28.2-{HOST}"
     executable(archive, f"#!/bin/sh\ntouch {shlex.quote(str(marker))}\n")
     commands = Path(tools["PATH"].split(":", 1)[0])
     download_marker = tmp_path / "unexpected-download"
@@ -234,7 +234,7 @@ def test_corrupt_cached_bootstrap_is_not_executed_or_replaced(tools: dict[str, s
 def test_nested_rustup_toolchains_symlink_cannot_escape_the_run(tools: dict[str, str], tmp_path: Path) -> None:
     external = tmp_path / "external-toolchains"
     external.mkdir()
-    rustup = Path(tools["HYPRIAL_E2E_ROOT"]) / "toolchain/rust/rustup"
+    rustup = Path(tools["MOBE_E2E_ROOT"]) / "toolchain/rust/rustup"
     rustup.mkdir(parents=True)
     (rustup / "toolchains").symlink_to(external, target_is_directory=True)
     result = run(tools)
@@ -245,10 +245,10 @@ def test_nested_rustup_toolchains_symlink_cannot_escape_the_run(tools: dict[str,
 
 
 def test_wrong_manager_version_is_refused_before_install(tools: dict[str, str], tmp_path: Path) -> None:
-    tools.pop("HYPRIAL_E2E_RUST_SEED")
+    tools.pop("MOBE_E2E_RUST_SEED")
     manager = tmp_path / "wrong-rustup"
     executable(manager, '#!/bin/sh\necho "rustup 1.29.0 (fixture)"\n')
-    tools["HYPRIAL_RUSTUP"] = str(manager)
+    tools["MOBE_RUSTUP"] = str(manager)
     result = run(tools)
     assert result.returncode != 0
     assert "rustup version must be exactly 1.28.2" in result.stderr
@@ -256,10 +256,10 @@ def test_wrong_manager_version_is_refused_before_install(tools: dict[str, str], 
 
 
 def test_bootstrap_archive_symlink_is_refused(tools: dict[str, str], tmp_path: Path) -> None:
-    tools.pop("HYPRIAL_E2E_RUST_SEED")
+    tools.pop("MOBE_E2E_RUST_SEED")
     target = tmp_path / "external-bootstrap"
     executable(target, '#!/bin/sh\nexit 0\n')
-    archive = Path(tools["HYPRIAL_E2E_RUST_CACHE"]) / "bootstrap" / f"rustup-init-1.28.2-{HOST}"
+    archive = Path(tools["MOBE_E2E_RUST_CACHE"]) / "bootstrap" / f"rustup-init-1.28.2-{HOST}"
     archive.parent.mkdir(parents=True)
     archive.symlink_to(target)
     result = run(tools)
@@ -272,11 +272,11 @@ TOOLCHAIN_FIXTURE = f"1.93.1-{HOST}"
 
 def retry_tools(tools: dict[str, str], tmp_path: Path, *, install_failures: int = 0, stage_failures: int = 0,
                 curl_failures: int = 0) -> dict[str, Path]:
-    tools.pop("HYPRIAL_E2E_RUST_SEED")
+    tools.pop("MOBE_E2E_RUST_SEED")
     tools["CI_RETRY_BACKOFF"] = "0 0"
     commands = Path(tools["PATH"].split(":", 1)[0])
     logs = {name: tmp_path / f"{name}.log" for name in ("rustup", "uv", "curl")}
-    toolchain = Path(tools["HYPRIAL_E2E_ROOT"]) / "toolchain/rust/rustup/toolchains" / TOOLCHAIN_FIXTURE / "bin"
+    toolchain = Path(tools["MOBE_E2E_ROOT"]) / "toolchain/rust/rustup/toolchains" / TOOLCHAIN_FIXTURE / "bin"
     executable(commands / "rustup", f'''#!/bin/sh
 if [ "$1" = --version ]; then echo "rustup 1.28.2 (fixture)"; exit 0; fi
 echo "$*" >> {shlex.quote(str(logs["rustup"]))}
@@ -305,7 +305,7 @@ while [ "$#" -gt 0 ]; do
 done
 echo untrusted > "$out"
 ''')
-    tools["HYPRIAL_RUSTUP"] = str(commands / "rustup")
+    tools["MOBE_RUSTUP"] = str(commands / "rustup")
     return logs
 
 
@@ -355,7 +355,7 @@ def test_exhausted_distribution_staging_never_reaches_rustup(tools: dict[str, st
 
 def test_bootstrap_download_is_retried_but_a_bad_checksum_is_not(tools: dict[str, str], tmp_path: Path) -> None:
     logs = retry_tools(tools, tmp_path, curl_failures=2)
-    tools.pop("HYPRIAL_RUSTUP")
+    tools.pop("MOBE_RUSTUP")
     (Path(tools["PATH"].split(":", 1)[0]) / "rustup").unlink()
     result = run(tools)
     assert result.returncode != 0
@@ -367,7 +367,7 @@ def test_bootstrap_download_is_retried_but_a_bad_checksum_is_not(tools: dict[str
 
 def test_bootstrap_download_gives_up_after_three_attempts(tools: dict[str, str], tmp_path: Path) -> None:
     logs = retry_tools(tools, tmp_path, curl_failures=99)
-    tools.pop("HYPRIAL_RUSTUP")
+    tools.pop("MOBE_RUSTUP")
     (Path(tools["PATH"].split(":", 1)[0]) / "rustup").unlink()
     result = run(tools)
     assert result.returncode != 0
@@ -379,7 +379,7 @@ def test_a_wrong_manager_version_is_not_retried(tools: dict[str, str], tmp_path:
     logs = retry_tools(tools, tmp_path)
     manager = tmp_path / "wrong-rustup"
     executable(manager, '#!/bin/sh\necho "rustup 1.29.0 (fixture)"\n')
-    tools["HYPRIAL_RUSTUP"] = str(manager)
+    tools["MOBE_RUSTUP"] = str(manager)
     result = run(tools)
     assert result.returncode != 0
     assert "CI_RETRY" not in result.stderr

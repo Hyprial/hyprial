@@ -10,7 +10,7 @@ it.each([false, true])('reconciles a partial logout without retaining stale iden
   const getAccountState = vi.fn().mockResolvedValue(signedOut)
     .mockResolvedValueOnce({ account: { status: 'authenticated', owner: 'old@example.invalid' }, device: { status: 'ready' } });
   if (readFails) getAccountState.mockRejectedValueOnce(new Error('read unavailable'));
-  const logoutAccount = vi.fn().mockResolvedValue({ status: 'failed', nextAction: 'inspect', removed: ['settings.owner'], message: '退出未完成，请重新打开 Hyprial。' });
+  const logoutAccount = vi.fn().mockResolvedValue({ status: 'failed', nextAction: 'inspect', removed: ['settings.owner'], message: '退出未完成，请重新打开 mobe。' });
   const authenticateAccount = vi.fn();
   const actions = { ...stubFirstRunActions(), getAccountState, logoutAccount, authenticateAccount };
   const { result } = renderHook(() => useAccountSettings(actions));
@@ -27,8 +27,8 @@ it.each([false, true])('reconciles a partial logout without retaining stale iden
   expect(authenticateAccount).not.toHaveBeenCalled();
   render(<AccountLoginSection state={result.current} />);
   expect(screen.queryByText('old@example.invalid')).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeDisabled();
-  expect(screen.getByText('退出未完成，请重新打开 Hyprial。')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '登录 mobe' })).toBeDisabled();
+  expect(screen.getByText('退出未完成，请重新打开 mobe。')).toBeInTheDocument();
 });
 
 function sectionState(account: ReturnType<typeof useAccountSettings>['snapshot']['account']) {
@@ -87,7 +87,7 @@ describe('AccountLoginSection', () => {
   it('shows the logged-out empty state with an available login action', () => {
     render(<AccountLoginSection state={sectionState({ status: 'unauthenticated' })} />);
     expect(screen.getByRole('status')).toHaveTextContent('未登录');
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
   });
 
   it('does not duplicate an unavailable error message', () => {
@@ -99,9 +99,9 @@ describe('AccountLoginSection', () => {
     const state = sectionState({ status: 'unauthenticated' });
     const user = userEvent.setup();
     render(<AccountLoginSection state={state} />);
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
     expect(screen.getByRole('button', { name: '刷新账号状态' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await user.click(screen.getByRole('button', { name: '登录 mobe' }));
     expect(state.retry).toHaveBeenCalledTimes(1);
   });
 });
@@ -118,7 +118,7 @@ describe('account card de-duplication', () => {
     expect(card!.querySelectorAll('.ui-status-card')).toHaveLength(0);
     expect(card!.querySelectorAll('.ui-notice.ui-notice--warning')).toHaveLength(0);
     expect(card!.querySelector('.ui-notice')).toBeNull();
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '刷新账号状态' })).toBeInTheDocument();
   });
 

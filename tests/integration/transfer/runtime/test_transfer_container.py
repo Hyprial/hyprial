@@ -1,6 +1,6 @@
 """Container-mode transfer: runtime argv, credential pipeline, spec fields.
 
-Covers ``src/hyprial/transfer/container.py`` and the containerized paths of
+Covers ``src/mobe/transfer/container.py`` and the containerized paths of
 the harness clients (design
 ``docs/design/design-transfer-container.md``).  The security invariants under
 test: credentials never enter argv/env/image, the container sees no host
@@ -17,10 +17,10 @@ from typing import Any, Sequence
 
 import pytest
 
-from hyprial.kernel import DesiredStateError
+from mobe.kernel import DesiredStateError
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.transfer.execution.container import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.transfer.execution.container import (
     CONTAINER_HOME,
     CONTAINER_PI_EXTENSION,
     CONTAINER_SDK_WORKER,
@@ -82,7 +82,7 @@ def test_credential_bundle_unknown_harness(tmp_path: Path) -> None:
 
 
 def test_path_derivation(tmp_path: Path) -> None:
-    assert volume_name("wk").startswith("hyprial-xfer-cred-")
+    assert volume_name("wk").startswith("mobe-xfer-cred-")
     assert volume_name("wk") == volume_name("wk")
     assert volume_name("wk") != volume_name("wk2")
     staging = staging_dir(tmp_path, "wk")
@@ -103,13 +103,13 @@ def _argv(**overrides: Any) -> tuple[str, ...]:
     params: dict[str, Any] = {
         "harness": "claude",
         "name": "wk",
-        "image": "hyprial-worker:test",
+        "image": "mobe-worker:test",
         "inner_argv": ("claude-worker", "--flag"),
-        "env_delta": {"HYPRIAL_WORKER_ACTOR": "agent:o:m:wk", "HYPRIAL_HOME": "/h"},
+        "env_delta": {"MOBE_WORKER_ACTOR": "agent:o:m:wk", "MOBE_HOME": "/h"},
         "state_dir": Path("/state"),
         "cwd": "/work/proj",
         "home": Path("/state/container-workers/claude-wk/home"),
-        "cred_volume": "hyprial-xfer-cred-abc",
+        "cred_volume": "mobe-xfer-cred-abc",
         "uid": 501,
         "gid": 20,
         "environ": {
@@ -136,7 +136,7 @@ def test_docker_run_argv_mounts_and_env() -> None:
         f"-v /state/container-workers/claude-wk/home/.claude/projects:"
         f"{CONTAINER_HOME}/.claude/projects" in joined
     )
-    assert "-v hyprial-xfer-cred-abc:/hyprial-cred:ro" in joined
+    assert "-v mobe-xfer-cred-abc:/mobe-cred:ro" in joined
     assert f"--tmpfs {CONTAINER_HOME}:rw,uid=501,gid=20" in joined
     # proxy whitelisted; API keys and host HOME never enter the container
     assert "-e HTTP_PROXY" in joined
@@ -146,14 +146,14 @@ def test_docker_run_argv_mounts_and_env() -> None:
     assert "-v /Users/alice" not in joined
     assert joined.index("-e HOME=" + CONTAINER_HOME) >= 0
     # the worker identity delta rides -e flags; inner argv tails the image
-    assert "-e HYPRIAL_WORKER_ACTOR" in joined
+    assert "-e MOBE_WORKER_ACTOR" in joined
     assert "agent:o:m:wk" not in joined
-    assert argv[-3:] == ("hyprial-worker:test", "claude-worker", "--flag")
+    assert argv[-3:] == ("mobe-worker:test", "claude-worker", "--flag")
 
 
 def test_docker_run_argv_without_credentials_mounts_nothing(tmp_path: Path) -> None:
     argv = _argv(cred_volume=None)
-    assert "/hyprial-cred" not in " ".join(argv)
+    assert "/mobe-cred" not in " ".join(argv)
 
 
 def test_wrap_worker_launch_uses_spec_fields(tmp_path: Path) -> None:
@@ -163,13 +163,13 @@ def test_wrap_worker_launch_uses_spec_fields(tmp_path: Path) -> None:
         headless=True,
         cwd="/work/proj",
         containerized=True,
-        container_image="hyprial-worker:custom",
+        container_image="mobe-worker:custom",
     )
     argv = wrap_worker_launch(
         spec, inner_argv=("pi", "--mode", "rpc"), env_delta={}, state_dir=tmp_path
     )
     joined = " ".join(argv)
-    assert "hyprial-worker:custom" in joined
+    assert "mobe-worker:custom" in joined
     assert f"-v {tmp_path}:{tmp_path}" in joined
     assert f"{CONTAINER_HOME}/.pi/agent/sessions" in joined
     assert volume_name("wk") in joined
@@ -179,7 +179,7 @@ def test_wrap_worker_launch_uses_spec_fields(tmp_path: Path) -> None:
 
 
 def test_rewrite_inner_argv_replaces_host_path_with_image_binary() -> None:
-    from hyprial.daemon.impl.transfer.execution.container import rewrite_inner_argv
+    from mobe.daemon.impl.transfer.execution.container import rewrite_inner_argv
 
     # The launcher feeds resolved_command's host absolute path; inside the
     # container only the image's PATH-pinned binary exists.
@@ -194,8 +194,8 @@ def test_rewrite_inner_argv_replaces_host_path_with_image_binary() -> None:
     # Bare names and image-fixed paths pass through untouched.
     assert rewrite_inner_argv("pi", ("pi",)) == ("pi",)
     assert rewrite_inner_argv(
-        "claude", ("/opt/hyprial/sdk-venv/bin/python", "/opt/hyprial/_agent_sdk_worker.py")
-    ) == ("/opt/hyprial/sdk-venv/bin/python", "/opt/hyprial/_agent_sdk_worker.py")
+        "claude", ("/opt/mobe/sdk-venv/bin/python", "/opt/mobe/_agent_sdk_worker.py")
+    ) == ("/opt/mobe/sdk-venv/bin/python", "/opt/mobe/_agent_sdk_worker.py")
     with pytest.raises(ContainerError):
         rewrite_inner_argv("pi", ())
 
@@ -232,7 +232,7 @@ def _docker_env_keys(argv: tuple[str, ...]) -> set[str]:
 
 
 def _assert_env_whitelist(argv: tuple[str, ...]) -> None:
-    from hyprial.daemon.impl.transfer.execution.container import (
+    from mobe.daemon.impl.transfer.execution.container import (
         CONTAINER_ENV_FIXED,
         CONTAINER_ENV_PREFIXES,
         PASSTHROUGH_ENV)
@@ -243,7 +243,7 @@ def _assert_env_whitelist(argv: tuple[str, ...]) -> None:
 
 
 def test_pi_client_env_delta_within_whitelist(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
 
     client = PiRpcClient(
         _container_spec("pi", tmp_path), "ref-1", worker_channel=_channel(tmp_path)
@@ -252,7 +252,7 @@ def test_pi_client_env_delta_within_whitelist(tmp_path: Path) -> None:
 
 
 def test_codex_client_env_delta_within_whitelist(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerClient
+    from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
 
     client = CodexAppServerClient(
         _container_spec("codex", tmp_path),
@@ -263,7 +263,7 @@ def test_codex_client_env_delta_within_whitelist(tmp_path: Path) -> None:
 
 
 def test_claude_client_env_delta_within_whitelist(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
 
     client = IsolatedAgentSdkClient(
         _container_spec("claude", tmp_path), worker_channel=_channel(tmp_path)
@@ -303,7 +303,7 @@ def test_prepare_worker_loads_image_and_shreds_staging(tmp_path: Path) -> None:
     docker = FakeDocker(image_present=False)
     volume = prepare_worker(
         docker,
-        image="hyprial-worker:test",
+        image="mobe-worker:test",
         name="wk",
         staging=staging,
         state_dir=tmp_path,
@@ -327,7 +327,7 @@ def test_prepare_worker_no_credentials_skips_volume(tmp_path: Path) -> None:
     docker = FakeDocker()
     prepare_worker(
         docker,
-        image="hyprial-worker:test",
+        image="mobe-worker:test",
         name="wk",
         staging=staging,
         state_dir=tmp_path,
@@ -369,12 +369,12 @@ def test_spec_container_fields_round_trip() -> None:
         headless=True,
         containerized=True,
         pinned_owner="amyws",
-        container_image="hyprial-worker:1",
+        container_image="mobe-worker:1",
     )
     loaded = HarnessLaunchSpec.from_json(spec.to_json(), "spec")
     assert loaded.containerized is True
     assert loaded.pinned_owner == "amyws"
-    assert loaded.container_image == "hyprial-worker:1"
+    assert loaded.container_image == "mobe-worker:1"
 
 
 def test_spec_container_fields_default_off() -> None:
@@ -404,12 +404,12 @@ def test_spec_pinned_owner_rejects_colon() -> None:
 
 
 def test_dockerfile_never_copies_credentials() -> None:
-    dockerfile = (REPO_ROOT / "scripts" / "build" / "docker" / "Dockerfile.hyprial-worker").read_text()
+    dockerfile = (REPO_ROOT / "scripts" / "build" / "docker" / "Dockerfile.mobe-worker").read_text()
     for line in dockerfile.splitlines():
         if line.strip().upper().startswith("COPY"):
             assert ".credentials.json" not in line
             assert "auth.json" not in line
-            assert "/hyprial-cred" not in line
+            assert "/mobe-cred" not in line
     assert (REPO_ROOT / "scripts" / "build" / "docker" / "container-entrypoint.sh").exists()
 
 
@@ -417,12 +417,12 @@ def test_dockerfile_never_copies_credentials() -> None:
 
 
 def _channel(tmp_path: Path):
-    from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+    from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
 
     return build_worker_channel(
         actor="agent:amyws:hq:wk",
         session_ref="ref-1",
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         state_dir=tmp_path / "state",
     )
 
@@ -439,7 +439,7 @@ def _container_spec(harness: str, tmp_path: Path) -> HarnessLaunchSpec:
 
 
 def test_pi_client_containerized_wraps_command(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("pi", tmp_path)
@@ -448,14 +448,14 @@ def test_pi_client_containerized_wraps_command(tmp_path: Path) -> None:
     joined = " ".join(client.command)
     assert CONTAINER_PI_EXTENSION in joined
     assert "--mode rpc" in joined
-    assert "-e HYPRIAL_WORKER_ACTOR" in joined
+    assert "-e MOBE_WORKER_ACTOR" in joined
     assert "agent:amyws:hq:wk" not in joined
     assert client._env is not None
-    assert client._env["HYPRIAL_WORKER_ACTOR"] == "agent:amyws:hq:wk"
+    assert client._env["MOBE_WORKER_ACTOR"] == "agent:amyws:hq:wk"
 
 
 def test_codex_client_containerized_wraps_command(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerClient
+    from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("codex", tmp_path)
@@ -465,7 +465,7 @@ def test_codex_client_containerized_wraps_command(tmp_path: Path) -> None:
 
 
 def test_claude_client_containerized_uses_image_paths(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("claude", tmp_path)
@@ -479,14 +479,14 @@ def test_claude_client_containerized_uses_image_paths(tmp_path: Path) -> None:
 def test_claude_options_env_uses_bare_docker_key_and_child_environment(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("claude", tmp_path)
     client = IsolatedAgentSdkClient(spec, worker_channel=channel)
-    assert "HYPRIAL_AGENT_SDK_OPTIONS" in client.command
+    assert "MOBE_AGENT_SDK_OPTIONS" in client.command
     assert not any(
-        value.startswith("HYPRIAL_AGENT_SDK_OPTIONS=") for value in client.command
+        value.startswith("MOBE_AGENT_SDK_OPTIONS=") for value in client.command
     )
-    options = json.loads(client._env["HYPRIAL_AGENT_SDK_OPTIONS"])
+    options = json.loads(client._env["MOBE_AGENT_SDK_OPTIONS"])
     assert options["cwd"] == spec.cwd

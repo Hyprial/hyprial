@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 import json
 import sys
@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.adapters.lark.worker.process import LarkWorkerLauncher
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents, LarkPortClient
-from hyprial.kernel import PersistentConfigStore
+from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.daemon.impl.adapters.lark.worker.process import LarkWorkerLauncher
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.composition import CorrelatedDomainEvents, LarkPortClient
+from mobe.kernel import PersistentConfigStore
 from tests.support.identity.cell_runtime import registry_cell_runtime
 
 
@@ -47,7 +47,7 @@ import json, os, sys, time
 
 
 name = sys.argv[1]
-fd = int(os.environ["HYPRIAL_LARK_READY_FD"])
+fd = int(os.environ["MOBE_LARK_READY_FD"])
 os.write(fd, json.dumps({"status": "online", "name": name}).encode() + b"\\n")
 while True:
     time.sleep(0.05)
@@ -70,12 +70,12 @@ def _application(tmp_path: Path, *configured: str) -> DaemonApplication:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="node-1",
-        hyprial_home=home,
+        mobe_home=home,
         owner="op",
         **_app_injections(),
     )
     launcher = LarkWorkerLauncher(
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=state,
         socket_path=state / "daemon.sock",
         config_store=PersistentConfigStore(home, state),
@@ -116,9 +116,9 @@ def test_start_after_add_requires_no_daemon_restart(tmp_path: Path) -> None:
         assert failure.value.code == "ADAPTER_NOT_FOUND"
 
         # `adapter add` only writes files; then the operator reloads.
-        _write_json(app.hyprial_home / "channels.json", _channels("lark-a", "lark-b"))
+        _write_json(app.mobe_home / "channels.json", _channels("lark-a", "lark-b"))
         _write_json(
-            app.hyprial_home / "secrets" / "lark-b.json",
+            app.mobe_home / "secrets" / "lark-b.json",
             {"appSecret": "secret-lark-b"},
         )
         reloaded = app.handle("adapter.reload", {})
@@ -151,7 +151,7 @@ def test_reload_never_restarts_a_running_adapter(tmp_path: Path) -> None:
 def test_reload_reports_a_corrupted_config_as_fact(tmp_path: Path) -> None:
     app = _application(tmp_path, "lark-a")
     try:
-        (app.hyprial_home / "channels.json").write_text("{ not json", encoding="utf-8")
+        (app.mobe_home / "channels.json").write_text("{ not json", encoding="utf-8")
 
         with pytest.raises(DaemonRequestError) as failure:
             app.handle("adapter.reload", {})
@@ -169,7 +169,7 @@ def test_detached_worker_stays_visible_and_stoppable_over_ipc(
         assert app.handle("adapter.start", {"name": "lark-a"})["ok"] is True
 
         # The config goes away while the worker keeps running.
-        _write_json(app.hyprial_home / "channels.json", _channels())
+        _write_json(app.mobe_home / "channels.json", _channels())
         reloaded = app.handle("adapter.reload", {})
         assert reloaded["removedRunning"] == ["lark-a"]
 

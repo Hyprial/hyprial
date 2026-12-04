@@ -18,8 +18,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
 from tests.daemon.conversations.group_requests.group_request_support import (
     OWNER,
     GroupDaemon,

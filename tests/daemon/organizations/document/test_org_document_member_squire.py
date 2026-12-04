@@ -8,7 +8,7 @@
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.org.document import (
+from mobe.daemon.impl.org.document import (
     parse_document,
     serialize_document,
     validate_document,

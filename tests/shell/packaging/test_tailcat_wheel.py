@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.network.tailcat import binary as binary_module
-from hyprial.shell.impl.packaging.tailcat_wheel import (
+from mobe.daemon.impl.network.tailcat import binary as binary_module
+from mobe.shell.impl.packaging.tailcat_wheel import (
     ALLOW_MISSING_ENV,
     BINARY_BASENAME,
     GO_ENV,
@@ -37,7 +37,7 @@ from hyprial.shell.impl.packaging.tailcat_wheel import (
 )
 
 REPO = Path(__file__).resolve().parents[3]
-HOOK_PATH = REPO / "src/hyprial/gui_build_hook.py"
+HOOK_PATH = REPO / "src/mobe/gui_build_hook.py"
 
 
 def _script(path: Path, body: str) -> Path:
@@ -134,7 +134,7 @@ def _sidecar_root(tmp_path: Path) -> Path:
 
 def test_build_tailcat_copies_the_prebuilt_binary(tmp_path: Path) -> None:
     root = _sidecar_root(tmp_path)
-    origin = tmp_path / "prebuilt" / "hyprial-tailcat"
+    origin = tmp_path / "prebuilt" / "mobe-tailcat"
     origin.parent.mkdir()
     origin.write_bytes(b"prebuilt-payload")
     origin.chmod(0o644)  # even a mode-less input must come out executable
@@ -272,7 +272,7 @@ def _hook_module():
             setattr(sys.modules[parent], child.split(".")[-1], sys.modules[child])
         sys.modules[names[-1]].BuildHookInterface = type("BuildHookInterface", (), {})
     spec = importlib.util.spec_from_file_location(
-        "hyprial_gui_build_hook_under_test", HOOK_PATH
+        "mobe_gui_build_hook_under_test", HOOK_PATH
     )
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
@@ -351,18 +351,18 @@ def _hook(module, root: Path, *, version: str = "9.9.9", target_name: str = "whe
 def _without_native_stage(monkeypatch: pytest.MonkeyPatch) -> None:
     """These hook tests are about the sidecar: opt out of the native stage.
 
-    The explicit ``HYPRIAL_BUILD_SKIP_NATIVE=1`` opt-out keeps the tailcat
+    The explicit ``MOBE_BUILD_SKIP_NATIVE=1`` opt-out keeps the tailcat
     stage's ``py3-none-<plat>`` tag as the final word; the native stage, its
     ``cp312-abi3-<plat>`` tag and its fail-closed default are covered by
     ``test_native_engine_stage.py``.
     """
 
-    monkeypatch.setenv("HYPRIAL_BUILD_SKIP_NATIVE", "1")
+    monkeypatch.setenv("MOBE_BUILD_SKIP_NATIVE", "1")
 
 
 @pytest.fixture()
 def prebuilt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    binary = _script(tmp_path / "prebuilt-hyprial-tailcat", "exit 0\n")
+    binary = _script(tmp_path / "prebuilt-mobe-tailcat", "exit 0\n")
     monkeypatch.setenv(PREBUILT_ENV, str(binary))
     monkeypatch.setenv(GO_ENV, "")
     monkeypatch.setenv("PATH", str(tmp_path))
@@ -382,14 +382,14 @@ def test_hook_wheel_stages_the_binary_and_platform_tag(
 
     staged = build_data["force_include"]
     assert sorted(staged.values()) == [
-        f"hyprial/_bin/{BINARY_BASENAME}",
-        "hyprial/_gui/index.html",
-        "hyprial/_gui/release.json",
+        f"mobe/_bin/{BINARY_BASENAME}",
+        "mobe/_gui/index.html",
+        "mobe/_gui/release.json",
     ]
     sidecar = next(
         path
         for path, destination in staged.items()
-        if destination == f"hyprial/_bin/{BINARY_BASENAME}"
+        if destination == f"mobe/_bin/{BINARY_BASENAME}"
     )
     assert Path(sidecar).read_bytes() == prebuilt.read_bytes()
     assert build_data["pure_python"] is False
@@ -426,14 +426,14 @@ def test_hook_wheel_macos_gets_the_supported_floor_tag(
     assert build_data["pure_python"] is False
     staged = build_data["force_include"]
     assert sorted(staged.values()) == [
-        f"hyprial/_bin/{BINARY_BASENAME}",
-        "hyprial/_gui/index.html",
-        "hyprial/_gui/release.json",
+        f"mobe/_bin/{BINARY_BASENAME}",
+        "mobe/_gui/index.html",
+        "mobe/_gui/release.json",
     ]
     sidecar = next(
         path
         for path, destination in staged.items()
-        if destination == f"hyprial/_bin/{BINARY_BASENAME}"
+        if destination == f"mobe/_bin/{BINARY_BASENAME}"
     )
     assert Path(sidecar).read_bytes() == prebuilt.read_bytes()
     hook.finalize("standard", build_data, "unused")
@@ -451,9 +451,9 @@ def test_hook_wheel_windows_gets_exe_suffix_and_win_tag(
     hook.initialize("standard", build_data)
 
     assert sorted(build_data["force_include"].values()) == [
-        f"hyprial/_bin/{BINARY_BASENAME}.exe",
-        "hyprial/_gui/index.html",
-        "hyprial/_gui/release.json",
+        f"mobe/_bin/{BINARY_BASENAME}.exe",
+        "mobe/_gui/index.html",
+        "mobe/_gui/release.json",
     ]
     assert build_data["tag"] == "py3-none-win_amd64"
     assert build_data["pure_python"] is False
@@ -476,7 +476,7 @@ def test_hook_windows_output_matches_the_daemon_platform_name(
     destination = next(
         destination
         for destination in build_data["force_include"].values()
-        if destination.startswith("hyprial/_bin/")
+        if destination.startswith("mobe/_bin/")
     )
     assert Path(destination).name == binary_module.wheel_binary_path(tmp_path).name
 
@@ -532,11 +532,11 @@ def test_hook_allow_missing_yields_a_pure_python_wheel_with_a_warning(
     hook.initialize("standard", build_data)
 
     assert sorted(build_data["force_include"].values()) == [
-        "hyprial/_gui/index.html",
-        "hyprial/_gui/release.json",
+        "mobe/_gui/index.html",
+        "mobe/_gui/release.json",
     ]
     assert not any(
-        destination.startswith("hyprial/_bin/")
+        destination.startswith("mobe/_bin/")
         for destination in build_data["force_include"].values()
     )
     assert "tag" not in build_data

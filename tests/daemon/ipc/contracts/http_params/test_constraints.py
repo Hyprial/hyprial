@@ -6,8 +6,8 @@ from dataclasses import replace
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.kernel import (
+from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.kernel import (
     DaemonRequestError, HttpBinding, IdentityBinding, MethodError, MethodSpec,
     MethodSpecError, export_catalog, export_openapi, validate_method_spec,
 )
@@ -20,7 +20,7 @@ def declaration(**overrides):
             "type": "object", "properties": {
                 "key": {"type": ["string", "null", "number"]},
                 "summary": {"type": ["string", "null", "number"]},
-                "sessionRef": {"type": "string", "x-hyprial-http-forbidden": True},
+                "sessionRef": {"type": "string", "x-mobe-http-forbidden": True},
             }, "additionalProperties": False,
         },
         result_schema={"type": "object", "properties": {"ok": {"const": True}},

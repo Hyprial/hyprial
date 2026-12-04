@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     AdapterInstanceRef,
     CustodyReceipt,
     HydratedEvent,
@@ -16,14 +16,14 @@ from hyprial.daemon.impl.adapters.contracts import (
     frozen_json_digest_v1,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.slack import (
+from mobe.daemon.impl.adapters.slack import (
     SlackHttpResult,
     SlackCredentials,
     SlackEventCodec,
     SlackOnboarding,
     SlackSocketRuntime,
 )
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.daemon.impl.adapters.common.transport import (
     HttpEffectObservation,
     HttpEffectState,
     HttpRequestPhase,

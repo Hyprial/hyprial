@@ -19,12 +19,12 @@ CLI / 其它入口
 daemon IPC（message.send / message.query / progress.list / agent.list …）
       │
       ▼
-Python App Adapter（src/hyprial/shell/impl/gui/adapter/chat.py）
+Python App Adapter（src/mobe/shell/impl/gui/adapter/chat.py）
   sessions.list / history / events / send + capabilities.get
       │  AF_UNIX（local-ipc）或 TCP facade
       ▼
 Tauri 命令 app_core_call（app/src-tauri/src/core/mod.rs）
-      │  window.__hyprialAppCore = { port, transport }
+      │  window.__mobeAppCore = { port, transport }
       ▼
 静态 App Core（src/gui/core）→ 浏览器/WebView 页面
 ```
@@ -36,7 +36,7 @@ Tauri 命令 app_core_call（app/src-tauri/src/core/mod.rs）
 
 | CLI 命令 | 节点侧能力 | App Core 端口 | GUI 可见面 | 桌面 | 移动 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `agent list` | `agent.list` | 无 | 本机 Agent 卡片（仅管理窗口，经 `__hyprialPowerPack.status` 白名单投影 `actor/status`） | 管理窗口可用；聊天窗口不可用 | 不可用 | 部分支持，字段有限 |
+| `agent list` | `agent.list` | 无 | 本机 Agent 卡片（仅管理窗口，经 `__mobePowerPack.status` 白名单投影 `actor/status`） | 管理窗口可用；聊天窗口不可用 | 不可用 | 部分支持，字段有限 |
 | `agent create --name` | `agent.create` | 无 | 本机 Agent 创建字段（仅管理窗口，经 Power Pack `create`） | 管理窗口可用 | 不可用 | 部分支持 |
 | `start <harness> --name` | 启动 harness connector | 无 | 本机 Agent “启动”动作（仅管理窗口，经 Power Pack `start`，固定 `--headless`） | 管理窗口可用；交互式启动不可用 | 不可用 | 部分支持 |
 | `agent destroy` / `agent unblock` | 对应 daemon 管理面 | 无 | 无 | 不可用 | 不可用 | 缺口：GUI 不提供 |
@@ -53,19 +53,19 @@ Tauri 命令 app_core_call（app/src-tauri/src/core/mod.rs）
 
 支持面证据：
 
-- 五个操作与 v0 支持矩阵：`src/hyprial/shell/impl/gui/adapter/chat.py`
+- 五个操作与 v0 支持矩阵：`src/mobe/shell/impl/gui/adapter/chat.py`
   （`V0_OPERATIONS`、`sessions_list`、`history`、`events`、`send`）。
-- 请求分发与失败闭合：`src/hyprial/shell/impl/gui/adapter/host.py`
+- 请求分发与失败闭合：`src/mobe/shell/impl/gui/adapter/host.py`
   （`capabilities.get` … `sessions.history`，未知操作 `unsupported-operation`，
   非确定性失败返回 `unavailable`）。
 - Tauri 注入与传输：`app/src-tauri/src/core/mod.rs`
-  （`window.__hyprialAppCore`、`app_core_call`、桌面 `local-ipc`、移动 `tailnet`）。
+  （`window.__mobeAppCore`、`app_core_call`、桌面 `local-ipc`、移动 `tailnet`）。
 - 本机管理窗口：`app/src-tauri/src/power_pack/management.rs` 与
   `app/src-tauri/src/power_pack/bridge.js`（`status/create/start` 白名单，
   固定调用 `agent create` 与 `start --headless`）。
 - 浏览器端口校验：`src/gui/core/connection.mjs`（仅五个操作、仅三种传输、
   拒绝身份字段）；`src/gui/core/chat.mjs`（发送/重试/不确定态语义）。
-- CLI 入口源码：`src/hyprial/shell/impl/cli/commands/agent/admin.py`、
+- CLI 入口源码：`src/mobe/shell/impl/cli/commands/agent/admin.py`、
   `agent/create.py`、`agent/runtime/start.py`、`agent/runtime/down.py`、
   `message/send.py`、`message/reply.py`、`message/ack.py`、
   `log/query.py`、`message/outbox.py`、`message/delivery.py`、
@@ -88,7 +88,7 @@ Tauri 命令 app_core_call（app/src-tauri/src/core/mod.rs）
 ## 本切片决策
 
 - 桌面导航提供“聊天 / 通讯录”，不存在的“任务”等入口保留为禁用项并说明原因。
-- 通讯录数据源只用真实 `sessions.list` 与（可选）`__hyprialPowerPack`；搜索与
+- 通讯录数据源只用真实 `sessions.list` 与（可选）`__mobePowerPack`；搜索与
   “当前会话”筛选是本地视图操作，不新增端口调用。创建 Agent 按钮在聊天页面禁用，
   管理动作留在已有的本机管理窗口。
 - 聊天保留原有五操作、发送/重试/不确定态/仅从历史显示回复的语义；v11 只改变布局、

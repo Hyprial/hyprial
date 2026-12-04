@@ -335,11 +335,11 @@ def test_no_repository_file_names_an_apple_secret_or_holds_key_material() -> Non
 def test_no_workflow_sets_the_test_only_tool_path_and_the_signing_path_never_traces() -> None:
     for path in _scanned():
         for line in _code_lines(path):
-            assert "HYPRIAL_SIGN_BUNDLE_TOOL_PATH" not in line or path == PACKAGE_SCRIPT, f"{path.name}: {line.strip()}"
+            assert "MOBE_SIGN_BUNDLE_TOOL_PATH" not in line or path == PACKAGE_SCRIPT, f"{path.name}: {line.strip()}"
     for line in _code_lines(PACKAGE_SCRIPT):
         for tracing in ("set -x", "set -o xtrace", "bash -x"):
             assert tracing not in line, f"{PACKAGE_SCRIPT.name}: {line.strip()}"
-    assert [line.strip() for line in _code_lines(PACKAGE_SCRIPT) if "HYPRIAL_SIGN_BUNDLE_TOOL_PATH" in line] == ["unset HYPRIAL_SIGN_BUNDLE_TOOL_PATH"]
+    assert [line.strip() for line in _code_lines(PACKAGE_SCRIPT) if "MOBE_SIGN_BUNDLE_TOOL_PATH" in line] == ["unset MOBE_SIGN_BUNDLE_TOOL_PATH"]
 
 
 def test_the_tauri_build_signs_ad_hoc_only_without_hardened_runtime() -> None:

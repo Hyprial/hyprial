@@ -1,13 +1,13 @@
 # E2E-009: a clean first run creates no agent
 
-Status: isolated automation. A disposable home runs `hyprial init` (and the
+Status: isolated automation. A disposable home runs `mobe init` (and the
 daemon restart that follows it) and proves that first run creates no agent, no
-adapter and no pin. The retired `hyprial init onboarding` group and every old
+adapter and no pin. The retired `mobe init onboarding` group and every old
 step id are refused before any daemon contact.
 
 ## Preconditions
 
-- A disposable `HYPRIAL_HOME` and `HARNESS_STATE_DIR`, both isolated from any
+- A disposable `MOBE_HOME` and `HARNESS_STATE_DIR`, both isolated from any
   real home, plus an `e2e-` node id and the `e2e` owner: the daemon runs as a
   test node and reports network isolation.
 - No App credential, tenant authorization, harness login or model reply is
@@ -15,16 +15,16 @@ step id are refused before any daemon contact.
 
 ## Steps
 
-1. Run `hyprial init --no-service --json` on the empty home and wait for a
+1. Run `mobe init --no-service --json` on the empty home and wait for a
    daemon that reports ready.
-2. Read `hyprial agent list --json` and `hyprial adapter list --json`: both are
+2. Read `mobe agent list --json` and `mobe adapter list --json`: both are
    empty, and `agent list --include-user-agent` holds no agent called
    `squire`, `assistant`, `default` or `worker`.
-3. Run `hyprial init --no-service --json` again; it reports the running daemon
+3. Run `mobe init --no-service --json` again; it reports the running daemon
    and step 2 still holds.
-4. Stop the daemon, start it again with `hyprial init --no-service --json`, and
+4. Stop the daemon, start it again with `mobe init --no-service --json`, and
    repeat the empty lists: a restore creates nothing either.
-5. Run every retired command — `hyprial init onboarding`, `plan`, `apply`
+5. Run every retired command — `mobe init onboarding`, `plan`, `apply`
    (`--auto` and one per old step id), `harnesses`, `harness-select`,
    `harness-install` — and assert exit 2 with no business result: usage text on
    stderr without `--json`, and the CLI's one `INVALID_ARGUMENT` error object

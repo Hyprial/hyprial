@@ -8,7 +8,7 @@
 |---|---|---|
 | 首次设置 | `pages/FirstRunPage.tsx`、`features/onboarding/` | 共享能力入口；开发场景或真实账号、模型、本机初始化能力；首次对话步复用共享聊天契约运行时（`features/agent-chat` 的 `ChatController`），发送被服务接收后自动完成首次设置 |
 | 聊天 | `features/agent-chat/impl/AgentChatSection.tsx`、`impl/AgentTargetField.tsx`、`impl/AgentHistoryField.tsx`、`impl/ChatComposer.tsx`（公共入口 `features/agent-chat/index.ts`） | `ChatPage` 适配内存会话；`LiveChatPage` 适配真实聊天控制器；`ConnectedChatPage` 组合 1:1（`ConnectedChatController`）与群聊只读（`GroupChatController`，在 `conversations.get` 可用时经 `conversations.list(kinds: ["direct","group"])` 与 `conversations.history` 读取） |
-| 平台接入 | `features/connections/PlatformIntegrationsSection.tsx`、`PlatformIntegrationDetail.tsx` | capability 注入正式 adapter 或 `dev/mock/platform-integrations.ts`；没有端口时整个模块不渲染，端口上没有的方法不渲染对应控件；平台身份明细只读展示记录（2026-11-19 起 IM 账号只是用户的可选信息，无 Hyprial 账号列，无“查询绑定”“配置绑定”面板） |
+| 平台接入 | `features/connections/PlatformIntegrationsSection.tsx`、`PlatformIntegrationDetail.tsx` | capability 注入正式 adapter 或 `dev/mock/platform-integrations.ts`；没有端口时整个模块不渲染，端口上没有的方法不渲染对应控件；平台身份明细只读展示记录（2026-11-19 起 IM 账号只是用户的可选信息，无 mobe 账号列，无“查询绑定”“配置绑定”面板） |
 | Agent | `pages/ContactsPage.tsx`、`features/agents/` | 同一列表和管理组件；未接通时数量未知、创建禁用，不展示模拟 Agent |
 | 组织 | `features/org/impl/workspace/OrgWorkspace.tsx` | `OrgDomainProvider` 注入数据；旧 J5 场景由 `dev/legacy-org-source.ts` 转换，不再使用 `OrgCompatView` |
 | 机器、拓扑 | 组织工作区内的对应页签 | 使用现有数据源及兼容展示能力；组织未加入时不泄露预置机器数据 |
@@ -30,7 +30,7 @@ mock 组合集中在 `src/dev/parity-composition.tsx`；`src/main.tsx` 只按编
 2. 业务控制器负责操作状态、重试与结果确认；展示组件不直接调用 CLI、系统 API 或网络。
 3. 真实模式不得注入开发会话、模拟 Agent 或模拟凭据。未提供的数据标记未知，不能转换为“已连接”或零条记录。
 4. 新增状态同时检查开发场景与真实控制器。`unknown` 不等于失败，更不等于成功；保留原请求标识，避免重复发送。
-5. 开发预览使用 `hyprial gui dev --gui-home <工作树>/gui`，正式入口在该工作树内运行 `hyprial gui`（不带 `--gui-home`）。修改均在自己的分支完成，目标由集成负责人统一收拢。 两个入口自 2026-11-16 起经同一个 Python 会话 host（`src/hyprial/shell/impl/gui/host`）：`hyprial gui` 由它提供构建后的 `gui/dist`，`hyprial gui dev` 由它反向代理 Vite dev server（Vite 不持有 backend 变量，已无 Node host 与 `npm start`），所以会话、`/daemon/*` 与同源规则只有一份实现。
+5. 开发预览使用 `mobe gui dev --gui-home <工作树>/gui`，正式入口在该工作树内运行 `mobe gui`（不带 `--gui-home`）。修改均在自己的分支完成，目标由集成负责人统一收拢。 两个入口自 2026-11-16 起经同一个 Python 会话 host（`src/mobe/shell/impl/gui/host`）：`mobe gui` 由它提供构建后的 `gui/dist`，`mobe gui dev` 由它反向代理 Vite dev server（Vite 不持有 backend 变量，已无 Node host 与 `npm start`），所以会话、`/daemon/*` 与同源规则只有一份实现。
 
 ## 本次交互调整，交产品同步
 
@@ -48,8 +48,8 @@ mock 组合集中在 `src/dev/parity-composition.tsx`；`src/main.tsx` 只按编
 - 浏览器页面通过不替代 CLI 启动、桌面安装、真实登录或真实聊天验收。分别记录实际执行范围。
 
 开发模式在组合根保留聊天契约与历史 fixture 输入，但用户可见的初始化入口收敛为两个状态：
-`?hyprialScenario=logged-out-init`（未登录 · init）和
-`?hyprialScenario=logged-in-init&hyprialFirstRun=false`（已登录 · init）。浮动开发面板的“当前旅程”保留这两个状态，登录态使用空 Agent 管理基线，后续从 Agent 设置开始。
+`?mobeScenario=logged-out-init`（未登录 · init）和
+`?mobeScenario=logged-in-init&mobeFirstRun=false`（已登录 · init）。浮动开发面板的“当前旅程”保留这两个状态，登录态使用空 Agent 管理基线，后续从 Agent 设置开始。
 
 “归档场景”页签复用既有 J1、J2、J3、J5、J6、J7 与组织数据选择器，选择后点击“打开归档场景”在新标签页加载同一个 `App`。选项只修改归档草稿，不改当前预览的账号、Agent、凭据或聊天内存；URL 编码所有选择（包括 J3），刷新可恢复场景起点。归档是历史模拟数据，不冻结旧版 UI，不代表真实后端能力。J4/J10 的旧联动会话数据仍保留于 `remaining-scenarios.ts`，不伪装为当前 URL 组合已经支持的独立场景；旧 `#mock=startup` 入口不恢复。
 

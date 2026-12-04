@@ -10,7 +10,7 @@
 
 Allen 两句原话（逐字）：
 
-1. 「这个功能实际上应该落在agent实体化的线里，现在secret都放在了hyprial_home/secrets中，未来应该放在hyprial_home/agents/《agent_id》/secrets中。请和h2b-developer讨论，当前给agent提供单独存储目录的条件是否成熟？如果提供单独的config目录，和cwd如何融合。如果条件成熟，可以直接派pac去做，按照先使用astra worker设计，中档模型实施，强力模型审查的标准流程走」
+1. 「这个功能实际上应该落在agent实体化的线里，现在secret都放在了mobe_home/secrets中，未来应该放在mobe_home/agents/《agent_id》/secrets中。请和h2b-developer讨论，当前给agent提供单独存储目录的条件是否成熟？如果提供单独的config目录，和cwd如何融合。如果条件成熟，可以直接派pac去做，按照先使用astra worker设计，中档模型实施，强力模型审查的标准流程走」
 2. 「先不用考虑进程隔离的问题，未来将agent容器化后自然可以避免其它agent读取」
 
 - **本单服务的目标状态**：agent 个性配置与项目配置分层清楚——项目规则随 cwd 生效，系统级配置不污染 worker；设计可交中档分期实施；一期保留真实 HOME，只收紧 provider 凭据交付。
@@ -27,14 +27,14 @@ Allen 两句原话（逐字）：
 
 ### 1.1 决定：`<agent_id>` 落为注册表 agent 名
 
-记 `H` 为 daemon 已解析的绝对 HYPRIAL_HOME，`N` 为本地 AgentRegistry 解析并授权得到的 `actor` 短名：
+记 `H` 为 daemon 已解析的绝对 MOBE_HOME，`N` 为本地 AgentRegistry 解析并授权得到的 `actor` 短名：
 
 ```text
 H/
   secrets/login.json                 # 用户登录凭据；本期不搬
   secrets/providers/<id>.json         # 明确属于用户的共享provider凭据；逐agent授权使用
   secrets/lark-<adapter>.json         # adapter 凭据；本期保留现有读写合同
-  agents/N/                          # A = agent home；不是第二个 HYPRIAL_HOME
+  agents/N/                          # A = agent home；不是第二个 MOBE_HOME
     config/                          # C 的推荐位置：唯一、无密值、已批准的配置输入
     secrets/
       provider-<id>.json              # agent API key 等；具体 schema 由实施端口定稿
@@ -81,7 +81,7 @@ H/
 
 | 级别 | 本期路径与用途 | 谁写 | 谁读/不读 |
 | --- | --- | --- | --- |
-| 用户级（登录） | `H/secrets/login.json`，用户 refresh token | `hyprial login`/refresh；本期不搬、不重定义 schema | 既有 CLI 登录流程；daemon 和 agent secret resolver **不读** |
+| 用户级（登录） | `H/secrets/login.json`，用户 refresh token | `mobe login`/refresh；本期不搬、不重定义 schema | 既有 CLI 登录流程；daemon 和 agent secret resolver **不读** |
 | 用户级（提供方） | `H/secrets/providers/<id>.json`，用户明确共享给若干 agent 的 provider key | 该用户/授权迁移工具 provision、轮换 | resolver 仅按显式逐 agent grant 取指定条目；不枚举全库、不读 login；不是任何 agent 默认可得 |
 | adapter 级 | `H/secrets/lark-<adapter>.json`，对应 Lark appSecret | 既有 adapter add/remove 原子配置事务 | 对应 adapter 的配置加载器/运行组件；不因 agent pin 该 adapter 就分发给 agent |
 | agent 级 | `A/secrets/*`，该 agent 获授权的 provider key、工具令牌及二期原生认证 | 操作者显式 provision/轮换；原生认证由该 agent 的认证流程刷新 | 本次启动的 secret resolver、被授权的该 agent harness/工具；不列全库、不自动授予同名/同 owner agent |
@@ -96,7 +96,7 @@ H/
 
 ## 3. 交付方式：选②显式注入，env 白名单同期落地
 
-选择 **按 agent 显式注入**，而不是只传一个目录让模型自己猜哪个文件/哪个工具参数。P1 注入获授权 provider key 到本次子进程 env；保留现用 HOME/工具配置路径，不能因此称 tea/git/ssh 已有 agent 独立身份。必须用文件的消费者，后续能力验证通过才接**精确的 agent-owned 认证路径**，不在 P1 通过换 HOME 假装已接通。`HYPRIAL_AGENT_DIR=A` 可作为非密发现信息，但不是凭据授权协议，也不是给 worker 全量 secrets 索引。
+选择 **按 agent 显式注入**，而不是只传一个目录让模型自己猜哪个文件/哪个工具参数。P1 注入获授权 provider key 到本次子进程 env；保留现用 HOME/工具配置路径，不能因此称 tea/git/ssh 已有 agent 独立身份。必须用文件的消费者，后续能力验证通过才接**精确的 agent-owned 认证路径**，不在 P1 通过换 HOME 假装已接通。`MOBE_AGENT_DIR=A` 可作为非密发现信息，但不是凭据授权协议，也不是给 worker 全量 secrets 索引。
 
 ### 3.1 权威与执行边界
 
@@ -112,7 +112,7 @@ H/
 | --- | --- |
 | 最小非密环境 | 仅显式 `PATH, LANG, LC_ALL, LC_CTYPE, TZ`；值经部署配置批准。TERM/COLORTERM/TERM_PROGRAM 仅 TUI；不复制全部 `LC_*` 或未知变量 |
 | HOME/TMP/XDG | **P1 保留现用真实 HOME 原值**，不设 `HOME=A/state/home`；现用 XDG 各键/TMPDIR 逐键审核后保留既有路径或既有缺席状态，不在 P1 改址。保住 `~/.config/tea`、`~/.gitconfig`、`~/.cache/uv`、`~/.ssh` 与各 harness 原生 auth 的现路径；不复制或软链接整棵 HOME。HOME/XDG 与原生 home 的重定向统一移至 **P2**，逐家真实 E2E 后单独启用，不称 OS 隔离 |
-| Hyprial 通道 | 按现 WorkerChannel 的正式字段/本次 actor、socket、session 生成；所需 H/STATE 显式取 daemon 设置，不把 A 设成 HYPRIAL_HOME；MCP 的 env 另取最小子集，不默认带 provider key |
+| mobe 通道 | 按现 WorkerChannel 的正式字段/本次 actor、socket、session 生成；所需 H/STATE 显式取 daemon 设置，不把 A 设成 MOBE_HOME；MCP 的 env 另取最小子集，不默认带 provider key |
 | provider | 只根据本次声明加入 `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `DEEPSEEK_API_KEY` / `ZAI_CODING_CN_API_KEY`（pi 的 zai-coding-cn）及适配所需别名（例如 Claude 的 ANTHROPIC_AUTH_TOKEN）；只能取本 agent 对应条目。互斥认证来源冲突时报错，不凭 native 优先级选一个。Claude 订阅登录经 `claude setup-token` 得到的长期令牌以 `CLAUDE_CODE_OAUTH_TOKEN` 注入（authMode `oauth-token`），一个 secret 条目可授权给多个 agent 共享，无需复制 native 登录文件；`ANTHROPIC_OAUTH_TOKEN` Claude Code 并不读取，授权与启动时一律拒绝并提示改用 `CLAUDE_CODE_OAUTH_TOKEN` |
 | 原生目录/工具认证路径 | P1 不生成 A 下的新 CODEX_HOME、PI_CODING_AGENT_DIR、CLAUDE_CONFIG_DIR；现部署显式值逐键批准后保持原址/缺席状态，不盲复制父 env。#496 自管的 DSH_HOME 沿其已落地合同保留，迁到 A 也属 P2。工具 token 的精确交付接法先核版本，未知不自造支持；P1 沿用现工具身份合同，不声称 agent-owned native/tool auth |
 | 网络/证书 | HTTP_PROXY/HTTPS_PROXY/NO_PROXY（含其小写版本）、SSL_CERT_FILE 等只按逐键批准的部署映射加入；代理 URL 含认证则同属 secret，不作基础继承。端点必须来自已批准配置，不让 cwd 把 token 路由到任意 URL |
@@ -126,7 +126,7 @@ H/
 
 ### 3.3 为什么不选①；为什么不把②缩成“多传一个 env 参数”
 
-只传路径对任意工具易接，但 native provider 不认识 HYPRIAL_AGENT_DIR；缺凭据时还可能继续读共享 HOME，事后无法知道用谁的账号。②的代价是统一逐次 spawn 接线与适配表，但可机械比较 A/B 两个 worker 的实际环境和认证哨兵。
+只传路径对任意工具易接，但 native provider 不认识 MOBE_AGENT_DIR；缺凭据时还可能继续读共享 HOME，事后无法知道用谁的账号。②的代价是统一逐次 spawn 接线与适配表，但可机械比较 A/B 两个 worker 的实际环境和认证哨兵。
 
 **更完整的做法**是②的“授权 → 私有解析 → 完整 env → 最终 spawn”的闭环，加必要的精确路径交付；并非单独的另一套 secret 目录服务。仅在上游白名单、下游仍合 ambient 环境，或者把 secret 塞进 daemon 全局 env，都不满足②（T03/T04/T06）。
 
@@ -142,7 +142,7 @@ H/
 
 ```json
 {
-  "sources": [{"path": "/absolute/hyprial/agents/reviewer/config", "required": true}],
+  "sources": [{"path": "/absolute/mobe/agents/reviewer/config", "required": true}],
   "discovery": "explicit-only"
 }
 ```
@@ -154,7 +154,7 @@ H/
 Allen 两句原话（逐字，spec 追加3）：
 
 1. 「我赞成B，agent自己的独立目录维护的是自己的“个性”，项目相关的内容放在具体的项目cwd中，如何组合则是派发任务时pac编写者的职责」
-2. 「是的,“派一个 worker 去 harness-bridge 仓干活”,显然应该自动读取那个仓的配置,“worker 启动时屏蔽” 指的是屏蔽使用系统/user的.claude/.agent 等系统级文件夹,而使用该agent自己的配置文件夹,以免被系统环境内容污染」
+2. 「是的,“派一个 worker 去 mobe 仓干活”,显然应该自动读取那个仓的配置,“worker 启动时屏蔽” 指的是屏蔽使用系统/user的.claude/.agent 等系统级文件夹,而使用该agent自己的配置文件夹,以免被系统环境内容污染」
 
 生效规则：
 
@@ -172,7 +172,7 @@ C 层的内容 manifest 在运行前固定，启动前和加载完成后核对�
 
 #### 4.2.1 任务级项目规则到达方式：G6 已裁，上一稿 A/B/C 候选作废
 
-裁定即答案：**项目规则经 cwd 自动加载就是到达方式**。不需要派单前生成新 C 修订（旧候选 A），不需要任务书搬运项目规则内容（旧候选 B），也不需要在 C 内预置多项目条目（旧候选 C）——三者都是在「cwd 不提供配置」前提下的补偿设计，前提被裁定取消后失去存在理由。同一 N 跨 harness-bridge/kanban/mfu 工作时，项目规则随各仓 cwd 自然切换，C（个性）保持不变；「跨仓规则残留」不再是配置渠道要解的问题，因为规则本来就不进入身份层。
+裁定即答案：**项目规则经 cwd 自动加载就是到达方式**。不需要派单前生成新 C 修订（旧候选 A），不需要任务书搬运项目规则内容（旧候选 B），也不需要在 C 内预置多项目条目（旧候选 C）——三者都是在「cwd 不提供配置」前提下的补偿设计，前提被裁定取消后失去存在理由。同一 N 跨 mobe/kanban/mfu 工作时，项目规则随各仓 cwd 自然切换，C（个性）保持不变；「跨仓规则残留」不再是配置渠道要解的问题，因为规则本来就不进入身份层。
 
 **对 PAC `dispatch-fix` 的影响归零**：现派发流程「worker 读仓内 CLAUDE.md 与 skills」正是裁定后的正确行为。上一稿提议的必填规则交付方式、材料清单、C 修订回执等概念字段**全部撤回**，模板不需要为规则到达新增任何字段；派发者的职责表现为选定 cwd（仓/工作树）并在任务书中说明组合意图。本单不改 HQ 模板，也不再要求未来改。
 
@@ -221,7 +221,7 @@ daemon 必需的网络工具/通信设置属于受信运行注入，不让 C 覆
 | intg/agent-identity | **保留作参考，P1 移植后关** | P1承接者逐项移植/验收后交 owner 关闭，不提前认为已移植 |
 | intg/agent-identity-config | **已被部分吸收（读数更新）**：其单路径文档已摘入 dev（#512，6dc3fa53）且 G6 适用面更正已完成（AGENTHOME5 核验，见 §4.2）；单源裁定适用面经 G6 修正为个性配置层（§4.2）；代码（parser/manifest）仍留作 P1 参考 | 代码移植属后续实施单；本文不再列「现在摘取」为待办 |
 
-**G1 的处置决策已闭合，不等于后续移植/摘文档/关闭已完成。本单不删除任何远端分支。** 若搬代码，基线取源再与实施时 dev 对齐。旧 `src/h2b/` 与现 `src/hyprial/` 不以字符串替换视为集成完成，检查合并产物的真实调用与测试量尺。本稿不授权恢复四个旧整树。
+**G1 的处置决策已闭合，不等于后续移植/摘文档/关闭已完成。本单不删除任何远端分支。** 若搬代码，基线取源再与实施时 dev 对齐。旧 `src/h2b/` 与现 `src/mobe/` 不以字符串替换视为集成完成，检查合并产物的真实调用与测试量尺。本稿不授权恢复四个旧整树。
 
 ## 6. 发布前迁移：显式清单、单权威，不写 fallback 兼容代码
 

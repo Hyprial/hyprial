@@ -16,7 +16,7 @@
 #   uploads.  Result artifacts contain only suite-results/ and suite-ledger/.
 # - windows-suite-summary downloads all available artifacts and validates every required
 #   leg named in plan-manifest.json so a missing or aborted leg fails closed.
-# - 2026-11-27: every test leg imports hyprial._core.actors right after uv sync and
+# - 2026-11-27: every test leg imports mobe._core.actors right after uv sync and
 #   requires ENGINE_ABI_VERSION == 1, because restoring an empty native bundle does not
 #   fail and the waves would otherwise run without the native module.
 # - 2026-12-03: every wave runner step launches through
@@ -118,7 +118,7 @@ jobs:
       - name: Build the editable native module
         timeout-minutes: 20
         env:
-          HYPRIAL_BUILD_NATIVE: "1"
+          MOBE_BUILD_NATIVE: "1"
         run: |
           uv sync --locked --python $env:PYTHON_VERSION --extra test
           $code = $LASTEXITCODE
@@ -127,12 +127,12 @@ jobs:
         run: |
           $out = "$env:RUNNER_TEMP\suite-native-bundle"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
-          $modules = Get-ChildItem -Path "src\hyprial\_core" -Filter "actors*.pyd" -ErrorAction Stop
-          if (-not $modules) { throw "missing actors*.pyd in src\hyprial\_core" }
+          $modules = Get-ChildItem -Path "src\mobe\_core" -Filter "actors*.pyd" -ErrorAction Stop
+          if (-not $modules) { throw "missing actors*.pyd in src\mobe\_core" }
           Copy-Item -Path $modules.FullName -Destination $out -Force
-          Copy-Item -Path "src\hyprial\_core\actors.stamp.json" -Destination $out -Force -ErrorAction Stop
-          if (Test-Path "src\hyprial\_core\tailcat.exe") {
-            Copy-Item -Path "src\hyprial\_core\tailcat.exe" -Destination $out -Force
+          Copy-Item -Path "src\mobe\_core\actors.stamp.json" -Destination $out -Force -ErrorAction Stop
+          if (Test-Path "src\mobe\_core\tailcat.exe") {
+            Copy-Item -Path "src\mobe\_core\tailcat.exe" -Destination $out -Force
           }
       - name: Upload editable native bundle
         id: upload-editable-native
@@ -175,8 +175,8 @@ jobs:
           path: ${{ runner.temp }}/suite-in/native
       - name: Restore editable native bundle
         run: |
-          New-Item -ItemType Directory -Force -Path "src\hyprial\_core" | Out-Null
-          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\hyprial\_core" -Force
+          New-Item -ItemType Directory -Force -Path "src\mobe\_core" | Out-Null
+          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\mobe\_core" -Force
       - name: Install the editable test environment
         timeout-minutes: 20
         run: |
@@ -187,7 +187,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          .venv\Scripts\python.exe -c "import hyprial._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
+          .venv\Scripts\python.exe -c "import mobe._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
           $code = $LASTEXITCODE
           exit $code
       - name: Run tier 2 shard waves
@@ -237,8 +237,8 @@ jobs:
           path: ${{ runner.temp }}/suite-in/native
       - name: Restore editable native bundle
         run: |
-          New-Item -ItemType Directory -Force -Path "src\hyprial\_core" | Out-Null
-          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\hyprial\_core" -Force
+          New-Item -ItemType Directory -Force -Path "src\mobe\_core" | Out-Null
+          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\mobe\_core" -Force
       - name: Install the editable test environment
         timeout-minutes: 20
         run: |
@@ -249,7 +249,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          .venv\Scripts\python.exe -c "import hyprial._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
+          .venv\Scripts\python.exe -c "import mobe._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
           $code = $LASTEXITCODE
           exit $code
       - name: Run targets waves
@@ -298,8 +298,8 @@ jobs:
           path: ${{ runner.temp }}/suite-in/native
       - name: Restore editable native bundle
         run: |
-          New-Item -ItemType Directory -Force -Path "src\hyprial\_core" | Out-Null
-          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\hyprial\_core" -Force
+          New-Item -ItemType Directory -Force -Path "src\mobe\_core" | Out-Null
+          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\mobe\_core" -Force
       - name: Install the editable test environment
         timeout-minutes: 20
         run: |
@@ -310,7 +310,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          .venv\Scripts\python.exe -c "import hyprial._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
+          .venv\Scripts\python.exe -c "import mobe._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
           $code = $LASTEXITCODE
           exit $code
       - name: Run tier1-next waves
@@ -359,8 +359,8 @@ jobs:
           path: ${{ runner.temp }}/suite-in/native
       - name: Restore editable native bundle
         run: |
-          New-Item -ItemType Directory -Force -Path "src\hyprial\_core" | Out-Null
-          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\hyprial\_core" -Force
+          New-Item -ItemType Directory -Force -Path "src\mobe\_core" | Out-Null
+          Copy-Item -Path "$env:RUNNER_TEMP\suite-in\native\*" -Destination "src\mobe\_core" -Force
       - name: Create the x64 emulated environment
         run: |
           uv venv --python cpython-3.12-windows-x86_64
@@ -376,7 +376,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          .venv\Scripts\python.exe -c "import hyprial._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
+          .venv\Scripts\python.exe -c "import mobe._core.actors as m; assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"
           $code = $LASTEXITCODE
           exit $code
       - name: Run arm-next waves

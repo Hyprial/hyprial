@@ -1,6 +1,6 @@
 """A start that outlives the CLI's own readiness window, and honest deadlines.
 
-Measured on a real host (2026-11-21, heavy unrelated load): ``hyprial daemon
+Measured on a real host (2026-11-21, heavy unrelated load): ``mobe daemon
 start --json`` answered ``DAEMON_START_TIMEOUT`` (rc 1) after its own 30 s idle
 window while the unit was running and the daemon was still in a startup phase
 that took 107 s; the status meanwhile read ``running: true``, a pid,

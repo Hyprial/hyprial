@@ -1,7 +1,7 @@
 """The C2 legacy agent.secret.* adapter on the real owner service (contract §8.1, §8.4)."""
 from __future__ import annotations
 
-from hyprial.daemon.impl.provider_keys import legacy, storage
+from mobe.daemon.impl.provider_keys import legacy, storage
 
 from ..conftest import NOW, OTHER_SECRET, SECRET
 

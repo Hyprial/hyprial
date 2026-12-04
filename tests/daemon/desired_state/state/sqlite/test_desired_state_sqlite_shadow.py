@@ -9,17 +9,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import (
+from mobe.daemon.impl.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,
     PendingSessionAgentEffect,
 )
 
-from hyprial.kernel import DesiredStateError, HarnessLaunchSpec
-from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel import DesiredStateError, HarnessLaunchSpec
+from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.kernel import LifecycleMutationRequest
 
 # Must match the canonical encoding used for composite shadow columns; the
 # options are restated here on purpose so this file stays independently
@@ -323,7 +323,7 @@ def _populate(store: DesiredStateStore) -> str:
             idle_timeout_seconds=30.0,
             containerized=True,
             pinned_owner="owner-1",
-            container_image="hyprial-worker:latest",
+            container_image="mobe-worker:latest",
             model_provider="openai",
             model="gpt-5.2",
         )

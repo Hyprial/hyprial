@@ -6,19 +6,19 @@
 # 结构化入参没有承诺支持 stream ⇒ 部署后必须当场测；不支持就切 §9-C
 # （HTTP provider-native 端点 + Access 服务令牌）。
 #
-# ⚠️ 前提：令牌必须是**成员的 Casdoor 访问令牌**（`hyprial login` 那套身份）。
+# ⚠️ 前提：令牌必须是**成员的 Casdoor 访问令牌**（`mobe login` 那套身份）。
 #    ⛔ 不是 CF API key —— 本 Worker 验的是 RS256 签名 + iss + aud，CF key 一律 401，
 #    而那个 401 是"用错凭据"，不是"验签坏了"。两者别混。
 # ⛔ 令牌只从环境变量读（不进 argv、不进日志、本脚本不回显）。
 #
 # 用法：
-#   HYPRIAL_TOKEN='<Casdoor 访问令牌>' ./probe.sh [base-url]
-#   可选： HYPRIAL_MODEL='anthropic/claude-sonnet-4.6'
+#   MOBE_TOKEN='<Casdoor 访问令牌>' ./probe.sh [base-url]
+#   可选： MOBE_MODEL='anthropic/claude-sonnet-4.6'
 set -euo pipefail
 
 BASE="${1:-https://model.hyprial.ai}"
-TOKEN="${HYPRIAL_TOKEN:?need HYPRIAL_TOKEN: a member Casdoor access token (NOT a CF API key)}"
-MODEL="${HYPRIAL_MODEL:-anthropic/claude-sonnet-4.6}"
+TOKEN="${MOBE_TOKEN:?need MOBE_TOKEN: a member Casdoor access token (NOT a CF API key)}"
+MODEL="${MOBE_MODEL:-anthropic/claude-sonnet-4.6}"
 
 hr() { printf '\n=== %s ===\n' "$1"; }
 

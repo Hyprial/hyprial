@@ -12,7 +12,7 @@ Replacements:
 - Write a binding: `agent.cell.update` (CAS on `expectedRevision`) adding or
   removing the agent cell's `role: "adapter"` member, whose
   `cell.members.<ref>.adapter` names the local adapter configuration; CLI:
-  `hyprial agent cell show|apply`.
+  `mobe agent cell show|apply`.
 - Conditional-write semantics: the cell revision CAS (`expectedRevision`)
   replaces `expectedActor`; a stale expectation returns `INVALID_ARGUMENT`
   carrying `expected`/`current`.

@@ -14,15 +14,15 @@ import json
 import sqlite3
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.authority.read import InboxReadProjection
-from hyprial.daemon.impl.delivery.retention import BODY_COLUMNS, BODY_TABLES
-from hyprial.kernel import MessageClass, mint_cell_id, mint_thread_id
+from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
+from mobe.daemon.impl.delivery.retention import BODY_COLUMNS, BODY_TABLES
+from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 THREAD = mint_thread_id(b"envelope-storage-thread")
 CELL = mint_cell_id(b"envelope-storage-cell")

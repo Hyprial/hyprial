@@ -236,12 +236,12 @@ describe('settings convergence under fixture capabilities', () => {
     const user = userEvent.setup({ delay: null });
     render(<App initialState={demoFixtureState()} capabilitiesFactory={(dispatch) => demoFixtureCapabilities(dispatch, { accountLoginScenario: 'disabled' })} />);
     await openSettingsViaMenu(user);
-    const login = await screen.findByRole('button', { name: '登录 Hyprial' });
+    const login = await screen.findByRole('button', { name: '登录 mobe' });
     expect(login).toBeEnabled();
     expect(screen.getByRole('button', { name: '刷新账号状态' })).toBeEnabled();
     await user.click(login);
     expectUnavailableToast('登录暂不可用。');
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
   });
 
   it('initializes provider fixtures without injecting provider controls into settings', async () => {
@@ -276,7 +276,7 @@ describe('settings convergence under fixture capabilities', () => {
     await user.click(screen.getByRole('button', { name: '退出本机登录' }));
     await user.click(screen.getByRole('button', { name: '确认退出' }));
     expect(await screen.findByText('本机退出已确认')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: '登录 mobe' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: /^设备$/ }));
     await waitFor(() => expect(screen.queryByText('preview-daemon')).not.toBeInTheDocument());
     await user.click(await screen.findByRole('button', { name: '初始化当前设备' }));

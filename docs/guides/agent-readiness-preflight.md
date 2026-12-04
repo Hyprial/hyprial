@@ -1,13 +1,13 @@
 # Agent 启动前只读就绪检查
 
-`hyprial agent readiness` 在任务启动前，用**该 agent 实际会收到的 HOME/XDG/PATH**
+`mobe agent readiness` 在任务启动前，用**该 agent 实际会收到的 HOME/XDG/PATH**
 检查工具、命令权限、Forgejo 身份引用和配置版本。它不创建 home、不写 settings 或
 投影、不改变权限、不重启 daemon/agent、不中断活动回合。
 
 ```sh
-hyprial agent readiness <name> --role developer
-hyprial agent readiness <name> --role pac --json
-hyprial agent readiness <name> --role developer \
+mobe agent readiness <name> --role developer
+mobe agent readiness <name> --role pac --json
+mobe agent readiness <name> --role developer \
   --tool git=/absolute/bin/git --work-path /absolute/workspace \
   --forgejo-identity --expect-login <declared-login> --json
 ```
@@ -75,7 +75,7 @@ JSON 顶层还包含 `configRevision`、`publishedRevisions`、`reloadRequired`�
 | 角色 | 必需工具 | env-key 白名单 | 说明 |
 | --- | --- | --- | --- |
 | `developer` | `git`, `fj` | 空 | 仓库工作区；Forgejo 身份仅在显式 opt-in 时检查 |
-| `pac` | `git`, `hyprial` | 空 | PAC 入口/工作流须显式声明；短命令授权不覆盖绝对入口 |
+| `pac` | `git`, `mobe` | 空 | PAC 入口/工作流须显式声明；短命令授权不覆盖绝对入口 |
 
 模板只含用户选择的能力，不默认放开所有 Bash，不设置 `bypassPermissions`，不授予
 sudo、生产重启、删除或凭据扩权。额外工具只能通过 `--tool` 显式声明。生产角色模板

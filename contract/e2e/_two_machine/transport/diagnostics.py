@@ -54,14 +54,14 @@ def capture_failure(ports, label: str = "failure") -> Path:
     """
 
     stamp = ports.datetime.now(ports.UTC).strftime("%Y%m%dT%H%M%SZ")
-    # #131⑤: under CI (HYPRIAL_E2E_ROOT / HYPRIAL_E2E_ARTIFACTS set) evidence must
+    # #131⑤: under CI (MOBE_E2E_ROOT / MOBE_E2E_ARTIFACTS set) evidence must
     # land in the run-scoped artifact store — the one the collect step
     # inventories and the success()-only cleanup preserves on failure.  The
     # hardcoded /tmp channel was invisible to collection, so the gate read
     # "no E2E failure artifacts preserved" while the scene sat in /tmp all
     # along.  Standalone runs keep the legacy /tmp channel (host-persistent,
     # age-swept by #69, never touched by CI cleanup).
-    if ports.os.environ.get("HYPRIAL_E2E_ARTIFACTS") or ports.os.environ.get("HYPRIAL_E2E_ROOT"):
+    if ports.os.environ.get("MOBE_E2E_ARTIFACTS") or ports.os.environ.get("MOBE_E2E_ROOT"):
         failure_dir = ports.artifacts_root() / f"{ports.PREFIX}-{label}-{stamp}"
     else:
         failure_dir = ports.Path("/tmp") / f"{ports.PREFIX}-{label}-{stamp}"

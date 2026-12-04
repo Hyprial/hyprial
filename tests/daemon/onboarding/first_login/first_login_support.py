@@ -16,12 +16,12 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.identity import (
+from mobe.identity import (
     DeviceRecord,
     IdentityPublicState,
     write_device_record,
 )
-from hyprial.kernel import DaemonRequestError, RequestPortError, daemon_request_once
+from mobe.kernel import DaemonRequestError, RequestPortError, daemon_request_once
 from tests.daemon.onboarding.wire.wire_support import (
     OWNER,
     ControlledIdentity,
@@ -29,8 +29,8 @@ from tests.daemon.onboarding.wire.wire_support import (
     gateway_options,
 )
 
-DRIVER_THREAD = "hyprial-first-login"
-WIRE_THREAD = "hyprial-bootstrap-wire-client"
+DRIVER_THREAD = "mobe-first-login"
+WIRE_THREAD = "mobe-bootstrap-wire-client"
 PROJECTION_THREADS = (DRIVER_THREAD, WIRE_THREAD)
 
 

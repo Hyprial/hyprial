@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys.storage import gate
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.provider_keys.storage import gate
+from mobe.identity import ProviderKeys
+from mobe.kernel import ipc_errors
 
 
 def _settings(home: Path, text: str) -> Path:
@@ -85,7 +85,7 @@ def test_unreadable_settings_fails_closed(tmp_path: Path) -> None:
 
 
 def test_no_environment_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("HYPRIAL_PROVIDER_KEYS_AUTHORITY", "HYPRIAL_PROVIDER_KEYS", "PROVIDER_KEYS_AUTHORITY"):
+    for name in ("MOBE_PROVIDER_KEYS_AUTHORITY", "MOBE_PROVIDER_KEYS", "PROVIDER_KEYS_AUTHORITY"):
         monkeypatch.setenv(name, "owner-keys")
     assert gate.authority(tmp_path) == "legacy"
     assert not [name for name in vars(gate) if "write" in name.lower() or "set" in name.lower()]

@@ -1,4 +1,4 @@
-"""Shared fakes for the ``hyprial message conversation|history`` CLI tests.
+"""Shared fakes for the ``mobe message conversation|history`` CLI tests.
 
 The daemon request port is replaced by a scripted fake: each test names the
 answers per method and reads back the exact calls, so the tests pin which
@@ -15,10 +15,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.identity import WorkerSessionBinding
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry as entry
+from mobe.identity import WorkerSessionBinding
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry as entry
 
 OWNER = "op"
 OPERATOR = f"user:{OWNER}"
@@ -67,7 +67,7 @@ def record(
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     monkeypatch.setattr(entry, "worker_session_binding", lambda: binding)
-    monkeypatch.setenv("HYPRIAL_OWNER", OWNER)
+    monkeypatch.setenv("MOBE_OWNER", OWNER)
     return calls
 
 

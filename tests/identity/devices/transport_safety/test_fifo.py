@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.identity import write_device_record
+from mobe.identity import write_device_record
 from tests.identity.devices.test_transport_credential import _device_record, _stage
 from tests.identity.devices.transport_safety.inventory import inventory
 

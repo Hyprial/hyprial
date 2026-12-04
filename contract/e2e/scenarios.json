@@ -1,5 +1,5 @@
 {
-  "schema": "hyprial-e2e-scenarios/v1",
+  "schema": "mobe-e2e-scenarios/v1",
   "execution_status": "twenty documented scenarios with twenty standalone runners",
   "scenarios": [
     {
@@ -44,30 +44,30 @@
         "every exit removes owned daemon and relay containers, private network and labeled volumes"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/inbox/**",
-        "src/hyprial/daemon/impl/delivery/**",
-        "src/hyprial/daemon/impl/transport/**",
-        "src/hyprial/daemon/impl/harnesses/**",
-        "src/hyprial/identity/impl/agents/**",
-        "src/hyprial/shell/impl/cli/commands/message/**",
-        "src/hyprial/shell/impl/cli/commands/agent/**",
+        "src/mobe/daemon/impl/inbox/**",
+        "src/mobe/daemon/impl/delivery/**",
+        "src/mobe/daemon/impl/transport/**",
+        "src/mobe/daemon/impl/harnesses/**",
+        "src/mobe/identity/impl/agents/**",
+        "src/mobe/shell/impl/cli/commands/message/**",
+        "src/mobe/shell/impl/cli/commands/agent/**",
         "contract/wire/**",
         "contract/e2e/_two_machine/**",
         "contract/e2e/_image_inputs.py",
         "contract/e2e/run-two-machine-roundtrip.py",
         "contract/e2e/docker/**",
-        "sidecar/hyprial-tailcat/**",
-        "src/hyprial/daemon/impl/network/tailcat/**",
-        "src/hyprial/daemon/impl/forwarding/**",
-        "src/hyprial/daemon/impl/forwarding_config.py",
-        "src/hyprial/daemon/impl/application/netendpoints/**",
-        "src/hyprial/daemon/impl/application/wiring/transport.py",
-        "src/hyprial/daemon/impl/org/network/**",
-        "src/hyprial/daemon/impl/orgfs/**",
-        "src/hyprial/daemon/impl/desired_state/**",
-        "src/hyprial/identity/impl/device/**",
-        "src/hyprial/identity/impl/org_directory/**",
-        "src/hyprial/shell/impl/cli/commands/org/**",
+        "sidecar/mobe-tailcat/**",
+        "src/mobe/daemon/impl/network/tailcat/**",
+        "src/mobe/daemon/impl/forwarding/**",
+        "src/mobe/daemon/impl/forwarding_config.py",
+        "src/mobe/daemon/impl/application/netendpoints/**",
+        "src/mobe/daemon/impl/application/wiring/transport.py",
+        "src/mobe/daemon/impl/org/network/**",
+        "src/mobe/daemon/impl/orgfs/**",
+        "src/mobe/daemon/impl/desired_state/**",
+        "src/mobe/identity/impl/device/**",
+        "src/mobe/identity/impl/org_directory/**",
+        "src/mobe/shell/impl/cli/commands/org/**",
         "pyproject.toml",
         "uv.lock",
         "VERSION"
@@ -88,12 +88,12 @@
         "system notice remains across list calls until recipient ACK, then disappears"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/inbox/**",
-        "src/hyprial/daemon/impl/delivery/**",
-        "src/hyprial/daemon/impl/lifecycle/**",
-        "src/hyprial/daemon/impl/session_actor/**",
-        "src/hyprial/kernel/impl/actor_runtime/**",
-        "src/hyprial/shell/impl/cli/commands/daemon/**",
+        "src/mobe/daemon/impl/inbox/**",
+        "src/mobe/daemon/impl/delivery/**",
+        "src/mobe/daemon/impl/lifecycle/**",
+        "src/mobe/daemon/impl/session_actor/**",
+        "src/mobe/kernel/impl/actor_runtime/**",
+        "src/mobe/shell/impl/cli/commands/daemon/**",
         "contract/daemon-lifecycle/**"
       ]
     },
@@ -113,9 +113,9 @@
         "unbind via cell apply survives restart"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/adapters/**",
-        "src/hyprial/daemon/impl/cells/adapter_routing/**",
-        "src/hyprial/shell/impl/cli/commands/agent/cell/**",
+        "src/mobe/daemon/impl/adapters/**",
+        "src/mobe/daemon/impl/cells/adapter_routing/**",
+        "src/mobe/shell/impl/cli/commands/agent/cell/**",
         "contract/adapter-pins/**",
         "contract/e2e/_fake_lark*.py"
       ]
@@ -143,10 +143,10 @@
         "a blocked run is loud, diagnosable, and exits non-zero"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/adapters/lark/**",
-        "src/hyprial/daemon/impl/route_registration/**",
-        "src/hyprial/daemon/impl/inbox/**",
-        "src/hyprial/shell/impl/cli/commands/adapter/**",
+        "src/mobe/daemon/impl/adapters/lark/**",
+        "src/mobe/daemon/impl/route_registration/**",
+        "src/mobe/daemon/impl/inbox/**",
+        "src/mobe/shell/impl/cli/commands/adapter/**",
         "contract/adapters/**",
         "contract/wire/**",
         "contract/e2e/feishu/**"
@@ -171,12 +171,12 @@
       "covers": [
         "pyproject.toml",
         "uv.lock",
-        "src/hyprial/gui_build_hook.py",
-        "src/hyprial/shell/impl/packaging/**",
-        "src/hyprial/shell/impl/upgrade_bootstrap.py",
-        "src/hyprial/shell/impl/cli/commands/init/**",
-        "src/hyprial/shell/impl/cli/commands/upgrade/**",
-        "src/hyprial/daemon/impl/updates/**",
+        "src/mobe/gui_build_hook.py",
+        "src/mobe/shell/impl/packaging/**",
+        "src/mobe/shell/impl/upgrade_bootstrap.py",
+        "src/mobe/shell/impl/cli/commands/init/**",
+        "src/mobe/shell/impl/cli/commands/upgrade/**",
+        "src/mobe/daemon/impl/updates/**",
         "scripts/build/**",
         "scripts/ci/ci-ensure-*.sh",
         "crates/**",
@@ -201,11 +201,11 @@
         "Claude restart generates a fresh session ID"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/harnesses/**",
-        "src/hyprial/daemon/impl/session_actor/**",
-        "src/hyprial/identity/impl/agents/**",
-        "src/hyprial/identity/impl/provider_auth/**",
-        "src/hyprial/shell/impl/cli/commands/agent/**",
+        "src/mobe/daemon/impl/harnesses/**",
+        "src/mobe/daemon/impl/session_actor/**",
+        "src/mobe/identity/impl/agents/**",
+        "src/mobe/identity/impl/provider_auth/**",
+        "src/mobe/shell/impl/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/_resident_evidence.py",
         "contract/e2e/_deepseek.py"
@@ -226,10 +226,10 @@
         "daemon restart restores all four online"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/adapters/**",
-        "src/hyprial/daemon/impl/desired_state/**",
-        "src/hyprial/daemon/impl/lifecycle/**",
-        "src/hyprial/shell/impl/cli/commands/adapter/**",
+        "src/mobe/daemon/impl/adapters/**",
+        "src/mobe/daemon/impl/desired_state/**",
+        "src/mobe/daemon/impl/lifecycle/**",
+        "src/mobe/shell/impl/cli/commands/adapter/**",
         "contract/daemon-lifecycle/adapter-model.md",
         "contract/e2e/_fake_lark*.py"
       ]
@@ -250,10 +250,10 @@
       "gate": "gating",
       "layer": 2,
       "covers": [
-        "src/hyprial/daemon/impl/harnesses/**",
-        "src/hyprial/daemon/impl/session_actor/**",
-        "src/hyprial/identity/impl/worker_session.py",
-        "src/hyprial/shell/impl/cli/commands/agent/**",
+        "src/mobe/daemon/impl/harnesses/**",
+        "src/mobe/daemon/impl/session_actor/**",
+        "src/mobe/identity/impl/worker_session.py",
+        "src/mobe/shell/impl/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/fixtures/cc-channel-contract-probe.py"
       ]
@@ -272,9 +272,9 @@
         "every retired init onboarding command and old step id exits 2 with no business result"
       ],
       "covers": [
-        "src/hyprial/shell/impl/cli/commands/init/**",
-        "src/hyprial/shell/impl/cli/commands/login/**",
-        "src/hyprial/shell/impl/cli/runtime/registration.py"
+        "src/mobe/shell/impl/cli/commands/init/**",
+        "src/mobe/shell/impl/cli/commands/login/**",
+        "src/mobe/shell/impl/cli/runtime/registration.py"
       ]
     },
     {
@@ -289,7 +289,7 @@
         "the installed public registry retains each original agent_id across URI migration and supplies current canonical entity addresses independently of session telemetry",
         "configured adapters online and recorded in desired state",
         "interactive session registers and is visible",
-        "hyprial upgrade resolves the v0.4.0 tag, reports its exact commit, and automatically restarts the running deployment",
+        "mobe upgrade resolves the v0.4.0 tag, reports its exact commit, and automatically restarts the running deployment",
         "on the upgraded deployment, explicit updateTrack resolves the movable stable tag as a daemon-quiet no-op and a missing track tag fails UPGRADE_CHECK_FAILED without fallback",
         "upgrade reports the old and fresh daemon PID plus package version before and after restart",
         "connectors recover online with fresh worker PIDs after the upgrade",
@@ -297,33 +297,33 @@
         "in-flight messages survive with stable messageId, fresh deliveryId, FIFO, and no replay after ack"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/updates/**",
-        "src/hyprial/daemon/impl/upgrade/**",
-        "src/hyprial/daemon/impl/desired_state/**",
-        "src/hyprial/daemon/impl/inbox/**",
-        "src/hyprial/daemon/impl/session_actor/**",
-        "src/hyprial/daemon/impl/application/actors/agents_registry.py",
-        "src/hyprial/daemon/impl/application/actors/address_admission.py",
-        "src/hyprial/daemon/impl/application/actors/sessions/registry.py",
-        "src/hyprial/daemon/impl/application/messaging/visibility.py",
-        "src/hyprial/daemon/impl/application/messaging/status/views.py",
-        "src/hyprial/daemon/impl/operations/session_ports.py",
-        "src/hyprial/daemon/impl/mcp/channel/**",
-        "src/hyprial/daemon/impl/mcp/server.py",
-        "src/hyprial/daemon/impl/inbox_watch.py",
-        "src/hyprial/daemon/impl/forwarding_config.py",
-        "src/hyprial/identity/impl/agents/registry/**",
-        "src/hyprial/identity/impl/agents/addressing.py",
-        "src/hyprial/identity/impl/identity_transaction.py",
-        "src/hyprial/identity/interface.py",
-        "src/hyprial/identity/__init__.py",
-        "src/hyprial/kernel/impl/manysys/fs/file_lock.py",
-        "src/hyprial/kernel/interface.py",
-        "src/hyprial/kernel/__init__.py",
-        "src/hyprial/shell/impl/cli/commands/upgrade/**",
-        "src/hyprial/shell/impl/cli/commands/common/daemon_start.py",
-        "src/hyprial/shell/impl/cli/commands/common/pending_restart.py",
-        "src/hyprial/shell/impl/upgrade_bootstrap.py",
+        "src/mobe/daemon/impl/updates/**",
+        "src/mobe/daemon/impl/upgrade/**",
+        "src/mobe/daemon/impl/desired_state/**",
+        "src/mobe/daemon/impl/inbox/**",
+        "src/mobe/daemon/impl/session_actor/**",
+        "src/mobe/daemon/impl/application/actors/agents_registry.py",
+        "src/mobe/daemon/impl/application/actors/address_admission.py",
+        "src/mobe/daemon/impl/application/actors/sessions/registry.py",
+        "src/mobe/daemon/impl/application/messaging/visibility.py",
+        "src/mobe/daemon/impl/application/messaging/status/views.py",
+        "src/mobe/daemon/impl/operations/session_ports.py",
+        "src/mobe/daemon/impl/mcp/channel/**",
+        "src/mobe/daemon/impl/mcp/server.py",
+        "src/mobe/daemon/impl/inbox_watch.py",
+        "src/mobe/daemon/impl/forwarding_config.py",
+        "src/mobe/identity/impl/agents/registry/**",
+        "src/mobe/identity/impl/agents/addressing.py",
+        "src/mobe/identity/impl/identity_transaction.py",
+        "src/mobe/identity/interface.py",
+        "src/mobe/identity/__init__.py",
+        "src/mobe/kernel/impl/manysys/fs/file_lock.py",
+        "src/mobe/kernel/interface.py",
+        "src/mobe/kernel/__init__.py",
+        "src/mobe/shell/impl/cli/commands/upgrade/**",
+        "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
+        "src/mobe/shell/impl/cli/commands/common/pending_restart.py",
+        "src/mobe/shell/impl/upgrade_bootstrap.py",
         "scripts/build/**",
         "pyproject.toml",
         "uv.lock",
@@ -356,10 +356,10 @@
         "real App creation requires a human device-authorization approval and is BLOCKED without one"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/adapters/lark/**",
-        "src/hyprial/daemon/impl/onboarding/**",
-        "src/hyprial/identity/impl/adapter_contracts/**",
-        "src/hyprial/shell/impl/cli/commands/adapter/**",
+        "src/mobe/daemon/impl/adapters/lark/**",
+        "src/mobe/daemon/impl/onboarding/**",
+        "src/mobe/identity/impl/adapter_contracts/**",
+        "src/mobe/shell/impl/cli/commands/adapter/**",
         "contract/lark-authorization/**"
       ]
     },
@@ -381,10 +381,10 @@
         "Codex restart resumes the same app-server thread (persisted threadId; #147)"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/harnesses/codex/**",
-        "src/hyprial/daemon/impl/session_actor/**",
-        "src/hyprial/identity/impl/agents/**",
-        "src/hyprial/shell/impl/cli/commands/agent/**",
+        "src/mobe/daemon/impl/harnesses/codex/**",
+        "src/mobe/daemon/impl/session_actor/**",
+        "src/mobe/identity/impl/agents/**",
+        "src/mobe/shell/impl/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/_runner_shared/**"
       ]
@@ -417,17 +417,17 @@
         "attachment-bearing harness_reply remains explicitly unsupported: message.reply resourcePaths fails loudly with MESSAGE_REPLY_RESOURCES_UNSUPPORTED before lookup or acknowledgement and queues no reply",
         "the user receives the agent's reply as a native Lark message in the same DM, correlated to the original inbound message",
         "the bridged reply records terminal fetched/ACK_RECEIVED held by the sender daemon",
-        "hyprial agent stop terminates the worker, removes it from desired state, and withdraws its registration while the agent record persists offline",
+        "mobe agent stop terminates the worker, removes it from desired state, and withdraws its registration while the agent record persists offline",
         "a downed worker stays down across a daemon restart while desired workers revive (no resurrection)",
         "no App secret byte and no raw native identifier is emitted"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/harnesses/**",
-        "src/hyprial/daemon/impl/session_actor/**",
-        "src/hyprial/daemon/impl/desired_state/**",
-        "src/hyprial/daemon/impl/adapters/**",
-        "src/hyprial/identity/impl/agents/**",
-        "src/hyprial/shell/impl/cli/commands/agent/**",
+        "src/mobe/daemon/impl/harnesses/**",
+        "src/mobe/daemon/impl/session_actor/**",
+        "src/mobe/daemon/impl/desired_state/**",
+        "src/mobe/daemon/impl/adapters/**",
+        "src/mobe/identity/impl/agents/**",
+        "src/mobe/shell/impl/cli/commands/agent/**",
         "contract/workers/**",
         "contract/e2e/_harness_lifecycle/**"
       ]
@@ -452,11 +452,11 @@
         "workflow list contains the run; cancel on a finished run is a stable error"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/pac/**",
-        "src/hyprial/biz/impl/workflow/**",
-        "src/hyprial/daemon/impl/harnesses/**",
-        "src/hyprial/shell/impl/cli/commands/workflow/**",
-        "src/hyprial/shell/impl/cli/commands/work/**",
+        "src/mobe/daemon/impl/pac/**",
+        "src/mobe/biz/impl/workflow/**",
+        "src/mobe/daemon/impl/harnesses/**",
+        "src/mobe/shell/impl/cli/commands/workflow/**",
+        "src/mobe/shell/impl/cli/commands/work/**",
         "contract/pac/**",
         "contract/work-items/**",
         "contract/e2e/run-pac-workflow-unified.py",
@@ -473,16 +473,16 @@
       "assertions": [
         "remote canonical-but-unregistered ghost queues durably",
         "offline holds consume zero retry attempts",
-        "C3 core: the ghost never appears in hyprial message targets after live retries",
+        "C3 core: the ghost never appears in mobe message targets after live retries",
         "the retired attempt cap cannot terminalize mail; TTL_EXPIRED occurs once and stops work",
         "prune clears bare host rows (UNDELIVERABLE_SCHEME) and local unregistered ghosts (TARGET_UNRESOLVABLE)",
         "prune keeps a registered-but-offline agent's entry",
         "targets stay ghost-free after retry-death and prune"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/inbox/**",
-        "src/hyprial/daemon/impl/delivery/**",
-        "src/hyprial/shell/impl/cli/commands/message/**",
+        "src/mobe/daemon/impl/inbox/**",
+        "src/mobe/daemon/impl/delivery/**",
+        "src/mobe/shell/impl/cli/commands/message/**",
         "contract/inbox-watch/**",
         "contract/daemon-request/**"
       ]
@@ -505,10 +505,10 @@
         "owned daemon cleanup precedes PASS"
       ],
       "covers": [
-        "src/hyprial/biz/impl/routine/**",
-        "src/hyprial/daemon/impl/pac/**",
-        "src/hyprial/shell/impl/cli/commands/routine/**",
-        "src/hyprial/shell/impl/cli/commands/workflow/**",
+        "src/mobe/biz/impl/routine/**",
+        "src/mobe/daemon/impl/pac/**",
+        "src/mobe/shell/impl/cli/commands/routine/**",
+        "src/mobe/shell/impl/cli/commands/workflow/**",
         "contract/pac/**",
         "contract/e2e/_pac_complete_codex.py"
       ]
@@ -531,9 +531,9 @@
         "a poison reply body planted in an inbox changes no flag, notification, or projection"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/pac/**",
-        "src/hyprial/biz/impl/workflow/**",
-        "src/hyprial/shell/impl/cli/commands/workflow/**",
+        "src/mobe/daemon/impl/pac/**",
+        "src/mobe/biz/impl/workflow/**",
+        "src/mobe/shell/impl/cli/commands/workflow/**",
         "contract/pac/**"
       ]
     },
@@ -552,9 +552,9 @@
         "FIRST_WAVE B1/B2-ABSENT/C only; positive actor information and A/D are NOT RUN, not stubbed"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/pac/**",
-        "src/hyprial/biz/impl/workflow/**",
-        "src/hyprial/shell/impl/cli/commands/workflow/**",
+        "src/mobe/daemon/impl/pac/**",
+        "src/mobe/biz/impl/workflow/**",
+        "src/mobe/shell/impl/cli/commands/workflow/**",
         "contract/pac/**",
         "contract/e2e/run-pac-public-events.py"
       ]
@@ -576,14 +576,14 @@
         "neither daemon logs zenoh.lock.wait_exceeded or daemon.maintenance.stalled and PID cleanup is clean"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/orgfs/**",
-        "src/hyprial/daemon/impl/forwarding/**",
-        "src/hyprial/daemon/impl/transport/**",
-        "src/hyprial/shell/impl/cli/commands/fs/**",
+        "src/mobe/daemon/impl/orgfs/**",
+        "src/mobe/daemon/impl/forwarding/**",
+        "src/mobe/daemon/impl/transport/**",
+        "src/mobe/shell/impl/cli/commands/fs/**",
         "contract/orgfs/**",
         "contract/sidecar-tailcat/**",
-        "sidecar/hyprial-tailcat/internal/engine/**",
-        "sidecar/hyprial-tailcat/internal/outbound/**",
+        "sidecar/mobe-tailcat/internal/engine/**",
+        "sidecar/mobe-tailcat/internal/outbound/**",
         "contract/e2e/_orgfs_redial_fixture.py",
         "contract/e2e/_tailcat_isolation.py"
       ]
@@ -601,19 +601,19 @@
         "both nodes' org network directories converge to exactly the two devices",
         "orgfs documents replicate in both directions within bounded time",
         "bob's forwarding endpoints are sidecar-mapped tcp/127.0.0.1 ports his session dials, and alice's Zenoh listener never appears in bob's connect set",
-        "teardown stops only the owned daemons, sidecars, and labrelay; missing HYPRIAL_TAILCAT_BINARY/LABRELAY is BLOCKED, not a skip"
+        "teardown stops only the owned daemons, sidecars, and labrelay; missing MOBE_TAILCAT_BINARY/LABRELAY is BLOCKED, not a skip"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/org/**",
-        "src/hyprial/identity/impl/org_membership/**",
-        "src/hyprial/daemon/impl/orgfs/**",
-        "src/hyprial/daemon/impl/forwarding/**",
-        "src/hyprial/shell/impl/cli/commands/org/**",
+        "src/mobe/daemon/impl/org/**",
+        "src/mobe/identity/impl/org_membership/**",
+        "src/mobe/daemon/impl/orgfs/**",
+        "src/mobe/daemon/impl/forwarding/**",
+        "src/mobe/shell/impl/cli/commands/org/**",
         "contract/org-network/**",
         "contract/sidecar-tailcat/**",
         "contract/tailcat-admission/**",
-        "sidecar/hyprial-tailcat/internal/membership/**",
-        "sidecar/hyprial-tailcat/internal/engine/**"
+        "sidecar/mobe-tailcat/internal/membership/**",
+        "sidecar/mobe-tailcat/internal/engine/**"
       ]
     },
     {
@@ -636,12 +636,12 @@
         "only owned case worker, daemon and sidecar PIDs plus forwarder threads are stopped, with clean teardown on success, failure, timeout and interrupt"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/forwarding/**",
-        "src/hyprial/daemon/impl/transport/**",
-        "src/hyprial/daemon/impl/orgfs/**",
+        "src/mobe/daemon/impl/forwarding/**",
+        "src/mobe/daemon/impl/transport/**",
+        "src/mobe/daemon/impl/orgfs/**",
         "contract/sidecar-tailcat/**",
-        "sidecar/hyprial-tailcat/internal/engine/**",
-        "sidecar/hyprial-tailcat/internal/outbound/**",
+        "sidecar/mobe-tailcat/internal/engine/**",
+        "sidecar/mobe-tailcat/internal/outbound/**",
         "contract/e2e/_tailcat_isolation.py",
         "contract/e2e/_peer_restart_*.py"
       ]
@@ -654,7 +654,7 @@
       "executable": true,
       "real_environment_required": false,
       "assertions": [
-        "the runner builds hyprial-tailcat and the labrelay from this checkout and never uses a production sidecar binary",
+        "the runner builds mobe-tailcat and the labrelay from this checkout and never uses a production sidecar binary",
         "two disposable daemons converge one org directory and acknowledge a baseline message over real sidecars and the loopback labrelay",
         "terminating the dialer's owned sidecar drops its remote slot and the supervisor restores a different sidecar PID on the same fixed endpoint set",
         "the peer's OrgFS directory address remains byte-identical across the drop and return",
@@ -663,12 +663,12 @@
         "a message sent after the return is delivered and acknowledged, and owned process cleanup is clean"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/forwarding/**",
-        "src/hyprial/daemon/impl/transport/**",
-        "src/hyprial/daemon/impl/orgfs/**",
+        "src/mobe/daemon/impl/forwarding/**",
+        "src/mobe/daemon/impl/transport/**",
+        "src/mobe/daemon/impl/orgfs/**",
         "contract/sidecar-tailcat/**",
-        "sidecar/hyprial-tailcat/internal/engine/**",
-        "sidecar/hyprial-tailcat/internal/outbound/**",
+        "sidecar/mobe-tailcat/internal/engine/**",
+        "sidecar/mobe-tailcat/internal/outbound/**",
         "contract/e2e/run-tailcat-org-invite-join.py"
       ]
     },
@@ -688,10 +688,10 @@
         "the exact named test executes without skips and owned engines, clients, sockets and relay close"
       ],
       "covers": [
-        "sidecar/hyprial-tailcat/internal/membership/**",
-        "sidecar/hyprial-tailcat/internal/engine/**",
-        "sidecar/hyprial-tailcat/internal/proto/**",
-        "sidecar/hyprial-tailcat/internal/serve/**",
+        "sidecar/mobe-tailcat/internal/membership/**",
+        "sidecar/mobe-tailcat/internal/engine/**",
+        "sidecar/mobe-tailcat/internal/proto/**",
+        "sidecar/mobe-tailcat/internal/serve/**",
         "contract/tailcat-admission/**",
         "contract/e2e/_tailcat_join_scenarios.py"
       ]
@@ -712,10 +712,10 @@
         "the exact test passes without skips; CLI workflow continuation and OrgFS publication remain outside this transport scenario"
       ],
       "covers": [
-        "sidecar/hyprial-tailcat/internal/membership/**",
-        "sidecar/hyprial-tailcat/internal/engine/**",
-        "sidecar/hyprial-tailcat/internal/proto/**",
-        "sidecar/hyprial-tailcat/internal/serve/**",
+        "sidecar/mobe-tailcat/internal/membership/**",
+        "sidecar/mobe-tailcat/internal/engine/**",
+        "sidecar/mobe-tailcat/internal/proto/**",
+        "sidecar/mobe-tailcat/internal/serve/**",
         "contract/tailcat-admission/**",
         "contract/e2e/_tailcat_join_scenarios.py"
       ]
@@ -742,35 +742,35 @@
         "teardown leaves no process behind"
       ],
       "covers": [
-        "src/hyprial/daemon/impl/application/messaging/inbox_surface/groups/**",
-        "src/hyprial/daemon/impl/conversations/groups/**",
-        "src/hyprial/daemon/impl/composition/conversations/group_delivery.py",
-        "src/hyprial/shell/impl/cli/commands/message/group/**",
-        "src/hyprial/shell/impl/cli/commands/message/send.py",
-        "src/hyprial/shell/impl/cli/commands/message/threads/**",
+        "src/mobe/daemon/impl/application/messaging/inbox_surface/groups/**",
+        "src/mobe/daemon/impl/conversations/groups/**",
+        "src/mobe/daemon/impl/composition/conversations/group_delivery.py",
+        "src/mobe/shell/impl/cli/commands/message/group/**",
+        "src/mobe/shell/impl/cli/commands/message/send.py",
+        "src/mobe/shell/impl/cli/commands/message/threads/**",
         "contract/e2e/_group_conversation/**"
       ]
     },
     {
       "id": "E2E-032",
-      "title": "switching the viewed organization in hyprial gui with a real browser",
+      "title": "switching the viewed organization in mobe gui with a real browser",
       "document": "32-org-switch-browser.md",
       "runner": "run-org-switch-browser.py",
       "executable": true,
       "real_environment_required": false,
       "assertions": [
         "a GUI-ready isolated home with a recorded first-run skip and two locally created orgs lists exactly those two orgs",
-        "hyprial gui opens through the one-time handoff and the org page offers both orgs in 查看组织",
+        "mobe gui opens through the one-time handoff and the org page offers both orgs in 查看组织",
         "switching the viewed org sends org.network with the second org's id, every org.network of the switch carries that id, and no org.network names an id org.list did not list",
         "the switch sends no org.list: it does not go through the overview refresh",
         "the title and data-org-viewed show the second org, also in 成员 and after the refresh",
         "the 成员 header keeps an enabled 刷新 button, no top-level 机器 tab exists, and 刷新 rereads org.list and the viewed org's org.network",
         "no org.fetch is sent during the run",
-        "teardown leaves no started process group or reported pid alive, removes the throwaway root and leaves the launchd com.hyprial label count unchanged"
+        "teardown leaves no started process group or reported pid alive, removes the throwaway root and leaves the launchd com.mobe label count unchanged"
       ],
       "covers": [
         "gui/src/features/org/**",
-        "src/hyprial/shell/impl/gui/**",
+        "src/mobe/shell/impl/gui/**",
         "tests/support/gui_home/**",
         "gui/tests/support/browser.mjs",
         "contract/e2e/_gui_browser/**",
@@ -778,5 +778,5 @@
       ]
     }
   ],
-  "coverage_schema": "hyprial-e2e-coverage/v1"
+  "coverage_schema": "mobe-e2e-coverage/v1"
 }
