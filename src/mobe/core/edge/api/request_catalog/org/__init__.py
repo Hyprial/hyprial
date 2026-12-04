@@ -503,7 +503,10 @@ _ORG_LIST_ERRORS = (
     MethodError(
         "unavailable",
         _UNAVAILABLE_DATA,
-        description="orgfs is closing or a space authority is not available",
+        description=(
+            "the directory membership table could not be read, orgfs is closing, "
+            "or a space authority is not available"
+        ),
     ),
 )
 
