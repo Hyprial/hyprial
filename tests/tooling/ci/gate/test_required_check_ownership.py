@@ -370,3 +370,15 @@ def test_an_oidc_token_outside_the_pypi_publish_job_and_environment_is_reported(
 def test_the_pypi_publish_job_gets_no_other_write_scope():
     job = {"environment": "pypi", "permissions": {"contents": "write", "id-token": "write"}}
     assert scope.job_permission_offenders({"jobs": {"publish": job}}, "pypi-publish.yml")
+
+
+def test_release_dispatch_grant_requires_manual_dev_publication():
+    job = {"if": "github.ref == 'refs/heads/dev' && !inputs.dry_run", "permissions": {"actions": "write"}}
+    document = {"on": {"workflow_dispatch": {}}, "jobs": {"dispatch": job}}
+    assert not scope.job_permission_offenders(document, "release-tag.yml")
+    assert scope.job_permission_offenders(document, "gate.yml")
+    document["on"]["push"] = {}
+    assert scope.job_permission_offenders(document, "release-tag.yml")
+    del document["on"]["push"]
+    job["if"] = "github.ref == 'refs/heads/dev'"
+    assert scope.job_permission_offenders(document, "release-tag.yml")
