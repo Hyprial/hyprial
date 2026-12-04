@@ -8,6 +8,7 @@ import runpy
 import signal
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 from secrets import token_urlsafe
@@ -17,8 +18,12 @@ from mobe.daemon import NetworkProfile
 from mobe.identity import DeviceRecord, read_onboarding_identity
 from mobe.kernel import canonical_user_uri
 
-from _daemon_runner import free_tcp_endpoint
-from _service_grant_runtime import (
+_SIBLINGS = str(Path(__file__).resolve().parent)
+if _SIBLINGS not in sys.path:
+    sys.path.insert(0, _SIBLINGS)
+
+from _daemon_runner import free_tcp_endpoint  # noqa: E402
+from _service_grant_runtime import (  # noqa: E402
     ScenarioFailure,
     ServiceGrantDaemon,
     login_role,
@@ -26,8 +31,8 @@ from _service_grant_runtime import (
     require_distinct_roles,
     require_role_profile,
 )
-from _tailcat_isolation import tailcat_forwarding_env
-from _service_grant_fixture import (
+from _tailcat_isolation import tailcat_forwarding_env  # noqa: E402
+from _service_grant_fixture import (  # noqa: E402
     EchoBackend,
     catalog_document,
     daemon_events,

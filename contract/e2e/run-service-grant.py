@@ -9,6 +9,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,9 +20,13 @@ from urllib.parse import urlsplit
 from mobe.daemon import DEFAULT_PROFILE, NetworkProfile, read_profile, validate_profile
 from mobe.kernel import write_private_file_atomic
 
-from _daemon_runner import artifacts_root, mobe_executable, short_temp_root
-from _service_grant_fixture import supports_unix_bridge
-from _service_grant_scenario import SCENARIO, TAILCAT, Scenario
+_SIBLINGS = str(Path(__file__).resolve().parent)
+if _SIBLINGS not in sys.path:
+    sys.path.insert(0, _SIBLINGS)
+
+from _daemon_runner import artifacts_root, mobe_executable, short_temp_root  # noqa: E402
+from _service_grant_fixture import supports_unix_bridge  # noqa: E402
+from _service_grant_scenario import SCENARIO, TAILCAT, Scenario  # noqa: E402
 
 
 class PrerequisiteUnavailable(RuntimeError):

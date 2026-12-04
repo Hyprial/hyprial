@@ -8,6 +8,7 @@ import re
 import socket
 import socketserver
 import struct
+import sys
 import threading
 import time
 from pathlib import Path
@@ -16,7 +17,11 @@ from typing import Any
 from mobe.identity import SecretResolutionError, read_user_provider_value
 from mobe.kernel import write_private_file_atomic
 
-from _service_grant_runtime import ScenarioFailure
+_SIBLINGS = str(Path(__file__).resolve().parent)
+if _SIBLINGS not in sys.path:
+    sys.path.insert(0, _SIBLINGS)
+
+from _service_grant_runtime import ScenarioFailure  # noqa: E402
 
 
 def require_provider_entry_id(value: object) -> str:

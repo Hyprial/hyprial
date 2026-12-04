@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import time
 from functools import cache
+from pathlib import Path
 from secrets import token_hex
 from tempfile import TemporaryFile
 from threading import Thread
@@ -17,7 +19,11 @@ from mobe.daemon import NetworkProfile, daemon_catalog, resolve_profile, write_p
 from mobe.identity import DeviceRecord, read_onboarding_identity
 from mobe.kernel import ProcessFileLock, RequestPortError, daemon_request_once, ipc_errors, probe_process
 
-from _daemon_runner import IsolatedDaemon, init_harness_timeout
+_SIBLINGS = str(Path(__file__).resolve().parent)
+if _SIBLINGS not in sys.path:
+    sys.path.insert(0, _SIBLINGS)
+
+from _daemon_runner import IsolatedDaemon, init_harness_timeout  # noqa: E402
 
 
 class ScenarioFailure(AssertionError):
