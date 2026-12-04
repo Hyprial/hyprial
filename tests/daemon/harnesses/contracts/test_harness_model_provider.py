@@ -9,10 +9,10 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection
-from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from mobe.daemon.impl.harnesses.codex import CodexAppServerClient
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.runtime.harness.runtime.ports import HarnessLaunchProjection
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
+from mobe.core.runtime.harness.model_provider import (
     DEEPSEEK_MODEL,
     ModelProviderError,
     claude_provider_environment,
@@ -20,10 +20,10 @@ from mobe.daemon.impl.harnesses.model_provider import (
     require_deepseek_key,
     validate_model_selection,
 )
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 KEY = "test-deepseek-key-never-log"
 
@@ -91,7 +91,7 @@ def test_codex_deepseek_uses_responses_env_key_without_secret_in_argv() -> None:
 def test_containerized_deepseek_secret_never_enters_docker_argv(
     harness: str, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+    from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
     selected = HarnessLaunchSpec(
         harness=harness,
@@ -370,7 +370,7 @@ def test_start_rejects_duplicate_public_and_passthrough_selection(
 def test_pi_model_definitions_define_exactly_the_canonical_deepseek_model() -> None:
     """One source: pi's definition is derived from model_provider's names."""
 
-    from mobe.daemon.impl.harnesses.model_provider import (
+    from mobe.core.runtime.harness.model_provider import (
         DEEPSEEK_MODEL,
         DEEPSEEK_PROVIDER,
         RETIRED_MODEL_NAMES,
@@ -390,8 +390,8 @@ def test_pi_model_definitions_define_exactly_the_canonical_deepseek_model() -> N
 def test_every_p2_pi_launch_carries_the_model_provider_definitions(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.harnesses.model_provider import pi_model_definitions
-    from mobe.daemon.impl.harnesses.pi.loader import (
+    from mobe.core.runtime.harness.model_provider import pi_model_definitions
+    from mobe.core.edge.adapters.harness.pi.loader import (
         PiProjectTrustReceipt,
         pi_sdk_launch_from_public_projection,
     )
@@ -421,7 +421,7 @@ def test_every_p2_pi_launch_carries_the_model_provider_definitions(
 
 
 def test_agy_model_selection_and_provider_environment() -> None:
-    from mobe.daemon.impl.harnesses.model_provider import (
+    from mobe.core.runtime.harness.model_provider import (
         AgentProviderCredentialMissing,
         agy_provider_environment,
     )
@@ -458,8 +458,8 @@ def test_agy_model_selection_and_provider_environment() -> None:
 def test_make_agy_process_enforces_canonical_provider_and_effort_authority(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.harnesses.model_provider import AgentProviderCredentialMissing
-    from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
+    from mobe.core.runtime.harness.model_provider import AgentProviderCredentialMissing
+    from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
 
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     launcher = HarnessLauncher(env={})

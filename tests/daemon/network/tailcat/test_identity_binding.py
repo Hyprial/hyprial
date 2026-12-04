@@ -6,13 +6,13 @@ import json
 import shutil
 from pathlib import Path
 
-import mobe.daemon.impl.network.tailcat.keys as keys_module
-from mobe.daemon.impl.network.tailcat import (
+import mobe.core.edge.adapters.transport.network.tailcat.keys as keys_module
+from mobe.core.edge.adapters.transport.network.tailcat import (
     BINARY_ENV,
     ensure_device_key,
     reissue_device_key,
 )
-from mobe.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
+from mobe.core.edge.adapters.transport.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
 from mobe.identity import machine_binding_path, read_device_record
 
 

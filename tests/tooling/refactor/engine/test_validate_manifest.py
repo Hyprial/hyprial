@@ -20,7 +20,7 @@ def base_rule(**kwargs) -> dict:
         "status": "approved",
         "expected_matches": 1,
         "reason": "test rule",
-        "old_module": "mobe.daemon.impl.desired_state",
+        "old_module": "mobe.core.runtime.agent.desired_state",
         "new_module": "mobe.kernel.contracts",
         "old_symbol": "HarnessLaunchSpec",
         "new_symbol": "HarnessLaunchSpec",

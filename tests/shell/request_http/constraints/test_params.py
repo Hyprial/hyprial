@@ -7,9 +7,9 @@ import json
 import pytest
 
 from mobe.kernel import export_catalog
-from mobe.shell.impl.request_http import server as server_module
-from mobe.shell.impl.request_http.catalog import build_view, CatalogProblem
-from mobe.shell.impl.request_http.errors import HttpFailure
+from mobe.core.edge.api.request_http import server as server_module
+from mobe.core.edge.api.request_http.catalog import build_view, CatalogProblem
+from mobe.core.edge.api.request_http.errors import HttpFailure
 from tests.daemon.ipc.contracts.http_params.test_constraints import declaration, http_schema
 from tests.daemon.ipc.contracts.http_params.test_formats import VALID_UUID, uuid_declaration
 from tests.shell.request_http.test_catalog import PING, _catalog

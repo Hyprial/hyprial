@@ -237,7 +237,7 @@ def channel_spawn(_entry: dict[str, Any], /, executable, inner_args):
     """Resolve the installed build's Channel server process entry (R11 seam).
 
     R11 moved the Channel server out of the CLI tree: candidate builds expose
-    ``mobe.daemon.impl.mcp.entry`` and no ``mcp`` command, while the old
+    ``mobe.core.edge.api.mcp.entry`` and no ``mcp`` command, while the old
     build this runner keeps loaded across the upgrade only understands
     ``mobe mcp claude-channel``.  Probe the *installed* interpreter so each
     side of the upgrade is started with the spelling that build supports.
@@ -249,7 +249,7 @@ def channel_spawn(_entry: dict[str, Any], /, executable, inner_args):
             str(python),
             "-c",
             "import importlib.util\n"
-            "print(importlib.util.find_spec('mobe.daemon.impl.mcp.entry') is not None)",
+            "print(importlib.util.find_spec('mobe.core.edge.api.mcp.entry') is not None)",
         ],
         text=True,
         capture_output=True,
@@ -259,7 +259,7 @@ def channel_spawn(_entry: dict[str, Any], /, executable, inner_args):
     if probe.returncode == 0 and probe.stdout.strip() == "True":
         return str(python), [
             "-m",
-            "mobe.daemon.impl.mcp.entry",
+            "mobe.core.edge.api.mcp.entry",
             "claude-channel",
             *inner_args,
         ]

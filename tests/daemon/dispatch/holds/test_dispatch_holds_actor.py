@@ -4,8 +4,8 @@ import threading
 from dataclasses import dataclass
 
 from mobe.kernel import AdmissionResult
-from mobe.daemon.impl.dispatch.runtime.holds import HoldRefreshCoordinator
-from mobe.daemon.impl.dispatch.runtime.state import (
+from mobe.core.domain.messaging.dispatch.runtime.holds import HoldRefreshCoordinator
+from mobe.core.domain.messaging.dispatch.runtime.state import (
     DispatchOwnedMap,
     DispatchStateAuthority,
     DispatchTable,

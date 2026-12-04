@@ -23,10 +23,10 @@ from jsonschema import Draft202012Validator
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog, daemon_openapi
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.catalog import build_view
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 OWNER = "h01-owner"
 ACTOR = f"user:{OWNER}"

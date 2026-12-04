@@ -5,9 +5,9 @@ import pytest
 
 from mobe.identity import AgentRegistry, compose_worker_child_launch
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
-from mobe.daemon.impl.harnesses.agent_sdk import _validated_claude_launch_environment
-from mobe.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.agent_sdk import _validated_claude_launch_environment
+from mobe.core.edge.adapters.harness.claude.runtime import ClaudeRuntimeError
 
 
 @pytest.fixture
@@ -56,7 +56,7 @@ def test_resident_native_root_is_preserved(launch, with_file):
     root.parent.parent.chmod(0o700)
     if not with_file:
         (root / ".credentials.json").unlink()
-    from mobe.daemon.impl.harnesses.claude.runtime import validate_legacy_claude_auth
+    from mobe.core.edge.adapters.harness.claude.runtime import validate_legacy_claude_auth
     assert validate_legacy_claude_auth({
         "MOBE_AGENT_DIR": str(root.parents[2]), "CLAUDE_CONFIG_DIR": str(root),
     }) == "agent-native"

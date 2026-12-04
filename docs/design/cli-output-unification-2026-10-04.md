@@ -19,7 +19,7 @@
 
 ## 2. 现状
 
-数字来自对 `src/mobe/shell/impl/cli/commands/` 的逐命令盘点。
+数字来自对 `src/mobe/cli/commands/` 的逐命令盘点。
 
 **统一出口已经存在，但只统一了"写到哪"，没有统一"写什么"。**
 `support.py` 的 `_execute` → `_emit` / `_fail` 是事实上的出口：193 个命令里有 149 处调用。但
@@ -86,7 +86,7 @@
 
 | 命令 | 理由 |
 |---|---|
-| `mcp claude-channel`、`mcp agent-channel`、`mcp claude-channel-recover`、`mcp claude-turn-ended` | stdout 是 MCP stdio 协议本身；**R11 已把这四个入口移出 CLI 树**（模块私有进程入口 `python -m mobe.daemon.impl.mcp.entry`，`mcp claude-turn-ended` 删除），此白名单项仅作历史说明 |
+| `mcp claude-channel`、`mcp agent-channel`、`mcp claude-channel-recover`、`mcp claude-turn-ended` | stdout 是 MCP stdio 协议本身；**R11 已把这四个入口移出 CLI 树**（模块私有进程入口 `python -m mobe.core.edge.api.mcp.entry`，`mcp claude-turn-ended` 删除），此白名单项仅作历史说明 |
 | `fs web` | 前台运行的 web 服务；`--check` 改为普通 `CliResult` |
 | `daemon run`、`autoupdate run` | 前台长进程，日志不是命令结果；退出码沿用进程退出码 |
 
@@ -94,7 +94,7 @@
 
 ### 4.1 模块
 
-新建 `src/mobe/shell/impl/cli/output/`（每目录不超过 7 个文件）：
+新建 `src/mobe/cli/output/`（每目录不超过 7 个文件）：
 
 | 文件 | 内容 |
 |---|---|

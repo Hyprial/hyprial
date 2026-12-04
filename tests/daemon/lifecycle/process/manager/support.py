@@ -7,38 +7,38 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.actor.ports import AgentMutationCompleted, BindAgentCommand
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted, BindAgentCommand
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.correlation.correlation import CompletionReceipt
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.correlation.correlation import CompletionReceipt
+from mobe.core.runtime.harness.runtime.ports import (
     HarnessLaunchProjection,
     HarnessMutationCompleted,
 )
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.core.app.lifecycle.lifecycle_receipts import (
     LifecycleMutationFailed,
     MutationProvenance,
 )
 from mobe.kernel import LifecycleMutationCompleted
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.lifecycle_manager import (
     LifecyclePorts,
     LifecycleProcessManager,
     LifecycleSpec,
     SessionLifecycleSpec,
 )
-from mobe.daemon.impl.network.route_ports import (
+from mobe.core.edge.adapters.transport.network.route_ports import (
     DropRouteCommand,
     EnsureRouteCommand,
     RouteMutationCompleted,
     RouteMutationFailed,
     RouteSpec,
 )
-from mobe.daemon.impl.operations.session_ports import (
+from mobe.core.app.operations.session_ports import (
     SessionMutationCompleted,
     SessionMutationProjection,
 )

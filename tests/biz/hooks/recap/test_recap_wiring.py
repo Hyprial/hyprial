@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from mobe.daemon import HookConsumersDeps
-from mobe.shell.impl.daemon_wiring import hook_consumers
+from mobe.core.app.daemon_wiring import hook_consumers
 
 
 def test_hook_consumers_factory_registers_the_recap_consumer(

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _deepseek import MODEL, PROVIDER, deepseek_environment
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.model_provider import codex_provider_configuration
+from mobe.core.runtime.harness.model_provider import codex_provider_configuration
 
 
 def main() -> None:

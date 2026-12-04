@@ -21,7 +21,7 @@
 ## 2. 已有 org 何时创建 `directory/service-grants`
 
 - **新建 org**：org owner 执行 `mobe org create <org>` 时创建，无需额外步骤。
-- **已有 org**：升级后的 org owner daemon 在发布本机设备行时（**设备行发布周期**：sidecar 写出地址文件后立即一次，之后至多每 10 秒一次），对本机 owner 是 space owner 的每个 org 补建缺失的 owner 目录（实现见 `src/mobe/daemon/impl/org/network/grant_roots/`）。
+- **已有 org**：升级后的 org owner daemon 在发布本机设备行时（**设备行发布周期**：sidecar 写出地址文件后立即一次，之后至多每 10 秒一次），对本机 owner 是 space owner 的每个 org 补建缺失的 owner 目录（实现见 `src/mobe/core/domain/cells/kinds/org/network/grant_roots/`）。
   - 每个 org 在 daemon 进程内成功一次后不再检查；失败只记一条 `org.directory_roots.failed` 警告（组件 `org`，只含 org 与错误类型），下一次发布时重试，**不影响设备行发布**（**实测**：`tests/daemon/service_grants/fixes/test_owner_roots_backfill.py` 覆盖补建、只建一次、失败重试且设备行照常发布、他人拥有的 org 不补建）。
   - 非 owner 成员无权创建两级目录 `directory/service-grants`（其受保护树节点归属 `space_owner`）；目录未建时成员的 `service.grant` 返回 `SERVICE_UNAVAILABLE`，文案为 "org service-grants directory is not initialized yet; it is created the next time the org owner's upgraded daemon publishes its device row"。
 - 备选：org owner 也可以对已有 org 重跑一次幂等的 `mobe org create <org>`（返回 `existed: true`，不改动既有 org 元数据），效果相同（**实测**：同上测试文件）。
@@ -31,7 +31,7 @@
 
 ## 3. 为什么同一 org 内设备需在首次授权前完成升级（读代码推断）
 
-以下结论基于对 `src/mobe/identity/impl/org_directory/models.py` 与 `src/mobe/daemon/impl/orgfs/storage/store/admission.py` 的阅读推导（**未做新旧版本双进程跨机联机实测**）：
+以下结论基于对 `src/mobe/core/domain/cells/kinds/org/org_directory/models.py` 与 `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/store/admission.py` 的阅读推导（**未做新旧版本双进程跨机联机实测**）：
 
 1. **owner 仅创建父目录 `directory/service-grants`**：两级路径在旧版的 `_protected_tree_principal` 中同样回落到 `space_owner`，且作者就是 `space_owner`，旧版副本可以接纳该树节点更新。
 2. **任一成员（含 org owner）写出第一份授权文档**：

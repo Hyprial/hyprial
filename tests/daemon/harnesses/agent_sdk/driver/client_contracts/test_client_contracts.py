@@ -5,9 +5,9 @@ import json
 import sys
 from pathlib import Path
 import pytest
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
 from mobe.kernel.impl.log import Logger
 
 from ..support import (

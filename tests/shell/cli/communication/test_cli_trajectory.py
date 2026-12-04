@@ -7,10 +7,10 @@ import pytest
 from jsonschema import Draft202012Validator
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.commands.message.observe.trajectory as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.message.observe.trajectory as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 STATUS_QUERY = (
     Path(__file__).resolve().parents[4]

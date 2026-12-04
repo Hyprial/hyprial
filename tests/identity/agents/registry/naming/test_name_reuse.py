@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentExistsError, AgentRegistry
-from mobe.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent import AgentExistsError, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CreateAgentCommand,
     CreateTransferHostedAgentCommand,
     DestroyAgentCommand,
@@ -65,7 +65,7 @@ def test_every_create_path_reuses_a_destroyed_name_as_a_new_agent(
 def test_named_release_checks_owner_incarnation_and_preserves_default_binding(registry):
     from dataclasses import replace
     from mobe.identity import BindAgentCommand, ReleaseAgentCommand
-    from mobe.identity.impl.agents.registry.config_binding import AgentIncarnationMismatch
+    from mobe.core.domain.cells.kinds.agent.registry.config_binding import AgentIncarnationMismatch
     from mobe.kernel import canonical_agent_uri, member_actor_uri
 
     original = registry.create("foo")
@@ -142,7 +142,7 @@ def test_the_registry_keeps_no_name_ledger(registry: AgentRegistry) -> None:
 def test_a_taken_name_names_destroy_as_the_way_to_reuse_it(
     registry: AgentRegistry, monkeypatch: pytest.MonkeyPatch, minting: bool
 ) -> None:
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", minting)
     holder = registry.create("foo")

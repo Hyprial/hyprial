@@ -17,7 +17,7 @@ import ast
 from pathlib import Path
 import re
 
-from mobe.daemon.impl.orgfs.api import ORGFS_ERROR_CODES
+from mobe.core.edge.adapters.storage.replicated_spaces.api import ORGFS_ERROR_CODES
 from mobe.kernel import (
     LEGACY_KEBAB_CODES,
     ipc_errors,

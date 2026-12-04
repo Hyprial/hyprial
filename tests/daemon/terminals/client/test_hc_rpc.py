@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.terminals.client.protocol import HcRpcError
-from mobe.daemon.impl.terminals.client.rpc import HcClient, probe_socket_alive
+from mobe.core.app.terminals.client.protocol import HcRpcError
+from mobe.core.app.terminals.client.rpc import HcClient, probe_socket_alive
 from tests.daemon.terminals.fake_hc.server import FakeHcServer
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
@@ -43,7 +43,7 @@ def _new_facade(tmp_path: Path, *, session_current=None):
 
 
 def test_batch_selection_equals_claimed_set(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     facade, host = _new_facade(
         tmp_path, session_current=lambda actor, ref: (actor, ref) == ("agent:op:node-1:w", "s-1")
@@ -83,8 +83,8 @@ def test_batch_selection_equals_claimed_set(tmp_path: Path) -> None:
 def test_claimed_row_returns_through_deferred_after_release_and_recaptured_by_successor(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.inbox.batch.service import capture_batch
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.batch.service import capture_batch
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     facade, host = _new_facade(tmp_path)
     recipient = "agent:op:node-1:w"
@@ -136,8 +136,8 @@ def test_claimed_row_returns_through_deferred_after_release_and_recaptured_by_su
 
 
 def test_notices_are_outside_origin_claims(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.batch.service import capture_batch
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.batch.service import capture_batch
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     facade, host = _new_facade(tmp_path)
     recipient = "agent:op:node-1:w"
@@ -206,7 +206,7 @@ def test_worker_ref_reads_its_own_headless_claim(tmp_path: Path) -> None:
 
 
 def test_principal_read_respects_headless_claim(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     app, _coordinator, facade = build_actor_app(tmp_path, actors=("alpha",))
     try:
@@ -299,7 +299,7 @@ def test_worker_ref_without_headless_claim_holds_nothing(tmp_path: Path) -> None
 
 
 def test_receive_drops_residual_claim_for_same_id(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     facade, host = _new_facade(
         tmp_path, session_current=lambda actor, ref: (actor, ref) == ("agent:op:node-1:w", "s-1")
@@ -362,8 +362,8 @@ def test_channel_doorbell_does_not_take_origin_custody(tmp_path: Path) -> None:
 
 
 def test_batch_cursor_replay_skips_row_taken_by_another_owner(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.batch.service import capture_batch
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.batch.service import capture_batch
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     active = {("agent:op:node-1:w", "s-1"), ("agent:op:node-1:w", "s-2")}
     facade, host = _new_facade(

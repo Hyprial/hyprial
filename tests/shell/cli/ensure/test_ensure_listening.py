@@ -13,8 +13,8 @@ import pytest
 import typer
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.output import json_failure
+from mobe.cli.commands.common import support
+from mobe.cli.output import json_failure
 
 from .conftest import unavailable
 

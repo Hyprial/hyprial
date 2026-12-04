@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.org.network import ipc
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.kinds.org.network import ipc
 from mobe.kernel import DaemonRequestError
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.tailnet_daemon import membership_services
 
 

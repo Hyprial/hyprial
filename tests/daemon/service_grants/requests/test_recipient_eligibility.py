@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.service_grants import ipc as grant_ipc
-from mobe.daemon.impl.service_grants import service as grant_service
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants import ipc as grant_ipc
+from mobe.core.domain.cells.service_grants import service as grant_service
 from mobe.identity import directory_device_path
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.service_grants.fixes.test_reader_hardening import _GrantDocumentFacade, envelope_shape

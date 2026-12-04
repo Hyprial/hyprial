@@ -9,7 +9,7 @@ import pytest
 from pathlib import Path
 
 from mobe.daemon import daemon_catalog, daemon_openapi
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import export_openapi
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -35,7 +35,7 @@ def test_export_is_independent_of_declaration_order() -> None:
 def test_isolated_onboarding_export_declares_thirteen_paths_with_phases_and_examples() -> None:
     """A1 fixes the isolated contract; generating the snapshot is the A1b mechanical commit."""
 
-    from mobe.daemon.impl.request_catalog.onboarding import (
+    from mobe.core.edge.api.request_catalog.onboarding import (
         ONBOARDING_EXAMPLES,
         ONBOARDING_SPECS,
     )

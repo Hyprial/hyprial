@@ -15,13 +15,13 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.provider_keys.api import AgentRef
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
 from mobe.identity import AgentError, ProviderKeys
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 SENTINEL = "sk-hook-sentinel-value-000"
 USER_GRANT = {

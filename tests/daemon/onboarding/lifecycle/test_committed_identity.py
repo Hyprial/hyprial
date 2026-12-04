@@ -8,8 +8,8 @@ import time
 import pytest
 
 from mobe.identity import IdentityPublicState
-from mobe.daemon.impl.onboarding.lifecycle.admission import BootstrapAdmission
-from mobe.daemon.impl.onboarding.lifecycle.identity import verify_worker_commit, verify_promotion_identity
+from mobe.core.app.onboarding.lifecycle.admission import BootstrapAdmission
+from mobe.core.app.onboarding.lifecycle.identity import verify_worker_commit, verify_promotion_identity
 
 
 @pytest.fixture
@@ -97,7 +97,7 @@ def test_real_isolated_worker_commit_reconciles_under_continuous_locks(admitted)
         AuthProfile, CommitPermit, IdentityCredentialService,
         IdentityTransactionBusy, IdentityTransactionLock,
     )
-    from mobe.daemon.impl.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
+    from mobe.core.app.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
     from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:

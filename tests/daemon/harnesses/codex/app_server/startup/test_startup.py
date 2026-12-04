@@ -11,17 +11,17 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.api import HarnessResultStatus
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses import HarnessLauncher, is_streaming_spec
-from mobe.daemon.impl.harnesses.codex import APP_SERVER_STARTUP_MARGIN_SECONDS, APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT, REQUEST_TIMEOUT_SECONDS_DEFAULT, THREAD_START_TIMEOUT_SECONDS_DEFAULT, MOBE_MCP_SERVER_NAME, _sandbox_writable_roots_config, _server_request_response, _worker_channel_config, CodexAgentHomeError, CodexAppServerClient, CodexAppServerProcess, CodexInteractiveAppServer, _OwnedProcessGroup, _darwin_group_has_live_members, _linux_group_has_live_members, _parse_linux_process_stat, _process_birth_identity
-from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
+from mobe.core.runtime.harness import HarnessLauncher, is_streaming_spec
+from mobe.core.edge.adapters.harness.codex import APP_SERVER_STARTUP_MARGIN_SECONDS, APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT, REQUEST_TIMEOUT_SECONDS_DEFAULT, THREAD_START_TIMEOUT_SECONDS_DEFAULT, MOBE_MCP_SERVER_NAME, _sandbox_writable_roots_config, _server_request_response, _worker_channel_config, CodexAgentHomeError, CodexAppServerClient, CodexAppServerProcess, CodexInteractiveAppServer, _OwnedProcessGroup, _darwin_group_has_live_members, _linux_group_has_live_members, _parse_linux_process_stat, _process_birth_identity
+from mobe.core.runtime.harness.streaming import StreamingTurnProcess
 from mobe.kernel.impl.log import Logger
 
 from ..support import (
@@ -159,7 +159,7 @@ def test_skill_loader_failure_still_starts_with_warning_and_daemon_log(tmp_path,
 
 
 def test_ready_codex_process_publishes_startup_warnings_to_process_owner(actor_host):
-    from mobe.daemon.impl.processes.process_owner import ProcessOwner
+    from mobe.core.app.processes.process_owner import ProcessOwner
 
     warning = "Codex skills/list reported loader errors: missing YAML frontmatter delimited by ---"
 
@@ -198,7 +198,7 @@ def test_register_identity_failure_cleans_group_not_only_leader(
     owner = _OwnedProcessGroup()
     leader, child_pid = spawn_owned_group(tmp_path)
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.codex.process._process_birth_identity", lambda _pid: None
+        "mobe.core.edge.adapters.harness.codex.process._process_birth_identity", lambda _pid: None
     )
     try:
         with pytest.raises(ConnectionError, match="identity"):
@@ -219,10 +219,10 @@ def test_register_identity_failure_cleans_group_not_only_leader(
 def test_linux_zombie_only_group_is_not_reported_running(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.sys.platform", "linux")
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.os.killpg", lambda *_args: None)
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.sys.platform", "linux")
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.os.killpg", lambda *_args: None)
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.codex.process._linux_group_has_live_members", lambda _pid: False
+        "mobe.core.edge.adapters.harness.codex.process._linux_group_has_live_members", lambda _pid: False
     )
 
     assert not _OwnedProcessGroup._group_has_live_members(4242)
@@ -279,10 +279,10 @@ def test_linux_unreadable_proc_entry_makes_group_liveness_indeterminate(
 def test_linux_unreadable_group_members_fail_safe_as_running(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.sys.platform", "linux")
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.os.killpg", lambda *_args: None)
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.sys.platform", "linux")
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.os.killpg", lambda *_args: None)
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.codex.process._linux_group_has_live_members", lambda _pid: None
+        "mobe.core.edge.adapters.harness.codex.process._linux_group_has_live_members", lambda _pid: None
     )
 
     assert _OwnedProcessGroup._group_has_live_members(4242)
@@ -312,10 +312,10 @@ def test_darwin_process_scan_distinguishes_zombie_only_and_live_groups(
 def test_darwin_unreadable_group_members_fail_safe_as_running(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.sys.platform", "darwin")
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.os.killpg", lambda *_args: None)
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.sys.platform", "darwin")
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.os.killpg", lambda *_args: None)
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.codex.process._darwin_group_has_live_members", lambda _pid: None
+        "mobe.core.edge.adapters.harness.codex.process._darwin_group_has_live_members", lambda _pid: None
     )
 
     assert _OwnedProcessGroup._group_has_live_members(4242)
@@ -324,7 +324,7 @@ def test_darwin_unreadable_group_members_fail_safe_as_running(
 def test_linux_birth_identity_fails_safe_when_proc_is_unreadable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.sys.platform", "linux")
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.sys.platform", "linux")
     monkeypatch.setattr(
         Path, "read_text", lambda *_a, **_k: (_ for _ in ()).throw(OSError())
     )
@@ -339,7 +339,7 @@ def test_linux_birth_identity_fails_safe_when_proc_is_unreadable(
 def test_macos_birth_identity_fails_safe_when_ps_times_out(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.sys.platform", "darwin")
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.sys.platform", "darwin")
     monkeypatch.setattr(
        "mobe.kernel.impl.manysys.process.owned_process.subprocess.run",
        lambda *_a, **_k: (_ for _ in ()).throw(subprocess.TimeoutExpired("ps", 1)),
@@ -896,7 +896,7 @@ def test_unattended_client_still_names_unknown_server_requests() -> None:
 
 
 def test_worker_channel_config_routes_approvals_to_the_client(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+    from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
     channel = build_worker_channel(
         actor="agent:op:node-1:worker",

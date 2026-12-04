@@ -10,16 +10,16 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.composition.actors import ActorHostRegistry
-from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from mobe.daemon.impl.org.network import ipc
-from mobe.daemon.impl.org.cell_actor import (
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.domain.cells.kinds.org.cell_actor import (
     OrgCellActorRegistry,
     OrgMemberWrite,
     ensure_org_cell_actors,
     org_cell_actors,
 )
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
     ipc_org_join,
@@ -30,10 +30,10 @@ from mobe.daemon.impl.org.network.ipc import (
     process_leave_requests_for_app,
     publish_self_for_app,
 )
-from mobe.daemon.impl.org.network.service import OrgNetworkError
-from mobe.daemon.impl.org.network.tailnet import TailnetLifecycle
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.identity.impl.device import DeviceRecord, address_path, write_device_record
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.core.domain.cells.kinds.org.network.tailnet import TailnetLifecycle
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, write_device_record
 from mobe.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
 from tests.daemon.org.cell_actor.replica_support import link_replicas

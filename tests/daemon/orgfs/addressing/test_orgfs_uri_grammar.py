@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.configuration.identity import classify_target_identity
+from mobe.core.app.configuration.identity import classify_target_identity
 from mobe.kernel.impl.primitives.uri import (
     OrgfsWebNetwork,
     canonical_orgfs_uri,

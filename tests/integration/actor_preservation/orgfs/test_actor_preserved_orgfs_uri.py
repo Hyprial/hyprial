@@ -7,11 +7,11 @@ import uuid
 import pytest
 
 from mobe.kernel import DaemonRequestError
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.orgfs.api import ORGFS_ERROR_CODES, OrgFsError
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.storage.replicated_spaces.api import ORGFS_ERROR_CODES, OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.kernel import canonical_orgfs_uri, parse_orgfs_uri
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "owner@example.com"
 
@@ -205,7 +205,7 @@ def test_orgfs_error_code_registry_covers_every_raised_code() -> None:
 
     from mobe.kernel import ipc_errors
 
-    src = Path(__file__).resolve().parents[4] / 'src/mobe/daemon/impl/orgfs'
+    src = Path(__file__).resolve().parents[4] / 'src/mobe/core/edge/adapters/storage/replicated_spaces'
     raised: set[str] = set()
     for path in sorted(src.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))

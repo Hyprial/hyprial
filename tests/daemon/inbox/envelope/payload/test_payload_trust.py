@@ -25,17 +25,17 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.envelope import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.envelope import (
     adopt_payload_envelope,
     inherit_envelope,
     stamp_payload,
 )
-from mobe.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations.keys import direct_key
 
 PEER = "agent:op:node-x:mallory"
 VICTIM = "agent:op:node-y:victim"
@@ -124,14 +124,14 @@ def test_an_unknown_envelope_version_is_stripped_ignored_and_logged(
     body = b'{"message":"hello"}'
     future = body[:-1] + b',"envelope":{"class":"system","threadId":"' + FORGED.encode()
     future += b'","v":2}}'
-    with caplog.at_level(logging.INFO, logger="mobe.daemon.impl.inbox.envelope.payload"):
+    with caplog.at_level(logging.INFO, logger="mobe.core.domain.messaging.inbox.envelope.payload"):
         received = adopt_payload_envelope(_request(payload=future))
     assert received.payload == body
     assert (received.thread_id, received.message_class) == (None, None)
     (record,) = [
         record
         for record in caplog.records
-        if record.name == "mobe.daemon.impl.inbox.envelope.payload"
+        if record.name == "mobe.core.domain.messaging.inbox.envelope.payload"
     ]
     assert record.levelno == logging.INFO
     assert "m-trust-1" in record.getMessage()

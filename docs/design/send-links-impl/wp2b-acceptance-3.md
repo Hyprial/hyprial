@@ -18,7 +18,7 @@
 | 6 | 重放的 `user:` 回复只问 gate 1 次 | PASS（有前提） | 以原请求 in 行 `closed` 识别。P4b 用生产注入路径 `fetch_pending` 写 in 行（不是手插），首发加重放共问 gate 1 次，`submitted` 1 次。没有 in 行时见第二节 (b) |
 | 7 | 首发仍在进行时，同键并发重试不得先报成功 | PASS | 用新测试与仿真实 actor 的替身（P1）验证：首发停在 deliver 内时，重放在 0.5 s 内没有返回。首发失败后，重放得到失败（不是 `accepted:true`），`sent=0`、`submitted=0`、无残留 `out` 行。错误类型有瑕疵，见第六节第 1 条 |
 | 8 | 首发中断（ledger 行已写、未投递）后重放会真实投递 | PASS | P2：首发以 BaseException 中断后，ledger 留 1 条 `out` 行。重放在 W 满时仍得 `accepted:true`：真实投递 1 次，gate 1 次，`submitted` 1 次，`out` 行仍为 `open` |
-| 9 | 第一次验收返工第 1 条（hold 回复放行时闭合并 ack） | PASS（未回退） | `git diff 41780821e..HEAD -- src/mobe/daemon/impl/inbox` 为空。L8 与 hold 相关测试 12 passed |
+| 9 | 第一次验收返工第 1 条（hold 回复放行时闭合并 ack） | PASS（未回退） | `git diff 41780821e..HEAD -- src/mobe/core/domain/messaging/inbox` 为空。L8 与 hold 相关测试 12 passed |
 | 10 | 第一次验收返工第 3 条（parse 或 deliver 失败释放 `out` 行） | PASS（未回退） | `send.py` 中 parse、agent-bot 抛错、deliver 抛错、`accepted=false`、`_user_delivery is None` 五条释放路径都在。W3 测试通过 |
 | 11 | 先红 | PASS | `13be4be0c` 只改 `test_wiring.py` 与红证据日志。scratch worktree（`git worktree add --detach 41780821e`，检出该提交的测试文件，跑完已移除）：4 failed / 16 passed。4 条都是行为断言失败（`assert not [...]` 先报成功、`0 == 1` 未投递、`KeyError: 'nativeMessageId'`、`window W is full`）。HEAD 上 20 passed |
 | 12 | 无削弱断言 | PASS | `git diff 41780821e..HEAD -- tests`：只改了 `_FakeUserDelivery`（加强为按键去重），新增 4 条测试与 import，既有断言一行未改 |
@@ -63,7 +63,7 @@
 ## 五、merge-tree
 
 - `git merge-tree --write-tree wp2b-intg/send-links HEAD`（集成者对账分支头 `fea7aeae6`）：无冲突，结果 tree `743e8ce56`。在 scratch worktree 中用该 tree 生成临时合并提交跑焦点集：657 passed。结构门只剩 `links/service.py` 那 1 条违规（集成分支中该文件仍在），ruff 干净。`tests/daemon/links/service/` 合并后为 7 个直接文件，集成侧 `30d226caf` 已把 ledger 测试移出。临时 worktree 已移除。
-- `git merge-tree --write-tree refactor/org-structure-constrain HEAD`（集成头 `6619a919d`）：结果 tree `0bc36b48e`，1 处冲突，在 `src/mobe/daemon/impl/inbox/service/core.py::_insert_outbox`，与前两次验收相同。冲突有两块：列名行（集成侧 `retry_started_at_ms, summary`，本包 `retry_started_at_ms, link_hold`），值元组末项（集成侧 `message.summary,`，本包 `link_hold,`）。`send.py`、`submit.py`、`receive.py`、`retry.py` 自动合并。
+- `git merge-tree --write-tree refactor/org-structure-constrain HEAD`（集成头 `6619a919d`）：结果 tree `0bc36b48e`，1 处冲突，在 `src/mobe/core/domain/messaging/inbox/service/core.py::_insert_outbox`，与前两次验收相同。冲突有两块：列名行（集成侧 `retry_started_at_ms, summary`，本包 `retry_started_at_ms, link_hold`），值元组末项（集成侧 `message.summary,`，本包 `link_hold,`）。`send.py`、`submit.py`、`receive.py`、`retry.py` 自动合并。
 
 ## 六、集成者合并时要办
 

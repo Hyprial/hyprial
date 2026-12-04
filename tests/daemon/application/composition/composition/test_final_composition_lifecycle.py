@@ -8,21 +8,21 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.application.actors.lifecycle_ops as daemon_application
+import mobe.core.app.application.actors.lifecycle_ops as daemon_application
 from mobe.kernel.impl.contracts.ports import PortAdmission
 from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.composition import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.composition import (
     AgentIdentityProjectionView,
     CorrelatedDomainEvents,
     HarnessPortClient,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessMutationCompleted,
@@ -30,15 +30,15 @@ from mobe.daemon.impl.harnesses.runtime.ports import (
     RemoveHarnessCommand,
     harness_desired_generation,
 )
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecycleResult,
     LifecycleSpec,
     LifecycleState,
 )
-from mobe.daemon.impl.network.route_ports import RouteSpec
-from mobe.daemon.impl.route_registration import RouteCommandError
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.edge.adapters.transport.network.route_ports import RouteSpec
+from mobe.core.app.route_registration import RouteCommandError
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 #: Budget for waiting on a lifecycle operation's terminal state -- the same
 #: ruler the application uses (operation deadline + wait margin).  ``wait``
@@ -682,7 +682,7 @@ def test_settled_start_failure_is_reported_to_the_cli() -> None:
     of a successful lifecycle result.
     """
 
-    from mobe.daemon.impl.application.actors.lifecycle_ops import (
+    from mobe.core.app.application.actors.lifecycle_ops import (
         _visible_start_failure,
     )
 

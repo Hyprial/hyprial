@@ -25,13 +25,13 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
-from mobe.identity.impl.agents.runtime import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import compose_worker_child_launch
+from mobe.core.domain.cells.kinds.agent.runtime import (
     resolve_agent_runtime_context,
 )
 from mobe.identity import AgentSecretStore
-from mobe.identity.impl.agents.runtime.secrets import SecretSource
+from mobe.core.domain.cells.kinds.agent.runtime.secrets import SecretSource
 from mobe.kernel import HarnessLaunchSpec
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
@@ -114,7 +114,7 @@ def _grant_deepseek(registry: AgentRegistry, mobe_home: Path) -> None:
 
 
 def _complete_launch(registry, mobe_home, context, tmp_path):
-    from mobe.daemon.impl.harnesses.turn_delivery.channel.worker_channel import (
+    from mobe.core.runtime.harness.turn_delivery.channel.worker_channel import (
         build_worker_channel,
     )
 
@@ -186,7 +186,7 @@ def test_pi_provider_environment_refuses_a_secretless_config_default_launch(
     """
 
     from mobe.daemon import pi_provider_environment
-    from mobe.daemon.impl.harnesses.model_provider import (
+    from mobe.core.runtime.harness.model_provider import (
         AgentProviderCredentialMissing,
     )
 
@@ -279,10 +279,10 @@ def test_pi_rpc_process_refuses_a_config_default_launch_without_a_credential(
     effective provider (C default here) and refuses at composition time.
     """
 
-    from mobe.daemon.impl.harnesses.model_provider import (
+    from mobe.core.runtime.harness.model_provider import (
         AgentProviderCredentialMissing,
     )
-    from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+    from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
 
     registry, mobe_home, _repository, cwd, context = _deepseek_config_context(
         tmp_path
@@ -304,7 +304,7 @@ def test_pi_rpc_process_refuses_a_config_default_launch_without_a_credential(
 def test_pi_rpc_process_carries_the_local_provider_endpoint_into_p2_loader(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+    from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
 
     registry, mobe_home, _repository, cwd, context = _p2_pi_context(tmp_path)
     process = None
@@ -411,7 +411,7 @@ def test_pi_provider_environment_refuses_a_secretless_p2_launch(
     tmp_path: Path,
 ) -> None:
     from mobe.daemon import pi_provider_environment
-    from mobe.daemon.impl.harnesses.model_provider import (
+    from mobe.core.runtime.harness.model_provider import (
         AgentProviderCredentialMissing,
     )
 
@@ -495,7 +495,7 @@ def test_pi_spawn_environment_merges_the_provider_credential(
 ) -> None:
     """The carrier hands the resolved key to the pi process, keeping the rest."""
 
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     registry, mobe_home, _repository, cwd, context = _p2_pi_context(tmp_path)
     try:

@@ -11,10 +11,10 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.common import support as cli_support
-from mobe.shell.impl.cli.commands.common.root import app as root_app
-from mobe.shell.impl.cli.commands.common.services import get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as root_app
+from mobe.cli.commands.common.services import get_services
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def _get_result(harness_args: dict[str, list[str]] | None = None) -> dict[str, Any]:

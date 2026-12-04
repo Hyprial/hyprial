@@ -6,7 +6,7 @@ import inspect
 
 from dataclasses import dataclass
 
-from mobe.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CreateAgentCommand,
     DestroyAgentCommand,
 )
@@ -15,12 +15,12 @@ from mobe.kernel import (
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.composition import (
+from mobe.core.app.composition import (
     AgentSessionDomains,
     HarnessPortClient,
 )
-from mobe.daemon.impl.lifecycle_manager import LifecycleProcessManager
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.core.app.lifecycle_manager import LifecycleProcessManager
+from mobe.core.app.lifecycle.lifecycle_receipts import (
     LifecycleMutationFailed,
     )
 from mobe.kernel import LifecycleMutationCompleted

@@ -13,8 +13,8 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 from tests.daemon.delivery.origin.test_inbound_origin import _app, _round_trip  # type: ignore[import-not-found]
 
 READER = {"from": "reader", "sessionRef": "session-reader"}

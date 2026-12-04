@@ -3,11 +3,11 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.pac.actors.gc import PacGc
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
 from mobe.identity import PacError
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from tests.daemon.pac.lifecycle.test_pac_gc import Application, Runtime, _close, _gc, _service, _start_owned
 from tests.daemon.pac.workflows.runtime.test_pac_workflow_upgrade_safety import _new_application
 from tests.identity.agents.registry.entity.support import application

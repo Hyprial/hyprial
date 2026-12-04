@@ -7,12 +7,12 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from tests.shell.cli.org.test_cli_org import _org_ipc_env
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import (
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import (
     get_services as _cli_get_services,
 )
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_org_remove_says_the_user_also_left_the_casdoor_group(monkeypatch, tmp_path: Path) -> None:
@@ -143,7 +143,7 @@ def test_org_group_invite_aliases_org_invite() -> None:
 
 def _login_next_steps(monkeypatch, tmp_path: Path, org_list_effect):
     """Drive the login hint helper directly: it is the only new decision point."""
-    from mobe.shell.impl.cli.commands.login import commands as login_commands
+    from mobe.cli.commands.login import commands as login_commands
 
     class _Runtime:
         def request(self, method, params, **_kwargs):

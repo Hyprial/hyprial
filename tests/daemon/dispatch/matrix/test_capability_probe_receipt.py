@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.dispatch import matrix
-from mobe.daemon.impl.harnesses import probe as probe_module
-from mobe.daemon.impl.harnesses.probe import ProbeRun
+from mobe.core.domain.messaging.dispatch import matrix
+from mobe.core.runtime.harness import probe as probe_module
+from mobe.core.runtime.harness.probe import ProbeRun
 from mobe.identity import RuntimeCapability, RuntimeCapabilityStore
 from mobe.kernel import TIERS
 
@@ -171,7 +171,7 @@ def test_recorded_candidate_json_reads_the_new_cache(state) -> None:
 def test_tier_report_shows_recorded_availability_without_probing(
     state, monkeypatch
 ) -> None:
-    from mobe.shell.impl.cli.commands.workflow.internal.dispatch import tier_report
+    from mobe.cli.commands.workflow.internal.dispatch import tier_report
 
     selected = TIERS["super"][0]
     cache(state).set(OWNER, RuntimeCapability(

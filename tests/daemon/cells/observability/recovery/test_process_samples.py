@@ -1,8 +1,8 @@
 """Diagnostic cache fencing; the existing PID/birth classifier owns verdicts."""
 from types import SimpleNamespace
 
-from mobe.daemon.impl.mcp.channel import ownership
-from mobe.daemon.impl.session_actor.process_observation import SessionProcessObservations
+from mobe.core.edge.api.mcp.channel import ownership
+from mobe.core.runtime.harness.session_actor.process_observation import SessionProcessObservations
 
 
 def source(monkeypatch, verdict="alive"):

@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.terminals.supervisor import environment as environment_module
-from mobe.daemon.impl.terminals.supervisor.environment import (
+from mobe.core.app.terminals.supervisor import environment as environment_module
+from mobe.core.app.terminals.supervisor.environment import (
     HcSocketPathTooLongError,
     build_private_hc_environment,
     write_private_hc_config,
@@ -80,7 +80,7 @@ def test_holder_socket_length_is_checked_before_start(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        "mobe.daemon.impl.terminals.supervisor.environment.local_ipc_path_limit",
+        "mobe.core.app.terminals.supervisor.environment.local_ipc_path_limit",
         lambda: len(str(hc_core_socket_path(tmp_path))) + 9,
     )
     with pytest.raises(HcSocketPathTooLongError):

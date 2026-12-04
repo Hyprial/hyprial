@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.app.composition.conversations import compose_conversation_recorder
 from tests.daemon.conversations.conversation_support import cell_runtime_for
 from tests.daemon.conversations.group_delivery.delivery_support import (
     OWNER,

@@ -18,20 +18,20 @@ from collections.abc import Callable
 from tests.support.runtime.waiting_support import Budget
 from pathlib import Path
 
-import mobe.daemon.impl.session_actor as session_module
-from mobe.identity.impl.agents import AgentActor, AgentRegistry
-from mobe.identity.impl.agents.actor.ports import (
+import mobe.core.runtime.harness.session_actor as session_module
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     AgentCommand,
     AgentMutationCompleted,
     BindAgentCommand,
 )
 from mobe.kernel.impl.contracts.channels.channel import CHANNEL_PROTOCOL_VERSION
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredStateStore,
     )
-from mobe.daemon.impl.session_actor import SessionActor
-from mobe.daemon.impl.operations.session_ports import (
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.app.operations.session_ports import (
     RegisterSessionCommand,
     SessionMutationCompleted,
 )

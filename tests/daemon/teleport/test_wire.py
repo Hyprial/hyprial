@@ -21,7 +21,7 @@ import struct
 
 import pytest
 
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from .support import FROZEN_ERROR_CODES, sha256_hex, teleport
 

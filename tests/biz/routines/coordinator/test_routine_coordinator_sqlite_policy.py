@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from types import SimpleNamespace
 
-from mobe.biz.impl.routine.execution.coordinator import _Generation
+from mobe.core.domain.pac.routine.execution.coordinator import _Generation
 
 
 def test_generation_connection_uses_synchronous_normal(tmp_path) -> None:

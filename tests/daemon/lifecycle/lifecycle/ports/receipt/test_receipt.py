@@ -5,21 +5,21 @@ import time
 import sqlite3
 import pytest
 from pathlib import Path
-from mobe.identity.impl.agents import AgentActor, AgentRegistry
-from mobe.identity.impl.agents.actor.ports import BindAgentCommand, CreateAgentCommand, ReleaseAgentCommand
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import BindAgentCommand, CreateAgentCommand, ReleaseAgentCommand
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.desired_state import DesiredStateStore, InteractiveSession
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, InteractiveSession
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.lifecycle.atomic_lifecycle_ports import AtomicLifecycleDomainPort
-from mobe.daemon.impl.composition import CorrelatedDomainEvents
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-import mobe.daemon.impl.harnesses.actor as harness_actor_module
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, HarnessTimerCompleted, HarnessTimerElapsedCommand, RemoveHarnessCommand
+from mobe.core.app.lifecycle.atomic_lifecycle_ports import AtomicLifecycleDomainPort
+from mobe.core.app.composition import CorrelatedDomainEvents
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+import mobe.core.runtime.harness.actor as harness_actor_module
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, HarnessTimerCompleted, HarnessTimerElapsedCommand, RemoveHarnessCommand
 from mobe.kernel import LifecycleMutationCompleted
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.session_actor import SessionActor
-from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, UnregisterSessionCommand
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.app.operations.session_ports import RegisterSessionCommand, UnregisterSessionCommand
 
 from ..support import (
     DOMAIN_EVENT_WAIT_SECONDS,
@@ -36,7 +36,7 @@ from tests.support.actor_hosts import new_actor_host
 
 
 def test_agent_lifecycle_receipt_retirement_is_actor_owned(tmp_path: Path) -> None:
-    from mobe.identity.impl.agents.actor.ports import (
+    from mobe.core.domain.cells.kinds.agent.actor.ports import (
         AgentLifecycleReceiptCompleted,
         ConfirmAgentLifecycleReceiptCommand,
         RetireAgentLifecycleReceiptCommand,
@@ -185,7 +185,7 @@ def test_legacy_agent_resource_key_migrates_with_receipt_fence(tmp_path: Path) -
 
 
 def test_session_receipt_and_token_live_in_desired_state(tmp_path: Path) -> None:
-    from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
+    from mobe.core.app.lifecycle.lifecycle_receipts import (
         ConfirmLifecycleReceiptCommand, LifecycleReceiptCompleted,
         RetireLifecycleReceiptCommand,
     )
@@ -282,7 +282,7 @@ def test_session_receipt_and_token_live_in_desired_state(tmp_path: Path) -> None
 def test_harness_actor_commits_desired_resource_and_receipt_together(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
+    from mobe.core.app.lifecycle.lifecycle_receipts import (
         ConfirmLifecycleReceiptCommand, LifecycleReceiptCompleted,
         RetireLifecycleReceiptCommand,
     )

@@ -19,21 +19,21 @@ from typing import Any, Callable
 
 import pytest
 
-import mobe.daemon.impl.application.wiring.services as daemon_application
-import mobe.daemon.impl.dispatch.remote as remote_workflow
-import mobe.daemon.impl.pac.graphs.authority as pac_authority
-import mobe.daemon.impl.pac.storage.legacy as legacy_workflows
+import mobe.core.app.application.wiring.services as daemon_application
+import mobe.core.domain.messaging.dispatch.remote as remote_workflow
+import mobe.core.domain.pac.graphs.authority as pac_authority
+import mobe.core.domain.pac.storage.legacy as legacy_workflows
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.identity import PacError
-from mobe.daemon.impl.pac.storage.legacy import cutover
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.domain.pac.storage.legacy import cutover
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 ROOT = Path(__file__).resolve().parents[5]
 # legacy_barrier.sql is the complete retained copy of the 7324b4f5 store DDL.
-OLD_SCHEMA = (ROOT / 'src/mobe/daemon/impl/pac/storage/legacy_barrier.sql').read_text()
+OLD_SCHEMA = (ROOT / 'src/mobe/core/domain/pac/storage/legacy_barrier.sql').read_text()
 CUTOVER_REASON = (
     "workflow execution retired; unfinished tracking terminated, no task replay"
 )
@@ -810,7 +810,7 @@ def test_remote_constructor_partial_failure_cleans_wire(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, actor_host,
 ) -> None:
     database = tmp_path / "pac-graph.sqlite3"
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     PacGraphStore(database).close()
     wire_events: list[str] = []

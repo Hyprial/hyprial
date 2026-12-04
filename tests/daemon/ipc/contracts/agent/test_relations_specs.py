@@ -58,15 +58,15 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from mobe.biz import RoutineService
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
-from mobe.daemon.impl.request_catalog import agent as agent_catalog
-from mobe.daemon.impl.request_catalog.agent import relations as relations_catalog
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
+from mobe.core.edge.api.request_catalog.agent import relations as relations_catalog
 from mobe.identity import PAC_PRINCIPAL_UNVERIFIED, AgentError
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
-from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.core.app.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -447,7 +447,7 @@ def _legacy_routine_status(app: DaemonApplication, params: dict[str, Any]) -> An
     (router.py: caller wrap first, then the alive-service gate validates the
     name via _required_string before status())."""
 
-    from mobe.daemon.impl.ipc.params import _required_string
+    from mobe.core.edge.api.ipc.params import _required_string
     from mobe.kernel import canonical_user_uri
 
     routine_caller = app._workflow_caller(dict(params))

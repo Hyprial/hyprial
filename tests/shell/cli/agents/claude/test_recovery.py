@@ -13,11 +13,11 @@ from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_start_claude_interactive_fails_if_channel_never_registers(
@@ -85,7 +85,7 @@ def test_start_claude_interactive_resume_reuses_target_session(
     state_dir = tmp_path / "state"
     claude_root = tmp_path / "claude"
     resume_id = "11111111-2222-3333-4444-555555555555"
-    from mobe.daemon.impl.transfer.archive.session_files import (
+    from mobe.core.engine.transfer.archive.session_files import (
         claude_project_dir_name,
     )
 

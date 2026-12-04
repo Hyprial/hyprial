@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.terminals.acquisition.lock import HcAcquisitionError
-from mobe.daemon.impl.terminals.acquisition.lock import HcLock
-from mobe.daemon.impl.terminals.acquisition.lock import load_bundled_hc_lock
+from mobe.core.app.terminals.acquisition.lock import HcAcquisitionError
+from mobe.core.app.terminals.acquisition.lock import HcLock
+from mobe.core.app.terminals.acquisition.lock import load_bundled_hc_lock
 from mobe.kernel import cleanup_private_hc_runtime_dirs
 from mobe.kernel import hc_bin_root
 from mobe.kernel import hc_core_root

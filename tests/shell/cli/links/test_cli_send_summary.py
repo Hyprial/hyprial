@@ -14,10 +14,10 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common.support import CliError
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.support import CliError
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SOURCE = "agent:op:node-1:alice"
 TARGET = "agent:op:node-1:bob"
@@ -124,7 +124,7 @@ def test_exactly_512_bytes_with_surrounding_whitespace_passes_verbatim(
 
 
 def test_a_non_utf8_summary_is_a_matchable_summary_required_error() -> None:
-    from mobe.shell.impl.cli.commands.message.send import _require_summary
+    from mobe.cli.commands.message.send import _require_summary
 
     with pytest.raises(CliError) as caught:
         _require_summary("\ud800")
@@ -133,7 +133,7 @@ def test_a_non_utf8_summary_is_a_matchable_summary_required_error() -> None:
 
 
 def test_require_summary_returns_the_raw_value() -> None:
-    from mobe.shell.impl.cli.commands.message.send import _require_summary
+    from mobe.cli.commands.message.send import _require_summary
 
     raw = "  padded summary  "
     assert _require_summary(raw) == raw

@@ -6,7 +6,7 @@ import copy
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import legacy
+from mobe.core.edge.adapters.provider.provider_key_management import legacy
 from mobe.identity import AgentError, ProviderKeys, SecretSource
 from mobe.kernel import DaemonRequestError, ipc_errors
 

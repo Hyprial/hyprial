@@ -6,7 +6,7 @@ from concurrent.futures import Future
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
 from mobe.kernel import AdmissionResult, ChannelConfiguration
 
 from ..support import _Launcher

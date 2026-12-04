@@ -1,5 +1,5 @@
 # Decision (OrgFS package D4b, 2026-11-25): the CLI is the built app of
-# ``mobe.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
+# ``mobe.cli.runtime.entry``; ``commands.common.root.app`` holds
 # no command until ``build_app`` has run, so a run of this file alone (or an
 # xdist worker that collected nothing else) failed with "Could not get a
 # command for this Typer instance".
@@ -11,8 +11,8 @@ import json
 
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime.entry import app
-from mobe.shell.impl.cli.commands.fs import commands as fs_module
+from mobe.cli.runtime.entry import app
+from mobe.cli.commands.fs import commands as fs_module
 from mobe.kernel.impl.primitives.uri import canonical_orgfs_uri
 
 OWNER = "owner@example.com"
@@ -31,7 +31,7 @@ def test_fs_resolve_cli_accepts_the_single_argument_uri_form(monkeypatch, tmp_pa
         calls.append((method, params or {}))
         return {"nodes": []}
 
-    monkeypatch.setattr('mobe.shell.impl.cli.commands.common.support._daemon_request', request)
+    monkeypatch.setattr('mobe.cli.commands.common.support._daemon_request', request)
     runner = CliRunner()
 
     uri = canonical_orgfs_uri(OWNER, "6b69777a-3e0e-4d2b-9d8c-3f6a7b1c2d4e", "ab" * 16)
@@ -85,7 +85,7 @@ def test_cli_human_output_derives_the_web_url_on_another_domain(
             ]
         }
 
-    monkeypatch.setattr('mobe.shell.impl.cli.commands.common.support._daemon_request', request)
+    monkeypatch.setattr('mobe.cli.commands.common.support._daemon_request', request)
     runner = CliRunner()
 
     human = runner.invoke(app, ["org", "fs", "resolve", uri])

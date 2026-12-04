@@ -31,7 +31,7 @@ from typing import Iterable
 
 from pycrdt import Doc, merge_updates
 
-from mobe.daemon.impl.orgfs.state import Batch
+from mobe.core.edge.adapters.storage.replicated_spaces.state import Batch
 
 
 STATE_MAGIC = b"ORGFSST3"

@@ -29,15 +29,15 @@ from typing import Any
 import pytest
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow, _SCHEMA
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow, _SCHEMA
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessRestoreProjection,

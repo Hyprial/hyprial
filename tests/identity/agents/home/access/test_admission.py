@@ -3,7 +3,7 @@
 import pytest
 
 from mobe.identity import AgentHomeAccessError, HomeOperationUnknown
-from mobe.identity.impl.agents.actor._home_calls import HomeCallRegistry
+from mobe.core.domain.cells.kinds.agent.actor._home_calls import HomeCallRegistry
 from mobe.kernel import AdmissionResult
 
 

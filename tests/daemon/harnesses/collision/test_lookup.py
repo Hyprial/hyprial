@@ -2,11 +2,11 @@
 from dataclasses import replace
 from types import SimpleNamespace
 
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from .fixtures import migrated_state as DesiredState
-from mobe.daemon.impl.harnesses.capabilities import worker_spec
-from mobe.daemon.impl.state_persistence.ports import _Projection
-from mobe.daemon.impl.teleport.wiring import source_ops
+from mobe.core.runtime.harness.capabilities import worker_spec
+from mobe.core.app.state_persistence.ports import _Projection
+from mobe.core.engine.teleport.wiring import source_ops
 from mobe.kernel import HarnessLaunchSpec
 
 

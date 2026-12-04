@@ -211,7 +211,7 @@ def test_mutation_rejects_new_unmanifested_legacy_symbol(tmp_path: Path) -> None
                 "policy": "shrinking-only",
                 "exemptions": [
                     {
-                        "path": "src/mobe/daemon/impl/inbox/service/__init__.py",
+                        "path": "src/mobe/core/domain/messaging/inbox/service/__init__.py",
                         "symbol": "InboxService",
                         "reason": "pre-cutover owner",
                     }
@@ -223,7 +223,7 @@ def test_mutation_rejects_new_unmanifested_legacy_symbol(tmp_path: Path) -> None
     errors = validate_legacy_manifest(tmp_path, manifest)
     assert errors == [
         "unmanifested legacy cutover symbol: "
-        "src/mobe/daemon/impl/inbox/service/__init__.py:ShadowService"
+        "src/mobe/core/domain/messaging/inbox/service/__init__.py:ShadowService"
     ]
 
 
@@ -239,7 +239,7 @@ def test_mutation_rejects_stale_legacy_exemption_after_cutover(
                 "policy": "shrinking-only",
                 "exemptions": [
                     {
-                        "path": "src/mobe/daemon/impl/inbox/service/__init__.py",
+                        "path": "src/mobe/core/domain/messaging/inbox/service/__init__.py",
                         "symbol": "InboxService",
                         "reason": "pre-cutover owner",
                     }
@@ -251,7 +251,7 @@ def test_mutation_rejects_stale_legacy_exemption_after_cutover(
     errors = validate_legacy_manifest(tmp_path, manifest)
     assert errors == [
         "stale legacy exemption must shrink now: "
-        "src/mobe/daemon/impl/inbox/service/__init__.py:InboxService"
+        "src/mobe/core/domain/messaging/inbox/service/__init__.py:InboxService"
     ]
 
 
@@ -260,7 +260,7 @@ def test_duplicate_native_owner_cannot_hide_behind_one_legacy_record(tmp_path: P
     _write_module(tmp_path, 'daemon/impl/inbox/service/__init__.py', source)
     manifest = tmp_path / 'manifest.json'
     manifest.write_text(json.dumps({'schema_version': 1, 'policy': 'shrinking-only',
-        'exemptions': [{'path': 'src/mobe/daemon/impl/inbox/service/__init__.py',
+        'exemptions': [{'path': 'src/mobe/core/domain/messaging/inbox/service/__init__.py',
                         'symbol': 'InboxService', 'reason': 'fixture'}]}))
     assert any('non-unique legacy authority definition' in error
                for error in validate_legacy_manifest(tmp_path, manifest))

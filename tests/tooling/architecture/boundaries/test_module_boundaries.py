@@ -54,7 +54,7 @@ class ModuleBoundaryTests(unittest.TestCase):
     def consumer(self, source, domain="daemon"):
         self.write(f"src/mobe/{domain}/impl/use.py", source)
 
-    def lazy(self, value="'mobe.identity.impl.thing'", symbol="name"):
+    def lazy(self, value="'mobe.core.app.thing'", symbol="name"):
         self.write("src/mobe/identity/__init__.py", """
             from .interface import __all__ as __all__
             from .interface import __getattr__ as __getattr__
@@ -132,7 +132,7 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.assert_kind("unmapped-product-file")
 
     def test_only_exact_outer_entry_modules_are_allowed(self):
-        self.write("src/mobe/cli.py", "from mobe.shell import Thing\n")
+        self.write("src/mobe/cli/__main__.py", "from mobe.shell import Thing\n")
         self.write("src/mobe/gui_build_hook.py", "from mobe.shell import Thing\n")
         self.assertEqual(self.report()["status"], "PASS")
         self.write("src/mobe/gui_runtime.py", "")
@@ -187,12 +187,12 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.assertTrue(any(row["kind"] == "lazy-provider" for row in report["edges"]))
 
     def test_lazy_semantic_symbol_alias_is_supported(self):
-        self.lazy("('mobe.identity.impl.thing', 'Thing')", "symbol_name")
+        self.lazy("('mobe.core.app.thing', 'Thing')", "symbol_name")
         path = self.root / "src/mobe/identity/interface.py"
         path.write_text(path.read_text().replace("module_path = _FACADE_EXPORTS[name]", "module_path, symbol_name = _FACADE_EXPORTS[name]"))
         report = self.report()
         self.assertEqual(report["status"], "PASS", report)
-        self.write("src/mobe/identity/impl/thing.py", "class Different:\n    pass\n")
+        self.write("src/mobe/core/app/thing.py", "class Different:\n    pass\n")
         self.assert_kind("missing-export-provider")
 
     def test_lazy_map_keys_must_match_all(self):
@@ -206,17 +206,17 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.assert_kind("invalid-lazy-provider-map")
         self.lazy()
         path = self.root / "src/mobe/identity/interface.py"
-        path.write_text(path.read_text().replace("{'Thing': 'mobe.identity.impl.thing'}", "{'Thing': 'mobe.identity.impl.thing', 'Thing': 'mobe.identity.impl.thing'}"))
+        path.write_text(path.read_text().replace("{'Thing': 'mobe.core.app.thing'}", "{'Thing': 'mobe.core.app.thing', 'Thing': 'mobe.core.app.thing'}"))
         self.assert_kind("invalid-lazy-provider-map")
 
     def test_lazy_foreign_impl_or_higher_provider_is_an_ordinary_edge(self):
         self.lazy("'mobe.kernel.impl.thing'")
         self.assert_kind("public-face-bypass")
-        self.lazy("'mobe.daemon.impl.thing'")
+        self.lazy("'mobe.core.app.thing'")
         self.assert_kind("reverse-domain")
 
     def test_lazy_missing_provider_fails(self):
-        self.lazy("'mobe.identity.impl.missing'")
+        self.lazy("'mobe.core.app.missing'")
         self.assert_kind("missing-internal-module")
 
     def test_changed_lazy_call_shape_stays_blocked(self):
@@ -238,11 +238,11 @@ class ModuleBoundaryTests(unittest.TestCase):
     def test_mutating_lazy_table_is_rejected(self):
         self.lazy()
         path = self.root / "src/mobe/identity/interface.py"
-        path.write_text(path.read_text() + "\n_FACADE_EXPORTS['Thing'] = 'mobe.shell.impl.thing'\n")
+        path.write_text(path.read_text() + "\n_FACADE_EXPORTS['Thing'] = 'mobe.core.app.thing'\n")
         self.assert_kind("mutated-export-table")
 
     def test_lazy_provider_table_without_getattr_cannot_claim_exports(self):
-        self.write("src/mobe/identity/interface.py", "_FACADE_EXPORTS={'Thing':'mobe.identity.impl.thing'}\n__all__=['Thing']\n")
+        self.write("src/mobe/identity/interface.py", "_FACADE_EXPORTS={'Thing':'mobe.core.app.thing'}\n__all__=['Thing']\n")
         self.assert_kind("missing-lazy-facade")
 
     def test_forwarding_all_alone_does_not_forward_public_attributes(self):
@@ -298,11 +298,11 @@ class ModuleBoundaryTests(unittest.TestCase):
         report = self.report()
         self.assertEqual(report["status"], "PASS", report)
         face = next(row for row in report["publicFaces"] if row["module"] == "mobe.daemon")
-        self.assertEqual(face["canonicalExports"]["Alias"], {"module": "mobe.daemon.impl.thing", "symbol": "Thing"})
+        self.assertEqual(face["canonicalExports"]["Alias"], {"module": "mobe.core.app.thing", "symbol": "Thing"})
 
     def test_literal_module_object_alias_has_exact_provider_handler(self):
         self.write("src/mobe/identity/interface.py", """
-            _FACADE_EXPORTS = {'Thing': ('mobe.identity.impl.thing', None)}
+            _FACADE_EXPORTS = {'Thing': ('mobe.core.app.thing', None)}
             def __getattr__(name):
                 try:
                     module_path, symbol_name = _FACADE_EXPORTS[name]
@@ -319,7 +319,7 @@ class ModuleBoundaryTests(unittest.TestCase):
         report = self.report()
         self.assertEqual(report["status"], "PASS", {"status": report["status"], "violations": report["violations"], "unknown": report["unknownDynamicCalls"]})
         face = next(row for row in report["publicFaces"] if row["module"] == "mobe.identity")
-        self.assertEqual(face["canonicalExports"]["Thing"], {"module": "mobe.identity.impl.thing", "symbol": None})
+        self.assertEqual(face["canonicalExports"]["Thing"], {"module": "mobe.core.app.thing", "symbol": None})
 
     def test_literal_and_aliased_dynamic_internal_edges_obey_direction(self):
         self.consumer("from importlib import import_module as load\nload('mobe.shell')\n", "kernel")
@@ -337,7 +337,7 @@ class ModuleBoundaryTests(unittest.TestCase):
 
     def test_native_engine_import_is_pinned_to_the_kernel_adapter(self):
         self.write(
-            "src/mobe/kernel/impl/actor_runtime/backends/native.py",
+            "src/mobe/core/engine/backends/native.py",
             "import importlib\nnative = importlib.import_module('mobe._core.actors')\n",
         )
         self.assertEqual(self.report()["status"], "PASS", self.report())
@@ -346,12 +346,12 @@ class ModuleBoundaryTests(unittest.TestCase):
 
     def test_native_engine_allowance_is_exact(self):
         self.write(
-            "src/mobe/kernel/impl/actor_runtime/backends/native.py",
+            "src/mobe/core/engine/backends/native.py",
             "import importlib\nnative = importlib.import_module('mobe._core.other')\n",
         )
         self.assert_kind("missing-internal-module")
         self.write(
-            "src/mobe/kernel/impl/actor_runtime/backends/native.py",
+            "src/mobe/core/engine/backends/native.py",
             "from mobe._core import actors\n",
         )
         self.assert_kind("missing-internal-module")
@@ -425,7 +425,7 @@ class DataAreaTests(ModuleBoundaryTests):
 
         self.write(
             "src/mobe/skills/stc/tools/cli.py",
-            "from mobe.daemon.impl.thing import Thing\n",
+            "from mobe.core.app.thing import Thing\n",
         )
         self.assert_kind("data-area-imports-product-code")
 
@@ -460,7 +460,7 @@ class DataAreaTests(ModuleBoundaryTests):
         self.write(
             "src/mobe/skills/stc/tools/cli.py",
             "import importlib\n"
-            "MODULE = importlib.import_module(\"mobe.daemon.impl.thing\")\n",
+            "MODULE = importlib.import_module(\"mobe.core.app.thing\")\n",
         )
         self.assert_kind("data-area-imports-product-code")
 

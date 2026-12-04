@@ -127,7 +127,7 @@ def test_the_device_url_and_code_reach_the_person_on_stderr_in_both_modes(make_w
 
 
 def test_invites_are_picked_up_once_after_the_daemon_serves(make_world, monkeypatch):
-    import mobe.shell.impl.cli.commands.login.aftercare as cli_aftercare
+    import mobe.cli.commands.login.aftercare as cli_aftercare
 
     world = make_world(cell="ownerless", phase="bootstrap")
     seen = []

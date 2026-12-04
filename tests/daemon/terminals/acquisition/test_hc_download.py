@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.terminals.acquisition.download import download_hc_archive
-from mobe.daemon.impl.terminals.acquisition.lock import HcTargetSpec
+from mobe.core.app.terminals.acquisition.download import download_hc_archive
+from mobe.core.app.terminals.acquisition.lock import HcTargetSpec
 
 
 class Response:

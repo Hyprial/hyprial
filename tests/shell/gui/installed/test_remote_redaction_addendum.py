@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.shell.impl.gui import worktree as auto_worktree
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.install import dev_source
+from mobe.gui import worktree as auto_worktree
+from mobe.gui.errors import GuiError
+from mobe.gui.install import dev_source
 
 _CLEAN = "https://example.invalid/mobe.git"
 

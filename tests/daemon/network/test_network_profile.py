@@ -19,11 +19,11 @@ from urllib.parse import urlparse
 
 import pytest
 
-import mobe.daemon.impl.configuration.network_profile as network_profile
-import mobe.identity.impl.device.binding.profile as binding_profile
-import mobe.identity.impl.device.tailnet.authority.profile as association_profile
-from mobe.daemon.impl.configuration.identity import _settings_path
-from mobe.daemon.impl.configuration.network_profile import (
+import mobe.core.app.configuration.network_profile as network_profile
+import mobe.core.domain.cells.kinds.user.device.binding.profile as binding_profile
+import mobe.core.domain.cells.kinds.user.device.tailnet.authority.profile as association_profile
+from mobe.core.app.configuration.identity import _settings_path
+from mobe.core.app.configuration.network_profile import (
     DEFAULT_PROFILE,
     NetworkProfile,
     profile_path,
@@ -503,7 +503,7 @@ def _assert_issuer_literal_owners(
             "only the exact frozen assignment at its fixed path is a protocol owner"
         )
 
-    signup_path = source_root / "mobe/shell/impl/cli/commands/common/support.py"
+    signup_path = source_root / "mobe/cli/commands/common/support.py"
     if signup_path in occurrences:
         signup_lines = occurrences.pop(signup_path)
         assert len(signup_lines) == 1, "signup page has exactly one fixed declaration"
@@ -554,7 +554,7 @@ def test_t9_issuer_literal_only_in_default_profile() -> None:
     _assert_all_literal_owners(_SRC_ROOT, Path(network_profile.__file__))
 
 
-_BINDING_PROFILE_RELATIVE = Path("mobe/identity/impl/device/binding/profile.py")
+_BINDING_PROFILE_RELATIVE = Path("mobe/core/domain/cells/kinds/user/device/binding/profile.py")
 _BINDING_DECLARATION = (
     'BINDING_URI_NAMESPACE = "https://auth.hyprial.com/transport/binding/"'
 )
@@ -562,7 +562,7 @@ _BINDING_DECLARATION = (
 
 def _guard_source_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
     source_root = tmp_path / "src"
-    default = source_root / "mobe/daemon/impl/configuration/network_profile.py"
+    default = source_root / "mobe/core/app/configuration/network_profile.py"
     binding = source_root / _BINDING_PROFILE_RELATIVE
     default.parent.mkdir(parents=True)
     binding.parent.mkdir(parents=True)
@@ -629,7 +629,7 @@ def test_t9_default_profile_docstring_anchor_exists() -> None:
     assert _ISSUER_HOST not in doc
 
 
-_ASSOCIATION_PROFILE_RELATIVE = Path("mobe/identity/impl/device/tailnet/authority/profile.py")
+_ASSOCIATION_PROFILE_RELATIVE = Path("mobe/core/domain/cells/kinds/user/device/tailnet/authority/profile.py")
 _ASSOCIATION_DECLARATION = (
     'NAMESPACE = "https://auth.hyprial.com/transport/tailnet-association/v1/sha256/"'
 )
@@ -668,7 +668,7 @@ def test_t9_rejects_unreviewed_tailnet_namespace_literals(tmp_path: Path, mutati
 
 def test_t9_signup_page_is_a_fixed_non_issuer_url(tmp_path: Path) -> None:
     source_root, default, _ = _guard_source_tree(tmp_path)
-    signup = source_root / 'mobe/shell/impl/cli/commands/common/support.py'
+    signup = source_root / 'mobe/cli/commands/common/support.py'
     signup.parent.mkdir(parents=True)
     signup.write_text(f'SIGNUP_URL = "https://{_ISSUER_HOST}/{_SIGNUP_PAGE}"\n')
     _assert_all_literal_owners(source_root, default)
@@ -677,9 +677,9 @@ def test_t9_signup_page_is_a_fixed_non_issuer_url(tmp_path: Path) -> None:
 @pytest.mark.parametrize('mutation', ['issuer', 'symbol', 'path', 'duplicate'])
 def test_t9_signup_exception_cannot_hide_an_issuer(tmp_path: Path, mutation: str) -> None:
     source_root, default, _ = _guard_source_tree(tmp_path)
-    relative = 'mobe/shell/impl/cli/commands/common/support.py'
+    relative = 'mobe/cli/commands/common/support.py'
     if mutation == 'path':
-        relative = 'mobe/shell/impl/cli/commands/common/other.py'
+        relative = 'mobe/cli/commands/common/other.py'
     signup = source_root / relative
     signup.parent.mkdir(parents=True)
     declaration = f'SIGNUP_URL = "https://{_ISSUER_HOST}/{_SIGNUP_PAGE}"\n'

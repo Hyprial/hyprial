@@ -14,8 +14,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.runtime import entry
+from mobe.cli.commands.common import support
+from mobe.cli.runtime import entry
 
 from .conftest import unavailable
 

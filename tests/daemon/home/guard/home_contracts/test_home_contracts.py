@@ -13,16 +13,16 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.daemon.impl.configuration.network_profile as network_profile
-import mobe.shell.impl.login.flow as login
-from mobe.daemon.impl.configuration import identity as daemon_identity
-from mobe.daemon.impl.configuration.home_guard import (
+import mobe.core.app.configuration.network_profile as network_profile
+import mobe.core.app.login.flow as login
+from mobe.core.app.configuration import identity as daemon_identity
+from mobe.core.app.configuration.home_guard import (
     ActiveDaemonHeartbeat,
     MOBEHomeInUse,
     claim_wait_timeout_from_environment,
     keepalive_duration_from_environment,
 )
-from mobe.daemon.impl.mcp.channel.ownership import _OwnerProcessStatus
+from mobe.core.edge.api.mcp.channel.ownership import _OwnerProcessStatus
 from mobe.kernel import (
     MOBEHomeNotInitialized,
     PrivateAccessUnsupported,
@@ -48,9 +48,9 @@ from ..support import (
     _wait_for,
     _write_record,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.commands.adapter.lark_auth as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.adapter.lark_auth as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_non_init_command_rejects_missing_environment_home(tmp_path: Path) -> None:
@@ -782,7 +782,7 @@ def test_initialize_and_home_guard_reject_linked_home_and_harden_real_home(
     if posix_metadata_enforced():
         assert real_home.stat().st_mode & 0o777 == 0o700
 
-    from mobe.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence
 
     with pytest.raises(PrivateAccessUnsupported):
         DaemonStateOwnershipFence.acquire(linked)
@@ -796,8 +796,8 @@ def test_initialize_and_home_guard_reject_linked_home_and_harden_real_home(
 def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_gates(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.application.onboarding.bootstrap.wire import BootstrapWireHost
-    from mobe.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.core.app.application.onboarding.bootstrap.wire import BootstrapWireHost
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence
     from mobe.kernel import (
         configured_harness_state_dir,
         configured_mobe_home,
@@ -909,7 +909,7 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
 
 
 def test_cli_entry_applies_private_umask() -> None:
-    from mobe.shell.impl.worker_context import apply_process_umask
+    from mobe.core.app.worker_context import apply_process_umask
 
     previous = apply_process_umask()
     try:

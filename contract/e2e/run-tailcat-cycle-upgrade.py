@@ -24,9 +24,9 @@ ORG = 'group-cycle-upgrade'
 
 
 def seed_legacy(daemons, addresses):
-    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-    from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-    from mobe.daemon.impl.org.network.create import write_default_acl_policy
+    from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+    from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+    from mobe.core.domain.cells.kinds.org.network.create import write_default_acl_policy
     from mobe.identity import read_device_record
 
     first = daemons[0]
@@ -103,7 +103,7 @@ def directories(daemons):
 
 
 def receipt(d, space):
-    from mobe.daemon.impl.forwarding.membership.migration import receipt_path
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path
     return json.loads(receipt_path(d.root / 'home', space).read_text())
 
 

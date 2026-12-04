@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.orgfs.membership import Pending
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Pending
 
 from .support import ALICE, Org, new_row
 from .test_round4 import BOB, OWNER

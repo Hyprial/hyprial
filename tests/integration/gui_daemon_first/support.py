@@ -65,7 +65,7 @@ ISSUER = "https://issuer.example.test"
 HOST_SHIM = r'''
 import sys
 from pathlib import Path
-from mobe.shell.impl.gui.install import launch, resources
+from mobe.gui.install import launch, resources
 
 assets = Path(sys.argv.pop(1))
 launch.installed_asset_root = lambda: assets
@@ -266,7 +266,7 @@ def assert_unavailable(status: int, payload: Any) -> None:
 GUI_CHILD = r'''
 import sys
 from pathlib import Path
-from mobe.shell.impl.gui.install import launch as target_launch
+from mobe.gui.install import launch as target_launch
 
 root = Path(sys.argv[1])
 target_launch.installed_asset_root = lambda: root
@@ -279,7 +279,7 @@ STARTUP_SECONDS = 120.0
 
 
 def wheel_assets(root: Path) -> Path:
-    from mobe.shell.impl.gui.install import resources
+    from mobe.gui.install import resources
 
     directory = root / "wheel-gui"
     directory.mkdir()

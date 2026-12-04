@@ -2,18 +2,18 @@ from unittest.mock import Mock
 
 import pytest
 
-from mobe.daemon.impl.harnesses.model_routes.connection import BoundChildEnvironmentLaunch
-from mobe.daemon.impl.harnesses.pi.bindings import PiModelBinding
-from mobe.daemon.impl.harnesses.protocol.common import HarnessStartError
-from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
-from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel
+from mobe.core.runtime.agent.model_routes.connection import BoundChildEnvironmentLaunch
+from mobe.core.edge.adapters.harness.pi.bindings import PiModelBinding
+from mobe.core.runtime.harness.protocol.common import HarnessStartError
+from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
+from mobe.core.runtime.harness.worker_channel import WorkerChannel
 from mobe.error import codes
 from mobe.identity import ChildEnvironmentLaunch, ModelConnection
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.runtime.agent.home.environment import (
     CompleteChildEnvironment,
     build_complete_child_environment,
 )
-from mobe.identity.impl.agents.home.native_imports.launch import NativeAuthLaunch
+from mobe.core.runtime.agent.home.native_imports.launch import NativeAuthLaunch
 from mobe.kernel import HarnessLaunchSpec, ipc_errors
 
 

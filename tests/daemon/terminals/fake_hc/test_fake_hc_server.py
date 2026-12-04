@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from mobe.daemon.impl.terminals.client.rpc import HcClient
+from mobe.core.app.terminals.client.rpc import HcClient
 from tests.daemon.terminals.fake_hc.server import FakeHcServer
 
 

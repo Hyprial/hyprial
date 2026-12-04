@@ -24,9 +24,9 @@ from mobe.kernel.impl.contracts.daemon.lifecycle_budgets import (
 )
 from mobe.kernel import DesiredStateError
 from mobe.kernel import HarnessLaunchSpec
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _spec_json(**overrides: object) -> dict[str, object]:
@@ -114,7 +114,7 @@ def test_launcher_default_factory_resolves_the_pinned_command(
     bypass the very wiring under test, so the fake sits at the
     CodexAppServerProcess symbol the default lambda constructs."""
 
-    import mobe.daemon.impl.harnesses.runtime.launcher as launcher_mod
+    import mobe.core.runtime.harness.runtime.launcher as launcher_mod
 
     seen: list[object] = []
 
@@ -195,7 +195,7 @@ def test_cli_start_resolves_binary_through_daemon(
 
 
 def test_service_config_default_path_env_includes_user_local_bin() -> None:
-    from mobe.daemon.impl.operations.service import ServiceConfig
+    from mobe.core.app.operations.service import ServiceConfig
 
     config = ServiceConfig(
         executable=Path("/x/mobe"),

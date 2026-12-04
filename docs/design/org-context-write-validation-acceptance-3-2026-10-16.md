@@ -31,7 +31,7 @@ HOME、MOBE_HOME、state 和 uv 缓存均指向本轮临时目录。
 
 2.1 org status 恢复正文信息：PASS。
 
-位置：src/mobe/daemon/impl/org/store.py 的 status。
+位置：src/mobe/core/domain/cells/kinds/org/store.py 的 status。
 正文可解析、对应采纳记录缺失时，status 仍成功返回。
 返回的 meta 为正文的 version、issuedAt、publisher。
 status 和 show 均取自 OrgMeta.to_json，不另造字段映射。
@@ -46,7 +46,7 @@ status 和 show 均取自 OrgMeta.to_json，不另造字段映射。
 
 2.2 人读模式的警告只走 stderr：PASS。
 
-位置：src/mobe/shell/impl/cli/commands/org/commands.py。
+位置：src/mobe/cli/commands/org/commands.py。
 show、show --full、status 均返回带 _org_human_view 的 CliResult。
 人读渲染去掉 warnings；warn 通道仍负责 stderr。
 --json 的数据保留结构化 warnings，不调用人读渲染。

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.shell.impl.gui.host.config import ConfigError, HostConfig, read_config
+from mobe.gui.host.config import ConfigError, HostConfig, read_config
 
 GRANT = "launch-grant-".ljust(64, "g")
 
@@ -164,9 +164,9 @@ def test_the_public_face_is_import_light_and_exposes_the_documented_names() -> N
 
     probe = (
         "import sys\n"
-        "import mobe.shell.impl.gui.host as host\n"
+        "import mobe.gui.host as host\n"
         "assert sorted(host.__all__) == ['ConfigError', 'HostConfig', 'build_app', 'read_config', 'serve']\n"
-        "heavy = [m for m in ('uvicorn', 'httpx', 'mobe.shell.impl.gui.host.app') if m in sys.modules]\n"
+        "heavy = [m for m in ('uvicorn', 'httpx', 'mobe.gui.host.app') if m in sys.modules]\n"
         "assert not heavy, heavy\n"
         "assert callable(host.build_app) and callable(host.serve)\n"
     )

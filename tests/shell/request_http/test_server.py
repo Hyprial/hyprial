@@ -19,13 +19,13 @@ from jsonschema import Draft202012Validator
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog, daemon_openapi as local_openapi
-from mobe.shell.impl.http_contract import project_catalog
-from mobe.shell.impl.request_http.config import (
+from mobe.core.edge.api.http_contract import project_catalog
+from mobe.core.edge.api.request_http.config import (
     Budgets,
     RequestHttpConfig,
 )
-from mobe.shell.impl.request_http.errors import HttpFailure
-from mobe.shell.impl.request_http.server import RequestHttpServer, StartupRefusal
+from mobe.core.edge.api.request_http.errors import HttpFailure
+from mobe.core.edge.api.request_http.server import RequestHttpServer, StartupRefusal
 
 OWNER = "h01-owner"
 ACTOR = f"user:{OWNER}"
@@ -253,7 +253,7 @@ def test_production_listener_is_uvicorn_with_a_fastapi_app(tmp_path: Path) -> No
 
 def test_http_framework_is_not_imported_by_the_module_entry() -> None:
     code = (
-        "import sys, mobe.shell.impl.request_http; "
+        "import sys, mobe.core.edge.api.request_http; "
         "print(int('fastapi' in sys.modules), int('uvicorn' in sys.modules))"
     )
     result = subprocess.run(
@@ -394,8 +394,8 @@ def _inline_schema(document: dict, schema: object) -> object:
 
 @pytest.mark.parametrize("shape", ["binding", "no-data", "restore-error", "partial-binding"])
 def test_agent_start_conflict_preserves_declared_data_on_http(tmp_path, shape):
-    from mobe.daemon.impl.application.actors.agents_admin.destroys import _AgentDestroyMixin
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.app.application.actors.agents_admin.destroys import _AgentDestroyMixin
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
     from mobe.identity import AgentAlreadyRunning, AgentBinding
     from mobe.kernel import DaemonRequestError
 
@@ -754,7 +754,7 @@ def test_the_retired_docs_paths_are_unknown_paths_whatever_the_old_variables_say
 
 
 def test_listener_must_finish_draining_before_the_server_reports_stopped():
-    from mobe.shell.impl.request_http.server import StartupRefusal
+    from mobe.core.edge.api.request_http.server import StartupRefusal
 
     server = object.__new__(RequestHttpServer)
     server._binding = SimpleNamespace(config=SimpleNamespace(budgets=SimpleNamespace(shutdown_drain=0)))

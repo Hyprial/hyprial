@@ -209,7 +209,7 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/application/actors/agents_admin/migration.py": ("resident", ("src/mobe/daemon/application.py",)),
     "daemon/impl/application/actors/agents_admin/registry_ops.py": ("resident", ("src/mobe/daemon/application.py",)),
     "daemon/impl/application/actors/agents_admin/secret_fences/__init__.py": ("resident", ("new-module: internal secret expected-instance guard, no credential values",)),
-    "daemon/impl/application/actors/agents_admin/provider_credential.py": ("resident", ("split out of src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py (file-length gate), 2026-10-14",)),
+    "daemon/impl/application/actors/agents_admin/provider_credential.py": ("resident", ("split out of src/mobe/core/app/application/actors/agents_admin/registry_ops.py (file-length gate), 2026-10-14",)),
     "daemon/impl/application/actors/agents_admin/policies/__init__.py": ("resident", ("split: restore-policy command handler (merge structural gate)",)),
     "daemon/impl/application/actors/agents_admin/readiness.py": ("resident", ("new-module: agent readiness preflight (d00604530)",)),
     "daemon/impl/application/actors/agents_registry.py": ("resident", ("src/mobe/daemon/application.py",)),

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.harnesses.turn_delivery.protocol import (
+from mobe.core.runtime.harness.turn_delivery.protocol import (
     harness_supports_before_delivery,
     mechanism_of,
 )
@@ -27,8 +27,8 @@ def runtime(tmp_path, *, actor_host):
     bridge = _bridge(tmp_path, inbox, harnesses, {"now": 100},
                      logs=lambda *a, **kw: logs.append((a, kw)), actor_host=actor_host)
     state = bridge.desired_state.load()
-    from mobe.identity.impl.agents.registry import AgentRegistry
-    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.core.domain.cells.kinds.agent.registry import AgentRegistry
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner="op", machine=NODE,
                              mobe_home=tmp_path / "home")
     try:
@@ -56,8 +56,8 @@ def runtime(tmp_path, *, actor_host):
 
 
 def test_migrated_adapter_runs_and_both_workers_receive(runtime, tmp_path):
-    from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-    from mobe.daemon.impl.composition.ports import LarkDesiredStatePort
+    from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+    from mobe.core.app.composition.ports import LarkDesiredStatePort
     from mobe.kernel import ChannelConfiguration
     from tests.daemon.adapters.lark.actors.actor_domain.support import _Launcher, _gateway
 
@@ -82,7 +82,7 @@ def test_migrated_adapter_runs_and_both_workers_receive(runtime, tmp_path):
 
 def test_retry_pump_warns_once_per_stale_streak(runtime):
     from types import SimpleNamespace
-    from mobe.daemon.impl.inbox import InboxAuthorityUnavailable
+    from mobe.core.domain.messaging.inbox import InboxAuthorityUnavailable
 
     bridge, _, logs = runtime
     outcomes = iter([True] * 23 + [False] + [True] * 20 + [False])
@@ -245,7 +245,7 @@ def test_one_actor_exception_does_not_abort_tick(runtime, monkeypatch, seam):
             return original(message)
         monkeypatch.setattr(bridge, "_model_eligible", fail_kind)
     elif seam == "capture":
-        from mobe.daemon.impl.runtime import reconcile
+        from mobe.core.app.runtime import reconcile
         original = reconcile.capture_batch
         def fail_capture(inbox, recipient, **kwargs):
             if recipient.endswith(":sprite"):

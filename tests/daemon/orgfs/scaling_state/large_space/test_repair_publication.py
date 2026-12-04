@@ -21,7 +21,7 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.orgfs.sync import covers
+from mobe.core.edge.adapters.storage.replicated_spaces.sync import covers
 
 from ...runtime_state.support import Peers, eventually
 from ..synthetic import AUTHOR

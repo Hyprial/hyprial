@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.codec import decode
-from mobe.daemon.impl.cells.model import CellBinding, CellError, CellScope
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.cells.runtime import CellCache
+from mobe.core.domain.cells.codec import decode
+from mobe.core.domain.cells.model import CellBinding, CellError, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import CellCache
 from mobe.kernel import keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, org_fs, runtime
 

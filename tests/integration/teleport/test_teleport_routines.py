@@ -53,7 +53,7 @@ from typing import Any
 
 import yaml
 
-from mobe.daemon.impl.teleport.source.service import ROUTINE_DRAIN_TIMEOUT_SECONDS
+from mobe.core.engine.teleport.source.service import ROUTINE_DRAIN_TIMEOUT_SECONDS
 
 from .conftest import (
     CHUNK,

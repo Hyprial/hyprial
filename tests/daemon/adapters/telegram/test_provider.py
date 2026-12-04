@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     AudienceSnapshot,
     AuthorizedChatTarget,
@@ -19,15 +19,15 @@ from mobe.daemon.impl.adapters.contracts import (
     frozen_json_digest_v1,
     freeze_json_v1,
 )
-from mobe.daemon.impl.adapters.telegram import (
+from mobe.core.edge.adapters.platform.telegram import (
     TelegramBotRuntime,
     TelegramCredentials,
     TelegramEventCodec,
     TelegramOnboarding,
 )
-from mobe.daemon.impl.adapters.telegram.errors import TelegramPollRetry
-from mobe.daemon.impl.adapters.telegram.transport import TelegramSendOutcome
-from mobe.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.telegram.errors import TelegramPollRetry
+from mobe.core.edge.adapters.platform.telegram.transport import TelegramSendOutcome
+from mobe.core.edge.adapters.platform.common.transport import (
     HttpEffectObservation,
     HttpEffectState,
     HttpRequestPhase,

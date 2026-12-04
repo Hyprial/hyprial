@@ -1,6 +1,6 @@
 """Superseded / orphaned Claude Code Channel stdio children are reaped.
 
-Two failure modes let stale ``python -m mobe.daemon.impl.mcp.entry
+Two failure modes let stale ``python -m mobe.core.edge.api.mcp.entry
 claude-channel`` children accumulate and
 compete for one actor's inbound delivery ("flap"):
 
@@ -44,10 +44,10 @@ from typing import Any
 import anyio
 import pytest
 
-from mobe.daemon.impl import DesiredState, InteractiveSession
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox_watch import InboxWatch, Ok
-from mobe.daemon.impl.mcp import (
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.inbox_watch import InboxWatch, Ok
+from mobe.core.edge.api.mcp import (
     SESSION_SUPERSEDED_CODE,
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
@@ -56,7 +56,7 @@ from mobe.daemon.impl.mcp import (
     UnixDaemonConnectionFactory,
     WakeCoordinator,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 pytestmark = pytest.mark.anyio

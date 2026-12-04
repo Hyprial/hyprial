@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from mobe.shell.impl.cli.commands.service.presentation import (
+from mobe.cli.commands.service.presentation import (
     render_connect,
     render_disconnect,
     render_guide,

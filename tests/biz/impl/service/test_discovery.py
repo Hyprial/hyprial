@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.biz.impl.service.discovery import (
+from mobe.core.app.service.discovery import (
     ServiceDiscoveryError,
     discover_installed_services,
 )
@@ -91,7 +91,7 @@ def test_nondirectory_entries_are_ignored(tmp_path: Path) -> None:
 def test_mutation_probe_the_empty_state_is_enforced(tmp_path: Path, monkeypatch) -> None:
     """⑥ ②: deleting the legal-empty behavior must turn this red."""
 
-    import mobe.biz.impl.service.discovery as discovery_module
+    import mobe.core.app.service.discovery as discovery_module
 
     original = discovery_module.discover_installed_services
 

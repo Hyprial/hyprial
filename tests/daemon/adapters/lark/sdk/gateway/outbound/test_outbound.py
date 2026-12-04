@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 import pytest
 from lark_oapi.api.im.v1 import ReplyMessageRequestBody
-from mobe.daemon.impl.adapters.lark import LarkApiError, LarkSdkGateway
-from mobe.daemon.impl.adapters.lark.outbound.sdk_base import lark_file_type
+from mobe.core.edge.adapters.platform.lark import LarkApiError, LarkSdkGateway
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import lark_file_type
 
 from ..support import (
     FakeClient,

@@ -190,7 +190,7 @@ def _claiming_emitter(tmp_path: Path, delivered: list[str]) -> AlarmEmitter:
 
 
 def _default_conversation_alarm(message_id: str) -> Alarm:
-    from mobe.daemon.impl.conversations.ids import default_conversation_id
+    from mobe.core.domain.messaging.conversations.ids import default_conversation_id
 
     return Alarm(
         correlation_id=message_id,
@@ -244,8 +244,8 @@ def test_an_explicit_conversation_keeps_its_conversation_throttle(
 
 
 def test_every_derived_default_conversation_is_recognised_by_the_dedup_scope() -> None:
-    from mobe.daemon.impl.conversations.ids import default_conversation_id
-    from mobe.daemon.impl.correlation.alarm import (
+    from mobe.core.domain.messaging.conversations.ids import default_conversation_id
+    from mobe.core.app.correlation.alarm import (
         failure_dedup_scope,
         is_default_conversation_id,
     )

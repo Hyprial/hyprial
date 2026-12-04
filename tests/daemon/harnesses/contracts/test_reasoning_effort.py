@@ -9,13 +9,13 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.runtime.harness.model_provider import (
     claude_provider_environment,
     codex_provider_configuration,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
 
 
 @pytest.mark.parametrize("provider", [None, "openai", "deepseek", "mobe"])
@@ -105,7 +105,7 @@ def test_legacy_provider_defaults_unchanged():
     ("-cmodel_reasoning_effort=max",),
 ])
 def test_effort_config_reaches_thread_start_and_resume(tmp_path, args):
-    from mobe.daemon.impl.harnesses.codex import CodexAppServerClient
+    from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
 
     spec = HarnessLaunchSpec("codex", "worker", True, cwd=str(tmp_path), args=args)
     client = CodexAppServerClient(spec, command=("/fake/codex",), env={})
@@ -125,8 +125,8 @@ def test_effort_config_reaches_thread_start_and_resume(tmp_path, args):
 
 
 def test_thread_effort_merges_with_p2_tool_policy(tmp_path):
-    from mobe.daemon.impl.harnesses.codex.app_server import _thread_execution_params
-    from mobe.daemon.impl.harnesses.codex.native_env import _thread_config
+    from mobe.core.edge.adapters.harness.codex.app_server import _thread_execution_params
+    from mobe.core.edge.adapters.harness.codex.native_env import _thread_config
 
     execution = _thread_execution_params(("-c", 'model_reasoning_effort="low"', "--sandbox", "workspace-write"))
     config = _thread_config(tmp_path, execution, None, managed_environment=True)
@@ -139,7 +139,7 @@ def test_thread_effort_merges_with_p2_tool_policy(tmp_path):
 
 def test_p2_native_openai_effort_is_independent_of_provider(tmp_path):
     from tests.daemon.harnesses.codex.native_home.support import _native_responses
-    from mobe.daemon.impl.harnesses.codex.native_env import _validate_codex_native_load
+    from mobe.core.edge.adapters.harness.codex.native_env import _validate_codex_native_load
 
     native, cwd, initialize, config, account, skills = _native_responses(tmp_path)
     config["layers"].insert(0, {
@@ -154,7 +154,7 @@ def test_p2_native_openai_effort_is_independent_of_provider(tmp_path):
 
 
 def test_claude_sdk_receives_explicit_effort(tmp_path):
-    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
 
     spec = HarnessLaunchSpec("claude", "worker", True, cwd=str(tmp_path),
                              model_provider="deepseek", args=("--effort", "low"))
@@ -193,7 +193,7 @@ def test_official_effort_reaches_interactive_launcher(monkeypatch, tmp_path, har
 
 
 def test_interactive_resume_effort_reaches_server(tmp_path):
-    from mobe.daemon.impl.harnesses.codex.app_server import CodexInteractiveAppServer
+    from mobe.core.edge.adapters.harness.codex.app_server import CodexInteractiveAppServer
 
     server = CodexInteractiveAppServer(tmp_path / "app.sock", cwd=tmp_path)
     calls = []
@@ -236,8 +236,8 @@ def test_encoded_effort_is_consumed_before_desired_state_replay():
 
 
 def test_lifecycle_projection_drops_effort_but_keeps_encoded_args():
-    from mobe.daemon.impl.composition.views import harness_launch_projection
-    from mobe.daemon.impl.harnesses.actor.contracts import _launch_spec
+    from mobe.core.app.composition.views import harness_launch_projection
+    from mobe.core.runtime.harness.actor.contracts import _launch_spec
 
     spec = HarnessLaunchSpec(
         "codex", "worker", True,
@@ -251,7 +251,7 @@ def test_lifecycle_projection_drops_effort_but_keeps_encoded_args():
 
 
 def test_consumed_effort_survives_desired_state_replay(tmp_path):
-    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
     spec = HarnessLaunchSpec(
         "codex", "worker", True,
@@ -269,7 +269,7 @@ def test_consumed_effort_survives_desired_state_replay(tmp_path):
 
 
 def test_managed_state_roundtrip_preserves_effort(tmp_path):
-    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
     spec = HarnessLaunchSpec("codex", "worker", True, args=("-c", 'model_reasoning_effort="max"'))
     store = DesiredStateStore(tmp_path / "desired.json")

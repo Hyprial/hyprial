@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from .support import chunk_requests, sha256_hex, stream_bytes, teleport
 

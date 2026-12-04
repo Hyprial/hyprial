@@ -5,8 +5,8 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.ipc import router
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.ipc import router
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, RequestPortError, daemon_request_once, ipc_errors
 from tests.kernel.actors.identity.support import PI_WORKER, application
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
@@ -91,7 +91,7 @@ def test_restore_gate_and_injected_agent_error(tmp_path, monkeypatch):
 
 
 def test_name_form_legacy_records_match_examples(tmp_path, monkeypatch):
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", False)
     moved = dict(PI_WORKER, name="moved", pinnedOwner="someone-else")

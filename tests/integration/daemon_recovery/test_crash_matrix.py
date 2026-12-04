@@ -26,8 +26,8 @@ from uuid import uuid4
 
 import pytest
 
-from mobe.daemon.impl.onboarding.operations import OperationService, journal
-from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
 from mobe.identity import DeviceRecord, read_device_record, write_device_record
 
 pytestmark = pytest.mark.skipif(

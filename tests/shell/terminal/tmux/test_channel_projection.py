@@ -3,11 +3,11 @@
 from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 from pathlib import Path
-from mobe.daemon.impl import DesiredState, InteractiveSession
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class _FakeInbox:

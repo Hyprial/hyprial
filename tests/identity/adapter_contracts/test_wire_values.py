@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 import mobe.identity as identity
 from mobe.identity import interface
-from mobe.identity.impl.adapter_contracts.claims import sign_claim_receipt
+from mobe.core.domain.cells.adapter_contracts.claims import sign_claim_receipt
 
 
 def test_adapter_projections_are_the_same_objects_through_both_public_faces():

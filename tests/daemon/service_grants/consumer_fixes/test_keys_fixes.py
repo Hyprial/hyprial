@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer
-from mobe.daemon.impl.service_grants.consumer import keys as keys_module
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer
+from mobe.core.domain.cells.service_grants.consumer import keys as keys_module
 from mobe.identity import read_user_provider_value
 from tests.daemon.service_grants.consumer.support import (
     KEY_FIELD,

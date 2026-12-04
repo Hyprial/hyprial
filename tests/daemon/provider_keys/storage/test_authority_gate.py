@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.provider_keys.storage import gate
+from mobe.core.edge.adapters.provider.provider_key_management.storage import gate
 from mobe.identity import ProviderKeys
 from mobe.kernel import ipc_errors
 

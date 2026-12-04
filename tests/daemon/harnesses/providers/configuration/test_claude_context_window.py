@@ -32,9 +32,9 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from mobe.daemon.impl.harnesses.codex import CodexAppServerClient
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
+from mobe.core.runtime.harness.model_provider import (
     DEEPSEEK_API_KEY_ENV,
     DEEPSEEK_MODEL,
     MOBE_API_KEY_ENV,

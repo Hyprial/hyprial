@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
@@ -27,8 +27,8 @@ from mobe.daemon.impl.inbox import (
     ZenohInboxEndpoint,
     stamped_network_transport,
 )
-from mobe.daemon.impl.inbox.contracts.api import DeliveryTransport
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryTransport
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
 from mobe.kernel import mint_thread_id
 from tests.support.actor_hosts import new_actor_host
 

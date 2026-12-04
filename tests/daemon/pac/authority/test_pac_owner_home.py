@@ -12,12 +12,12 @@ import json
 
 import pytest
 from mobe.identity import PacError
-from mobe.daemon.impl.configuration.identity import resolve_node_owner
-from mobe.biz.impl.workflow.identity import actor_owner as _actor_owner
+from mobe.core.app.configuration.identity import resolve_node_owner
+from mobe.core.domain.pac.workflow.identity import actor_owner as _actor_owner
 from mobe.kernel import canonical_user_uri
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_node, close_graph, create_graph
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.daemon.impl.pac.views.context import node_context
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_node, close_graph, create_graph
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.views.context import node_context
 
 
 @pytest.mark.parametrize("selection", ["default", "explicit", "empty"])
@@ -96,7 +96,7 @@ def test_owner_uses_canonical_normalization_and_validation(monkeypatch, tmp_path
 
 
 def test_owner_delegates_to_real_shared_resolver(monkeypatch, tmp_path):
-    from mobe.daemon.impl.configuration import identity
+    from mobe.core.app.configuration import identity
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("MOBE_HOME", str(tmp_path))

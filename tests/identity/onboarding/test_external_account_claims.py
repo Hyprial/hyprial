@@ -16,13 +16,13 @@ from pathlib import Path
 
 import mobe.identity as identity_face
 from mobe.identity import interface
-from mobe.identity.impl.onboarding import identity_record
-from mobe.identity.impl.onboarding.identity_record import (
+from mobe.core.domain.cells.kinds.user.onboarding import identity_record
+from mobe.core.domain.cells.kinds.user.onboarding.identity_record import (
     IDENTITY_RESIDUE_FIELDS,
     write_settings_identity,
     write_settings_owner,
 )
-from mobe.identity.impl.onboarding.logout import LOGIN_SETTINGS_FIELDS
+from mobe.core.domain.cells.kinds.user.onboarding.logout import LOGIN_SETTINGS_FIELDS
 
 STALE = {"properties": {"oauth_Lark_unionId": "on_allen"}}
 

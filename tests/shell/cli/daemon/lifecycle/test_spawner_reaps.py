@@ -12,7 +12,7 @@ import sys
 import threading
 import time
 
-from mobe.shell.impl.cli.commands.common.daemon_start import _reap_when_it_exits
+from mobe.cli.commands.common.daemon_start import _reap_when_it_exits
 
 
 def _reapers() -> list[threading.Thread]:

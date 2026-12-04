@@ -3,14 +3,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.cells.reconcile.effects import (
+from mobe.core.domain.cells.reconcile.effects import (
     LocalMemberLaunchFacts,
     resolve_member_desired_spec,
 )
-from mobe.daemon.impl.cells.reconcile.policy import policy_digest
-from mobe.daemon.impl.cells.structure import StructureMember
-from mobe.daemon.impl.composition.cells.member_rows.rows import live_member_digest
-from mobe.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
+from mobe.core.domain.cells.reconcile.policy import policy_digest
+from mobe.core.domain.cells.structure import StructureMember
+from mobe.core.app.composition.cells.member_rows.rows import live_member_digest
+from mobe.core.app.composition.cells.reconcile import AppLocalMemberFacts
 from mobe.kernel import DesiredStateError, HarnessLaunchSpec
 
 

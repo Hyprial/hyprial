@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.request_catalog import daemon_catalog, daemon_openapi
-from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.edge.api.request_catalog import daemon_catalog, daemon_openapi
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
     application,

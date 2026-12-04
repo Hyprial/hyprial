@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from mobe.daemon.impl.conversations import (
+from mobe.core.domain.messaging.conversations import (
     ConversationHead,
     conversation_heads,
     decode_list_cursor,
@@ -19,11 +19,11 @@ from mobe.daemon.impl.conversations import (
     row_thread,
     thread_filtered,
 )
-from mobe.daemon.impl.conversations.record.contracts import (
+from mobe.core.domain.messaging.conversations.record.contracts import (
     conversation_cell_id,
     conversation_pair_key,
 )
-from mobe.daemon.impl.conversations import direct_key
+from mobe.core.domain.messaging.conversations import direct_key
 
 OWNER = "user:op"
 A = "agent:op:n1:alpha"

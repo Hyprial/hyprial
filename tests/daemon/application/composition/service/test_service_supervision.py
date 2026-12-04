@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.operations.service import supervisor as service_module
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import supervisor as service_module
+from mobe.core.app.operations.service import (
     USER_BUS_ADDRESS_UNREACHABLE_REASON,
     USER_BUS_UNAVAILABLE_REASON,
     ServiceCommandError,
@@ -513,7 +513,7 @@ def test_daemon_run_waits_instead_of_failing_when_the_lock_is_busy(
     waiting-for-lock on every poll and only fail when nothing answers.
     """
 
-    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.cli.commands.daemon import commands as daemon_commands
     from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
 
     attempts = {"count": 0}

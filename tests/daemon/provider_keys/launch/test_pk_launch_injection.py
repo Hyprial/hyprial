@@ -9,8 +9,8 @@ import logging
 
 import pytest
 
-from mobe.daemon.impl.application import compose_daemon_worker_launch
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.app.application import compose_daemon_worker_launch
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 from mobe.kernel import HarnessLaunchSpec
 
 LEGACY_VALUE = "LEGACY-SENTINEL-0123456789"
@@ -185,7 +185,7 @@ def test_the_receipt_writing_call_runs_once_per_launch_and_never_for_foreign_hos
     _compose(harness, app=harness.app)
     assert [call[0] for call in harness.service.calls] == ["launch_secrets"]
     guest = harness.foreign_hosted()
-    from mobe.daemon.impl.provider_keys.launch import launch_resolver
+    from mobe.core.edge.adapters.provider.provider_key_management.launch import launch_resolver
 
     assert launch_resolver(harness.app, registry=harness.registry)(guest.actor) is None
     assert [call[0] for call in harness.service.calls] == ["launch_secrets"]

@@ -117,17 +117,17 @@ def test_inbox_inverse_targets_only_existing_frozen_records() -> None:
     assert len(set(INBOX_CROSSWALK.values())) == 23
 
 
-QUERY = 'src/mobe/daemon/impl/application/messaging/inbox_surface/queries.py'
-REPLY = 'src/mobe/daemon/impl/application/messaging/inbox_surface/reply/__init__.py'
-HOST = 'src/mobe/daemon/impl/application/__init__.py'
+QUERY = 'src/mobe/core/app/application/messaging/inbox_surface/queries.py'
+REPLY = 'src/mobe/core/app/application/messaging/inbox_surface/reply/__init__.py'
+HOST = 'src/mobe/core/app/application/__init__.py'
 
 
 def legal_fixture(root: Path) -> tuple[Path, Path]:
     write(root, QUERY, 'class _MessageQueriesMixin:\n    def _ipc_message_ack(self):\n        self._inbox.ack()\n')
     write(root, REPLY, 'class _MessageReplyMixin:\n    def _ipc_message_reply(self):\n        self._inbox.ack()\n')
     write(root, HOST,
-        'from mobe.daemon.impl.application.messaging.inbox_surface.queries import _MessageQueriesMixin\n'
-        'from mobe.daemon.impl.application.messaging.inbox_surface.reply import _MessageReplyMixin\n'
+        'from mobe.core.app.application.messaging.inbox_surface.queries import _MessageQueriesMixin\n'
+        'from mobe.core.app.application.messaging.inbox_surface.reply import _MessageReplyMixin\n'
         'class DaemonApplication(_MessageQueriesMixin, _MessageReplyMixin):\n    pass\n')
     return root / 'src/mobe', manifest(root, [{'path': QUERY, 'owner': 'DaemonApplication.handle', 'operation': 'ack'}])
 
@@ -186,10 +186,10 @@ def test_inbox_mapping_rejects_every_nonidentical_actual_definition(tmp_path: Pa
 
 @pytest.mark.parametrize('mutation', ('new_method', 'operation', 'path', 'duplicate'))
 def test_sanctioned_implementation_is_not_a_file_or_package_waiver(tmp_path: Path, mutation: str) -> None:
-    path = 'src/mobe/daemon/impl/inbox/actor/custody/notices.py'
+    path = 'src/mobe/core/domain/messaging/inbox/actor/custody/notices.py'
     klass = 'DeliveryCustodyNoticesMixin'
     source = f'class {klass}:\n    def _stage_expired_sender_notices(self):\n        self._service.receive_system_notice()\n'
-    host = 'src/mobe/daemon/impl/inbox/actor/custody/__init__.py'
+    host = 'src/mobe/core/domain/messaging/inbox/actor/custody/__init__.py'
     write(tmp_path, host, f'from .notices import {klass}\nclass DeliveryCustody({klass}):\n    pass\n')
     write(tmp_path, path, source)
     src, exemptions = tmp_path / 'src/mobe', manifest(tmp_path, [])
@@ -209,8 +209,8 @@ def test_sanctioned_implementation_is_not_a_file_or_package_waiver(tmp_path: Pat
 
 @pytest.mark.parametrize('mutation', ('new_method', 'kind', 'path', 'duplicate'))
 def test_supervision_fanout_is_exact_not_a_symbol_name_allowlist(tmp_path: Path, mutation: str) -> None:
-    primary = 'src/mobe/daemon/impl/adapters/lark/runtime/runtime.py'
-    secondary = 'src/mobe/daemon/impl/adapters/lark/runtime/effects.py'
+    primary = 'src/mobe/core/edge/adapters/platform/lark/runtime/runtime.py'
+    secondary = 'src/mobe/core/edge/adapters/platform/lark/runtime/effects.py'
     source = 'class _ProcessEffects:\n    def __init__(self, start_confirm_timeout):\n        pass\n'
     write(tmp_path, primary, 'class AdapterRuntime:\n    def __init__(self, start_confirm_timeout):\n        pass\n')
     write(tmp_path, secondary, source)
@@ -230,7 +230,7 @@ def test_supervision_fanout_is_exact_not_a_symbol_name_allowlist(tmp_path: Path,
     assert validate_supervision_manifest(src, exemptions), mutation
 
 
-@pytest.mark.parametrize('provider', ('mobe.daemon', 'mobe.daemon.impl.inbox'))
+@pytest.mark.parametrize('provider', ('mobe.daemon', 'mobe.core.domain.messaging.inbox'))
 def test_actual_public_inbox_alias_close_is_detected(tmp_path: Path, provider: str) -> None:
     write(tmp_path, 'src/mobe/consumer.py', f'from {provider} import InboxService as RoutineService\n'
         'def use():\n    service = RoutineService(database)\n    service.close()\n')

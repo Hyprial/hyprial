@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.configuration.network_profile import NetworkProfile
-from mobe.shell.impl.login.flow import (
+from mobe.core.app.configuration.network_profile import NetworkProfile
+from mobe.core.app.login.flow import (
     LoginError,
     credential_path,
     read_login_credential,
@@ -156,7 +156,7 @@ def test_t12_refresh_interleaved_with_a_login_never_rolls_the_generation_back(
     """A login commits generation N+1 while a refresh (read at N) is on the
     wire: the rotated token is discarded, not written over the new identity."""
 
-    from mobe.shell.impl.login import flow as login_flow
+    from mobe.core.app.login import flow as login_flow
 
     home = _home(tmp_path)
     path = credential_path({"MOBE_HOME": str(home)}, mobe_home=home)

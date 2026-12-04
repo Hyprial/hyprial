@@ -24,7 +24,7 @@ from typing import Any, Iterator
 
 import pytest
 
-from mobe.daemon.impl.service_grants.enforcement import ServiceAdmissionEnforcer
+from mobe.core.domain.cells.service_grants.enforcement import ServiceAdmissionEnforcer
 from mobe.identity import ORG_META_DOC, DirectoryDevice
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,

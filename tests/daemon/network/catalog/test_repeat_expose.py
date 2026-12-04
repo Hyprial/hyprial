@@ -6,17 +6,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.forwarding import ExposureStore, ForwardingSidecarError
-from mobe.daemon.impl.forwarding.supervisor import ForwardingSidecarSupervisor
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.service_grants import ipc as grant_ipc
-from mobe.daemon.impl.service_grants import service as grant_service
-from mobe.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.core.edge.services.forwarding import ExposureStore, ForwardingSidecarError
+from mobe.core.edge.services.forwarding.supervisor import ForwardingSidecarSupervisor
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants import ipc as grant_ipc
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.core.domain.cells.service_grants.enforcement.enforcer import (
     DEFAULT_INTERVAL_SECONDS,
     ServiceAdmissionEnforcer,
 )
-from mobe.daemon.impl.service_grants.enforcement.wiring import mark_stale
+from mobe.core.domain.cells.service_grants.enforcement.wiring import mark_stale
 from mobe.identity import directory_device_path
 from mobe.kernel import AdmissionResult, DaemonRequestError
 from tests.daemon.service_connect.support import ManualScheduler

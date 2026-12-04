@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
 
 WORKER = Path(agent_sdk_module.__file__).with_name("_agent_sdk_worker.py")
 _UNREADABLE_WARNING = "cannot read the bundled Claude Code version"

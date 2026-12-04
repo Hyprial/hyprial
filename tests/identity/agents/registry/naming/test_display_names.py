@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentExistsError,
     AgentRegistry,

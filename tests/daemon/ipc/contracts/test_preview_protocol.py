@@ -15,7 +15,7 @@ from mobe.kernel import (
     ipc_errors,
     validate_method_specs,
 )
-from mobe.daemon.impl.request_catalog.preview import PreviewRegistry, params_digest
+from mobe.core.edge.api.request_catalog.preview import PreviewRegistry, params_digest
 
 MOVE_ID = "move-7f3a9c"
 

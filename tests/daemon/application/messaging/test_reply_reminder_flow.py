@@ -18,14 +18,14 @@ from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
 
-from mobe.daemon.impl import HarnessDelivery, HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.hooks import DaemonHookService
-from mobe.daemon.impl.harnesses.turn_delivery.turn import TurnDeliveryProjection
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.service import InboxService
+from mobe.core.app import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.hooks import DaemonHookService
+from mobe.core.runtime.harness.turn_delivery.turn import TurnDeliveryProjection
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.service import InboxService
 from mobe.kernel import HookBus, canonical_agent_uri
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _daemon_dependencies
 
 NODE = "wp7-node"
 OWNER = "wp7-owner"
@@ -114,7 +114,7 @@ def _hook_service(tmp_path: Path, bus: HookBus) -> DaemonHookService:
 
 
 def _wire(app: DaemonApplication, daemon_hooks: DaemonHookService) -> None:
-    from mobe.daemon.impl.application.wiring.reply_reminder_hooks import (
+    from mobe.core.app.application.wiring.reply_reminder_hooks import (
         wire_reply_reminder_hooks,
     )
 
@@ -196,7 +196,7 @@ def test_w1_turn_completion_writes_one_reminder_notice(actor_host, tmp_path: Pat
 
 def test_w2_notice_does_not_trigger_another_notice(actor_host, tmp_path: Path) -> None:
     import mobe.biz as biz
-    from mobe.daemon.impl.application.wiring.reply_reminder_hooks import (
+    from mobe.core.app.application.wiring.reply_reminder_hooks import (
         REPLY_REMINDER_EVENT_NAMES,
     )
 
@@ -236,7 +236,7 @@ def test_w3_without_a_factory_nothing_is_registered(actor_host, tmp_path: Path) 
     bus = HookBus(actor_host=actor_host)
     daemon_hooks = _hook_service(tmp_path, bus)
     try:
-        from mobe.daemon.impl.application.wiring.reply_reminder_hooks import (
+        from mobe.core.app.application.wiring.reply_reminder_hooks import (
             wire_reply_reminder_hooks,
         )
 
@@ -261,7 +261,7 @@ def test_composition_wires_the_reminder_lane() -> None:
 
     transport = (
         Path(__file__).resolve().parents[4]
-        / "src/mobe/daemon/impl/application/wiring/transport.py"
+        / "src/mobe/core/app/application/wiring/transport.py"
     )
     tree = ast.parse(transport.read_text(encoding="utf-8"))
     calls = [

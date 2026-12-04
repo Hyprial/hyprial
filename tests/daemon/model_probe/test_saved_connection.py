@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl import model_probe
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.runtime.agent import model_probe
 from mobe.identity import SecretResolver
 from mobe.kernel import DaemonRequestError, ipc_errors
 

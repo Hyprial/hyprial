@@ -4,9 +4,9 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.terminals.acquisition.lock import HcLock, HcTargetSpec
-from mobe.daemon.impl.terminals.client.rpc import HcClient
-from mobe.daemon.impl.terminals.supervisor.supervisor import PrivateCoreSupervisor
+from mobe.core.app.terminals.acquisition.lock import HcLock, HcTargetSpec
+from mobe.core.app.terminals.client.rpc import HcClient
+from mobe.core.app.terminals.supervisor.supervisor import PrivateCoreSupervisor
 from tests.daemon.terminals.fake_hc.server import FakeHcServer
 
 
@@ -90,7 +90,7 @@ def test_removing_last_terminal_stops_core_and_cleans_runtime(
     server = FakeHcServer(endpoint)
     cleanup_calls: list[str] = []
     monkeypatch.setattr(
-        "mobe.daemon.impl.terminals.supervisor.supervisor.cleanup_private_hc_runtime_dirs",
+        "mobe.core.app.terminals.supervisor.supervisor.cleanup_private_hc_runtime_dirs",
         lambda session: cleanup_calls.append(session) or (tmp_path / "undeleted",),
     )
     supervisor = PrivateCoreSupervisor(tmp_path, lock=_lock())

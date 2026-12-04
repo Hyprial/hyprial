@@ -7,7 +7,7 @@ import pytest
 
 def test_logout_custody_module_is_gone():
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("mobe.daemon.impl.onboarding.operations.custody")
+        importlib.import_module("mobe.core.app.onboarding.operations.custody")
 
 
 @pytest.mark.parametrize("name", ["CustodyOutcome", "LogoutCustody", "take_logout_custody"])

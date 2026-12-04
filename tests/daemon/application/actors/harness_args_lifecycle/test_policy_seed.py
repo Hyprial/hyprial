@@ -15,12 +15,12 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.actors import lifecycle_ops
-from mobe.daemon.impl.composition.cells import cell_runtime
-from mobe.daemon.impl.composition.cells import wiring as cells_wiring
-from mobe.daemon.impl.composition.cells.reconcile import member_launch_policy
-from mobe.daemon.impl.harnesses.turn_delivery.channel.templates import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.actors import lifecycle_ops
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.core.app.composition.cells import wiring as cells_wiring
+from mobe.core.app.composition.cells.reconcile import member_launch_policy
+from mobe.core.runtime.harness.turn_delivery.channel.templates import (
     load_worker_channel_template,
 )
 from mobe.kernel import HarnessLaunchSpec

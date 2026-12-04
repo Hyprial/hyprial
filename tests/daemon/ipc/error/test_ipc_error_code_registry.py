@@ -387,7 +387,7 @@ def test_codes_from_old_peers_are_recognised() -> None:
     # payload against the imported constant and must match byte-for-byte.
     old_payload = {"code": "SESSION_SUPERSEDED", "message": "superseded"}
     assert old_payload["code"] == ipc_errors.SESSION_SUPERSEDED
-    from mobe.daemon.impl.mcp.api import SESSION_SUPERSEDED_CODE
+    from mobe.core.edge.api.mcp.api import SESSION_SUPERSEDED_CODE
 
     assert old_payload["code"] == SESSION_SUPERSEDED_CODE
     for code in FROZEN_CODES:

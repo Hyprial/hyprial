@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from mobe.daemon.impl.orgfs.document.model import _ContentDocument
+from mobe.core.edge.adapters.storage.replicated_spaces.document.model import _ContentDocument
 
 
 @pytest.mark.parametrize(

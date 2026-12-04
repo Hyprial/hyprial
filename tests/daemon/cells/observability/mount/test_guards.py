@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.composition.cell_observation import CellObservationView
-from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
+from mobe.core.app.composition.cell_observation import CellObservationView
+from mobe.core.app.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
 from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 from tests.daemon.cells.observability.mount.test_mount import composed as composed, registered, settle, Process
-from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
-from mobe.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
+from mobe.core.app.lifecycle_manager import LifecycleOperation
+from mobe.core.runtime.harness.actor.contracts import HarnessProjection, _Record
 from mobe.kernel import HarnessLaunchSpec
 
 

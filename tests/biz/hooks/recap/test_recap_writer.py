@@ -7,8 +7,8 @@ import threading
 import time
 from pathlib import Path
 
-from mobe.biz.impl.hooks.recap.consumer import RecapHookConsumer
-from mobe.biz.impl.hooks.recap.writer import RecapWrite
+from mobe.core.app.biz_hooks.recap.consumer import RecapHookConsumer
+from mobe.core.app.biz_hooks.recap.writer import RecapWrite
 
 from .support import (
     RECIPIENT,

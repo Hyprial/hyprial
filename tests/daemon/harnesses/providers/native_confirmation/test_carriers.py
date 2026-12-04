@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.model_provider import pi_provider_environment
-from mobe.daemon.impl.harnesses.agent_sdk import _validated_claude_launch_environment
+from mobe.core.runtime.harness.model_provider import pi_provider_environment
+from mobe.core.edge.adapters.harness.agent_sdk import _validated_claude_launch_environment
 from tests.daemon.harnesses.agent_sdk.driver.identity.test_legacy_credential import launch as launch
 
 

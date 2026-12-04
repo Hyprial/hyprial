@@ -23,8 +23,8 @@ from .enumeration import _wire_af_unix
 @pytest.fixture
 def lifecycle_host(app):
     from types import SimpleNamespace
-    from mobe.daemon.impl.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
-    from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+    from mobe.core.app.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
+    from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
 
     actors = []
 
@@ -57,7 +57,7 @@ def lifecycle_host(app):
 ])
 def test_interactive_launcher_failure_survives_real_io_and_wire(app, pinned_binary, error, expected, tmp_path, lifecycle_host):
     from subprocess import CalledProcessError
-    from mobe.daemon.impl.terminals import HcAcquisitionError, HcGenerationIncompatibleError, HcRpcError, HcSocketPathTooLongError, HcTransportError
+    from mobe.core.app.terminals import HcAcquisitionError, HcGenerationIncompatibleError, HcRpcError, HcSocketPathTooLongError, HcTransportError
 
     class TypedRefusal(RuntimeError):
         code = "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED"
@@ -165,9 +165,9 @@ def test_stopped_pi_approval_is_bound_to_its_directory(
     import subprocess
     from time import monotonic_ns
 
-    from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-    from mobe.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
-    from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand
+    from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+    from mobe.core.edge.adapters.harness.pi.loader import resolve_approved_pi_project
+    from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand
     from mobe.kernel import HarnessLaunchSpec
     from tests.daemon.harnesses.actors.authority.support import _Process
     from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
@@ -259,7 +259,7 @@ def test_strict_resume_failure_preserves_stopped_member_intent(
 ):
     from dataclasses import replace
 
-    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.core.app.lifecycle_manager import LifecycleOperation
     from mobe.kernel import HarnessLaunchSpec, ipc_errors
     from tests.daemon.harnesses.actors.authority.support import _Process
     from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
@@ -349,8 +349,8 @@ def test_route_failure_undoes_resume_of_stopped_member_without_session_ref(
     from dataclasses import replace
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.lifecycle_manager.process import LifecycleProcessManager
-    from mobe.daemon.impl.lifecycle_manager.vocabulary import LifecycleStepFailed
+    from mobe.core.app.lifecycle_manager.process import LifecycleProcessManager
+    from mobe.core.app.lifecycle_manager.vocabulary import LifecycleStepFailed
     from mobe.kernel import HarnessLaunchSpec, ipc_errors
     from tests.daemon.harnesses.actors.authority.support import _Process
 
@@ -462,7 +462,7 @@ def test_interactive_binding_mode_without_session(app, pinned_binary, lifecycle_
 def test_member_slot_rejects_another_agent(
     app, pinned_binary, lifecycle_host, tmp_path, collision,
 ):
-    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.core.app.lifecycle_manager import LifecycleOperation
     from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
     from tests.daemon.harnesses.actors.authority.support import _Process
 
@@ -528,13 +528,13 @@ def test_member_slot_has_one_owner_during_start_and_after_delayed_release(
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    from mobe.daemon.impl.application.actors import agent_start
-    from mobe.daemon.impl.composition.events import DomainCommandError
-    from mobe.daemon.impl.desired_state.documents import HarnessMemberOwnerConflict
-    from mobe.daemon.impl.harnesses.runtime.ports import (
+    from mobe.core.app.application.actors import agent_start
+    from mobe.core.app.composition.events import DomainCommandError
+    from mobe.core.runtime.agent.desired_state.documents import HarnessMemberOwnerConflict
+    from mobe.core.runtime.harness.runtime.ports import (
         EnsureHarnessCommand, HarnessLaunchProjection, RemoveHarnessCommand,
     )
-    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.core.app.lifecycle_manager import LifecycleOperation
     from mobe.kernel import LifecycleMutationCompleted, LifecycleMutationRequest
     from tests.daemon.harnesses.actors.authority.support import _Process
 
@@ -634,7 +634,7 @@ def test_two_active_members_survive_selective_release_and_generation_replay(
 ):
     from dataclasses import replace
 
-    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.core.app.lifecycle_manager import LifecycleOperation
     from mobe.identity import BindAgentCommand, ReleaseAgentCommand
     from mobe.kernel import HarnessLaunchSpec, LifecycleMutationCompleted, LifecycleMutationRequest
     from tests.daemon.harnesses.actors.authority.support import _Process

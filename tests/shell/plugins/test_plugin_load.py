@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.plugins import (
+from mobe.core.app.plugins import (
     RESERVED_MCP_SERVER,
     McpServerSpec,
     PluginManifestError,
@@ -174,8 +174,8 @@ def test_plan_support_is_derived_from_capability_declaration(
 ) -> None:
     """Mutating the one capability row changes planning without planner edits."""
 
-    from mobe.daemon.impl.harnesses import capabilities
-    from mobe.daemon.impl.harnesses.capabilities import CapabilitySupport
+    from mobe.core.runtime.harness import capabilities
+    from mobe.core.runtime.harness.capabilities import CapabilitySupport
     from mobe.kernel import SupportLevel
 
     skill_rel = _payload_dir(tmp_path, "skills/team-notes")
@@ -289,7 +289,7 @@ def test_materialized_claude_skill_plugin_shape(tmp_path: Path) -> None:
 def test_launch_cleanup_removes_the_materialized_skill_plugin(tmp_path: Path) -> None:
     """The skill payload must not outlive the launch that generated it."""
 
-    from mobe.daemon.impl.harnesses.runtime._launch_cleanup import cleanup_launch_resources
+    from mobe.core.runtime.harness.runtime._launch_cleanup import cleanup_launch_resources
 
     state_dir = tmp_path / "state"
     state_dir.mkdir()
@@ -357,7 +357,7 @@ def test_generated_plugin_is_loadable_by_the_real_claude_binary(tmp_path: Path) 
 def test_codex_overrides_are_accepted_by_the_real_codex_binary(tmp_path: Path) -> None:
     """Same reasoning for codex's dotted-path TOML override surface."""
 
-    from mobe.shell.impl.plugins import _codex_overrides
+    from mobe.core.app.plugins import _codex_overrides
 
     overrides = _codex_overrides(
         "mobe-probe",
@@ -393,7 +393,7 @@ def test_codex_overrides_parse_in_the_app_server_position(tmp_path: Path) -> Non
     it parses the same argv without binding the app-server's socket.
     """
 
-    from mobe.shell.impl.plugins import _codex_overrides
+    from mobe.core.app.plugins import _codex_overrides
 
     overrides = _codex_overrides(
         "mobe-probe",

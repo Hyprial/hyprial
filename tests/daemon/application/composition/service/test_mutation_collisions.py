@@ -5,7 +5,7 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,
@@ -89,8 +89,8 @@ def test_all_mutations_refuse_collision_before_any_side_effect(
 def test_cli_restart_wrapper_keeps_collision_guard(tmp_path, monkeypatch, platform):
     from types import SimpleNamespace
 
-    from mobe.shell.impl.cli.commands.common.support import CliError
-    from mobe.shell.impl.cli.commands.daemon import service as cli
+    from mobe.cli.commands.common.support import CliError
+    from mobe.cli.commands.daemon import service as cli
 
     monkeypatch.setattr(cli, "get_services", lambda: SimpleNamespace(CliError=CliError))
     commands = []
@@ -104,7 +104,7 @@ def test_cli_restart_wrapper_keeps_collision_guard(tmp_path, monkeypatch, platfo
 @pytest.mark.parametrize("platform", ["launchd", "systemd"])
 @pytest.mark.parametrize("local", ["absent", "matching", "drift"])
 def test_doctor_fix_refuses_before_stopping_or_writing(tmp_path, monkeypatch, platform, local):
-    from mobe.shell.impl.cli.commands.daemon import service as cli
+    from mobe.cli.commands.daemon import service as cli
 
     commands = []
     manager = collision_manager(tmp_path, platform, local, commands)

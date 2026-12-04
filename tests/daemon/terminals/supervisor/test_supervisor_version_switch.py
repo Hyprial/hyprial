@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.terminals.acquisition.lock import HcLock, HcTargetSpec
-from mobe.daemon.impl.terminals.supervisor.supervisor import (
+from mobe.core.app.terminals.acquisition.lock import HcLock, HcTargetSpec
+from mobe.core.app.terminals.supervisor.supervisor import (
     HcGenerationIncompatibleError,
     PrivateCoreSupervisor,
 )
@@ -35,7 +35,7 @@ def test_connect_switches_old_core_with_pinned_executable_and_defers_cleanup(
         server.version = "0.1.22"
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.terminals.supervisor.supervisor.remove_hc_version_dir",
+        "mobe.core.app.terminals.supervisor.supervisor.remove_hc_version_dir",
         lambda version, *_args, **_kwargs: removed.append(version) or True,
     )
     supervisor = PrivateCoreSupervisor(

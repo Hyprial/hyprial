@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import launch as launch_module
-from mobe.shell.impl.cli.commands.common.services import get_services
+from mobe.core.edge.adapters.provider.provider_key_management import launch as launch_module
+from mobe.cli.commands.common.services import get_services
 from tests.daemon.provider_keys.service.conftest import World
 
 WORKER_ENV = ("MOBE_WORKER_ACTOR", "MOBE_WORKER_SESSION_REF", "MOBE_MANAGED_WORKER")

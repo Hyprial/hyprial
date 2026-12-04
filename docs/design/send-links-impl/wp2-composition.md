@@ -34,7 +34,7 @@
 
 ## 2. 端口到适配器
 
-全部适配器放在新文件 `src/mobe/daemon/impl/composition/links.py`，预算 ≤400 行（硬上限 1000）。`composition/` 现有 6 个文件，加后 7 个，⛔ 不再加。`composition/__init__.py` ⛔ 不导入 `links.py`（避免启动时提前导入 PAC 存储与 links 引擎），调用方一律 `from mobe.daemon.impl.composition.links import ...`，且放在函数体内。
+全部适配器放在新文件 `src/mobe/core/app/composition/links.py`，预算 ≤400 行（硬上限 1000）。`composition/` 现有 6 个文件，加后 7 个，⛔ 不再加。`composition/__init__.py` ⛔ 不导入 `links.py`（避免启动时提前导入 PAC 存储与 links 引擎），调用方一律 `from mobe.core.app.composition.links import ...`，且放在函数体内。
 
 | 引擎端口（`links/store.py`） | 适配器类 | 来源对象 | 测试替身 |
 | --- | --- | --- | --- |
@@ -173,7 +173,7 @@ def close_link_service(app: Any) -> None:
 
 行数为 `aab662594` 实测。
 
-### 8.1 `src/mobe/daemon/impl/composition/links.py`（新建，≤400）
+### 8.1 `src/mobe/core/app/composition/links.py`（新建，≤400）
 
 公共名：`compose_link_service`、`close_link_service`、`link_top_fields`、`pac_task_binder`、`OrgLinkSpaces`、`LocalIdentity`、`FacadeLinkInboxPort`、`PresencePort`、`PacLifecyclePort`、`LINK_WAKE_EVENTS`、`SPACE_REFRESH_MS`、`LINK_SERVICE_CLOSE_TIMEOUT_S`。
 
@@ -205,7 +205,7 @@ def compose_link_service(
 在 `_startup_adopt_domain_services` 的 import 块之后、`pac_hook_publisher` 之前插入：
 
 ```python
-        from mobe.daemon.impl.composition.links import compose_link_service
+        from mobe.core.app.composition.links import compose_link_service
 
         compose_link_service(self, graph)  # WP2: before PAC (W10); never raises
 ```
@@ -218,7 +218,7 @@ def compose_link_service(
 
 ```python
         if getattr(self, "_link_service", None) is not None:
-            from mobe.daemon.impl.composition.links import close_link_service
+            from mobe.core.app.composition.links import close_link_service
 
             attempt(lambda: close_link_service(self), "link-service")
 ```
@@ -234,7 +234,7 @@ def compose_link_service(
 `_ipc_top_snapshot` 中 `build_top_snapshot(...)` 调用前加函数内 import，调用里加一个关键字参数：
 
 ```python
-        from mobe.daemon.impl.composition.links import link_top_fields
+        from mobe.core.app.composition.links import link_top_fields
         ...
             link_fields=link_top_fields(self, actor_statuses),
 ```
@@ -323,7 +323,7 @@ def compose_link_service(
 
 ### 10.2 `test_compose.py`（W-composition）
 
-先红形状：`composition/links.py` 尚不存在时，模块级 `from mobe.daemon.impl.composition.links import ...` 即 `ModuleNotFoundError`。每条另有下列语义先红（在只有空函数体的 links.py 上跑）。
+先红形状：`composition/links.py` 尚不存在时，模块级 `from mobe.core.app.composition.links import ...` 即 `ModuleNotFoundError`。每条另有下列语义先红（在只有空函数体的 links.py 上跑）。
 
 | 编号 | 测什么 | 先红 |
 | --- | --- | --- |

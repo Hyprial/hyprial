@@ -3,14 +3,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime.contracts import AdmissionResult
-from mobe.kernel.impl.actor_runtime.effects import EffectLane, EffectRequest
+from mobe.core.engine.contracts import AdmissionResult
+from mobe.core.engine.effects import EffectLane, EffectRequest
 
 
 @pytest.mark.parametrize("kind", ["kernel", "home"])
 def test_idle_effect_worker_parks_without_timer_and_close_wakes_it(monkeypatch, kind):
-    from mobe.identity.impl.agents.home import effects as home_effects
-    from mobe.kernel.impl.actor_runtime import effects as kernel_effects
+    from mobe.core.runtime.agent.home import effects as home_effects
+    from mobe.core.engine import effects as kernel_effects
 
     module = kernel_effects if kind == "kernel" else home_effects
     parked = threading.Event()
@@ -41,7 +41,7 @@ def test_idle_effect_worker_parks_without_timer_and_close_wakes_it(monkeypatch, 
 
 @pytest.mark.parametrize("kind", ["kernel", "home"])
 def test_close_with_unsubmitted_reservation_wakes_after_cancellation(kind):
-    from mobe.identity.impl.agents.home.effects import AgentHomeEffectLane
+    from mobe.core.runtime.agent.home.effects import AgentHomeEffectLane
 
     if kind == "kernel":
         lane = EffectLane(name="reserved-cancel", execute=lambda value: value,
@@ -282,14 +282,14 @@ def test_effect_failure_without_provider_detail_remains_class_name_only():
 def test_completion_waits_in_a_restarting_owner_mailbox_without_duplicates():
     import time
 
-    from mobe.kernel.impl.actor_runtime import (
+    from mobe.core.engine import (
         STATE_AUTHORITY,
         ActorSpec,
         ActorState,
         SupervisionPolicy,
     )
-    from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
-    from mobe.kernel.impl.actor_runtime.port import ActorEngineConfig, create_engine
+    from mobe.core.engine.effects import EffectCompleted
+    from mobe.core.engine.port import ActorEngineConfig, create_engine
 
     entered, release = threading.Event(), threading.Event()
     copies: list[tuple[int, str]] = []
@@ -351,7 +351,7 @@ def test_completion_waits_in_a_restarting_owner_mailbox_without_duplicates():
 
 
 def test_owner_gone_dead_letters_once_and_settles_the_token():
-    from mobe.kernel.impl.actor_runtime.effects import OwnerGone
+    from mobe.core.engine.effects import OwnerGone
 
     offers, dead = [], []
     lane = EffectLane(

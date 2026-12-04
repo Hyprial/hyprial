@@ -50,7 +50,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.login.commands",
+      "callbackModule": "mobe.cli.commands.login.commands",
       "help": "Log in this home's user identity and provision the device key.\n\nThe daemon owns the login flow end to end. On a home with no account yet,\nlogin starts the bootstrap daemon when none runs, shows the verification\nURL and user code, opens the browser (not with --no-open), and waits for\nthat one daemon operation until it reaches serving. On a home that already\nhas an owner, login starts the serving daemon if needed and runs one\ndaemon-driven reauthentication until serving; logging in with a different\naccount when local business data exists is refused. A device that cannot be\nregistered never rolls the identity back: login still succeeds and reports\n``device.ready: false`` with ``retry: serving-start``.\n\nAfter a new login, confirm organization invitations one at a time on a\nTTY. Non-TTY and --json runs only report pending invitations. To accept\nall invitations explicitly, use org pending --accept-all.",
       "params": [
         {
@@ -116,7 +116,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.login.commands",
+      "callbackModule": "mobe.cli.commands.login.commands",
       "help": "Remove this home's user login without removing machine or agent keys.\n\nLogout is one daemon request: the daemon removes secrets/login.json plus\nthe Casdoor identity fields that login wrote in settings.json. It never\nremoves agent credentials, Tailcat device keys, or unrelated settings. The\ncommand starts the daemon when none runs; a serving daemon then returns to\nthe no-account phase in the same process, and the command does not wait for\nthat. A home with no user login reports not-logged-in.\n\nIt does not revoke already-issued access tokens at the issuer.\nSuch tokens can remain valid until expiry.",
       "params": [
         {
@@ -164,7 +164,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.meta.commands",
+      "callbackModule": "mobe.cli.commands.meta.commands",
       "help": "Show the top-level command inventory registered with Typer.",
       "params": [
         {
@@ -194,7 +194,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.meta.commands",
+      "callbackModule": "mobe.cli.commands.meta.commands",
       "help": "Show the installed version and update source.",
       "params": [
         {
@@ -224,7 +224,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.doctor.commands",
+      "callbackModule": "mobe.cli.commands.doctor.commands",
       "help": "Run health checks; ``--fix`` reruns pending upgrade steps.",
       "params": [
         {
@@ -272,7 +272,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.log.log",
+      "callbackModule": "mobe.cli.commands.log.log",
       "help": "Query all structured daemon, adapter, and worker JSONL history.",
       "params": [
         {
@@ -446,7 +446,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.gui.commands",
+      "callbackModule": "mobe.cli.commands.gui.commands",
       "help": "Start the GUI and wait in the foreground.\n\nOne host process serves the GUI and the same-origin session, and with the\ndaemon driver it relays requests to the daemon in-process (request-http\nv1), so no separate backend process is started; the explicit contract-mock\ndriver instead runs its own Node child.  The daemon is the only long-lived\nbackend and keeps running when the GUI is closed.  The installed\nwheel serves its built-in verified assets; a source checkout builds the GUI\nand serves ``gui/dist``, and ``--live-source`` puts the Vite development\nserver behind the host instead.  ``--with-dev-tools`` adds the developer\ntool layer to either; ``dev`` is both flags.  The backend driver defaults\nto the daemon.  Retired verbs are rejected.",
       "params": [
         {
@@ -631,7 +631,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "Offline: restore pre-migration schema 2 before installing an older binary.",
       "params": [
         {
@@ -661,7 +661,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "Create or adopt a Lark App and register it as an adapter.\n\nWith no existing-App parameters, run the official human-authorized App\nonboarding flow.  Supplying --app-id selects the registration-only path:\nthe App secret comes from --secret-file, stdin, or the hidden prompt and no\nplatform App is created or changed.",
       "params": [
         {
@@ -817,7 +817,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "De-register an external-platform (Lark) adapter from local config.\n\nThe adapter must be stopped first ('mobe adapter stop <name>'), or pass\n--force to stop it as part of the removal. Removes the channels.json\ngateway entry, the secrets/lark-<name>.json credential and the\ndesired-state harness entry. Agent cell documents that bind the adapter\nare left unchanged ('mobe agent cell apply' edits them). A running\ndaemon forgets the adapter from 'mobe adapter list' after 'mobe\nadapter reload' (it keeps a snapshot of the gateway list).",
       "params": [
         {
@@ -883,7 +883,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "Start an external-platform adapter.",
       "params": [
         {
@@ -931,7 +931,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "Stop an external-platform adapter.",
       "params": [
         {
@@ -979,7 +979,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "Show one adapter; nextRetryAt is a daemon-monotonic deadline, not Unix time.",
       "params": [
         {
@@ -1027,7 +1027,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "Reload adapter configs into the running daemon (incremental).",
       "params": [
         {
@@ -1057,7 +1057,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "List external-platform adapters.",
       "params": [
         {
@@ -1098,7 +1098,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.routes",
+      "callbackModule": "mobe.cli.commands.adapter.routes",
       "help": "Show the routes bound on one adapter, as the daemon reports them.",
       "params": [
         {
@@ -1146,7 +1146,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.routes",
+      "callbackModule": "mobe.cli.commands.adapter.routes",
       "help": "List the chat ids this adapter has already seen inbound traffic from.\n\nThis is the machine-side answer to \"which chat should a first route point\nat\": the user talks to the bot once and the id is observed, instead of being\ncopied by hand.  Read-only by construction -- it never creates adapter state.\nThe adapter must be configured.",
       "params": [
         {
@@ -1194,7 +1194,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.routes",
+      "callbackModule": "mobe.cli.commands.adapter.routes",
       "help": "Bind one outbound route on an existing adapter.\n\nTouches only ``channels.json`` -- never the App credential -- and the daemon\nreloads the adapter. A route name that is already bound is refused; remove\nit first to point it at another chat.",
       "params": [
         {
@@ -1278,7 +1278,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.routes",
+      "callbackModule": "mobe.cli.commands.adapter.routes",
       "help": "Unbind one outbound route from an adapter.",
       "params": [
         {
@@ -1373,7 +1373,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.data",
+      "callbackModule": "mobe.cli.commands.adapter.data",
       "help": "Enumerate this adapter's identities from the platform into the store.\n\nRecords the App itself, its bot open_id, and every member of every group\nthe App belongs to — draining every pagination cursor (a truncated member\nview once produced a confidently wrong who-is-who). Uses the adapter's\nown App credential: open_ids are namespaced per App, so ids enumerated\nthrough any other App would never match this adapter's events. Read-only\nplatform calls; nothing is sent to any chat.",
       "params": [
         {
@@ -1421,7 +1421,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.data",
+      "callbackModule": "mobe.cli.commands.adapter.data",
       "help": "List recorded identities for one adapter's namespace.",
       "params": [
         {
@@ -1487,7 +1487,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.data",
+      "callbackModule": "mobe.cli.commands.adapter.data",
       "help": "Find recorded identities by display name and/or platform id.",
       "params": [
         {
@@ -1582,7 +1582,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.data",
+      "callbackModule": "mobe.cli.commands.adapter.data",
       "help": "Download one referenced image/file via the adapter's own credential.\n\nWorks for refs harvested anywhere a stand-in appears — direct messages,\nrich-text posts, and merge-forward children at any nesting depth. A\nforwarded ref retains the child id and names the top-level shell required\nby Lark's resource endpoint. The payload is stored under\n<mobe-home>/media/<adapter>/ (0700) and the local path is printed.",
       "params": [
         {
@@ -1659,7 +1659,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.admin",
+      "callbackModule": "mobe.cli.commands.adapter.admin",
       "help": "Inventory declared and tenant-authorized Lark App scopes.",
       "params": [
         {
@@ -1707,7 +1707,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.authorize",
+      "callbackModule": "mobe.cli.commands.adapter.authorize",
       "help": "Get the App's scopes authorized by the tenant.\n\nDefault: ask the tenant admin to approve the scopes the App has *already*\ndeclared (the v6 scopes/apply endpoint). It cannot add an undeclared scope,\npublish an App version, or approve the request; the returned official URL is\nthe manual administrator handoff. An App with nothing declared but\nunapproved therefore comes back as 'nothing_to_request'.\n\n--interactive instead runs the official device-authorization flow against\nthis adapter's existing App and prints a verification link. Because the\nscope/event declaration rides along with that link as the 'addons'\nparameter, one confirmation both declares and authorizes the scopes -- which\nis the only way to reach a capability the App never declared. The link goes\nto stderr, so '--json' stdout stays exactly one JSON value.\n\nOptional capabilities are never requested implicitly: pass --capability\ngroup-history to include im:message.group_msg, which lets the App read every\nmessage in its groups rather than only @-mentions.\n\n--scope is a separate, link-only handoff for already-known scope names. It\ncannot be combined with --interactive or --capability and never calls a\nLark API.",
       "params": [
         {
@@ -1820,7 +1820,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.lark_auth",
+      "callbackModule": "mobe.cli.commands.adapter.lark_auth",
       "help": "Check the lark-cli user identity; escalate to a one-click link.\n\n* ready/valid -> silent ok, nobody is bothered;\n* needs_refresh -> one side-effect-free read triggers lark-cli's lazy\n  refresh; if that recovers the token, still silent (this is the\n  unattended path and it never notifies);\n* missing/dead refresh -> `lark-cli auth login --no-wait` mints a\n  verification link that is pushed to --notify-route, then\n  `mobe adapter user-auth complete` finishes the flow after the human clicks.\n  Re-notification is cooled down per app (default 1h) and a still-valid\n  pending link is never replaced by a newer one.",
       "params": [
         {
@@ -1904,7 +1904,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.adapter.lark_auth",
+      "callbackModule": "mobe.cli.commands.adapter.lark_auth",
       "help": "Finish a pending device flow after the human clicked the link.\n\nPolls the pending device code (from the 0600 state file) until the\nplatform confirms the authorization or the code expires; on success the\nremembered route gets a single all-clear notice.",
       "params": [
         {
@@ -1945,7 +1945,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.commands",
+      "callbackModule": "mobe.cli.commands.daemon.commands",
       "help": "Show exactly the daemon portion of ``mobe daemon status``.",
       "params": [
         {
@@ -1975,7 +1975,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.commands",
+      "callbackModule": "mobe.cli.commands.daemon.commands",
       "help": "Start the daemon in the background and return once it is serving.\n\nThis is the same launch primitive ``init`` uses.  Use ``daemon run`` when a\nsupervisor or process manager owns the foreground daemon process.",
       "params": [
         {
@@ -2005,7 +2005,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.commands",
+      "callbackModule": "mobe.cli.commands.daemon.commands",
       "help": "Run the daemon in the foreground until SIGINT or SIGTERM (debug/process manager).",
       "params": [
         {
@@ -2053,7 +2053,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.commands",
+      "callbackModule": "mobe.cli.commands.daemon.commands",
       "help": "Ask the isolated daemon owning this socket to stop gracefully.",
       "params": [
         {
@@ -2101,7 +2101,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.restart",
+      "callbackModule": "mobe.cli.commands.daemon.restart",
       "help": "Safely stop and start the daemon, reporting interrupted worker turns.",
       "params": [
         {
@@ -2160,7 +2160,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.service",
+      "callbackModule": "mobe.cli.commands.daemon.service",
       "help": "Inspect service ownership, rendered configuration, and process custody.",
       "params": [
         {
@@ -2190,7 +2190,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.service",
+      "callbackModule": "mobe.cli.commands.daemon.service",
       "help": "Install and bootstrap the owned per-user service.",
       "params": [
         {
@@ -2238,7 +2238,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.service",
+      "callbackModule": "mobe.cli.commands.daemon.service",
       "help": "Unload and remove only an attributable mobe service file.",
       "params": [
         {
@@ -2286,7 +2286,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.upgrade.commands",
+      "callbackModule": "mobe.cli.commands.upgrade.commands",
       "help": "Upgrade the whole installation and manage automatic upgrades.",
       "params": [
         {
@@ -2406,7 +2406,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.upgrade.autoupdate",
+      "callbackModule": "mobe.cli.commands.upgrade.autoupdate",
       "help": "Show whether automatic upgrade is on, when it runs, and what it last did.",
       "params": [
         {
@@ -2436,7 +2436,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.upgrade.autoupdate",
+      "callbackModule": "mobe.cli.commands.upgrade.autoupdate",
       "help": "Restart the daemon onto the version the timer installed (your confirmation).\n\nThe timer installs new versions but never restarts on its own; this is the\nconfirmation.  Run it yourself or have any agent run it.  With nothing\npending it does nothing.",
       "params": [
         {
@@ -2466,7 +2466,7 @@
       "hidden": true,
       "directHidden": true,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.upgrade.autoupdate",
+      "callbackModule": "mobe.cli.commands.upgrade.autoupdate",
       "help": "Timer entry point: upgrade to the latest tag and record the last run.",
       "params": [
         {
@@ -2507,7 +2507,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.socialware.commands",
+      "callbackModule": "mobe.cli.commands.socialware.commands",
       "help": "Application installation is retired; this entry will return in a future release.\n\nThe application install system (catalog, artifact download, manifests,\nreceipts and command mounting) was removed on 2026-10-03.  The command\nname stays reserved so scripts fail loudly with COMING_SOON instead of\nan unknown-command error; every argument and option is accepted and\nignored, and the command never reports success.",
       "params": [
         {
@@ -2620,7 +2620,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.send",
+      "callbackModule": "mobe.cli.commands.message.send",
       "help": "Send a message through the daemon.",
       "params": [
         {
@@ -2848,7 +2848,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.send",
+      "callbackModule": "mobe.cli.commands.message.send",
       "help": "Send one explicitly tagged probe through each delivery family (agent, user).",
       "params": [
         {
@@ -2896,7 +2896,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.ack",
+      "callbackModule": "mobe.cli.commands.message.ack",
       "help": "Acknowledge a message without replying.",
       "params": [
         {
@@ -2980,7 +2980,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.reply",
+      "callbackModule": "mobe.cli.commands.message.reply",
       "help": "Reply to one pending message and acknowledge it after durable acceptance.\n\nIn a group conversation (``g.…``), replies mention and wake the\nreplied-to author by default when that author is another current agent\nmember (never the human owner, self, or a removed member). Use\n``--mention`` to add members or ``--no-mention`` to omit the default @.",
       "params": [
         {
@@ -3136,7 +3136,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.read",
+      "callbackModule": "mobe.cli.commands.message.read",
       "help": "Print one message body.\n\nA consuming action: the daemon records ``fetched`` for this actor.  The\nmessage stays pending until reply or ack, so ``read`` can be repeated;\n``mobe message inbox`` remains read-only and never fetches.",
       "params": [
         {
@@ -3202,7 +3202,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.threads.history",
+      "callbackModule": "mobe.cli.commands.message.threads.history",
       "help": "Read the recorded messages of one conversation.\n\nRead-only: nothing is fetched or acknowledged.  Bodies dropped from the\ndelivery queue after ack and retention come back from the conversation\nrecord.",
       "params": [
         {
@@ -3340,7 +3340,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.observe.batch",
+      "callbackModule": "mobe.cli.commands.message.observe.batch",
       "help": "Print one complete inbox batch (full bodies, or the one spill file path).\n\nThis is a consuming read: the daemon stamps the returned rows fetched but\nacknowledges nothing.  Reply or ack every listed message id separately.",
       "params": [
         {
@@ -3424,7 +3424,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.observe.inbox",
+      "callbackModule": "mobe.cli.commands.message.observe.inbox",
       "help": "Read one local actor's inbox, changing nothing.\n\nLists the messages and system notices still waiting for the actor, with\ntheir text.  Read-only: nothing is fetched, acknowledged or drained, so the\nagent still receives exactly what it would have.  (``message.pending.list``\nwould drain the actor's system notices, which is why this reads the\nnon-draining ``message.query`` view instead.)",
       "params": [
         {
@@ -3472,7 +3472,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.observe.status",
+      "callbackModule": "mobe.cli.commands.message.observe.status",
       "help": "Show the persisted terminal state of messages you sent.\n\nEvery persisted outcome is ``fetched`` (the recipient took it) or\n``expired`` (the holder TTL elapsed).  Holder response health remains in\n``diagnostics`` and never changes that terminal outcome.  ``pending`` means\na holder still has it and no verdict exists yet; ``unknown`` means no\nreachable holder has a record.",
       "params": [
         {
@@ -3556,7 +3556,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.observe.targets",
+      "callbackModule": "mobe.cli.commands.message.observe.targets",
       "help": "List live delivery targets.\n\nA target is a delivery promise (Allen): connectors (``agent``) and the\nowner while a message to them is queued on this node (``user``).  Configured\nadapter routes are managed through ``adapter route list``.  Nodes are network\npeers, not targets — see ``mobe host list``.",
       "params": [
         {
@@ -3604,7 +3604,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.observe.trajectory",
+      "callbackModule": "mobe.cli.commands.message.observe.trajectory",
       "help": "Merge local structured events with the pullable message status.",
       "params": [
         {
@@ -3663,7 +3663,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.outbox",
+      "callbackModule": "mobe.cli.commands.message.outbox",
       "help": "List queued outbox entries with their wait reason and wait duration.",
       "params": [
         {
@@ -3711,7 +3711,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.outbox",
+      "callbackModule": "mobe.cli.commands.message.outbox",
       "help": "Move dead outbox entries (undeliverable scheme or expired TTL) to the DLQ.",
       "params": [
         {
@@ -3770,7 +3770,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.delivery",
+      "callbackModule": "mobe.cli.commands.message.delivery",
       "help": "Show the persisted terminal state of messages you sent.\n\nEvery persisted outcome is ``fetched`` (the recipient took it) or\n``expired`` (the holder TTL elapsed).  Holder response health remains in\n``diagnostics`` and never changes that terminal outcome.  ``pending`` means\na holder still has it and no verdict exists yet; ``unknown`` means no\nreachable holder has a record.",
       "params": [
         {
@@ -3865,7 +3865,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.threads.conversation",
+      "callbackModule": "mobe.cli.commands.message.threads.conversation",
       "help": "List the reader's conversations newest first.\n\nEach conversation is one conversation cell (``c.…``); read its messages\nwith ``mobe message history --conversation <id>``.",
       "params": [
         {
@@ -3978,7 +3978,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.group.groups",
+      "callbackModule": "mobe.cli.commands.message.group.groups",
       "help": "Create a group conversation with you and the agents you name.",
       "params": [
         {
@@ -4044,7 +4044,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.group.groups",
+      "callbackModule": "mobe.cli.commands.message.group.groups",
       "help": "Show one group: its title, its members and what you may do.",
       "params": [
         {
@@ -4092,7 +4092,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.group.groups",
+      "callbackModule": "mobe.cli.commands.message.group.groups",
       "help": "List the groups you are a member of, newest activity first.",
       "params": [
         {
@@ -4169,7 +4169,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.group.members",
+      "callbackModule": "mobe.cli.commands.message.group.members",
       "help": "Add an agent to a group.",
       "params": [
         {
@@ -4235,7 +4235,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.message.group.members",
+      "callbackModule": "mobe.cli.commands.message.group.members",
       "help": "Remove a member from a group; an agent removing itself leaves it.",
       "params": [
         {
@@ -4312,7 +4312,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.config.settings",
+      "callbackModule": "mobe.cli.commands.config.settings",
       "help": "Set an operator switch in settings.json.\n\n``autoUpgrade`` (spec autoupdate-isolated-home r1) gates every automatic\nself-upgrade: the daemon scheduler and its ``autoupdate run`` child skip\nuntil this is explicitly ``true``.  The manual\n``mobe daemon upgrade`` is an operator's explicit act and stays ungated.\n\n``forwarding.mode`` is the durable forwarding switch: ``auto`` (the\ndefault) forwards through the sidecar on a sidecar-joined home, ``off``\ndisables it -- including any explicit or generated forwarding variables\n-- and ``on`` refuses to start the daemon without it.\n``MOBE_FORWARDING`` in the daemon's environment still wins.  It takes\neffect on the next daemon start.\n\n``workerProxy.*`` is mobe's own proxy for model-vendor workers:\n``url`` (http/https; empty clears the whole setting and restores the\nambient behaviour), ``vendors`` (the model-vendor families that use it,\ndefault ``openai,anthropic``; every other vendor's worker gets NO proxy\nvariables) and ``noProxy`` (the workers' ``NO_PROXY``; empty keeps the\ndaemon's own).  It is read at each worker launch, so it applies to the\nnext launch without a daemon restart.",
       "params": [
         {
@@ -4389,7 +4389,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.create",
+      "callbackModule": "mobe.cli.commands.agent.create",
       "help": "Register a new agent on this machine.\n\nThe name is the agent's identity within agent:<owner>:<machine>:, and only\none agent may hold it -- creating a second agent under a name already in\nuse fails, whether or not anything is currently running under it. The name\nis freed only by 'mobe agent destroy'.\n\nWithout --config, creation materializes a minimal explicit config in the\nagent home so claude, codex, and pi use agent-home P2. Without --cwd, the\nagent home's workspace directory is used.\n\nA name says nothing about a harness: an agent called 'pi-ds4' is just an\nagent called 'pi-ds4', and it can run on claude. To move an existing agent\nto another harness, start it there; that rebinds the same agent rather\nthan creating a new one, so it is not a name conflict.\n\nCredentials: a captured Claude default ('agent provider login claude\n--actor OWNER --setup-token --default') grants its token to new agents with\n--preferred-harness claude. A captured native default copies the named\nowner's login instead. PAC and lifecycle creation use the same policy.\nLegacy provider-name defaults still seed from host login in this CLI only;\nre-run provider login --default --actor OWNER to bind a Claude source for PAC.",
       "params": [
         {
@@ -4527,7 +4527,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.attach",
+      "callbackModule": "mobe.cli.commands.agent.attach",
       "help": "Attach an externally supervised harness as an agent (custody=external).\n\nRegisters the agent identity, or reuses it when it is already an\nexternal-custody agent, and makes the harness its single cell member;\nthe cell membership follows the agent record, so members added to it by\nhand are removed.  The daemon never starts, restores or stops that\nharness ('mobe agent start' refuses an attached agent): messages to\nthe agent wait in its inbox and the harness reads them with the message\ncommands.  Without a registered session, reading with --from <name>\nworks only while sender authentication is in observe mode (the default);\nunder enforce, reply and ack use --from user:<owner> --on-behalf-of\n<name> and reading has no operator form yet.  Repeating the command\nchanges nothing.  A name held by a daemon-managed agent is refused.",
       "params": [
         {
@@ -4575,7 +4575,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.attach",
+      "callbackModule": "mobe.cli.commands.agent.attach",
       "help": "Detach the external harness of an attached agent.\n\nRemoves the harness from the agent's cell.  The agent identity, its ids,\nits inbox and its history stay; messages keep queueing until a harness\nattaches again with 'mobe agent attach'.  This is neither stop nor\ndestroy, and it refuses a daemon-managed agent.",
       "params": [
         {
@@ -4623,7 +4623,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.admin",
+      "callbackModule": "mobe.cli.commands.agent.admin",
       "help": "List local agents, presence and scoped cell run diagnostics.\n\nMissing runState means unsupported, not idle. Permission coverage=false\nmeans the carrier cannot report permission waits, not that none exist.",
       "params": [
         {
@@ -4707,7 +4707,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.home",
+      "callbackModule": "mobe.cli.commands.agent.home",
       "help": "Read-only start preflight in the actual agent HOME/XDG/PATH.\n\nExits 1 when the agent is not ready.  UNKNOWN is not ready: unavailable\npermission or config introspection is never inferred as permission.  This\ncommand does not write config/settings, create a home, restart a service,\nor interrupt an active turn.",
       "params": [
         {
@@ -4917,7 +4917,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.home",
+      "callbackModule": "mobe.cli.commands.agent.home",
       "help": "Provision the official P2 agent home for existing (legacy) agents.\n\nWalks the registry's two-phase provision (0700 home tree, 0600 receipt\nmirror, durable lifecycle row) -- the same path a fresh ``agent create``\ntakes, not a direct database write. Idempotent per agent: an already\nprovisioned home is validated and reported as skipped.",
       "params": [
         {
@@ -5055,7 +5055,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.teleport",
+      "callbackModule": "mobe.cli.commands.agent.teleport",
       "help": "Move an agent, its home and its session to another node.\n\nThe agent is stopped here, its home is sent to the target daemon, resumed\nthere on the same session, and then removed from this node.  The target\nmust be a node id reachable through the daemon network.  If the outcome on\nthe target cannot be confirmed the command fails with\nTELEPORT_UNRESOLVED, the source agent stays stopped, and the error lists\nthe manual check.  The peer is not authenticated beyond the transport.",
       "params": [
         {
@@ -5157,7 +5157,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.admin",
+      "callbackModule": "mobe.cli.commands.agent.admin",
       "help": "Release a durable agent block so its next delivery may proceed.",
       "params": [
         {
@@ -5205,7 +5205,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.admin",
+      "callbackModule": "mobe.cli.commands.agent.admin",
       "help": "Change an agent's display name; its id, address, home and grants stay.",
       "params": [
         {
@@ -5271,7 +5271,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.restore",
+      "callbackModule": "mobe.cli.commands.agent.restore",
       "help": "Read or set the single durable restart-restore policy store.\n\nThree shapes share one store: ``agent restore <NAME> active|always|never``\nsets one agent's policy, ``--threshold <DURATION>`` sets the global idle\nthreshold, and ``--list`` reads both back.",
       "params": [
         {
@@ -5373,7 +5373,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.grant",
+      "callbackModule": "mobe.cli.commands.agent.grant",
       "help": "Record, inspect, revoke, or reason about a capability grant.\n\n``add`` records a capability grant: see-actors and send-to are enforced on\neach applicable request, while other capabilities are recorded for their\nowning entry points. ``list`` reads the actor's active records (or its\nappend-only audit history with --audit) and ``revoke`` removes one.\n\n``check`` evaluates a what-if capability decision from CLI arguments: it\ndoes not read the grant ledger, and the result names the entry point that\nowns the capability (AT10).\n\n``visibility`` evaluates what-if see-actors / send-to decisions from CLI\narguments: it does not read the grant ledger (AT09 decision core).",
       "params": [
         {
@@ -5691,7 +5691,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.grant",
+      "callbackModule": "mobe.cli.commands.agent.grant",
       "help": "List every capability record on this machine.\n\nThis is the global view only; one actor's records and its audit history\nare read with `agent grant <ACTOR> list [--audit]`.",
       "params": [
         {
@@ -5721,7 +5721,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.admin",
+      "callbackModule": "mobe.cli.commands.agent.admin",
       "help": "Permanently delete an agent. THIS CANNOT BE UNDONE.\n\nDestroying an agent stops its connectors, deletes its record, and discards\nits undelivered messages. There is no tombstone and no revival: messages\nalready sent to this agent lose a resolvable recipient, and recreating the\nsame name later gives you a new, empty agent -- not this one back.\nInteractive terminals may confirm after seeing the workspace inventory;\nnon-interactive callers must pass --yes.",
       "params": [
         {
@@ -5787,7 +5787,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.daemon.top",
+      "callbackModule": "mobe.cli.commands.daemon.top",
       "help": "Show scoped cell run state, plus legacy turn and queue diagnostics.\n\nRUN STATE comes only from the daemon's shared runState projection, not\nlogs or process sampling. Missing runState is unsupported/unknown.\nThe reason, measured turn age, scope, certainty and permission capability\nremain explicit; suspected-stuck is not proof of deadlock or a kill policy.\nLEGACY is the prior log/contact heuristic (JSON state/stateDetail), not\na current run-state claim. Presence, queue and permission coverage differ.\n\nHeadless legacy turn fields come from the current worker-generation JSONL log and\nstay null when that generation boundary cannot be proven.\nInteractive Claude ``turnCount`` and ``lastTurnEndedAtMs`` come from fenced\nStop-hook receipts held by this daemon generation; ``turnCountSinceMs``\nmarks when that partial count began. The end timestamp is daemon receipt\ntime, so reconnect/poll delay can make table IDLE understate model idle.\n``recentTurnDurationsMs``, ``recentTurnOutcomes``, ``recentFailureRatio``,\nand ``openTurnStartedAtMs`` stay null for interactive Claude because no\ntrustworthy start or outcome signal exists.\nAfter a daemon restart or for a session launched before turn reporting,\ncounts stay null with ``turnStatsUnavailableReason`` until a reporting\nsession registers or its next Stop pulse arrives; relaunch for a known zero.\nQueue fields always come from the durable inbox and are independent of turn\nreporting.\n``W`` (``capacityW``), ``OUT`` (``outboundInFlight``) and ``INJQ``\n(``inboundAwaitingInjection``) are the send-link window readings supplied by\nthe daemon (WP2 provides the first two, WP4 the third); a field the daemon\ndoes not send renders as an em dash, never as a recomputed or zero value.",
       "params": [
         {
@@ -5835,7 +5835,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.runtime.start",
+      "callbackModule": "mobe.cli.commands.agent.runtime.start",
       "help": "Start a harness connector through the daemon.",
       "params": [
         {
@@ -6081,7 +6081,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.runtime.down",
+      "callbackModule": "mobe.cli.commands.agent.runtime.down",
       "help": "Stop one agent, or every agent on this machine with --all.\n\nThis is permanent removal from desired state, not a pause: a stopped\nagent runtime will not come back on daemon restart until it is started\nagain.\n\nOnly agents are stopped. Adapters (including the Lark adapter) are\nmanaged separately by 'mobe adapter stop'; 'mobe agent stop' never\naccepts an adapter name. --all does not reach interactive Claude\nsessions started via 'mobe agent start claude --name ...' (no\n--headless); those are tracked separately and are never stopped by this\ncommand. Use 'mobe agent list' to see agents and their real running\nstatus.",
       "params": [
         {
@@ -6158,7 +6158,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "Set one or more fields from non-TTY stdin without exposing values.",
       "params": [
         {
@@ -6260,7 +6260,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "Replace one existing field from non-TTY stdin.",
       "params": [
         {
@@ -6362,7 +6362,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "Delete local values; optionally journal a prior operator assertion.",
       "params": [
         {
@@ -6482,7 +6482,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "Read append-only secret events; plaintext is never selected.",
       "params": [
         {
@@ -6548,7 +6548,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "Write one model-vendor secret from a non-TTY stdin stream.",
       "params": [
         {
@@ -6614,7 +6614,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "Grant one named secret entry to one current agent incarnation.",
       "params": [
         {
@@ -6788,7 +6788,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "List explicit grants and their owner references, never values.",
       "params": [
         {
@@ -6836,7 +6836,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "List current secret metadata without selecting plaintext for output.",
       "params": [
         {
@@ -6902,7 +6902,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.secret",
+      "callbackModule": "mobe.cli.commands.agent.secret",
       "help": "Revoke one legacy grant; the underlying credential entry remains intact.",
       "params": [
         {
@@ -6979,7 +6979,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.home",
+      "callbackModule": "mobe.cli.commands.agent.home",
       "help": "Measure agent-home P2 and legacy use without changing agent state.",
       "params": [
         {
@@ -7020,7 +7020,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.home",
+      "callbackModule": "mobe.cli.commands.agent.home",
       "help": "Validate and privately persist one immutable migration plan.",
       "params": [
         {
@@ -7086,7 +7086,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.home",
+      "callbackModule": "mobe.cli.commands.agent.home",
       "help": "Execute a daemon-persisted preflight plan.",
       "params": [
         {
@@ -7152,7 +7152,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.home",
+      "callbackModule": "mobe.cli.commands.agent.home",
       "help": "Roll back a completed plan under a fresh authorization window.",
       "params": [
         {
@@ -7283,7 +7283,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.config_rebind",
+      "callbackModule": "mobe.cli.commands.agent.config_rebind",
       "help": "Atomically publish a validated config root or roll back its receipt.",
       "params": [
         {
@@ -7385,7 +7385,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.runtime.tiers",
+      "callbackModule": "mobe.cli.commands.agent.runtime.tiers",
       "help": "Inspect recorded model-tier availability and probe runtime combinations.",
       "params": [
         {
@@ -7433,7 +7433,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.runtime.tiers",
+      "callbackModule": "mobe.cli.commands.agent.runtime.tiers",
       "help": "Probe combinations, classify them once, and record availability.",
       "params": [
         {
@@ -7546,7 +7546,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.provider.commands",
+      "callbackModule": "mobe.cli.commands.agent.provider.commands",
       "help": "Seed an agent's native credential from this host's own provider login.\n\nThe credential belongs to the user this daemon is logged in as: whatever\nthat user's own vendor CLI login holds is copied into the agent's isolated\nhome, and the vendor bills and audits it as that user. API keys stay the\ndefault (mobe agent secret grant); this OAuth seed is the explicit\nalternative.\n\nCopying a refreshable OAuth login to several agents makes their refreshes\ninterfere. --setup-token is recommended for defaults that many agents share.\nObtain the long-lived token with claude setup-token and pipe only the token\nto stdin; it is stored once in the --actor owner's SQLite, not native files.\n\nOne-shot, not a refresh loop: when the seeded login expires or breaks, log\nin again with the vendor CLI and re-run this command with --force.\n\nRevoke: mobe agent provider logout <provider> --actor <NAME> removes the\nseeded files from the agent home (the agent keeps what its harness already\nloaded until it restarts). To invalidate the copied token itself, log out\nwith the vendor's own CLI as well.",
       "params": [
         {
@@ -7684,7 +7684,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.provider.commands",
+      "callbackModule": "mobe.cli.commands.agent.provider.commands",
       "help": "Show or clear the provider default for future agents, including PAC.\n\nSet with 'agent provider login claude --actor OWNER --setup-token --default'.\nLegacy provider-name defaults do not seed PAC: re-run login --default\n--actor OWNER to bind the source. Use --setup-token for shared defaults.",
       "params": [
         {
@@ -7732,7 +7732,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.provider.commands",
+      "callbackModule": "mobe.cli.commands.agent.provider.commands",
       "help": "Revoke a seeded provider login: remove its files from the agent home.\n\nOnly the files that provider's harness reads are removed; the operator's\nown host login is untouched. A running agent keeps what its harness already\nloaded until it restarts. To invalidate the copied token itself, also log\nout with the vendor's own CLI.",
       "params": [
         {
@@ -7798,7 +7798,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.provider.access",
+      "callbackModule": "mobe.cli.commands.agent.provider.access",
       "help": "Let an agent use one of your stored keys; re-running is idempotent.\n\nThe key value is never read or shown here. Revoke with 'mobe agent\nprovider revoke --actor <agent> --provider <vendor>'.",
       "params": [
         {
@@ -7918,7 +7918,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.provider.access",
+      "callbackModule": "mobe.cli.commands.agent.provider.access",
       "help": "Revoke an agent's grant for one model vendor; re-running is idempotent.\n\nA running agent keeps the key it already loaded until it restarts; the\ncommand warns on stderr when that applies.",
       "params": [
         {
@@ -7984,7 +7984,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.provider.access",
+      "callbackModule": "mobe.cli.commands.agent.provider.access",
       "help": "Show an agent's key grants and whether this device can unseal them.",
       "params": [
         {
@@ -8050,7 +8050,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.provider.grant_key",
+      "callbackModule": "mobe.cli.commands.agent.provider.grant_key",
       "help": "Grant one shared API-key entry to several agents, one grant each.\n\nThe entry belongs to the user this daemon is logged in as. Each agent gets\nits own grant; revoke one with 'mobe agent secret revoke <actor>\n<grant-id>' (the entry itself stays). The key value is never read or shown.\n\nRe-running the same command is safe: actors that already hold this exact\ngrant are skipped (alreadyGranted). An actor holding a different grant\nunder the same id is refused unless --replace. Stops at the first refusal\nand reports granted, replaced, alreadyGranted, failed and notAttempted.",
       "params": [
         {
@@ -8217,7 +8217,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.cell.commands",
+      "callbackModule": "mobe.cli.commands.agent.cell.commands",
       "help": "Show an agent's cell document fragment and actor snapshot.",
       "params": [
         {
@@ -8265,7 +8265,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.cell.commands",
+      "callbackModule": "mobe.cli.commands.agent.cell.commands",
       "help": "Apply a CAS-guarded cell document update from a JSON file.",
       "params": [
         {
@@ -8360,7 +8360,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.model",
+      "callbackModule": "mobe.cli.commands.agent.model",
       "help": "Save an exact model connection without starting the agent.",
       "params": [
         {
@@ -8570,7 +8570,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.model",
+      "callbackModule": "mobe.cli.commands.agent.model",
       "help": "Read the saved binding and durable operation receipt.",
       "params": [
         {
@@ -8654,7 +8654,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.model",
+      "callbackModule": "mobe.cli.commands.agent.model",
       "help": "Cancel a prepared configuration after reconciling its Cell result.",
       "params": [
         {
@@ -8767,7 +8767,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.harness_args",
+      "callbackModule": "mobe.cli.commands.agent.harness_args",
       "help": "Show stored groups, validation issues, and dangerous classifications.",
       "params": [
         {
@@ -8815,7 +8815,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.harness_args",
+      "callbackModule": "mobe.cli.commands.agent.harness_args",
       "help": "Validate arguments after a required double-dash separator.",
       "params": [
         {
@@ -8863,7 +8863,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.harness_args",
+      "callbackModule": "mobe.cli.commands.agent.harness_args",
       "help": "Replace one group after validation and explicit dangerous confirmation.",
       "params": [
         {
@@ -8965,7 +8965,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.agent.harness_args",
+      "callbackModule": "mobe.cli.commands.agent.harness_args",
       "help": "Clear one group or, with explicit confirmation, every group.",
       "params": [
         {
@@ -9096,7 +9096,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.maintenance",
+      "callbackModule": "mobe.cli.commands.org.maintenance",
       "help": "Re-pin an existing full membership table while the daemon is stopped.\n\nStop business and writes on all nodes first. Offline does not mean zero\nnetwork: the sidecar still opens control/peer listeners and refreshes.\nThe local daemon fence is not a network-wide write lock.\nThis command does not transfer tables or receipts between machines. Preserve the full authority table and receipts\nbefore transfer; re-pin each node, then restart the new authority first.",
       "params": [
         {
@@ -9198,7 +9198,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.authority",
+      "callbackModule": "mobe.cli.commands.org.authority",
       "help": "Pin the import authority for an org whose membership table does not exist yet.\n\nWorks with the daemon stopped or running: it reads the local directory rows\nand writes only `forwarding.tailnet.authorities[<spaceId>]` in settings.json.\nRefuses with MEMBERSHIP_ALREADY_INITIALIZED once the sidecar table exists\n(then `mobe org repin` is the tool). Restart the daemon afterwards; start\nthe pinned authority device first.",
       "params": [
         {
@@ -9300,7 +9300,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.authority",
+      "callbackModule": "mobe.cli.commands.org.authority",
       "help": "Per org space: pin, receipt state, accepted/rejected/dropped rows and last sidecar error (offline).",
       "params": [
         {
@@ -9330,7 +9330,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.commands",
+      "callbackModule": "mobe.cli.commands.org.commands",
       "help": "Create local org spaces, then initialize Tailcat and publish when available.",
       "params": [
         {
@@ -9396,7 +9396,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.commands",
+      "callbackModule": "mobe.cli.commands.org.commands",
       "help": "Preview incomplete org creations, or resume them with --apply.",
       "params": [
         {
@@ -9462,7 +9462,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.member.commands",
+      "callbackModule": "mobe.cli.commands.org.member.commands",
       "help": "Invite one user and print the invite link (§5.1).\n\nThe link is a secret; the human output prefers the /j short link and\nkeeps the long link below it.  ``--json`` passes the daemon fields\nthrough and adds ``short`` (null when minting degrades).",
       "params": [
         {
@@ -9528,7 +9528,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.member.commands",
+      "callbackModule": "mobe.cli.commands.org.member.commands",
       "help": "Join an org from any invite-link form (§5.1/§5.2 path 1).",
       "params": [
         {
@@ -9576,7 +9576,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.member.commands",
+      "callbackModule": "mobe.cli.commands.org.member.commands",
       "help": "Leave an org: remove this device and file a leave request.",
       "params": [
         {
@@ -9642,7 +9642,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.member.commands",
+      "callbackModule": "mobe.cli.commands.org.member.commands",
       "help": "Remove OrgFS membership, then revoke fixed sidecar devices (owner/admin).\n\nRemoving someone from the org also removes them from the org's Casdoor\ngroup, and with it from anything else that relies on that group.\nUse --device to retain those memberships while removing selected devices.",
       "params": [
         {
@@ -9744,7 +9744,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.commands",
+      "callbackModule": "mobe.cli.commands.org.commands",
       "help": "Delete an org: tombstone it, shut its tailnet down, clean up (owner only).\n\nDestructive and irreversible: the CLI first previews the deletion, then\nconfirms the preview's exact operation. Without ``--yes`` a TTY is asked\nto confirm; a non-TTY invocation without ``--yes`` is refused with\nUSER_ACTION_REQUIRED.",
       "params": [
         {
@@ -9810,7 +9810,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.commands",
+      "callbackModule": "mobe.cli.commands.org.commands",
       "help": "Set or clear the daemon-owned default organization for this home.",
       "params": [
         {
@@ -9876,7 +9876,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.commands",
+      "callbackModule": "mobe.cli.commands.org.commands",
       "help": "List organizations with kind, role, current selection, and state.",
       "params": [
         {
@@ -9906,7 +9906,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.member.commands",
+      "callbackModule": "mobe.cli.commands.org.member.commands",
       "help": "Pick up invites bound to this account and join them (§5.3).\n\nA TTY without ``--accept-all`` asks per invite; a non-TTY (or\n``--json``) invocation without ``--accept-all`` only lists what is\npending and joins nothing.",
       "params": [
         {
@@ -9954,7 +9954,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.commands",
+      "callbackModule": "mobe.cli.commands.org.commands",
       "help": "Show directory members/devices, mapped peers and sidecar status.\n\nThree panes, each labelled with its source: the OrgFS directory, the\nforwarding sidecar's mapped peers, and the sidecar status.",
       "params": [
         {
@@ -10013,7 +10013,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.acl",
+      "callbackModule": "mobe.cli.commands.org.acl",
       "help": "Admit one of the owner's agents to write the org's ACL space.",
       "params": [
         {
@@ -10097,7 +10097,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.acl",
+      "callbackModule": "mobe.cli.commands.org.acl",
       "help": "Withdraw an agent's ACL-space entry grant.",
       "params": [
         {
@@ -10163,7 +10163,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.acl",
+      "callbackModule": "mobe.cli.commands.org.acl",
       "help": "List the org's live ACL-space entry grants on this owner node.",
       "params": [
         {
@@ -10222,7 +10222,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.context.commands",
+      "callbackModule": "mobe.cli.commands.org.context.commands",
       "help": "Validate org-context.md before or after a hand edit.\n\nParses only the fenced YAML block.  On failure it names the file line,\ncolumn and reason and exits 1; an invalid document is never reported as\nvalid.  This is the manual pre-flight for the accepted slot, which is\nwritten by adoption from a file the owner may have edited by hand.",
       "params": [
         {
@@ -10270,7 +10270,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.context.commands",
+      "callbackModule": "mobe.cli.commands.org.context.commands",
       "help": "Show the organization view this node's owner has adopted.\n\nOrg context is public within the organization: ``--full`` lets any user or\nagent read it without opening the accepted file under MOBE_HOME.",
       "params": [
         {
@@ -10318,7 +10318,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.context.commands",
+      "callbackModule": "mobe.cli.commands.org.context.commands",
       "help": "Show accepted-slot and pending-candidate counts.",
       "params": [
         {
@@ -10348,7 +10348,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.context.commands",
+      "callbackModule": "mobe.cli.commands.org.context.commands",
       "help": "Fetch org-context candidates from the configured source.",
       "params": [
         {
@@ -10414,7 +10414,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.context.commands",
+      "callbackModule": "mobe.cli.commands.org.context.commands",
       "help": "Preview and locally adopt one organization view.",
       "params": [
         {
@@ -10491,7 +10491,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.org.member.commands",
+      "callbackModule": "mobe.cli.commands.org.member.commands",
       "help": "Invite one user and print the invite link (§5.1).\n\nThe link is a secret; the human output prefers the /j short link and\nkeeps the long link below it.  ``--json`` passes the daemon fields\nthrough and adds ``short`` (null when minting degrades).",
       "params": [
         {
@@ -10568,7 +10568,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.commands",
+      "callbackModule": "mobe.cli.commands.service.commands",
       "help": "Create or reuse a loopback mapping for one registered service.",
       "params": [
         {
@@ -10616,7 +10616,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.commands",
+      "callbackModule": "mobe.cli.commands.service.commands",
       "help": "Remove one service mapping and its durable connection intent.",
       "params": [
         {
@@ -10664,7 +10664,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.commands",
+      "callbackModule": "mobe.cli.commands.service.commands",
       "help": "List mappings, path observations, and safe registry diagnostics.",
       "params": [
         {
@@ -10694,7 +10694,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.commands",
+      "callbackModule": "mobe.cli.commands.service.commands",
       "help": "Show the operator-provided usage guide for one service.",
       "params": [
         {
@@ -10760,7 +10760,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.grants",
+      "callbackModule": "mobe.cli.commands.service.grants",
       "help": "Grant one locally exposed service port to an org device or ``@members``.",
       "params": [
         {
@@ -10934,7 +10934,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.grants",
+      "callbackModule": "mobe.cli.commands.service.grants",
       "help": "Revoke one service grant authored by the local owner.",
       "params": [
         {
@@ -11000,7 +11000,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.grants",
+      "callbackModule": "mobe.cli.commands.service.grants",
       "help": "List service grants authored by or targeting this device (read-only).",
       "params": [
         {
@@ -11084,7 +11084,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.network",
+      "callbackModule": "mobe.cli.commands.service.network",
       "help": "Publish one local service on the org network with caller identity.\n\nThe exposure carries PROXY protocol v2 with the caller's node key (TLV\n0xE0), so the service behind it can resolve which organization member connected.",
       "params": [
         {
@@ -11168,7 +11168,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.network",
+      "callbackModule": "mobe.cli.commands.service.network",
       "help": "Remove one desired and active published service.",
       "params": [
         {
@@ -11216,7 +11216,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.network",
+      "callbackModule": "mobe.cli.commands.service.network",
       "help": "List the services this machine publishes on the org network.",
       "params": [
         {
@@ -11246,7 +11246,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.service.network",
+      "callbackModule": "mobe.cli.commands.service.network",
       "help": "Resolve a connection address to the peer's node key.\n\nRenamed from ``network peer-key``; protocol v3 replaced the tsnet\nLocalAPI ``whois`` with the sidecar's ``Server.PeerKey`` for an address an\nexposed service observed.",
       "params": [
         {
@@ -11305,7 +11305,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.work.commands",
+      "callbackModule": "mobe.cli.commands.work.commands",
       "help": "List work/ with the ordinary OrgFS listing.",
       "params": [
         {
@@ -11353,7 +11353,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.work.commands",
+      "callbackModule": "mobe.cli.commands.work.commands",
       "help": "Read the original file content and version through ordinary OrgFS.",
       "params": [
         {
@@ -11448,7 +11448,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "List one directory.",
       "params": [
         {
@@ -11514,7 +11514,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Resolve a path without rejecting same-name ambiguity.",
       "params": [
         {
@@ -11580,7 +11580,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Read a text or small binary node.",
       "params": [
         {
@@ -11664,7 +11664,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Write text, optionally against a merge or strict baseline.",
       "params": [
         {
@@ -11784,7 +11784,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Create a directory.",
       "params": [
         {
@@ -11850,7 +11850,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Move or rename a node.",
       "params": [
         {
@@ -11934,7 +11934,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Move a node to the trash, or delete it for good with --permanent.",
       "params": [
         {
@@ -12018,7 +12018,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Poll a batch of matching changes.",
       "params": [
         {
@@ -12102,7 +12102,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Import a local file as immutable blob content.",
       "params": [
         {
@@ -12186,7 +12186,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Export a node to a local file inside your workspace or working directory.",
       "params": [
         {
@@ -12317,7 +12317,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "List spaces joined on this node.",
       "params": [
         {
@@ -12347,7 +12347,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Create a space owned by the current user.",
       "params": [
         {
@@ -12395,7 +12395,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Clone and join a space from an online holder.",
       "params": [
         {
@@ -12443,7 +12443,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Run the read-only orgfs HTTPS web service (docs/notes/orgfs-web/brief.md).",
       "params": [
         {
@@ -12617,7 +12617,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Show whether the space is synced, online holders, pending content and rejected updates.",
       "params": [
         {
@@ -12665,7 +12665,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Manage the read-only checkout projection.",
       "params": [
         {
@@ -12744,7 +12744,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Add a member and, by default, send the frozen inbox invitation.",
       "params": [
         {
@@ -12846,7 +12846,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Remove a member from future writes.",
       "params": [
         {
@@ -12912,7 +12912,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "List current space members.",
       "params": [
         {
@@ -12971,7 +12971,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "List deleted nodes that can still be restored.",
       "params": [
         {
@@ -13037,7 +13037,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Restore a removed node from the trash as a new operation.",
       "params": [
         {
@@ -13134,7 +13134,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.fs.commands",
+      "callbackModule": "mobe.cli.commands.fs.commands",
       "help": "Purge this node's local replica of a space.\n\nThis removes only this node's replica. It does not broadcast a deletion\nto peers.",
       "params": [
         {
@@ -13211,7 +13211,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.profile.commands",
+      "callbackModule": "mobe.cli.commands.profile.commands",
       "help": "List this machine's network profiles (read-only; no daemon, no state).",
       "params": [
         {
@@ -13241,7 +13241,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.profile.commands",
+      "callbackModule": "mobe.cli.commands.profile.commands",
       "help": "Show the current home's network profile (read-only; no daemon).\n\nThe whole non-secret record, including ``inviteBaseUrl`` — the https\nhost invite links are rendered against (§5.1).",
       "params": [
         {
@@ -13271,7 +13271,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.profile.commands",
+      "callbackModule": "mobe.cli.commands.profile.commands",
       "help": "Print the export that selects this profile's home (writes nothing).\n\nD-U1-1: use prints ``export MOBE_HOME=<home>`` for\n``eval \"$(mobe profile use <name>)\"`` and deliberately persists no\nmachine-level pointer — the resident daemon's home is pinned by its\nservice unit, and a second selector would let the CLI and the daemon\ndisagree about which home is active.",
       "params": [
         {
@@ -13319,7 +13319,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.profile.commands",
+      "callbackModule": "mobe.cli.commands.profile.commands",
       "help": "Create ~/.mobe/profiles/<name>/ and write its profile.json.\n\nIdempotent for an identical existing record; refuses a differing one\n(changing a profile in place is U5's switch semantics — there is no\n--force here). Never calls mobe init, never starts a daemon, never\nwrites settings.json.  Since the tailnet cutover the record carries no\ncontrol-plane or join fields: reachability is the Tailcat sidecar's\nbusiness, keyed by the device key login creates.",
       "params": [
         {
@@ -13432,7 +13432,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.host.hosts",
+      "callbackModule": "mobe.cli.commands.host.hosts",
       "help": "List nodes announced on the network (online status only).\n\nHosts are not delivery targets: a node receives no actor messages.\nThis view exists so operators keep node visibility now that targets\nlists delivery promises only.",
       "params": [
         {
@@ -13480,7 +13480,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.host.hosts",
+      "callbackModule": "mobe.cli.commands.host.hosts",
       "help": "Reserved for the combined local host network status view.",
       "params": [
         {
@@ -13510,7 +13510,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.host.hosts",
+      "callbackModule": "mobe.cli.commands.host.hosts",
       "help": "Reserved for adding a local or cloud machine as a host.",
       "params": [
         {
@@ -13551,7 +13551,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.run",
+      "callbackModule": "mobe.cli.commands.workflow.run",
       "help": "Validate and expand ownership, model selection and failure policy.",
       "params": [
         {
@@ -13617,7 +13617,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.run",
+      "callbackModule": "mobe.cli.commands.workflow.run",
       "help": "Publish one validated graph and let PAC dispatch ready nodes.",
       "params": [
         {
@@ -13719,7 +13719,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.inspect",
+      "callbackModule": "mobe.cli.commands.workflow.inspect",
       "help": "List recent PAC workflows.\n\nPROGRESS / `lastProgressAtMs` is the newest graph journal event\n(a `workflow progress` heartbeat verb is planned, #1210, not yet available).\nCURRENT / `currentNode` is the first unfinished node in dependency order.",
       "params": [
         {
@@ -13785,7 +13785,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.inspect",
+      "callbackModule": "mobe.cli.commands.workflow.inspect",
       "help": "Inspect a graph, one node, or (--node --context) one node's context.",
       "params": [
         {
@@ -13869,7 +13869,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.inspect",
+      "callbackModule": "mobe.cli.commands.workflow.inspect",
       "help": "Close the graph and reclaim its workers; borrowed actors remain owned externally.",
       "params": [
         {
@@ -13917,7 +13917,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.inspect",
+      "callbackModule": "mobe.cli.commands.workflow.inspect",
       "help": "Read the stable workflow snapshot and event stream.",
       "params": [
         {
@@ -14037,7 +14037,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.control",
+      "callbackModule": "mobe.cli.commands.workflow.control",
       "help": "Withdraw one current request for explicit rework.",
       "params": [
         {
@@ -14121,7 +14121,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.control",
+      "callbackModule": "mobe.cli.commands.workflow.control",
       "help": "Set your node flag against the exact current request.",
       "params": [
         {
@@ -14259,7 +14259,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.control",
+      "callbackModule": "mobe.cli.commands.workflow.control",
       "help": "Report explicit failure and apply this graph's declared failure policy.",
       "params": [
         {
@@ -14379,7 +14379,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.misc",
+      "callbackModule": "mobe.cli.commands.workflow.misc",
       "help": "Preview workflow GC; the only read-only entry, it never reclaims.",
       "params": [
         {
@@ -14492,7 +14492,7 @@
       "hidden": true,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.inspect",
+      "callbackModule": "mobe.cli.commands.workflow.inspect",
       "help": "List read-only legacy workflow history.",
       "params": [
         {
@@ -14540,7 +14540,7 @@
       "hidden": true,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.inspect",
+      "callbackModule": "mobe.cli.commands.workflow.inspect",
       "help": "Read one archived legacy run and its prior state.",
       "params": [
         {
@@ -14599,7 +14599,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.overview",
+      "callbackModule": "mobe.cli.commands.workflow.overview",
       "help": "Print this node's overview model (what publish would write).",
       "params": [
         {
@@ -14665,7 +14665,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.overview",
+      "callbackModule": "mobe.cli.commands.workflow.overview",
       "help": "Write this node's data (and the page) into an orgfs space, if it changed.\n\nOpen <checkout>/<path>/index.html from `mobe org fs space checkout <space>` to view\nevery publishing node together; the page reloads itself every minute.\nGraphs are only those the caller can see, with node output redacted and\ntruncated. The page also carries the org's current work/ documents as\nredacted previews capped at 8,000 characters, with optional task fields\nand parse diagnostics. The complete original remains in OrgFS; old\napproval fields are ordinary text, not proof. Publishing into a space\nshows these previews to that space's readers.\nPublishing enables this node's read-only checkout of the space and leaves\nit on (`mobe org fs space checkout <space> --disable` turns it off).  Every member\nwho can write the space can put scripts on the page: publish only into a\nspace whose writers you trust.",
       "params": [
         {
@@ -14796,7 +14796,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.control",
+      "callbackModule": "mobe.cli.commands.workflow.control",
       "help": "Stop an owned worker and fail its unfinished work immediately.",
       "params": [
         {
@@ -14862,7 +14862,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.control",
+      "callbackModule": "mobe.cli.commands.workflow.control",
       "help": "Restart an owned worker with a new incarnation and retain its work.",
       "params": [
         {
@@ -14939,7 +14939,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.control",
+      "callbackModule": "mobe.cli.commands.workflow.control",
       "help": "Retry only undelivered workflow notification rows.",
       "params": [
         {
@@ -14998,7 +14998,7 @@
       "hidden": true,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.workflow.control",
+      "callbackModule": "mobe.cli.commands.workflow.control",
       "help": "Read the schema-era owner migration report.",
       "params": [
         {
@@ -15039,7 +15039,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Validate a routine file and print the expanded duty-cycle plan.",
       "params": [
         {
@@ -15087,7 +15087,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Register a YAML file or render and register one built-in template.",
       "params": [
         {
@@ -15297,7 +15297,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "List registered routines.",
       "params": [
         {
@@ -15345,7 +15345,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Show one routine's state, in-flight tasks, and outcome ledger.",
       "params": [
         {
@@ -15393,7 +15393,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Remove a routine and its in-flight map.",
       "params": [
         {
@@ -15441,7 +15441,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Atomically replace a routine while keeping its name and actor binding.",
       "params": [
         {
@@ -15507,7 +15507,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Pause a routine (stops new duty cycles).",
       "params": [
         {
@@ -15555,7 +15555,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Resume a paused routine with a clean breaker ledger.",
       "params": [
         {
@@ -15603,7 +15603,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Inspect built-in routine templates.",
       "params": [
         {
@@ -15633,7 +15633,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.routine.commands",
+      "callbackModule": "mobe.cli.commands.routine.commands",
       "help": "Print the template YAML verbatim, retaining runtime placeholders.",
       "params": [
         {
@@ -15681,7 +15681,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.init.init",
+      "callbackModule": "mobe.cli.commands.init.init",
       "help": "Initialize home and daemon.",
       "params": [
         {
@@ -15796,7 +15796,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.commands",
+      "callbackModule": "mobe.cli.commands.user.commands",
       "help": "List local members and guests; JSON output uses {\"rows\": [...]}.",
       "params": [
         {
@@ -15826,7 +15826,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.commands",
+      "callbackModule": "mobe.cli.commands.user.commands",
       "help": "Add one local member or guest; the daemon generates the user key.",
       "params": [
         {
@@ -15964,7 +15964,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.commands",
+      "callbackModule": "mobe.cli.commands.user.commands",
       "help": "Show one local member or guest through the daemon authority.",
       "params": [
         {
@@ -16023,7 +16023,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.key",
+      "callbackModule": "mobe.cli.commands.user.key",
       "help": "Show public local key metadata; never return private key material.",
       "params": [
         {
@@ -16053,7 +16053,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.key",
+      "callbackModule": "mobe.cli.commands.user.key",
       "help": "Refuse until trusted binding issuance and publication are available.",
       "params": [
         {
@@ -16083,7 +16083,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.key",
+      "callbackModule": "mobe.cli.commands.user.key",
       "help": "Refuse until trusted issuance, re-signing and revocation are available.",
       "params": [
         {
@@ -16113,7 +16113,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.key",
+      "callbackModule": "mobe.cli.commands.user.key",
       "help": "Refuse until verified per-device revocation is available.",
       "params": [
         {
@@ -16172,7 +16172,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.provider",
+      "callbackModule": "mobe.cli.commands.user.provider",
       "help": "List your stored keys and the agents granted each; never any key value.",
       "params": [
         {
@@ -16238,7 +16238,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.provider",
+      "callbackModule": "mobe.cli.commands.user.provider",
       "help": "Delete a key and revoke every agent grant that uses it.\n\nWithout --yes the affected agents are listed on stderr and you are asked to\nconfirm; non-interactive and --json callers must pass --yes.",
       "params": [
         {
@@ -16304,7 +16304,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.provider",
+      "callbackModule": "mobe.cli.commands.user.provider",
       "help": "Store a new API key for a model vendor, sealed to this device.\n\nThe key is read only from stdin (--api-key-stdin) and never printed. Every\ncall creates a new key; agents use it only after 'mobe agent provider allow'.",
       "params": [
         {
@@ -16406,7 +16406,7 @@
       "hidden": false,
       "directHidden": false,
       "executable": true,
-      "callbackModule": "mobe.shell.impl.cli.commands.user.provider",
+      "callbackModule": "mobe.cli.commands.user.provider",
       "help": "Rotate a key's data-encryption key and reissue its agent grants.\n\nWith --replace-stdin the API key itself is replaced too; the new value is\nread only from stdin and never printed.",
       "params": [
         {

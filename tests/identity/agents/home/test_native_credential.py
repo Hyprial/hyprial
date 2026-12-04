@@ -16,8 +16,8 @@ import pytest
 
 from mobe.kernel import ipc_errors
 
-from mobe.identity.impl.agents.home import native_credential
-from mobe.identity.impl.agents.home.native_credential import (
+from mobe.core.runtime.agent.home import native_credential
+from mobe.core.runtime.agent.home.native_credential import (
     NATIVE_CREDENTIAL_FILES,
     NativeCredentialError,
     install_native_credential,
@@ -101,7 +101,7 @@ def test_only_the_names_the_runtime_reads_may_be_installed(tmp_path: Path) -> No
 
 
 def test_agy_native_credential_install_and_remove_allowlist(tmp_path: Path) -> None:
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         install_native_credential_set,
         remove_native_credentials,
     )
@@ -142,7 +142,7 @@ def test_refuses_to_write_through_a_symlinked_target(tmp_path: Path) -> None:
 
 
 def test_a_set_is_checked_whole_before_the_first_write(tmp_path: Path) -> None:
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         install_native_credential_set,
     )
 
@@ -167,7 +167,7 @@ def test_a_set_is_checked_whole_before_the_first_write(tmp_path: Path) -> None:
 
 
 def test_a_set_must_name_every_file_the_harness_reads(tmp_path: Path) -> None:
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         install_native_credential_set,
     )
 
@@ -181,7 +181,7 @@ def test_a_set_must_name_every_file_the_harness_reads(tmp_path: Path) -> None:
 
 
 def test_a_set_writes_every_file_and_reports_each(tmp_path: Path) -> None:
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         install_native_credential_set,
     )
 
@@ -209,7 +209,7 @@ def test_a_set_writes_every_file_and_reports_each(tmp_path: Path) -> None:
 def test_rerunning_with_identical_bytes_is_unchanged_not_refused(
     tmp_path: Path,
 ) -> None:
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         install_native_credential_set,
     )
 
@@ -228,7 +228,7 @@ def test_rerunning_with_identical_bytes_is_unchanged_not_refused(
 
 
 def test_removal_deletes_only_the_files_the_harness_reads(tmp_path: Path) -> None:
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         install_native_credential_set,
         remove_native_credentials,
     )
@@ -256,7 +256,7 @@ def test_removal_deletes_only_the_files_the_harness_reads(tmp_path: Path) -> Non
 
 
 def test_removal_refuses_an_unknown_provider(tmp_path: Path) -> None:
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         remove_native_credentials,
     )
 
@@ -278,7 +278,7 @@ def test_portable_operations_succeed_without_posix_dir_fd_primitives(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from types import SimpleNamespace
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         inspect_native_credentials,
         install_native_credential_set,
         prepare_legacy_claude_native_root,
@@ -323,7 +323,7 @@ def test_refuses_windows_reparse_point_entries(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from types import SimpleNamespace
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home.native_credential import (
         inspect_native_credentials,
         install_native_credential_set,
         read_native_credential_set,
@@ -362,12 +362,12 @@ def test_previous_cleanup_oserror_raises_daemon_error_and_clears_provenance(
     import sqlite3
     from threading import RLock
     from types import SimpleNamespace
-    from mobe.identity.impl.agents.home import native_imports
-    from mobe.identity.impl.agents.home.native_credential import (
+    from mobe.core.runtime.agent.home import native_imports
+    from mobe.core.runtime.agent.home.native_credential import (
         inspect_native_credentials,
         install_native_credential_set,
     )
-    from mobe.identity.impl.agents.home.native_imports import NativeImportRecord
+    from mobe.core.runtime.agent.home.native_imports import NativeImportRecord
 
     home = _home(tmp_path)
     clock = [1000]

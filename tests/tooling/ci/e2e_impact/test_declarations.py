@@ -10,7 +10,7 @@ UNCHANGED = "unchanged: reason=the public reply envelope is identical; validatio
 
 
 def product_change(repo: Path) -> None:
-    write(repo, "src/mobe/daemon/impl/adapter/interface.py", "def invoke(): return 2\n")
+    write(repo, "src/mobe/core/app/adapter/interface.py", "def invoke(): return 2\n")
     commit(repo)
 
 

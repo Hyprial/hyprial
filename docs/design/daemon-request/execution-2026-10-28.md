@@ -86,7 +86,7 @@ A-04 可在 A-02 验收后进行独立清单/测试准备（a04-prepare），A-0
 
 2026-10-28补充发现：已有公共CI伴随PR #1997（`work/gui-retire-common-ci-20261027`→dev，申报head `d2a662bc84825f19aac67da06963224320fd281c`）处理旧GUI根存在/缺失两种树形及Python任务的npm前置。A04开始时先核对该PR与最新dev，引用已交付的结果，避免重复修改。该PR明确未改gui.yml/desktop工作流，不能仅凭其旧基线测试通过就假定当前退休后的所有CI引用已修正；A04仍核对实际命令/目标清单及自身完整验收。协调者未替该PR批准、合并或改保护。
 
-A01实现PR #2016还暴露现有路由未登记本次获批的A共享接线：`ci-plan.mjs::component()`将`src/mobe/shell/impl/gui/adapter/host.py`及`tests/shell/gui/adapter/test_app_auth_host_wiring.py`归GUI，只允许intg/gui*，故在真正运行inventory之前拒绝A01。本地同head帮助清单实际PASS。A04的公共CI工作包须明确登记**准确A分支与必要公共Python消费者路径**并补正反例，不改分支名伪装GUI路线、不按PR号豁免、不允许src/gui/app/sidecar产品变更借A通行；保留比较基线、checkout身份、实际Python/契约检查及失败传播。此门在最终A容器解除WIP前必须关闭，不把它冒称当前已绿；A01不抢改公共CI。intg-workflow的容器验收规则用于记录这个跨工作包依赖，不能用整job同红掩盖新的产品回归。
+A01实现PR #2016还暴露现有路由未登记本次获批的A共享接线：`ci-plan.mjs::component()`将`src/mobe/gui/adapter/host.py`及`tests/shell/gui/adapter/test_app_auth_host_wiring.py`归GUI，只允许intg/gui*，故在真正运行inventory之前拒绝A01。本地同head帮助清单实际PASS。A04的公共CI工作包须明确登记**准确A分支与必要公共Python消费者路径**并补正反例，不改分支名伪装GUI路线、不按PR号豁免、不允许src/gui/app/sidecar产品变更借A通行；保留比较基线、checkout身份、实际Python/契约检查及失败传播。此门在最终A容器解除WIP前必须关闭，不把它冒称当前已绿；A01不抢改公共CI。intg-workflow的容器验收规则用于记录这个跨工作包依赖，不能用整job同红掩盖新的产品回归。
 
 ## R4 复审输入与 A/B 边界
 

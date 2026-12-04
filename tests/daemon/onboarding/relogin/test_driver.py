@@ -14,14 +14,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.application.onboarding.provisioning import (
+from mobe.core.app.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from mobe.daemon.impl.onboarding.operations import OperationService, journal
-from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
 from mobe.identity import (
     AuthProfile,
     DeviceRecord,

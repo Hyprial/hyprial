@@ -18,12 +18,12 @@ from typing import Any, cast
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.api import OrgFs
-from mobe.daemon.impl.service_grants import ServiceGrantService, is_grant_effective, load_org_service_grants
-from mobe.daemon.impl.service_grants import ipc as grant_ipc
-from mobe.daemon.impl.service_grants import service as grant_service
-from mobe.daemon.impl.service_grants.models import ServiceGrant
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFs
+from mobe.core.domain.cells.service_grants import ServiceGrantService, is_grant_effective, load_org_service_grants
+from mobe.core.domain.cells.service_grants import ipc as grant_ipc
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.core.domain.cells.service_grants.models import ServiceGrant
 
 from tests.daemon.org_membership.storage.support import FakeFacade
 from tests.daemon.service_grants.test_service_grants_core import (

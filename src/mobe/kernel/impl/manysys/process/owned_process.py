@@ -14,7 +14,7 @@
 #   manysys/process/) with process_parent_pid, process_cpu_sample,
 #   darwin_process_start_time, scoped_process_birth_marker,
 #   probe_process_group_or_pid, and terminate_fenced_process.
-# - W2B-1 R3 verified 2c706e2850:src/mobe/daemon/impl/mcp/channel/ownership.py
+# - W2B-1 R3 verified 2c706e2850:src/mobe/core/edge/api/mcp/channel/ownership.py
 #   exact wire/disk marker emission (`proc-starttime:<field22>`,
 #   `darwin-starttime:<sec>:<usec>;darwin-startsec:<sec>[;ps-lstart:<utc>]` with
 #   two-pass libproc birth confirmation around ps, `ps-lstart:<utc>`, and

@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.mcp as mcp
-import mobe.daemon.impl.transport as transport
+import mobe.core.edge.api.mcp as mcp
+import mobe.core.edge.adapters.transport.transport as transport
 from mobe import daemon
-from mobe.daemon.impl import runtime
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app import runtime
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -24,16 +24,16 @@ PRODUCT_ROOTS = (ROOT / "src", ROOT / "contract")
 
 RETIRED_MODULES = frozenset(
     {
-        "mobe.daemon.impl.doctor",
-        "mobe.daemon.impl.zenohd",
+        "mobe.core.app.doctor",
+        "mobe.core.app.zenohd",
         "mobe.transport.storage",
         "mobe.mcp.http",
-        "mobe.daemon.impl.request_catalog.adapter.pins",
-        "mobe.daemon.impl.request_catalog.agent.authority",
-        "mobe.shell.impl.cli.commands.adapter.pins",
-        "mobe.shell.impl.cli.commands.agent.authority",
-        "mobe.daemon.impl.composition.agent_pins",
-        "mobe.identity.impl.agents.actor.adapter_removal",
+        "mobe.core.edge.api.request_catalog.adapter.pins",
+        "mobe.core.edge.api.request_catalog.agent.authority",
+        "mobe.cli.commands.adapter.pins",
+        "mobe.cli.commands.agent.authority",
+        "mobe.core.app.composition.agent_pins",
+        "mobe.core.domain.cells.kinds.agent.actor.adapter_removal",
     }
 )
 RETIRED_DEFINITIONS = frozenset(
@@ -230,7 +230,7 @@ def test_public_imports_and_cli_expose_only_live_replacements() -> None:
     groups = {group.name for group in _cli_root_app.registered_groups}
     assert "mcp" not in groups
 
-    from mobe.daemon.impl.mcp import entry as mcp_entry
+    from mobe.core.edge.api.mcp import entry as mcp_entry
 
     assert callable(mcp_entry.main)
     # The one deleted command is not a subcommand of the private entry either.

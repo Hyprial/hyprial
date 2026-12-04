@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from mobe.biz.impl.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.execution.service import RoutineService
 
 OWNER = "user:op"
 ALPHA = "agent:o:n:alpha"

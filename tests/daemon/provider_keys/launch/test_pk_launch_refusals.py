@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.application import compose_daemon_worker_launch
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.app.application import compose_daemon_worker_launch
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 from mobe.identity import ProviderKeys, SecretResolutionError
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
 
@@ -49,7 +49,7 @@ def _assert_sanitized(error: SecretResolutionError, category: str) -> None:
 
 
 def test_an_export_query_refusal_carries_no_context(harness, gate):
-    from mobe.daemon.impl.provider_keys.launch import held_slots
+    from mobe.core.edge.adapters.provider.provider_key_management.launch import held_slots
 
     gate("owner-keys")
     harness.service.answer = RuntimeError(f"boom {OWNER_VALUE}")
@@ -124,7 +124,7 @@ def test_an_unavailable_service_fails_the_launch_closed(harness, gate):
 
 
 def test_a_secret_unsealed_for_another_incarnation_is_refused(harness, gate):
-    from mobe.daemon.impl.provider_keys.api import AgentRef
+    from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef
 
     gate("owner-keys")
     real = harness.app._provider_key_agent_resolver

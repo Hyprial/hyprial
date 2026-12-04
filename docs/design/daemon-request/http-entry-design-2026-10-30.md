@@ -413,7 +413,7 @@ READINESS_PROBES = {
 ### 7.1 入口与生命周期
 
 ```sh
-uv run python -m mobe.shell.impl.request_http serve --config /abs/path/request-http.json
+uv run python -m mobe.core.edge.api.request_http serve --config /abs/path/request-http.json
 ```
 
 - 前台进程，不 daemonize、不 fork、不启动/停止 daemon。
@@ -1249,7 +1249,7 @@ fixture：tmp `home`（settings owner）、`state`（daemon.sock）、`request-h
 
 1. `uv run python -m mobe.cli daemon run`，等待 `ping`（记录 pid/version/node/owner/
    epoch/phase）。
-2. 显式 config 启动 `uv run python -m mobe.shell.impl.request_http serve --config`；
+2. 显式 config 启动 `uv run python -m mobe.core.edge.api.request_http serve --config`；
    等 `server.json`；校验 endpoint 127.0.0.1、0600、digest、backend.epoch。
 3. `GET /healthz` 200；`GET /readyz` 200（phase serving）且 methods available。
 4. `GET /daemon/request`：包含 `link.list/stats/add/drop`；state、digest、identity

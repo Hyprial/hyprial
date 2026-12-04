@@ -59,7 +59,7 @@ M1 三段复现（§7.4）：①基线 c2p 上 M1 绿（守护）；②在 HEAD 
 
 - `refactor/org-structure-constrain`（`1a0e394ff`，含 `6619a919d`）：无冲突。合并树上结构门、边界门 `violations: []`；carrier + application + inbox 在合并树上 665 passed、8 errors，8 条全为 `test_daemon_zenoh_failloud.py` 要求 scratch 目录下存在 `.venv/bin/mobe`（环境，不是冲突）。
 - `wp5d/send-links`（`fb0de74c5`）：无冲突，文件不相交。
-- `wp2b-intg/send-links`（`fe8df76de`）：1 个文件冲突 `src/mobe/daemon/impl/inbox/service/projection.py`，3 处：
+- `wp2b-intg/send-links`（`fe8df76de`）：1 个文件冲突 `src/mobe/core/domain/messaging/inbox/service/projection.py`，3 处：
   1. `fetch_pending` 的 `with self._db:` 内：WP2-B 的 `fresh = [... _write_inbound_ledger_locked(...)]` 与 `_sink_injected` 循环 对 本包的 `self._clear_nonterminal_failures(messages, completed_turn)`；
   2. `fetch_pending_admitted` 同位置，变量为 `admitted`；
   3. 类尾：WP2-B 新增 `_inbound_ledger_meta` 对 本包新增 `_clear_nonterminal_failures`。

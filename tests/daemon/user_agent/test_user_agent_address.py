@@ -12,7 +12,7 @@ import hashlib
 
 import pytest
 
-from mobe.daemon.impl.user_agent import USER_AGENT_NAME, is_user_agent_address
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, is_user_agent_address
 from mobe.identity import agent_id_for_entity_token
 
 OWNER = "owner@example"

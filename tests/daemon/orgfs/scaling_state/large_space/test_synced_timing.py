@@ -27,8 +27,8 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.orgfs.composition.state.sync import VERIFY_BATCH
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state.sync import VERIFY_BATCH
 
 from ...runtime_state.support import Peers
 from ..synthetic import AUTHOR
@@ -61,7 +61,7 @@ def _settle(state_dir: Path, space_id: str) -> int:
 
 
 def _covers(supplier, requester, space_id: str) -> bool:
-    from mobe.daemon.impl.orgfs.sync import covers
+    from mobe.core.edge.adapters.storage.replicated_spaces.sync import covers
 
     mine = requester.fs.sync_host(space_id).read_vectors(("tree",))["tree"]
     theirs = supplier.fs.sync_host(space_id).read_vectors(("tree",))["tree"]

@@ -9,8 +9,8 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import daemon_request, ipc_errors
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support
+from mobe.cli.runtime import entry as cli
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 from tests.integration.service_connect.test_service_connect_integration import _IdleRuntime
 
@@ -88,7 +88,7 @@ def test_restore_gate_precedes_simulation(server):
 
 
 def test_published_examples_match_real_daemon(server):
-    from mobe.daemon.impl.request_catalog.agent.grant_simulation.examples import EXAMPLES
+    from mobe.core.edge.api.request_catalog.agent.grant_simulation.examples import EXAMPLES
     from mobe.kernel import RequestPortError, example_to_json
 
     for example_set in EXAMPLES:

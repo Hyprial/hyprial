@@ -36,8 +36,8 @@ from types import SimpleNamespace
 import pytest
 
 REPO = Path(__file__).resolve().parents[4]
-EDITABLE_PATH = REPO / "src/mobe/shell/impl/packaging/native_editable.py"
-ENGINE_PATH = REPO / "src/mobe/shell/impl/packaging/native_engine.py"
+EDITABLE_PATH = REPO / "src/mobe/cli/packaging/native_editable.py"
+ENGINE_PATH = REPO / "src/mobe/cli/packaging/native_engine.py"
 WINDOWS = [".cp312-win_amd64.pyd", ".pyd"]
 WINDOWS_DEBUG = ["_d.cp312-win_amd64.pyd", "_d.pyd"]
 LINUX = [".cpython-312-x86_64-linux-gnu.so", ".abi3.so", ".so"]

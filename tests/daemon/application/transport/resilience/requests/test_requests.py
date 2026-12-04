@@ -33,8 +33,8 @@ from ..support import (
     _response,
     short_state_root as short_state_root,
 )
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_partial_client_does_not_block_a_healthy_request(
@@ -332,10 +332,10 @@ from pathlib import Path
 
 faulthandler.dump_traceback_later(12, file=sys.stderr)
 print("LOW_FD_PHASE importing", file=sys.stderr, flush=True)
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 print("LOW_FD_PHASE constructing", file=sys.stderr, flush=True)
 socket_path = Path(os.environ["MOBE_TEST_SOCKET"])
@@ -479,7 +479,7 @@ def test_bad_client_is_confined_to_its_connection(
     monkeypatch.setattr(app, "_log", lambda *_args, **_kwargs: None)
     if isinstance(client.failure, TimeoutError):
         monkeypatch.setattr(
-            "mobe.daemon.impl.ipc.server._IPC_CLIENT_IDLE_TIMEOUT", 0.0
+            "mobe.core.edge.api.ipc.server._IPC_CLIENT_IDLE_TIMEOUT", 0.0
         )
 
     app._serve_client(client)  # type: ignore[arg-type]

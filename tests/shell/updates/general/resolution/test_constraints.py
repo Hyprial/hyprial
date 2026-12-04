@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import mobe.daemon.impl.updates as updates
+import mobe.core.app.updates as updates
 
 from .support import (
     RemoteFixture,
@@ -18,9 +18,9 @@ from .support import (
     _isolate_home,
     remote as remote,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.commands.meta.commands as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.meta.commands as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_export_locked_constraints_uses_exact_fetched_commit(

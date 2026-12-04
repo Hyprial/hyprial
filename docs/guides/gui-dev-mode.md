@@ -579,7 +579,7 @@ bearer in memory. After start a runtime directory holds `host.log`,
 record has `backend_pid: null` and an empty `backend_endpoint` for this driver
 (`record_version` stays 1). With the `contract-mock` driver the launcher still
 starts the Contract Mock as a separate Node child, records its pid and endpoint,
-and the host relays to it. `python -m mobe.shell.impl.request_http serve`
+and the host relays to it. `python -m mobe.core.edge.api.request_http serve`
 still exists as a standalone entry for `local-operator` configurations only; given
 a `local-gui` configuration it exits 2 with `CONFIG_INVALID`, because the GUI host
 serves that principal in its own process. `mobe gui` does not use it.
@@ -618,7 +618,7 @@ supply or override that identity.
 `source_commit`, `source_remote`, `auto_worktree`, `dev_prompt`, `business`,
 `note`, `handoff_path` and `handoff_note`. The schema is
 `contract/cli/gui-startup-record.v1.json`; the record is built by
-`src/mobe/shell/impl/gui/install/report.py`. `backend_principal` is `null`
+`src/mobe/gui/install/report.py`. `backend_principal` is `null`
 for a bootstrap launch, `dev_tools` and `api_docs` are optional booleans, and
 `live_source` equals `hot_reload`. The Vite port is not part of the record.
 `backend_owned` is `false` for the daemon driver (the launcher starts no backend child and never stops the
@@ -667,7 +667,7 @@ transport and one `/daemon/*` path.
 
 The installed wheel verifies its `mobe/_gui/release.json` manifest and serves
 the built snapshot through the Python session host
-(`python -m mobe.shell.impl.gui.host`). Its launch goes through the same
+(`python -m mobe.gui.host`). Its launch goes through the same
 daemon admission as the source stack, including ensuring the daemon, and the
 host serves `/daemon/*` by dispatching to the daemon from its own process with
 the principal it derives from the daemon. It
