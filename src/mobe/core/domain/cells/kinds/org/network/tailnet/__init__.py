@@ -141,7 +141,7 @@ class TailnetLifecycle:
             return None
 
     def _removal(self, org, user, *, confirmed=False, self_leave=False, casdoor=False,
-                 operation_id=None, device_ids=None, process_leave=False):
+                 operation_id=None, device_ids=None, process_leave=False, project_devices=None):
         from ..create.sub_org import effective_tailnet_id, sub_org_binding, sub_org_removal
         space = self._require_space(org)
         parent_org, _ = sub_org_binding(self._fs, self._home, org, space_id=space.space_id)
@@ -162,6 +162,16 @@ class TailnetLifecycle:
                 if not casdoor:
                     self._casdoor_remove(org, user)
                 self._remove_orgfs_member(org, space.space_id, user)
+
+        def member_seat():
+            principal = directory_owner_principal(user)
+            acl = self._require_acl_space(org)
+            return {
+                space_id: {member: added_at for member, added_at in self._orgfs_member_added_at(space_id).items()
+                           if directory_owner_principal(member) == principal}
+                for space_id in (space.space_id, acl.space_id)
+            }
+
         if parent_org is not None:
             if not self_leave:
                 self.require_roster_write_authority(org, space.space_id)
@@ -173,26 +183,25 @@ class TailnetLifecycle:
             return sub_org_removal(home=self._home, org=org, space_id=space.space_id,
                                    tailnet_id=tailnet_id, user=user, confirmed=confirmed,
                                    upper=upper, self_leave=self_leave, operation_id=operation_id,
-                                   device_ids=device_ids)
+                                   device_ids=device_ids, member_seat=None if self_leave else member_seat)
 
         def can_replay_upper():
             if self_leave:
                 return (not self._store.is_member(org, user)
                         or self._store.leave_request_covers_current_add(org, user))
-            principal = directory_owner_principal(user)
-            acl = self._require_acl_space(org)
-            return all(
-                directory_owner_principal(member) != principal
-                for space_id in (space.space_id, acl.space_id)
-                for member in self._orgfs_member_users(space_id)
-            )
+            return not any(member_seat().values())
+
+        def project(receipt):
+            project_devices(space.space_id, receipt)
 
         try:
             return journal.remove(space.space_id, user, confirmed=confirmed, upper=upper,
                                   only_device=self._node_id if self_leave else None,
                                   reason='casdoor-removal' if casdoor else 'operator-removal',
                                   operation_id=operation_id, device_ids=device_ids,
-                                  can_replay_upper=can_replay_upper)
+                                  can_replay_upper=can_replay_upper,
+                                  member_seat=None if self_leave else member_seat,
+                                  project_devices=project if project_devices is not None else None)
         except ForwardingSidecarError as error:
             from ..service import OrgNetworkError
             raise OrgNetworkError(error.code, str(error), error.details) from error

@@ -15,7 +15,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -817,6 +817,7 @@ def sub_org_removal(
     self_leave: bool,
     operation_id: str | None,
     device_ids: list[str] | None,
+    member_seat: Callable[[], dict] | None = None,
 ) -> dict[str, Any]:
     """Perform confirmed sub-org member removal or leave without revoking shared parent tailnet."""
 
@@ -852,7 +853,8 @@ def sub_org_removal(
             "requiresConfirmation": True,
             "tailnetUnchanged": True,
         }
-        op_path.write_text(json.dumps(preview, sort_keys=True), encoding="utf-8")
+        stored = preview if member_seat is None else {**preview, "_memberSeat": member_seat()}
+        op_path.write_text(json.dumps(stored, sort_keys=True), encoding="utf-8")
         return preview
 
     if (
@@ -860,6 +862,7 @@ def sub_org_removal(
         or saved.get("phase") != "pending-confirmation"
         or saved.get("deviceIds") != []
         or operation_id != saved.get("operationId")
+        or (member_seat is not None and saved.get("_memberSeat") != member_seat())
     ):
         raise OrgNetworkError(
             "REMOVAL_CONFIRMATION_STALE",

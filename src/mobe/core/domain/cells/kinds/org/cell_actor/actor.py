@@ -385,48 +385,46 @@ class OrgCellActor:
         device_ids: list[str] | None = None,
     ) -> dict[str, Any]:
         def _op() -> dict[str, Any]:
+            snapshot = self._refresh_snapshot()
             result = self._service_factory().remove(
                 self._org,
                 user,
                 confirmed=confirmed,
                 operation_id=operation_id,
                 device_ids=device_ids,
+                project_devices=self._remove_revoked_roster_devices if snapshot.writable else None,
             )
             snapshot = self._refresh_snapshot()
             space_id = result.get("spaceId") or snapshot.space_id
             if (
                 result.get("phase") == "complete"
+                and result.get("membershipAction") != "preserved"
                 and snapshot.writable
                 and isinstance(space_id, str)
                 and space_id
             ):
-                if result.get("membershipAction") == "preserved":
-                    self._remove_revoked_roster_devices(space_id, user, result)
-                else:
-                    remove_owner_org_member_by_username(
-                        self._app,
-                        org=self._org,
-                        space_id=space_id,
-                        username=user,
-                    )
-            self._refresh_snapshot()
+                remove_owner_org_member_by_username(
+                    self._app,
+                    org=self._org,
+                    space_id=space_id,
+                    username=user,
+                )
+                self._refresh_snapshot()
             return result
 
         return self._dispatch(_op)
 
-    def _remove_revoked_roster_devices(
-        self, space_id: str, user: str, receipt: Mapping[str, Any]
-    ) -> None:
+    def _remove_revoked_roster_devices(self, space_id: str, receipt: Mapping[str, Any]) -> None:
         """Remove device proofs matched to the completed Tailnet operation."""
-        digests = set((receipt.get("targetIdentityDigests") or {}).values()) - {None}
+        digests = set(receipt["targetIdentityDigests"].values()) - {None}
         if not digests:
             return
         runtime = getattr(self._app, "_cell_runtime", None)
         cell = lookup_owner_org_cell(self._app, org=self._org, space_id=space_id)
         if runtime is None or cell is None:
-            return
+            raise OrgNetworkError("ORG_NETWORK_ERROR", f"owner Cell unavailable for {self._org}")
 
-        username = user.removeprefix("user:").strip()
+        username = receipt["owner"]
         members = dict(cell.param("org.members") or {})
         for uid_ref, entry in members.items():
             if entry["username"] != username:
