@@ -360,4 +360,6 @@ NATIVE_ORIGINS_PART = {
     "core/edge/api/__init__.py": ("resident", ("new-module: registered daemon request invocation (#112)",)),
     "core/runtime/agent/__init__.py": ("resident", ("new-module: lazy Agent runtime provider resolution (#112)",)),
     "core/edge/adapters/storage/replicated_spaces/interface.py": ("binding", ("new-module: public owner-home space types and errors",)),
+    "core/app/onboarding/lifecycle/user_cell.py": ("resident", ("new-module: durable user cell creation and recovery at login",)),
+    "core/domain/cells/interface.py": ("binding", ("new-module: identity-checked local cell storage facade",)),
 }
