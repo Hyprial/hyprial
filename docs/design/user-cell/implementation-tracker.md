@@ -1,8 +1,10 @@
 # User Cell 实施台账
 
-[设计与首登 JSON](architecture-and-implementation.md) · [WIP 文档 PR #147](https://github.com/Hyprial/mobe/pull/147) · [内网实时进度](http://100.79.192.7:18828/user-cell/) · [L1–L6 架构、存储图及原始证据](https://github.com/Hyprial/mobe/blob/24bd429e6cd2322f1d59ae9da6c7f6f9931ce89e/docs/reference/architecture-2026-12-03/README.md)
+工作区中运行 `gh pr view 147 --web` 可打开合并顺序、独审、CI 和内网看板。历史证据的可点击链接汇集在 #147 的评论 `7400502440`。下文保留 PR 号、评论号、Actions 运行号与提交；历史文件可用 `git show <提交>:<路径>` 读取。
 
-`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮按 `dev@49964723` 核对已合入的 [#135 架构边界](https://github.com/Hyprial/mobe/pull/135)、[#97 Magpie 设计](https://github.com/Hyprial/mobe/pull/97) 和 [#142 目标模块结构](https://github.com/Hyprial/mobe/pull/142)。[计划复核已通过](https://github.com/Hyprial/mobe/pull/147#issuecomment-7384153119)，按 15 片的依赖顺序推进。UC01 可以开工，UC02 在 UC01 完成后继续。每片开工前重新固定实际基线。
+[设计与首登 JSON](architecture-and-implementation.md) · WIP 文档 PR #147 · [内网实时进度](http://100.79.192.7:18828/user-cell/) · L1–L6 架构、存储图及原始证据（`24bd429e6cd2322f1d59ae9da6c7f6f9931ce89e:docs/reference/architecture-2026-12-03/README.md`）
+
+`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮按 `dev@49964723` 核对已合入的 #135 架构边界、#97 Magpie 设计 和 #142 目标模块结构。计划复核已通过 #147（评论 `7384153119`），按 15 片的依赖顺序推进。UC01 可以开工，UC02 在 UC01 完成后继续。每片开工前重新固定实际基线。
 
 本机 Kanban 项目 `user-cell` 记录实施项、决策及 #147 收口任务。每张卡保留前置、验收清单、产物和进度注记。内网页面每 15 秒刷新，按阶段展示在制、可领取、待前置、阻塞和合入情况。任务与阶段读取本机 Kanban，PR 的 head、base、合并提交与各项检查取自 GitHub。[打开内网进度页](http://100.79.192.7:18828/user-cell/)
 
@@ -31,20 +33,20 @@
 
 ## 12 月 4 日的 dev 合入窗口
 
-按 Allen 在 [UC01](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385837089) 和 [UC02](https://github.com/Hyprial/mobe/pull/157#issuecomment-7385838420) 的通知，[#155](https://github.com/Hyprial/mobe/pull/155) 合入后安排产品改名，最晚北京时间 12 月 4 日 03:00 冻结 dev 合入。以 [#152](https://github.com/Hyprial/mobe/pull/152) 的实际合入 SHA 为准。跨过窗口的分支先用已合入版本的 `scripts/rename/` 对本分支执行幂等改名，再合并改名后的 dev，核对新 base/head 的增量差异、独审及 CI。已待合并的卡需要改 head 时重新占用在制名额。负责人统一处理合并。
+按 Allen 在 UC01 #156（评论 `7385837089`） 和 UC02 #157（评论 `7385838420`） 的通知，#155 合入后安排产品改名，最晚北京时间 12 月 4 日 03:00 冻结 dev 合入。以 #152 的实际合入 SHA 为准。跨过窗口的分支先用已合入版本的 `scripts/rename/` 对本分支执行幂等改名，再合并改名后的 dev，核对新 base/head 的增量差异、独审及 CI。已待合并的卡需要改 head 时重新占用在制名额。负责人统一处理合并。
 
-改名后模块迁移顺序为 0 → 6 → 7 → 1–5 → 8–9。cells/user/org 在步骤 5 迁入 `core/domain/cells`；在途分支按对应 AST manifest 重放。步骤 7 后主线计划在 `core/runtime/agent`、`core/edge/adapters/provider` 实现模型绑定。按 [#154 的协调留言](https://github.com/Hyprial/mobe/pull/154#issuecomment-7385839374) 对照 #97/#135，并继续为 UC03 收集实际实现证据。
+改名后模块迁移顺序为 0 → 6 → 7 → 1–5 → 8–9。cells/user/org 在步骤 5 迁入 `core/domain/cells`；在途分支按对应 AST manifest 重放。步骤 7 后主线计划在 `core/runtime/agent`、`core/edge/adapters/provider` 实现模型绑定。按 #154 的协调留言（评论 `7385839374`） 对照 #97/#135，并继续为 UC03 收集实际实现证据。
 
 ## UC03 合入证据
 
-可以先准备零成员 JSON、codec 测试向量、writer 拒绝样本和 Storage Port 接口约定。按 [#142 §8.2 步骤 5](https://github.com/Hyprial/mobe/blob/4996472318ea17210040022247edb9c9e76e0220/docs/design/module-structure-target-2026-12-03.md#L199-L214)，新增 user kind 的产品改动须等下表两项实现进入 dev。由 jjkysy 在 UC03 登记各自的实现 PR、dev 合并 SHA 和可复验的路径或测试，再更新状态。
+可以先准备零成员 JSON、codec 测试向量、writer 拒绝样本和 Storage Port 接口约定。按 #142 §8.2 步骤 5（`4996472318ea17210040022247edb9c9e76e0220:docs/design/module-structure-target-2026-12-03.md#L199-L214`），新增 user kind 的产品改动须等下表两项实现进入 dev。由 jjkysy 在 UC03 登记各自的实现 PR、dev 合并 SHA 和可复验的路径或测试，再更新状态。
 
 | 代码前置 | 实现落点与核对方法 | dev@49964723 的合入证据 |
 |---|---|---|
-| 原生凭据退役 | 按 #97 核对旧 `identity/impl/agents/home/native_imports` 的运行时读取、按 Agent 保存登录材料的入口和相关启动测试；Provider 登录由 Magpie 适配器接管。 | 待补实现 PR / 合并 SHA。该版仍发布 `agent.provider.login`，并有[原生凭据启动代码](https://github.com/Hyprial/mobe/blob/4996472318ea17210040022247edb9c9e76e0220/src/hyprial/identity/impl/agents/home/native_imports/launch.py)。 |
-| 模型连接按新方向完成或重做 | 按 #97 §1 第 15 项和 #71 的处置表对照 #84–86 的替代实现。核对绑定只引用目标模型配置、模型 Key 由 Magpie 管理，以及旧连接写入口的退役证据。绑定与 Provider 适配器的目录搬迁另按步骤 7 排期。 | 待补替代 PR / 合并 SHA。该版仍发布 `agent.secret.provider-configure`，[#84](https://github.com/Hyprial/mobe/pull/84)、[#85](https://github.com/Hyprial/mobe/pull/85)、[#86](https://github.com/Hyprial/mobe/pull/86) 保持冻结。 |
+| 原生凭据退役 | 按 #97 核对旧 `identity/impl/agents/home/native_imports` 的运行时读取、按 Agent 保存登录材料的入口和相关启动测试；Provider 登录由 Magpie 适配器接管。 | 待补实现 PR / 合并 SHA。该版仍发布 `agent.provider.login`，并有原生凭据启动代码（`4996472318ea17210040022247edb9c9e76e0220:src/mobe/identity/impl/agents/home/native_imports/launch.py`）。 |
+| 模型连接按新方向完成或重做 | 按 #97 §1 第 15 项和 #71 的处置表对照 #84–86 的替代实现。核对绑定只引用目标模型配置、模型 Key 由 Magpie 管理，以及旧连接写入口的退役证据。绑定与 Provider 适配器的目录搬迁另按步骤 7 排期。 | 待补替代 PR / 合并 SHA。该版仍发布 `agent.secret.provider-configure`，#84、#85、#86 保持冻结。 |
 
-以上现状见[该版公开方法](https://github.com/Hyprial/mobe/blob/4996472318ea17210040022247edb9c9e76e0220/contract/daemon-request/openapi.json)和 [#97 已合入的设计](https://github.com/Hyprial/mobe/commit/8467a31e8cfbc9b28f02d66e5b60aac92019e2cb)。上述顺序约束产品代码合入。UC05 的运行验收仍包括未安装 Magpie 的首登。
+以上现状见该版公开方法（`4996472318ea17210040022247edb9c9e76e0220:contract/daemon-request/openapi.json`）和 #97 已合入的设计（`8467a31e8cfbc9b28f02d66e5b60aac92019e2cb`）。上述顺序约束产品代码合入。UC05 的运行验收仍包括未安装 Magpie 的首登。
 
 ## 待裁定与跨线接口
 
@@ -55,7 +57,7 @@
 | D3 | 首版显式指定一台远端接收设备；交接未知暂停跨 owner 推送。 | jjkysy 与 Messaging 接口负责人在 UC08 前定案，记录分区时的可用性取舍。 |
 | D4 | 离线端按最后验证的状态和时效限制准入。清理后重放需要可验证的撤销证明或可信快照。 | User、Org、Storage 共同确定机制、保留期和重连条件，并在 UC13 共同验收清理后重放旧快照的结果。 |
 
-按 [Allen 的交接](https://github.com/Hyprial/mobe/pull/147#issuecomment-7380078055)，D1–D3 由 jjkysy 与上述接口负责人定案。已合入的 #142 确定包名 `core`、user kind 薄声明、Engine 承载和 M1–M8。按 [#145 的 AST 搬迁设计](https://github.com/Hyprial/mobe/pull/145) 拆分机械搬迁和行为变更。UC03/04 同时对齐 cells 和 Storage Port 的公共类型、空间和 writer 校验。[#144](https://github.com/Hyprial/mobe/pull/144) 对齐组织准入、授权段与空间；[#70](https://github.com/Hyprial/mobe/pull/70) 和 [#60](https://github.com/Hyprial/mobe/pull/60) 核对方法覆盖、旧入口及生成物。按实际受影响的接口协调合入顺序。[#127](https://github.com/Hyprial/mobe/pull/127) 承接普通 Agent 生命周期和 PAC routine。模型绑定归 core/runtime/agent，User Cell 不消费模型 Key 或原生凭据。Teleport 的 User Cell 验收只核对目标侧代表用户的设备及授权。
+按 Allen 的交接 #147（评论 `7380078055`），D1–D3 由 jjkysy 与上述接口负责人定案。已合入的 #142 确定包名 `core`、user kind 薄声明、Engine 承载和 M1–M8。按 #145 的 AST 搬迁设计 拆分机械搬迁和行为变更。UC03/04 同时对齐 cells 和 Storage Port 的公共类型、空间和 writer 校验。#144 对齐组织准入、授权段与空间；#70 和 #60 核对方法覆盖、旧入口及生成物。按实际受影响的接口协调合入顺序。#127 承接普通 Agent 生命周期和 PAC routine。模型绑定归 core/runtime/agent，User Cell 不消费模型 Key 或原生凭据。Teleport 的 User Cell 验收只核对目标侧代表用户的设备及授权。
 
 ## 执行记录
 
@@ -67,32 +69,32 @@
 
 ### 产品改名后的复验
 
-[#152](https://github.com/Hyprial/mobe/pull/152) 已于 12 月 4 日 09:54 +08 合入 `dev@084303fc`。按[分支迁移留言](https://github.com/Hyprial/mobe/pull/162#issuecomment-7398018573)，使用合入版 `scripts/rename` 在各分支重测私有清单、执行改名，再合并改名后的 dev。冲突以 dev 为准，按原切片逐文件核对功能差异、重新校验生成物。每张卡在新 head 独审、分支 CI 及提交总判定均绿后再次交接。本次截至 UC03；UC04 暂停在本机 Kanban。
+#152 已于 12 月 4 日 09:54 +08 合入 `dev@084303fc`。按分支迁移留言 #162（评论 `7398018573`），使用合入版 `scripts/rename` 在各分支重测私有清单、执行改名，再合并改名后的 dev。冲突以 dev 为准，按原切片逐文件核对功能差异、重新校验生成物。每张卡在新 head 独审、分支 CI 及提交总判定均绿后再次交接。本次截至 UC03；UC04 暂停在本机 Kanban。
 
 | 顺序 | 改名后的 PR 状态 |
 |---|---|
-| [UC01 #156](https://github.com/Hyprial/mobe/pull/156) | `5dae2a7d`，7 文件，[独审 284 项通过](https://github.com/Hyprial/mobe/pull/156#issuecomment-7398914833)。正式 PR；同一 head 重跑 Lark 失败分片后，PR CI 12/12、提交 SUCCESS（14 项），已登记待合并。[CI 与基线对照](https://github.com/Hyprial/mobe/pull/156#issuecomment-7399307892)。 |
-| [UC02 #157](https://github.com/Hyprial/mobe/pull/157) | `ddd310d9`，增量 43 文件，对 dev 共 49 文件。[独审 355 + 30 项](https://github.com/Hyprial/mobe/pull/157#issuecomment-7399213574)，[云 CI 12/12](https://github.com/Hyprial/mobe/actions/runs/47252430317)，提交 SUCCESS。macOS 全量异常 23 个节点，在 UC01 基线与本片逐项复跑结果相同，[已登记待合并](https://github.com/Hyprial/mobe/pull/157#issuecomment-7400237202)。 |
-| [UC03a #160](https://github.com/Hyprial/mobe/pull/160) | `d15c6fc6`，4 文件；[独审 58 项通过](https://github.com/Hyprial/mobe/pull/160#issuecomment-7399519900)。[第 2 次云 CI](https://github.com/Hyprial/mobe/actions/runs/47254991314/attempts/2) 通过，PR 12/12、提交 SUCCESS（14 项），已登记待合并。 |
-| [UC03 #162](https://github.com/Hyprial/mobe/pull/162) | `ae1b4a57`，相对 UC03a 有 16 文件，对 dev 共 20 文件。已继承新版首登样本，17 向量在基线为 11 红，产品回归 710 项和 resident/login 674 项通过。macOS 全量、独审及云 CI 按此 head 跟踪。 |
+| UC01 #156 | `5dae2a7d`，7 文件。独审 284 项通过（评论 `7398914833`）。Lark 失败分片在同一提交复跑后，PR 12/12、提交 SUCCESS。待合并（评论 `7399307892`）。 |
+| UC02 #157 | `ddd310d9`，增量 43 文件，对 dev 共 49 文件。独审 355 + 30 项（评论 `7399213574`）。PR 12/12、提交 SUCCESS（运行 `47252430317`）。macOS 全量有 23 个不同的异常节点，逐项串行复跑与 UC01 基线相同。待合并（评论 `7400237202`）。 |
+| UC03a #160 | `d15c6fc6`，4 文件。独审 58 项通过（评论 `7399519900`）。运行 `47254991314` 第二次通过，PR 12/12、提交 SUCCESS。待合并。 |
+| UC03 #162 | `ae1b4a57`，增量 16 文件，对 dev 共 20 文件。独审复跑 710 + 674 项，实际 codec/reader 17/17（评论 `7400325304`）。PR 12/12、提交 SUCCESS（运行 `47259248817`）。本机全量另行对照，实际合入前补 D1 与步骤 5 两项证据。 |
 
 ### 改名前的实施记录
 
 | 实施交接 | 固定提交与证据 | 当时状态 |
 |---|---|---|
-| [UC01 · #156](https://github.com/Hyprial/mobe/pull/156) | `70f985c5`，[独审 PASS](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385493968)，[CI 第二次 gate](https://github.com/Hyprial/mobe/actions/runs/47153469132/attempts/2) | 本 PR 的 12 项通过；同一 head 上此前失败的[另一运行第 3 次通过](https://github.com/Hyprial/mobe/actions/runs/47156929116/attempts/3)，GitHub 提交总判定为 SUCCESS（26 项上下文），已恢复待合并。 |
-| [UC02 · #157](https://github.com/Hyprial/mobe/pull/157) | `05af6614`，[独审 PASS](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387082197)，[CI](https://github.com/Hyprial/mobe/actions/runs/47164761964)，[macOS 对照复测](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387070575) | 已转正式，当前提交 12/12 通过，待合并。 |
-| [UC03a · #160](https://github.com/Hyprial/mobe/pull/160) | `3ce2f4f0`，独立基线 `dev@2b9cbf47`，4 文件，58 项本地测试通过。[17 组数据及端口约定](https://github.com/Hyprial/mobe/blob/3ce2f4f06ad74c471588daa1a0b3ca5d5f5536ce/docs/design/user-cell/storage-and-codec-vectors.md) | [独审 PASS](https://github.com/Hyprial/mobe/pull/160#issuecomment-7387323719)，[CI 12/12 通过](https://github.com/Hyprial/mobe/actions/runs/47167565745)，待合并。 |
-| [UC03 · #162](https://github.com/Hyprial/mobe/pull/162) | 基于 #160 的 `3ce2f4f0`，head `af2bdb4d`，增量 15 文件。补上从永久绑定核对 issuer、sub 和 writer 的正常组装入口；5 个回归样本由红转绿，Cell、组装与账号绑定测试 710 项通过，已就新提交送独审。 | WIP 开发与验证按单一受信 issuer 的假设推进。定稿需 D1，合入还需步骤 5 两项前置进入 dev。 |
+| UC01 · #156 | `70f985c5`，独审 PASS #156（评论 `7385493968`），CI 第二次 gate（运行 `47153469132`，第 2 次） | 本 PR 的 12 项通过；同一 head 上此前失败的另一运行第 3 次通过（运行 `47156929116`，第 3 次），GitHub 提交总判定为 SUCCESS（26 项上下文），已恢复待合并。 |
+| UC02 · #157 | `05af6614`，独审 PASS #157（评论 `7387082197`），CI（运行 `47164761964`），macOS 对照复测 #157（评论 `7387070575`） | 已转正式，当前提交 12/12 通过，待合并。 |
+| UC03a · #160 | `3ce2f4f0`，独立基线 `dev@2b9cbf47`，4 文件，58 项本地测试通过。17 组数据及端口约定（`3ce2f4f06ad74c471588daa1a0b3ca5d5f5536ce:docs/design/user-cell/storage-and-codec-vectors.md`） | 独审 PASS #160（评论 `7387323719`），CI 12/12 通过（运行 `47167565745`），待合并。 |
+| UC03 · #162 | 基于 #160 的 `3ce2f4f0`，head `af2bdb4d`，增量 15 文件。补上从永久绑定核对 issuer、sub 和 writer 的正常组装入口；5 个回归样本由红转绿，Cell、组装与账号绑定测试 710 项通过，已就新提交送独审。 | WIP 开发与验证按单一受信 issuer 的假设推进。定稿需 D1，合入还需步骤 5 两项前置进入 dev。 |
 
-合入顺序为 #156 → #157 → #160 → UC03 产品片。UC03a 拆自原计划允许先行的准备工作。对 `dev@2b9cbf47` 再核对，原生登录、旧模型配置方法和原生凭据启动路径仍在。D1 及步骤 5 的两项实现证据待齐。[三张卡的交接记录](https://github.com/Hyprial/mobe/pull/147#issuecomment-7387749440)。实际合入后补记 merge SHA。
+合入顺序为 #156 → #157 → #160 → UC03 产品片。UC03a 拆自原计划允许先行的准备工作。对 `dev@2b9cbf47` 再核对，原生登录、旧模型配置方法和原生凭据启动路径仍在。D1 及步骤 5 的两项实现证据待齐。三张卡的交接记录 #147（评论 `7387749440`）。实际合入后补记 merge SHA。
 
 ## 开发、评审与最后合并
 
 1. 按依赖顺序领卡，每张卡开 Draft/WIP PR。每条线最多同时推进两张实施卡。前片独审通过、去掉 WIP 等 CI 时可以开下一片。如果两片都还占用名额，先处理已有的 CI、独审或返工。开发、独审、CI 和返工均占一个名额，同一 head 的独审、本 PR 检查及 GitHub 提交总判定（statusCheckRollup）均通过并登记「待合并」后释放名额。负责人统一处理合并，实际合入 dev 后归档。CI 失败且需要改代码时，对新 head 重新独审并核实 CI。每个 PR 列出直接前置、增量评审 base、head 和合并顺序。实现 PR 以 dev 为合并目标以触发 GitHub gate、pr-hygiene 与 Windows 工作流。需要前片代码时固定前片已独审的 head；前片返工或合入后按需更新后片，复核差异、评审和 CI。#147 在所有相关实施 PR 之后合入。
 2. 每个实施 PR 在开发自测后固定 base、head、tree、实际 diff 和证据。审核负责人在独立 checkout 给出具体结论和未测范围。修正文档或代码后记录新 SHA，受影响部分重新审核；本地实测、独立审核、GitHub CI 和真实环境验收分别记账。
-3. 每次搬动领域代码，同一子 PR 将对应的 M1–M7 依赖规则加入边界检查器，提交会触发该规则的反例，并验证合法调用通过。首次及后续改变 Daemon Request 公开面时，同片按 M8/A8 检查 MethodSpec、生成契约、错误和示例。检查覆盖原生路径、凭据位置、启动环境变量、内部执行类型，以及以具体 Harness 或 Provider 命名的错误码；复用 [#146 的契约门](https://github.com/Hyprial/mobe/pull/146)，补齐本片新暴露面的反例。UC15 重跑各片规则和全量契约。
-4. 产品/测试结构变化前先跑两项结构门。行为变更先红后绿，焦点入口见设计 §6；修改 src/hyprial 后跑全量 pytest 与 Ruff。wire 变化同步契约并跑隔离跨实现套件；请求、GUI 变化同步生成物与共享界面的浏览器旅程。测试隔离账号、home、端口和缓存。真实 issuer、双 host、两 owner 三设备逐项贴 PASS/FAIL/BLOCKED，尚未运行记 UNKNOWN。
+3. 每次搬动领域代码，同一子 PR 将对应的 M1–M7 依赖规则加入边界检查器，提交会触发该规则的反例，并验证合法调用通过。首次及后续改变 Daemon Request 公开面时，同片按 M8/A8 检查 MethodSpec、生成契约、错误和示例。检查覆盖原生路径、凭据位置、启动环境变量、内部执行类型，以及以具体 Harness 或 Provider 命名的错误码；复用 #146 的契约门，补齐本片新暴露面的反例。UC15 重跑各片规则和全量契约。
+4. 产品/测试结构变化前先跑两项结构门。行为变更先红后绿，焦点入口见设计 §6；修改 src/mobe 后跑全量 pytest 与 Ruff。wire 变化同步契约并跑隔离跨实现套件；请求、GUI 变化同步生成物与共享界面的浏览器旅程。测试隔离账号、home、端口和缓存。真实 issuer、双 host、两 owner 三设备逐项贴 PASS/FAIL/BLOCKED，尚未运行记 UNKNOWN。
 5. 每个计划项均须能追到已入 dev 的实现。替代或拆片须列原 PR、替代 PR、覆盖的验收以及实际 merge SHA；关闭旧 PR 不抵扣缺失实现。收齐所有子 PR、决策及实测记录，开发负责人更新最终台账，将 #147 移出 Draft，按仓库的文档 PR 审查与合并流程最后合入 dev。
 
 结构与产品验证命令沿用仓库规定：
