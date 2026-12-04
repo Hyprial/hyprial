@@ -25,10 +25,10 @@
 #   is not a job of this workflow any more, so gate does not wait for it and
 #   its result is not part of gate's verdict; the branch rule requires both
 #   names. Rollout and rollback order are in pr-hygiene.yml.
-# - cancel-in-progress is true only for pull_request. A push to dev or main is
-#   the full-suite backstop for what a pull request run did not catch: a
-#   newer push replaces a queued run of the same group, but the run in
-#   progress is not interrupted, so it always reports a complete result.
+# - Pull requests and pushes to dev cancel an in-progress run in the same
+#   group. A superseded dev commit may therefore lack a complete full-suite
+#   result. Pushes to main do not interrupt an in-progress run; queued runs may
+#   still be replaced. GitHub concurrency does not guarantee event ordering.
 # - The token is read-only. No secret is referenced.
 # - Actions are pinned to full commit SHAs, read from the tags on 2026-11-25:
 #   actions/checkout v7.0.1, astral-sh/setup-uv v10.4.0, actions/setup-node
@@ -75,6 +75,9 @@
 #   push that created the branch carries the all-zero SHA; there is nothing to
 #   compare against, so the gate runs without a base and says so. A base that
 #   is named and cannot be fetched fails the step; it is never dropped.
+# - The module boundary ratchet fetches the exact event base. The first seed
+#   scans the published #163 merge when the pinned rollout base has no ledger.
+#   Subsequent runs take the ceiling from the event base's committed ledger.
 name: gate
 
 on:
@@ -89,7 +92,7 @@ permissions:
 
 concurrency:
   group: gate-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}
 
 env:
   UV_VERSION: "0.11.7"
@@ -106,11 +109,27 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: ${{ env.UV_VERSION }}
-      - name: Structural and boundary gates
+      - name: Structural limits
+        run: uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_structural_limits.py
+      - name: Module boundary gate
+        env:
+          MODULE_BOUNDARY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          for gate in check_structural_limits check_module_boundaries \
-              check_network_reachability check_unbounded_waits \
+          if [[ ! "${MODULE_BOUNDARY_BASE_SHA}" =~ ^[0-9a-f]{40}$ || "${MODULE_BOUNDARY_BASE_SHA}" =~ ^0+$ ]]; then
+            echo "Invalid module boundary base SHA from the GitHub event" >&2
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "${MODULE_BOUNDARY_BASE_SHA}"
+          if ! git --no-replace-objects cat-file -e "${MODULE_BOUNDARY_BASE_SHA}:scripts/ci/module-boundary-baseline.json"; then
+            git fetch --no-tags --depth=1 origin d331ad2ce369c5633663e5815b7772b6db834940
+          fi
+          uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_module_boundaries.py \
+            --base-ref "${MODULE_BOUNDARY_BASE_SHA}"
+      - name: Additional static gates
+        run: |
+          set -euo pipefail
+          for gate in check_network_reachability check_unbounded_waits \
               check_windows_portability check_node_net_apis \
               check_node_platform_idioms check_import_ratchet; do
             echo "== ${gate}"

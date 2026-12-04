@@ -13,8 +13,8 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-CORE = ("shell.impl.cli.runtime.entry", "daemon.impl.application",
-        "identity.impl.agents.registry")
+CORE = ("cli.runtime.entry", "core.app.application", "core.domain.cells.kinds.agent.registry")
+PRE_CORE = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
 
 
 def _load(name):
@@ -45,8 +45,7 @@ def _run(runner, tmp_path, *, mutated=None, source_root=ROOT, import_root=ROOT):
     bootstrap = runner.BOOTSTRAP if mutated is None else mutated
     assert bootstrap.count("mobe.cli.main()") == 1
     # Do not pre-import CLI: native entry imports must remain inside measured region.
-    bootstrap = bootstrap.replace("mobe.cli.main()",
-                                  "mobe.cli.main = lambda: print('CLI-STUB-ONLY')\nmobe.cli.main()")
+    bootstrap = bootstrap.replace("mobe.cli.main()", "print('CLI-STUB-ONLY')")
     child = subprocess.Popen([sys.executable, "-c", bootstrap], env=environment,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     try:
@@ -89,11 +88,11 @@ def test_real_native_generated_bootstrap_imports_and_times_owned_providers(tmp_p
 
 def test_native_bootstrap_rejects_missing_required_provider_before_cli(tmp_path):
     runner = _load("run-hosted-registry.py")
-    mutated = runner.BOOTSTRAP.replace("'daemon.impl.application'", "'daemon.impl.missing_application'")
+    mutated = runner.BOOTSTRAP.replace("'core.app.application'", "'core.app.missing_application'")
     assert mutated != runner.BOOTSTRAP
     result = _run(runner, tmp_path, mutated=mutated)
     assert result.returncode != 0 and "AssertionError" in result.stderr
-    assert "daemon.impl.missing_application" in result.stderr
+    assert "core.app.missing_application" in result.stderr
     assert "CLI-STUB-ONLY" not in result.stdout
     assert not (tmp_path / "imports.json").exists()
     assert not (tmp_path / "timing.json").exists()
@@ -111,14 +110,14 @@ def test_precompile_probe_selects_same_native_core_as_bootstrap():
     runner = _load("run-hosted-registry.py")
     suite = _load("run-hosted-suite.py")
     assert tuple(runner.CORE_MODULES) == CORE
-    assert tuple(suite.BOOTSTRAP_MODULES) == CORE
+    assert suite.bootstrap_modules(ROOT) == CORE
 
 
 LEGACY_CORE = ("cli", "daemon.application", "daemon.owner_migration", "agents.registry")
 
 
-def _original_tree(root):
-    for name in (*LEGACY_CORE, "agents.grants"):
+def _original_tree(root, modules=LEGACY_CORE):
+    for name in dict.fromkeys(("cli", *modules)):
         path = root / "src/mobe" / (name.replace(".", "/") + ".py")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("def main():\n    pass\n" if name == "cli" else "VALUE = 1\n")
@@ -129,9 +128,10 @@ def _original_tree(root):
     return root
 
 
-def test_selected_original_layout_preserves_actual_provider_names_and_timing(tmp_path):
+@pytest.mark.parametrize("modules", [LEGACY_CORE, PRE_CORE], ids=["original", "pre-core"])
+def test_selected_historical_layout_preserves_actual_provider_names_and_timing(tmp_path, modules):
     runner = _load("run-hosted-registry.py")
-    source = _original_tree(tmp_path / "original")
+    source = _original_tree(tmp_path / "original", modules)
     output = tmp_path / "probe"
     output.mkdir()
     result = _run(runner, output, source_root=source, import_root=source)
@@ -139,11 +139,11 @@ def test_selected_original_layout_preserves_actual_provider_names_and_timing(tmp
     assert result.stdout.strip() == "CLI-STUB-ONLY"
     imported = json.loads((output / "imports.json").read_text())
     timing = json.loads((output / "timing.json").read_text())
-    assert tuple(imported) == LEGACY_CORE and tuple(timing["modules"]) == LEGACY_CORE
+    assert tuple(imported) == modules and tuple(timing["modules"]) == modules
     assert all(Path(row["path"]).is_relative_to(source / "src") for row in imported.values())
-    assert timing["coreWall"] == pytest.approx(sum(timing["modules"][item]["wall"] for item in LEGACY_CORE))
+    assert timing["coreWall"] == pytest.approx(sum(timing["modules"][item]["wall"] for item in modules))
     assert runner.read_import_timing(output / "timing.json", output / "imports.json")["note"] is None
-    assert _load("run-hosted-suite.py").bootstrap_modules(source) == LEGACY_CORE
+    assert _load("run-hosted-suite.py").bootstrap_modules(source) == modules
 
 
 def test_selected_original_layout_missing_provider_fails_closed_before_cli(tmp_path):

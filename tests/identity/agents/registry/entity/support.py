@@ -177,6 +177,9 @@ class _InlineLifecycleManager:
     def wait(self, operation_id: str, _timeout: float) -> LifecycleResult:
         return self._results[operation_id]
 
+    def read_runtime_receipts(self):
+        return {}, {}
+
     def drain(self, _timeout: float) -> bool:
         # Every operation settles synchronously in submit().
         return True
@@ -332,6 +335,25 @@ def _scheduled_routine(
         allow_unicode=True,
         sort_keys=False,
     )
+
+
+def add_bound_routine(app: DaemonApplication, name: str, agent: str) -> str:
+    text = _scheduled_routine(name, address(app, agent))
+    return app.handle("routine.add", {"yaml": text, "actor": f"user:{OWNER}"})["name"]
+
+
+def legacy_home_template(agent: Any) -> tuple[str, str]:
+    """The stored name and template used by the last automatic producer."""
+    import hashlib
+
+    from mobe.biz import render_template
+
+    digest = hashlib.sha256(agent.uri.encode()).hexdigest()[:16]
+    name = f"agent-home-setup-{digest}"
+    text = render_template(
+        "agent-home-setup", owner=agent.uri, escalate_to=f"user:{agent.owner}", name=name,
+    )
+    return name, text
 
 
 def address_of(agent: Any) -> str:

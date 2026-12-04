@@ -411,15 +411,6 @@ _CREATE_RESULT = {
             "description": "The Agent record after the harness-bound create.",
         },
         "harnessHandover": _HANDOVER,
-        "routineWarning": {
-            "type": "object",
-            "properties": {
-                "code": {"type": "string", "minLength": 1},
-                "message": {"type": "string", "minLength": 1},
-            },
-            "required": ["code", "message"],
-            "description": "Non-fatal warning from resident-agent finalization.",
-        },
     },
     "required": ["ok", "created", "agent", "providerDefault"],
     "additionalProperties": False,
@@ -593,38 +584,6 @@ _CREATE_ERRORS = _WRITE_ERRORS + (
         ),
     ),
     _error(ipc_errors.HARNESS_START_FAILED),
-    MethodError(
-        ipc_errors.AGENT_DEFAULT_ROUTINE_PENDING,
-        data_schema={
-            "type": "object",
-            "properties": {
-                "actor": {"type": "string", "minLength": 1},
-                "operationId": {"type": "string", "minLength": 1},
-            },
-            "required": ["actor"],
-            "additionalProperties": False,
-        },
-        description=(
-            "The agent creation remains accepted while its default routine "
-            "registration is still pending; data names the actor and custody."
-        ),
-    ),
-    MethodError(
-        ipc_errors.AGENT_DEFAULT_ROUTINE_FAILED,
-        data_schema={
-            "type": "object",
-            "properties": {
-                "actor": {"type": "string", "minLength": 1},
-                "routineError": {"type": "string", "minLength": 1},
-            },
-            "required": ["actor", "routineError"],
-            "additionalProperties": False,
-        },
-        description=(
-            "The creation rolled back because the default routine could not "
-            "be registered; data names the actor and the routine error code."
-        ),
-    ),
     *_domain_tail_errors(_CREATE_TAIL_EXCLUSIONS),
 )
 

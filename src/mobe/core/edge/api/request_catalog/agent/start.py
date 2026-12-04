@@ -226,8 +226,6 @@ _START_INHERITED_FROM_CREATE = frozenset(
         ipc_errors.AGENT_EXISTS,
         AgentAlreadyRunning.code,
         # Create-on-start (nested agent.create) and _create_record_before_start.
-        ipc_errors.AGENT_DEFAULT_ROUTINE_PENDING,
-        ipc_errors.AGENT_DEFAULT_ROUTINE_FAILED,
     }
 )
 

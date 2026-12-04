@@ -9451,24 +9451,6 @@
                         "displayName"
                       ],
                       "type": "object"
-                    },
-                    "routineWarning": {
-                      "description": "Non-fatal warning from resident-agent finalization.",
-                      "properties": {
-                        "code": {
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "message": {
-                          "minLength": 1,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
                     }
                   },
                   "required": [
@@ -9697,73 +9679,6 @@
                       "properties": {
                         "code": {
                           "const": "HARNESS_START_FAILED"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "AGENT_DEFAULT_ROUTINE_PENDING"
-                        },
-                        "data": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "actor": {
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "operationId": {
-                              "minLength": 1,
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "actor"
-                          ],
-                          "type": "object"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "AGENT_DEFAULT_ROUTINE_FAILED"
-                        },
-                        "data": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "actor": {
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "routineError": {
-                              "minLength": 1,
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "actor",
-                            "routineError"
-                          ],
-                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -12789,6 +12704,7 @@
                       "type": "array"
                     },
                     "agentsWithoutRoutine": {
+                      "description": "Canonical URIs of visible resident agents with no routine bindings. Zero bindings is a normal state.",
                       "items": {
                         "minLength": 1,
                         "type": "string"
@@ -25125,107 +25041,6 @@
                               "type": "object"
                             }
                           },
-                          "type": "object"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "AGENT_DEFAULT_ROUTINE_PENDING"
-                        },
-                        "data": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "actor": {
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "operationId": {
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "restoreError": {
-                              "additionalProperties": false,
-                              "properties": {
-                                "code": {
-                                  "const": "RESUME_AGENT_RESTORE_FAILED"
-                                },
-                                "message": {
-                                  "minLength": 1,
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "code",
-                                "message"
-                              ],
-                              "type": "object"
-                            }
-                          },
-                          "required": [
-                            "actor"
-                          ],
-                          "type": "object"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "AGENT_DEFAULT_ROUTINE_FAILED"
-                        },
-                        "data": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "actor": {
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "restoreError": {
-                              "additionalProperties": false,
-                              "properties": {
-                                "code": {
-                                  "const": "RESUME_AGENT_RESTORE_FAILED"
-                                },
-                                "message": {
-                                  "minLength": 1,
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "code",
-                                "message"
-                              ],
-                              "type": "object"
-                            },
-                            "routineError": {
-                              "minLength": 1,
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "actor",
-                            "routineError"
-                          ],
                           "type": "object"
                         },
                         "message": {
@@ -94650,49 +94465,6 @@
           "description": "No data: this error carries no data payload."
         },
         {
-          "code": "AGENT_DEFAULT_ROUTINE_PENDING",
-          "dataSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "actor": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "operationId": {
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "actor"
-            ],
-            "type": "object"
-          },
-          "description": "The agent creation remains accepted while its default routine registration is still pending; data names the actor and custody."
-        },
-        {
-          "code": "AGENT_DEFAULT_ROUTINE_FAILED",
-          "dataSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "actor": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "routineError": {
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "actor",
-              "routineError"
-            ],
-            "type": "object"
-          },
-          "description": "The creation rolled back because the default routine could not be registered; data names the actor and the routine error code."
-        },
-        {
           "code": "PORT_CLOSING",
           "dataSchema": null,
           "description": "The agent-domain owner rejected the lifecycle or create command with registry code PORT_CLOSING; the write did not take effect."
@@ -96033,24 +95805,6 @@
               "hostedBy",
               "agentId",
               "displayName"
-            ],
-            "type": "object"
-          },
-          "routineWarning": {
-            "description": "Non-fatal warning from resident-agent finalization.",
-            "properties": {
-              "code": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "message": {
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "code",
-              "message"
             ],
             "type": "object"
           }
@@ -101305,6 +101059,7 @@
             "type": "array"
           },
           "agentsWithoutRoutine": {
+            "description": "Canonical URIs of visible resident agents with no routine bindings. Zero bindings is a normal state.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -109301,83 +109056,6 @@
             "type": "object"
           },
           "description": "The harness member is already running or belongs to another Agent. A harness-bound create refusal may supply the live binding. If Agent restoration also failed, data includes restoreError."
-        },
-        {
-          "code": "AGENT_DEFAULT_ROUTINE_PENDING",
-          "dataSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "actor": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "operationId": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "restoreError": {
-                "additionalProperties": false,
-                "properties": {
-                  "code": {
-                    "const": "RESUME_AGENT_RESTORE_FAILED"
-                  },
-                  "message": {
-                    "minLength": 1,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "code",
-                  "message"
-                ],
-                "type": "object"
-              }
-            },
-            "required": [
-              "actor"
-            ],
-            "type": "object"
-          },
-          "description": "The agent creation remains accepted while its default routine registration is still pending; data names the actor and custody."
-        },
-        {
-          "code": "AGENT_DEFAULT_ROUTINE_FAILED",
-          "dataSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "actor": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "restoreError": {
-                "additionalProperties": false,
-                "properties": {
-                  "code": {
-                    "const": "RESUME_AGENT_RESTORE_FAILED"
-                  },
-                  "message": {
-                    "minLength": 1,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "code",
-                  "message"
-                ],
-                "type": "object"
-              },
-              "routineError": {
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [
-              "actor",
-              "routineError"
-            ],
-            "type": "object"
-          },
-          "description": "The creation rolled back because the default routine could not be registered; data names the actor and the routine error code."
         },
         {
           "code": "LIFECYCLE_MANAGER_UNAVAILABLE",

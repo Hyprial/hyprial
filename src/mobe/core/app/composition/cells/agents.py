@@ -420,6 +420,7 @@ def attach_agent_cells(app: Any, runtime: CellRuntimePort) -> AgentCellRegistrar
 
 
 __all__ = [
+    "CUSTODY_EXTERNAL",
     "DEFERRED",
     "RECORDED",
     "REFUSED",
@@ -428,6 +429,7 @@ __all__ = [
     "SEED_WAIT_S",
     "SKIPPED",
     "AgentCellRegistrar",
+    "agent_custody",
     "attach_agent_cells",
     "seed_launch_policy",
 ]

@@ -25,7 +25,7 @@ from mobe.cli.commands.daemon import service as service_module
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SERVICES_DIR = (
-    Path(__file__).resolve().parents[4] / "src" / "mobe" / "daemon" / "impl" / "services"
+    Path(__file__).resolve().parents[4] / "src/mobe/core/edge/services/services"
 )
 
 

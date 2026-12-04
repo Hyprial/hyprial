@@ -22,6 +22,7 @@ from mobe.kernel.interface import (
     executable_filename as executable_filename,
     file_modes_are_significant as file_modes_are_significant,
     host_hc_release_target as host_hc_release_target,
+    user_service_manager as user_service_manager,
     host_machine_identifier as host_machine_identifier,
     is_directory_link as is_directory_link,
     link_directory as link_directory,

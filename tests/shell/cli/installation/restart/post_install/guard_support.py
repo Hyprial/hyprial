@@ -49,7 +49,9 @@ def copy_package(destination: Path) -> Path:
     return root
 
 
-def _module_path(package_root: Path, module: str) -> Path:
+def module_path(package_root: Path, module: str) -> Path:
+    """The file of a product module inside a copied package, resolved by module name."""
+
     relative = module.removeprefix("mobe.").replace(".", "/")
     return package_root / "mobe" / f"{relative}.py"
 
@@ -84,7 +86,7 @@ def mutate_function_statement(
     package_root: Path, function_id: str, statement: str
 ) -> None:
     module, qualname = function_id.split(":", 1)
-    path = _module_path(package_root, module)
+    path = module_path(package_root, module)
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
     function = _definition_qualname(tree, qualname)
@@ -100,7 +102,7 @@ def mutate_function_statement(
 
 def add_called_helper(package_root: Path) -> str:
     module = "mobe.cli.commands.common.pending_restart"
-    path = _module_path(package_root, module)
+    path = module_path(package_root, module)
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
     function = _definition_qualname(tree, "_verify_restart_verdict")

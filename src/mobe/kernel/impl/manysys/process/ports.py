@@ -53,6 +53,11 @@ def loopback_inbound_supported() -> bool:
     return sys.platform == "win32"
 
 
+def user_service_manager() -> str | None:
+    """Identify the native per-user service manager supported on this platform."""
+    return {"linux": "systemd", "darwin": "launchd"}.get(sys.platform)
+
+
 def file_modes_are_significant() -> bool:
     """Whether a checkout preserves the executable mode bit as tracked content."""
     return sys.platform != "win32"

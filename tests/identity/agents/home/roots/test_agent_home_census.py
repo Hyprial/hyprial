@@ -11,12 +11,14 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition.cells import close_cell_runtime
 from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from mobe.cli.commands.common import support as _cli_support
 from mobe.cli.commands.common.root import app as _cli_root_app
 from mobe.cli.commands.common.services import get_services as _cli_get_services
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from mobe.identity import AgentToolProfile, resolve_agent_runtime_context
+from mobe.kernel import DaemonRequestError
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 from tests.support.runtime.environment import UNIT_USER_ID
 
@@ -60,7 +62,8 @@ def app(tmp_path: Path) -> DaemonApplication:
     try:
         yield instance
     finally:
-        instance.agents.close()
+        instance._close()
+        instance._close_home_lease()
 
 
 def _tree_snapshot(*roots: Path) -> dict[str, tuple[object, ...]]:
@@ -194,7 +197,9 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
     home = tmp_path / "home"
-    app.agents.create("migrate-me", cwd=str(tmp_path / "external"), preferred_harness="pi")
+    original = app.agents.create(
+        "migrate-me", cwd=str(tmp_path / "external"), preferred_harness="pi",
+    )
     registry_db = app._agent_registry._db  # noqa: SLF001
     with registry_db:
         registry_db.execute(
@@ -204,6 +209,10 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     # A true legacy agent has neither the row nor the on-disk tree.
     shutil.rmtree(home / "agents" / "migrate-me")
 
+    census_before = app.handle("agent.home-census", {})["agents"]
+    assert [(row["uri"], row["homeProvisioned"]) for row in census_before] == [
+        (original.uri, False),
+    ]
     result = app.handle("agent.ensure-home", {"name": "migrate-me"})
 
     assert result["ok"] is True
@@ -214,6 +223,7 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     )
     receipt = result["home"]
     assert receipt["actor"] == "migrate-me"
+    assert receipt["entityToken"] == original.entity_token
     assert receipt["status"] == "ready"
     assert receipt["path"] == str(home / "agents" / "migrate-me")
 
@@ -252,6 +262,38 @@ def _strip_home_and_row(app: DaemonApplication, home: Path, actor: str) -> None:
             (f"agent-home:{actor}",),
         )
     shutil.rmtree(home / "agents" / actor)
+
+
+@pytest.mark.parametrize("harness", [None, "pi"])
+def test_reusing_a_managed_agent_repairs_its_home_before_returning(
+    app: DaemonApplication, tmp_path: Path, harness: str | None,
+) -> None:
+    original = app.agents.create("reuse-home")
+    _strip_home_and_row(app, tmp_path / "home", original.actor)
+    params = {"name": original.actor, "existing": "reuse"}
+    if harness:
+        params["harness"] = harness
+    reused = app.handle("agent.create", params)
+    receipt = app._agent_registry.home_receipt(original.actor)
+    assert not reused["created"] and reused["agent"]["uri"] == original.uri
+    assert receipt.status == "ready" and receipt.entity_token == original.entity_token
+
+
+def test_failed_home_validation_preserves_existing_identity_for_retry(
+    app: DaemonApplication, tmp_path: Path,
+) -> None:
+    agent = app.agents.create("retry")
+    receipt = app._agent_registry.home_receipt(agent.actor)
+    mirror = Path(receipt.path) / "state" / "home-receipt.json"
+    saved = mirror.rename(tmp_path / "saved-receipt")
+    params = {"name": agent.actor, "existing": "reuse"}
+    with pytest.raises(DaemonRequestError, match="invalid-receipt") as failure:
+        app.handle("agent.create", params)
+    assert failure.value.code == "AGENT_ERROR"
+    assert app.agents.require(agent.actor).entity_token == agent.entity_token
+    saved.rename(mirror)
+    assert app.handle("agent.create", params)["agent"]["uri"] == agent.uri
+    assert app._agent_registry.home_receipt(agent.actor) == receipt
 
 
 def test_ensure_home_creates_an_empty_readable_secret_store(
@@ -552,6 +594,7 @@ def test_public_p2_defaults_and_census_share_classifier_without_writes(
 ) -> None:
     app.handle("agent.create", {"name": "public-p2", "preferredHarness": "pi"})
     app.agents.create("legacy-direct", preferred_harness="pi")
+    close_cell_runtime(app)
     before = _tree_snapshot(tmp_path / "home", tmp_path / "state")
     census = app.handle("agent.home-census", {})
     assert _tree_snapshot(tmp_path / "home", tmp_path / "state") == before
@@ -611,7 +654,6 @@ def _ensure_home_cli_environment(
 def test_ensure_home_cli_provisions_named_agents_and_reports_failures(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.kernel import DaemonRequestError
 
     def ensure_reply(params: object) -> object:
         if params["name"] == "broken":

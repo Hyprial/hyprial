@@ -25,7 +25,7 @@ import pytest
 import mobe.core.app.application.messaging.delivery.wake as wake_module
 from mobe.core.app.application.messaging.delivery.sends import _UserDeliveryMixin
 from mobe.core.domain.messaging.delivery import WOULD_SUPPRESS_EVENT
-from mobe.core.domain.messaging.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.kernel import DISPATCH_MESSAGE_PREFIX
 
 OWNER = "op"

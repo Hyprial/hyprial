@@ -46,8 +46,6 @@ def test_inventory_covers_the_start_declaration_exactly() -> None:
         "CALLER_NOT_AUTHORIZED",
         "TARGET_NOT_AUTHORIZED",
         "DAEMON_ERROR",
-        "AGENT_DEFAULT_ROUTINE_PENDING",
-        "AGENT_DEFAULT_ROUTINE_FAILED",
         "USER_AGENT_IMMUTABLE",
     }
     assert not undeclared_only, (

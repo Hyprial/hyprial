@@ -26,6 +26,7 @@ from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
     _scheduled_routine,
+    add_bound_routine,
     address,
     application,
     enable_routines,
@@ -38,8 +39,7 @@ def _app_with_agent(tmp_path: Path):
     app = application(tmp_path)
     enable_routines(app, tmp_path)
     app.handle("agent.create", {"name": "foo"})
-    default = app.handle("routine.list", {"actor": "user:op"})["routines"][0]["name"]
-    return app, default
+    return app, add_bound_routine(app, "foo-duty", "foo")
 
 
 @pytest.mark.parametrize("method", TELEPORT_METHODS)
@@ -71,6 +71,7 @@ def test_list_executed_by_through_the_port(tmp_path: Path) -> None:
     app, default = _app_with_agent(tmp_path)
     port = app._routine_service
     app.handle("agent.create", {"name": "bar"})
+    add_bound_routine(app, "bar-duty", "bar")
     listed = port.list_executed_by(agent=address(app, "foo"))
     assert [item["name"] for item in listed["routines"]] == [default]
     assert all(

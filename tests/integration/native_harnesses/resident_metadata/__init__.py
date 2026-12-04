@@ -45,6 +45,9 @@ inbox_surface/send_targets/route.py was retired with the route: send front door 
 """
 HISTORICAL_ROWS = frozenset(
     {
+        "daemon/impl/adapters/user_delivery/actor.py",
+        "daemon/impl/adapters/user_delivery/ledger_actor.py",
+        "daemon/impl/adapters/user_delivery/receiver.py",
         "daemon/impl/application/actors/transfer.py",
         "daemon/impl/application/actors/transfer_p2.py",
         "daemon/impl/application/messaging/inbox_surface/link_send.py",

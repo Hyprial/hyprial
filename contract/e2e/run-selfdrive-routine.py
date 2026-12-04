@@ -124,7 +124,18 @@ def main() -> int:
         }
         path = root / "routine.yaml"
         path.write_text(yaml.safe_dump(spec))
+        other = daemon.command("agent", "create", "--name", "retired-duty-agent", "--json")["agent"]
+        retired = root / "retired-duty.yaml"
+        retired.write_text(yaml.safe_dump({
+            "version": 2, "mode": "scheduled", "name": "retired-duty", "actor": other["uri"],
+            "schedule": {"interval": "15m"}, "task": "Isolated auxiliary duty.",
+            "on_task_timeout": {"action": "escalate", "escalate_to": "user:e2e"},
+        }))
+        daemon.command("routine", "add", str(retired), "--json")
         daemon.command("routine", "add", str(path), "--json")
+        assert daemon.command("routine", "remove", "retired-duty", "--json")["removed"]
+        remaining = daemon.command("routine", "list", "--json")["routines"]
+        assert [r["name"] for r in remaining] == [ROUTINE], remaining
 
         def routine_dispatch():
             """The one PAC turn whose body names this task uuid.
