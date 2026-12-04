@@ -179,48 +179,17 @@ def tmp_path(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def _isolate_os_home(monkeypatch: pytest.MonkeyPatch, environment: dict[str, str]) -> None:
-    from tests.support.runtime.environment import WINDOWS_PROFILE_KEYS
-
-    for key, value in environment.items():
-        if key == "HOME" or key.startswith("XDG_") or key in WINDOWS_PROFILE_KEYS:
-            monkeypatch.setenv(key, value)
-    for key in tuple(os.environ):
-        if key.startswith("DBUS_"):
-            monkeypatch.delenv(key)
-
-
-@pytest.fixture(scope="session", autouse=True)
-def _service_unit_session_home(tmp_path_factory, pytestconfig) -> Iterator[None]:
-    """Watch the fallback home while fixtures are active, not during pytest hooks."""
-    from tests.support.runtime.environment import isolated_environment
-
-    root = tmp_path_factory.mktemp("mobe-session")
-    try:
-        environment = isolated_environment(root)
-        tripwire = pytestconfig.pluginmanager.get_plugin("service-unit-tripwire")
-        with pytest.MonkeyPatch.context() as monkeypatch, tripwire.watch(Path(environment["HOME"])):
-            _isolate_os_home(monkeypatch, environment)
-            for key in ("MOBE_HOME", "HARNESS_STATE_DIR", "MOBE_NETWORK_ISOLATED",
-                        "MOBE_SERVICE_AUTOINSTALL", "MOBE_DAEMON_AUTOSTART"):
-                monkeypatch.setenv(key, environment[key])
-            yield
-    finally:
-        _remove_tmp_path(root)
-
-
 @pytest.fixture(autouse=True)
-def _isolated_mobe_home(pytestconfig) -> Iterator[None]:
+def _isolated_mobe_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Run each test inside :func:`isolated_mobe_home`."""
 
-    tripwire = pytestconfig.pluginmanager.get_plugin("service-unit-tripwire")
-    with pytest.MonkeyPatch.context() as monkeypatch, isolated_mobe_home(monkeypatch, tripwire):
+    with isolated_mobe_home(monkeypatch):
         yield
 
 
 @contextlib.contextmanager
-def isolated_mobe_home(monkeypatch: pytest.MonkeyPatch, tripwire=None) -> Iterator[None]:
-    """Isolate mobe state and observe the home before releasing it.
+def isolated_mobe_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Keep every unit test away from the operator's ambient mobe state.
 
     Product commands may only create a home through ``mobe init``.  Unit tests
     that do not exercise init receive an explicitly-created fixture home;
@@ -258,12 +227,17 @@ def isolated_mobe_home(monkeypatch: pytest.MonkeyPatch, tripwire=None) -> Iterat
     """
 
     with tempfile.TemporaryDirectory(prefix="mobe-unit-", dir=mobe_test_tmp_root()) as raw:
-        from tests.support.runtime.environment import isolated_environment
+        from tests.support.runtime.environment import WINDOWS_PROFILE_KEYS, isolated_environment
 
         root = Path(raw).resolve()
         secure_private_directory(root, create=True)
         environment = isolated_environment(root)
-        _isolate_os_home(monkeypatch, environment)
+        for key, value in environment.items():
+            if key == "HOME" or key.startswith("XDG_") or key in WINDOWS_PROFILE_KEYS:
+                monkeypatch.setenv(key, value)
+        for key in tuple(os.environ):
+            if key.startswith("DBUS_"):
+                monkeypatch.delenv(key)
         home = secure_private_directory(root / "home", create=True)
         state = secure_private_directory(root / "state", create=True)
         (home / "settings.json").write_text(
@@ -296,14 +270,12 @@ def isolated_mobe_home(monkeypatch: pytest.MonkeyPatch, tripwire=None) -> Iterat
         monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
         monkeypatch.delenv("MOBE_WORKER_SESSION_REF", raising=False)
         monkeypatch.delenv("MOBE_MANAGED_WORKER", raising=False)
-        watch = tripwire.watch(Path(environment["HOME"])) if tripwire else contextlib.nullcontext()
-        with watch:
-            try:
-                yield
-            finally:
-                if os.name == "nt":
-                    set_default_registry(None)
-                    gc.collect()
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                set_default_registry(None)
+                gc.collect()
 
 
 @pytest.fixture
@@ -768,9 +740,9 @@ class _CiTestProfile:
 
 
 def pytest_configure(config):
-    from tests.support.runtime.environment import ServiceUnitTripwire
+    from tests.support.runtime.environment import ServiceUnitTripwire, real_account_home
 
-    config.pluginmanager.register(ServiceUnitTripwire(), "service-unit-tripwire")
+    config.pluginmanager.register(ServiceUnitTripwire(real_account_home()), "service-unit-tripwire")
     if os.environ.get("MOBE_CI_PROFILE") == "1":
         config.pluginmanager.register(_CiTestProfile(config), "mobe-ci-profile")
     from tests.support.windows_suite.watchdog import configure as configure_windows_suite

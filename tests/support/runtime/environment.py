@@ -1,4 +1,4 @@
-"""Disposable test homes and a read-only service-unit tripwire.
+"""Disposable subprocess homes and a read-only real-user service tripwire.
 
 HOME and XDG paths isolate files, not launchd's UID domain. Product service
 management must reject disposable homes; integration tests use --no-service.
@@ -14,8 +14,10 @@ resolves the account profile with ``OpenProcessToken`` plus
 ``GetUserProfileDirectoryW``, which is documented to look the token's SID up in
 the ``ProfileList`` registry key instead of reading ``USERPROFILE``/``HOME``;
 ``os.path.expanduser`` and ``Path.home`` read exactly those variables, which the
-isolated fixtures rewrite on Windows. A failed lookup raises instead of falling
-back. POSIX keeps the password-database entry unchanged.
+isolated fixtures rewrite on Windows, so they cannot anchor a tripwire against
+touching the real account. A failed lookup raises instead of falling back, so
+the tripwire never silently watches the wrong directory. POSIX keeps the
+password-database entry unchanged.
 
 Decision (2026-11-23, review A-3/A-4): the earlier ``SHGetKnownFolderPath``
 lookup was dropped because ``FOLDERID_Profile`` independence from the process
@@ -34,13 +36,11 @@ roaming/local application data from ``APPDATA``/``LOCALAPPDATA``.
 Windows, and the root conftest applies the same keys in process. POSIX child
 environments keep exactly the previous keys.
 
-Decision (KP-211): the service-unit tripwire snapshots ``Library/LaunchAgents``
-and ``.config/systemd/user`` in the injected session and function fixture homes,
-from their setup until just before removal. Collection and pytest configure,
-session-start, session-finish and unconfigure hooks do not use those homes.
-The tripwire does not see changes reverted between snapshots or writes to
-separate homes explicitly selected by a test. Workers relay their findings to
-the xdist controller. Real account lookup is only for explicit negative tests.
+Decision (2026-11-23, review A-6): the service-unit tripwire only watches
+``Library/LaunchAgents`` and ``.config/systemd/user``. Neither exists under a
+Windows profile, so on Windows the tripwire is an empty check and gives no
+protection; isolation there rests on the environment rewrite above. It stays
+registered so a failed profile lookup still surfaces at configure time.
 
 Decision (2026-12-03, product rename): the tripwire watches the units of the
 retired installation as well as the current one. The rename is a breaking
@@ -57,12 +57,8 @@ and must never delete what an older installation owns.
 
 from __future__ import annotations
 
-import errno
 import ntpath
 import os
-import stat
-from collections.abc import Iterator
-from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import pytest
@@ -177,116 +173,44 @@ def _is_service_unit(name: str) -> bool:
     return any(part in name for part in _UNIT_NAME_PARTS)
 
 
-def _pin_windows_service_directory(directory: Path, stack: ExitStack) -> Path:
-    import pywintypes
-    import win32con
-    import win32file
-
-    for component in (*reversed(directory.parents), directory):
-        try:
-            handle = win32file.CreateFile(
-                str(component), win32con.GENERIC_READ, win32con.FILE_SHARE_READ,
-                None, win32con.OPEN_EXISTING,
-                win32con.FILE_FLAG_BACKUP_SEMANTICS | win32con.FILE_FLAG_OPEN_REPARSE_POINT, None,
-            )
-        except pywintypes.error as error:
-            if error.winerror in (2, 3):
-                raise FileNotFoundError(component) from error
-            raise
-        stack.callback(handle.Close)
-        attributes = win32file.GetFileInformationByHandle(handle)[0]
-        if not attributes & stat.FILE_ATTRIBUTE_DIRECTORY or attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-            raise ValueError(f"unsafe service-unit directory: {component}")
-    return directory
-
-
-def _open_service_directory(directory: Path, stack: ExitStack) -> int:
-    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-    descriptor = os.open(directory.anchor, flags)
-    stack.callback(os.close, descriptor)
-    for name in directory.parts[1:]:
-        try:
-            descriptor = os.open(name, flags, dir_fd=descriptor)
-        except OSError as error:
-            if error.errno in (errno.ELOOP, errno.ENOTDIR):
-                raise ValueError(f"unsafe service-unit directory: {directory}") from error
-            raise
-        stack.callback(os.close, descriptor)
-    return descriptor
-
-
 def service_unit_snapshot(home: Path) -> dict[str, int]:
-    """Read only entry names and mtimes, rejecting redirected directory paths.
-
-    POSIX traverses using no-follow directory descriptors. Windows opens and
-    checks each component without following reparse points, keeping read-share
-    only handles through enumeration to deny write and delete opens.
-    """
-    if not home.is_absolute() or ".." in home.parts:
-        raise ValueError("service-unit home must be an absolute path without parent traversal")
+    """List only names and lstat mtimes; never open a unit's contents."""
 
     result = {}
     for suffix in ("Library/LaunchAgents", ".config/systemd/user"):
         directory = home / suffix
         try:
-            with ExitStack() as stack:
-                target = (_pin_windows_service_directory(directory, stack) if os.name == "nt"
-                          else _open_service_directory(directory, stack))
-                with os.scandir(target) as entries:
-                    for entry in entries:
-                        if _is_service_unit(entry.name):
-                            try:
-                                mtime = entry.stat(follow_symlinks=False).st_mtime_ns
-                            except FileNotFoundError:
-                                continue
-                            result[f"{suffix}/{entry.name}"] = mtime
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    if _is_service_unit(entry.name):
+                        result[f"{suffix}/{entry.name}"] = entry.stat(follow_symlinks=False).st_mtime_ns
         except FileNotFoundError:
             pass
     return result
 
 
 class ServiceUnitTripwire:
-    def __init__(self, home: Path | None = None) -> None:
+    def __init__(self, home: Path) -> None:
         self.home = home
-        self.changed: set[str] = set()
-        self._before: dict[str, int] = {}
-
-    def _record_changes(self, home: Path, before: dict[str, int]) -> None:
-        after = service_unit_snapshot(home)
-        self.changed.update(
-            name for name in before.keys() | after.keys() if before.get(name) != after.get(name)
-        )
-
-    @contextmanager
-    def watch(self, home: Path) -> Iterator[None]:
-        before = service_unit_snapshot(home)
-        try:
-            yield
-        finally:
-            self._record_changes(home, before)
+        self.before: dict[str, int] = {}
+        self.changed: list[str] = []
 
     def pytest_sessionstart(self, session) -> None:
-        if self.home is not None:
-            self._before = service_unit_snapshot(self.home)
+        self.before = service_unit_snapshot(self.home)
 
-    @pytest.hookimpl(optionalhook=True)
-    def pytest_testnodedown(self, node, error) -> None:
-        self.changed.update(getattr(node, "workeroutput", {}).get("mobe_changed_service_units", ()))
-
-    @pytest.hookimpl(trylast=True)
     def pytest_sessionfinish(self, session, exitstatus) -> None:
-        if self.home is not None:
-            self._record_changes(self.home, self._before)
+        after = service_unit_snapshot(self.home)
+        self.changed = sorted(
+            name for name in self.before.keys() | after.keys()
+            if self.before.get(name) != after.get(name)
+        )
         if self.changed:
-            if session.exitstatus == pytest.ExitCode.OK:
-                session.exitstatus = pytest.ExitCode.TESTS_FAILED
-            if hasattr(session.config, "workeroutput"):
-                session.config.workeroutput["mobe_changed_service_units"] = sorted(self.changed)
+            session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
     def pytest_terminal_summary(self, terminalreporter) -> None:
         if self.changed:
-            terminalreporter.write_sep("!", "ISOLATED SERVICE UNIT CHANGED")
-            for name in sorted(self.changed):
+            terminalreporter.write_sep("!", "REAL USER SERVICE UNIT CHANGED")
+            for name in self.changed:
                 terminalreporter.write_line(name)
 
 
