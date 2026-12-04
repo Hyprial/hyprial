@@ -17,14 +17,14 @@ import urllib.request
 
 import pytest
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui import worktree as auto_worktree
-from mobe.shell.impl.gui.backend.admission import SourceAdmission
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.install import dev_source
-from mobe.shell.impl.gui.install import launch as target_launch
-from mobe.shell.impl.gui.install import resources
-from mobe.shell.impl.gui.project import GuiProject
+from mobe.gui import launcher
+from mobe.gui import worktree as auto_worktree
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.errors import GuiError
+from mobe.gui.install import dev_source
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install import resources
+from mobe.gui.project import GuiProject
 
 
 def _assets(
@@ -161,7 +161,7 @@ def test_normal_installed_assets_use_the_python_host_without_node(
         sys.executable,
         "-P",
         "-m",
-        "mobe.shell.impl.gui.host",
+        "mobe.gui.host",
         "serve",
     )
     assert plan.project.node == ""
@@ -712,7 +712,7 @@ def test_installed_host_serves_verified_assets_and_answers_unserved_api_paths_wi
         [
             sys.executable,
             "-m",
-            "mobe.shell.impl.gui.host",
+            "mobe.gui.host",
             "serve",
             "--root",
             str(root),

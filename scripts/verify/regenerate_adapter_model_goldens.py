@@ -18,9 +18,9 @@ sys.path.insert(0, str(ROOT))
 from tests.daemon.desired_state.compat import BASE, base_runtime  # noqa: E402
 from tests.daemon.desired_state.test_adapter_model import legacy_document  # noqa: E402
 from tests.daemon.desired_state.test_adapter_rollback import seed_agent_pins  # noqa: E402
-from mobe.daemon.impl.adapters.rollback import downgrade_adapter_state  # noqa: E402
-from mobe.daemon.impl.desired_state import DesiredStateStore  # noqa: E402
-from mobe.daemon.impl.state_db import StateDatabase  # noqa: E402
+from mobe.core.edge.adapters.platform.rollback import downgrade_adapter_state  # noqa: E402
+from mobe.core.runtime.agent.desired_state import DesiredStateStore  # noqa: E402
+from mobe.core.app.state_db import StateDatabase  # noqa: E402
 from mobe.kernel import DesiredStateError  # noqa: E402
 
 

@@ -59,15 +59,15 @@ MANIFEST = Path(__file__).resolve().parents[4] / 'tests/supervision_exemptions.j
 #: owner of every non-Lark running row and were deleted with their audit.
 #: Verified by reading the source: removed site, not a scanner blind spot.
 NAMED_BY_THE_STANDARD = (
-    ("src/mobe/daemon/impl/processes/supervisor.py", "_start_timeout_seconds"),
-    ("src/mobe/daemon/impl/harnesses/actor/actor.py", "start_timeout_seconds"),
-    ("src/mobe/daemon/impl/harnesses/actor/behaviors/lifecycle.py", "_starts_in_flight"),
-    ("src/mobe/daemon/impl/harnesses/actor/behaviors/delivery/__init__.py", "_on_start_timeout"),
-    ("src/mobe/daemon/impl/harnesses/runtime/ports.py", "HarnessStartTimerElapsedCommand"),
-    ("src/mobe/daemon/impl/adapters/lark/worker/process.py", "startup_timeout"),
-    ("src/mobe/shell/impl/cli/commands/common/support.py", "DAEMON_START_HARD_CAP_SECONDS"),
-    ("src/mobe/shell/impl/cli/commands/common/support.py", "DAEMON_START_IDLE_BUDGET_SECONDS"),
-    ("src/mobe/shell/impl/cli/commands/common/daemon_start.py", "ready_timeout"),
+    ("src/mobe/core/app/processes/supervisor.py", "_start_timeout_seconds"),
+    ("src/mobe/core/runtime/harness/actor/actor.py", "start_timeout_seconds"),
+    ("src/mobe/core/runtime/harness/actor/behaviors/lifecycle.py", "_starts_in_flight"),
+    ("src/mobe/core/runtime/harness/actor/behaviors/delivery/__init__.py", "_on_start_timeout"),
+    ("src/mobe/core/runtime/harness/runtime/ports.py", "HarnessStartTimerElapsedCommand"),
+    ("src/mobe/core/edge/adapters/platform/lark/worker/process.py", "startup_timeout"),
+    ("src/mobe/cli/commands/common/support.py", "DAEMON_START_HARD_CAP_SECONDS"),
+    ("src/mobe/cli/commands/common/support.py", "DAEMON_START_IDLE_BUDGET_SECONDS"),
+    ("src/mobe/cli/commands/common/daemon_start.py", "ready_timeout"),
 )
 
 
@@ -140,10 +140,10 @@ def test_the_managed_sites_are_a_larger_set_than_the_hand_written_five() -> None
     # in that module.  Verified by reading the source: removed site, not a
     # scanner blind spot (the other four modules still report).
     hand_written = {
-        "src/mobe/daemon/impl/processes/supervisor.py",
-        "src/mobe/daemon/impl/harnesses/actor/actor.py",
-        "src/mobe/daemon/impl/adapters/lark/worker/process.py",
-        "src/mobe/shell/impl/cli/commands/common/support.py",
+        "src/mobe/core/app/processes/supervisor.py",
+        "src/mobe/core/runtime/harness/actor/actor.py",
+        "src/mobe/core/edge/adapters/platform/lark/worker/process.py",
+        "src/mobe/cli/commands/common/support.py",
     }
     assert hand_written <= modules, "a hand-named module vanished from the scan"
     assert len(modules) > len(hand_written), (
@@ -290,7 +290,7 @@ def test_retry_backoff_is_reported_separately_and_never_manifested() -> None:
 
 def test_update_probe_retry_is_registered_as_non_supervision_retry() -> None:
     tier_two = {finding.key for finding in scan_retry_backoff(SRC)}
-    assert ("src/mobe/daemon/impl/updates/installation.py", "LS_REMOTE_RETRY_COUNT") in tier_two
+    assert ("src/mobe/core/app/updates/installation.py", "LS_REMOTE_RETRY_COUNT") in tier_two
 
 
 def test_core_defines_the_capabilities_and_is_therefore_exempt(tmp_path: Path) -> None:
@@ -300,7 +300,7 @@ def test_core_defines_the_capabilities_and_is_therefore_exempt(tmp_path: Path) -
     assert owned_symbols(tmp_path) == set()
 
     _write(tmp_path, "daemon/impl/api.py", "START_TIMEOUT_SECONDS = 5.0\n")
-    assert owned_symbols(tmp_path) == {("src/mobe/daemon/impl/api.py", "START_TIMEOUT_SECONDS")}
+    assert owned_symbols(tmp_path) == {("src/mobe/core/app/api.py", "START_TIMEOUT_SECONDS")}
 
 
 def test_findings_are_keyed_without_line_numbers() -> None:

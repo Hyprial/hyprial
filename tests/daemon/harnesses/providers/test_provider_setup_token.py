@@ -9,9 +9,9 @@ from typer.testing import CliRunner
 
 from mobe.identity import AgentSecretStore, resolve_agent_secrets
 from mobe.kernel import DaemonRequestError
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
 from tests.daemon.harnesses.providers.test_daemon_provider_login import provider_app as provider_app
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 

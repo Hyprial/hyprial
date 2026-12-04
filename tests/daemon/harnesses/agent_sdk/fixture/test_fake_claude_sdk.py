@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import (
+from mobe.core.edge.adapters.harness.agent_sdk import (
     IsolatedAgentSdkClient,
     sdk_worker_command,
 )

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark import HarnessReceipt, LarkAdapter, LarkInboundMessage, LarkStateStore
-from mobe.daemon.impl.adapters.lark.worker import daemon_link as worker
+from mobe.core.edge.adapters.platform.lark import HarnessReceipt, LarkAdapter, LarkInboundMessage, LarkStateStore
+from mobe.core.edge.adapters.platform.lark.worker import daemon_link as worker
 from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError
 
 

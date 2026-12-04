@@ -5,12 +5,12 @@ import os
 
 import pytest
 
-from mobe.daemon.impl.configuration.ownership import (
+from mobe.core.app.configuration.ownership import (
     DaemonOwnershipBusy,
     DaemonStateOwnershipFence,
 )
-from mobe.daemon.impl.onboarding.records import BootstrapRecord
-from mobe.daemon.impl.onboarding.runtime import (
+from mobe.core.app.onboarding.records import BootstrapRecord
+from mobe.core.app.onboarding.runtime import (
     BOOTSTRAP_OPERATION_CONFLICT,
     BOOTSTRAP_PHASE_INVALID,
     BOOTSTRAP_PROMOTION_CONFLICT,
@@ -18,7 +18,7 @@ from mobe.daemon.impl.onboarding.runtime import (
     BootstrapError,
     BootstrapRuntime,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     CallContext,
     OnboardingStateError,
     Surface,

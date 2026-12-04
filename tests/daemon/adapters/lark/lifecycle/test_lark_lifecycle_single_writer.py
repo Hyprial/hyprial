@@ -18,9 +18,9 @@ import inspect
 from pathlib import Path
 import textwrap
 
-from mobe.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.edge.adapters.platform.lark.runtime.effects import _ProcessEffects
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.app.application import DaemonApplication
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[5] / 'src/mobe'

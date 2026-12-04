@@ -3,8 +3,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.adapters.lark import LarkStateStore
-from mobe.daemon.impl.adapters.lark.state.records import IDENTITIES_SCHEMA_VERSION, STATE_SCHEMA_VERSION
+from mobe.core.edge.adapters.platform.lark import LarkStateStore
+from mobe.core.edge.adapters.platform.lark.state.records import IDENTITIES_SCHEMA_VERSION, STATE_SCHEMA_VERSION
 
 
 

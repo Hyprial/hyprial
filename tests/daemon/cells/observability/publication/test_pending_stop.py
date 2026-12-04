@@ -5,8 +5,8 @@ import threading
 import pytest
 
 from tests.daemon.cells.observability.mount.test_mount import composed as composed, registered, settle
-from mobe.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleState
-from mobe.daemon.impl.cells.observability.model import RunFacts
+from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleState
+from mobe.core.domain.cells.observability.model import RunFacts
 from mobe.kernel import PortAdmission
 
 

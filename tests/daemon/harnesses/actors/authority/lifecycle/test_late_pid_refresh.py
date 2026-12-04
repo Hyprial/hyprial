@@ -17,14 +17,14 @@ from __future__ import annotations
 import time
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessTimerCompleted,
     HarnessTimerElapsedCommand,
 )
-from mobe.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
+from mobe.core.app.processes.orphan_processes import OrphanProcessRegistry
 
 from ..support import (
     _Launcher,
@@ -121,7 +121,7 @@ def test_late_pid_backfills_through_authority_lane(tmp_path, actor_host) -> None
     ``_call → _execute → registry`` stays pinned end to end.
     """
 
-    from mobe.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
+    from mobe.core.app.processes.orphan_processes import OrphanProcessAuthority
 
     authority = OrphanProcessAuthority(
         tmp_path / "orphan-processes.json", identity_reader=lambda _pid: None, actor_host=actor_host

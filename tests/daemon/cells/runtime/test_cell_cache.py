@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from mobe.daemon.impl.cells.runtime.cache import CellCache
+from mobe.core.domain.cells.model import Cell, CellBinding, CellScope
+from mobe.core.domain.cells.runtime.cache import CellCache
 from mobe.kernel import keyed_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (

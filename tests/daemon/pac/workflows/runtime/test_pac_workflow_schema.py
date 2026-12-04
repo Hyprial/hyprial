@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from mobe.daemon.impl.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
+from mobe.core.domain.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
 
 
 def document(**changes):

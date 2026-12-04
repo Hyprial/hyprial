@@ -3,7 +3,7 @@
 - 日期：2026-10-14
 - 段：设计（claude / claude-opus-5-5）
 - 设计依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §3.2、§4.1、§4.5、§4.6、§5.3、§5.6、§6、§14
-- 缝：`src/mobe/daemon/impl/links/ports.py`（WP0）。本包只调用 `LinkGate.sender_known` 与 `LinkGate.admit_dispatch`，不调用 `admit_send`、`settle_hint`，不 import `links.service` / `links.store` / `links.policy`。
+- 缝：`src/mobe/core/app/links/ports.py`（WP0）。本包只调用 `LinkGate.sender_known` 与 `LinkGate.admit_dispatch`，不调用 `admit_send`、`settle_hint`，不 import `links.service` / `links.store` / `links.policy`。
 - 分支：`wp4/send-links`，PR 目标 `refactor/org-structure-constrain`。
 - 基线（2026-10-14，本 worktree）：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/links tests/daemon/inbox/admission tests/daemon/delivery/message/test_message_pending_wait.py tests/daemon/delivery/terminal/test_delivery_terminal_state.py -q` → `63 passed`。
 
@@ -55,7 +55,7 @@ dispatch 处另有两条只在 dispatch 生效的豁免：
 
 ## 2. 改哪些文件
 
-所有路径相对 `src/mobe/daemon/impl/`。行数是 2026-10-14 的现值；"直接文件"按结构门计（含 `__init__.py`、json）。
+所有路径相对 `src/mobe/core/app/`。行数是 2026-10-14 的现值；"直接文件"按结构门计（含 `__init__.py`、json）。
 
 ### 2.1 `dispatch/admission.py`（93 行 → 约 230 行）：槽与判定
 
@@ -69,7 +69,7 @@ dispatch 处另有两条只在 dispatch 生效的豁免：
   - `bound: bool` 只读属性。
   - `ingress_refusal(self, *, sender, recipient, intent) -> str | None`：不受管辖返回 None，不调 gate。未绑定返回 None，并记 `warn daemon link.gate_unbound`（按 recipient 限频，每个 recipient 每 60 s 最多一条）。gate 抛异常返回 None，记 `warn daemon link.gate_error`（带 `stage="ingress"`）。`sender_known` 返回 False 时返回 `ipc_errors.LINK_UNKNOWN`。
   - `dispatch_admitted(self, *, sender, recipient, intent, message_id, now_ms, hook_request: bool) -> bool`：不受管辖、`hook_request`、`intent == "reply"` 返回 True，不调 gate。未绑定返回 False，记 `link.gate_unbound`。gate 抛异常返回 False，记 `link.gate_error`（`stage="dispatch"`）。否则返回 `admit_dispatch(...)` 的结果。每个 message_id 第一次被拦时记一次 `info daemon dispatch.link_held`，带 recipient、sender、messageId；由拦到放时记一次 `info daemon dispatch.link_admitted`，带 `heldMs`。这份去重表有上限（4096 项，超出按插入序淘汰），不进持久层。
-- 只 import `mobe.kernel`、`mobe.daemon.impl.links.ports`（`LinkGate`）、`dispatch.identity`。不 import inbox（`inbox/service` 要 import 本模块，反过来会成环）。
+- 只 import `mobe.kernel`、`mobe.core.app.links.ports`（`LinkGate`）、`dispatch.identity`。不 import inbox（`inbox/service` 要 import 本模块，反过来会成环）。
 
 ### 2.2 缺省行为（未注入 LinkGate）与论证
 
@@ -222,7 +222,7 @@ self._link_admission = LinkAdmission(logger=self._logger)
 
 | # | 路径 | 测什么 | 先红时的失败形状 |
 | --- | --- | --- | --- |
-| T1 | `tests/daemon/links/admission/test_link_admission_slot.py::test_fakes_satisfy_the_runtime_checkable_protocol` | `isinstance(ScriptedLinkGate(), LinkGate)` 与 `isinstance(PermissiveLinkGate(), LinkGate)` 为 True；一个只实现 `sender_known` 的对象为 False；`LinkAdmission().bind(<后者>)` 抛 `TypeError` | `ImportError: cannot import name 'LinkAdmission' from 'mobe.daemon.impl.dispatch.admission'` |
+| T1 | `tests/daemon/links/admission/test_link_admission_slot.py::test_fakes_satisfy_the_runtime_checkable_protocol` | `isinstance(ScriptedLinkGate(), LinkGate)` 与 `isinstance(PermissiveLinkGate(), LinkGate)` 为 True；一个只实现 `sender_known` 的对象为 False；`LinkAdmission().bind(<后者>)` 抛 `TypeError` | `ImportError: cannot import name 'LinkAdmission' from 'mobe.core.domain.messaging.dispatch.admission'` |
 | T2 | 同文件 `::test_link_governed_matrix` | 参数化：agent→agent True；`user:<owner>`→agent、`adapter:lark:x`→agent、`channel:lark:x`→agent、`system:mobe:n`→agent、`dispatch-coordinator`→agent、`_turn-hooks`→agent、agent→自己、agent→`user:o`、`intent="system"` 均为 False | `ImportError`（`link_governed` 不存在） |
 | T3 | 同文件 `::test_unbound_slot_defaults` | 未绑定：受管辖消息的 `ingress_refusal` 为 None、`dispatch_admitted` 为 False；不受管辖消息的 `dispatch_admitted` 为 True；记录到的日志含 `link.gate_unbound`，同一 recipient 连续 10 次只记 1 条 | `ImportError` |
 | T4 | 同文件 `::test_gate_errors_hold_but_never_refuse` | `raise_on={"sender_known","admit_dispatch"}`：ingress 返回 None，dispatch 返回 False，各记一条 `link.gate_error`，`stage` 分别为 ingress、dispatch | `ImportError` |
@@ -250,8 +250,8 @@ T13 补充（不是新用例，是对现有测试的约束）：WP4 的缺省会
 2. 全量：`uv run --with libcst==1.9.0 pytest tests/` 退出码 0。
 3. `uv run ruff check .` 退出码 0。
 4. 结构门：`uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py` 退出码 0。
-5. 缝未改：`git diff --quiet origin/refactor/org-structure-constrain -- src/mobe/daemon/impl/links/` 退出码 0。
-6. 只经协议与 links 交互：`git grep -nE "links\.(service|store|policy|model|controller)" -- src/mobe/daemon/impl/{dispatch,inbox,runtime,application}` 无输出；`git grep -n "admit_send\|settle_hint" -- src/mobe/daemon/impl/dispatch src/mobe/daemon/impl/runtime src/mobe/daemon/impl/inbox/service` 无输出。
+5. 缝未改：`git diff --quiet origin/refactor/org-structure-constrain -- src/mobe/core/app/links/` 退出码 0。
+6. 只经协议与 links 交互：`git grep -nE "links\.(service|store|policy|model|controller)" -- src/mobe/core/app/{dispatch,inbox,runtime,application}` 无输出；`git grep -n "admit_send\|settle_hint" -- src/mobe/core/domain/messaging/dispatch src/mobe/core/app/runtime src/mobe/core/domain/messaging/inbox/service` 无输出。
 7. 无旁路缺省：`git grep -n "link_admission or LinkAdmission(" -- src/` 恰好 2 行（`inbox/service/core.py`、`runtime/bridge.py`）；`git grep -n "_link_admission is None" -- src/` 无输出；T12 与 T17 通过。
 8. 先红证据：PR 正文的 E2 节对 T1、T6、T10、T12、T13、T15、T16 各贴一段改动前的 pytest 失败输出，失败形状与 §3.2 表中一致。
 9. 现有测试改动只做绑定：`git diff origin/refactor/org-structure-constrain --stat -- tests/ ':!tests/daemon/links/admission' ':!tests/support/links'` 列出的每个文件，其 diff 只包含 `PermissiveLinkGate` 的 import 与 `bind(` / `link_admission=` 行（评审逐文件核对）。

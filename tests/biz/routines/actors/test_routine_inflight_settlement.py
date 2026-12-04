@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from mobe.biz.impl.routine.execution.source import SourceTask
-from mobe.biz.impl.routine.contracts.ports import RoutineTimerCompleted
-from mobe.daemon.impl.application.actors.routines import _RoutinesMixin
+from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.core.domain.pac.routine.execution.source import SourceTask
+from mobe.core.domain.pac.routine.contracts.ports import RoutineTimerCompleted
+from mobe.core.app.application.actors.routines import _RoutinesMixin
 from tests.biz.routines.actors.test_routine_actor_registry import (
     Alarm,
     Clock,
@@ -117,7 +117,7 @@ def test_settling_one_source_task_keeps_other_running_record(case):
 
 
 def test_status_only_poll_preserves_consecutive_source_errors(case, monkeypatch):
-    from mobe.biz.impl.routine.execution.source import SourceTransientError
+    from mobe.core.domain.pac.routine.execution.source import SourceTransientError
 
     start(case, VALID)
 
@@ -183,10 +183,10 @@ def test_settlement_survives_restart_with_paused_dirty_record(case, tmp_path, te
 
 @pytest.mark.parametrize("exit_path", ["completed", "failed", "timeout", "cancelled"])
 def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
-    from mobe.biz.impl.routine.execution.pac_dispatch import PacRoutineDispatch
-    from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.routine.execution.pac_dispatch import PacRoutineDispatch
+    from mobe.core.domain.pac.graphs.reactor import PacReactor
+    from mobe.core.domain.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     clock = Clock()
     actor = "agent:o:n:duty"

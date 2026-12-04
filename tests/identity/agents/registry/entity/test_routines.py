@@ -3,10 +3,10 @@
 from __future__ import annotations
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.dispatch.matrix import meets_tier
-from mobe.daemon.impl.harnesses.capabilities import declare as _declare
-from mobe.identity.impl.agents.runtime.capabilities import runtime_capabilities
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.messaging.dispatch.matrix import meets_tier
+from mobe.core.runtime.harness.capabilities import declare as _declare
+from mobe.core.domain.cells.kinds.agent.runtime.capabilities import runtime_capabilities
 from mobe.kernel import tier_for_model
 
 from .support import (
@@ -84,7 +84,7 @@ def test_pac_lifecycle_agent_creation_seam_gets_no_default_routine(
 def test_agent_create_rolls_back_when_default_routine_registration_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.biz.impl.routine.execution.service import RoutineServiceError
+    from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
 
     app = application(tmp_path)
     enable_routines(app, tmp_path)
@@ -193,7 +193,7 @@ def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
     assert changed["name"] == name
     assert after["actor"] == address(app, "foo")
     assert after["actorOwnership"] == "borrowed"
-    from mobe.biz.impl.routine.storage.store import RoutineStore
+    from mobe.core.domain.pac.routine.storage.store import RoutineStore
     import yaml
 
     store = RoutineStore(tmp_path / "routines.sqlite3")
@@ -380,7 +380,7 @@ def test_capmx_unknown_session_harness_preserves_unknown_support():
 
 
 def test_capmx_application_supplies_native_capability_declarer(tmp_path, monkeypatch):
-    from mobe.daemon.impl.harnesses import capabilities as capability_provider
+    from mobe.core.runtime.harness import capabilities as capability_provider
 
     native_declare = capability_provider.declare
     calls = []
@@ -406,7 +406,7 @@ def test_capmx_application_supplies_native_capability_declarer(tmp_path, monkeyp
 
 
 def test_capmx_application_declaration_failure_does_not_create_identity(tmp_path, monkeypatch):
-    from mobe.daemon.impl.harnesses import capabilities as capability_provider
+    from mobe.core.runtime.harness import capabilities as capability_provider
 
     error = RuntimeError("synthetic capability declaration failure")
 
@@ -429,7 +429,7 @@ def test_capmx_capabilities_are_json_not_stringified(tmp_path):
             "nested": {"tools": ["send", True]}}
     app.handle("agent.create", {"name": "foo", "capabilities": caps})
     assert app.agents.require("foo").capabilities == caps
-    from mobe.identity.impl.agents import normalize_capabilities, AgentError
+    from mobe.core.domain.cells.kinds.agent import normalize_capabilities, AgentError
     for invalid in ({"bad": object()}, {"bad": float("nan")}, {1: "bad"}):
         with pytest.raises(AgentError):
             normalize_capabilities(invalid)

@@ -46,8 +46,8 @@ for name in files:
 print(json.dumps({"version": "fake", "generalDiagnostics": diagnostics}))
 sys.exit(1 if diagnostics else 0)
 '''
-A = "src/mobe/daemon/impl/probe.py"
-B = "src/mobe/daemon/impl/added.py"
+A = "src/mobe/core/app/probe.py"
+B = "src/mobe/core/app/added.py"
 SEAM = "src/mobe/kernel/impl/manysys/probe.py"
 OLD_PLATFORM = "src/mobe/kernel/impl/platform/probe.py"
 OLD_OWNED_PROCESS = "src/mobe/kernel/impl/processes/owned_process.py"

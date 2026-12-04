@@ -8,12 +8,12 @@ from typing import Any
 
 import pytest
 
-from mobe.shell.impl.cli.commands.daemon.top import _render_top
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.status import build_actor_status_snapshot
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.daemon.top import _render_top
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.status import build_actor_status_snapshot
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 OWNER = "op"

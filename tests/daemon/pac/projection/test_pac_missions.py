@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.pac.views import missions
+from mobe.core.domain.pac.views import missions
 
 
 def mission_text(item_id: str = "M-owner-0001", status: str = "done", pacs: str = "[wf-a]") -> str:

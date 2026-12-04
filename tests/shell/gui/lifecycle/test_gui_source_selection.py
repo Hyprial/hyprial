@@ -13,12 +13,12 @@ import tempfile
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui import worktree as auto_worktree
-from mobe.shell.impl.gui.install import launch as target_launch
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.gui import launcher
+from mobe.gui import worktree as auto_worktree
+from mobe.gui.install import launch as target_launch
+from mobe.gui.errors import GuiError
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 from .test_gui_launcher import (
     FakeProcess,

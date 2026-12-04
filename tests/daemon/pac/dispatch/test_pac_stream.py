@@ -8,7 +8,7 @@ import signal
 import subprocess
 import sys
 
-from mobe.daemon.impl.pac.graphs.events import OutputWatch, follow_lifetime
+from mobe.core.domain.pac.graphs.events import OutputWatch, follow_lifetime
 
 
 def test_idle_pipe_eof_is_observed_without_writing_a_heartbeat():
@@ -57,7 +57,7 @@ def test_follow_overrides_ignored_signals_and_restores_parent_policy(monkeypatch
 def test_broken_pipe_does_not_fail_again_during_interpreter_flush():
     program = '''
 import sys
-from mobe.daemon.impl.pac.graphs.events import silence_broken_pipe
+from mobe.core.domain.pac.graphs.events import silence_broken_pipe
 print("ready", flush=True)
 sys.stdin.readline()
 try:

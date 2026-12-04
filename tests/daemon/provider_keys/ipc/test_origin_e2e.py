@@ -29,7 +29,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import api
+from mobe.core.edge.adapters.provider.provider_key_management import api
 from mobe.kernel import daemon_request_once, ipc_errors
 
 from tests.integration.request_http.conftest import (  # noqa: F401
@@ -47,9 +47,9 @@ _SITECUSTOMIZE = textwrap.dedent(
     """Extend the frozen registry with one origin probe inside the test subprocesses."""
     from functools import partial
 
-    from mobe.daemon.impl.provider_keys.ipc import preauthorize
-    from mobe.daemon.impl.request_catalog import registry as _registry
-    import mobe.daemon.impl.request_catalog as _package
+    from mobe.core.edge.adapters.provider.provider_key_management.ipc import preauthorize
+    from mobe.core.edge.api.request_catalog import registry as _registry
+    import mobe.core.edge.api.request_catalog as _package
     from mobe.kernel import IdempotencySpec, MethodError, MethodSpec, ipc_errors
 
     _NAME = "synthetic.pkOriginProbe"

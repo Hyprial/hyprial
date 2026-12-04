@@ -10,11 +10,11 @@ import pytest
 from typer.testing import CliRunner
 
 import mobe.daemon as _daemon_public
-import mobe.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.core.app.daemon_wiring.onboarding.launch as _wiring_launch
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.daemon.commands as _daemon_commands
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -150,7 +150,7 @@ def test_ownerless_daemon_run_refuses_a_stale_expected_identity_generation(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     from mobe.identity import EXPECTED_IDENTITY_GENERATION_ENV
-    from mobe.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
+    from mobe.core.app.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
 
     _isolate_services(monkeypatch, tmp_path)
     monkeypatch.setenv(EXPECTED_IDENTITY_GENERATION_ENV, "5")
@@ -184,7 +184,7 @@ def test_ownerless_daemon_run_hands_the_loop_a_log_stamp_binder(
 
 
 def test_package_exports_no_terminal_login() -> None:
-    import mobe.shell.impl.daemon_wiring.onboarding as onboarding
+    import mobe.core.app.daemon_wiring.onboarding as onboarding
 
     assert "launch_bootstrap_daemon" not in onboarding.__all__
     assert not hasattr(onboarding, "launch_bootstrap_daemon")

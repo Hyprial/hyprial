@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.conversations.groups import GroupLog
+from mobe.core.domain.messaging.conversations.groups import GroupLog
 from mobe.kernel import is_group_id_segment
 from tests.daemon.conversations.group_requests.group_request_support import (
     OWNER,
@@ -173,6 +173,6 @@ def test_an_unwritable_document_is_daemon_unavailable(golden_daemon, monkeypatch
 
 
 def _placement(booted):  # type: ignore[no-untyped-def]
-    from mobe.daemon.impl.composition.conversations.placement import OwnerHomeGroupPlacement
+    from mobe.core.app.composition.conversations.placement import OwnerHomeGroupPlacement
 
     return OwnerHomeGroupPlacement(booted.app._conversation_placement, OWNER)

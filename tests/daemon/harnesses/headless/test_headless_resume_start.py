@@ -21,12 +21,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     resolve_agent_runtime_context,
 )
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.composition.cells import close_cell_runtime
-from mobe.daemon.impl.transfer.archive.session_files import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.app.composition.cells import close_cell_runtime
+from mobe.core.engine.transfer.archive.session_files import (
     claude_project_dir_name,
     pi_session_dir_name,
 )

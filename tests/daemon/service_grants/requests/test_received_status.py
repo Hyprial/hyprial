@@ -9,13 +9,13 @@ from typing import Any, Iterator
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.desired_state import ServiceGrantOrigin
-from mobe.daemon.impl.service_grants import ServiceGrantService
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer
-from mobe.daemon.impl.service_grants.consumer.keys import entry_id_for_grant, entry_path
-from mobe.daemon.impl.service_grants.ipc import build_service
+from mobe.core.runtime.agent.desired_state import ServiceGrantOrigin
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer
+from mobe.core.domain.cells.service_grants.consumer.keys import entry_id_for_grant, entry_path
+from mobe.core.domain.cells.service_grants.ipc import build_service
 from mobe.identity import DeviceRecord, write_device_record
-from mobe.shell.impl.cli.commands.service import commands, grants as cli_grants
+from mobe.cli.commands.service import commands, grants as cli_grants
 from tests.daemon.service_connect.support import FakeController, FakeStatePort
 from tests.daemon.service_grants.consumer.support import (
     ORG,

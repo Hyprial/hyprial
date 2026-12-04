@@ -6,7 +6,7 @@ import socket
 import time
 import unittest
 
-from mobe.daemon.impl.transport import (
+from mobe.core.edge.adapters.transport.transport import (
     KeySpace,
     LivelinessDirectory,
     ZenohConfig,

@@ -20,25 +20,25 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.application.netendpoints.endpoints as netendpoints_module
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.forwarding_config import (
+import mobe.core.app.application.netendpoints.endpoints as netendpoints_module
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.forwarding_config import (
     AutomaticForwarding,
     ForwardingConfigurationError,
     ForwardingPolicy,
     automatic_forwarding,
     forwarding_policy,
 )
-from mobe.daemon.impl.network.tailcat import BINARY_ENV
-from mobe.identity.impl.device import (
+from mobe.core.edge.adapters.transport.network.tailcat import BINARY_ENV
+from mobe.core.domain.cells.kinds.user.device import (
     DeviceRecord,
     device_key_path,
     write_device_record,
 )
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
-from mobe.shell.impl.daemon_wiring import usage_factory
+from mobe.core.app.daemon_wiring import usage_factory
 
 _OPENED: list[DaemonApplication] = []
 
@@ -244,7 +244,7 @@ def test_a_damaged_setting_refuses_rather_than_falling_back_to_auto(
 
 
 def test_the_writer_keeps_unrelated_settings(tmp_path) -> None:
-    from mobe.daemon.impl.forwarding_config import write_forwarding_mode
+    from mobe.core.app.forwarding_config import write_forwarding_mode
 
     home = tmp_path / "home"
     _settings(home, {"owner": "o", "autoUpgrade": True, "forwarding": {"x": 1}})
@@ -267,7 +267,7 @@ def test_the_writer_keeps_unrelated_settings(tmp_path) -> None:
 def test_config_set_forwarding_mode(tmp_path, monkeypatch) -> None:
     from typer.testing import CliRunner
 
-    import mobe.shell.impl.cli.runtime.entry as cli
+    import mobe.cli.runtime.entry as cli
 
     home = tmp_path / "home"
     _settings(home, {"owner": "o"})
@@ -381,7 +381,7 @@ def test_automatic_resolution_refuses_loopback_tcp_on_posix(tmp_path, monkeypatc
 
 
 def test_automatic_resolution_accepts_loopback_tcp_on_windows(tmp_path, monkeypatch) -> None:
-    import mobe.daemon.impl.forwarding.policy as policy
+    import mobe.core.edge.services.forwarding.policy as policy
     gate_calls = []
     monkeypatch.setattr(
         policy, 'loopback_inbound_supported', lambda: gate_calls.append(True) or True
@@ -507,7 +507,7 @@ def test_private_listener_failure_does_not_fall_back_to_tcp(tmp_path, monkeypatc
 class _RebindingPlan(_Plan):
     def environment(self, target: str) -> dict[str, str]:
         environment = super().environment(target)
-        from mobe.daemon.impl.forwarding.policy import inbound_listener_from_target
+        from mobe.core.edge.services.forwarding.policy import inbound_listener_from_target
         environment.update({
             'MOBE_FORWARDING_INBOUND_TARGET': target,
             'MOBE_ZENOH_LISTEN': inbound_listener_from_target(target),
@@ -520,9 +520,9 @@ def test_a_re_picked_port_rebuilds_the_sidecar_target_from_the_listener(
 ):
     from types import SimpleNamespace
 
-    import mobe.daemon.impl.application.wiring.transport as transport_module
-    import mobe.daemon.impl.forwarding.membership.migration as migration_module
-    import mobe.daemon.impl.forwarding.membership.settings as settings_module
+    import mobe.core.app.application.wiring.transport as transport_module
+    import mobe.core.edge.services.forwarding.membership.migration as migration_module
+    import mobe.core.edge.services.forwarding.membership.settings as settings_module
 
     plan = _RebindingPlan()
     app = _constructed(tmp_path, monkeypatch, None, plan)
@@ -621,7 +621,7 @@ def test_auto_end_to_end_launches_the_sidecar_at_the_bound_port_and_dials_its_pe
     assert ups and ups[0]['inboundTarget'] == 'unix:' + loopback.removeprefix('unixsock-stream/')
     assert ups[0]["keyFile"] == str(device_key_path(home))
 
-    from mobe.daemon.impl.forwarding.slots import slot_endpoints
+    from mobe.core.edge.services.forwarding.slots import slot_endpoints
 
     # The session dials the FIXED slot set, which never changes as peers
     # bind (no restart); that the zenoh connect set holds the slots is the

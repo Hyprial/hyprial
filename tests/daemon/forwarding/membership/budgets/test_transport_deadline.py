@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.ipc import server
+from mobe.core.edge.api.ipc import server
 from mobe.kernel import MEMBERSHIP_BUDGETS, MEMBERSHIP_REPLY_MARGIN_SECONDS
 
 
@@ -68,7 +68,7 @@ def test_explicit_join_wait_reaches_socket_without_default_cap(monkeypatch, tmp_
 
     from mobe.kernel.impl.ipc import client
     from mobe.kernel.impl.manysys.ipc import posix as local_ipc_posix
-    from mobe.shell.impl.invites.join import request_join
+    from mobe.core.app.invites.join import request_join
 
     if override is None:
         monkeypatch.delenv("MOBE_IPC_ROUNDTRIP_SECONDS", raising=False)

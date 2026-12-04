@@ -4,11 +4,11 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.composition.actors import ActorHostRegistry
-from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.engine import AdmissionResult
 from mobe.kernel import ActorCell
-from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
-from mobe.daemon.impl.network.routing.session_route_coordinator import (
+from mobe.core.engine.effects import EffectCompleted
+from mobe.core.edge.adapters.transport.network.routing.session_route_coordinator import (
     SessionRouteCoordinator,
     SessionRouteKind,
 )

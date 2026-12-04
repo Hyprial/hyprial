@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.ipc import server as ipc_server
-from mobe.daemon.impl.application import (
+from mobe.core.edge.api.ipc import server as ipc_server
+from mobe.core.app.application import (
     DaemonApplication,
     _LocalPresence,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
@@ -25,7 +25,7 @@ from mobe.daemon.impl.inbox import (
 )
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 from tests.support.runtime.environment import UNIT_USER_ID

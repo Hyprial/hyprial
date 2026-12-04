@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
 
 
 def test_expect_version_mismatch_is_stale_write_and_keeps_content(orgfs_impl) -> None:

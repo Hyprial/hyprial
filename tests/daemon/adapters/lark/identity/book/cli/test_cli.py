@@ -4,14 +4,14 @@ import json
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-from mobe.daemon.impl.adapters.lark import Identity, LarkStateStore
+from mobe.core.edge.adapters.platform.lark import Identity, LarkStateStore
 
 from ..support import (
     FakeCollectionGateway,
     _cli_env,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_cli_list_find_round_trip(
@@ -79,7 +79,7 @@ def test_cli_sync_runs_the_collector_against_the_adapter_store(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state_dir = _cli_env(tmp_path, monkeypatch)
-    from mobe.daemon.impl.adapters.lark.credentials import identities as identities_module
+    from mobe.core.edge.adapters.platform.lark.credentials import identities as identities_module
 
     monkeypatch.setattr(
         identities_module,

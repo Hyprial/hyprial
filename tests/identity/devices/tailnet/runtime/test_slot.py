@@ -148,7 +148,7 @@ def _synthetic_stat(mode: int, *, uid: int = 0, nlink: int = 1):
 
 def test_file_safe_accepts_non_posix_mode_when_private_metadata_passes(tmp_path, monkeypatch):
     import stat
-    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     metadata = _synthetic_stat(stat.S_IFREG | 0o666, uid=999999, nlink=1)
@@ -175,7 +175,7 @@ def test_file_safe_accepts_non_posix_mode_when_private_metadata_passes(tmp_path,
 def test_file_safe_rejects_private_metadata_failure(tmp_path, monkeypatch, failure):
     import stat
     from mobe.identity import TailnetCredentialError
-    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     metadata = _synthetic_stat(stat.S_IFREG | 0o600, uid=1000, nlink=1)
@@ -195,7 +195,7 @@ def test_file_safe_rejects_private_metadata_failure(tmp_path, monkeypatch, failu
 def test_file_safe_rejects_private_access_unsupported(tmp_path, monkeypatch):
     import stat
     from mobe.identity import TailnetCredentialError
-    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import slot as slot_module
     from mobe.kernel import PrivateAccessUnsupported
 
     target = tmp_path / "active.json"
@@ -223,7 +223,7 @@ def test_file_safe_rejects_non_regular_or_hardlinked_even_when_metadata_passes(
     tmp_path, monkeypatch, mode, nlink
 ):
     from mobe.identity import TailnetCredentialError
-    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     metadata = _synthetic_stat(mode, uid=1000, nlink=nlink)
@@ -238,7 +238,7 @@ def test_file_safe_enforces_posix_mode_and_owner_when_posix_metadata_active(
 ):
     import stat
     from mobe.identity import TailnetCredentialError
-    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     monkeypatch.setattr(
@@ -262,7 +262,7 @@ def test_file_safe_enforces_posix_mode_and_owner_when_posix_metadata_active(
 
 
 def test_store_preflight_passes_target_path_to_file_safe(tmp_path):
-    from mobe.identity.impl.device.tailnet.authority.store import DATABASE, Store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority.store import DATABASE, Store
 
     database = tmp_path / DATABASE
     database.write_bytes(b"sqlite")
@@ -282,7 +282,7 @@ def test_store_preflight_passes_target_path_to_file_safe(tmp_path):
 
 
 def _lock_slot(tmp_path):
-    from mobe.identity.impl.device.tailnet.runtime.slot import Slot
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime.slot import Slot
 
     context = Context(tmp_path / "home")
     slot = Slot(context.home, "tailnet-A")
@@ -358,7 +358,7 @@ def test_locked_rejects_and_releases_when_lock_hardening_fails(tmp_path, monkeyp
 )
 def test_locked_refuses_lock_it_does_not_own_without_hardening(tmp_path, monkeypatch, refusal):
     from mobe.identity import TailnetCredentialError
-    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import slot as slot_module
 
     slot, path = _lock_slot(tmp_path)
     hardened = []
@@ -393,7 +393,7 @@ def test_harden_lock_requires_a_confirmed_windows_owner(tmp_path, monkeypatch, o
     from types import SimpleNamespace
 
     from mobe.identity import TailnetCredentialError
-    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import slot as slot_module
     from mobe.kernel.impl.manysys.fs import private_access
 
     path = tmp_path / "operation.lock"

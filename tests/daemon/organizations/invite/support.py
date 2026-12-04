@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.identity import LEGACY_BUSINESS_TEXT_FILES
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 from tests.identity.agents.registry.entity.support import StubPresence
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 TABLES = (
     "agents",

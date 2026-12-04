@@ -20,7 +20,7 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
 from mobe.kernel import ORGFS_CONTENT_PENDING
 
 from ..support import Peer, Peers, eventually
@@ -152,7 +152,7 @@ def test_refresh_space_with_no_online_holder_is_true_and_unbound_is_false(peers:
     assert member.runtime is not None
     assert member.runtime.refresh_space(space_id, timeout=1.0) is True
 
-    from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+    from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
 
     unbound = OrgFsRuntime(tmp_path / "unbound", node_id="node-unbound", author=OWNER)
     try:

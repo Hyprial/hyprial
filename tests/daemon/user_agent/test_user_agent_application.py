@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.agent_templates import template_cell_params
-from mobe.daemon.impl.bootstrap.names import require_agent_name_available
-from mobe.daemon.impl.cells.runtime.agents import HARNESS_ROLE, agent_cell_spec
-from mobe.daemon.impl.user_agent import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.cells.agent_templates import template_cell_params
+from mobe.core.app.bootstrap.names import require_agent_name_available
+from mobe.core.domain.cells.runtime.agents import HARNESS_ROLE, agent_cell_spec
+from mobe.core.domain.cells.user_agent import (
     CREATED,
     PRESENT,
     USER_AGENT_NAME,

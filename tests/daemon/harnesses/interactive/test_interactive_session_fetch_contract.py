@@ -17,19 +17,19 @@ from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
 from mobe.kernel import SESSION_CARRIER_SOURCES, session_fetch_params
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
     RetryPolicy,
 )
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 

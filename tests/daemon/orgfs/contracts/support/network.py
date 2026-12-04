@@ -18,8 +18,8 @@ from collections.abc import Callable
 from fnmatch import fnmatch
 import threading
 
-from mobe.daemon.impl.transport import TransportSample
-from mobe.daemon.impl.transport.presence_actor import ActorOnlineTransition
+from mobe.core.edge.adapters.transport.transport import TransportSample
+from mobe.core.edge.adapters.transport.transport.presence_actor import ActorOnlineTransition
 
 
 class _Registration:

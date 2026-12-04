@@ -19,10 +19,10 @@ from tests.support.tailnet_membership import confirm_ipc_removal
 
 from mobe.identity import DirectoryDevice
 from mobe.kernel import DaemonRequestError
-from mobe.daemon.impl.correlation.bounded_cadence import BoundedCadence
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.app.correlation.bounded_cadence import BoundedCadence
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_create,
     ipc_org_delete,
     ipc_org_execute,
@@ -33,7 +33,7 @@ from mobe.daemon.impl.org.network.ipc import (
     ipc_org_network,
     ipc_org_remove,
 )
-from mobe.identity.impl.device import (
+from mobe.core.domain.cells.kinds.user.device import (
     DeviceRecord,
     address_path,
     write_device_record,
@@ -178,7 +178,7 @@ def test_ipc_org_network_presence_cannot_remove_orgfs_devices(app: _FakeApp) -> 
 def test_directory_discovery_quarantines_invalid_version_across_service_builds(
     app: _FakeApp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network import directory as directory_module
+    from mobe.core.domain.cells.kinds.org.network import directory as directory_module
 
     clock = [100.0]
     monkeypatch.setattr(directory_module.time, "monotonic", lambda: clock[0])
@@ -378,7 +378,7 @@ def test_ipc_org_join_and_execute_publish_no_identity_binding(
     app._publish_identity_binding = publish
 
     with patch(
-        "mobe.daemon.impl.org.network.ipc._build_service"
+        "mobe.core.domain.cells.kinds.org.network.ipc._build_service"
     ) as build_service:
         getattr(build_service.return_value, service_method).return_value = {
             "org": "group-acme",
@@ -425,7 +425,7 @@ def test_ipc_org_invite_replies_before_the_forwarding_reconcile(
     it is still held, and the reconcile must still run on the daemon's
     forwarding cadence and settle with its own ``org.invite.reconcile`` event.
     """
-    from mobe.daemon.impl.application.netendpoints.reconcile_requests import (
+    from mobe.core.app.application.netendpoints.reconcile_requests import (
         ForwardingReconcileRequests,
     )
 
@@ -486,8 +486,8 @@ def test_ipc_org_invite_bounds_the_sidecar_call_and_keeps_its_code(app: _FakeApp
     sidecar code (timeout or the sidecar's own refusal) must reach the reply
     as `code`, never flattened.
     """
-    from mobe.daemon.impl.forwarding.policy import REQUEST_MEMBERSHIP_WAIT_SECONDS
-    from mobe.daemon.impl.org.network.ipc import _build_service
+    from mobe.core.edge.services.forwarding.policy import REQUEST_MEMBERSHIP_WAIT_SECONDS
+    from mobe.core.domain.cells.kinds.org.network.ipc import _build_service
     from mobe.kernel import ipc_errors
 
     ipc_org_create(app, {"org": "group-acme"})

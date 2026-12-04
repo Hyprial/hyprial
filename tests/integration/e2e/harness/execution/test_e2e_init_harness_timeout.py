@@ -70,7 +70,7 @@ def test_init_command_waits_longer_than_the_gate_readiness_setting(
 
 def test_stop_harness_timeout_outlasts_the_teardown_budget_and_the_stall_dump() -> None:
     from mobe.kernel import TEARDOWN_BUDGETED_SECONDS
-    from mobe.daemon.impl.processes.shutdown_stall import STALL_SECONDS
+    from mobe.core.app.processes.shutdown_stall import STALL_SECONDS
 
     harness = runner.stop_harness_timeout()
     assert harness > TEARDOWN_BUDGETED_SECONDS

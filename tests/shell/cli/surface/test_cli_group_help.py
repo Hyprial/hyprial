@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import typer
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.runtime import entry as cli
 
 #: Frozen no-argument exceptions.  Each entry pairs the group path with why it
 #: keeps a no-argument behavior and which decision owns it; the traversal test

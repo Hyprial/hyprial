@@ -3,8 +3,8 @@ import time
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.transport.presence_actor import PresenceAuthority
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.transport.transport.presence_actor import PresenceAuthority
 
 
 def _wait(predicate):

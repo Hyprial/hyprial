@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application.netendpoints import services
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.service_grants.consumer import keys, maintenance, startup
-from mobe.daemon.impl.service_grants.models import ServiceGrant
-from mobe.daemon.impl.service_grants.queries import is_grant_effective
+from mobe.core.app.application.netendpoints import services
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.service_grants.consumer import keys, maintenance, startup
+from mobe.core.domain.cells.service_grants.models import ServiceGrant
+from mobe.core.domain.cells.service_grants.queries import is_grant_effective
 from mobe.identity import SecretResolver, protected_directory_doc_id
 from mobe.kernel import ProcessFileLock, create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler, write_access

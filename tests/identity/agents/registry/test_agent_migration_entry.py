@@ -14,14 +14,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.identity.impl.agents import SupportMatrix
-from mobe.identity.impl.agents.migration.entry import load_packaged_support_matrix
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.cli.runtime.services import initialize_mobe_home
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.cells.kinds.agent import SupportMatrix
+from mobe.core.domain.cells.kinds.agent.migration.entry import load_packaged_support_matrix
+from mobe.core.app.application import DaemonApplication
+from mobe.cli.runtime.services import initialize_mobe_home
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class _Harnesses:
@@ -387,7 +387,7 @@ def test_preflight_accepts_resident_scope(
     source = _source(tmp_path)
     manifest = _manifest(source, expires_at_ms=1)
     manifest["subjectKind"] = "resident"
-    from mobe.identity.impl.agents.migration.entry import MigrationPreflightManifest
+    from mobe.core.domain.cells.kinds.agent.migration.entry import MigrationPreflightManifest
 
     parsed = MigrationPreflightManifest.from_json(manifest)
     assert parsed.subject_kind == "resident"
@@ -399,7 +399,7 @@ def test_preflight_rejects_unknown_subject_kind_with_allowed_values(
     source = _source(tmp_path)
     manifest = _manifest(source, expires_at_ms=1)
     manifest["subjectKind"] = "daemon"
-    from mobe.identity.impl.agents.migration.entry import MigrationPreflightManifest
+    from mobe.core.domain.cells.kinds.agent.migration.entry import MigrationPreflightManifest
 
     with pytest.raises(ValueError, match="'non-resident'.*'resident'"):
         MigrationPreflightManifest.from_json(manifest)

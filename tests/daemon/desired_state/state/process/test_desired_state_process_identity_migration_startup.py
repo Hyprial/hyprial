@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from mobe.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,

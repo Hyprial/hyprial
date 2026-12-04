@@ -21,16 +21,16 @@ import time
 
 import pytest
 
-import mobe.daemon.impl.org.network as org_network
-import mobe.daemon.impl.forwarding.slots.reconcile as slot_reconcile
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from mobe.daemon.impl.forwarding.slots import (
+import mobe.core.domain.cells.kinds.org.network as org_network
+import mobe.core.edge.services.forwarding.slots.reconcile as slot_reconcile
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
+from mobe.core.edge.services.forwarding.slots import (
     SLOT_POOL_ENV,
     slot_socket_path,
     slot_store_for_app,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 CONFIGURED = ("tcp/10.0.0.9:7447",)
 
@@ -223,7 +223,7 @@ def test_sidecar_withdrawn_mapping_is_reapplied_without_session_rebuild(app) -> 
 
 
 def test_already_absent_unmap_releases_memo_and_slot(app, monkeypatch) -> None:
-    from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 
     application, controller, transport, _events, directory = app
     application._reconcile_forwarding_endpoints()
@@ -244,7 +244,7 @@ def test_already_absent_unmap_releases_memo_and_slot(app, monkeypatch) -> None:
 
 @pytest.mark.parametrize('code', ['BAD_REQUEST', 'IPC_TIMEOUT', 'PEER_NOT_ALLOWED'])
 def test_other_unmap_errors_keep_mapping_and_assignment(app, monkeypatch, code) -> None:
-    from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 
     application, controller, _transport, _events, directory = app
     application._reconcile_forwarding_endpoints()

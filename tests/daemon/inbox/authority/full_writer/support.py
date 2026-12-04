@@ -15,25 +15,25 @@ from mobe.kernel import (
     ActorSpec,
     create_actor_host,
 )
-from mobe.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     STATE_AUTHORITY,
     ActorState,
     AdmissionResult,
     SupervisionPolicy,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.actor import (
+from mobe.core.domain.messaging.inbox.actor import (
     DispatchIoCompleted,
     DispatchIoFailed,
     ReassociateIoCompletion,
 )
-from mobe.daemon.impl.inbox.contracts.ports import (
+from mobe.core.domain.messaging.inbox.contracts.ports import (
     BoolMutationCompleted,
 )
 from tests.support.actor_hosts import InterceptingHost

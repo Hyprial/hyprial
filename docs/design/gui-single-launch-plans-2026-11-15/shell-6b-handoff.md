@@ -54,8 +54,8 @@ host，不持有任何会话、收件箱或身份，webview 内容不能通过�
   （不提交）：去掉那两个参数、给第一行补上 `record_version: 1`、把停止信号转成 SIGTERM；
   冒烟结果在 PR 里如实写明是“经包装脚本”，不能当作 6a 完成后的验收。
 - grant 只交给 webview，不写日志、不上状态页、不进错误信息。
-- 不要碰：`gui/**`、`src/mobe/shell/impl/gui/**`、`contract/gui-session/**`、
-  `src/mobe/shell/impl/request_http/**`（其它工作正在改）。需要它们配合的地方在 PR 里提出。
+- 不要碰：`gui/**`、`src/mobe/gui/**`、`contract/gui-session/**`、
+  `src/mobe/core/edge/api/request_http/**`（其它工作正在改）。需要它们配合的地方在 PR 里提出。
 - Rust 代码同样遵守仓库规则：不写行内注释，决策写文件头；每个代码文件 ≤1000 行，
   每目录 ≤7 个直接文件。
 - 依赖只用 crates.io 上的公开 crate，`Cargo.lock` 入库；不 vendor。

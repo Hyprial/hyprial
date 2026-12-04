@@ -176,7 +176,7 @@ first target's, so for a single-target send the two agree. The delivery field
 is optional in the schema: a result relayed from a daemon older than this
 change omits it. The derivation is
 `endpoint_key` and `default_conversation_id` in
-`mobe.daemon.impl.conversations.ids`; clients must
+`mobe.core.domain.messaging.conversations.ids`; clients must
 read the id from the response and must not re-derive it.
 
 Over HTTP the stored sender is the server-injected `user:<owner>` (the
@@ -396,7 +396,7 @@ explicit JSON `null`. Serialized contract examples reject an explicit `data:null
 as the OpenAPI error schema does. Error responses require only `code` and `message`.
 
 The cases are declared in
-`src/mobe/daemon/impl/request_catalog/examples.py` and validated against the
+`src/mobe/core/edge/api/request_catalog/examples.py` and validated against the
 owning `MethodSpec` schemas by `export_openapi()`. The current combination
 candidate contains the five Agent methods and 23 cases; the gate passes:
 

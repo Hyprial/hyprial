@@ -4,13 +4,13 @@ import sqlite3
 from dataclasses import replace
 from tests.support.runtime.waiting_support import await_recorded
 from pathlib import Path
-from mobe.identity.impl.agents import AgentActor, AgentRegistry
-from mobe.identity.impl.agents.actor.ports import AgentMutationCompleted, SetRestoreDispositionCommand, ClearRestoreDispositionCommand, BlockAgentCommand, UnblockAgentCommand
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted, SetRestoreDispositionCommand, ClearRestoreDispositionCommand, BlockAgentCommand, UnblockAgentCommand
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import LifecycleMutationCompleted
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.session_actor import SessionActor
+from mobe.core.runtime.harness.session_actor import SessionActor
 
 from ..support import (
     NODE,

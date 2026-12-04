@@ -38,8 +38,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.adapters.lark.worker.process import LarkWorkerLauncher
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerLauncher
 from mobe.kernel import (
     ChannelConfiguration,
     LarkGatewayConfig,

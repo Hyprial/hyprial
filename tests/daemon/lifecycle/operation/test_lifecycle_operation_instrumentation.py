@@ -19,18 +19,18 @@ from pathlib import Path
 from typing import Any
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.runtime.ports import HarnessLaunchProjection
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecycleResult,
     LifecycleSpec,
     LifecycleState,
 )
-from mobe.daemon.impl.network.route_ports import RouteSpec
+from mobe.core.edge.adapters.transport.network.route_ports import RouteSpec
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _Recorder:

@@ -14,9 +14,9 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.composition import space_purge as space_purge_module
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition import space_purge as space_purge_module
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
 from mobe.kernel import link_directory
 
 

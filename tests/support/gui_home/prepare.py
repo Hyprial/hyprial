@@ -43,8 +43,8 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
-from mobe.daemon.impl.onboarding.operations import OperationService, journal
-from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
 from mobe.identity import (
     DeviceRecord,
     device_key_path,

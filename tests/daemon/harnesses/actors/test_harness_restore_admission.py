@@ -33,9 +33,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.processes import supervisor as supervisor_module
+from mobe.core.app.processes import supervisor as supervisor_module
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 
 class _FakeProcess:
@@ -414,7 +414,7 @@ def test_cooldown_env_vars_warn_deprecation_once(monkeypatch, caplog) -> None:
 
     monkeypatch.setenv("MOBE_HARNESS_QUARANTINE_COOLDOWN", "30")
     monkeypatch.setattr(supervisor_module, "_cooldown_deprecation_warned", False)
-    with caplog.at_level(logging.WARNING, logger="mobe.daemon.impl.processes.supervisor"):
+    with caplog.at_level(logging.WARNING, logger="mobe.core.app.processes.supervisor"):
         supervisor_module._warn_cooldown_env_deprecated()
         supervisor_module._warn_cooldown_env_deprecated()
     notices = [

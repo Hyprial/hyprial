@@ -24,18 +24,18 @@ from typing import Any
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.engine import AdmissionResult
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses import agent_sdk as agent_sdk_module
-from mobe.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess
-from mobe.daemon.impl.harnesses.codex.client import CodexAppServerProcess
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
-from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel
-from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-from mobe.identity.impl.provider_auth.helper import HelperOutcome
+from mobe.core.edge.adapters.harness import agent_sdk as agent_sdk_module
+from mobe.core.edge.adapters.harness.agent_sdk import ClaudeAgentSdkProcess
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerProcess
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
+from mobe.core.runtime.harness.worker_channel import WorkerChannel
+from mobe.core.edge.adapters.provider.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.core.edge.adapters.provider.provider_auth.helper import HelperOutcome
 from mobe.identity import RuntimeCapabilityStore
 
 from tests.daemon.harnesses.pi.rpc.process.support import FAKE_PI, delivery
@@ -387,7 +387,7 @@ def test_blocked_observer_does_not_stall_turn_completion() -> None:
 
 
 def test_auth_overload_retains_observation_without_blocking_turn_result():
-    from mobe.kernel.impl.actor_runtime import AdmissionResult
+    from mobe.core.engine import AdmissionResult
 
     overloaded, admitted = threading.Event(), threading.Event()
     release = threading.Event()
@@ -542,7 +542,7 @@ def test_production_auth_overload_settles_before_shutdown_closes_owner(
 
 
 def test_full_observer_queue_drains_and_exits_after_process_stop(monkeypatch):
-    from mobe.daemon.impl.harnesses.streaming import process as streaming
+    from mobe.core.runtime.harness.streaming import process as streaming
 
     monkeypatch.setattr(streaming, "_TURN_FAILURE_OBSERVER_QUEUE_MAX", 1)
     entered, release = threading.Event(), threading.Event()

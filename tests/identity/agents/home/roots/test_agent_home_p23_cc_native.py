@@ -23,23 +23,23 @@ from typing import Any
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
     compose_worker_child_launch,
 )
-from mobe.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentRuntimeContext,
     resolve_agent_runtime_context,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from mobe.daemon.impl.harnesses.claude.runtime import (
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.claude.runtime import (
     claude_runtime_session_file,
     prepare_claude_runtime_context,
 )
-from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.core.runtime.harness.worker_channel import WorkerChannel, build_worker_channel
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 pytestmark = pytest.mark.skipif(

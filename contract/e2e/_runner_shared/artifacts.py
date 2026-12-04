@@ -6,7 +6,7 @@ Both entries are daemon-owned diagnostics used directly by E2E assertions:
 - Logger.route_path selects state/logs/daemon.jsonl and Logger.redact sanitizes
   every structured field (src/mobe/kernel/impl/log/__init__.py:105-157).
 - daemon startup redirects its output to state/daemon-launch.log
-  (src/mobe/shell/impl/cli/commands/common/daemon_start.py:375,414-460).
+  (src/mobe/cli/commands/common/daemon_start.py:375,414-460).
 
 The paths below are exact and closed. Root-level daemons are used by
 run-daemon-restart-survival.py:23-24 and run-first-run-no-agent.py. Nested

@@ -22,16 +22,16 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.pac.views import overview
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.pac.views import overview
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime._owned_applications import close_application
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 NODE = "hq-node"
 CLI_DEV = "agent:owner@example.test:hq-node:mobe-cli-developer"
 SQUIRE = "agent:owner@example.test:hq-node:squire"
@@ -511,7 +511,7 @@ def test_overview_show_through_the_cli(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(_cli_support, "_daemon_request", fake)
     monkeypatch.setattr(
-        "mobe.shell.impl.cli.commands.workflow.overview._identity",
+        "mobe.cli.commands.workflow.overview._identity",
         lambda *a, **k: {"actor": "user:owner"},
     )
     result = CliRunner().invoke(_cli_root_app, ["workflow", "overview", "show", "--json"])
@@ -578,7 +578,7 @@ def test_publishing_the_same_space_to_another_path_writes_there(
     monkeypatch.setattr(_cli_support, "_daemon_request", fake)
     monkeypatch.setattr(_cli_get_services(), "_state_dir", lambda: state)
     monkeypatch.setattr(
-        "mobe.shell.impl.cli.commands.workflow.overview._identity",
+        "mobe.cli.commands.workflow.overview._identity",
         lambda *a, **k: {"actor": "user:owner"},
     )
 
@@ -643,7 +643,7 @@ def test_page_normalises_line_kinds_from_other_members() -> None:
 
 
 def test_pr_numbers_reach_four_digits_but_years_are_not_prs() -> None:
-    from mobe.daemon.impl.pac.views.overview import _signature
+    from mobe.core.domain.pac.views.overview import _signature
 
     assert _signature("pac-overview-lanes-1009-abc123abc123")[1] == {"1009"}
     assert _signature("fix-996-login")[1] == {"996"}
@@ -744,7 +744,7 @@ def _invoke_show(monkeypatch: pytest.MonkeyPatch, responses: dict[str, Any]) -> 
 
     monkeypatch.setattr(_cli_support, "_daemon_request", fake)
     monkeypatch.setattr(
-        "mobe.shell.impl.cli.commands.workflow.overview._identity",
+        "mobe.cli.commands.workflow.overview._identity",
         lambda *a, **k: {"actor": "user:owner"},
     )
     result = CliRunner().invoke(
@@ -830,7 +830,7 @@ def test_overview_keeps_old_owner_records_as_plain_document_text(
     assert payload["workItems"][0]["documentText"] == text
 
 
-_PAGE = resources.files('mobe.daemon.impl.pac.views').joinpath("overview_page.html").read_text("utf-8")
+_PAGE = resources.files('mobe.core.domain.pac.views').joinpath("overview_page.html").read_text("utf-8")
 _HOUR = 3600_000
 _NOW = 100 * _HOUR
 

@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.ipc import server as server_module
+from mobe.core.edge.api.ipc import server as server_module
 from tests.daemon.ipc.response.test_ipc_response_write import SyntheticClientOwner, exchange, expected
 
 

@@ -16,19 +16,19 @@ from typing import Any
 import pytest
 
 
-import mobe.shell.impl.cli.commands.doctor.commands as doctor_module
-import mobe.daemon.impl.network.tailcat as tailcat_module
-from mobe.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
+import mobe.cli.commands.doctor.commands as doctor_module
+import mobe.core.edge.adapters.transport.network.tailcat as tailcat_module
+from mobe.core.edge.adapters.transport.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
 from mobe.identity import (
     DeviceRecord,
     device_key_path,
     device_record_path,
     write_device_record,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-import mobe.shell.impl.cli.commands.doctor.commands as _cli_owner_1
-import mobe.shell.impl.cli.commands.init.init as _cli_owner_2
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+import mobe.cli.commands.doctor.commands as _cli_owner_1
+import mobe.cli.commands.init.init as _cli_owner_2
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.shell.cli.lifecycle.doctor.doctor_support import (
     checks as _checks,
     doctor as _doctor,
@@ -52,7 +52,7 @@ def _tailcat_checks_green(monkeypatch: pytest.MonkeyPatch) -> None:
         "_device_key_doctor_check",
         lambda: {"name": "device-key", "status": "ok", "detail": "stubbed"},
     )
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     monkeypatch.setattr(
         service_module,
@@ -62,7 +62,7 @@ def _tailcat_checks_green(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_zenoh_session_state_closed_is_a_fail() -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.cli.commands.doctor.commands import _zenoh_doctor_check
 
     closed = _zenoh_doctor_check(
         {"zenoh": {"listen": ["tcp/x"], "connect": [], "session": {"state": "closed"}}}
@@ -93,7 +93,7 @@ def test_zenoh_session_state_closed_is_a_fail() -> None:
 
 
 def test_zenoh_doctor_exposes_sidecar_connection_telemetry() -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.cli.commands.doctor.commands import _zenoh_doctor_check
 
     telemetry = {
         "ringCapacity": 16,
@@ -119,7 +119,7 @@ def test_zenoh_doctor_exposes_sidecar_connection_telemetry() -> None:
 def test_zenoh_rebuild_warns_only_after_the_normal_window() -> None:
     """A healthy redial is seconds; sampling it must not make doctor flap."""
 
-    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.cli.commands.doctor.commands import _zenoh_doctor_check
 
     now = int(time.time() * 1000)
 
@@ -693,7 +693,7 @@ def test_device_key_check_fails_on_an_unreadable_device_record(
 def test_zenoh_doctor_distinguishes_telemetry_absence(
     forwarding: dict | None, expected: dict
 ) -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.cli.commands.doctor.commands import _zenoh_doctor_check
 
     result = {"zenoh": {"listen": [], "connect": ["tcp/127.0.0.1:41001"]}}
     if forwarding is not None:
@@ -704,7 +704,7 @@ def test_zenoh_doctor_distinguishes_telemetry_absence(
 
 
 def test_zenoh_doctor_never_calls_a_never_connected_peer_ok() -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.cli.commands.doctor.commands import _zenoh_doctor_check
 
     result = {
         "zenoh": {"listen": [], "connect": ["tcp/127.0.0.1:41001"]},
@@ -737,7 +737,7 @@ def test_zenoh_doctor_never_calls_a_never_connected_peer_ok() -> None:
 
 
 def test_zenoh_doctor_rebuilding_never_hides_a_never_connected_peer() -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.cli.commands.doctor.commands import _zenoh_doctor_check
 
     result = {
         "zenoh": {
@@ -771,7 +771,7 @@ def test_zenoh_doctor_rebuilding_never_hides_a_never_connected_peer() -> None:
 
 
 def test_zenoh_doctor_four_telemetry_states_are_distinct() -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.cli.commands.doctor.commands import _zenoh_doctor_check
 
     base = {"zenoh": {"listen": [], "connect": ["tcp/127.0.0.1:41001"]}}
     payloads = [
@@ -801,7 +801,7 @@ def test_zenoh_doctor_four_telemetry_states_are_distinct() -> None:
 def test_doctor_surfaces_the_persisted_start_failure_counter(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.application.start_backoff import record_start_failure
+    from mobe.core.app.application.start_backoff import record_start_failure
 
     state_dir = tmp_path / "state"
     monkeypatch.setenv("MOBE_HOME", str(tmp_path))
@@ -876,7 +876,7 @@ def test_doctor_warns_when_channel_build_is_older_than_daemon(
 
 
 def test_doctor_exit_code_prefers_failure_over_incomplete() -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _doctor_exit_code
+    from mobe.cli.commands.doctor.commands import _doctor_exit_code
 
     assert _doctor_exit_code({"ok": 2, "warn": 0, "fail": 0, "unknown": 0}) == 0
     assert _doctor_exit_code({"ok": 1, "warn": 0, "fail": 0, "unknown": 1}) == 10
@@ -887,7 +887,7 @@ def test_doctor_exit_code_prefers_failure_over_incomplete() -> None:
 def test_doctor_reports_incomplete_when_a_check_cannot_be_asked(
     monkeypatch: Any,
 ) -> None:
-    from mobe.shell.impl.cli.commands.daemon import service as daemon_service
+    from mobe.cli.commands.daemon import service as daemon_service
 
     monkeypatch.setattr(
         daemon_service,

@@ -201,7 +201,7 @@ def main() -> None:
         if service_detail is None or not all(service_detail[3:]):
             raise SystemExit("limit-class self-test missed ServiceManager detail fields")
         if service_detail[1] != (
-            "src/mobe/daemon/impl/service_connect/manager.py:494"
+            "src/mobe/core/edge/services/service_connect/manager.py:494"
         ):
             raise SystemExit("limit-class self-test lost ServiceManager file:line")
         service_detail_text = " ".join(service_detail[3:])

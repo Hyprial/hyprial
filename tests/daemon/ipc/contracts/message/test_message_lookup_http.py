@@ -1,6 +1,6 @@
 """HTTP send reconciliation binds the handler's preferred actor selector."""
 
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
 
 def test_send_lookup_http_profile_binds_actor_without_changing_ipc_aliases() -> None:

@@ -30,8 +30,8 @@ class DynamicFactsTests(RepoFixture):
         self.write("src/mobe/kernel/__init__.py", "")
         self.write("src/mobe/kernel/local.py", "value = 1\n")
         self.write("src/mobe/biz/__init__.py", "")
-        self.write("src/mobe/biz/impl/__init__.py", "")
-        self.write("src/mobe/biz/impl/work.py", "value = 1\n")
+        self.write("src/mobe/core/app/__init__.py", "")
+        self.write("src/mobe/core/app/work.py", "value = 1\n")
 
     def _check(self, code):
         self.write("src/mobe/kernel/use.py", code)
@@ -39,22 +39,22 @@ class DynamicFactsTests(RepoFixture):
 
     def test_module_aliased_importlib_reverse_is_caught(self):
         report = self._check(
-            "import importlib as il\nil.import_module('mobe.biz.impl.work')\n"
+            "import importlib as il\nil.import_module('mobe.core.app.work')\n"
         )
         self.assertIn(
             report["status"], (verify_module.FAILED, verify_module.BLOCKED), report
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
-            any(v.get("target") == "mobe.biz.impl.work" for v in report["violations"]),
+            any(v.get("target") == "mobe.core.app.work" for v in report["violations"]),
             report["violations"],
         )
 
     def test_builtin_dunder_import_reverse_is_caught(self):
-        report = self._check("__import__('mobe.biz.impl.work')\n")
+        report = self._check("__import__('mobe.core.app.work')\n")
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
-            any(v.get("target") == "mobe.biz.impl.work" for v in report["violations"]),
+            any(v.get("target") == "mobe.core.app.work" for v in report["violations"]),
             report["violations"],
         )
 
@@ -64,7 +64,7 @@ class DynamicFactsTests(RepoFixture):
         # Conservative outcome: stop inferring -> BLOCKED (lead, not a gate).
         report = self._check(
             "from importlib import import_module as load\n"
-            "target = 'mobe.biz.impl.work'\n"
+            "target = 'mobe.core.app.work'\n"
             "def unrelated():\n    target = 'mobe.kernel.local'\n"
             "load(target)\n"
         )
@@ -73,14 +73,14 @@ class DynamicFactsTests(RepoFixture):
 
     def test_control_plain_importlib_still_failed(self):
         report = self._check(
-            "import importlib\nimportlib.import_module('mobe.biz.impl.work')\n"
+            "import importlib\nimportlib.import_module('mobe.core.app.work')\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
 
     def test_conservative_leads_are_labelled_not_gates(self):
         report = self._check(
             "from importlib import import_module as load\n"
-            "target = 'mobe.biz.impl.work'\n"
+            "target = 'mobe.core.app.work'\n"
             "def unrelated():\n    target = 'mobe.kernel.local'\n"
             "load(target)\n"
         )

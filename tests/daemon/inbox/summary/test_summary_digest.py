@@ -12,15 +12,15 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
-from mobe.daemon.impl.inbox.actor.internal import _SubmissionReceiptConflict
-from mobe.daemon.impl.inbox.contracts.ports import SubmitMessageCommand
+from mobe.core.domain.messaging.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
+from mobe.core.domain.messaging.inbox.actor.internal import _SubmissionReceiptConflict
+from mobe.core.domain.messaging.inbox.contracts.ports import SubmitMessageCommand
 
 # The pre-summary digest of ``_reply(None)``; pinned so a storage change that
 # silently rewrites already-settled receipts fails loudly.

@@ -109,6 +109,6 @@ def test_no_owner_dm_port_or_squire_code_remains_in_product_code() -> None:
 
 
 def test_user_wake_paths_carry_no_squire_prefix() -> None:
-    from mobe.daemon.impl.application.messaging.delivery import wake
+    from mobe.core.app.application.messaging.delivery import wake
 
     assert wake.WAKE_PATH_PREFIX == "user."

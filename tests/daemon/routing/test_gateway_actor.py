@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.outbound.gateway import GatewayIoAuthority
+from mobe.core.edge.adapters.platform.lark.outbound.gateway import GatewayIoAuthority
 
 
 def test_gateway_timeout_retains_native_custody_and_sdk_has_one_owner():

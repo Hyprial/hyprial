@@ -6,23 +6,23 @@ from pathlib import Path
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from mobe.daemon.impl.harnesses.model_provider import ModelProviderError
+from mobe.core.runtime.harness.model_provider import ModelProviderError
 
 from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_start_claude_interactive_consumes_p2_profile_and_setting_slots(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.mcp import channel as mcp_channel
+    from mobe.core.edge.api.mcp import channel as mcp_channel
 
     state_dir = tmp_path / "state"
     profile = {

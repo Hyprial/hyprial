@@ -21,12 +21,12 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.harnesses.runtime.launcher as launcher_module
+import mobe.core.runtime.harness.runtime.launcher as launcher_module
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
-from mobe.daemon.impl.harnesses.pi.rpc_client import PI_MOBE_EXTENSION, PiRpcClient
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
+from mobe.core.edge.adapters.harness.pi.rpc_client import PI_MOBE_EXTENSION, PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.worker_channel import WorkerChannel, build_worker_channel
 
 CANONICAL = "agent:allen:node-1:pi-worker"
 

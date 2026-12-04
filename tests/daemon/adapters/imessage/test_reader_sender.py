@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from mobe.daemon.impl.adapters.imessage import OsaScriptSender, SQLiteMessageReader
+from mobe.core.edge.adapters.platform.imessage import OsaScriptSender, SQLiteMessageReader
 
 
 def _messages_db(path: object) -> None:
@@ -64,7 +64,7 @@ def test_sqlite_reader_opens_read_only_and_emits_only_text_dm_rows(tmp_path: obj
 def test_osascript_sender_uses_absolute_binary_argv_and_never_shell(monkeypatch) -> None:
     observed: dict[str, object] = {}
     monkeypatch.setattr(
-        "mobe.daemon.impl.adapters.imessage.io.shutil.which",
+        "mobe.core.edge.adapters.platform.imessage.io.shutil.which",
         lambda _command, *, path: "/usr/bin/osascript",
     )
 
@@ -99,7 +99,7 @@ def test_sqlite_reader_rejects_arbitrary_path_without_explicit_test_authority(
 def test_osascript_timeout_is_unknown_and_never_blindly_resent(monkeypatch) -> None:
     calls = 0
     monkeypatch.setattr(
-        "mobe.daemon.impl.adapters.imessage.io.shutil.which",
+        "mobe.core.edge.adapters.platform.imessage.io.shutil.which",
         lambda _command, *, path: "/usr/bin/osascript",
     )
 
@@ -118,7 +118,7 @@ def test_osascript_timeout_is_unknown_and_never_blindly_resent(monkeypatch) -> N
 def test_missing_osascript_never_invokes_the_runner(monkeypatch) -> None:
     calls = []
     monkeypatch.setattr(
-        "mobe.daemon.impl.adapters.imessage.io.shutil.which",
+        "mobe.core.edge.adapters.platform.imessage.io.shutil.which",
         lambda _command, *, path: None,
     )
     outcome = OsaScriptSender(runner=lambda *args: calls.append(args)).send_text(

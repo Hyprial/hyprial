@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.daemon.impl.adapters.lark.contracts.lifecycle import ADAPTER_START_TIMEOUT
-from mobe.shell.impl.request_http.catalog import build_view
+from mobe.core.edge.adapters.platform.lark.contracts.lifecycle import ADAPTER_START_TIMEOUT
+from mobe.core.edge.api.request_http.catalog import build_view
 from mobe.daemon import daemon_catalog
 
 

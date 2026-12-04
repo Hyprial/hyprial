@@ -22,8 +22,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.conversations import conversation_cell_id
-from mobe.daemon.impl.conversations.keys import (
+from mobe.core.domain.messaging.conversations import conversation_cell_id
+from mobe.core.domain.messaging.conversations.keys import (
     DIRECT_KINDS,
     DIRECT_SEED_TAG,
     DirectEndpoint,
@@ -49,7 +49,7 @@ from tests.daemon.conversations.keys.test_frozen_keys import (
     USER_OP,
 )
 
-IMPL = Path(__file__).resolve().parents[4] / "src/mobe/daemon/impl"
+IMPL = Path(__file__).resolve().parents[4] / "src/mobe/core/app"
 
 
 def test_kinds_are_the_three_phase_a_kinds() -> None:

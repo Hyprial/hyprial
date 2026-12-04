@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from mobe.identity.impl.agents import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 from ..support import NODE, OWNER
 

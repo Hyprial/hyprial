@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
 from mobe.kernel import subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE
 

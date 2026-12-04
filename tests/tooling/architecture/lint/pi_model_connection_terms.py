@@ -25,7 +25,7 @@ PI_MODEL_CONNECTION_LINES = (
     ('daemon/impl/application/actors/agent_start/__init__.py', '                       model=requested_model, model_provider=requested_provider))'),
     ('daemon/impl/application/actors/agent_start/__init__.py', '        if binding is None and requested_provider is not None and harness != "jev":'),
     ('daemon/impl/application/model_binding/admission.py', 'def connection_provider(configuration):'),
-    ('daemon/impl/application/model_binding/admission.py', '    from mobe.daemon.impl.harnesses.pi.bindings import connection_provider_id'),
+    ('daemon/impl/application/model_binding/admission.py', '    from mobe.core.edge.adapters.harness.pi.bindings import connection_provider_id'),
     ('daemon/impl/application/model_binding/admission.py', '    return connection_provider_id('),
     ('daemon/impl/application/model_binding/admission.py', '    if spec.model not in (None, config.model) or spec.model_provider not in ('),
     ('daemon/impl/application/model_binding/admission.py', '        connection_provider(config),'),

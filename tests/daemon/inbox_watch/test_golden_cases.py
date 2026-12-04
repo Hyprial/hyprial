@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.inbox_watch import (
+from mobe.core.app.inbox_watch import (
     Action,
     InboxChange,
     InboxWatch,

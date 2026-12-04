@@ -31,7 +31,7 @@ uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py
 contract/e2e/_daemon_runner.py：1004 行，限制为 1000 行。
 
 既有欠债恰好 2 条，均归属修复 PR #1502：
-- src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行，限制为 1000 行。
+- src/mobe/core/app/application/actors/agents_admin/registry_ops.py：1005 行，限制为 1000 行。
 - tests/daemon/outbox：8 个直接文件，限制为 7 个。
 
 JSON 的 summary 实测为：

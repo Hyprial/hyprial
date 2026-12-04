@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from urllib.parse import urlsplit
 import pytest
 
-from mobe.daemon.impl.ipc.server import _IpcServerMixin
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.ipc.server import _IpcServerMixin
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import (
     LocalIpcStream, RequestCancellation, daemon_request_once, ipc_errors, request_cancellation,
 )
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.shell.request_http.test_server import _config, _entries, _fake
 
 
@@ -67,7 +67,7 @@ def test_http_disconnect_cancels_one_ipc_probe_and_closes_upstream(tmp_path, mon
     owner = _IpcServerMixin()
     owner._ipc_peer = threading.local()
     if cancel_by == 'ipc-deadline':
-        from mobe.daemon.impl.ipc import server as ipc_server
+        from mobe.core.edge.api.ipc import server as ipc_server
         monkeypatch.setattr(ipc_server, '_IPC_REQUEST_TIMEOUT', 1.0)
 
     def dispatch():

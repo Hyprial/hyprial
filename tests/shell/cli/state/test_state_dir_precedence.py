@@ -17,10 +17,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 from mobe.kernel import child_state_environment
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_sibling_home_and_state_layout_is_honoured(

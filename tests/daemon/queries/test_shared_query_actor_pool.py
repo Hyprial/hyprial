@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
-from mobe.daemon.impl.transport.session_actor import TransportSessionAuthority
-from mobe.daemon.impl.transport.zenoh.dispatchers import _QueryDispatcher
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport.session_actor import TransportSessionAuthority
+from mobe.core.edge.adapters.transport.transport.zenoh.dispatchers import _QueryDispatcher
 
 
 def _endpoint() -> str:

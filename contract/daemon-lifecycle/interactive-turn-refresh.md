@@ -15,7 +15,7 @@ Owner-path regressions, including real application reconstruction, are in
 ## Declaration
 
 The method is declared once as a `MethodSpec` and bound to its handler in
-`src/mobe/daemon/impl/request_catalog/session.py`. The registry validates the
+`src/mobe/core/edge/api/request_catalog/session.py`. The registry validates the
 params before and the result after the handler, so a request can never reach
 the handler with an undeclared key. The name is a declared member of the
 still-legacy `session` family on purpose: sibling `session.turn.*` boundary

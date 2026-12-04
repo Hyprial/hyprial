@@ -1,8 +1,8 @@
 import threading
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.processes.process_owner import ProcessOwner, own_process
+from mobe.core.engine import AdmissionResult
+from mobe.core.app.processes.process_owner import ProcessOwner, own_process
 
 
 def test_process_owner_requires_an_actor_host():
@@ -162,7 +162,7 @@ def test_process_effects_have_one_owner_and_streaming_protocol_is_preserved(acto
 
 @pytest.mark.parametrize("operation", ["enqueue", "drain_results", "drain_progress"])
 def test_resource_transfer_waits_for_late_native_completion(operation, actor_host):
-    from mobe.daemon.impl.processes.process_owner import StreamingProcessOwner
+    from mobe.core.app.processes.process_owner import StreamingProcessOwner
 
     entered, release, done = threading.Event(), threading.Event(), threading.Event()
     returned, errors = [], []
@@ -217,7 +217,7 @@ def test_resource_transfer_waits_for_late_native_completion(operation, actor_hos
 
 def test_post_transfer_probe_failure_cannot_discard_result_or_acceptance(actor_host):
     from mobe.kernel import ProcessLiveness, ProcessLivenessState
-    from mobe.daemon.impl.processes.process_owner import StreamingProcessOwner
+    from mobe.core.app.processes.process_owner import StreamingProcessOwner
 
     class Process:
         pid = None
@@ -257,8 +257,8 @@ def test_post_transfer_probe_failure_cannot_discard_result_or_acceptance(actor_h
 def test_never_begun_transfer_is_explicitly_rejected_after_owner_restart(monkeypatch, actor_host):
     import time
 
-    from mobe.kernel.impl.actor_runtime import ActorState
-    from mobe.daemon.impl.processes.process_owner import (
+    from mobe.core.engine import ActorState
+    from mobe.core.app.processes.process_owner import (
         EnqueueTurn,
         ProcessOperation,
         StreamingProcessOwner,

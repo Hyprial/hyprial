@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.conversations.bypass.bypass_support import boot
 from tests.support.golden.app import ADAPTER, ALPHA, golden_daemon as golden_daemon

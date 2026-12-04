@@ -33,7 +33,7 @@ def main():
     sys.modules[package.__name__] = package
     hashes = {}
     for name in ("errors", "store", "graph", "reactor", "projection"):
-        path = f"src/mobe/daemon/impl/pac/{name}.py"
+        path = f"src/mobe/core/domain/pac/{name}.py"
         source = subprocess.check_output(["git", "show", f"{BASE}:{path}"])
         hashes[path] = hashlib.sha256(source).hexdigest()
         module = types.ModuleType(f"{package.__name__}.{name}")

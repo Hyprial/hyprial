@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 import json
 import sys
@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.adapters.lark.worker.process import LarkWorkerLauncher
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.composition import CorrelatedDomainEvents, LarkPortClient
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerLauncher
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.composition import CorrelatedDomainEvents, LarkPortClient
 from mobe.kernel import PersistentConfigStore
 from tests.support.identity.cell_runtime import registry_cell_runtime
 

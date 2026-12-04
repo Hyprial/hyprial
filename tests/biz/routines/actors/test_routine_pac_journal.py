@@ -3,7 +3,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import pytest
-from mobe.biz.impl.routine.execution.source import SourcePermanentError, query_pac_journal
+from mobe.core.domain.pac.routine.execution.source import SourcePermanentError, query_pac_journal
 
 NOW_MS = 2_000_000
 COORDINATOR = "agent:test:isolated:coordinator"
@@ -89,9 +89,9 @@ def test_pac_journal_rejects_malformed_public_projection() -> None:
 
 def test_managed_workflow_assignments_are_visible_to_the_real_source(tmp_path):
     import yaml
-    from mobe.daemon.impl.pac.graphs.reactor import NullSender
-    from mobe.daemon.impl.pac.graphs.subscription import snapshot
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.graphs.reactor import NullSender
+    from mobe.core.domain.pac.graphs.subscription import snapshot
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     service = GraphWorkflowService(
         state_dir=tmp_path,
@@ -150,7 +150,7 @@ def test_managed_workflow_assignments_are_visible_to_the_real_source(tmp_path):
             == []
         )
         service.cancel(run_id=graph, actor="user:test")
-        from mobe.daemon.impl.pac.graphs.subscription import events_since
+        from mobe.core.domain.pac.graphs.subscription import events_since
 
         events = events_since(service.database, graph, view["cursor"])["events"]
         with pytest.raises(client["ResyncRequired"]):

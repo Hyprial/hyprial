@@ -12,7 +12,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 
-from mobe.daemon.impl.orgfs.api import NodeInfo, OrgFsError, SpaceInfo
+from mobe.core.edge.adapters.storage.replicated_spaces.api import NodeInfo, OrgFsError, SpaceInfo
 from mobe.identity import org_from_space_name, protected_directory_doc_id
 
 

@@ -14,15 +14,15 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transfer.archive.bundle import (
+from mobe.core.engine.transfer.archive.bundle import (
     BundleEpochMismatch,
     BundleManifest,
     BundleManifestError,
     _manifest_digest,
     assert_bundle_identity,
     export_bundle)
-from mobe.daemon.impl.transfer.landing.receive import receive_bundle
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.engine.transfer.landing.receive import receive_bundle
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER = "owner@example.com"
 ACTOR = "codex-sw"

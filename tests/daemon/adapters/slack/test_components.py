@@ -4,7 +4,7 @@ import asyncio
 
 import httpx
 
-from mobe.daemon.impl.adapters.slack import build_default_components
+from mobe.core.edge.adapters.platform.slack import build_default_components
 
 from .support import BOT_TOKEN, Credentials, Ledger
 

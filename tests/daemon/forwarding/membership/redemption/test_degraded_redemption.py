@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 from tests.daemon.forwarding.membership.hardening.support import (
     LOCAL_DEVICE,
     OWNER,
@@ -47,7 +47,7 @@ def degraded_events(node: LegacyHome, name: str) -> list[dict[str, Any]]:
 
 
 def seed_pending_redemption(node: LegacyHome, space: str, invite: dict) -> None:
-    from mobe.daemon.impl.forwarding.membership.migration import receipt_path
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path
     from mobe.kernel import atomic_json_write
     receipt = {'state': 'pending',
                'params': {'tailnetId': space, 'authority': invite['authority']},
@@ -57,7 +57,7 @@ def seed_pending_redemption(node: LegacyHome, space: str, invite: dict) -> None:
 
 
 def seed_pending_import(node: LegacyHome, space: str) -> None:
-    from mobe.daemon.impl.forwarding.membership.migration import receipt_path
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path
     from mobe.kernel import atomic_json_write
     receipt = {'state': 'pending',
                'params': {'operationId': 'migration-x', 'tailnetId': space,
@@ -68,7 +68,7 @@ def seed_pending_import(node: LegacyHome, space: str) -> None:
 
 
 def force_retry_due(node: LegacyHome) -> None:
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         degraded_redemption_path, read_degraded_redemption,
     )
     from mobe.kernel import atomic_json_write
@@ -88,11 +88,11 @@ class _RetryApp:
         self.logs.append((level, domain, event, fields))
 
     def retry(self) -> None:
-        from mobe.daemon.impl.application.netendpoints.forwarding import _ForwardingOpsMixin
+        from mobe.core.app.application.netendpoints.forwarding import _ForwardingOpsMixin
         _ForwardingOpsMixin._retry_degraded_redemption_throttled(self)
 
     def projection(self) -> dict[str, Any] | None:
-        from mobe.daemon.impl.application.netendpoints.forwarding import _ForwardingOpsMixin
+        from mobe.core.app.application.netendpoints.forwarding import _ForwardingOpsMixin
         return _ForwardingOpsMixin._membership_redemption_projection(self)
 
     def named(self, event: str) -> list[dict[str, Any]]:
@@ -107,7 +107,7 @@ def node(tmp_path):
 
 
 def test_pending_redemption_resume_failure_does_not_abort_start(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         read_degraded_redemption, receipt_path, start_before_transport,
     )
     node.sidecar.failures['invite-redeem'] = 'AUTHORITY_UNREACHABLE'
@@ -130,7 +130,7 @@ def test_pending_redemption_resume_failure_does_not_abort_start(node):
 
 
 def test_repeat_start_keeps_serving_and_counts_attempts(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         read_degraded_redemption, start_before_transport,
     )
     node.sidecar.failures['invite-redeem'] = 'AUTHORITY_UNREACHABLE'
@@ -142,7 +142,7 @@ def test_repeat_start_keeps_serving_and_counts_attempts(node):
 
 
 def test_non_redemption_resume_failure_stays_fatal(node):
-    from mobe.daemon.impl.forwarding.membership.migration import migrate_for_app
+    from mobe.core.edge.services.forwarding.membership.migration import migrate_for_app
     space = node.seed_org('group-one', [legacy_row(OWNER, LOCAL_DEVICE)])
     node.sidecar.seed(space)
     node.sidecar.failures['membership-init'] = 'MEMBER_CONFLICT'
@@ -150,12 +150,12 @@ def test_non_redemption_resume_failure_stays_fatal(node):
     with pytest.raises(ForwardingSidecarError) as caught:
         migrate_for_app(node.app())
     assert caught.value.code == 'MEMBER_CONFLICT'
-    from mobe.daemon.impl.forwarding.membership.migration import read_degraded_redemption
+    from mobe.core.edge.services.forwarding.membership.migration import read_degraded_redemption
     assert read_degraded_redemption(node.home) is None
 
 
 def test_retry_completes_redemption_once_authority_is_reachable(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         migrate_for_app, read_degraded_redemption, receipt_path,
     )
     node.sidecar.seed('space')
@@ -179,7 +179,7 @@ def test_retry_completes_redemption_once_authority_is_reachable(node):
 
 
 def test_retry_holds_the_bounded_backoff_window(node):
-    from mobe.daemon.impl.forwarding.membership.migration import migrate_for_app
+    from mobe.core.edge.services.forwarding.membership.migration import migrate_for_app
     node.sidecar.seed('space')
     created = node.sidecar.membership_request('invite-create', {
         'operationId': 'create-1', 'tailnetId': 'space', 'owner': OWNER,
@@ -197,7 +197,7 @@ def test_retry_holds_the_bounded_backoff_window(node):
 
 
 def test_retry_backoff_is_bounded_and_growing():
-    from mobe.daemon.impl.forwarding.membership.migration import redemption_retry_delay_ms
+    from mobe.core.edge.services.forwarding.membership.migration import redemption_retry_delay_ms
     assert redemption_retry_delay_ms(1) == 30_000
     assert redemption_retry_delay_ms(2) == 60_000
     assert redemption_retry_delay_ms(10) == 600_000
@@ -207,7 +207,7 @@ def test_retry_backoff_is_bounded_and_growing():
 
 
 def test_retry_failure_records_next_attempt_and_exact_reason(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         migrate_for_app, read_degraded_redemption,
     )
     node.sidecar.seed('space')
@@ -229,7 +229,7 @@ def test_retry_failure_records_next_attempt_and_exact_reason(node):
 
 
 def test_unexpected_retry_error_still_arms_the_backoff(node, monkeypatch):
-    from mobe.daemon.impl.forwarding.membership import migration
+    from mobe.core.edge.services.forwarding.membership import migration
     node.sidecar.seed('space')
     created = node.sidecar.membership_request('invite-create', {
         'operationId': 'create-1', 'tailnetId': 'space', 'owner': OWNER,
@@ -255,7 +255,7 @@ def test_unexpected_retry_error_still_arms_the_backoff(node, monkeypatch):
 
 
 def test_ps_projection_carries_the_degraded_redemption(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         record_degraded_redemption,
     )
     app = _RetryApp(node)
@@ -271,7 +271,7 @@ def test_ps_projection_carries_the_degraded_redemption(node):
 
 
 def test_degraded_record_lives_outside_the_receipt_glob(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         degraded_redemption_path, read_receipts, receipt_path, record_degraded_redemption,
     )
     record = record_degraded_redemption(node.home, tailnet_id='space', invite_id=None,
@@ -282,7 +282,7 @@ def test_degraded_record_lives_outside_the_receipt_glob(node):
 
 
 def test_ps_daemon_block_carries_the_degraded_redemption() -> None:
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         record_degraded_redemption,
     )
     from tests.daemon.application.reconcile.test_daemon_reconcile_resilience import (
@@ -327,7 +327,7 @@ class _BrokenSupervisor:
 
 
 def test_unexpected_retry_failure_rearms_the_bounded_backoff(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         migrate_for_app, read_degraded_redemption,
     )
     node.sidecar.seed('space')
@@ -357,7 +357,7 @@ def test_unexpected_retry_failure_rearms_the_bounded_backoff(node):
 
 
 def test_retry_stops_once_the_invite_is_permanently_refused(node):
-    from mobe.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         migrate_for_app, read_degraded_redemption, receipt_path,
     )
     node.sidecar.seed('space')

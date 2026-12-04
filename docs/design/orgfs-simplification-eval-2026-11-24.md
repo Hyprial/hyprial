@@ -12,7 +12,7 @@
 `b3e4cc69c` 上复查；其余条目未逐条复核。
 
 基线：dev `b3e4cc69c`。只读了代码与文档，没有运行任何测试，没有改动任何文件。
-路径均相对仓库根；`orgfs/` 指 `src/mobe/daemon/impl/orgfs/`。
+路径均相对仓库根；`orgfs/` 指 `src/mobe/core/edge/adapters/storage/replicated_spaces/`。
 
 证据等级：**[码]** 读代码确认；**[文]** 从文档转述；**[推]** 推断，未验证。
 

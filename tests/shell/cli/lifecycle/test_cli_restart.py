@@ -10,15 +10,15 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.autoupdate import read_last_run, write_last_run
+from mobe.core.app.autoupdate import read_last_run, write_last_run
 from mobe.kernel import ipc_errors
 from mobe.kernel import DaemonLaunchResult
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.pending_restart as _cli_owner_2
-import mobe.shell.impl.cli.commands.common.support as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.pending_restart as _cli_owner_2
+import mobe.cli.commands.common.support as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 BEFORE = {
@@ -51,7 +51,7 @@ def _fake_restart(
     monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(_cli_get_services(), "_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(_cli_get_services(), "_state_dir", lambda: tmp_path / "state")
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     missing_unit = tmp_path / "unconfigured-service.plist"
     manager = SimpleNamespace(
@@ -90,7 +90,7 @@ def _fake_restart(
 def test_restart_without_in_flight_turns_uses_supervisor_when_it_owns_daemon(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     events = _fake_restart(monkeypatch, tmp_path)
     monkeypatch.setattr(

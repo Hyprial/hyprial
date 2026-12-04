@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from mobe.shell.impl.gui.host import __main__ as entry
-from mobe.shell.impl.gui.host.app import build_app
+from mobe.gui.host import __main__ as entry
+from mobe.gui.host.app import build_app
 from tests.shell.gui.host.support import host_config
 
 

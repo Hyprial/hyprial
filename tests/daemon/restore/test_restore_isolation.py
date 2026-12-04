@@ -23,14 +23,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,
 )
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.app.state_db import StateDatabase
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import IsolatedHarness
 
 
@@ -186,7 +186,7 @@ def _start_fixture(
     dead_fence: tuple[int, str] | None = None
     live_fence: tuple[int, str] | None = None
     if conflict and fenced_conflict:
-        from mobe.daemon.impl.mcp.channel.ownership import (
+        from mobe.core.edge.api.mcp.channel.ownership import (
             _owner_process_status,
             _read_process_identity,
         )

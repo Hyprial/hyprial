@@ -17,26 +17,26 @@ from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
-from mobe.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
-from mobe.daemon.impl.application.wiring import services
-from mobe.daemon.impl.composition.cells import params as cells_params
-from mobe.daemon.impl.composition.conversations import (
+from mobe.core.app.application.shutdown import _CLOSE_UNBUDGETED_STEPS
+from mobe.core.app.application.wiring import services
+from mobe.core.app.composition.cells import params as cells_params
+from mobe.core.app.composition.conversations import (
     RECORDER_ENV,
     close_conversation_recorder,
     compose_conversation_recorder,
 )
-from mobe.daemon.impl.composition.conversations.placement import OwnerHomePlacement
-from mobe.daemon.impl.conversations import (
+from mobe.core.app.composition.conversations.placement import OwnerHomePlacement
+from mobe.core.domain.messaging.conversations import (
     RECORDER_THREAD,
     RECORDS_DATABASE,
     ConversationBodies,
     conversation_cell_id,
 )
-from mobe.daemon.impl.delivery.ports import SOURCE_INBOX, BodyRef
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.domain.messaging.delivery.ports import SOURCE_INBOX, BodyRef
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.identity import LEGACY_BUSINESS_DATABASES
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
     Log,

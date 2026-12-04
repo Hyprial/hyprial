@@ -35,14 +35,14 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
     HarnessReceipt,
     LarkAdapter,
     LarkInboundMessage,
     LarkStateStore,
 )
-from mobe.daemon.impl.adapters.lark.worker.daemon_link import _ipc
+from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _ipc
 from mobe.kernel import ipc_errors
 from mobe.kernel import DaemonRequestError
 from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError

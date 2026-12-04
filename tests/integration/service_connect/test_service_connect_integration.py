@@ -9,12 +9,12 @@ from uuid import uuid4
 
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
 from mobe.kernel import DaemonRequestError
-from mobe.shell.impl.cli.inventory import registered_top_level
-from mobe.shell.impl.cli.runtime import entry
-from mobe.shell.impl.daemon_wiring import (
+from mobe.cli.inventory import registered_top_level
+from mobe.cli.runtime import entry
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _daemon_dependencies,
 )
 from tests.daemon.service_connect.support import FakeController, write_access

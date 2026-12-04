@@ -3,10 +3,10 @@
 import json
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.identity import ProviderKeys
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.request_http.errors import status_for
+from mobe.core.edge.api.request_http.errors import status_for
 from tests.daemon.model_probe.test_saved_connection import saved as saved
 from tests.daemon.provider_keys.legacy.test_legacy_secret_hook import real_app as real_app
 
@@ -49,7 +49,7 @@ def test_json_integral_numbers_match_schema_and_runtime(saved, monkeypatch):
     config['preset']['version'] = 1.0
     call(app, 'configure', {'entryId': 'custom', 'fieldName': 'key', 'connection': config,
                           'expectedRevision': 1.0})
-    from mobe.daemon.impl.model_probe.request import prepare
+    from mobe.core.runtime.agent.model_probe.request import prepare
     prepared = prepare({'provider': 'deepseek', 'secret': 'synthetic', 'model': 'hy4-flash',
                         'timeoutSeconds': 30.0})
     assert prepared.body['model'] == 'hy4-flash'
@@ -95,7 +95,7 @@ def test_missing_first_key_is_configuration_error(saved):
 
 def test_corrupt_gate_has_safe_authority_error(saved, monkeypatch):
     app, _, selected = saved
-    from mobe.daemon.impl.provider_keys import legacy
+    from mobe.core.edge.adapters.provider.provider_key_management import legacy
 
     def corrupt(*args):
         raise ProviderKeys.Error(ipc_errors.PROVIDER_STORE_UNAVAILABLE)
@@ -115,7 +115,7 @@ def test_connection_errors_have_http_status():
 
 def test_legacy_timeout_has_phase_without_changing_legacy_input(saved, monkeypatch):
     app, _, _ = saved
-    from mobe.daemon.impl import model_probe
+    from mobe.core.runtime.agent import model_probe
 
     async def timeout(params):
         return {'ok': True, 'outcome': 'timeout', 'httpStatus': None, 'latencyMs': 10}
@@ -127,8 +127,8 @@ def test_legacy_timeout_has_phase_without_changing_legacy_input(saved, monkeypat
 
 
 def test_saved_shape_http_preserves_precise_errors_and_revision(saved, tmp_path, monkeypatch):
-    from mobe.daemon.impl import model_probe
-    from mobe.shell.impl.request_http.server import RequestHttpServer
+    from mobe.core.runtime.agent import model_probe
+    from mobe.core.edge.api.request_http.server import RequestHttpServer
     from tests.shell.request_http.test_server import _config, _entries, _fake, _http
 
     app, resolver, selected = saved

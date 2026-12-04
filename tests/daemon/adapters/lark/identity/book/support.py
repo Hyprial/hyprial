@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     LarkAdapter,
     LarkBotInfo,
     LarkChatMember,

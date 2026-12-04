@@ -20,14 +20,14 @@ from typer.testing import CliRunner
 
 from mobe.kernel import ipc_errors
 
-import mobe.daemon.impl.updates as updates
-from mobe.daemon.impl.autoupdate import read_last_run, write_last_run
+import mobe.core.app.updates as updates
+from mobe.core.app.autoupdate import read_last_run, write_last_run
 from tests.shell.cli.installation.restart.support import _fake_upgrade
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.pending_restart as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.pending_restart as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _pending(tmp_path: Path) -> Path:
@@ -180,7 +180,7 @@ def test_restart_skips_a_daemon_that_was_already_restarted_after_the_install(
 
 
 def test_apply_calls_the_shared_upgrade_step_runner(monkeypatch, tmp_path) -> None:
-    from mobe.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+    from mobe.cli.commands.upgrade import commands as upgrade_commands
 
     _fake_upgrade(monkeypatch, tmp_path)
     calls: list[str] = []

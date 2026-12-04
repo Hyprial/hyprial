@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from mobe.daemon.impl.pac.storage.legacy import LegacyWorkflowHistory, cutover
+from mobe.core.domain.pac.storage.legacy import LegacyWorkflowHistory, cutover
 from mobe.identity import PacError
 
 

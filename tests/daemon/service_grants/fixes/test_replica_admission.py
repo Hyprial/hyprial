@@ -22,10 +22,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.membership import Accepted, Pending, Rejected
-from mobe.daemon.impl.service_grants import load_org_service_grants
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Pending, Rejected
+from mobe.core.domain.cells.service_grants import load_org_service_grants
 from mobe.identity import protected_directory_doc_id, protected_directory_node_id
 
 from tests.daemon.orgfs.coordinator.support import clone_node

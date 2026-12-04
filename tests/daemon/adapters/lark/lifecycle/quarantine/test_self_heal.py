@@ -6,8 +6,8 @@ from threading import Event
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.runtime.handler import _AdapterHandler
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.runtime.handler import _AdapterHandler
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
 from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 
 

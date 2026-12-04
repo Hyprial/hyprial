@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 import pytest
-from mobe.daemon.impl.dispatch import matrix
+from mobe.core.domain.messaging.dispatch import matrix
 from mobe.identity import RuntimeCapability
 
 from .support import (
@@ -40,14 +40,14 @@ def test_pc1_selection_reads_no_runtime_fact(monkeypatch, tier):
         lambda: pytest.fail("selection read the recorded capabilities"),
     )
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.probe._subprocess_runner",
+        "mobe.core.runtime.harness.probe._subprocess_runner",
         lambda *_: pytest.fail("selection probed a harness"),
     )
     choice = matrix.resolve(tier)
     assert choice.selected == matrix.TIERS[tier][0]
     assert choice.probed is False
     assert choice.readings == ()
-    from mobe.daemon.impl.pac.contracts.workflow import launch
+    from mobe.core.domain.pac.contracts.workflow import launch
     planned = launch({"tier": tier}, "workflow.launch")
     assert (planned["harness"], planned["provider"], planned["model"]) == choice.selected
     minimum = matrix.resolve_minimum_tier(tier)
@@ -92,7 +92,7 @@ def test_pc3_marked_head_is_still_selected_and_mark_survives(tier, monkeypatch):
     )
     before = store.path.read_bytes()
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.probe._subprocess_runner",
+        "mobe.core.runtime.harness.probe._subprocess_runner",
         lambda *_: pytest.fail("selection probed a harness"),
     )
 

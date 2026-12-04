@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import (
     IsolatedHarness,
 )

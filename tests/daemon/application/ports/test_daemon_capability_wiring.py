@@ -34,18 +34,18 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import (
+from mobe.core.app.application import (
     DaemonApplication,
     DaemonRequestError,
 )
-from mobe.daemon.impl.application.messaging import orgfs_bridge
-from mobe.daemon.impl.application.messaging.orgfs_bridge import (
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.app.application.messaging.orgfs_bridge import (
     _ORG_CONTEXT_READ_METHODS,
 )
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 NODE = "node-1"
 OWNER = "op"

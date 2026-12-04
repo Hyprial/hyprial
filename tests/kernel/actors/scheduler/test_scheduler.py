@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import DEFAULT_POLICIES
-from mobe.kernel.impl.actor_runtime.scheduler import GenerationScheduler
+from mobe.core.engine import DEFAULT_POLICIES
+from mobe.core.engine.scheduler import GenerationScheduler
 
 ROOT = Path(__file__).resolve().parents[4]
 

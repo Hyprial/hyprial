@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.harnesses import (
+from mobe.core.runtime.harness import (
     BaseTurnProcess,
     ConcurrentTurnProcess,
     PythonHarnessProcess,

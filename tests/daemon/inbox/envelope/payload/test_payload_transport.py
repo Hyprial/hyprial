@@ -14,14 +14,14 @@ import ast
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
     ZenohDeliveryTransport,
     stamped_network_transport,
 )
-from mobe.daemon.impl.inbox.envelope import EnvelopeStampingTransport, stamp_payload
+from mobe.core.domain.messaging.inbox.envelope import EnvelopeStampingTransport, stamp_payload
 from mobe.kernel import mint_thread_id
 
 THREAD = mint_thread_id(b"payload-transport-thread")

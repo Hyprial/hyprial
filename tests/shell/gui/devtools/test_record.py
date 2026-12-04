@@ -18,8 +18,8 @@ from typing import Any
 import jsonschema
 import pytest
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import source as backend_source
+from mobe.gui import launcher
+from mobe.gui.backend import source as backend_source
 from tests.shell.gui.backend import test_source_session as fixtures
 
 CORPUS = Path(__file__).resolve().parents[4] / "contract" / "cli" / "gui-startup-record.v1.json"

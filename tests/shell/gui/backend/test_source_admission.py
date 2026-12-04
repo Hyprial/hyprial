@@ -12,8 +12,8 @@ import pytest
 from mobe import __version__
 from mobe.daemon import daemon_catalog
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.gui.backend.admission import SourceAdmission, admit_source
-from mobe.shell.impl.gui.errors import GuiError
+from mobe.gui.backend.admission import SourceAdmission, admit_source
+from mobe.gui.errors import GuiError
 
 
 OWNER = "source-owner"
@@ -134,7 +134,7 @@ def test_daemon_admission_rejects_missing_home_before_contact(tmp_path: Path) ->
 def test_nonprivate_home_is_refused_before_identity_or_daemon_effects(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: str | None, mode: int,
 ) -> None:
-    from mobe.shell.impl.gui.backend import admission as boundary
+    from mobe.gui.backend import admission as boundary
 
     home = _home(tmp_path, owner=owner)
     home.chmod(mode)
@@ -182,7 +182,7 @@ def test_home_privacy_check_failure_is_sanitized_and_never_starts_a_daemon(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str,
 ) -> None:
     from mobe.kernel import PrivateAccessUnsupported
-    from mobe.shell.impl.gui.backend import admission as boundary
+    from mobe.gui.backend import admission as boundary
 
     home = _home(tmp_path)
 
@@ -419,7 +419,7 @@ def test_daemon_admission_rejects_env_symlink_and_reparse_home_before_effects(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from mobe.kernel import link_directory, manysys
-    from mobe.shell.impl.gui.backend import admission as boundary
+    from mobe.gui.backend import admission as boundary
 
     real_home = _home(tmp_path)
     linked_home = tmp_path / "linked-home"
@@ -461,7 +461,7 @@ def test_daemon_admission_enforces_hard_gate_on_external_harness_state_dir(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from mobe.kernel import link_directory, manysys, posix_metadata_enforced
-    from mobe.shell.impl.gui.backend import admission as boundary
+    from mobe.gui.backend import admission as boundary
 
     home = _home(tmp_path)
     real_state = tmp_path / "real-external-state"
