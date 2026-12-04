@@ -229,6 +229,12 @@ _JOIN_PATTERN = re.compile(r"(?:tsnet_join|tsnet_sidecar|node\.json|TSNET_STATE_
 
 _LAYOUT_PATH = Path(__file__).resolve().parents[3] / "scripts" / "rename" / "core_layout.json"
 _FILE_OVERRIDES = {
+    "daemon/impl/orgfs/web.py": "core/edge/services/orgfs_web/web.py",
+    "daemon/impl/orgfs/webserver/__init__.py": "core/edge/services/orgfs_web/webserver/__init__.py",
+    "daemon/impl/orgfs/webserver/config.py": "core/edge/services/orgfs_web/webserver/config.py",
+    "daemon/impl/orgfs/webserver/identity.py": "core/edge/services/orgfs_web/webserver/identity.py",
+    "daemon/impl/orgfs/webserver/ipc.py": "core/edge/services/orgfs_web/webserver/ipc.py",
+    "daemon/impl/orgfs/webserver/server.py": "core/edge/services/orgfs_web/webserver/server.py",
     "daemon/impl/alias_resolver.py": "core/app/identity/impl/alias_resolver.py",
     "daemon/impl/desired_state_io.py": "core/app/state_persistence/impl/desired_state_io.py",
     "daemon/impl/forwarding_config.py": "core/app/configuration/impl/forwarding_config.py",
