@@ -76,3 +76,11 @@ PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 
 候选路径新增测试 5 项先红后绿。公网比对用例覆盖五种文件、三个下载来源和任一来源字节不同，实装流程同时验证手动升级与定时升级。公网冒烟定向用例初测 1 FAIL、5 PASS，修复后 6 PASS。最终 PyPI 分支 153 项焦点测试及三项门禁 PASS。最新组合 `9a69a290073a2b3a8385ba29d9878400e2b5a408` 三门 PASS，残留扫描 7,851 个文件、零残留，分发与工作流策略 176 PASS；指南与文档分类另测 63 PASS。
 
 公开记录中，开发基线 `c8c0079b` 的 [dev gate](https://github.com/Hyprial/mobe/actions/runs/47395034647) 和 [Windows smoke](https://github.com/Hyprial/mobe/actions/runs/47395034729) 均成功。这两次运行早于本次功能合入，正式发布候选的 CI 状态待其 SHA 确定后采集。
+
+### D3 全量发现与修复 · 2026-12-05
+
+在 Darwin arm64 对 `f8f09a530f16ce08fda62c912d9d311889527258` 收集 33,625 个用例。首轮全量运行中，四个 pytest worker 分别达到本机每进程 4,096 线程上限。在采样确认四者均等待 Tokio runtime 后终止这四个隔离子进程，xdist 记录 worker crash，随后 scheduler 以 INTERNALERROR 退出。该次运行结果为 28,493 passed、217 failed、35 errors、39 skipped、1 xfailed 和 1 xpassed，JUnit 与收集清单逐项对照后有 4,848 项未被首轮覆盖。
+
+独立短路径对照揭示了真实代码回归。升级 post-install 检查和导入边界的 21 项在未改基线 `c2af5a98` 全过、D3 初版全败；另两项 daemon request 架构门也出现相同差异。修复将按索引安装的判断移入既有升级调用路径，旧夹具使用真实的 Installation，保留导入边界和定时调用。修订 `5ef172f65843dc07b0e2a1a68a01dc90f5257548` 已推送。首批 21 项加 6 项升级入口复测共 27 PASS，两项架构门独立复测 2 PASS，仓库 Ruff PASS。
+
+修复头正用短私有测试目录和独立进程分批执行全量，结果将补录。完整集成树已更新至 `129e5ce3e91605aa5bb6f13a25cb3270f5c36ae1`。本节结果均来自开发工作树。
