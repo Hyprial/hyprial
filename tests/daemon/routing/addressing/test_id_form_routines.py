@@ -30,6 +30,7 @@ from tests.daemon.routing.addressing.test_id_form_presence import (
     id_form as id_form,
 )
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine, load_authored_workflow
 
 COORDINATOR = "routine-selfdrive"
 NAME_URI = f"agent:{OWNER}:{NODE}:{COORDINATOR}"
@@ -244,12 +245,14 @@ def _real_routine_service(app, state_dir: Path, produces: str) -> None:
         pac=SimpleNamespace(rearm_boundary=lambda **_kwargs: 0), alarm=object(),
         state_dir=state_dir, source_query=lambda _filter: [],
         binding_key=app._routine_binding_key,
+        load_authored=load_authored_routine,
     )
     _routable(app)
     app._routine_service = RoutineServiceAdapter(service)
     service.add(
         yaml_text=render_template(
-            "selfdrive", owner=produces, escalate_to=f"user:{OWNER}"
+            "selfdrive", owner=produces, escalate_to=f"user:{OWNER}",
+            tier_launches=TIER_LAUNCHES,
         ),
         owner=f"user:{OWNER}", enabled=False,
     )
@@ -264,7 +267,8 @@ def test_routine_set_through_the_real_service_resolves_either_spelling(
     app, id_uri = coordinator
     _real_routine_service(app, tmp_path / "routines", _produces(stored, id_uri))
     yaml_text = render_template(
-        "selfdrive", owner=_produces(requested, id_uri), escalate_to=f"user:{OWNER}"
+        "selfdrive", owner=_produces(requested, id_uri), escalate_to=f"user:{OWNER}",
+        tier_launches=TIER_LAUNCHES,
     )
 
     result = app.handle(
@@ -290,6 +294,7 @@ def test_remove_preserves_another_routine_bound_to_an_alias(
         yaml_text=render_template(
             "agent-home-setup", owner=_produces(other, id_uri),
             escalate_to=f"user:{OWNER}", name="replacement",
+            tier_launches=TIER_LAUNCHES,
         ),
         owner=f"user:{OWNER}", enabled=True,
     )
@@ -450,7 +455,7 @@ def publishing_routine(composed):
     app, launcher, harness, _transport, _delivery, launch = composed
     clock = [1_000_000]
     workflow = GraphWorkflowService(state_dir=app.state_dir, owner=app.owner, machine=app.node_id,
-                                    sender=NullSender(), admit=app._workflow_admit, start_thread=False)
+                                    sender=NullSender(), admit=app._workflow_admit, start_thread=False, load_authored=load_authored_workflow)
     app._workflow_service = workflow
     app._restore_done.set()
     runtime = routine_runtime_factory(RoutineRuntimeDeps(

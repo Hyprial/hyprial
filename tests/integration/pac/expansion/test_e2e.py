@@ -22,6 +22,7 @@ from mobe.kernel import DaemonRequestError
 
 from .support import PLANNER, assert_expansion_unpublished, child_document, parent_graph
 from .support import policy_home, repository
+from tests.support.pac import TIER_LAUNCHES, load_authored_workflow
 
 
 def test_workflow_start_persists_daemon_injected_policy_snapshot(tmp_path):
@@ -40,6 +41,7 @@ def test_workflow_start_persists_daemon_injected_policy_snapshot(tmp_path):
         ),
         graph_authority=authority,
         start_thread=True,
+        load_authored=load_authored_workflow,
     )
     try:
         result = service.start(
@@ -94,6 +96,7 @@ def test_preflight_and_writer_publish_one_child_with_two_distinct_worktrees(tmp_
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
     assert len(context.worktrees) == 2
     assert {plan["baseOid"] for plan in context.worktrees} == {base_oid}
@@ -168,6 +171,7 @@ def test_preflight_accepts_at_planner_deadline_boundary(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
 
     assert context.placeholder_node_id == "slot"
@@ -192,6 +196,7 @@ def test_earlier_planner_deadline_does_not_shorten_binding_cap(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
 
     write = PacGraphStore(database)
@@ -255,6 +260,7 @@ def test_ipc_and_remote_previews_match_stored_binding_not_planner_deadline(
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
     store = PacGraphStore(database)
     try:
@@ -382,6 +388,7 @@ def test_explicit_cwd_execute_node_has_no_managed_worktree_plan(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
 
     assert context.worktrees == ()

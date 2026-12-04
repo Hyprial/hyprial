@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import time
+from types import MappingProxyType
 from typing import Any, TYPE_CHECKING
 from mobe.kernel import ipc_errors
 from mobe.kernel import DaemonRequestError
@@ -12,9 +14,11 @@ from mobe.core.domain.messaging.dispatch.identity import dispatch_service_actor_
 from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 from mobe.core.domain.pac.contracts.workflow import WorkflowSpec
 from mobe.kernel import (
+    Candidate,
     canonical_user_uri,
     parse_agent_uri,
     parse_user_uri,
+    TIERS,
 )
 if TYPE_CHECKING:
     pass
@@ -34,13 +38,20 @@ def _with_acting_principal(result: Any, principal: str) -> JsonObject:
     return {**result, "actingPrincipal": principal}
 
 
+def _resolve_exact_tier(tier: str):
+    from mobe.core.domain.messaging.dispatch.matrix import resolve
+
+    return resolve(tier)
+
+
+def _exact_tier_launches() -> Mapping[str, Candidate]:
+    return MappingProxyType({tier: _resolve_exact_tier(tier).selected for tier in TIERS})
+
+
 class _WorkflowSurfaceMixin:
     """Application cluster mixin; the state owner is DaemonApplication."""
 
     def _ipc_dispatch_matrix_resolve(self, params) -> Any:
-        from mobe.core.domain.messaging.dispatch.matrix import resolve
-        from mobe.kernel import TIERS
-
         tier = _required_string(params.get("tier"), "tier")
         if tier not in TIERS:
             raise DaemonRequestError(ipc_errors.INVALID_ARGUMENT, "tier must be fast, strong, or super")
@@ -48,7 +59,7 @@ class _WorkflowSurfaceMixin:
         # Static selection: no profile mark is read and no liveness probe
         # runs, so this cannot fail on availability and no longer needs a
         # composed probe deadline on the caller side (2026-09-21).
-        choice = resolve(tier)
+        choice = _resolve_exact_tier(tier)
         payload = choice.to_json()
         self._log("info", "daemon", "dispatch.matrix.resolved", agentName=name, ok=True, **payload)
         return {"ok": True, **payload}
@@ -95,16 +106,20 @@ class _WorkflowSurfaceMixin:
         except WorkflowServiceError as error:
             raise DaemonRequestError(error.code, str(error)) from error
 
+    _workflow_tier_launches = staticmethod(_exact_tier_launches)
+
+    def _load_authored_workflow(self, raw: str) -> WorkflowSpec:
+        from mobe.core.domain.pac.contracts.workflow import load_workflow_text
+
+        return load_workflow_text(raw, tier_launches=self._workflow_tier_launches())
+
     def _ipc_workflow_plan(self, params) -> Any:
-        from mobe.core.domain.pac.contracts.workflow import (
-            WorkflowSchemaError,
-            load_workflow_text,
-        )
+        from mobe.core.domain.pac.contracts.workflow import WorkflowSchemaError
         from mobe.identity import PacError
 
         source = self._workflow_caller(params)
         try:
-            spec = load_workflow_text(_required_string(params.get("yaml"), "yaml"))
+            spec = self._load_authored_workflow(_required_string(params.get("yaml"), "yaml"))
             admitted = self._workflow_admit(spec, source)
             return {"ok": True, "plan": admitted.to_json()}
         except (WorkflowServiceError, PacError) as error:
@@ -220,6 +235,7 @@ class _WorkflowSurfaceMixin:
                 persist_artifacts=False,
                 agent_reader=self._workflow_agent_reader(),
                 check_explicit_launch=self._workflow_expansion_launch_error,
+                tier_launches=self._workflow_tier_launches(),
             )
             self._workflow_admit(context.spec, source)
             return expansion_preview(context, deadline_ms=deadline_ms)
@@ -316,6 +332,7 @@ class _WorkflowSurfaceMixin:
                     local_owner=self.owner,
                     agent_reader=self._workflow_agent_reader(),
                     check_explicit_launch=self._workflow_expansion_launch_error,
+                    tier_launches=self._workflow_tier_launches(),
                 )
                 self._workflow_admit(context.spec, source)
             if authority is not None:

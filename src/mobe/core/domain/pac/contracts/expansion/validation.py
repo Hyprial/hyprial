@@ -15,6 +15,7 @@ from mobe.core.domain.pac.contracts.expansion.policy import (
     effective_limits,
 )
 from mobe.core.domain.pac.contracts.workflow import (
+    ExactTierLaunches,
     ExplicitLaunchCheck,
     WorkflowSchemaError,
     WorkflowSpec,
@@ -116,6 +117,7 @@ def _missing_explicit_launch_policy(
 def _child_document(
     raw: dict[str, Any], limits: dict[str, Any], child_graph_id: str,
     deadline_ms: int, at: int, check_explicit_launch: ExplicitLaunchCheck,
+    tier_launches: ExactTierLaunches,
 ) -> dict[str, Any]:
     unknown = set(raw) - _CHILD_ROOT_KEYS
     if unknown:
@@ -161,7 +163,10 @@ def _child_document(
             if not isinstance(raw_launch, dict):
                 _invalid(field + ".launch", "syntax", "child launch must be an object")
             try:
-                normalized = launch(raw_launch, field + ".launch", check_explicit=check_explicit_launch)
+                normalized = launch(
+                    raw_launch, field + ".launch", check_explicit=check_explicit_launch,
+                    tier_launches=tier_launches,
+                )
             except WorkflowSchemaError as error:
                 _schema(error, field + ".launch")
             _check_tier(raw_launch, normalized, limits, field + ".launch")
@@ -196,7 +201,8 @@ def _child_document(
 
 def validate_expansion(
     raw: str, *, limits: dict, child_graph_id: str, deadline_ms: int, at: int,
-    name: str, escalate_to: str | None, check_explicit_launch: ExplicitLaunchCheck | None = None,
+    name: str, escalate_to: str | None, tier_launches: ExactTierLaunches,
+    check_explicit_launch: ExplicitLaunchCheck | None = None,
 ) -> WorkflowSpec:
     """Validate an authored child graph without persistence or external effects.
 
@@ -219,10 +225,11 @@ def validate_expansion(
     document = _child_document(
         parsed, limits, child_graph_id, deadline_ms, at,
         check_explicit_launch if check_explicit_launch is not None else _missing_explicit_launch_policy,
+        tier_launches,
     )
     document["name"] = name
     try:
-        spec = load_workflow_text(json.dumps(document))
+        spec = load_workflow_text(json.dumps(document), tier_launches=tier_launches)
     except WorkflowSchemaError as error:
         _schema(error)
     if any(kind == "back" for _, _, kind in spec.edges):

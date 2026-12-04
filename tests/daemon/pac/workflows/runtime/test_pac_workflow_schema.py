@@ -4,6 +4,7 @@ import pytest
 import yaml
 
 from mobe.core.domain.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
+from tests.support.pac import TIER_LAUNCHES
 
 
 def document(**changes):
@@ -19,7 +20,7 @@ def document(**changes):
 
 def test_defaults_are_explicit_in_the_plan_and_have_no_effects(tmp_path, monkeypatch):
     monkeypatch.setenv("MOBE_HOME", str(tmp_path))
-    spec = load_workflow_text(document())
+    spec = load_workflow_text(document(), tier_launches=TIER_LAUNCHES)
     plan = spec.to_json()
     assert plan["onFailure"] == "terminate"
     assert plan["nodes"][0]["ownership"] == "workflow"
@@ -50,7 +51,8 @@ def test_independent_shared_and_borrowed_workers():
                 },
             ],
             on_failure="hold",
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     assert spec.nodes[0].launch == spec.nodes[1].launch
     assert spec.nodes[2].launch is None
@@ -92,12 +94,12 @@ def test_independent_shared_and_borrowed_workers():
 )
 def test_invalid_inputs_are_refused(change):
     with pytest.raises(WorkflowSchemaError):
-        load_workflow_text(document(**change))
+        load_workflow_text(document(**change), tier_launches=TIER_LAUNCHES)
 
 
 def test_duplicate_yaml_key_is_not_silently_overwritten():
     with pytest.raises(WorkflowSchemaError, match="duplicate"):
-        load_workflow_text("version: 2\nname: one\nname: two\nnodes: []")
+        load_workflow_text("version: 2\nname: one\nname: two\nnodes: []", tier_launches=TIER_LAUNCHES)
 
 
 def test_explicit_rework_and_end_are_preserved():
@@ -121,7 +123,8 @@ def test_explicit_rework_and_end_are_preserved():
                 },
             ],
             edges=[{"from": "review", "to": "build", "kind": "back"}],
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     assert ("review", "build", "back") in spec.edges
 
@@ -132,14 +135,15 @@ def test_explicit_rework_and_end_are_preserved():
 def test_native_arguments_cannot_override_a_tier_selection(args):
     with pytest.raises(WorkflowSchemaError, match="cannot override"):
         load_workflow_text(
-            document(defaults={"launch": {"tier": "fast", "args": args}})
+            document(defaults={"launch": {"tier": "fast", "args": args}}),
+            tier_launches=TIER_LAUNCHES,
         )
 
 
 @pytest.mark.parametrize("model", ["deepseek-v4-flash", "deepseek-flash"])
 def test_workflow_plan_preserves_explicit_model_selection(model):
     selection = {"harness": "pi", "provider": "deepseek", "model": model}
-    spec = load_workflow_text(document(defaults={"launch": selection}))
+    spec = load_workflow_text(document(defaults={"launch": selection}), tier_launches=TIER_LAUNCHES)
     assert spec.to_json()["nodes"][0]["launch"] == {**selection, "args": []}
 
 
@@ -147,7 +151,8 @@ def test_managed_worker_missing_required_cwd_is_rejected_with_path(tmp_path):
     missing = (tmp_path / "missing-worktree").resolve()
     with pytest.raises(WorkflowSchemaError, match=str(missing)):
         load_workflow_text(
-            document(defaults={"launch": {"tier": "fast", "cwd": str(missing)}})
+            document(defaults={"launch": {"tier": "fast", "cwd": str(missing)}}),
+            tier_launches=TIER_LAUNCHES,
         )
     assert not missing.exists()
 
@@ -165,7 +170,8 @@ def test_managed_worker_explicit_create_allows_missing_cwd_without_plan_effects(
                     "cwdPolicy": "create",
                 }
             }
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     assert spec.nodes[0].launch["cwdPolicy"] == "create"
     assert not missing.exists(), "workflow plan must remain side-effect free"
@@ -183,7 +189,8 @@ def test_managed_worker_required_empty_cwd_is_accepted_and_unchanged(tmp_path):
                     "cwdPolicy": "require",
                 }
             }
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     assert spec.nodes[0].launch["cwdPolicy"] == "require"
     assert list(cwd.iterdir()) == []
@@ -208,7 +215,8 @@ def test_borrowed_actor_does_not_validate_dispatch_machine_cwd(tmp_path):
                     "role": "review",
                 }
             ],
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     assert spec.nodes[0].launch is None
     assert not remote_only.exists()
@@ -226,5 +234,6 @@ def test_invalid_cwd_policy_is_rejected(policy):
                         "cwdPolicy": policy,
                     }
                 }
-            )
+            ),
+            tier_launches=TIER_LAUNCHES,
         )

@@ -19,7 +19,7 @@ from mobe.core.domain.pac.contracts.expansion import (
     validate_expansion,
 )
 from mobe.core.domain.pac.contracts.expansion.types import PreparedExpansion
-from mobe.core.domain.pac.contracts.workflow import ExplicitLaunchCheck
+from mobe.core.domain.pac.contracts.workflow import ExactTierLaunches, ExplicitLaunchCheck
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.storage.agent_uris import AgentReader, node_owner_matches
 from mobe.core.domain.pac.workflows.expansion.transactions import (
@@ -126,6 +126,7 @@ def prepare_expansion(
     persist_artifacts: bool = True,
     git_timeout_s: float = PAC_WORKTREE_GIT_TIMEOUT_SECONDS,
     agent_reader: AgentReader | None = None,
+    tier_launches: ExactTierLaunches,
     check_explicit_launch: ExplicitLaunchCheck | None = None,
 ) -> PreparedExpansion:
     """Validate and resolve one current planner completion outside the writer."""
@@ -170,6 +171,7 @@ def prepare_expansion(
             name=f"expand-{placeholder_id}",
             escalate_to=document.get("escalateTo"),
             check_explicit_launch=check_explicit_launch,
+            tier_launches=tier_launches,
         )
 
         plans: list[dict[str, Any]] = []

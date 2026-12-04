@@ -110,6 +110,11 @@ use this schema, so an incompatible or retired selection can pass compilation
 and fail at worker startup. Expansion preview and completion check explicit
 selection compatibility and enforce the trusted tier ceiling.
 
+For `launch.tier`, the authoring CLI or daemon supplies the first declared
+candidate in that exact tier. Plan output includes the resulting launch
+fields, and authored YAML retains its `tier` value. A PAC node's
+`requires.tier` continues to set the minimum tier for candidate selection.
+
 ## Routine plan validation
 
 `mobe routine plan <file>` reads the named UTF-8 file on the CLI host and

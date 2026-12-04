@@ -1,6 +1,7 @@
 """Remote expansion custody binds text, digest, attempt, and frame size."""
 
 import json
+from pathlib import Path
 import sqlite3
 from types import MethodType
 
@@ -108,8 +109,11 @@ def test_only_definitive_invalid_result_allows_corrected_attempt():
 
 @pytest.mark.parametrize("use_authority", [False, True])
 @pytest.mark.parametrize("method", ["expansion_preview", "outcome"])
+@pytest.mark.parametrize("selection", [{"tier": "fast"}, {
+    "harness": "codex", "provider": "openai", "model": "gpt-5.6-luna",
+}], ids=["tier", "explicit"])
 def test_two_daemon_remote_expansion_is_preflighted_on_origin(
-    tmp_path, actor_host, use_authority, method
+    tmp_path, actor_host, use_authority, method, selection
 ):
     from tests.daemon.pac.workflows.delivery.test_pac_remote_workflow import (
         Mesh,
@@ -131,6 +135,14 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(
     executor.mobe_home = tmp_path / "executor-home"
     origin._workflow_admit = MethodType(lambda _self, spec, _sender: spec, origin)
     origin._workflow_expansion_launch_error = _WorkflowSurfaceMixin._workflow_expansion_launch_error
+    exact_selections = []
+
+    def select_origin_tiers():
+        exact_selections.append("origin")
+        return _WorkflowSurfaceMixin._workflow_tier_launches()
+
+    origin._workflow_tier_launches = select_origin_tiers
+    executor._workflow_tier_launches = lambda: pytest.fail("executor chose the origin launch")
     executor._remote_workflow = executor.remote
     executor._workflow_caller = lambda _params: caller
 
@@ -216,16 +228,29 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(
                 }
             finally:
                 read.close()
-        valid = child_document(1, launch={
-            "harness": "codex", "provider": "openai", "model": "gpt-5.6-luna",
-        })
+        valid = child_document(1, launch=selection)
         result = _WorkflowSurfaceMixin._ipc_workflow_complete_or_fail(
             executor, "workflow.complete", {**completion, "expansion": valid}
         )
         assert result["returnState"] == "accepted"
         parent = origin._workflow_service.status(run_id=graph_id)
         placeholder = next(node for node in parent["nodes"] if node["nodeId"] == "slot")
-        assert placeholder["childGraphId"].startswith("wf-")
+        child_id = placeholder["childGraphId"]
+        assert child_id.startswith("wf-")
+        assert exact_selections == ["origin", "origin"]
+        read = PacGraphStore(origin.remote.database, read_only=True)
+        try:
+            row = read._db.execute(
+                "SELECT specification_ref FROM workflow_graphs WHERE graph_id=?", (child_id,)
+            ).fetchone()
+            launch = json.loads(Path(row["specification_ref"]).read_text())["nodes"][0]["launch"]
+            assert {key: launch[key] for key in ("harness", "provider", "model")} == {
+                "harness": "codex", "provider": selection.get("provider"), "model": "gpt-5.6-luna",
+            }
+            assert ("tier" in launch) == ("tier" in selection)
+            assert launch.get("tier") == selection.get("tier")
+        finally:
+            read.close()
     finally:
         for app in (origin, executor):
             app.remote.close()

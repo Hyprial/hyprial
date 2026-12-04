@@ -59,10 +59,12 @@ Normal role rules apply. Owned nodes default to tier `fast`; an authorized
 explicit cwd is required except for a managed execute-node default. Borrowed
 nodes have no launch. Nonempty native args are rejected. For preview and fresh
 completion, the graph origin checks explicit harness/provider/model compatibility
-before it applies the trusted tier ceiling. Compatibility failures retain the
-`PAC_EXPANSION_INVALID` response and the authored `nodes[i].launch` field. The
-daemon generates a bounded name, inherits creator/escalation, and fixes child
-`on_failure` to `terminate`.
+before it applies the trusted tier ceiling. The origin reports a compatibility
+failure as `PAC_EXPANSION_INVALID` with `field` set to the authored
+`nodes[i].launch` path. Preview preserves the structured diagnostic. Forwarded
+completion returns the origin's error code and message. The daemon generates a
+bounded name, inherits creator/escalation, and fixes child `on_failure` to
+`terminate`.
 
 The managed path is
 `<workRoot>/.pac-worktrees/<childGraphId>/<nodeId>`, its branch is
@@ -81,11 +83,14 @@ The identity-domain error vocabulary, exported by `mobe.identity`, is:
 - `PAC_WORKTREE_IDENTITY_MISMATCH`
 - `PAC_WORKTREE_CLEANUP_FAILED`
 
-`PAC_EXPANSION_INVALID` has data
+The origin's `PAC_EXPANSION_INVALID` error carries data
 `{field: <JSON-style path>, reason: <stable tag>}`. Stable reason tags are
 `syntax`, `unknown-field`, `required`, `unexpected`, `kind`, `nested`, `cycle`,
 `count`, `tier`, `owner`, `cwd`, `timeout`, `args`, `worker-sharing`, and
-`transport-size`.
+`transport-size`. Local calls and forwarded `workflow.expansion.plan` preserve
+these fields. Forwarded `workflow.complete` preserves the code and message and
+omits the structured data. See
+[KP-202](../../docs/reference/known-problems.md#kp-202-转发的-workflowcomplete-拒绝结果缺少结构化诊断).
 
 Existing `WORKFLOW_SCHEMA_ERROR`, `WORKFLOW_OUTCOME_CONFLICT`,
 `WORKFLOW_REQUEST_STALE`, `WORKFLOW_DEADLINE_EXPIRED`, and
@@ -94,8 +99,7 @@ registered through `mobe.kernel.ipc_errors`; implementations do not define
 duplicate IPC literals. Worktree error data is bounded to graphId, nodeId,
 path, and stage, and contains no environment or secrets. An unsupported peer
 returns existing `WORKFLOW_REMOTE_INVALID` with
-`{field: 'expansion', reason: 'unsupported-peer'}`. Service, application, and
-remote layers preserve error data.
+`{field: 'expansion', reason: 'unsupported-peer'}`.
 
 ## F3. Public and wire protocol
 
@@ -160,9 +164,13 @@ document.expansion_digest(raw: str) -> str
 validation.validate_parent(spec: WorkflowSpec, *, policy: dict) -> WorkflowSpec
 validation.validate_expansion(raw: str, *, limits: dict,
   child_graph_id: str, deadline_ms: int, at: int, name: str,
-  escalate_to: str | None,
+  escalate_to: str | None, tier_launches: ExactTierLaunches,
   check_explicit_launch: ExplicitLaunchCheck | None = None) -> WorkflowSpec
 ```
+
+The graph origin supplies the declared exact-tier choices as `tier_launches`.
+Child validation and workflow compilation use the same choices. Authored
+`tier` values remain in the document used to compute the author digest.
 
 An explicit launch that reaches admission without `check_explicit_launch`
 raises `PAC_EXPANSION_POLICY_UNAVAILABLE` with the message

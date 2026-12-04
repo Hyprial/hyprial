@@ -41,6 +41,7 @@ from tests.support.golden.app import (
     golden_daemon as golden_daemon,
 )
 from tests.support.golden.snapshot import Golden
+from tests.support.pac import load_authored_routine
 
 GROUP = "control"
 
@@ -128,7 +129,8 @@ def scenario_sessions(daemon: GoldenDaemon) -> Golden:
 
 def _enable_routines(daemon: GoldenDaemon) -> None:
     service = RoutineService(
-        pac=_RoutinePac(), alarm=object(), state_dir=daemon.app.state_dir
+        pac=_RoutinePac(), alarm=object(), state_dir=daemon.app.state_dir,
+        load_authored=load_authored_routine,
     )
     daemon.app._routine_service = RoutineServiceAdapter(service)
 

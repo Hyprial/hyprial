@@ -313,6 +313,7 @@ class _WiringServicesMixin:
                     state_dir=self.state_dir, owner=self.owner, machine=self.node_id,
                     sender=DaemonPacNotificationSender(self),
                     admit=self._workflow_admit, logger=self._log,
+                    load_authored=self._load_authored_workflow,
                     delivery_receipt=self._pac_graph_authority,
                     graph_authority=self._pac_graph_authority,
                     hook_publisher=pac_hook_publisher,

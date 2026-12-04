@@ -15,6 +15,7 @@ from mobe.core.domain.pac.workflows.graphs import (
     compile_workflow,
     input_token,
 )
+from tests.support.pac import TIER_LAUNCHES
 
 
 USER = "user:test"
@@ -93,7 +94,8 @@ nodes:
       worktree:
         repo: {repo}
         base: HEAD
-"""
+""",
+        tier_launches=TIER_LAUNCHES,
     )
     parent = validate_parent(parent, policy=load_expansion_policy(home))
     state = tmp_path / "state"
