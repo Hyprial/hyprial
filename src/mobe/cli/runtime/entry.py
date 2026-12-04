@@ -1,6 +1,6 @@
 # Decision record (W1E-2, 2026-11-21):
 # - main() applies the private process umask (0o077 on POSIX, no-op on Windows)
-#   once at process entry via apply_process_umask, covering both interactive CLI
+#   once at process entry via kernel.apply_private_umask, covering both interactive CLI
 #   commands and every real ``mobe daemon run`` child process (detached
 #   start, launchd/systemd service, and manual foreground run).
 """Native Shell process entry for mobe.
@@ -46,7 +46,6 @@ from mobe.kernel import RequestPortError
 from mobe.cli.commands.common import support
 from mobe.cli.commands.common.root import app
 from mobe.shell import worker_session_binding
-from mobe.core.app.bootstrap.impl.worker_context import apply_process_umask
 from mobe.cli.output import report_error
 from mobe.cli.runtime.composition import CliRuntime
 from mobe.cli.runtime.machine_argv import (
@@ -73,7 +72,9 @@ install_services(runtime)
 def main() -> None:
     """Installed ``mobe`` entry point."""
 
-    apply_process_umask()
+    from mobe.kernel import apply_private_umask
+
+    apply_private_umask()
     raw_argv = tuple(sys.argv[1:])
     compatibility = resolve_machine_compatibility(raw_argv)
     if compatibility is not None and compatibility.target == "mcp":
