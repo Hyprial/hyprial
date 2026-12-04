@@ -12,7 +12,6 @@ import time
 import uuid
 from collections import OrderedDict, deque
 from collections.abc import Callable
-from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from typing import TYPE_CHECKING, get_args
 from mobe.kernel import ActorHandle, ActorSpec, AdmissionResult
@@ -132,7 +131,6 @@ class HarnessRuntimeActor(
         ) = None,
         agent_identity: AgentIdentityProjectionPort | None = None,
         runtime_facts_authority: RuntimeFactsAuthority | None = None,
-        interactive_start_errors: Callable[[], AbstractContextManager[None]] = nullcontext,
     ) -> None:
         self._init_start_tracking()
         # Composition-owned capability authority for the restore-only native
@@ -284,7 +282,6 @@ class HarnessRuntimeActor(
             identity_reader=identity_reader,
             orphan_processes=self._orphan_processes,
             max_workers=start_max_workers,
-            interactive_start_errors=interactive_start_errors,
             actor_host=self._host,
         )
         self._publish()
