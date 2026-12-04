@@ -1,7 +1,7 @@
 """Session lifecycle admission checks and receipt-driven completion projection."""
 
 from mobe.kernel import ipc_errors, SESSION_CARRIER_SOURCES
-from mobe.core.app.desired_state_io import DesiredStateOperation
+from mobe.core.app.state_persistence.impl.desired_state_io import DesiredStateOperation
 from mobe.core.app.operations.session_ports import (
     RegisterSessionCommand, UnregisterSessionCommand,
     SessionMutationProjection, SessionMutationCompleted,

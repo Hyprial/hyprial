@@ -43,7 +43,7 @@ class ForwardingConfigurationError(RuntimeError):
 def managed_inbound_target_from_listener(listener: str) -> str:
     """Validate a managed zenoh listener and return its sidecar target."""
 
-    from ..edge.services.forwarding.policy import (
+    from mobe.core.edge.services.forwarding.policy import (
         ForwardingSidecarError,
         inbound_target_from_listener,
         validate_managed_inbound_target,
@@ -100,9 +100,9 @@ def daemon_forwarding_environment(
         return {}
     from mobe.identity import address_path, device_key_path, read_device_record
     from mobe.core.edge.adapters.transport.network.tailcat import TailcatSidecarError, locate_tailcat_sidecar
-    from ..edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError, validate_managed_inbound_target
-    from ..edge.services.forwarding.slots.store import SlotAssignments
-    from ..edge.services.forwarding.membership.settings import tailnet_settings
+    from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError, validate_managed_inbound_target
+    from mobe.core.edge.services.forwarding.slots.store import SlotAssignments
+    from mobe.core.edge.services.forwarding.membership.settings import tailnet_settings
 
     try:
         target = validate_managed_inbound_target(raw_target)

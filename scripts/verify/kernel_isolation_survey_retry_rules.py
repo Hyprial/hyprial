@@ -1,7 +1,7 @@
 """Static disposition rules for kernel isolation retry evidence."""
 
 RELATED_CLASSIFICATIONS = {
-    ("src/mobe/core/app/usage.py", "_run"): "usage collection backoff",
+    ("src/mobe/core/app/usage/collection.py", "_run"): "usage collection backoff",
     ("src/mobe/core/runtime/harness/streaming/process.py", "_backoff_delay"): "streaming harness reconnect",
     ("src/mobe/core/domain/messaging/inbox/actor/custody/retry.py", "_claim_retry"): "durable inbox delivery retry",
     ("src/mobe/core/domain/messaging/inbox/actor/custody/retry.py", "_claim_custody_retry"): "durable inbox delivery retry",

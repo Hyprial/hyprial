@@ -20,7 +20,7 @@ from mobe.core.app.application.ports import (
     RoutineSchemaPortError,
 )
 from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
-from mobe.core.app.alias_resolver import AliasSurface
+from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 from mobe.core.app.composition.cells import cell_runtime
 from mobe.kernel import (
     canonical_agent_uri,

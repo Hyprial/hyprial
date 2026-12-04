@@ -17,7 +17,7 @@ from mobe.core.app.biz_hooks.quota.policy import (
     STATE_FILE_NAME,
     QuotaWatchdog,
 )
-from mobe.core.app.usage import QuotaWindow, SourceSnapshot, UsageCache
+from mobe.core.app.usage.collection import QuotaWindow, SourceSnapshot, UsageCache
 from tests.support.runtime.environment import UNIT_USER_ID
 
 NOW_MS = 1_787_043_000_000
@@ -345,7 +345,7 @@ def test_the_daemon_logs_its_quota_notices_once_and_sends_nothing(actor_host, tm
         ),
         encoding="utf-8",
     )
-    from mobe.core.app.usage_actor import UsageAuthority
+    from mobe.core.app.usage.actor import UsageAuthority
 
     cache = UsageAuthority(home=tmp_path / "home", fetcher=lambda *_args: {})
     monkeypatch.setattr(cache._collector, "refresh_once", lambda: None)

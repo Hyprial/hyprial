@@ -9,7 +9,7 @@ from mobe.kernel import capped_exponential
 from mobe.kernel  import (
     ManagedHarnessProcess,
 )
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateIoRequest,
     DesiredStateOperation,
 )

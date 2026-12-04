@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from mobe.cli.runtime.entry import main as main
     from mobe.cli.commands.routine.commands import routine_app as routine_app
     from mobe.core.app.upgrade_bootstrap import prime_post_install_imports as prime_post_install_imports
-    from mobe.core.app.worker_context import worker_session_binding as worker_session_binding
+    from mobe.core.app.bootstrap.impl.worker_context import worker_session_binding as worker_session_binding
     from mobe.cli.commands.workflow.run import workflow_app as workflow_app
 
 _FACADE_EXPORTS = {
@@ -18,7 +18,7 @@ _FACADE_EXPORTS = {
     'cli_identity': ('mobe.cli.commands.workflow.run', '_identity'),
     'main': ('mobe.cli.runtime.entry', 'main'),
     'prime_post_install_imports': ('mobe.core.app.upgrade_bootstrap', 'prime_post_install_imports'),
-    'worker_session_binding': ('mobe.core.app.worker_context', 'worker_session_binding'),
+    'worker_session_binding': ('mobe.core.app.bootstrap.impl.worker_context', 'worker_session_binding'),
     'routine_app': ('mobe.cli.commands.routine.commands', 'routine_app'),
     'workflow_app': ('mobe.cli.commands.workflow.run', 'workflow_app'),
 }
