@@ -1,4 +1,4 @@
-# Hyprial GUI 主题系统
+# mobe GUI 主题系统
 
 GUI 的颜色、阴影、字体族只在一个主题文件里定义；组件只消费 `--ui-*`。整体换主题只需换一个文件。
 硬门是 `gui/tests/theme-contract.test.ts`，随 `npm --prefix gui test` 运行。
@@ -7,7 +7,7 @@ GUI 的颜色、阴影、字体族只在一个主题文件里定义；组件只�
 
 ```mermaid
 flowchart TD
-  T["styles/themes/hyprial-v5.css<br/>shadcn 标准变量 + 产品扩展 · 唯一的颜色/阴影/字体字面量"]
+  T["styles/themes/mobe-v5.css<br/>shadcn 标准变量 + 产品扩展 · 唯一的颜色/阴影/字体字面量"]
   K["styles/tokens.css<br/>--ui-* 别名（指向主题变量）+ 间距/字号/行高/z-index/动效/控件高度刻度"]
   S["styles/shadcn.css<br/>@theme inline：--color-* 指向主题变量"]
   C["组件 CSS / TSX<br/>只用 --ui-* 或 tw: 工具类"]
@@ -19,7 +19,7 @@ flowchart TD
 
 缩进视图：
 
-- 主题文件 `src/styles/themes/hyprial-v5.css`：值。只有它可以出现颜色、阴影、字体族字面量，以及 Geist 的 `@font-face`。
+- 主题文件 `src/styles/themes/mobe-v5.css`：值。只有它可以出现颜色、阴影、字体族字面量，以及 Geist 的 `@font-face`。
 - `src/styles/tokens.css`：语义别名与刻度。颜色、阴影、字体族一律 `var(--主题变量)`；间距、字号、行高、z-index、动效、控件高度的数值留在这里。
 - `src/styles/shadcn.css`：Tailwind 映射。`--color-*` 直接映射主题变量，`components.json` 保持 `cssVariables: true`。
 - 组件与页面：只写 `var(--ui-*)` 或 `tw:` 工具类。依赖单向，下层不知道上层。
@@ -78,8 +78,8 @@ flowchart TD
 
 ## 4. 替换或新增主题
 
-1. 复制 `src/styles/themes/hyprial-v5.css` 为新文件（例如 `themes/acme.css`），改值，不改变量名。
-2. 在 `src/styles/tokens.css` 顶部把 `@import "./themes/hyprial-v5.css";` 换成新文件。
+1. 复制 `src/styles/themes/mobe-v5.css` 为新文件（例如 `themes/acme.css`），改值，不改变量名。
+2. 在 `src/styles/tokens.css` 顶部把 `@import "./themes/mobe-v5.css";` 换成新文件。
 3. 字体文件放进 `src/assets/fonts/`，`@font-face` 写在新主题文件里，附许可证到 `docs/licenses/`；不发起远程字体请求。
 4. 运行 `npx vitest run tests/theme-contract.test.ts tests/token-contract.test.ts`。新主题必须满足 theme-contract：浅色与深色变量名一致、shadcn 变量齐全、`--color-*` 映射完整。
 

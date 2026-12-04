@@ -1,4 +1,4 @@
-"""``hyprial user provider login|rotate``: secrets come only from non-TTY stdin.
+"""``mobe user provider login|rotate``: secrets come only from non-TTY stdin.
 
 Contract §6: one line, TTY refused, one trailing newline stripped, at most
 16384 bytes, never echoed; IPC params exactly as §5.2.
@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 from .conftest import KEY_ID, SENTINEL, FakeDaemon, invoke, key_view
 
@@ -158,7 +158,7 @@ def test_rotate_replace_refuses_multi_line(daemon: FakeDaemon) -> None:
 
 
 def test_daemon_refusal_is_ok_false_and_exit_one(daemon: FakeDaemon) -> None:
-    from hyprial.shell.impl.cli.commands.common.services import get_services
+    from mobe.shell.impl.cli.commands.common.services import get_services
 
     daemon.answers["user.provider.login"] = get_services().CliError(
         ipc_errors.PROVIDER_STORE_UNAVAILABLE, "owner key store is unavailable")

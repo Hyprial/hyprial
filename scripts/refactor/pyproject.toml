@@ -1,5 +1,5 @@
 [project]
-name = "hyprial-refactor-tools"
+name = "mobe-refactor-tools"
 version = "0.1.0"
 description = "Staged refactor toolchain for the deep-module reconstruction (S1-S6). Separate from the product dependency set."
 requires-python = ">=3.12"

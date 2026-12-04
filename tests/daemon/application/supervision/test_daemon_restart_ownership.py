@@ -1,4 +1,4 @@
-'U0BRACE (PR #332 fix set, 2026-09-04): every declared row has exactly\none restart owner.\n\nThe adjudication (hq-adjutant, 四格裁定 ②): the bootstrap/restore clash is\nnot a timing race but a DOUBLE OWNER.  ``_bootstrap_lifecycle_harnesses``\nskipped ``harness == "lark"`` and ``status != "running"``;\n``_restore_harnesses`` declared exactly ``harness != "lark" and\nstatus == "running"`` -- the same predicate twice, so in steady state every\nnon-Lark running row had TWO submitters and only arrival order decided who\nstarted the process.  The loser either deferred (F1 made that settle, but\nsettling a handoff is not owning the row) or -- the harm -- landed its claim\nafter ``_on_restore`` had reset ``_records``, and the restore batch started a\nSECOND process for a row whose first process nothing would ever stop.\n\nThe fix is structural, in the shape the Lark half already had: partition the\nselection surface.  ``_restore_adapters`` owns the ``lark`` rows,\n``_restore_harnesses`` owns every other ``running`` row, and the\nconstruction-time saga resubmission -- the second owner -- is deleted.\nDurable rows, agent bindings and persona routes are re-derived at\nconstruction from their registries (``_seed_agent_bindings``,\n``_restore_persona_routes``); a restart only ever owes the processes, and it\nowes them to the restore batch.\n\nTwo assertions live here, and they answer the two halves of "exactly one\nowner":\n\n* the WIRING half -- the startup window (``run()`` and the steps it drives)\n  submits no lifecycle operations at all, so no second owner can exist no\n  matter the timing.  This is a source-level assertion for the same reason\n  ``test_lark_lifecycle_single_writer`` is: the defect was a call that only\n  existed in one place, and a behavioral double of ``_start_runtime`` would\n  have to fake a real Zenoh transport to see it;\n* the ROW half -- the restore batch is handed exactly the non-Lark running\n  rows, and the lifecycle manager is handed nothing for them.\n\nF1\'s settlement doors (``tests/daemon/application/restore/test_daemon_restore_settlement.py``) stay as\nthey are: a lifecycle claim CAN still overlap a restore target when a\nuser-initiated saga (``hyprial agent start`` racing the restore window, or U0c\ncompensating a saga interrupted by the restart) claims a key, and those\nclaims must keep settling as deferred handoffs.\n'
+'U0BRACE (PR #332 fix set, 2026-09-04): every declared row has exactly\none restart owner.\n\nThe adjudication (hq-adjutant, 四格裁定 ②): the bootstrap/restore clash is\nnot a timing race but a DOUBLE OWNER.  ``_bootstrap_lifecycle_harnesses``\nskipped ``harness == "lark"`` and ``status != "running"``;\n``_restore_harnesses`` declared exactly ``harness != "lark" and\nstatus == "running"`` -- the same predicate twice, so in steady state every\nnon-Lark running row had TWO submitters and only arrival order decided who\nstarted the process.  The loser either deferred (F1 made that settle, but\nsettling a handoff is not owning the row) or -- the harm -- landed its claim\nafter ``_on_restore`` had reset ``_records``, and the restore batch started a\nSECOND process for a row whose first process nothing would ever stop.\n\nThe fix is structural, in the shape the Lark half already had: partition the\nselection surface.  ``_restore_adapters`` owns the ``lark`` rows,\n``_restore_harnesses`` owns every other ``running`` row, and the\nconstruction-time saga resubmission -- the second owner -- is deleted.\nDurable rows, agent bindings and persona routes are re-derived at\nconstruction from their registries (``_seed_agent_bindings``,\n``_restore_persona_routes``); a restart only ever owes the processes, and it\nowes them to the restore batch.\n\nTwo assertions live here, and they answer the two halves of "exactly one\nowner":\n\n* the WIRING half -- the startup window (``run()`` and the steps it drives)\n  submits no lifecycle operations at all, so no second owner can exist no\n  matter the timing.  This is a source-level assertion for the same reason\n  ``test_lark_lifecycle_single_writer`` is: the defect was a call that only\n  existed in one place, and a behavioral double of ``_start_runtime`` would\n  have to fake a real Zenoh transport to see it;\n* the ROW half -- the restore batch is handed exactly the non-Lark running\n  rows, and the lifecycle manager is handed nothing for them.\n\nF1\'s settlement doors (``tests/daemon/application/restore/test_daemon_restore_settlement.py``) stay as\nthey are: a lifecycle claim CAN still overlap a restore target when a\nuser-initiated saga (``mobe agent start`` racing the restore window, or U0c\ncompensating a saga interrupted by the restart) claims a key, and those\nclaims must keep settling as deferred handoffs.\n'
 
 from __future__ import annotations
 
@@ -8,12 +8,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.runtime.environment import UNIT_USER_ID
 
 NODE = "ownership-node"
@@ -133,7 +133,7 @@ def test_the_startup_window_submits_no_lifecycle_operations() -> None:
     non-Lark running row -- the same rows ``_restore_harnesses`` declares.
     The assertion is on names, not behaviour, because the defect WAS a name:
     one call site composing a second submitter.  User-initiated sagas
-    (``hyprial agent start``, transfers) submit from ``handle()``/command paths, which
+    (``mobe agent start``, transfers) submit from ``handle()``/command paths, which
     are behind ``_serve`` -- a boundary here -- and behind the
     ``DAEMON_RESTORING`` gate at runtime, so they are not startup owners.
     """
@@ -263,7 +263,7 @@ def _application(tmp_path: Path, providers: list[dict[str, Any]]) -> DaemonAppli
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id=NODE,
-        hyprial_home=home,
+        mobe_home=home,
         owner=OWNER, user_id=UNIT_USER_ID,
         **_app_injections(),
     )
@@ -291,7 +291,7 @@ def test_each_declared_row_has_exactly_one_restart_owner(
         [
             _provider("pi", "squire"),
             _provider("codex", "sickly", status="failed"),
-            _provider("lark", "alicesmith-hyprial-e2e"),
+            _provider("lark", "alicesmith-mobe-e2e"),
         ],
     )
     own_daemon_application(app)

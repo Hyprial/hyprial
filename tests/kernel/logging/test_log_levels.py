@@ -1,6 +1,6 @@
 """``warn`` is the level name; ``"warning"`` raises at the call site.
 
-``hyprial.log`` accepts ``debug`` / ``info`` / ``warn`` / ``error``.  Three
+``mobe.log`` accepts ``debug`` / ``info`` / ``warn`` / ``error``.  Three
 daemon call sites spelled it ``"warning"``, which turns the *error-handling*
 path that was supposed to log (an unusable capability grant, a container
 cleanup leftover) into a ``ValueError``.  Guard both halves: the level set
@@ -13,12 +13,12 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[3] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[3] / 'src/mobe'
 LEVELS = {"debug", "info", "warn", "error"}
 
 
 def test_the_logger_does_not_know_a_warning_level() -> None:
-    from hyprial.kernel.impl import log
+    from mobe.kernel.impl import log
 
     assert "warn" in log._LEVELS
     assert "warning" not in log._LEVELS

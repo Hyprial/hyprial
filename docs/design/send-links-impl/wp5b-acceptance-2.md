@@ -7,7 +7,7 @@
 - 依据：`wp5b-acceptance-1.md` 全文、README 裁定 57、65、66、75、77、`wp5b.md`（更新后）、
   `git diff be607e8bf..HEAD -- src tests docs`。
 - 结论一句话：第一次验收的 4 项返工全部落地且有证据；但本分支（第一轮 `f21304dd0` 新增的隐藏选项
-  `python -m hyprial.daemon.impl.mcp.entry agent-channel --session-ref-file` 无 help）让 `tests/shell` 的 CLI help 预算门变红，
+  `python -m mobe.daemon.impl.mcp.entry agent-channel --session-ref-file` 无 help）让 `tests/shell` 的 CLI help 预算门变红，
   集成分支上该测试是绿的。第一次验收只跑了 `tests/daemon`，没覆盖到。一行修复，返工后可直接合。
 
 ## 逐项
@@ -31,13 +31,13 @@
      单独 `-anever`、`--yolo` 能通过解析。见返工 2。
 2. capabilities 注释与 SKILL —— PASS。`capabilities.py` 的 `("codex", False)` 在 `PROACTIVE_SEND` 上写明 native 以
    on-request 为前提、`-a never` 下 codex 拒绝全部 MCP 调用、启动固定 on-request 并拒 never/bypass（裁定 77），
-   `TOOL_INJECTION` 引用同一条件；`src/hyprial/skills/hyprial-ops/SKILL.md` 加了一条 interactive codex 工具面与审批说明；
+   `TOOL_INJECTION` 引用同一条件；`src/mobe/skills/mobe-ops/SKILL.md` 加了一条 interactive codex 工具面与审批说明；
    Skill-Impact 记在 `docs/evidence/org-structure-constrain-2026-10-14/wp5b/README.md`（PR 正文需转写）。
 3. Ruff 归零 —— PASS。`git diff -M --stat be607e8bf..HEAD -- docs/evidence`：5 个探针脚本 `*.py → *.py.txt`，
    重命名相似度均 100%（字节不变），另新增 evidence README；`uv run ruff check .`：`All checks passed!`；
    未改 `pyproject.toml`。
 4. wp5b.md —— PASS。第 0 步结论补了：占位值字面为 `pending`；actor 已有注册会话时（register 与写文件之间的窗口，
-   或 resume 时旧会话仍在）fence 答 `SESSION_SUPERSEDED`；sessionRef 文件在 `mkdtemp(prefix="hyprial-codex-attach-")`
+   或 resume 时旧会话仍在）fence 答 `SESSION_SUPERSEDED`；sessionRef 文件在 `mkdtemp(prefix="mobe-codex-attach-")`
    私有目录（0700，与 `app.sock` 同目录，`.tmp` 后原子 `replace`，退出 `rmtree`）；另加一条裁定 77 审批口径。
 5. 第一次验收 PASS 项回归 —— PASS。焦点集（含 Y1 的 `-c` 挂载、注册时文件不存在/注册后为 thread id、TUI argv 无
    `mcp_servers`）全绿；用第一次验收的真实 `DaemonApplication` fence 探针（scratch 副本，未提交）在 HEAD 复跑：
@@ -49,23 +49,23 @@
    - `tests/daemon tests/shell -q -n 4`：8 failed、8480 passed、6 skipped、7 xfailed、1 xpassed。其中 7 条为已知红：
      pi controlled_loader t04–06、login/device t11、GUI lifecycle 5 条（env）。
      新红：`tests/shell/cli/presentation/test_cli_help_coverage.py::test_undocumented_parameters_do_not_grow`
-     ——「undocumented parameter count is 55, budget is 54」，多出的正是 `python -m hyprial.daemon.impl.mcp.entry agent-channel --session_ref_file`
+     ——「undocumented parameter count is 55, budget is 54」，多出的正是 `python -m mobe.daemon.impl.mcp.entry agent-channel --session_ref_file`
      （`meta/mcp.py:121`，`hidden=True` 但无 `help=`，来自 `f21304dd0`）。在集成分支 `cf52d2ee8` 的 scratch worktree
      上同一测试 PASS（同次只有 t11 红），确认由本分支引入。它不在已知红名单（已知的是 CLI command inventory，另一条）。
    - 结构限制 `violations: []`；模块边界 `violations: []`。
    - `git diff --check be607e8bf HEAD`：无输出。`git diff --check refactor/org-structure-constrain...HEAD` 两处：
      `wp5b-acceptance-1.md:34`（验收文档行尾空格）与 `wp5b/probe-scripts/probe.py.txt:27`（WORM 探针原字节，不改）。
    - 预算：`sessions.py` 753 行（wp5b.md §2 预算 ≤ 730，超 23），按裁定 75 记录不返工；`capabilities.py` 308。
-     `src/hyprial/daemon/impl/links/**` 与任何 `ports.py` 相对 `93a13b4ba` 无改动。
+     `src/mobe/daemon/impl/links/**` 与任何 `ports.py` 相对 `93a13b4ba` 无改动。
 7. 合并就绪 —— PASS。`git merge-tree --write-tree refactor/org-structure-constrain HEAD`（集成分支 `cf52d2ee8`，
    与 origin 同）退出 0，tree `ab8d51a16`，无冲突。两边都改的仍只有 `sessions.py`（集成侧 `_start_interactive_pi`，
    本分支 `_start_interactive_codex` 与新增 helper），合并树中该文件 753 行。
 8. Contract-Impact（交 WP8）—— 记录。
    - `support("codex", headless=False)` 的 `PROACTIVE_SEND`、`TOOL_INJECTION`：unsupported → `native("app_server")`，
      前提为 on-request 审批；identity 侧 `proactive_send`/`tool_injection` 对 interactive codex 的取值随之变化。
-   - 新增隐藏 CLI 选项 `python -m hyprial.daemon.impl.mcp.entry agent-channel --session-ref-file <path>`；占位 sessionRef 字面 `pending`，
+   - 新增隐藏 CLI 选项 `python -m mobe.daemon.impl.mcp.entry agent-channel --session-ref-file <path>`；占位 sessionRef 字面 `pending`，
      占位期拒绝码为 `STALE_SESSION` 或 `SESSION_SUPERSEDED`（视 actor 是否已有注册会话）。
-   - `hyprial start codex`（interactive，start 与 `--resume`）默认带 `--ask-for-approval on-request`；
+   - `mobe start codex`（interactive，start 与 `--resume`）默认带 `--ask-for-approval on-request`；
      `-a never` / `--ask-for-approval[=]never` / `--dangerously-bypass-approvals-and-sandbox` → `INVALID_ARGUMENT`；
      headless 不变。
    - 真实 TUI 中模型调用工具与审批交互的端到端场景仍 BLOCKED-on-WP8（`blocked.txt`）。
@@ -88,12 +88,12 @@
 - 合入时剥掉 `docs/design/send-links-impl/wp5b-acceptance-1.md:34` 行尾空格（或在 `--check` 中排除验收文档）；
   `probe.py.txt:27` 属 WORM 证据原字节，排除 `docs/evidence` 后检查。
 - wp5b.md §2 预算表记实测：`mcp.py` +20、`sessions.py` 753。
-- PR 正文写 Skill-Impact（hyprial-ops SKILL 新增 interactive codex 审批条）与 Contract-Impact（第 8 项）。
+- PR 正文写 Skill-Impact（mobe-ops SKILL 新增 interactive codex 审批条）与 Contract-Impact（第 8 项）。
 - 合入后在合并树上复跑本包焦点集、`tests/daemon/harnesses/contracts` 与 `tests/shell/cli/presentation`。
 
 ## 返工清单
 
-1. 修 `test_undocumented_parameters_do_not_grow`：给 `src/hyprial/shell/impl/cli/commands/meta/mcp.py:121` 的
+1. 修 `test_undocumented_parameters_do_not_grow`：给 `src/mobe/shell/impl/cli/commands/meta/mcp.py:121` 的
    `--session-ref-file` 加 `help=`（保持 `hidden=True`），使未文档化参数计数回到 54；不调高 `_UNDOCUMENTED_BUDGET`。
    验证：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/shell/cli/presentation -q` 全绿。
 2. 补齐两种同义写法，让它们也得到 `INVALID_ARGUMENT` 而不是 codex 在 TUI 启动后才报 clap 错误：

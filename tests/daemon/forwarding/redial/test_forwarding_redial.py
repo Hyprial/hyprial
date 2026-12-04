@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 CONFIGURED = ("tcp/10.0.0.9:7447",)
 DISCOVERED = ("tcp/100.64.29.9:7447",)
@@ -79,7 +79,7 @@ class _Transport:
 
 @pytest.fixture
 def app(tmp_path: Path, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     # The slot set this incarnation dials; growth appends to it (the org
     # directory is empty here, so the slot reconcile is a no-op and this
     # callable alone drives the connect set).
@@ -88,7 +88,7 @@ def app(tmp_path: Path, monkeypatch):
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state/daemon.sock",
         node_id="redial-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         forwarding_discovery=ForwardingEndpoints(
             _Controller(), slots=lambda: tuple(slots)

@@ -8,7 +8,7 @@ IPC 线程 99% CPU,帧为 sorted/rlock/sqlite。成因:``hosts`` 与 ``org.fetch
 (每次 load 都拿 ``DesiredStateStore._lock`` 并新开一个 SQLite 连接)。
 ps/agent.list(intg U2)与 targets(2026-09-05)已先后修过同一族,这两处漏了。
 
-修法是双保险(hyprial-developer 2026-09-15 批复①:同名碰撞格要逐字保真),
+修法是双保险(mobe-developer 2026-09-15 批复①:同名碰撞格要逐字保真),
 下面的守卫各钉一半:
 
 * 身份过滤先行(hosts/org 只对 HOST 幸存者付 liveness)+ 幸存者按
@@ -80,12 +80,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, _LocalPresence
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.configuration.identity import classify_target_identity
-from hyprial.daemon.impl.org.mesh import OrgFetchResult
-from hyprial.kernel import TARGET_KIND_HOST
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication, _LocalPresence
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.configuration.identity import classify_target_identity
+from mobe.daemon.impl.org.mesh import OrgFetchResult
+from mobe.kernel import TARGET_KIND_HOST
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "op"
 NODE = "node-1"
@@ -193,7 +193,7 @@ def _seed_workers(app: DaemonApplication) -> tuple[dict[str, object], ...]:
                 harness="pi",
                 name=name,
                 headless=True,
-                command=("/nonexistent/hyprial-hosts-fix-probe",),
+                command=("/nonexistent/mobe-hosts-fix-probe",),
             )
         )
         rows.append(_worker_row(name, running=index == 0, pid=24_000 + index))
@@ -223,7 +223,7 @@ def _application(
     app = DaemonApplication(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state" / "daemon.sock",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         node_id=NODE,
         owner=OWNER,
     **_deep_module_daemon_dependencies())
@@ -447,7 +447,7 @@ def test_hosts_and_org_output_identical_when_worker_name_collides_with_node(
             harness="pi",
             name=collide,
             headless=True,
-            command=("/nonexistent/hyprial-hosts-fix-collide",),
+            command=("/nonexistent/mobe-hosts-fix-collide",),
         )
     )
     harnesses.add_row(_worker_row(collide, running=False, pid=25_000))
@@ -590,7 +590,7 @@ def test_dispatch_presence_enumeration_sits_under_a_request_snapshot() -> None:
     dispatch = Path(DaemonApplication.handle.__code__.co_filename).read_text(encoding="utf-8")
     org_catalog = (
         Path(__file__).resolve().parents[4]
-        / "src/hyprial/daemon/impl/request_catalog/org/__init__.py"
+        / "src/mobe/daemon/impl/request_catalog/org/__init__.py"
     )
     org_catalog_source = org_catalog.read_text(encoding="utf-8")
     view_specs_source = (org_catalog.parent / "view_specs.py").read_text(encoding="utf-8")

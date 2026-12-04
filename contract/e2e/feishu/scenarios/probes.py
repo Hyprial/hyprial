@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     ActorTarget,
     HarnessDelivery,
     HarnessReceipt,
@@ -19,7 +19,7 @@ from hyprial.daemon.impl.adapters.lark import (
     RequestCorrelation,
     normalize_sdk_event,
 )
-from hyprial.kernel.impl.log import Logger
+from mobe.kernel.impl.log import Logger
 from feishu.evidence import ContractFailure, native_id_label, text_digest
 
 

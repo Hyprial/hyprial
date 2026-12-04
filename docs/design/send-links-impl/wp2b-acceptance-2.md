@@ -47,7 +47,7 @@
 
 ## 四、merge-tree
 
-- `git merge-tree --write-tree refactor/org-structure-constrain HEAD`（集成头 `e523421db`，已含 WP2-A 的 `links/service/` 包）：结果 tree `b85c31ef3`，1 处冲突，在 `src/hyprial/daemon/impl/inbox/service/core.py::_insert_outbox`。与第一次验收相同：集成侧加 `summary`，本包加 `link_hold`，两块分别是列名行与值元组。`send.py`、`receive.py`、`retry.py`、`submit.py` 自动合并。`links/` 无冲突，本包没有改 `links/`。
+- `git merge-tree --write-tree refactor/org-structure-constrain HEAD`（集成头 `e523421db`，已含 WP2-A 的 `links/service/` 包）：结果 tree `b85c31ef3`，1 处冲突，在 `src/mobe/daemon/impl/inbox/service/core.py::_insert_outbox`。与第一次验收相同：集成侧加 `summary`，本包加 `link_hold`，两块分别是列名行与值元组。`send.py`、`receive.py`、`retry.py`、`submit.py` 自动合并。`links/` 无冲突，本包没有改 `links/`。
 - 新问题：合并后 `tests/daemon/links/service/` 有 8 个直接文件（`__init__`、gate、hold_release、ledger、reclaim、rework、samples、wiring），超过 7 个文件的结构门，CI 会硬失败。本分支单独看只有 7 个，所以证据 README 写的「no move needed」只在本分支成立。
 
 ## 五、集成者合并时要办

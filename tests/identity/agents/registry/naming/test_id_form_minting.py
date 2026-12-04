@@ -10,10 +10,10 @@ import sqlite3
 
 import pytest
 
-from hyprial.identity.impl.agents import Agent, AgentRegistry
-from hyprial.identity.impl.agents.actor.ports import CreateAgentCommand
-from hyprial.identity.impl.agents.registry.naming.id_form import stamp_agent_id
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.identity.impl.agents import Agent, AgentRegistry
+from mobe.identity.impl.agents.actor.ports import CreateAgentCommand
+from mobe.identity.impl.agents.registry.naming.id_form import stamp_agent_id
+from mobe.kernel import LifecycleMutationRequest
 
 from .conftest import NODE, OWNER
 

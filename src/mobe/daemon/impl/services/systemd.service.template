@@ -1,0 +1,24 @@
+[Unit]
+Description=mobe daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart={{EXECUTABLE_ARGS}}
+Environment={{HOME_ENV}}
+Environment={{PATH_ENV}}
+Environment={{MOBE_HOME_ENV}}
+Environment={{STATE_DIR_ENV}}
+Environment="MOBE_SERVICE_MANAGED=1"
+Environment="MOBE_SERVICE_MANAGER=systemd"
+Environment="MOBE_SERVICE_UNIT={{SERVICE_UNIT}}"
+{{PROXY_ENV}}Restart=always
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=120
+StandardOutput=append:{{STDOUT_ARG}}
+StandardError=append:{{STDERR_ARG}}
+
+[Install]
+WantedBy=default.target

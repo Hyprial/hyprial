@@ -156,9 +156,9 @@ def test_a_dmg_that_stays_attached_still_gets_its_copies_marked(bench: Bench, mo
     assert any("still attached" in problem for problem in evidence["problems"])
     failed = (bench.unfinished / "FAILED.txt").read_text(encoding="utf-8")
     assert "app notarized: yes" in failed and "dmg notarized: yes" in failed and "not a release" in failed
-    assert (bench.unfinished / "app" / "HyprialOS-UNFINISHED.app").is_dir()
+    assert (bench.unfinished / "app" / "mobe-UNFINISHED.app").is_dir()
     assert not list(bench.unfinished.glob("*.dmg"))
-    assert (mount / "HyprialOS.app").is_dir() and not (mount / "HyprialOS-UNFINISHED.app").exists()
+    assert (mount / "mobe.app").is_dir() and not (mount / "mobe-UNFINISHED.app").exists()
 
 
 def test_failed_txt_says_stapled_when_only_the_validation_failed(bench: Bench) -> None:
@@ -173,7 +173,7 @@ def test_failed_txt_says_stapled_when_only_the_validation_failed(bench: Bench) -
 
 @pytest.mark.parametrize("history", ["readable", "unreadable"])
 def test_an_older_submission_of_the_same_name_is_never_taken_for_this_one(bench: Bench, monkeypatch: pytest.MonkeyPatch, history: str) -> None:
-    (bench.state / "submitted.txt").write_text("00000000-0000-4000-8000-000000000000 HyprialOS.zip\n", encoding="utf-8")
+    (bench.state / "submitted.txt").write_text("00000000-0000-4000-8000-000000000000 mobe.zip\n", encoding="utf-8")
     monkeypatch.setattr(sign_bundle, "NOTARY_POLL_SECONDS", 0.2)
     bench.knob(FAKE_SUBMIT_SECONDS="1.5", FAKE_FAIL="notarytool-history" if history == "unreadable" else "")
     assert sign_bundle.main(bench.argv()) == 0, bench.evidence_json()["problems"]

@@ -92,13 +92,13 @@ def _lark_user_valid(_entry: dict[str, Any], /, auth, user):
 
 def _lark_reauth_check_summary(_entry: dict[str, Any], /):
     """Best-effort: walk the lark-cli device flow to 'one click away' and
-    push the link to the configured route (hyprial adapter user-auth check).  Never
+    push the link to the configured route (mobe adapter user-auth check).  Never
     raises; the summary it returns goes into the BLOCKED message so a red
     gate says '凭据问题,链接已推给 X' instead of looking like a product
     failure."""
 
     executable = _entry['os'].environ.get(
-        "HYPRIAL_BIN", str(_entry['Path'](_entry['__file__']).resolve().parents[2] / ".venv/bin/hyprial")
+        "MOBE_BIN", str(_entry['Path'](_entry['__file__']).resolve().parents[2] / ".venv/bin/mobe")
     )
     try:
         result = _entry['subprocess'].run(

@@ -36,23 +36,23 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon import summary_from_text
-from hyprial.kernel import canonical_agent_uri
-from hyprial.daemon.impl.operations.top import build_top_snapshot
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon import summary_from_text
+from mobe.kernel import canonical_agent_uri
+from mobe.daemon.impl.operations.top import build_top_snapshot
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.kernel import Logger
-from hyprial.daemon.impl.inbox.links.io import (
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.kernel import Logger
+from mobe.daemon.impl.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter as WorkflowInboxIoAdapter,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "gate-node"
@@ -478,7 +478,7 @@ def test_non_local_agent_targets_are_not_dispatches(harness) -> None:
 
 
 def test_top_snapshot_carries_the_counter() -> None:
-    """hyprial agent top reads the same numerators ps exposes (render shows both)."""
+    """mobe agent top reads the same numerators ps exposes (render shows both)."""
 
     payload = build_top_snapshot(
         state_dir=Path("/tmp"),

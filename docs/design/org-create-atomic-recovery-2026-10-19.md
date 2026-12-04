@@ -17,7 +17,7 @@ ACL ID 绑定和 `directory/org.json`。任一步失败都不会回滚此前 com
 
 ## 端到端步骤和失败语义
 
-1. CLI `hyprial org create NAME` 在
+1. CLI `mobe org create NAME` 在
    `shell/impl/cli/commands/org/commands.py` 规范化为 `group-NAME`，发送
    `org.create`。默认 IPC round-trip 上限为 15 秒。超时返回 `IPC_TIMEOUT`，CLI
    不自动重发，也不能据此判断 daemon 是否已提交。
@@ -40,7 +40,7 @@ ACL ID 绑定和 `directory/org.json`。任一步失败都不会回滚此前 com
 8. 正常路径先初始化 tailnet，删除 intent 后尝试发布设备，最后才把 lifecycle 更新为
    `state=active`，并返回 `tailnetInitialized:true`。发布失败返回 `published:false`
    （兼容字段 `devicePublished:false`），CLI 以 `ok:false` 和退出 1 报告，但不撤销已完成的组织；
-   同名重试只重试缺失步骤，不重复创建 space。`HYPRIAL_NETWORK_ISOLATED=1` 时只完成本地创建，
+   同名重试只重试缺失步骤，不重复创建 space。`MOBE_NETWORK_ISOLATED=1` 时只完成本地创建，
    不初始化 tailnet、不尝试发布，返回 `tailnetInitialized:false` 和 null 发布字段；
    null 表示未尝试，CLI 以 `ok:true` 和退出 0 报告。`active` 不表示跨节点网络已就绪。
 
@@ -51,7 +51,7 @@ owner 始终得到 `ORG_ACTION_NOT_AUTHORIZED`。有效 ACL 绑定存在时，�
 
 ## 运维面
 
-`hyprial org repair [NAME]` 默认 dry-run，经 `org.repair` 返回：
+`mobe org repair [NAME]` 默认 dry-run，经 `org.repair` 返回：
 
 - `apply`: 是否实际修复；默认 `false`；
 - `candidates`: `{org, spaceId, reason, repairable}`；

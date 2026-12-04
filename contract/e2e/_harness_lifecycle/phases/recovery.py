@@ -132,7 +132,7 @@ def run_liveness_phase(_entry: dict[str, Any], /, daemon, root, case, report):
 
 
 def run_teardown_persistence_phase(_entry: dict[str, Any], /, daemon, root, cases, available, report):
-    """Teardown semantics: `hyprial agent stop` is manual, permanent, and must stick.
+    """Teardown semantics: `mobe agent stop` is manual, permanent, and must stick.
 
     The differential this pins (production incident 2026-08-15: four
     historical workers revived on every daemon restart because they were

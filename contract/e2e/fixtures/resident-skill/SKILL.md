@@ -1,7 +1,7 @@
 ---
 name: e2e-resident-fixture
 description: Minimal real skill directory for the E2E-006 resident-provider
-  gate. Exists so the CI-controlled gate can point HYPRIAL_RESIDENT_SKILL at a
+  gate. Exists so the CI-controlled gate can point MOBE_RESIDENT_SKILL at a
   repository-owned path instead of a developer-machine workspace. Apply this
   skill only when a message explicitly invokes it.
 ---

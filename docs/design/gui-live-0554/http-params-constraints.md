@@ -39,10 +39,10 @@ annotations and do not supply a restriction on their own.
 
 ## Owned files
 
-- `src/hyprial/kernel/impl/contracts/daemon/http_params/__init__.py`: pure narrowing projection.
-- `src/hyprial/kernel/impl/contracts/daemon/method_spec.py`: immutable binding,
+- `src/mobe/kernel/impl/contracts/daemon/http_params/__init__.py`: pure narrowing projection.
+- `src/mobe/kernel/impl/contracts/daemon/method_spec.py`: immutable binding,
   declaration validation and OpenAPI export; public exports through kernel interface.
-- `src/hyprial/shell/impl/request_http/catalog.py`: consumes the same projection,
+- `src/mobe/shell/impl/request_http/catalog.py`: consumes the same projection,
   fail-closed malformed declarations and digest pinning.
 - `contract/daemon-request/README.md`: wire extension and compatibility contract.
 

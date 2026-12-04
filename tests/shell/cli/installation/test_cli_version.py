@@ -1,4 +1,4 @@
-"""`hyprial version` reports local identity only and never probes the registry."""
+"""`mobe version` reports local identity only and never probes the registry."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial import __version__
+from mobe import __version__
 
-import hyprial.daemon.impl.updates as updates
-from hyprial.daemon.impl.updates import installation as installation_module
-import hyprial.shell.impl.cli.commands.meta.commands as _cli_owner_1
+import mobe.daemon.impl.updates as updates
+from mobe.daemon.impl.updates import installation as installation_module
+import mobe.shell.impl.cli.commands.meta.commands as _cli_owner_1
 
 
 def test_declared_distribution_and_runtime_versions_match() -> None:
@@ -28,7 +28,7 @@ def test_declared_distribution_and_runtime_versions_match() -> None:
     root = Path(__file__).resolve().parents[4]
     declared = (root / "VERSION").read_text(encoding="utf-8").strip()
 
-    assert distribution_version("hyprial") == declared
+    assert distribution_version("mobe") == declared
     assert __version__ == declared
 
 
@@ -51,8 +51,8 @@ def test_the_lockfile_does_not_restate_the_version() -> None:
     root = Path(__file__).resolve().parents[4]
     lock = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))
 
-    ours = [p for p in lock["package"] if p["name"] == "hyprial"]
-    assert len(ours) == 1, f"expected exactly one hyprial entry, got {len(ours)}"
+    ours = [p for p in lock["package"] if p["name"] == "mobe"]
+    assert len(ours) == 1, f"expected exactly one mobe entry, got {len(ours)}"
     assert "version" not in ours[0], (
         "uv.lock restates the version; with a dynamic version it must not, or "
         "VERSION stops being the only place the number lives"
@@ -69,7 +69,7 @@ def test_the_lockfile_does_not_restate_the_version() -> None:
 def test_version_reports_pep440_package_version_and_semver_local_version(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(
         updates,
@@ -84,11 +84,11 @@ def test_version_reports_pep440_package_version_and_semver_local_version(
     assert result["packageVersion"] == __version__
     assert result["localVersion"] == _cli_owner_1._semantic_version(__version__)
     assert result["ok"] is True
-    assert result["registry"] == "https://github.com/Hyprial/hyprial.git"
+    assert result["registry"] == "https://github.com/Hyprial/mobe.git"
     assert result["persistentUpdateSource"] == result["registry"]
     assert result["installOrigin"] is None
     assert result["dependencyLock"]["status"] == "unknown"
-    # Remote-probe artifacts were removed; those belong to hyprial daemon upgrade.
+    # Remote-probe artifacts were removed; those belong to mobe daemon upgrade.
     assert "latestVersion" not in result
     assert "upgradeAvailable" not in result
     assert "resolvedTag" not in result
@@ -99,7 +99,7 @@ def test_version_reports_pep440_package_version_and_semver_local_version(
 def test_version_fallback_uses_package_version_constant(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(
         updates,
@@ -137,7 +137,7 @@ def test_version_reports_dependency_lock_mismatches(
         commit=installation.commit,
         constraints=constraints,
     )
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(updates, "read_installation", lambda: installation)
 
@@ -163,19 +163,19 @@ def test_version_reports_dependency_lock_mismatches(
 def test_version_never_probes_the_registry(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Mutation guard: resolve_remote must stay out of hyprial version.
+    """Mutation guard: resolve_remote must stay out of mobe version.
 
     Even with an unreachable registry configured, version must not touch the
     network.  If someone re-adds remote probing here, this test goes red.
     """
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     calls: list[tuple[object, ...]] = []
 
     def must_not_probe(*args: object, **kwargs: object) -> updates.RemoteResolution:
         calls.append((args, kwargs))
-        raise AssertionError("hyprial version must not resolve the remote registry")
+        raise AssertionError("mobe version must not resolve the remote registry")
 
     monkeypatch.setattr(updates, "resolve_remote", must_not_probe)
     monkeypatch.setattr(
@@ -185,7 +185,7 @@ def test_version_never_probes_the_registry(
             version=__version__,
             commit=None,
             requested_revision=None,
-            url="file:///nonexistent/hyprial.git",
+            url="file:///nonexistent/mobe.git",
         ),
     )
 
@@ -194,5 +194,5 @@ def test_version_never_probes_the_registry(
     assert calls == []
     assert result["ok"] is True
     assert result["packageVersion"] == __version__
-    assert result["registry"] == "https://github.com/Hyprial/hyprial.git"
-    assert result["installOrigin"] == "file:///nonexistent/hyprial.git"
+    assert result["registry"] == "https://github.com/Hyprial/mobe.git"
+    assert result["installOrigin"] == "file:///nonexistent/mobe.git"

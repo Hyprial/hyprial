@@ -13,7 +13,7 @@
 1. 为成员清单存储写失败测试，覆盖受保护路径、作者/内容校验、当前成员过滤、缺失清单的不完整状态。实现读写适配器。
 2. 为只读 daemon MethodSpec 和发布刷新写失败测试。实现组织目录发布与读取入口，更新 OpenAPI 契约和示例。
 3. 为 GUI 写失败测试，覆盖一名本机成员一个 Agent、另一成员三个 Agent、离线缓存、退出组织、读取不完整。接入新方法并保持远端管理禁用。
-4. 运行结构与模块边界检查、焦点 Python/GUI 测试、Ruff；因修改 `src/hyprial/`，执行全量 `tests/`。用隔离双账号和真实 Tailcat/OrgFS/浏览器验收，不读取生产凭据或改动日常 daemon。
+4. 运行结构与模块边界检查、焦点 Python/GUI 测试、Ruff；因修改 `src/mobe/`，执行全量 `tests/`。用隔离双账号和真实 Tailcat/OrgFS/浏览器验收，不读取生产凭据或改动日常 daemon。
 
 ## 验收
 
@@ -32,4 +32,4 @@
 
 上面的双账号 PASS 是原 `org.member-agents.list` 入口的历史记录。目录数据仍由受保护的 OrgFS 成员文档提供；daemon 在现有 `targets` 响应中给 Agent 行附 `orgs`，给组织附 `orgDirectoryStatus`。GUI 只对 `targets` 返回的远端 Agent 提供聊天入口，本机管理操作仍不可用。
 
-2026-11-20 使用两个独立 home/state、真实 daemon 和本机 Tailcat relay 验证：两个账号加入同一组织后，双方的 `targets(kind=agent)` 均返回对方普通 Agent；A 通过现有 `message send` 向 B 的普通 Agent 发送，B 的 inbox 收到同一 messageId。B 离开组织后，A 的组织设备目录不再包含 B，`targets` 也不再返回 B 的 Agent。此时 OrgFS 仍可能暂存旧成员清单，因此 `targets` 还必须按当前设备目录过滤。GUI 的点击入口由组件测试验证；真实浏览器被首次设置流程挡住，未完成端到端点击验证。系统 `hyprial-user` Agent 的地址会映射为用户消息路径，本次跨账号用户消息回执超时，不属于普通 Agent 投递的通过范围。
+2026-11-20 使用两个独立 home/state、真实 daemon 和本机 Tailcat relay 验证：两个账号加入同一组织后，双方的 `targets(kind=agent)` 均返回对方普通 Agent；A 通过现有 `message send` 向 B 的普通 Agent 发送，B 的 inbox 收到同一 messageId。B 离开组织后，A 的组织设备目录不再包含 B，`targets` 也不再返回 B 的 Agent。此时 OrgFS 仍可能暂存旧成员清单，因此 `targets` 还必须按当前设备目录过滤。GUI 的点击入口由组件测试验证；真实浏览器被首次设置流程挡住，未完成端到端点击验证。系统 `mobe-user` Agent 的地址会映射为用户消息路径，本次跨账号用户消息回执超时，不属于普通 Agent 投递的通过范围。

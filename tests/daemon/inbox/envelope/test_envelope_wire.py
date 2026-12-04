@@ -1,4 +1,4 @@
-"""Executor decision Q1: the envelope never reaches ``hyprial-delivery-frame/v1``.
+"""Executor decision Q1: the envelope never reaches ``mobe-delivery-frame/v1``.
 
 Frame bytes for a message with the local envelope set must equal the bytes for
 the same message without it, and the decoder must not pick envelope keys up
@@ -17,12 +17,12 @@ from collections.abc import Callable
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.kernel import MessageClass, mint_cell_id, mint_thread_id
+from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 THREAD = mint_thread_id(b"envelope-wire-thread")
 CELL = mint_cell_id(b"envelope-wire-cell")
@@ -32,7 +32,7 @@ _PINNED_FRAME = (
     b'"expires_at_ms":1700000100000,"idempotency_key":"k-1","intent":"request",'
     b'"lifecycle":"durable_service","message_id":"m-wire-1","origin_node":"node-1",'
     b'"payload":"eyJtZXNzYWdlIjoiaGkifQ==","recipient":"agent:op:node-2:reader",'
-    b'"schema":"hyprial-delivery-frame/v1","sender":"agent:op:node-1:driver",'
+    b'"schema":"mobe-delivery-frame/v1","sender":"agent:op:node-1:driver",'
     b'"summary":"S"}'
 )
 _PINNED_FRAME_SHA256 = "dd125ab51d7a8bcc578b7f713cb814280923846fcf84f7673c208c4c56c780f5"

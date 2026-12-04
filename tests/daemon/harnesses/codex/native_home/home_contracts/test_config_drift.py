@@ -5,22 +5,22 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex import (
+from mobe.daemon.impl.harnesses.codex import (
     CodexAgentHomeError,
     CodexAppServerClient,
     prepare_codex_runtime_roots,
     verify_codex_native_projection,
 )
-from hyprial.identity.impl.agents.home.config import (
+from mobe.identity.impl.agents.home.config import (
     AgentConfig,
     build_native_projection,
     materialize_native_projection,
 )
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.identity.impl.agents.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 from ..support import _runtime_context
 

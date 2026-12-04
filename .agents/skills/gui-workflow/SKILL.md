@@ -1,22 +1,22 @@
 ---
 name: gui-workflow
-description: "GUI 工作方式入口：业务线分工、fixtures 规则与开工包见「业务线工作（当前）」一节；当前启动路径（hyprial gui）与最小原生壳的指针见「当前启动与原生壳」一节。"
+description: "GUI 工作方式入口：业务线分工、fixtures 规则与开工包见「业务线工作（当前）」一节；当前启动路径（mobe gui）与最小原生壳的指针见「当前启动与原生壳」一节。"
 ---
 
 # GUI 工作方式
 
 ## 当前启动与原生壳
 
-- 启动只有一条路径：`hyprial gui`；`hyprial gui dev` 等价于 `hyprial gui --with-dev-tools --live-source`；
-  开发工具层只在 `--with-dev-tools` 下提供；`hyprial gui start|status|stop|upgrade` 返回 `INVALID_ARGUMENT`。
-  daemon 驱动下会话 host 在自己的进程内提供 `request_http`，`hyprial gui` 只起一个 Python 子进程；启动记录的
+- 启动只有一条路径：`mobe gui`；`mobe gui dev` 等价于 `mobe gui --with-dev-tools --live-source`；
+  开发工具层只在 `--with-dev-tools` 下提供；`mobe gui start|status|stop|upgrade` 返回 `INVALID_ARGUMENT`。
+  daemon 驱动下会话 host 在自己的进程内提供 `request_http`，`mobe gui` 只起一个 Python 子进程；启动记录的
   `backend_pid` 为 `null`、`backend_endpoint` 为空串，只有 `contract-mock` 驱动另起 Node 子进程。
   参数、准入、启动记录与开发模式见 `docs/guides/gui-dev-mode.md`。
-- daemon 先行：daemon 是唯一常驻后端。`hyprial gui` 在 home 的每种状态下都先确保 daemon（前提：home 目录已存在且为私有，否则先报 `GUI_HOME_NOT_INITIALIZED` / `GUI_HOME_UNSAFE`；无 owner 的 home
-  启动 bootstrap daemon）；关闭 GUI 不停 daemon（用 `hyprial daemon stop`）；登录、登出时 principal 在原 GUI 进程内换绑，
+- daemon 先行：daemon 是唯一常驻后端。`mobe gui` 在 home 的每种状态下都先确保 daemon（前提：home 目录已存在且为私有，否则先报 `GUI_HOME_NOT_INITIALIZED` / `GUI_HOME_UNSAFE`；无 owner 的 home
+  启动 bootstrap daemon）；关闭 GUI 不停 daemon（用 `mobe daemon stop`）；登录、登出时 principal 在原 GUI 进程内换绑，
   origin 不变。不要在 GUI 之前手工 `daemon run`，也不要把“daemon 没起”当作准入错误去绕。
 - 最小原生壳在 `clients/native/`（`launcher`、`src-tauri`），打包在 `packaging/clients/`（见该目录 README 与
-  `scripts/build/package-macos-shell.sh`）。壳运行 `hyprial gui --no-open --json --port 0 --stdin-stop`，只负责窗口、
+  `scripts/build/package-macos-shell.sh`）。壳运行 `mobe gui --no-open --json --port 0 --stdin-stop`，只负责窗口、
   单实例与监督该子进程，不持有 GUI/backend/session/inbox 权威，也不启动或停止 daemon。
 - 旧独立 GUI（`src/gui`）与旧 Tauri 外壳（`app`）已不在仓库里，不恢复；恢复范围与责任见
   `docs/design/gui-retirement-restore-ledger-2026-10-27.md`，设计与进度见 `docs/design/gui-single-launch-2026-11-14.md`。
@@ -41,8 +41,8 @@ fixtures 规则：单元测试专用 fixtures 放在 `gui/tests/fixtures/<slug>/
 control/view proof 刷新业务 session；旧业务 session 必须失效，不得自动重放写入。授权网站仍单独打开，完整原生壳验收需另外实测。
 
 旧 Web `gui/server/auth`、`setup`、`live`、`daemon-request`（Node host，2026-11-16）及其 Python child
-bridge 已退役；浏览器会话与 `/daemon/*` 只由 Python 会话 host（`src/hyprial/shell/impl/gui/host`）提供，
-`--live-source`（`hyprial gui dev` 含它）在它之后放 Vite dev server（`npm start` 已删除）；开发工具层与 API 文档只在 `--with-dev-tools` 下由该 host 提供；
+bridge 已退役；浏览器会话与 `/daemon/*` 只由 Python 会话 host（`src/mobe/shell/impl/gui/host`）提供，
+`--live-source`（`mobe gui dev` 含它）在它之后放 Vite dev server（`npm start` 已删除）；开发工具层与 API 文档只在 `--with-dev-tools` 下由该 host 提供；
 不要用 `/__gui/auth`、`/api/gui/v1/live` 或 `run_gui_backend` 接线。
 四步引导前端、归档场景与原生 capability 保留；普通产品仍经 GeneratedClient → HTTP →
 MethodSpec → daemon request。首次设置后续能力复用此链补齐，不恢复旧 Web worker。
@@ -65,7 +65,7 @@ Pi 在同一 `agent.start` 请求显式传 `approve=true` 与绝对 `cwd`；页�
 Agent 删除先调用 `agent.destroy.preview({name})`，展示工作区、绑定、例行任务与待处理消息，
 用户确认后只提交 `agent.destroy({operationId})`。取消不提交 execute；过期/实体或绑定变化时重新预览，
 未知结果先读回，不自动重复删除。操作 ID 绑定当前 daemon/session 与 Agent 实体；不从浏览器传可信身份。
-CLI `hyprial agent destroy NAME --yes` 同样先取得预览，`--yes` 只省略交互确认；旧 name execute 已退役。
+CLI `mobe agent destroy NAME --yes` 同样先取得预览，`--yes` 只省略交互确认；旧 name execute 已退役。
 共享弹窗位于 `features/agents/impl/destroy/AgentDeleteDialog.tsx`，能力缺席不显示删除入口，
 不要恢复旧 fixture 的直接删除 fallback。预览统计不是冻结的文件快照，已消费历史不在删除范围。
 

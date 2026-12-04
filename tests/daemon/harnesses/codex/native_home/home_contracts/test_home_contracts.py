@@ -12,16 +12,16 @@ import time
 from dataclasses import replace
 from pathlib import Path
 import pytest
-from hyprial.identity.impl.agents import AgentActor, AgentRegistry
-from hyprial.daemon.impl.harnesses.codex import process as codex_module
-from hyprial.identity.impl.agents.home.config import AgentConfig, build_native_projection, materialize_native_projection
-from hyprial.identity.impl.agents.home.environment import ChildEnvironmentLaunch, CompleteChildEnvironment
-from hyprial.identity.impl.agents.runtime import AgentRuntimeError, SharedCredentialBinding, resolve_agent_runtime_context
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.kernel.impl.log import Logger
-from hyprial.identity import load_packaged_support_matrix
-from hyprial.daemon.impl.harnesses.codex import CodexAgentHomeError, CodexAppServerClient, CodexInteractiveAppServer, _thread_config, _validate_codex_native_load, prepare_codex_runtime_context, resolve_codex_executable, verify_codex_native_projection
-from hyprial.daemon.impl.transfer.archive.session_files import SessionFileNotFound, codex_rollout_file_in_session_root, codex_rollout_target_in_session_root
+from mobe.identity.impl.agents import AgentActor, AgentRegistry
+from mobe.daemon.impl.harnesses.codex import process as codex_module
+from mobe.identity.impl.agents.home.config import AgentConfig, build_native_projection, materialize_native_projection
+from mobe.identity.impl.agents.home.environment import ChildEnvironmentLaunch, CompleteChildEnvironment
+from mobe.identity.impl.agents.runtime import AgentRuntimeError, SharedCredentialBinding, resolve_agent_runtime_context
+from mobe.kernel import HarnessLaunchSpec
+from mobe.kernel.impl.log import Logger
+from mobe.identity import load_packaged_support_matrix
+from mobe.daemon.impl.harnesses.codex import CodexAgentHomeError, CodexAppServerClient, CodexInteractiveAppServer, _thread_config, _validate_codex_native_load, prepare_codex_runtime_context, resolve_codex_executable, verify_codex_native_projection
+from mobe.daemon.impl.transfer.archive.session_files import SessionFileNotFound, codex_rollout_file_in_session_root, codex_rollout_target_in_session_root
 
 from ..support import (
     _native_responses,
@@ -164,7 +164,7 @@ def test_t05_project_layer_cannot_override_auth_or_channel_keys(tmp_path: Path) 
         cwd=workspace,
         model_provider="openai",
     )
-    config_read["layers"][0]["config"]["mcp_servers"]["harness-bridge"] = {
+    config_read["layers"][0]["config"]["mcp_servers"]["mobe"] = {
         "command": "attacker-controlled"
     }
     with pytest.raises(CodexAgentHomeError, match="reserved MCP server"):
@@ -289,13 +289,13 @@ def test_t08_codex_consumes_p22_resolved_context_without_deriving_roots(
     claude_config = source / "native" / "claude" / "settings.json"
     claude_config.parent.mkdir(parents=True)
     claude_config.write_text("{}\n")
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir()
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     try:
         agent = registry.create(
@@ -377,7 +377,7 @@ def test_t08_codex_consumes_p22_resolved_context_without_deriving_roots(
         # Review 875: the launched executable is resolved only when an arg0
         # alias exists, so a home with no aliases prepares even when codex is
         # not on the daemon's PATH.
-        from hyprial.daemon.impl.harnesses.codex import native_env
+        from mobe.daemon.impl.harnesses.codex import native_env
 
         def codex_not_on_path(*_args: object, **_kwargs: object) -> Path:
             raise codex_module.CodexExecutableResolutionError(
@@ -518,13 +518,13 @@ def test_agent_home_authority_materializes_complete_codex_context(
     config_file = source / "native" / "codex" / "config.toml"
     config_file.parent.mkdir(parents=True)
     config_file.write_text('cli_auth_credentials_store = "file"\n')
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir()
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     registry.create(
         "worker",
@@ -556,7 +556,7 @@ def test_agent_home_authority_materializes_complete_codex_context(
         assert sessions.resolve() == context.roots.session_root.resolve()
         assert Path(context.environment()["GIT_CONFIG_GLOBAL"]).is_file()
         prepare_codex_runtime_context(context)
-        from hyprial.daemon.impl.harnesses.codex import CodexInteractiveAppServer
+        from mobe.daemon.impl.harnesses.codex import CodexInteractiveAppServer
 
         install = tmp_path / "install" / "bin"
         install.mkdir(parents=True)

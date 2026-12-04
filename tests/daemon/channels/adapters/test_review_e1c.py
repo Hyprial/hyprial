@@ -3,8 +3,8 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.inbox_watch import Heartbeat, Sleep
-from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
+from mobe.daemon.impl.inbox_watch import Heartbeat, Sleep
+from mobe.daemon.impl.mcp.api import DaemonRequestRejected
 from tests.daemon.channels.adapters.test_channel_carrier_contract import _fixture
 from tests.daemon.harnesses.carrier.turns.test_turn_refresh import (
     _app, _register, _refresh, _facts, _open_contact_gap, _published,

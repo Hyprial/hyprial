@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.identity.impl.provider_keys import models
-from hyprial.kernel import ipc_errors
+import mobe.identity as identity
+from mobe.identity.impl.provider_keys import models
+from mobe.kernel import ipc_errors
 from record_vectors import KEY_ID, OWNER
 
 SECRET = b"SYNTHETIC-SEALED-SECRET-NEVER-VALID"

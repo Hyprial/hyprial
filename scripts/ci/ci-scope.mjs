@@ -8,15 +8,15 @@ import { pathToFileURL } from 'node:url';
 export function isDocumentation(path) {
   if (path === 'docs/domains/squire/SKILL-template.md' || path === 'docs/guides/cutover-runbook.md') return false;
   if (['.github/workflows/README.md', 'tools/browser/README.md', 'ROADMAP.md',
-    'sidecar/hyprial-tailcat/README.md'].includes(path)) return true;
+    'sidecar/mobe-tailcat/README.md'].includes(path)) return true;
   return /^(README(?:\.[\w-]+)?\.(?:md|rst|txt)|README|(?:CHANGELOG|CONTRIBUTING|AUTHORS|LICENSE)(?:\.md|\.rst|\.txt)?)$/.test(path)
     || /^(docs)\/.*\.(md|rst|adoc)$/.test(path);
 }
 
 export function classify(paths, project) {
-  if (!['hyprial', 'gui', 'all'].includes(project)) throw new Error('unknown CI project');
+  if (!['mobe', 'gui', 'all'].includes(project)) throw new Error('unknown CI project');
   if (project === 'all') return classifyRepository(paths);
-  if (project === 'hyprial') {
+  if (project === 'mobe') {
     const result = classifyRepository(paths);
     return { unit: result.python, browser: false, gui_integration: result.gui_integration, reason: result.reason };
   }
@@ -47,10 +47,10 @@ function allChecks(reason) {
 const nativeCliPaths = new Set([
   'src/gui/integration/adapter-enrollment.mjs',
   'src/gui/integration/org-cli-runner.mjs',
-  'src/gui/integration/hyprial-cli.mjs',
+  'src/gui/integration/mobe-cli.mjs',
   'src/gui/tests/adapter-enrollment.test.mjs',
   'src/gui/tests/console-management.test.mjs',
-  'src/gui/tests/hyprial-cli.test.mjs',
+  'src/gui/tests/mobe-cli.test.mjs',
 ]);
 export function classifyRepository(paths) {
   const code = paths.filter(path => !isDocumentation(path.startsWith('src/gui/') ? path.slice(8) : path));
@@ -152,12 +152,12 @@ export function select(event, eventName, project, cwd, fetch = true) {
     const reason = 'PR targets main/dev; full release-boundary validation';
     if (project === 'all') return allChecks(reason);
     return { unit: true, browser: project === 'gui',
-      ...(project === 'hyprial' ? { gui_integration: true } : {}), reason };
+      ...(project === 'mobe' ? { gui_integration: true } : {}), reason };
   }
   if (project === 'all' && eventName === 'push' && ['refs/heads/main', 'refs/heads/dev'].includes(event.ref)) {
     return allChecks('main/dev is a release candidate; run all checks');
   }
-  if (project === 'hyprial' && eventName === 'push' && ['refs/heads/main', 'refs/heads/dev'].includes(event.ref)) {
+  if (project === 'mobe' && eventName === 'push' && ['refs/heads/main', 'refs/heads/dev'].includes(event.ref)) {
     return { unit: true, browser: false, gui_integration: true, reason: 'main/dev is a release candidate; run all checks' };
   }
   if (project === 'gui' && eventName === 'push' && ['refs/heads/main', 'refs/heads/dev'].includes(event.ref)) {
@@ -165,7 +165,7 @@ export function select(event, eventName, project, cwd, fetch = true) {
   }
   try {
     const paths = changedPaths(event, eventName, cwd, fetch);
-    if (paths.some(path => nativeCliPaths.has(path)) && ['all', 'hyprial'].includes(project)) {
+    if (paths.some(path => nativeCliPaths.has(path)) && ['all', 'mobe'].includes(project)) {
       const head = eventName === 'pull_request' ? event.pull_request.head.sha : event.after;
       let base = eventName === 'pull_request' ? event.pull_request.base.sha : event.before;
       if (eventName === 'pull_request') base = git(['merge-base', base, head], cwd).trim();
@@ -189,19 +189,19 @@ export function select(event, eventName, project, cwd, fetch = true) {
     // Do not print git stderr: it may include credential-bearing diagnostics.
     const detail = error instanceof ComparisonError ? ` (${error.reason})` : '';
     if (project === 'all') return allChecks(`comparison unavailable${detail}; run all checks`);
-    return { unit: true, browser: project === 'gui', ...(project === 'hyprial' ? { gui_integration: true } : {}), reason: `comparison unavailable${detail}; run all checks` };
+    return { unit: true, browser: project === 'gui', ...(project === 'mobe' ? { gui_integration: true } : {}), reason: `comparison unavailable${detail}; run all checks` };
   }
 }
 
 export function runCli(project = process.argv[2]) {
-  if (!['hyprial', 'gui', 'all'].includes(project)) throw new Error('expected hyprial, gui or all');
+  if (!['mobe', 'gui', 'all'].includes(project)) throw new Error('expected mobe, gui or all');
   let result;
   try {
     result = select(JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')),
       process.env.GITHUB_EVENT_NAME, project, process.cwd());
-  } catch { result = project === 'all' ? allChecks('event unavailable; run all checks') : { unit: true, browser: project === 'gui', ...(project === 'hyprial' ? { gui_integration: true } : {}), reason: 'event unavailable; run all checks' }; }
+  } catch { result = project === 'all' ? allChecks('event unavailable; run all checks') : { unit: true, browser: project === 'gui', ...(project === 'mobe' ? { gui_integration: true } : {}), reason: 'event unavailable; run all checks' }; }
   console.log(`CI_SCOPE ${JSON.stringify({ project, event: process.env.GITHUB_EVENT_NAME ?? 'unknown', ...result })}`);
-  for (const key of (project === 'all' ? gates : project === 'hyprial' ? ['unit', 'browser', 'gui_integration'] : ['unit', 'browser'])) appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${result[key]}\n`);
+  for (const key of (project === 'all' ? gates : project === 'mobe' ? ['unit', 'browser', 'gui_integration'] : ['unit', 'browser'])) appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${result[key]}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     `\nCI selection: ${Object.entries(result).filter(([key]) => key !== 'reason').map(([key, value]) => `${key}=${value}`).join(', ')}. ${result.reason}.\n`);
 }

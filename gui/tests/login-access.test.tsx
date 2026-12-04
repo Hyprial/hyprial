@@ -59,7 +59,7 @@ it.each(['contacts', 'connections', 'chat', 'org'] as const)('keeps %s empty wit
   expect(await screen.findByText('请先登录')).toBeInTheDocument();
   expect(read).not.toHaveBeenCalled();
   await userEvent.setup().click(screen.getByRole('button', { name: '去登录' }));
-  expect(await screen.findByRole('button', { name: '登录 Hyprial' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: '登录 mobe' })).toBeInTheDocument();
 });
 
 it.each([['start', '创建 Agent'], ['device', '初始化当前设备']] as const)(
@@ -80,7 +80,7 @@ it('shares login and logout receipts with navigation without retaining protected
   await user.click(screen.getByRole('button', { name: '我的账号与 Agent 设置菜单' }));
   expect(screen.queryByRole('menuitem', { name: '退出本机登录' })).not.toBeInTheDocument();
   await user.keyboard('{Escape}');
-  await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+  await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
   await screen.findByText('test@example.invalid');
   await user.click(screen.getByRole('button', { name: '设备' }));
   expect(await screen.findByRole('button', { name: '初始化当前设备' })).toBeEnabled();
@@ -107,11 +107,11 @@ it('refreshes organization reads after each confirmed login', async () => {
   };
   const user = userEvent.setup();
   render(<App initialPage="settings" capabilities={{ ...capabilities, orgSource }} />);
-  await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+  await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
   await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
   await user.click(screen.getByRole('button', { name: '退出本机登录' }));
   await user.click(screen.getByRole('button', { name: '确认退出' }));
-  await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+  await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
   await screen.findByText('test@example.invalid');
   await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
 });
@@ -143,12 +143,12 @@ it('never drops the 组织 entry during sign-out then sign-in with a working org
   const user = userEvent.setup();
   render(<App initialPage="settings" capabilities={{ ...capabilities, orgSource }} />);
   const entry = () => screen.queryByRole('button', { name: '组织' });
-  await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+  await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
   await screen.findByText('test@example.invalid');
   await waitFor(() => expect(entry()).toBeInTheDocument());
   await user.click(screen.getByRole('button', { name: '退出本机登录' }));
   await user.click(screen.getByRole('button', { name: '确认退出' }));
-  const login = await screen.findByRole('button', { name: '登录 Hyprial' });
+  const login = await screen.findByRole('button', { name: '登录 mobe' });
 
   let missing = 0;
   let watching = false;

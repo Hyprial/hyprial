@@ -2,7 +2,7 @@
 # was a hand-coded 2.0s guess and test_confirmation_cannot_overwrite_a_
 # concurrent_session_takeover went red in CI (run 45309) when the register
 # event did not settle within it under shard load (3-CPU cgroup quota).
-# Same class the CI workflow declared the HYPRIAL_TEST_WAIT_SECONDS knob for
+# Same class the CI workflow declared the MOBE_TEST_WAIT_SECONDS knob for
 # (2026-10-09 ruling: deadlines only bound the waits; assertions check state,
 # not speed). The budget still waits on the real condition (the correlation's
 # settlement event); every caller in this tree waits for an event that IS
@@ -18,20 +18,20 @@ from collections.abc import Callable
 from tests.support.runtime.waiting_support import Budget
 from pathlib import Path
 
-import hyprial.daemon.impl.session_actor as session_module
-from hyprial.identity.impl.agents import AgentActor, AgentRegistry
-from hyprial.identity.impl.agents.actor.ports import (
+import mobe.daemon.impl.session_actor as session_module
+from mobe.identity.impl.agents import AgentActor, AgentRegistry
+from mobe.identity.impl.agents.actor.ports import (
     AgentCommand,
     AgentMutationCompleted,
     BindAgentCommand,
 )
-from hyprial.kernel.impl.contracts.channels.channel import CHANNEL_PROTOCOL_VERSION
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.desired_state import (
+from mobe.kernel.impl.contracts.channels.channel import CHANNEL_PROTOCOL_VERSION
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.desired_state import (
     DesiredStateStore,
     )
-from hyprial.daemon.impl.session_actor import SessionActor
-from hyprial.daemon.impl.operations.session_ports import (
+from mobe.daemon.impl.session_actor import SessionActor
+from mobe.daemon.impl.operations.session_ports import (
     RegisterSessionCommand,
     SessionMutationCompleted,
 )
@@ -220,8 +220,8 @@ def _wired_session(
 
 
 _SESSION_EVENT_BUDGET = Budget(
-    seconds=float(os.environ.get("HYPRIAL_TEST_WAIT_SECONDS", "5.0")),
-    origin="HYPRIAL_TEST_WAIT_SECONDS (CI-declared shard wait budget; was a 2.0s guess)",
+    seconds=float(os.environ.get("MOBE_TEST_WAIT_SECONDS", "5.0")),
+    origin="MOBE_TEST_WAIT_SECONDS (CI-declared shard wait budget; was a 2.0s guess)",
 )
 
 #: ⛔ NOT a product promise and deliberately NOT a ``Budget`` -- orchestration

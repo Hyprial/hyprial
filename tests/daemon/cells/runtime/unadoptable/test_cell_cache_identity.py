@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellBinding
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime import (
+from mobe.daemon.impl.cells.model import CellBinding
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.cells.runtime import (
     CellCache,
     CellCacheConflict,
     CellCacheIdentity,
@@ -23,7 +23,7 @@ from hyprial.daemon.impl.cells.runtime import (
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, MALLORY, org_fs, runtime
 
 ISSUER = "https://id.example"
-SRC = Path(__file__).resolve().parents[5] / "src" / "hyprial"
+SRC = Path(__file__).resolve().parents[5] / "src" / "mobe"
 
 
 def _files(state: Path) -> dict[str, bytes]:
@@ -185,8 +185,8 @@ def test_t_id_5_the_check_reads_a_live_cache_without_changing_or_adding_files(
     try:
         fs, _space = org_fs()
         from tests.daemon.cells.runtime.cell_runtime_support import Clock, Log
-        from hyprial.daemon.impl.cells.runtime import CellRuntime
-        from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
+        from mobe.daemon.impl.cells.runtime import CellRuntime
+        from mobe.daemon.impl.composition.cells.spaces import CellSpaces
         from tests.daemon.cells.runtime.cell_runtime_support import identity_for
 
         cells = CellRuntime(fs=fs, spaces=CellSpaces(fs), cache=cache,
@@ -206,7 +206,7 @@ def test_t_id_5_the_check_reads_a_live_cache_without_changing_or_adding_files(
 
 
 def test_the_daemon_face_exports_cell_cache_identity_conflict() -> None:
-    import hyprial.daemon as daemon
+    import mobe.daemon as daemon
 
     assert daemon.cell_cache_identity_conflict is cell_cache_identity_conflict
     assert not hasattr(daemon, "cell_authority_report")

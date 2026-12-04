@@ -12,8 +12,8 @@
 
 - Allen 原话：2026-09-14 00:0x“owner名字沿用现有规则，但可以支持邮箱吗？”；00:1x 建议取 `@` 前部分并清洗；00:2x“先做shortname规则，碰撞自动加数字后缀”。这些时间标签沿用派单材料，不冒充本轮重新查过飞书时间线。
 - 同一 Casdoor 账号在所有机器上取得同一 shortname；不同账号不得共享已分配名字。首次分配后，邮箱/Name 变化**不触发重新命名**。多种上游登录方式须先在 Casdoor 关联到同一账号；不以“邮箱相似/相同”合并两个账号，也不能推断两个账号背后是否同一自然人。
-- **本轮规格澄清已生效**：中央登记器可用认证后的 `(issuer, 组织, Casdoor User.Id 即 sub)` 作内部关联键。`sub` 不作 owner、不写入 `settings.owner`、不进入任何 URI、不作为对外显示身份。查询用受保护的请求体/服务端认证上下文，不把 sub 拼进 URL、日志或错误回显。可变邮箱/Name 不是稳定键。[旧 login 设计](hyprial-login-design.md) 的 D1“owner 不取 sub”不变。
-- 候选1（Casdoor 属性）和候选3（hyprial 中央登记器）均保留给 Allen 评审。**作者推荐3，不视为已批准选择**；选定之前不写生产对象、不切生产 owner。
+- **本轮规格澄清已生效**：中央登记器可用认证后的 `(issuer, 组织, Casdoor User.Id 即 sub)` 作内部关联键。`sub` 不作 owner、不写入 `settings.owner`、不进入任何 URI、不作为对外显示身份。查询用受保护的请求体/服务端认证上下文，不把 sub 拼进 URL、日志或错误回显。可变邮箱/Name 不是稳定键。[旧 login 设计](mobe-login-design.md) 的 D1“owner 不取 sub”不变。
+- 候选1（Casdoor 属性）和候选3（mobe 中央登记器）均保留给 Allen 评审。**作者推荐3，不视为已批准选择**；选定之前不写生产对象、不切生产 owner。
 - 本单只新增本文件，不改 `src/`、`tests/` 或 #487 文件；后续实施另派。生产 home/daemon/login/Casdoor 写入均不在本单权限内。
 
 澄清出处：infra-op 重派消息 `workflow-9d1fb943-f0e3-5b6b-9c28-4fcd78fcf5ec`（2026-09-14）：
@@ -23,7 +23,7 @@
 ### 0.2 固定证据对象
 
 - 本仓 `HyprialOS/harness-bridge` 基线：**`07d43589e254e17e279c65ec6122c4282293118a`**，2026-09-14 00:52 +0800 `git ls-remote origin refs/heads/intg/login-identity` 核对。未提交的 `design/owner-shortname` 经明确授权 reset 到此头，不是重写已评审提交。
-- 下文本仓 `src/hyprial/...:行号` 均指该基线。它相对前轮 `5cb942743af7c6569a2da8fdff67197278b59203` 只新增/修改两份 login 设计文档，源码及测试无差；**前轮测试数字仍不冒充本轮 head 上的新运行**。
+- 下文本仓 `src/mobe/...:行号` 均指该基线。它相对前轮 `5cb942743af7c6569a2da8fdff67197278b59203` 只新增/修改两份 login 设计文档，源码及测试无差；**前轮测试数字仍不冒充本轮 head 上的新运行**。
 - 输入 spec：`notes/spec-owner-shortname-2026-09-14.md`，交接本机副本的 Git blob 为 `ef85ba322b451f5c75be2a581fc293b5ea95a0b2`；§4 那一句以本轮上引澄清为准。
 - 已检索 HQ 同对象 notes；已读 `ruling-pac-v2-capability-gaps-2026-09-13.md` 追加 C 的 pi 提交安排。按 handoff，既有“不承担 Casdoor fork 代价”的边界保留，不另提注册逻辑 fork 作为默认路线。
 - Casdoor：[v4.2.0 对应源码树/提交](https://github.com/casdoor/casdoor/tree/cc39a9395698ca9cf6cf869c963a641c7c015a71) **`cc39a9395698ca9cf6cf869c963a641c7c015a71`**。下载6份文件，6/6 blob 与该 GitHub tree 一致；tree API `truncated=false`。这是源码证据，**不是生产权限配置或实际 HTTP 响应的验收**。
@@ -43,7 +43,7 @@
 
 ### 1.1 邮箱能作为 URI owner，不等于所有消费者都接受
 
-- `src/hyprial/uri.py:15-38` 与 `daemon/identity.py:53-69` 的现有 owner 语法容许邮箱，禁止冒号；不需要为本单另造邮箱 URI codec。
+- `src/mobe/uri.py:15-38` 与 `daemon/identity.py:53-69` 的现有 owner 语法容许邮箱，禁止冒号；不需要为本单另造邮箱 URI codec。
 - `transport/keys.py:8-31` 的安全字符集不含 `@`，因此这类身份整段编码为 `~...`，日志可读性下降。这是可读性成本，不是身份冲突证明。
 - **主证据**：`pac/graph.py:80-88` 的 `_naming_principal()` 调用 `daemon.identity.node_owner_or_none()`；后者 `:53-69` 按 env 优先、否则读取 `settings.owner`。`graph.py:119-125` 将该 principal 加入 known owners，但 `:128-140` 在查 known owners **之前**用 `OWNER_NAME_PATTERN` 拒绝含 `@` 的输入。因此即使邮箱 owner 已被正确配置，拿它作 PAC 节点 owner 仍会被拒。
 - `org/document.py:23` 的 `_PUBLISHER` 是 `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`，**另有128字符上限**；`:127-138` 读取的是 YAML `meta.publisher`，不是 settings。已读调用入口为 `cli.py:3848` 文件导入、`org/store.py:139,242` 文档读取及 `org/mesh.py:196` 网络文档解析。这些路径不自动把 settings.owner 填入 publisher。用户把邮箱填入该字段会被拒，但不能写成“任意邮箱 owner 必然使 org 操作失败”。（2026-09-15 更正：该句是立单时的读数；`fix/org-publisher-at-sign` 起 `_PUBLISHER` 由单一 `is_person_name` 判定取代，接受 `owner@domain` tailnet 登录形状（如 `bob.smith@example.com`），空格/冒号/斜杠/控制字符与 128 字符上限仍拒。本设计的短名分配结论不以此为前提。）
@@ -102,9 +102,9 @@
 
 ### 3.1 内部键不是对外身份
 
-`K=(configured_issuer, Casdoor_organization, verified_sub)` 仅存在于受保护登记器的认证上下文/存储。issuer 精确匹配受管 profile；组织来自已验证的 Casdoor 账号/受管单组织 app 约束，不接受调用者提供的组织字符串。两个组织碰巧有相同 sub 不得合并；同一注册服务覆盖的 Hyprial 网络使用**全局唯一 shortname**，不按机器、邮箱域或组织各自从无后缀重分。
+`K=(configured_issuer, Casdoor_organization, verified_sub)` 仅存在于受保护登记器的认证上下文/存储。issuer 精确匹配受管 profile；组织来自已验证的 Casdoor 账号/受管单组织 app 约束，不接受调用者提供的组织字符串。两个组织碰巧有相同 sub 不得合并；同一注册服务覆盖的 mobe 网络使用**全局唯一 shortname**，不按机器、邮箱域或组织各自从无后缀重分。
 
-推荐认证边界：登记服务接收 app-hyprial 的当前 access token（受 TLS 保护，不记录），**服务自己**向固定受信 issuer 的 UserInfo 验证；校验非空 sub、preferred_username、匹配的 iss/aud，组织用受管配置及账号目录佐证。沿用 login 的同源、禁止跨源跳转与有界网络请求原则，不信客户端提交的“已认证 sub”。如果部署 token/UserInfo 契约不能证明受众或组织，就失败，不退化成任意 bearer 能分配。
+推荐认证边界：登记服务接收 app-mobe 的当前 access token（受 TLS 保护，不记录），**服务自己**向固定受信 issuer 的 UserInfo 验证；校验非空 sub、preferred_username、匹配的 iss/aud，组织用受管配置及账号目录佐证。沿用 login 的同源、禁止跨源跳转与有界网络请求原则，不信客户端提交的“已认证 sub”。如果部署 token/UserInfo 契约不能证明受众或组织，就失败，不退化成任意 bearer 能分配。
 
 Casdoor 源码事实不能漏掉：
 
@@ -147,7 +147,7 @@ Casdoor 源码事实不能漏掉：
 
 | 读数 @ Casdoor 固定树 | 能说明什么 / 不能说明什么 |
 | --- | --- |
-| U:234 `Properties map[string]string` | 可持久存如 `hyprialOwnerShortname`；没有跨用户属性唯一约束 |
+| U:234 `Properties map[string]string` | 可持久存如 `mobeOwnerShortname`；没有跨用户属性唯一约束 |
 | [U:255-271](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/user.go#L255-L271)、U:1301-1391；[A:744-761](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/controllers/account.go#L744-L761) | UserInfo 是固定字段结构；`profile` + `Name`白名单发 preferred_username。**没有Properties、自定义属性投影循环** |
 | J:142,293,322,583-589 | 普通JWT的用户投影含嵌套Properties；这不是当前login已可信消费JWT的证据 |
 | [J:421-440](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/token_jwt.go#L421-L440)、J:597-603 | JWT-Custom 的 tokenFields `Properties.foo` 发顶层 `foo`。只加 tokenFields 不会让 UserInfo 发foo，也不等于普通JWT会按此重排 |
@@ -184,11 +184,11 @@ Casdoor 源码事实不能漏掉：
 
 若修改注册源码，还要覆盖既有账号、不同注册入口及更名/并发；仅改新建用户会使老用户一直走另一套规则。与既定不承担fork成本的边界不符，**不推荐、不作为待实施捷径**。它也不能豁免账号稳定性和已分配名字不回收。
 
-### 4.3 候选3：hyprial 控制面的独立中央事务登记器（推荐，待 Allen 定）
+### 4.3 候选3：mobe 控制面的独立中央事务登记器（推荐，待 Allen 定）
 
-**拟部署位置明确**：在 `auth.hyprial.com` 所属的 Casdoor 控制面部署主机/编排项目旁，新增独立 identity-registry 服务与 `hyprial_identity` 数据库/角色/持久卷；它不是任何客户端的 daemon，也不放在 node-hq-01 的生产 `~/.hyprial`。具体物理实例、资源预算与运维负责人由部署单确认；本轮没有读取生产compose来声称资源已就绪。
+**拟部署位置明确**：在 `auth.hyprial.com` 所属的 Casdoor 控制面部署主机/编排项目旁，新增独立 identity-registry 服务与 `mobe_identity` 数据库/角色/持久卷；它不是任何客户端的 daemon，也不放在 node-hq-01 的生产 `~/.mobe`。具体物理实例、资源预算与运维负责人由部署单确认；本轮没有读取生产compose来声称资源已就绪。
 
-入口建议为受管TLS路由（例如同受信域的 `/hyprial-identity/`，**拟议而非已上线URL**），profile固定允许的登记authority，不从任意discovery字段自动信任第三方收token地址。新机器在加入Headscale前就可访问，避免“先分配owner才能入网、先入网才能找到登记器”的循环依赖。
+入口建议为受管TLS路由（例如同受信域的 `/mobe-identity/`，**拟议而非已上线URL**），profile固定允许的登记authority，不从任意discovery字段自动信任第三方收token地址。新机器在加入Headscale前就可访问，避免“先分配owner才能入网、先入网才能找到登记器”的循环依赖。
 
 - 写权限：只有registry服务角色可执行§3分配事务；普通节点向服务证明自己，不请求替别人占名。服务**不需要Casdoor写权限**。若完整目录审计/组织验证需要受限读取角色，由部署单配置只读凭据，不借管理员写scope方便实现。
 - 原子边界：K、shortname、metadata、active状态在一笔DB事务提交；没有Casdoor属性发布第二阶段。Name/email变更只更新同一K的metadata，owner不变。
@@ -276,20 +276,20 @@ Casdoor 源码事实不能漏掉：
 
 以上补项沿用§7同一突变、完整测试文件、预测失败集合与真实fixture纪律。**源码阅读不是运行验证，且本仓pytest不包含这些Casdoor新协议测试**；8份源码成功读取不豁免尚欠的实际权限、长度、崩溃及信息投影验收。
 
-## 5. hyprial 接入、兼容与一次迁移
+## 5. mobe 接入、兼容与一次迁移
 
 ### 5.1 login与whoami
 
 1. 保留既有device认证/UserInfo同源约束；将 `login.py:917-969` 拆出的“候选阶段”接到登记器。内部认证信息只在受保护路径流动，对外返回 **shortname、来源username、ruleVersion、分配状态/时间、authority** 的最小投影，不回显sub或管理token。
 2. `owner`候选只取active登记记录；缺失/类型错误/非法grammar/record与当前认证账号不一致皆失败，不回退`preferred_username`、email或sub。第一台取到名字、第二台只读同一记录；本地缓存不参与冲突判定。
 3. #487的确认/预演/停机围栏/credential先owner后/入网及新代核验保持原职责。获取中央记录失败时在停旧daemon、写credential/settings之前返回；不要为了取名先停机。中央分配是独立耐久保留，用户之后拒绝切换也不释放。
-4. settings按#487的原子提交，将shortname和显示用来源metadata一起落到既有记录，保留其它键。不新增另一个本地owner真源。`HYPRIAL_OWNER`冲突照旧拒绝；同名还要比mode/issuer，不能跳过local→Casdoor的模式切换。
+4. settings按#487的原子提交，将shortname和显示用来源metadata一起落到既有记录，保留其它键。不新增另一个本地owner真源。`MOBE_OWNER`冲突照旧拒绝；同名还要比mode/issuer，不能跳过local→Casdoor的模式切换。
 5. `whoami`（#487 S1）邻接显示有效shortname、配置owner、mode、登记authority、上次提交的来源username。username含邮箱时标“来源用户名（邮箱）”，无@则不假装有email；保留`allocatedFromUsername`与`lastAuthenticatedUsername`的区别。邮箱变化只改后者。**离线只读，上次观测不写成当前已验证；旧记录缺来源就unknown，不猜、不联网刷新。**sub不进入人类输出/JSON公共投影或可复制URI。
 6. #487的`login --switch-account --dry-run`必须对中央读取也有边界：只查已存在active分配，不触发新分配或属性发布。无分配时明确“尚无中央分配，无法确定最终owner”，可以显示非授权的基础串预览，但不能预测为最终shortname。正式login才允许reserve；不能把“本地零写”偷换成“预演允许写远端分配记录/shortname属性”；正常OIDC认证本身可能产生IdP登录记录，不把这一点伪报为整个IdP零写。
 
 ### 5.2 已有home及生产顺序
 
-- 现网owner状态沿用spec提供的事实：生产尚未切邮箱；实验home `~/.hyprial/profiles/headscale` 是邮箱owner。本轮不打开它、不运行迁移。下一实施/演练单先用隔离副本，不拿该路径默认授权。
+- 现网owner状态沿用spec提供的事实：生产尚未切邮箱；实验home `~/.mobe/profiles/headscale` 是邮箱owner。本轮不打开它、不运行迁移。下一实施/演练单先用隔离副本，不拿该路径默认授权。
 - 实验邮箱home：上线登记器并认证得到shortname后，显式switch-account，使用#487 S2/S3的完整预演、停写复核和新代验证，一次邮箱→shortname迁移；不直接编辑settings绕过六库两文本的迁移。
 - 生产hq：**先完成中央登记与同人跨机读数，再预演旧owner→最终shortname**；不要先落完整邮箱。实施依赖登记选择/部署、login候选接线、迁移剩余风险闭合及#487生命周期切片，不是合入本文即可切换。
 - `owner_migration.py:452-469` 的六库两文件清单复用，live地址经现有anchored规则处理，host-login/历史列/非owner文本保持既定边界。对user目标等已有迁移裁定不在本单扩大：先用真实schema分类，未覆盖项明确失败并另派修正，不在设计里承诺“替换所有邮箱文本”。

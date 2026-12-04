@@ -45,8 +45,8 @@ positive control. The obsolete directory-row continuation window is not restored
 - The recovered membership permits immediate bidirectional business traffic.
 - Exactly `TestE2E030JoinResume` executes and passes; no skip is acceptance.
 
-Source: `sidecar/hyprial-tailcat/internal/membershiptest/join_scenarios_test.go`.
+Source: `sidecar/mobe-tailcat/internal/membershiptest/join_scenarios_test.go`.
 Direct diagnostic command from the sidecar directory:
 `go test ./internal/membershiptest -run '^TestE2E030JoinResume$' -count=1 -v`.
-Sanitized evidence goes to `e2e-artifacts/`, or `HYPRIAL_E2E_ARTIFACTS` when set.
+Sanitized evidence goes to `e2e-artifacts/`, or `MOBE_E2E_ARTIFACTS` when set.
 No bearer token, raw receipt or credential-bearing address is included.

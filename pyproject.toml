@@ -1,5 +1,5 @@
 [project]
-name = "hyprial"
+name = "mobe"
 # The version lives in ./VERSION, alone on one line.  Allen 2026-09-18:
 # 「VERSION 文件单独放,pyproject.toml 引用这个文件」.
 #
@@ -12,7 +12,7 @@ name = "hyprial"
 # nobody checked.  On its own line in its own file, "did the version change?"
 # becomes a diff a machine can read instead of a habit people remember.
 dynamic = ["version"]
-description = "Harness Bridge: decentralized agent communication"
+description = "mobe: decentralized agent communication"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
@@ -38,7 +38,7 @@ dependencies = [
 ]
 
 [project.scripts]
-hyprial = "hyprial.cli:main"
+mobe = "mobe.cli:main"
 
 [project.optional-dependencies]
 adapter-dingtalk = ["dingtalk-stream==0.24.3"]
@@ -62,17 +62,17 @@ path = "VERSION"
 pattern = "^(?P<version>[^\\s]+)"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/hyprial"]
+packages = ["src/mobe"]
 # The native actor engine enters a wheel only through the build hook's
 # force_include of a freshly compiled module.  A developer-staged
-# hyprial/_core module and its stamp (scripts/build/build_native_engine.sh)
+# mobe/_core module and its stamp (scripts/build/build_native_engine.sh)
 # are excluded explicitly, because .gitignore is absent from a Docker
 # context or a copied tree and would otherwise let a stale build ship.
 exclude = [
-    "src/hyprial/_core/*.so",
-    "src/hyprial/_core/*.dylib",
-    "src/hyprial/_core/*.pyd",
-    "src/hyprial/_core/*.stamp.json",
+    "src/mobe/_core/*.so",
+    "src/mobe/_core/*.dylib",
+    "src/mobe/_core/*.pyd",
+    "src/mobe/_core/*.stamp.json",
 ]
 
 # The sdist carries crates/ (the native engine's sources) but never a cargo
@@ -85,17 +85,17 @@ exclude = [
     "crates/target*",
     "gui/node_modules",
     "gui/dist",
-    "src/hyprial/_core/*.so",
-    "src/hyprial/_core/*.dylib",
-    "src/hyprial/_core/*.pyd",
-    "src/hyprial/_core/*.stamp.json",
+    "src/mobe/_core/*.so",
+    "src/mobe/_core/*.dylib",
+    "src/mobe/_core/*.pyd",
+    "src/mobe/_core/*.stamp.json",
 ]
 
 [tool.hatch.build.hooks.custom]
-path = "src/hyprial/gui_build_hook.py"
+path = "src/mobe/gui_build_hook.py"
 
 # uv re-runs the editable build hook only when a cache key changes; the hook
-# verifies a staged hyprial._core.actors against its stamp, so the keys are
+# verifies a staged mobe._core.actors against its stamp, so the keys are
 # the cargo inputs the stamp's digest hashes (native_engine.is_cargo_input)
 # plus the staged module and stamp.  uv reduces the keyed files to their newest
 # mtime and records it before the build runs, so the tracked epoch file, which
@@ -107,12 +107,12 @@ cache-keys = [
     { file = "pyproject.toml" },
     { file = "crates/Cargo.toml" },
     { file = "crates/Cargo.lock" },
-    { file = "crates/hyprial-*/**/Cargo.toml" },
-    { file = "crates/hyprial-*/**/*.rs" },
-    { file = "src/hyprial/_core/actors.*" },
+    { file = "crates/mobe-*/**/Cargo.toml" },
+    { file = "crates/mobe-*/**/*.rs" },
+    { file = "src/mobe/_core/actors.*" },
     { file = "scripts/build/native-engine.epoch" },
-    { env = "HYPRIAL_BUILD_NATIVE" },
-    { env = "HYPRIAL_BUILD_SKIP_NATIVE" },
+    { env = "MOBE_BUILD_NATIVE" },
+    { env = "MOBE_BUILD_SKIP_NATIVE" },
 ]
 
 [tool.pytest.ini_options]

@@ -31,7 +31,7 @@ Usage
 -----
   attach_wheel_assets.py --tag stable --version 0.5.4+g1a2b3c4 \
       --registry-url https://code.hyprial.com/api/packages/HyprialOS/pypi \
-      --user <u> --token <t> --github-repo Hyprial/hyprial --gh-token <t> \
+      --user <u> --token <t> --github-repo Hyprial/mobe --gh-token <t> \
       [--dry-run]
 
 Exit codes (these are instructions, not categories -- see the shell vocabulary
@@ -74,7 +74,7 @@ except ModuleNotFoundError:  # direct ``python scripts/ci/...`` execution
     )
 
 _SOURCE_REMOTE = runpy.run_path(str(Path(__file__).with_name("wheel_source_remote.py")))
-DIST = "hyprial"
+DIST = "mobe"
 PLATFORM_TAGS = (
     "macosx_13_0_arm64",
     "macosx_13_0_x86_64",
@@ -94,12 +94,12 @@ def asset_plan(names: list[str], version: str) -> tuple[str, ...]:
     actual = set(names)
     matching_abis = [
         abi for abi in SUPPORTED_ABIS
-        if actual == {f"hyprial-{version}-{abi}-{platform}.whl" for platform in PLATFORM_TAGS}
+        if actual == {f"mobe-{version}-{abi}-{platform}.whl" for platform in PLATFORM_TAGS}
     ]
     if len(names) != len(PLATFORM_TAGS) or len(matching_abis) != 1:
         missing_platforms = [
             platform for platform in PLATFORM_TAGS
-            if not any(f"hyprial-{version}-{abi}-{platform}.whl" in actual for abi in SUPPORTED_ABIS)
+            if not any(f"mobe-{version}-{abi}-{platform}.whl" in actual for abi in SUPPORTED_ABIS)
         ]
         raise WheelSetError(
             "candidate must contain exactly five platform wheels with one supported ABI; "
@@ -374,7 +374,7 @@ def _manifest_is_complete(
     lines = body.decode("utf-8", "replace").splitlines()
     entries: list[tuple[str, str]] = []
     for line in lines:
-        match = re.fullmatch(r"([0-9a-f]{64})  (hyprial-[A-Za-z0-9_.+!-]+\.whl)", line)
+        match = re.fullmatch(r"([0-9a-f]{64})  (mobe-[A-Za-z0-9_.+!-]+\.whl)", line)
         if match is None:
             return False
         entries.append((match.group(1), match.group(2)))

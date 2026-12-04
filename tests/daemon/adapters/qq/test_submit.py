@@ -6,7 +6,7 @@ import asyncio
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     AudienceSnapshot,
     ChatRef,
     NativeSubmissionOutcome,
@@ -47,7 +47,7 @@ class SubmitEnv:
             if path == "/app/getAppAccessToken":
                 return json_response(200, {"access_token": "tok-1", "expires_in": 7200})
             if path == "/users/@me":
-                return json_response(200, {"id": BOT_ID, "username": "hyprial", "bot": True})
+                return json_response(200, {"id": BOT_ID, "username": "mobe", "bot": True})
             status, body = self.messages_response
             return json_response(status, body)
 
@@ -74,7 +74,7 @@ class SubmitEnv:
             await self.http.stop()
 
     async def build(self, *, inbound: tuple[str, int] = ("message-1", 1_000_000)):
-        from hyprial.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
+        from mobe.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
 
         self.components = build_components(
             http=self.http,
@@ -314,7 +314,7 @@ def test_reconcile_keeps_ambiguous_outcome_unknown_without_http(tmp_path: Path) 
 
 def test_resolve_rejects_proactive_send_and_foreign_scope(tmp_path: Path) -> None:
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.contracts import AuthorizedChatTarget
+        from mobe.daemon.impl.adapters.contracts import AuthorizedChatTarget
 
         async with SubmitEnv(tmp_path) as env:
             runtime = await env.build()
@@ -328,7 +328,7 @@ def test_resolve_rejects_proactive_send_and_foreign_scope(tmp_path: Path) -> Non
                 None,
                 None,
             )
-            from hyprial.daemon.impl.adapters.contracts import AdapterInstanceRef
+            from mobe.daemon.impl.adapters.contracts import AdapterInstanceRef
 
             foreign_instance = AdapterInstanceRef(
                 "qq-9",

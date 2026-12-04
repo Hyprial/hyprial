@@ -42,7 +42,7 @@ custody state with `AGENT_CONFIG_REBIND_NOT_QUIESCENT`.
 3. Preview using the exact source selected in step 2:
 
    ```sh
-   hyprial agent config rebind <name> --source <absolute-C-or-staging> --dry-run --json
+   mobe agent config rebind <name> --source <absolute-C-or-staging> --dry-run --json
    ```
 
    Inspect `projectionChanges`. Each row names `harness`, relative `path`,
@@ -54,7 +54,7 @@ custody state with `AGENT_CONFIG_REBIND_NOT_QUIESCENT`.
 4. Apply the same explicit source after review:
 
    ```sh
-   hyprial agent config rebind <name> --source <absolute-C-or-staging> --json
+   mobe agent config rebind <name> --source <absolute-C-or-staging> --json
    ```
 
    Keep the `receiptId`. The identity owner atomically publishes a new C root
@@ -65,7 +65,7 @@ custody state with `AGENT_CONFIG_REBIND_NOT_QUIESCENT`.
    a fresh private native projection from the new C root. Re-run readiness and
    check that the `config` member passes. This is not proof of provider access.
 
-Rollback remains `hyprial agent config rebind <name> --rollback <receiptId>`.
+Rollback remains `mobe agent config rebind <name> --rollback <receiptId>`.
 It restores the old binding, so an old corrupt projection can block start again.
 
 For `cloudflare-worker-manager`, infra-ops must perform these steps after the

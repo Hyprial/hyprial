@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, run_user_agent_ensure
+from mobe.daemon.impl.user_agent import USER_AGENT_NAME, run_user_agent_ensure
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
     application,

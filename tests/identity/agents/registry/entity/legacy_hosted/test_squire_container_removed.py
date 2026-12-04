@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import Agent, AgentError, AgentRegistry
+from mobe.identity.impl.agents import Agent, AgentError, AgentRegistry
 
 from ..support import NODE, OWNER
 

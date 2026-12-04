@@ -22,8 +22,8 @@ type AccountClient = Pick<GeneratedClient, 'auth' | 'onboarding'>;
 const asClient = (client: FakeClient) => client as unknown as AccountClient;
 const asStatus = (value: object) => value as unknown as OnboardingStatusResult;
 
-const OWNER = 'chain-owner@agents.hyprial.local';
-const OWNER_RENEWED = 'chain-renewed@agents.hyprial.local';
+const OWNER = 'chain-owner@agents.mobe.local';
+const OWNER_RENEWED = 'chain-renewed@agents.mobe.local';
 
 const allowAll: MethodAccess = () => ({ available: true });
 

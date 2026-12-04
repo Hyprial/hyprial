@@ -11,7 +11,7 @@ describe('refactoring-ui advisory checker', () => {
     expect(layerOf('src/features/org/impl/workspace/workspace.css')).toBe('composite');
     expect(layerOf('src/pages/SettingsPage.tsx')).toBe('page');
     expect(layerOf('src/styles/app.css')).toBe('page');
-    expect(layerOf('src/styles/themes/hyprial-v5.css')).toBe('base');
+    expect(layerOf('src/styles/themes/mobe-v5.css')).toBe('base');
     expect(layerOf('src/dev/session.css')).toBeNull();
     expect(layerOf('src/client/generated/client.ts')).toBeNull();
   });
@@ -71,7 +71,7 @@ describe('refactoring-ui advisory checker', () => {
 
   it('lets only the theme directory declare literal colours, shadows and font families', () => {
     const literals = ':root { --card: #fff; --shadow-float: 0 1px 2px rgb(0 0 0 / 4%); } body { background: #fff; font-family: "Geist"; box-shadow: 0 1px 2px rgb(0 0 0 / 4%); }';
-    expect(checkCss('src/styles/themes/hyprial-v5.css', literals)).toEqual([]);
+    expect(checkCss('src/styles/themes/mobe-v5.css', literals)).toEqual([]);
     expect(rulesOf(checkCss('src/styles/app.css', 'body { background: #fff; }'))).toEqual(['color-literal']);
     expect(rulesOf(checkCss('src/styles/tokens.css', 'body { background: #fff; }'))).toEqual(['color-literal']);
     expect(rulesOf(checkCss('src/features/x/x.css', '.a { font-family: "Geist", sans-serif; }'))).toEqual(['font-literal']);

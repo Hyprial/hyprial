@@ -20,7 +20,7 @@ import type {
   OrgTemplate,
 } from '../../features/org';
 
-export const ORG_TEAM = 'org-hyprial-dev';
+export const ORG_TEAM = 'org-mobe-dev';
 export const ORG_PARTNER = 'org-acme-lab';
 
 export const THIS_COMPUTER = { hostname: 'yao-mbp', system: 'macOS 26.1' } as const;
@@ -30,7 +30,7 @@ const ME = '姚';
 export const ORGS: Readonly<Record<string, OrgSummary>> = {
   [ORG_TEAM]: {
     id: ORG_TEAM,
-    name: 'hyprial-dev',
+    name: 'mobe-dev',
     kind: 'work',
     role: 'owner',
     lifecycle: 'active',
@@ -148,7 +148,7 @@ function file(
     : { path, name, kind: 'file', modifiedBy, modifiedAt, version, content };
 }
 
-const ONBOARDING = '# 新成员入门\n\n1. 安装 hyprial 并登录。\n2. 在“组织 → 邀请”里领取邀请。\n3. 把常用 Agent 加入 hyprial-dev。\n';
+const ONBOARDING = '# 新成员入门\n\n1. 安装 mobe 并登录。\n2. 在“组织 → 邀请”里领取邀请。\n3. 把常用 Agent 加入 mobe-dev。\n';
 
 export const TEAM_CONFIG_V3: OrgConfig = {
   departments: [
@@ -258,7 +258,7 @@ export function teamDetail(): OrgDetail {
     ],
     files: {
       'space-docs': [
-        file('README.md', '林澄', '10-26 10:02', 2, '# hyprial-dev\n\n团队共享文档。组织文件对组织网络内可读，不要存放秘密。\n'),
+        file('README.md', '林澄', '10-26 10:02', 2, '# mobe-dev\n\n团队共享文档。组织文件对组织网络内可读，不要存放秘密。\n'),
         file('guides', '林澄', '10-26 10:00', 1),
         file('guides/onboarding.md', '林澄', '10-28 17:45', 3, ONBOARDING),
         file('meetings', ME, '10-27 09:00', 1),
@@ -499,7 +499,7 @@ export function ownerSnapshot(): OrgDomainSnapshot {
         peerUri: 'agent:demo:node:a.chen-build',
         peerLabel: '构建守护（陈墨）',
         orgId: ORG_TEAM,
-        orgName: 'hyprial-dev',
+        orgName: 'mobe-dev',
         observation: true,
       },
     },

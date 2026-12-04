@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > 这是同一版本四项改动之一。**升级顺序以 [升级说明：把已有 org 升级到服务授权版本](migration-service-grants-upgrade.md) 为准**；本文只解释设备行加密公钥这一项。
 
-适用于：把一个 org 内的 hyprial 设备升级到「daemon 在自己的目录设备行上发布加密钥公钥」的版本的管理员，或代为操作的 agent。
+适用于：把一个 org 内的 mobe 设备升级到「daemon 在自己的目录设备行上发布加密钥公钥」的版本的管理员，或代为操作的 agent。
 
 一句话：**没有迁移代码，也没有迁移命令**。升级后的 daemon 在下一次发布自己的设备行时，在行上多带一对可选键 `encryptionKeyId` / `encryptionPublicKey`；**同一 org 内的设备需一并升级**，原因是旧版本的 daemon 读到带这两个键的行会把这一行判为无效（见第 2 节）。
 
@@ -14,7 +14,7 @@
   - `encryptionKeyId`：`x25519:` 加上这 32 个字节的 SHA-256 摘要的前 32 个小写十六进制字符。
 - 两个键要么都有，要么都没有。行里出现其中一个而没有另一个、键的格式不对、`encryptionKeyId` 不是 `encryptionPublicKey` 的摘要、或公钥是低阶点，整行无效。
 - 行的键集仍是封闭的：出现任何别的键（例如 `encryptionKeyPrivate`）整行无效。私钥从不写入目录。
-- 加密钥是 `kind="user"` 的 X25519 钥，由本机的加密钥 store 保管（`<state>/identity/encryption-keys/<slug>/key.json`，`<state>` 是 daemon 的状态目录，默认为 `HYPRIAL_HOME` 下的 `state`）。私钥不出本机。
+- 加密钥是 `kind="user"` 的 X25519 钥，由本机的加密钥 store 保管（`<state>/identity/encryption-keys/<slug>/key.json`，`<state>` 是 daemon 的状态目录，默认为 `MOBE_HOME` 下的 `state`）。私钥不出本机。
 
 没有数据需要转换：旧版本的行（不带这两个键）在新版本下照常有效。
 
@@ -53,25 +53,25 @@
 ## 4. 升级步骤
 
 > [!IMPORTANT]
-> 「离线」指先执行 `hyprial daemon stop`，再用 `hyprial daemon status` 确认没有运行中的 daemon 之后，再检查或移动文件。不要在 daemon 运行期间修改 `settings.json` 或 `state/` 下的文件。
+> 「离线」指先执行 `mobe daemon stop`，再用 `mobe daemon status` 确认没有运行中的 daemon 之后，再检查或移动文件。不要在 daemon 运行期间修改 `settings.json` 或 `state/` 下的文件。
 
 1. 盘点 org 内的全部设备，确认每一台都能在同一个维护窗口内升级。做不到的话先不要升级任何一台（见第 2 节）。
 
 2. 在每台设备上停掉 daemon：
 
    ```sh
-   hyprial daemon stop
-   hyprial daemon status
+   mobe daemon stop
+   mobe daemon status
    ```
 
-3. 对每台设备做只读备份（可选，但建议）：整个 `HYPRIAL_HOME` 目录。本次升级不改写任何既有文件，备份只是为了能回退。
+3. 对每台设备做只读备份（可选，但建议）：整个 `MOBE_HOME` 目录。本次升级不改写任何既有文件，备份只是为了能回退。
 
 4. 在每台设备上安装新版本。生成加密钥和发布带键的行都只发生在 daemon 运行期间，安装过程本身两者都不做。
 
 5. 启动 daemon：
 
    ```sh
-   hyprial daemon start
+   mobe daemon start
    ```
 
    daemon 进入 serving 后为具备第 3 节前提的设备生成加密钥（已有一把时沿用那一把），并在自己加入了 org 且 sidecar 已写入地址文件之后，在下一次发布设备行时带上公钥。生成钥的入口是 serving 启动与重新登录时的恢复流程，以及内存缓存未命中时的首次目录发布；稳态下的周期性发布复用按 `(userId, deviceUid)` 缓存在内存里的公钥对，不再重复进入钥存储。两个入口读的是同一个本机钥存储，得到的是同一把钥。
@@ -80,10 +80,10 @@
 
 在每台设备上：
 
-1. 确认只有一把钥（把 `<HYPRIAL_HOME>` 换成实际路径；daemon 单独配置了状态目录时，把路径里的 `state` 换成那个目录）：
+1. 确认只有一把钥（把 `<MOBE_HOME>` 换成实际路径；daemon 单独配置了状态目录时，把路径里的 `state` 换成那个目录）：
 
    ```sh
-   ls <HYPRIAL_HOME>/state/identity/encryption-keys/*/key.json
+   ls <MOBE_HOME>/state/identity/encryption-keys/*/key.json
    ```
 
    预期恰好一行输出。不带键的设备（第 3 节）此时这个目录不存在，也是预期结果。
@@ -91,7 +91,7 @@
 2. 确认目录行带上了键。把 `<org>` 换成 org 名：
 
    ```sh
-   hyprial org network <org> --json
+   mobe org network <org> --json
    ```
 
    CLI `--json` 输出单个 JSON 对象，顶层带 `"ok": true`、`orgs`、`directory`、`directoryPending`、`self` 和 `dataProblems`。设备行列表位于 `directory["<orgKey>"]` 数组中（`<orgKey>` 为 `orgs[0]`，即带 `group-` 前缀的规范 org 名，例如查询 `acme` 或 `group-acme` 时对应键均为 `"group-acme"`），而不是直接平铺在 `directory` 上。在该数组中按 `deviceId`（与 `self.deviceId` 相同）找到本机那一行，确认同时有 `encryptionKeyId` 和 `encryptionPublicKey`，且 `encryptionKeyId` 的值以 `x25519:` 开头。顶层 `dataProblems`（以及 `directoryPending["<orgKey>"]["dataProblems"]`）里不应出现 `reason` 为 `invalid-device-record` 且指向这台设备的条目（其它原因的数据问题与本次升级无关）。
@@ -112,4 +112,4 @@
 ## 7. 已知限制
 
 - 登出不从目录里撤下这一对键。登出后 daemon 不再给出钥（下一次构建的服务读不到钥），但它也没有写目录的权限，刷新被拒绝，它留在 OrgFS 里的行原样保留——包括 `encryptionKeyId` 和 `encryptionPublicKey`——以及行上原有的其它字段。留在目录里的是公钥，不是私钥。登出也不删除本机的加密钥文件（签名钥的行为与此相同）。是否需要在登出时撤下目录行，不属于本次改动；登记为 [已知问题](../reference/known-problems.md) KP-138。这对服务授权的影响：授权人仍可以给一台已登出的设备授权并把 Key 封给它留在目录里的公钥；那台设备登出期间不推导任何授权（见 [接收方指南](service-grants-recipient.md) 第 6 节）。
-- 一台设备只有一个 `userId` 时才带键。同一台机器上切换到另一个账号（换 `HYPRIAL_HOME`）会为那个账号生成另一把钥，与原来的钥互不相干。
+- 一台设备只有一个 `userId` 时才带键。同一台机器上切换到另一个账号（换 `MOBE_HOME`）会为那个账号生成另一把钥，与原来的钥互不相干。

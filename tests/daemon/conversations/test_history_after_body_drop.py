@@ -18,17 +18,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.params import DELIVERY_BODY_RETENTION_MS
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.composition.conversations import (
+from mobe.daemon.impl.cells.params import DELIVERY_BODY_RETENTION_MS
+from mobe.daemon.impl.composition.cells import cell_runtime
+from mobe.daemon.impl.composition.conversations import (
     close_conversation_recorder,
     compose_conversation_recorder,
 )
-from hyprial.daemon.impl.conversations import RECORDS_DATABASE, ConversationBodies
-from hyprial.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.kernel import DISPATCH_MESSAGE_PREFIX, DaemonRequestError
+from mobe.daemon.impl.conversations import RECORDS_DATABASE, ConversationBodies
+from mobe.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.kernel import DISPATCH_MESSAGE_PREFIX, DaemonRequestError
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
     FlakyOrgFs,

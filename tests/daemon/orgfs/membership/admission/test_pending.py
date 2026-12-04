@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from pycrdt import Doc, Map, Text
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.daemon.impl.orgfs.membership import (
     Accepted,
     Pending,
     Rejected,

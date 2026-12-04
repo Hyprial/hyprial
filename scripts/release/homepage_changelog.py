@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Harness Bridge -> Homepage public changelog sync.
+"""mobe -> Homepage public changelog sync.
 
 Task 1 (pure contract): parse the reviewed JSON-shaped manifest, resolve the
 immutable tag/source/metadata facts, verify the changelog section, and render
@@ -723,7 +723,7 @@ class ForgejoHomepageClient:
                 "title": f"changelog: release {version}",
                 "body": (
                     f"Generated public changelog record for `v{version}`.\n\n"
-                    "Created by the Harness Bridge release sync; the trusted "
+                    "Created by the mobe release sync; the trusted "
                     "`ci/release-origin-guard` status must pass before merge."
                 ),
             },
@@ -794,7 +794,7 @@ class ForgejoHomepageClient:
         relative = f"{RELEASE_RECORD_DIR}{version}.md"
         if expected_head is None:
             _fail("candidate branch exists but its head is unknown; refusing to rewrite")
-        with tempfile.TemporaryDirectory(prefix="hyprial-homepage-candidate-") as work:
+        with tempfile.TemporaryDirectory(prefix="mobe-homepage-candidate-") as work:
             checkout = Path(work)
             self._git(checkout, "init", "-q")
             self._git(checkout, "remote", "add", "origin", self.git_url)
@@ -921,7 +921,7 @@ def _read(path: str) -> str:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Harness Bridge -> Homepage changelog sync")
+    parser = argparse.ArgumentParser(description="mobe -> Homepage changelog sync")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def common(p: argparse.ArgumentParser) -> None:

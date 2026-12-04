@@ -6,7 +6,7 @@
 
 ## 1. 当前能力、缺口与具体修改文件
 
-路径约定：request_catalog/、application/、ipc/ 均展开为 src/hyprial/daemon/impl/；shell/ 位于 src/hyprial/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
+路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/daemon/impl/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
 
 | 能力 | 当前文件 | 契约/后台事实 | 应改文件与边界 |
 |---|---|---|---|
@@ -33,7 +33,7 @@
 
 ## 5. 可直接分派的 prompt
 
-> 负责人 linyilun，你承接 agent 线（A）。以总架构的固定 source SHA 为事实起点，执行从 coordinator 公布的 intg/gui-live-0554 固定 head 建本线短分支，PR base 为该容器。只实现本线范围，不直接推 intg、不发布、不代 merge、不访问日常 home/凭据/daemon。所有后端业务经注入的同一 GeneratedClient → HttpTransport → 同源转发 → HTTP FastAPI → daemon request → daemon 方法；MethodSpec 是契约唯一源。没有方法/契约就明确 unavailable，不能前端 fixture 成功兜底。模式只由宿主 HYPRIAL_GUI_BACKEND_DRIVER=daemon|contract-mock 决定，功能层不配 URL/token/principal。共享文件由公共线装配，生成物由生成器产生。可以在冻结接口上与其他线并行实现并使用仅测试替身；最终 live 验收依赖公共运行时，替身不算 PASS。提交精确 SHA、PR、改动路径、红→绿测试、CI、浏览器证据和未覆盖项给 codex-daemon-request；审核通过后交 emergent 统筹合入，修改 head 后重新复核。
+> 负责人 linyilun，你承接 agent 线（A）。以总架构的固定 source SHA 为事实起点，执行从 coordinator 公布的 intg/gui-live-0554 固定 head 建本线短分支，PR base 为该容器。只实现本线范围，不直接推 intg、不发布、不代 merge、不访问日常 home/凭据/daemon。所有后端业务经注入的同一 GeneratedClient → HttpTransport → 同源转发 → HTTP FastAPI → daemon request → daemon 方法；MethodSpec 是契约唯一源。没有方法/契约就明确 unavailable，不能前端 fixture 成功兜底。模式只由宿主 MOBE_GUI_BACKEND_DRIVER=daemon|contract-mock 决定，功能层不配 URL/token/principal。共享文件由公共线装配，生成物由生成器产生。可以在冻结接口上与其他线并行实现并使用仅测试替身；最终 live 验收依赖公共运行时，替身不算 PASS。提交精确 SHA、PR、改动路径、红→绿测试、CI、浏览器证据和未覆盖项给 codex-daemon-request；审核通过后交 emergent 统筹合入，修改 head 后重新复核。
 >
 > 负责 A。在 ContactsPage、features/agents/api、详情 tabs 中复用现有 generated agent.list/create/stop/start、secret/provider 与 relations 方法，通过公共 client 注入；不要重建 /api/agents 或第二套 transport。与 U1 约定创建/启动/凭据公共能力，避免双写；区分可列出、已认证、可启动和运行中。update/delete 没有已确认等价契约时保持 unavailable。agent-chat 使用 C1 的统一控制器，不自己接 bridge。验证真实创建/停止/启动及拒绝、unknown、跨身份负例；具体文件按本文件能力表。
 >

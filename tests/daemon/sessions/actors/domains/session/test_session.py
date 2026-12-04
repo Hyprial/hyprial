@@ -3,10 +3,10 @@ from __future__ import annotations
 from dataclasses import replace
 from tests.support.runtime.waiting_support import await_recorded
 from pathlib import Path
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.session_actor import SessionActor
-from hyprial.daemon.impl.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.session_actor import SessionActor
+from mobe.daemon.impl.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired
 
 from ..support import (
     ACTOR,

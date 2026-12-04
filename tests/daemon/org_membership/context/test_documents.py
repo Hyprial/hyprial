@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.network import ipc
+from mobe.daemon.impl.org.network import ipc
 from tests.daemon.org_membership.context.support import org_daemon as _org_daemon  # noqa: F401
 
 

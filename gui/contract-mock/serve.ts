@@ -70,7 +70,7 @@ const DEFAULT_ENVELOPE = fileURLToPath(new URL('../../contract/daemon-request/ht
 const MAX_BODY_BYTES = 1024 * 1024;
 const METHOD_PATH = /^[a-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*$/;
 const FIXED_GET_PATHS = ['/healthz', '/mock/contract'];
-const DUPLICATE_GUARDED = ['host', 'origin', 'authorization', 'content-type', 'content-length', 'x-hyprial-catalog-digest'];
+const DUPLICATE_GUARDED = ['host', 'origin', 'authorization', 'content-type', 'content-length', 'x-mobe-catalog-digest'];
 const PREFIX = '/daemon/request/';
 
 function readJson(path: string, label: string): unknown {
@@ -157,7 +157,7 @@ export async function startContractMockServer(options: ContractMockServerOptions
     response.setHeader('Content-Length', String(body.length));
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('Connection', 'close');
-    if (typeof reply.payload.requestId === 'string') response.setHeader('X-Hyprial-Request-Id', reply.payload.requestId);
+    if (typeof reply.payload.requestId === 'string') response.setHeader('X-Mobe-Request-Id', reply.payload.requestId);
     for (const [name, value] of Object.entries({ ...corsHeaders(origin), ...extra })) response.setHeader(name, value);
     response.end(body);
   };
@@ -166,7 +166,7 @@ export async function startContractMockServer(options: ContractMockServerOptions
       ? {
           'Access-Control-Allow-Origin': origin,
           Vary: 'Origin',
-          'Access-Control-Expose-Headers': 'X-Hyprial-Request-Id',
+          'Access-Control-Expose-Headers': 'X-Mobe-Request-Id',
         }
       : {};
   const fail = (response: ServerResponse, origin: string | undefined, status: number, code: string, message: string) =>
@@ -193,7 +193,7 @@ export async function startContractMockServer(options: ContractMockServerOptions
       const headers = {
         ...corsHeaders(origin),
         'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Hyprial-Catalog-Digest',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Mobe-Catalog-Digest',
         'Access-Control-Max-Age': '600',
         'Cache-Control': 'no-store',
         Connection: 'close',
@@ -431,7 +431,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
   const port = new URL(started.endpoint).port;
   process.stderr.write(
     [
-      'hyprial Contract Mock (not the daemon, not H)',
+      'mobe Contract Mock (not the daemon, not H)',
       `endpoint: http://${shown}:${port}/daemon/request/<method>`,
       `scenario: ${described.scenario}`,
       `token: Bearer ${token}`,

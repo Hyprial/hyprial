@@ -19,8 +19,8 @@
 #   independent trials. TOL never grows and exact values (restart_delay at
 #   jitter 0) stay exact. Its docstring argues why no clause is weakened.
 # - WAIT and every other bound that only stops a hang are not semantic bounds:
-#   WAIT = 10 s, scaled by HYPRIAL_CONFORMANCE_WAIT_SCALE; Block's own release
-#   limit is 3 * WAIT. HYPRIAL_CONFORMANCE_TIMING_ATTEMPTS sets N (default 5).
+#   WAIT = 10 s, scaled by MOBE_CONFORMANCE_WAIT_SCALE; Block's own release
+#   limit is 3 * WAIT. MOBE_CONFORMANCE_TIMING_ATTEMPTS sets N (default 5).
 # - The suite-only "slow" profile holds restart_pending for SLOW_DELAY (1.0 s,
 #   was 0.5 s) so cases that act during restart_pending keep a wide margin
 #   between "restart_scheduled observed" and the re-entry on a loaded host.
@@ -53,9 +53,9 @@ case = pytest.mark.case
 PANIC_TYPE_NAME = "PanicException"
 
 TOL = 0.05
-WAIT_SCALE = float(os.environ.get("HYPRIAL_CONFORMANCE_WAIT_SCALE", "") or 1.0)
+WAIT_SCALE = float(os.environ.get("MOBE_CONFORMANCE_WAIT_SCALE", "") or 1.0)
 WAIT = 10.0 * WAIT_SCALE
-TIMING_ATTEMPTS = max(1, int(os.environ.get("HYPRIAL_CONFORMANCE_TIMING_ATTEMPTS", "") or 5))
+TIMING_ATTEMPTS = max(1, int(os.environ.get("MOBE_CONFORMANCE_TIMING_ATTEMPTS", "") or 5))
 SLOW_DELAY = 1.0
 
 POLICIES: dict[str, tuple[int, float, float, float, float]] = {

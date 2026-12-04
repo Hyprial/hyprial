@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hyprial.com/hyprial/trajectory.schema.json",
-  "title": "hyprial message trajectory response",
+  "$id": "https://hyprial.com/mobe/trajectory.schema.json",
+  "title": "mobe message trajectory response",
   "type": "object",
   "required": [
     "schemaVersion",

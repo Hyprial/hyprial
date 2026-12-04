@@ -19,9 +19,9 @@ import time
 import json
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.composition.vocabulary import _DirectoryEffect
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.composition.vocabulary import _DirectoryEffect
+from mobe.daemon.impl.transport import KeySpace, TransportSample
 
 
 def wait_for(predicate):
@@ -75,7 +75,7 @@ def test_directory_bounds_total_custody_and_drains_deferred_effect(tmp_path):
 
 
 def test_directory_mailbox_preserves_the_reserved_overflow_envelope(tmp_path, monkeypatch):
-    import hyprial.daemon.impl.orgfs.composition.directory as runtime_module
+    import mobe.daemon.impl.orgfs.composition.directory as runtime_module
 
     monkeypatch.setattr(runtime_module, "ORGFS_ANNOUNCE_BUFFER_LIMIT", 3)
     entered, release = threading.Event(), threading.Event()

@@ -1,4 +1,4 @@
-"""W016: every ``hyprial`` module imports with the POSIX-only stdlib surface removed.
+"""W016: every ``mobe`` module imports with the POSIX-only stdlib surface removed.
 
 The AST gate (``scripts/ci/check_windows_portability.py``) sees direct uses; it
 cannot see a module that touches ``fcntl``/``signal.SIGHUP``/``socket.AF_UNIX``
@@ -6,9 +6,9 @@ at import time through a helper.  This smoke runs on Linux CI: in an isolated
 (``-I``) interpreter it blocks the POSIX-only modules, deletes the POSIX-only
 ``os``/``signal``/``socket`` attributes, presents ``os.name == "nt"`` with the
 win32 extension modules stubbed (so correctly dispatched seams take their
-Windows branch), and imports every module under ``src/hyprial``.
+Windows branch), and imports every module under ``src/mobe``.
 
-A failure is attributed to the innermost ``hyprial`` frame (``path`` + message).
+A failure is attributed to the innermost ``mobe`` frame (``path`` + message).
 The same import run on the unmodified interpreter is subtracted, so a module
 that cannot import for an unrelated reason (an optional build dependency, a
 worker that exits by design) is not a Windows finding.  Every remaining root
@@ -90,7 +90,7 @@ if mode == "windows":
         pathlib.PosixPath if cls is pathlib.Path else cls)
     os.name = "nt"
     sys.platform = "win32"
-package = root / "src" / "hyprial"
+package = root / "src" / "mobe"
 failures = {}
 for path in sorted(package.rglob("*.py")):
     parts = list(path.relative_to(package.parent).with_suffix("").parts)
@@ -103,7 +103,7 @@ for path in sorted(package.rglob("*.py")):
         importlib.import_module(name)
     except BaseException as error:  # noqa: BLE001 -- SystemExit included
         frames = [f for f in traceback.extract_tb(error.__traceback__)
-                  if "/src/hyprial/" in f.filename.replace("\\", "/")]
+                  if "/src/mobe/" in f.filename.replace("\\", "/")]
         origin = frames[-1].filename.replace("\\", "/").split("/src/", 1)[-1] if frames else "?"
         failures[name] = {"path": "src/" + origin,
                           "symbol": f"{type(error).__name__}: {str(error)[:120]}"}

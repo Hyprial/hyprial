@@ -8,21 +8,21 @@
 // 检查失败即以非零退出码报告；无法启动浏览器或服务时记 BLOCKED，不降级为 jsdom、
 // 不 skip。基线实测：菜单打开期间 Radix scroll-lock 会把 Dialog backdrop/panel 置为
 // pointer-events:none，elementFromPoint 与真实鼠标点击因此可穿透到视觉上被遮挡的选项，
-// 命中结果不构成无遮挡证据。证据文件只在 HYPRIAL_BROWSER_EVIDENCE_DIR 指向仓库外
+// 命中结果不构成无遮挡证据。证据文件只在 MOBE_BROWSER_EVIDENCE_DIR 指向仓库外
 // 目录时写入。
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { browserExecutable } from '../support/browser.mjs';
 
-process.env.HYPRIAL_GUI_HOME = resolve(import.meta.dirname, '../..');
-process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-delete process.env.HYPRIAL_GUI_AUTH;
-delete process.env.HYPRIAL_GUI_SETUP;
-delete process.env.HYPRIAL_GUI_SETUP_CLI;
+process.env.MOBE_GUI_HOME = resolve(import.meta.dirname, '../..');
+process.env.MOBE_BACKEND_ENDPOINT = '';
+delete process.env.MOBE_GUI_AUTH;
+delete process.env.MOBE_GUI_SETUP;
+delete process.env.MOBE_GUI_SETUP_CLI;
 
-const evidenceDir = process.env.HYPRIAL_BROWSER_EVIDENCE_DIR
-  ? resolve(process.env.HYPRIAL_BROWSER_EVIDENCE_DIR)
+const evidenceDir = process.env.MOBE_BROWSER_EVIDENCE_DIR
+  ? resolve(process.env.MOBE_BROWSER_EVIDENCE_DIR)
   : null;
 
 const checks = [];

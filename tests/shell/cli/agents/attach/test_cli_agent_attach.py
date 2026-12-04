@@ -1,4 +1,4 @@
-"""``hyprial agent attach``/``detach`` render the daemon facts, nothing more.
+"""``mobe agent attach``/``detach`` render the daemon facts, nothing more.
 
 The commands are one request each; the text view states the agent URI,
 custody, what changed and where the cell change stands.  The JSON view is
@@ -8,7 +8,7 @@ the daemon object itself (exercised end to end in
 
 from __future__ import annotations
 
-from hyprial.shell.impl.cli.commands.agent.attach import render_attachment
+from mobe.shell.impl.cli.commands.agent.attach import render_attachment
 
 BASE = {
     "ok": True,
@@ -27,8 +27,8 @@ def test_a_new_attach_says_a_new_identity_was_registered() -> None:
     assert lines[0] == ("attached agent:op:node:ext   custody external   "
                         "new agent identity registered")
     assert lines[1] == "agent a.x   cell c.y   cell recorded"
-    assert "'hyprial agent start' refuses it" in lines[2]
-    assert "hyprial message batch --from ext" in lines[3]
+    assert "'mobe agent start' refuses it" in lines[2]
+    assert "mobe message batch --from ext" in lines[3]
     assert "observe sender auth" in lines[3]
     assert "--from user:<owner> --on-behalf-of ext" in lines[3]
 

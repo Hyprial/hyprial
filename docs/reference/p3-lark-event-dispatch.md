@@ -22,7 +22,7 @@ match the official `v1.7.2` tag. The adapter construction also matches the
 ## TS log golden
 
 The approved read-only source was
-`~/.hyprial/state/logs/lark-gateway.jsonl`. Rows matching the supplied chat report:
+`~/.mobe/state/logs/lark-gateway.jsonl`. Rows matching the supplied chat report:
 
 - `event=im.event` and `msg_type=text`;
 - `chat_type=group`, not `p2p`;
@@ -72,7 +72,7 @@ implicate the SDK.
 
 ## Attended real-environment result
 
-With the exact `alicesmith-hyprial-e2e` App and a verified p2p chat, the main-thread
+With the exact `alicesmith-mobe-e2e` App and a verified p2p chat, the main-thread
 listener received `im.message.receive_v1` and the production normalizer built
 the expected Harness request envelope:
 

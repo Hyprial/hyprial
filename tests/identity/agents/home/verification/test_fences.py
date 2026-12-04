@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from hyprial.identity import AgentHomeAccessError
+from mobe.identity import AgentHomeAccessError
 from .test_payload import payload, verify
 
 

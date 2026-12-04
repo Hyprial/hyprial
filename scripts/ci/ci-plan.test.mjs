@@ -1,5 +1,5 @@
 // Dev-first routing accepts every source and binds suites to the complete diff.
-// Allen 2026-11-10: the Python suite binds to the product tree (src/hyprial/)
+// Allen 2026-11-10: the Python suite binds to the product tree (src/mobe/)
 // only; tests, scripts, Python config, shared CI, unknown files and dev
 // landings no longer force it, while full/manual/main/deep-refactor lanes
 // keep theirs.
@@ -46,8 +46,8 @@ test('root GUI paths plan without a component-source restriction', t => {
 
 test('Python selection follows the product tree, Python tests, dependency pins and the suite runner', t => {
   for (const [path, python] of [
-    ['src/hyprial/daemon/example.py', true],
-    ['src/hyprial/daemon/schema.json', true],
+    ['src/mobe/daemon/example.py', true],
+    ['src/mobe/daemon/schema.json', true],
     ['pyproject.toml', true], ['uv.lock', true],
     ['scripts/refactor/pyproject.toml', false],
     ['tests/shell/gui/lifecycle/test_gui_runtime.py', true],
@@ -93,14 +93,14 @@ const assertAllRefactorGates = result => {
 test('deep-refactor topics into the exact approved base run every gate', t => {
   const r = repo(t);
   r.commit('src/gui/client/index.mjs');
-  const head = r.commit('sidecar/hyprial-tailcat/cmd/hyprial-tailcat/main.go');
+  const head = r.commit('sidecar/mobe-tailcat/cmd/mobe-tailcat/main.go');
   assertAllRefactorGates(plan(r, pr(r, head, 'feat/tailcat-cutover', 'refactor/reconstruct-modules')));
 });
 
 test('deep-refactor integration into dev keeps its complete validation', t => {
   const r = repo(t);
   r.commit('src/gui/client/index.mjs');
-  const head = r.commit('sidecar/hyprial-tailcat/cmd/hyprial-tailcat/main.go');
+  const head = r.commit('sidecar/mobe-tailcat/cmd/mobe-tailcat/main.go');
   assertAllRefactorGates(plan(r, pr(r, head, 'refactor/reconstruct-modules', 'dev')));
 });
 
@@ -116,7 +116,7 @@ test('release lane: feature sources into release/* plan instead of throwing', t 
   assert.equal(guiResult.gui, true);
   assert.equal(guiResult.full, true);
   const sidecar = repo(t);
-  const sidecarHead = sidecar.commit('sidecar/hyprial-tailcat/internal/serve/a.go', 'sidecar');
+  const sidecarHead = sidecar.commit('sidecar/mobe-tailcat/internal/serve/a.go', 'sidecar');
   const sidecarResult = plan(sidecar, pr(sidecar, sidecarHead, 'feature/b', 'release/v0.5.5.3'));
   assert.equal(sidecarResult.sidecar, true);
   assert.equal(sidecarResult.full, true);
@@ -124,19 +124,19 @@ test('release lane: feature sources into release/* plan instead of throwing', t 
 test('release preparation and hotfix sources into dev run the same changed component suites', t => {
   const r = repo(t);
   r.commit('gui/src/App.tsx');
-  const head = r.commit('sidecar/hyprial-tailcat/internal/serve/a.go', 'sidecar');
+  const head = r.commit('sidecar/mobe-tailcat/internal/serve/a.go', 'sidecar');
   for (const source of ['release/v0.5.5.3', 'hotfix/example']) {
     const result = plan(r, pr(r, head, source, 'dev'));
     assert.equal(result.gui, true, source);
     assert.equal(result.browser, true, source);
     assert.equal(result.sidecar, true, source);
   }
-  const python = plan(r, pr(r, r.commit('src/hyprial/daemon/example.py'), 'release/v0.5.5.3', 'dev'));
+  const python = plan(r, pr(r, r.commit('src/mobe/daemon/example.py'), 'release/v0.5.5.3', 'dev'));
   assert.equal(python.python, true);
   assert.equal(python.gui, true);
 });
 test('dev accepts every source branch with the same required validation', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   for (const source of ['feature/c', 'intg/gui-d', 'intg/sidecar-d', 'intg/batch-1008', 'intg/cli-command-surface',
     'intg/pac-v2-full-impl', 'releases/v1', 'feature/release/v1', 'hotfixes/x']) {
     assert.equal(plan(r, pr(r, head, source, 'dev')).python, true, source);
@@ -151,7 +151,7 @@ test('dev accepts every source branch with the same required validation', t => {
 test('ordinary dev PR selects every changed component without a release or intg name', t => {
   const r = repo(t);
   r.commit('gui/src/App.tsx');
-  const head = r.commit('sidecar/hyprial-tailcat/internal/serve/a.go');
+  const head = r.commit('sidecar/mobe-tailcat/internal/serve/a.go');
   const result = plan(r, pr(r, head, 'feat/cross-component', 'dev'));
   for (const suite of ['gui', 'gui_integration', 'browser', 'codex', 'sidecar']) {
     assert.equal(result[suite], true, suite);
@@ -161,7 +161,7 @@ test('ordinary dev PR selects every changed component without a release or intg 
 });
 
 test('missing or invalid central Git flow config fails closed without branch fallbacks', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   for (const contents of ['{', '{}', JSON.stringify({schemaVersion: 99}),
     JSON.stringify({schemaVersion: 1, mode: 'release-first'})]) {
     writeFileSync(join(r.root, '.github/git-flow.json'), contents);
@@ -173,7 +173,7 @@ test('missing or invalid central Git flow config fails closed without branch fal
 test('deep-refactor exact branch pushes run every gate', t => {
   const r = repo(t);
   r.commit('src/gui/client/index.mjs');
-  const after = r.commit('sidecar/hyprial-tailcat/cmd/hyprial-tailcat/main.go');
+  const after = r.commit('sidecar/mobe-tailcat/cmd/mobe-tailcat/main.go');
   assertAllRefactorGates(plan(r, { ref: 'refs/heads/refactor/reconstruct-modules', before: r.base, after }, 'push'));
 });
 
@@ -247,7 +247,7 @@ test('deletion of an old component test and addition at its new path stays in th
 });
 
 for (const [path, python] of [
-  ['src/hyprial/shell/impl/gui/adapter/host.py', true],
+  ['src/mobe/shell/impl/gui/adapter/host.py', true],
   ['tests/shell/gui/adapter/test_app_auth_host_wiring.py', true],
   ['tests/shell/gui/lifecycle/test_gui_launcher.py', true],
   ['tests/shell/gui/lifecycle/test_gui_signals.py', true],
@@ -271,20 +271,20 @@ test('CLI-command-surface plans carry product paths without a source-branch refu
   for (const path of [
     'src/gui/client/gui-main.js',
     'app/src-tauri/tauri.conf.json',
-    'sidecar/hyprial-tailcat/internal/serve/a.go',
+    'sidecar/mobe-tailcat/internal/serve/a.go',
   ]) {
     const r = repo(t), head = r.commit(path);
     const result = plan(r, pr(r, head, 'ci/a04-command-surface', 'intg/cli-command-surface'));
     assert.equal(result.full, true, path);
   }
-  const otherGui = repo(t), guiHead = otherGui.commit('src/hyprial/shell/impl/gui/runtime.py');
+  const otherGui = repo(t), guiHead = otherGui.commit('src/mobe/shell/impl/gui/runtime.py');
   assert.equal(plan(otherGui, pr(otherGui, guiHead, 'ci/a04-command-surface', 'intg/cli-command-surface')).full, true);
 });
 
 for (const [path, domain] of [
   ['src/gui/client/gui-main.js', 'gui'], ['tests/test_gui_runtime.py', 'gui'],
-  ['src/hyprial/gui_apps.py', 'gui'], ['src/hyprial/shell/impl/gui/unpack.py', 'gui'],
-  ['sidecar/hyprial-tailcat/internal/serve/a.go', 'sidecar'], ['tests/test_sidecar.py', 'sidecar'],
+  ['src/mobe/gui_apps.py', 'gui'], ['src/mobe/shell/impl/gui/unpack.py', 'gui'],
+  ['sidecar/mobe-tailcat/internal/serve/a.go', 'sidecar'], ['tests/test_sidecar.py', 'sidecar'],
 ]) {
   test(`${domain}: changed paths select suites for every source or target name: ${path}`, t => {
     const r = repo(t), head = r.commit(path);
@@ -299,12 +299,12 @@ test('retired root installer builder is no longer a GUI route owner', () => {
 });
 test('retired TSNet paths are not retained as explicit sidecar route owners', () => {
   for (const path of [
-    'src/hyprial/tsnet/client.py',
+    'src/mobe/tsnet/client.py',
     'tests/test_tsnet_sidecar.py',
     'tests/integration/network/join/test_identity_admission.py',
     'tests/tooling/ci/acquisition/test_ci_go_modules.py',
   ]) assert.equal(component(path), null, path);
-  assert.equal(component('sidecar/hyprial-tailcat/internal/serve/main.go'), 'sidecar');
+  assert.equal(component('sidecar/mobe-tailcat/internal/serve/main.go'), 'sidecar');
 });
 test('mixed component changes select both suites in every integration lane', t => {
   const r = repo(t); r.commit('src/gui/a.mjs'); const head = r.commit('sidecar/a.go');
@@ -330,7 +330,7 @@ test('rename out of GUI keeps the old component path in the diff', t => {
   assert.equal(result.gui, true);
 });
 test('backend PR omits unrelated component suites; documentation omits Python too', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const result = plan(r, pr(r, head));
   assert.equal(result.python, true); assert.equal(result.gui, false); assert.equal(result.sidecar, false);
   r.base = head;
@@ -339,16 +339,16 @@ test('backend PR omits unrelated component suites; documentation omits Python to
 });
 test('tailcat PR selects the Go gate while a pure Python PR does not', t => {
   const tailcat = repo(t);
-  const tailcatHead = tailcat.commit('sidecar/hyprial-tailcat/internal/serve/gate_test.go');
+  const tailcatHead = tailcat.commit('sidecar/mobe-tailcat/internal/serve/gate_test.go');
   const tailcatPlan = plan(tailcat, pr(tailcat, tailcatHead, 'feature/go-gate', 'intg/sidecar-next'));
   assert.equal(tailcatPlan.sidecar, true);
 
   const python = repo(t);
-  const pythonHead = python.commit('src/hyprial/daemon/example.py');
+  const pythonHead = python.commit('src/mobe/daemon/example.py');
   assert.equal(plan(python, pr(python, pythonHead)).sidecar, false);
 });
 test('ordinary PRs into an integration batch run only the light plan', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const result = plan(r, pr(r, head, 'feature/example', 'intg/batch-1008'));
   assert.equal(result.full, false);
   assert.equal(result.light, true);
@@ -361,7 +361,7 @@ test('a PR body edit fails closed to the full plan', t => {
   // on its own required workflow. A body edit therefore never produces a light
   // run. If the planner is invoked for one anyway, it must demand the full plan
   // rather than publish `unit` success with every shard skipped.
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const event = pr(r, head);
   event.action = 'edited';
   const result = plan(r, event);
@@ -370,7 +370,7 @@ test('a PR body edit fails closed to the full plan', t => {
   assert.equal(result.python, true);
 });
 test('an integration batch PR into a release branch keeps full Python validation', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const result = plan(r, pr(r, head, 'intg/batch-1008'));
   assert.equal(result.full, true);
   assert.equal(result.light, false);
@@ -396,7 +396,7 @@ test('dev landing keeps full validation and selects Python only on Python inputs
   const result = plan(r, { before: r.base, after, ref: 'refs/heads/dev' }, 'push');
   assert.equal(result.python, false); assert.equal(result.gui, true); assert.equal(result.sidecar, true);
   assert.equal(result.full, true);
-  const withPython = r.commit('src/hyprial/daemon/example.py');
+  const withPython = r.commit('src/mobe/daemon/example.py');
   const pythonLanding = plan(r, { before: r.base, after: withPython, ref: 'refs/heads/dev' }, 'push');
   assert.equal(pythonLanding.python, true);
   assert.equal(pythonLanding.gui, true); assert.equal(pythonLanding.sidecar, true);
@@ -493,7 +493,7 @@ test('CLI ordinary dev PR succeeds and emits content-selected suites', t => {
 });
 
 test('CLI invalid policy exits nonzero without success outputs or config contents', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const payload = join(r.root, 'event.json'), output = join(r.root, 'output');
   writeFileSync(payload, JSON.stringify(pr(r, head)));
   writeFileSync(output, '');
@@ -602,7 +602,7 @@ test('landing a branch later does not change its replay plan', t => {
 
 test('PAC migration and lookalike names retain the actual mixed component suites', t => {
   const r = repo(t); r.commit('src/gui/client/workflow.js');
-  const head = r.commit('src/hyprial/pac/workflow.py');
+  const head = r.commit('src/mobe/pac/workflow.py');
   const selected = plan(r, pr(r, head, 'intg/pac-v2-full-impl'));
   assert.equal(selected.gui, true); assert.equal(selected.python, true);
   assert.equal(selected.browser, true); assert.equal(selected.codex, true); assert.equal(selected.package, true);
@@ -617,13 +617,13 @@ test('PAC migration and lookalike names retain the actual mixed component suites
 });
 
 test('a general integration branch (intg/batch-*) takes all PRs on the light plan', t => {
-  const r = repo(t), backend = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), backend = r.commit('src/mobe/daemon/example.py');
   const result = plan(r, pr(r, backend, 'fix/example', 'intg/batch-1008'));
   assert.equal(result.light, true);
   assert.equal(result.python, false);
   assert.equal(result.gui, false);
   assert.equal(result.sidecar, false);
-  for (const path of ['src/gui/client/index.mjs', 'sidecar/hyprial-tailcat/internal/serve/a.go']) {
+  for (const path of ['src/gui/client/index.mjs', 'sidecar/mobe-tailcat/internal/serve/a.go']) {
     r.base = backend;
     const head = r.commit(path);
     const component = plan(r, pr(r, head, 'fix/example', 'intg/batch-1008'));
@@ -638,7 +638,7 @@ test('shallow PR planning deepens the comparison instead of refusing the route',
   const base = r.base;
   r.git('checkout', '-b', 'pr');
   // 130 commits after the merge base: the fixed depth of 128 cannot reach it.
-  for (let i = 0; i < 130; i += 1) r.commit('src/hyprial/daemon/example.py', `change ${i}`);
+  for (let i = 0; i < 130; i += 1) r.commit('src/mobe/daemon/example.py', `change ${i}`);
   const head = r.git('rev-parse', 'HEAD');
   const checkout = mkdtempSync(join(tmpdir(), 'ci-plan-shallow-pr-'));
   t.after(() => rmSync(checkout, { recursive: true, force: true }));
@@ -651,7 +651,7 @@ test('shallow PR planning deepens the comparison instead of refusing the route',
 });
 
 test('unreachable comparison ref fails closed with a safe reason', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   r.git('remote', 'add', 'origin', r.root);
   const event = pr(r, head);
   event.pull_request.head.sha = 'a'.repeat(40);
@@ -669,7 +669,7 @@ test('bounded deepening stops at the ceiling with a safe reason', t => {
 });
 
 test('checkout mismatch fails closed with a diagnostic reason', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   r.commit('README.md', 'checkout moved');
   assert.throws(() => plan(r, pr(r, head)),
     /comparison unavailable \(checkout mismatch\)/);
@@ -680,7 +680,7 @@ test('shallow PR comparison deepens before selecting suites', t => {
   r.git('config', 'uploadpack.allowReachableSHA1InWant', 'true');
   const base = r.base;
   r.git('checkout', '-b', 'intg/gui-next');
-  r.commit('sidecar/hyprial-tailcat/internal/serve/a.go', 'sidecar');
+  r.commit('sidecar/mobe-tailcat/internal/serve/a.go', 'sidecar');
   for (let i = 0; i < 129; i += 1) r.commit('README.md', `docs ${i}`);
   const head = r.git('rev-parse', 'HEAD');
   const checkout = mkdtempSync(join(tmpdir(), 'ci-plan-shallow-route-'));
@@ -698,11 +698,11 @@ test('shallow integration push deepens the dev comparison without changing route
   const r = repo(t);
   r.git('config', 'uploadpack.allowReachableSHA1InWant', 'true');
   r.git('checkout', '-b', 'intg/sidecar-next');
-  r.commit('sidecar/hyprial-tailcat/internal/serve/a.go', 'sidecar');
+  r.commit('sidecar/mobe-tailcat/internal/serve/a.go', 'sidecar');
   for (let i = 0; i < 129; i += 1) r.commit('README.md', `docs ${i}`);
   const after = r.git('rev-parse', 'HEAD');
   r.git('checkout', 'dev');
-  const devTip = r.commit('src/hyprial/daemon/example.py', 'dev advance');
+  const devTip = r.commit('src/mobe/daemon/example.py', 'dev advance');
   r.git('update-ref', 'refs/remotes/origin/dev', devTip);
   const checkout = mkdtempSync(join(tmpdir(), 'ci-plan-shallow-push-'));
   t.after(() => rmSync(checkout, { recursive: true, force: true }));
@@ -715,7 +715,7 @@ test('shallow integration push deepens the dev comparison without changing route
 
 test('legacy release baseline PRs retain validation based on their actual changes', t => {
   const r = repo(t);
-  const backend = r.commit('src/hyprial/daemon/example.py');
+  const backend = r.commit('src/mobe/daemon/example.py');
   const result = plan(r, pr(r, backend, 'fix/maintenance', 'release/v0.5.5.2'));
   assert.equal(result.reason, 'dev-first flow and audited change scope');
   assert.equal(result.python, true);
@@ -745,15 +745,15 @@ test('native conformance selects engine inputs and keeps document test inputs on
     ['docs/design/actor-engine-native-abi-spec-2026-11-01.md', true, false],
     ['docs/design/actor-engine-native-abi-spec-clarifications-2026-11-03.md', true, false],
     ['docs/design/actor-rustify-build-distribution-adr-2026-10-24.md', true, false],
-    ['crates/hyprial-core/src/lib.rs', true, false],
+    ['crates/mobe-core/src/lib.rs', true, false],
     ['conformance/actor_engine/conftest.py', true, false],
-    ['src/hyprial/_core/actors.abi3.so', true, true],
-    ['src/hyprial/kernel/impl/actor_runtime/port/engine.py', true, true],
-    ['src/hyprial/kernel/interface.py', true, true],
-    ['src/hyprial/kernel/__init__.py', true, true],
-    ['src/hyprial/shell/impl/packaging/native_engine.py', true, true],
-    ['src/hyprial/shell/impl/packaging/native_editable.py', true, true],
-    ['src/hyprial/gui_build_hook.py', true, true],
+    ['src/mobe/_core/actors.abi3.so', true, true],
+    ['src/mobe/kernel/impl/actor_runtime/port/engine.py', true, true],
+    ['src/mobe/kernel/interface.py', true, true],
+    ['src/mobe/kernel/__init__.py', true, true],
+    ['src/mobe/shell/impl/packaging/native_engine.py', true, true],
+    ['src/mobe/shell/impl/packaging/native_editable.py', true, true],
+    ['src/mobe/gui_build_hook.py', true, true],
     ['scripts/build/build_native_engine.sh', true, false],
     ['scripts/build/manylinux_native_evidence.sh', true, false],
     ['scripts/ci/ci-ensure-rust.sh', true, false],
@@ -764,10 +764,10 @@ test('native conformance selects engine inputs and keeps document test inputs on
     ['.github/workflows/kp027-native-candidate.yml', true, false],
     ['.github/workflows/wheel-release.yml', true, false],
     ['gui/src/App.tsx', false, false],
-    ['sidecar/hyprial-tailcat/internal/serve/main.go', false, false],
+    ['sidecar/mobe-tailcat/internal/serve/main.go', false, false],
     ['.github/workflows/gate-gui.yml', true, false],
     ['new-component/config.json', true, false],
-    ['src/hyprial/daemon/impl/example.py', false, true],
+    ['src/mobe/daemon/impl/example.py', false, true],
     ['tests/kernel/actors/port/test_port_backend_selection.py', false, true],
   ]) {
     const r = repo(t), head = r.commit(path), result = plan(r, pr(r, head));
@@ -796,11 +796,11 @@ test('native conformance preserves explicit full and release routes', t => {
   assert.equal(plan(mainPush, { ref: 'refs/heads/main' }, 'push').native, true);
   const mainPr = repo(t);
   assert.equal(plan(mainPr, { pull_request: { base: { ref: 'main' } } }).native, true);
-  for (const path of ['ROADMAP.md', 'crates/hyprial-core/src/lib.rs', 'new-component/config.json']) {
+  for (const path of ['ROADMAP.md', 'crates/mobe-core/src/lib.rs', 'new-component/config.json']) {
     const release = repo(t), head = release.commit(path);
     assert.equal(plan(release, pr(release, head, 'fix/release', 'release/v9')).native, true, path);
   }
-  const batchEngine = repo(t), engineHead = batchEngine.commit('crates/hyprial-core/src/lib.rs');
+  const batchEngine = repo(t), engineHead = batchEngine.commit('crates/mobe-core/src/lib.rs');
   assert.equal(plan(batchEngine, pr(batchEngine, engineHead, 'fix/engine', 'intg/batch-native')).native, true);
   const batchDocs = repo(t), docsHead = batchDocs.commit('ROADMAP.md');
   assert.equal(plan(batchDocs, pr(batchDocs, docsHead, 'fix/docs', 'intg/batch-native')).native, false);
@@ -823,7 +823,7 @@ test('arm64 native lanes are selected only for non-pull_request events on a sele
     assert.equal(result.native, true, eventName);
     assert.equal(result.native_arm64, true, eventName);
   }
-  const engine = repo(t), engineHead = engine.commit('crates/hyprial-core/src/lib.rs');
+  const engine = repo(t), engineHead = engine.commit('crates/mobe-core/src/lib.rs');
   const enginePr = plan(engine, pr(engine, engineHead));
   assert.equal(enginePr.native, true);
   assert.equal(enginePr.native_arm64, false);
@@ -835,7 +835,7 @@ test('arm64 native lanes are selected only for non-pull_request events on a sele
   assert.equal(docsPush.native, false);
   assert.equal(docsPush.native_arm64, false);
   for (const [base, arm64] of [['release/v9', true], ['intg/batch-native', false], ['dev', false]]) {
-    const r = repo(t), head = r.commit('crates/hyprial-core/src/lib.rs');
+    const r = repo(t), head = r.commit('crates/mobe-core/src/lib.rs');
     const result = plan(r, pr(r, head, 'fix/engine', base));
     assert.equal(result.native, true, base);
     assert.equal(result.native_arm64, arm64, base);
@@ -854,7 +854,7 @@ function titled(event, title, extra = {}) {
 const lightSuites = ['python', 'gui_integration', 'gui', 'browser', 'codex', 'package', 'sidecar', 'native', 'native_arm64', 'full'];
 
 test('a WIP: pull request gets the light plan with no suite and says so', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   for (const title of ['WIP: daemon work', 'WIP:', 'WIP:no space']) {
     const result = plan(r, titled(pr(r, head), title));
     assert.equal(result.wip, true, title);
@@ -862,7 +862,7 @@ test('a WIP: pull request gets the light plan with no suite and says so', t => {
     for (const key of lightSuites) assert.equal(result[key], false, `${title}: ${key}`);
     assert.match(result.reason, /WIP pull request: light checks only/);
   }
-  const engine = repo(t), engineHead = engine.commit('crates/hyprial-core/src/lib.rs');
+  const engine = repo(t), engineHead = engine.commit('crates/mobe-core/src/lib.rs');
   const engineWip = plan(engine, titled(pr(engine, engineHead), 'WIP: engine'));
   assert.equal(engineWip.native, false);
   assert.equal(engineWip.wip, true);
@@ -872,7 +872,7 @@ test('a WIP: pull request gets the light plan with no suite and says so', t => {
 });
 
 test('WIP detection is case-sensitive on the prefix and only a prefix', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   for (const title of ['wip: x', 'Wip: x', '[WIP] x', ' WIP: x', 'fix: WIP: x', 'WIP x', 'daemon work', '']) {
     const result = plan(r, titled(pr(r, head), title));
     assert.equal(result.wip, false, JSON.stringify(title));
@@ -884,7 +884,7 @@ test('WIP detection is case-sensitive on the prefix and only a prefix', t => {
 });
 
 test('removing WIP: from the title on an edited event plans the full set for the same head', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const wipRun = plan(r, { ...titled(pr(r, head), 'WIP: daemon'), action: 'synchronize' });
   assert.equal(wipRun.wip, true);
   const edited = { ...titled(pr(r, head), 'daemon'), action: 'edited', changes: { title: { from: 'WIP: daemon' } } };
@@ -901,7 +901,7 @@ test('removing WIP: from the title on an edited event plans the full set for the
 });
 
 test('WIP never applies to push, schedule, dispatch, main or release pull requests', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const push = plan(r, { before: r.base, after: head, ref: 'refs/heads/dev' }, 'push');
   assert.equal(push.wip, false);
   assert.equal(push.full, true);
@@ -917,13 +917,13 @@ test('WIP never applies to push, schedule, dispatch, main or release pull reques
 
 test('a WIP plan still refuses a checkout that is not the event head', t => {
   const r = repo(t);
-  r.commit('src/hyprial/daemon/example.py');
+  r.commit('src/mobe/daemon/example.py');
   const event = titled(pr(r, 'a'.repeat(40)), 'WIP: x');
   assert.throws(() => plan(r, event), /CI_ROUTE: checkout mismatch/);
 });
 
 test('the planner CLI prints the WIP decision and writes the wip and native_arm64 outputs', t => {
-  const r = repo(t), head = r.commit('src/hyprial/daemon/example.py');
+  const r = repo(t), head = r.commit('src/mobe/daemon/example.py');
   const script = new URL('./ci-plan.mjs', import.meta.url).pathname;
   for (const [title, wip] of [['WIP: x', 'true'], ['WIP:', 'true']]) {
     const eventFile = join(r.root, 'event.json'), outFile = join(r.root, 'out.txt');
@@ -969,8 +969,8 @@ test('the --wip-only mode decides from the payload alone, with no checkout or co
 
 test('daemon onboarding paths select both Python and GUI suites on PRs', t => {
   for (const path of [
-    'src/hyprial/daemon/impl/application/onboarding/account_lifecycle.py',
-    'src/hyprial/daemon/impl/request_catalog/onboarding/handlers.py',
+    'src/mobe/daemon/impl/application/onboarding/account_lifecycle.py',
+    'src/mobe/daemon/impl/request_catalog/onboarding/handlers.py',
   ]) {
     assert.equal(component(path), 'gui', path);
     const r = repo(t), head = r.commit(path);

@@ -1,4 +1,4 @@
-"""Public-seam coverage for HYPRIAL_HOME initialization and daemon ownership."""
+"""Public-seam coverage for MOBE_HOME initialization and daemon ownership."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import time
 from typing import Any
 
 
-from hyprial.daemon.impl.configuration.home_guard import (
+from mobe.daemon.impl.configuration.home_guard import (
     ActiveDaemonHeartbeat,
 )
 from tests.support.runtime.environment import UNIT_USER_ID
@@ -32,7 +32,7 @@ BLOCKED_CHILD = Path(__file__).resolve().parents[4] / 'tests/fixtures/home/home_
 # distribution before the final PR freezes it.
 HOME_GUARD_STARTUP_GUARD_SECONDS = 30.0
 
-# Fast-rejection budget for ``HYPRIAL_HOME_IN_USE``: from the readiness
+# Fast-rejection budget for ``MOBE_HOME_IN_USE``: from the readiness
 # byte (all imports done) to the exit-1 JSON payload -- home migration
 # check, state-dir fence, ``DaemonApplication.from_environment`` up to the
 # home-guard claim, and the payload.  Idle-host readings: p50 ~2.6s /
@@ -101,29 +101,29 @@ def _daemon_environment(home: Path, state: Path, node: str) -> dict[str, str]:
 
     environment = isolated_environment(home.parent)
     for name in tuple(environment):
-        if name.startswith("HYPRIAL_") or name.startswith("HARNESS_"):
+        if name.startswith("MOBE_") or name.startswith("HARNESS_"):
             environment.pop(name)
     environment.update(
         {
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_NODE_ID": node,
+            "MOBE_NODE_ID": node,
             # A daemon needs a user identity to mint its actor URIs, and this
-            # helper deliberately strips every HYPRIAL_* variable to isolate the
+            # helper deliberately strips every MOBE_* variable to isolate the
             # subprocess from ambient state -- including the one the unit
             # fixture exports.  The homes here are created with a bare
-            # ``mkdir``, never ``hyprial init``, so no settings.json supplies it
+            # ``mkdir``, never ``mobe init``, so no settings.json supplies it
             # either.  Before ``resolve_node_owner`` dropped its
             # ``getpass.getuser()`` fallback that gap was invisible: the host
             # login silently stood in for an identity nobody had configured.
             # Now an uninitialized home cannot run a daemon, which is the
             # intended behaviour -- so the identity is supplied explicitly.
-            "HYPRIAL_OWNER": "home-guard-owner",
-            "HYPRIAL_USER_ID": UNIT_USER_ID,
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
+            "MOBE_OWNER": "home-guard-owner",
+            "MOBE_USER_ID": UNIT_USER_ID,
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
             # The home-guard claim side treats a heartbeat as stale after
             # 2x the *claimer's* keepalive.  At 0.1s that window is 0.2s:
             # one fsync hiccup on the live owner's refresh loop made the
@@ -133,7 +133,7 @@ def _daemon_environment(home: Path, state: Path, node: str) -> dict[str, str]:
             # hiding behind tasks 10155 / 10285).  1.0s keeps rejection
             # fast (the claim raises within one heartbeat period) while
             # making the false-stale window 2.0s.
-            "HYPRIAL_DAEMON_KEEPALIVE_DURATION": "1.0",
+            "MOBE_DAEMON_KEEPALIVE_DURATION": "1.0",
         }
     )
     return environment
@@ -141,7 +141,7 @@ def _daemon_environment(home: Path, state: Path, node: str) -> dict[str, str]:
 
 def _start_daemon(environment: dict[str, str]) -> subprocess.Popen[str]:
     return subprocess.Popen(
-        [sys.executable, "-m", "hyprial.cli", "daemon", "run", "--json"],
+        [sys.executable, "-m", "mobe.cli", "daemon", "run", "--json"],
         env=environment,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
@@ -166,7 +166,7 @@ def _short_temp_root() -> str:
     runners' short_temp_root): Darwin's 104-byte sun_path limit rules out
     pytest's tmp_path, and /private/tmp does not exist on the Linux CI."""
 
-    configured = os.environ.get("HYPRIAL_TEST_TMP_ROOT")
+    configured = os.environ.get("MOBE_TEST_TMP_ROOT")
     if configured:
         # CI points this at the /ci-tmpfs RAM disk: daemons started on the
         # shared btrfs stall on its commits during startup (infra-ops,
@@ -212,10 +212,10 @@ def _run_blocked_daemon(
     the home-guard claim, and the exit-1 JSON.  ``phases`` carries the
     child's monotonic probe stamps when attribution is needed.  Splitting
     the two budgets is the point: startup and import latency can no longer
-    consume the fast-failure budget that guards ``HYPRIAL_HOME_IN_USE``.
+    consume the fast-failure budget that guards ``MOBE_HOME_IN_USE``.
     """
     read_fd, write_fd = os.pipe()
-    probe_path = Path(environment["HYPRIAL_HOME"]).parent / "blocked-child-probe.json"
+    probe_path = Path(environment["MOBE_HOME"]).parent / "blocked-child-probe.json"
     child_environment = dict(environment)
     # The claimer judges the owner's heartbeat stale at 2x the CLAIMER's
     # keepalive.  With the shared 1.0s that window is 2s, and one CI stall
@@ -225,13 +225,13 @@ def _run_blocked_daemon(
     # false-stale window.  Rejection speed is unchanged -- the claim loop
     # raises as soon as the OWNER's heartbeat advances, and the owner still
     # refreshes every 1.0s.
-    child_environment["HYPRIAL_DAEMON_KEEPALIVE_DURATION"] = str(
+    child_environment["MOBE_DAEMON_KEEPALIVE_DURATION"] = str(
         CLAIMER_KEEPALIVE_SECONDS
     )
-    child_environment["HYPRIAL_HOME_GUARD_READY_FD"] = str(write_fd)
-    child_environment["HYPRIAL_HOME_GUARD_CHILD_PROBE"] = str(probe_path)
+    child_environment["MOBE_HOME_GUARD_READY_FD"] = str(write_fd)
+    child_environment["MOBE_HOME_GUARD_CHILD_PROBE"] = str(probe_path)
     if pre_ready_delay is not None:
-        child_environment["HYPRIAL_HOME_GUARD_CHILD_PRE_READY_DELAY"] = str(
+        child_environment["MOBE_HOME_GUARD_CHILD_PRE_READY_DELAY"] = str(
             pre_ready_delay
         )
     process = subprocess.Popen(
@@ -278,7 +278,7 @@ def _run_blocked_daemon(
             takeover = False
             try:
                 marker = json.loads(
-                    (Path(environment["HYPRIAL_HOME"]) / ".active_daemon").read_text(
+                    (Path(environment["MOBE_HOME"]) / ".active_daemon").read_text(
                         encoding="utf-8"
                     )
                 )

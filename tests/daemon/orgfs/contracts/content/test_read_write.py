@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.document.model import ORGFS_TEXT_MAX
+from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs.document.model import ORGFS_TEXT_MAX
 
 
 def test_written_text_reads_back_with_the_returned_version(orgfs_impl) -> None:

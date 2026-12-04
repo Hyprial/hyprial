@@ -14,7 +14,7 @@ import sys
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, free_tcp_endpoint, hyprial_executable
+from _daemon_runner import IsolatedDaemon, free_tcp_endpoint, mobe_executable
 
 STATUS_FETCHED_EVENT = "message.status.fetched"
 
@@ -33,9 +33,9 @@ DRIVER = "e2e004-driver"
 
 
 def main() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     endpoint = free_tcp_endpoint()
-    with tempfile.TemporaryDirectory(prefix="hyprial-e2e-004-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="mobe-e2e-004-") as temporary:
         root = Path(temporary)
         left = IsolatedDaemon(
             executable, root / "left", "roundtrip-left", listen=endpoint

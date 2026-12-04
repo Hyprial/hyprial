@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 from lark_oapi import EventDispatcherHandler
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     ActorTarget,
     HarnessReceipt,
     LarkAdapter,
@@ -34,7 +34,7 @@ from hyprial.daemon.impl.adapters.lark import (
     LarkInboundMessage,
     LarkStateStore,
 )
-from hyprial.kernel import Logger
+from mobe.kernel import Logger
 
 NOW_MS = 1_720_000_005_000
 LOOKBACK_SECONDS = 900
@@ -388,7 +388,7 @@ def make_adapter(
 class RecordingLogger:
     """Captures structured events; asserts on fields, never on free text.
 
-    ⛔ Its method surface must match the real ``hyprial.kernel.impl.log.Logger``: no
+    ⛔ Its method surface must match the real ``mobe.kernel.impl.log.Logger``: no
     catch-all ``__getattr__``, and no name the real object does not have.
     This stub once had both, and that is why a production defect survived:
     the adapter called ``self._logger.warning(...)``, which this stub

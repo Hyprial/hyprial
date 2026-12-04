@@ -18,7 +18,7 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
 
 
 STALE = HarnessLaunchSpec(
@@ -60,7 +60,7 @@ class _Source:
 
 
 def _quiesce(source: _Source):
-    from hyprial.daemon.impl.lifecycle.primitives import quiesce_agent
+    from mobe.daemon.impl.lifecycle.primitives import quiesce_agent
 
     return quiesce_agent(
         resolve_spec=source.resolve_spec,
@@ -88,7 +88,7 @@ def test_quiesce_syncs_refs_then_stops_the_fresh_spec_and_returns_the_proof() ->
 
 
 def test_quiesce_result_type_is_exported_with_the_unit() -> None:
-    from hyprial.daemon.impl.lifecycle.primitives import Quiescence
+    from mobe.daemon.impl.lifecycle.primitives import Quiescence
 
     result = _quiesce(_Source())
 

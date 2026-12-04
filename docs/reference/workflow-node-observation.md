@@ -4,29 +4,29 @@ Workflow execution is a PAC graph. Use format 2 YAML and inspect the expanded
 plan before dispatch. Format 1 execution inputs are refused; their stored runs
 are available only through workflow history.
 
-- `hyprial workflow plan FILE --json` validates nodes, forward/back edges,
+- `mobe workflow plan FILE --json` validates nodes, forward/back edges,
   worker sharing, explicit borrowed owners, launch selection and failure policy.
-- `hyprial workflow run FILE --operation-key KEY --yes --json` publishes a graph.
+- `mobe workflow run FILE --operation-key KEY --yes --json` publishes a graph.
   Repeat the same key only for the same request; it returns the same graph.
-- `hyprial workflow inspect GRAPH --json` reads node flags, current request IDs,
+- `mobe workflow inspect GRAPH --json` reads node flags, current request IDs,
   fixed deadlines and evidence references in one SQLite snapshot. A terminal
   managed graph also reports `workerCleanup`: `pending` until every
   receipt-owned worker is confirmed absent with a durable `down/done`
   activation, `complete` after that confirmation, or `attention` when identity
   or lifecycle observations make reclaim unsafe to claim.
-- `hyprial workflow inspect GRAPH --node NODE --json` reads one node; add
+- `mobe workflow inspect GRAPH --node NODE --json` reads one node; add
   `--context` for that node's immutable workflow context.
-- `hyprial workflow complete GRAPH NODE --request-id REQUEST --reason-ref REF`
+- `mobe workflow complete GRAPH NODE --request-id REQUEST --reason-ref REF`
   sets the owner's flag only for the current request and current input facts.
   Expansion planners additionally supply `--expansion FILE`; success returns
   `childGraphId` and `expansionDigest`. An invalid document leaves the same
   request current. An accepted exact replay returns the stored child even
   after parent close or policy tightening.
-- `hyprial workflow fail GRAPH NODE --request-id REQUEST --reason-ref REF`
+- `mobe workflow fail GRAPH NODE --request-id REQUEST --reason-ref REF`
   records explicit failure. Replies and native completed turns are not flags.
-- `hyprial workflow cancel GRAPH` closes the graph and reclaims its owned workers.
+- `mobe workflow cancel GRAPH` closes the graph and reclaims its owned workers.
   Explicitly borrowed actors are not adopted or stopped.
-- `hyprial workflow history list/status` reads the sealed legacy archive.
+- `mobe workflow history list/status` reads the sealed legacy archive.
 
 Each requested node includes `deliveryState`: `planned` while its notification
 is retryable, `accepted` after a real message ID is recorded, `withdrawn` when
@@ -55,7 +55,7 @@ continue (independent branches only), or hold (owner action). There is no
 implicit report: declare a report node with its task and recipient.
 
 Graph state is distinct from process liveness. A completed flag remains valid
-when a finished worker is reclaimed. Use PAC context/events and hyprial daemon status for
+when a finished worker is reclaimed. Use PAC context/events and mobe daemon status for
 runtime evidence; an accepted inbox delivery does not prove business completion.
 `hold` is not terminal and creates no cleanup intent. Explicitly borrowed actors
 have no ownership receipt, so even a borrowed actor whose name starts with

@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
 
 from ..support import (
     _eventually,

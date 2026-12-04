@@ -23,7 +23,7 @@ ProductName:		macOS
 ProductVersion:		26.5.2
 BuildVersion:		25F84
 Darwin node-hq-01.example-tailnet.ts.net 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
-$ PY=/private/tmp/hyprial-hosted-ci-023uwz/old/.venv/bin/python
+$ PY=/private/tmp/mobe-hosted-ci-023uwz/old/.venv/bin/python
 $ $PY -c 'import sys,platform;print(sys.version);print(platform.platform())'
 3.12.12 (main, Jan 27 2026, 23:41:44) [Clang 21.1.4 ]
 macOS-26.5.2-arm64-arm-64bit
@@ -52,7 +52,7 @@ negative cached    {'ru_inblock': 0, 'ru_oublock': 0, 'ru_majflt': 0, 'ru_minflt
 - 输出：daemon-N-probe.jsonl；suite 汇总进 readiness.json 的观察字段 `probe`，不参与 complete 判定。
 
 ## 4. G 的定义（B4）
-- 起点：P3「探针安装」（在第一个 hyprial import 之前）。终点：daemon-N-ready-mark.json 里的 monotonic 值，即 readiness 判定成立的那一点。超时的样本以 SIGKILL 前 P2 的最后一条为终点，并报出它与超时时刻的差值。
+- 起点：P3「探针安装」（在第一个 mobe import 之前）。终点：daemon-N-ready-mark.json 里的 monotonic 值，即 readiness 判定成立的那一点。超时的样本以 SIGKILL 前 P2 的最后一条为终点，并报出它与超时时刻的差值。
 - CPU：RUSAGE_SELF 的 utime+stime，包含采样线程自身（<1%，§6 实测）。daemon 在就绪前不产生需要计入的子进程：用 RUSAGE_CHILDREN 记录，不计入 CPU，只报告。
 - 下限：G < 3s 或 G < 10%×elapsed 的样本记为「CPU 主导」，原始数据照列，不参与 §5 的打分。
 - 慢样本 = old 树 daemon，G ≥ 15s，或 readiness 超时（并集）。

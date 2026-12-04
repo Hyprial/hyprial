@@ -15,22 +15,22 @@ dev 合并成功、旧 wheel job 绿或 release-tag dry-run 通过，均不能�
 
 ### 宿主与目标必须一致
 
-[gui_build_hook.py](../../src/hyprial/gui_build_hook.py) 的正常 wheel 初始化会调用 native
-preflight 和 staging。[native_engine.py](../../src/hyprial/shell/impl/packaging/native_engine.py)
+[gui_build_hook.py](../../src/mobe/gui_build_hook.py) 的正常 wheel 初始化会调用 native
+preflight 和 staging。[native_engine.py](../../src/mobe/shell/impl/packaging/native_engine.py)
 的 `preflight()` 拒绝 `target != host`，要求 Cargo、crate 源码/锁文件、正确 abi3 feature
 及启用 GIL 的 CPython ≥ 3.12。Tailcat 的 Go 交叉编译能力不能替代 actor 扩展的宿主要求。
 
 [wheel-release.yml](../../.forgejo/workflows/wheel-release.yml) 当前只有一个
 `runs-on: [release-ci]` 的 `build-publish` 作业，在其中按
 `darwin/arm64 → darwin/amd64 → linux/amd64 → linux/arm64 → windows/amd64`
-设置 `HYPRIAL_TAILCAT_TARGET` 并执行 `uv build --wheel --python 3.12`。
+设置 `MOBE_TAILCAT_TARGET` 并执行 `uv build --wheel --python 3.12`。
 这不能构建合入 actor 后的五平台集合；在已观察的 Linux x86_64 runner 上，第一个目标
 就与宿主不同。还需显式供应并验证 Rust 工具链，不能依赖 runner 偶然预装 Cargo。
 
 ### ABI 文件名的消费链需要一起迁移
 
 native wheel 的 tag 为 `cp312-abi3-<platform>`，载荷为
-`hyprial/_core/actors.abi3.so`（Windows 为 `actors.pyd`）。以下路径仍要求 `py3-none`：
+`mobe/_core/actors.abi3.so`（Windows 为 `actors.pyd`）。以下路径仍要求 `py3-none`：
 
 | 路径 | 当前约束与迁移责任 |
 | --- | --- |
@@ -65,7 +65,7 @@ native 检查要求扩展不依赖 `libpython`，最高 GLIBC 符号版本不超
 证据收集逻辑，但当前固定 `manylinux2014_x86_64` 和 x86_64 rustup 下载地址，归档的输入
 仅为 crates；其中临时 wheel 也不是完整产品 wheel。它不是已完成的双架构发布 builder。
 其 Rust 版本为 1.93.1，CPython 构建入口为 cp312，并检查 cp312/cp313/cp314 原生导入。
-`HYPRIAL_BUILD_ALLOW_GLIBC_RAISE=1` 和 `HYPRIAL_BUILD_SKIP_NATIVE=1` 都是本地选项，
+`MOBE_BUILD_ALLOW_GLIBC_RAISE=1` 和 `MOBE_BUILD_SKIP_NATIVE=1` 都是本地选项，
 不能用于发布；不得靠放宽平台声明、少打包一个平台或关闭 native 检查解除阻断。
 
 ## 2. 实际 runner 证据与权限边界
@@ -108,7 +108,7 @@ Windows 使用经过验证的 PowerShell/构建工具链，不能直接照搬现
 
 每个作业输出一个完整产品 wheel，以及 source SHA、VERSION、目标、实际宿主、工具链、
 ABI、wheel SHA-256 和测试结果。打包内容同时含 GUI、Tailcat 和 actor 扩展。
-以实际 wheel 在隔离环境执行安装和 `hyprial._core.actors` 导入，核对
+以实际 wheel 在隔离环境执行安装和 `mobe._core.actors` 导入，核对
 `ENGINE_ABI_VERSION == 1`；Python 版本兼容范围须有对应验证，不把 abi3 标签当实测。
 
 完成条件：同一 SHA 五份真实构建回执；编译成功、pytest 绿与安装成功分别记录。

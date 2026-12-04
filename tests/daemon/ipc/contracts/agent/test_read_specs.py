@@ -16,12 +16,12 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
-from hyprial.daemon.impl.request_catalog import agent as agent_catalog
-from hyprial.identity import SecretSource
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.identity import SecretSource
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -52,7 +52,7 @@ def _application(root: Path) -> DaemonApplication:
 
 @pytest.fixture
 def app() -> Iterator[DaemonApplication]:
-    with tempfile.TemporaryDirectory(prefix="hyprial-m01-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-m01-") as directory:
         application = _application(Path(directory))
         try:
             yield application
@@ -353,8 +353,8 @@ def test_an_unmigrated_agent_method_still_routes_through_the_legacy_branch(
 def test_start_failure_projection_is_fenced_and_does_not_echo_worker_output():
     from dataclasses import replace
     from types import SimpleNamespace
-    from hyprial.daemon.impl.application.messaging.status.snapshots import _WorkerSnapshotMixin
-    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.daemon.impl.application.messaging.status.snapshots import _WorkerSnapshotMixin
+    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
     from tests.daemon.lifecycle.process.manager.support import _spec
 
     target = _spec("worker")

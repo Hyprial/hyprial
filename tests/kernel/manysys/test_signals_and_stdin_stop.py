@@ -18,8 +18,8 @@ import types
 
 import pytest
 
-from hyprial.kernel import StdinStopWatcher, deliver_main_termination
-from hyprial.kernel.impl.manysys.signals import stdin_stop, termination
+from mobe.kernel import StdinStopWatcher, deliver_main_termination
+from mobe.kernel.impl.manysys.signals import stdin_stop, termination
 
 
 def test_deliver_main_termination_uses_pthread_kill_when_available(

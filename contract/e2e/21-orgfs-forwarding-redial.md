@@ -8,8 +8,8 @@ gossip, usage fetches, and automatic forwarding are disabled, and no Tailnet or
 Headscale service is used. `real_environment_required: false`.
 
 The daemon intentionally forbids its forwarding backend when
-`HYPRIAL_NETWORK_ISOLATED=1`, so this runner uses the narrower loopback-only
-topology and verifies the effective endpoints through `hyprial daemon status` before it
+`MOBE_NETWORK_ISOLATED=1`, so this runner uses the narrower loopback-only
+topology and verifies the effective endpoints through `mobe daemon status` before it
 continues. Both nodes use a protocol-v7 sidecar fixture with leased roster
 exchanges and owned Unix stream proxies, without Tailcat or DERP. It accepts
 and reports the daemon's fixed slots and records exact
@@ -22,7 +22,7 @@ control and must not change admission or produce a redial.
 Run with an explicit executable from the checkout under test:
 
 ```sh
-PYTHONPATH=$PWD/src HYPRIAL_BIN=$PWD/.venv/bin/hyprial \
+PYTHONPATH=$PWD/src MOBE_BIN=$PWD/.venv/bin/mobe \
   uv run --no-sync python contract/e2e/run-orgfs-forwarding-redial.py
 ```
 
@@ -58,7 +58,7 @@ an interrupted TERM grace still escalates to KILL and confirms process exit.
    `ZenohTransport.reconfigure_connect`; no production diagnostic switch or
    direct internal method call is used.
 4. Require `zenoh.forwarding.redialed` and `maintenance.stalled == false` in
-   `hyprial daemon status`. A healthy pump need not emit stale-fence `yielded` events.
+   `mobe daemon status`. A healthy pump need not emit stale-fence `yielded` events.
 5. Require B to observe the exact 64 official online identities within the
    original 20-second replay window, and require another OrgFS update to
    replicate after redial. Explicitly pin A as the fixture's authority using

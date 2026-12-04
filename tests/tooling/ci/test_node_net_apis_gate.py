@@ -2,7 +2,7 @@
 
 The gate is ``scripts/ci/check_node_net_apis.py``: outside the one shared
 local-IPC module, no ``.ts`` / ``.mjs`` / ``.js`` / ``.cjs`` file under
-``src/hyprial`` may call ``net.createConnection`` / ``net.connect`` /
+``src/mobe`` may call ``net.createConnection`` / ``net.connect`` /
 ``net.createServer`` through any binding of ``node:net``.  There is no
 baseline -- a hit is always red -- so the live tree must scan clean.
 """
@@ -20,8 +20,8 @@ SPEC = importlib.util.spec_from_file_location("check_node_net_apis", SCRIPT)
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 
-OTHER_FILE = "src/hyprial/daemon/impl/harnesses/pi/resources/pi_harness_bridge.ts"
-SHARED_MODULE = "src/hyprial/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts"
+OTHER_FILE = "src/mobe/daemon/impl/harnesses/pi/resources/pi_mobe.ts"
+SHARED_MODULE = "src/mobe/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts"
 
 
 def findings(source: str, path: str = OTHER_FILE) -> list[str]:

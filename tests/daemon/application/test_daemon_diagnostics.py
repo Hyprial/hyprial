@@ -11,14 +11,14 @@ import time
 import pytest
 
 from tests.support.runtime._daemon_diagnostics import DAEMON_LOG_RECORD_LIMIT, DAEMON_TIMEOUT_EVIDENCE_LABEL, DIAGNOSTIC_FILE_MAX_BYTES, daemon_log_summary, thread_stack_locations, write
-from hyprial.kernel import (
+from mobe.kernel import (
     DAEMON_STARTUP_PHASES,
     DaemonStartupPhase,
 )
-import hyprial.daemon.impl.processes.process_diagnostics as process_diagnostics
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.daemon_start as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.daemon.impl.processes.process_diagnostics as process_diagnostics
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.common.daemon_start as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _assert_envelope_shape(evidence: dict[str, object]) -> None:
@@ -195,7 +195,7 @@ def test_macos_cpu_probe_is_one_ps_call_capped_at_registered_second(
 def test_windows_cpu_probe_delegates_to_manysys_without_ps(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import hyprial.kernel.impl.manysys.process.windows_process as windows_process
+    import mobe.kernel.impl.manysys.process.windows_process as windows_process
 
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(

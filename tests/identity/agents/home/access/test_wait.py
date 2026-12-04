@@ -5,11 +5,11 @@ from threading import Event
 
 import pytest
 
-from hyprial.identity.impl.agents.actor._base import (
+from mobe.identity.impl.agents.actor._base import (
     AgentHomeAccessPending,
     _PrepareRuntimeCommand,
 )
-from hyprial.identity.impl.agents.actor._home_calls import (
+from mobe.identity.impl.agents.actor._home_calls import (
     HomeOperationConflict,
     HomeOperationUnknown,
 )

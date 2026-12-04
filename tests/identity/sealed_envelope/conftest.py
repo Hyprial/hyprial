@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity
+import mobe.identity as identity
 
 HERE = Path(__file__).resolve().parent
 
@@ -44,17 +44,17 @@ def provider():
 
 @pytest.fixture
 def sealed():
-    return importlib.import_module("hyprial.identity.impl.sealed_envelope")
+    return importlib.import_module("mobe.identity.impl.sealed_envelope")
 
 
 @pytest.fixture
 def sealed_core():
-    return importlib.import_module("hyprial.identity.impl.sealed_envelope.core")
+    return importlib.import_module("mobe.identity.impl.sealed_envelope.core")
 
 
 @pytest.fixture
 def service_grant_mod():
-    return importlib.import_module("hyprial.identity.impl.sealed_envelope.service_grant")
+    return importlib.import_module("mobe.identity.impl.sealed_envelope.service_grant")
 
 
 @pytest.fixture

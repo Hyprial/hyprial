@@ -13,7 +13,7 @@ from .enumeration import _application
 def app():
     import tempfile
 
-    with tempfile.TemporaryDirectory(prefix="hyprial-stop-inventory-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-stop-inventory-") as directory:
         application = _application(Path(directory))
         try:
             yield application

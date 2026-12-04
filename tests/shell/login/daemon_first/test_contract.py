@@ -11,16 +11,16 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import hyprial
+import mobe
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.onboarding import schemas
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.login import first_login
+from mobe.daemon.impl.request_catalog.onboarding import schemas
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.login import first_login
 
 from .support import DEVICE_NOT_READY, DEVICE_READY, answer, begin_result
 
-SRC = Path(hyprial.__file__).resolve().parent
+SRC = Path(mobe.__file__).resolve().parent
 FIRST_LOGIN = SRC / "shell" / "impl" / "cli" / "commands" / "login" / "first_login.py"
 RELOGIN = SRC / "shell" / "impl" / "cli" / "commands" / "login" / "relogin.py"
 
@@ -67,4 +67,4 @@ def test_the_refusal_codes_are_the_ones_the_identity_flow_raises():
 def test_the_module_imports_no_backend_domain():
     for path in (FIRST_LOGIN, RELOGIN):
         source = path.read_text(encoding="utf-8")
-        assert re.findall(r"^\s*(?:from|import)\s+hyprial\.(?:kernel|identity|daemon)\b", source, re.M) == []
+        assert re.findall(r"^\s*(?:from|import)\s+mobe\.(?:kernel|identity|daemon)\b", source, re.M) == []

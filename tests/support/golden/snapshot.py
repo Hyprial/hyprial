@@ -35,7 +35,7 @@ Normalisation is an explicit allowlist and nothing else:
   graph) becomes the placeholder the scenario names through ``alias``.
 
 The wall clock is frozen by the harness, so timestamps are compared
-verbatim.  ``HYPRIAL_GOLDEN_RECORD=1`` writes snapshots instead of comparing;
+verbatim.  ``MOBE_GOLDEN_RECORD=1`` writes snapshots instead of comparing;
 the manifest test then re-pins their sha256 values.
 """
 
@@ -49,10 +49,10 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 
-SNAPSHOT_SCHEMA = "hyprial-golden/v1"
-RECORD_ENV = "HYPRIAL_GOLDEN_RECORD"
+SNAPSHOT_SCHEMA = "mobe-golden/v1"
+RECORD_ENV = "MOBE_GOLDEN_RECORD"
 _CURSOR = re.compile(r"(eyJ[A-Za-z0-9_-]{16,})\.[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-])")
 KEY_PLACEHOLDERS = {
     "agentHomeMtimeMs": "fs-mtime-ms",

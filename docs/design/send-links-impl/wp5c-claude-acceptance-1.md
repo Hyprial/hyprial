@@ -9,7 +9,7 @@ ACCEPTED
 ## 逐项结论
 
 1. 信号 —— PASS
-   - `claude.py:278` 会话级 hook 新增 `UserPromptSubmit` → `python -m hyprial.biz.impl.turn_pulse --signal-dir <turns>/start`，timeout 5；`grep -n UserPromptSubmit claude.py` 恰 1 行；golden（test_launch.py）逐字节更新；L5 断言 SessionStart 不含 turn_pulse。
+   - `claude.py:278` 会话级 hook 新增 `UserPromptSubmit` → `python -m mobe.biz.impl.turn_pulse --signal-dir <turns>/start`，timeout 5；`grep -n UserPromptSubmit claude.py` 恰 1 行；golden（test_launch.py）逐字节更新；L5 断言 SessionStart 不含 turn_pulse。
    - start 与 Stop 同一 reportId：L1 断言 `ended[0].reportIds == [started[0].reportId]`。
    - 未闭合 turn 上再来 start → 先报 `ended(status=failed)` 再开新 turn，帧序 started/ended/started（L6）。
    - 迟到 start 被吸收（origin read→pulse），不产生第二个 started（L3）。
@@ -28,7 +28,7 @@ ACCEPTED
    - 与裁定 64 不冲突：裁定 64 只免除 pi 的持久化，并写明「codex、claude 与 headless 按 B7 保留并重试」；wp5.md B7 描述 claude 现有 Stop 信号保留到上报成功，本实现把同一语义扩到 start，一致。
 
 4. WP7 交互 —— PASS
-   - 测试夹具 `_TurnApp` 取 `shell.impl.daemon_wiring.daemon_dependencies()` 的 `reply_reminder_consumer_factory`，即真 `biz.ReplyReminderConsumer`，经真 `wire_reply_reminder_hooks` 接线，不预置 last_end。L1：新会话首 turn start→fetched 读→Stop 后得 1 条提醒且含 r1。WP7 消费者未改（`git diff --name-only ba6ae30dc..HEAD -- src/hyprial/biz` 为空）。无需另行探针。
+   - 测试夹具 `_TurnApp` 取 `shell.impl.daemon_wiring.daemon_dependencies()` 的 `reply_reminder_consumer_factory`，即真 `biz.ReplyReminderConsumer`，经真 `wire_reply_reminder_hooks` 接线，不预置 last_end。L1：新会话首 turn start→fetched 读→Stop 后得 1 条提醒且含 r1。WP7 消费者未改（`git diff --name-only ba6ae30dc..HEAD -- src/mobe/biz` 为空）。无需另行探针。
 
 5. 先红 —— PASS
    - 7e1d78578 只含测试与 red.txt，无 src。

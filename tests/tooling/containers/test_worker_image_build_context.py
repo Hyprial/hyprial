@@ -3,7 +3,7 @@
 An argv-level test that fakes the build tool proves the script's *arguments*,
 not that the build can run.  The 2026-10-01 refactors moved three files the
 Dockerfile copies -- ``docker/`` into ``scripts/build/docker/`` (``b1023d69b``)
-and ``src/hyprial/harnesses/`` under ``daemon/impl/harnesses/``
+and ``src/mobe/harnesses/`` under ``daemon/impl/harnesses/``
 (``9ee7d1035``) -- and moved two of them behind ``.dockerignore`` (``scripts``,
 and the harness files only exist below ``src``, which is copied wholesale).
 Three COPY lines therefore read paths that no longer exist, and nothing in the
@@ -30,7 +30,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-DOCKERFILE = ROOT / "scripts/build/docker/Dockerfile.hyprial-worker"
+DOCKERFILE = ROOT / "scripts/build/docker/Dockerfile.mobe-worker"
 
 
 def _docker_reachable() -> bool:

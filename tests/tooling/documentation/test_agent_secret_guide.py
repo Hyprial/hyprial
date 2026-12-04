@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 GUIDE = ROOT / "docs" / "guides" / "agent-secrets.md"
-OPS_SKILL = ROOT / "src" / "hyprial" / "skills" / "hyprial-ops" / "SKILL.md"
+OPS_SKILL = ROOT / "src" / "mobe" / "skills" / "mobe-ops" / "SKILL.md"
 
 ACCEPTANCE_NODES = {
     "1": (
@@ -77,8 +77,8 @@ def test_owner_import_is_explicit_one_by_one_and_records_operator_actor() -> Non
     assert "action=set" in text
     assert "导入期间保留旧文件" in text
     assert "确认后自行删除旧文件" in text
-    assert "hyprial agent secret set" in text
-    assert "hyprial agent secret history" in text
+    assert "mobe agent secret set" in text
+    assert "mobe agent secret history" in text
     assert "printf '%s\\n' \"$VALUE\" |" in text
 
 

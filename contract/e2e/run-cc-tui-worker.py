@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import (
     IsolatedDaemon,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     scenario_tempdir,
     short_temp_root,
 )
@@ -129,7 +129,7 @@ def stop_tui(session: str) -> None:
     if tmux_alive(session):
         # Let the foreground CC process and its stdio MCP child close before
         # removing the PTY. A raw tmux teardown can orphan CC while the parent
-        # hyprial process is still waiting in subprocess.run().
+        # mobe process is still waiting in subprocess.run().
         for _attempt in range(3):
             run("tmux", "send-keys", "-t", session, "C-c")
             deadline = time.monotonic() + 2.0
@@ -273,7 +273,7 @@ def _approval_keys(label: str, discovered_mcp: str | None) -> tuple[str, ...]:
     """Keystrokes that accept one known CC consent/permission dialog."""
 
     if discovered_mcp is not None and label == f"MCP server {discovered_mcp}":
-        if discovered_mcp == "harness-bridge":
+        if discovered_mcp == "mobe":
             return ("Enter",)
         return ("Down", "Down", "Enter")  # decline an unrelated MCP server
     if label == "Bash command in cc-workspace":
@@ -372,7 +372,7 @@ def approve_attended_prompts(
             )
         keys = _approval_keys(label, discovered_mcp)
         if discovered_mcp is not None and label.startswith("MCP server "):
-            if discovered_mcp == "harness-bridge":
+            if discovered_mcp == "mobe":
                 print(f"[ATTENDED] approving isolated Claude {label} prompt")
             else:
                 print(f"[ATTENDED] declining unrelated Claude MCP server {discovered_mcp}")
@@ -402,7 +402,7 @@ def approve_attended_prompts(
 def ci_claude_config_dir() -> Path:
     """Return the CI-dedicated Claude settings dir — validate, never write.
 
-    The model credential comes from HYPRIAL's DeepSeek resolver, not Claude OAuth.
+    The model credential comes from MOBE's DeepSeek resolver, not Claude OAuth.
     This directory remains dedicated because it owns workspace trust, Channel
     consent, settings and debug/session artifacts; the developer's real
     ``~/.claude`` is never read or written.
@@ -498,7 +498,7 @@ def build_cc_launch_command(
 
     DeepSeek is selected through its official Claude Code environment
     mapping (``cc_environment`` — see _deepseek.claude_code_environment),
-    deliberately NOT through hyprial's ``--provider deepseek``: hyprial's own
+    deliberately NOT through mobe's ``--provider deepseek``: mobe's own
     provider mapping overwrites every ANTHROPIC_* variable with the raw
     "deepseek-flash" id, which this CC version's model catalog does not
     describe — the TUI fatal-exits before Channel registration (the red
@@ -520,7 +520,7 @@ def build_cc_launch_command(
         str(workspace),
         "--",
         "env",
-        f"HYPRIAL_HOME={worker_env['HYPRIAL_HOME']}",
+        f"MOBE_HOME={worker_env['MOBE_HOME']}",
         f"HARNESS_STATE_DIR={worker_env['HARNESS_STATE_DIR']}",
         f"CLAUDE_CONFIG_DIR={claude_config_dir}",
         "TERM=xterm-256color",
@@ -564,7 +564,7 @@ def start_tui(
     attended: bool,
     previous_session_ref: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    session = f"hyprial-cc-worker-{os.getpid()}-{suffix}"
+    session = f"mobe-cc-worker-{os.getpid()}-{suffix}"
     workspace = worker.root / "cc-workspace"
     workspace.mkdir(mode=0o700, exist_ok=True)
     command = build_cc_launch_command(
@@ -703,7 +703,7 @@ def main() -> int:
     if shutil.which("tmux") is None:
         raise Blocked("tmux is required for a real interactive PTY")
 
-    executable = hyprial_executable()
+    executable = mobe_executable()
     endpoint = free_tcp_endpoint()
     nonce = uuid4().hex[:10]
     tui: str | None = None
@@ -711,7 +711,7 @@ def main() -> int:
         worker = IsolatedDaemon(
             executable, root / "worker", f"cc-worker-{nonce}", listen=endpoint
         )
-        # hyprial agent start claude --name only accepts a bare actor name or the
+        # mobe agent start claude --name only accepts a bare actor name or the
         # canonical agent:<owner>:<machine>:<actor> URI (4a78455); any other
         # colon form is rejected loudly.  Register under the canonical URI of
         # THIS worker daemon so pins, registration, and delivery agree.
@@ -856,7 +856,7 @@ def main() -> int:
                 timeout=10.0,
                 label=f"old CC MCP child exit session={first_ref}",
             )
-            # The pane and MCP child have exited — but hyprial agent start refuses to
+            # The pane and MCP child have exited — but mobe agent start refuses to
             # attach while the agent's previous connector is still fenced as
             # live, and that fence lags the MCP child's exit (observed
             # 2026-09-03: the restart start died on "already has a live
@@ -933,7 +933,7 @@ def main() -> int:
                 # re-raises and this tail is its only post-mortem trace.
                 # Print it unfiltered: a crash line
                 # (e.g. a bare "SIGINT") will not necessarily mention
-                # "harness-bridge" or "MCP server", so a keyword filter here
+                # "mobe" or "MCP server", so a keyword filter here
                 # can silently hide the one line that matters.
                 lines = debug_path.read_text(
                     encoding="utf-8", errors="replace"

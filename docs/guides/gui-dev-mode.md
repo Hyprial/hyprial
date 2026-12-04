@@ -1,31 +1,31 @@
-# Hyprial GUI: launch and developer modes (`hyprial gui`)
+# mobe GUI: launch and developer modes (`mobe gui`)
 
-`hyprial gui` is the one way to start the web GUI. It runs in the foreground,
+`mobe gui` is the one way to start the web GUI. It runs in the foreground,
 serves the page on one loopback address and opens the browser on a one-time
 launch URL.
 
-- An installed wheel serves its verified built snapshot (`hyprial/_gui`). A
-  source checkout builds `gui/` and serves `gui/dist`. `hyprial gui dev` is
-  `hyprial gui --with-dev-tools --live-source`: the page comes from the GUI
+- An installed wheel serves its verified built snapshot (`mobe/_gui`). A
+  source checkout builds `gui/` and serves `gui/dist`. `mobe gui dev` is
+  `mobe gui --with-dev-tools --live-source`: the page comes from the GUI
   source through Vite, with the developer tool layer on. The tool layer is
   served only behind `--with-dev-tools`.
 - The daemon is the only long-lived backend. In every state of the selected
-  home `hyprial gui` ensures the daemon first: a home with an owner gets its
+  home `mobe gui` ensures the daemon first: a home with an owner gets its
   daemon, a home without one gets a bootstrap daemon. Closing the GUI never
   stops the daemon.
 - Login and logout change the principal inside the running GUI. The GUI
   process, its address and the browser origin stay the same (see
   [Login, logout and the daemon](#login-logout-and-the-daemon)).
-- `hyprial gui start|status|stop|upgrade` are rejected with
+- `mobe gui start|status|stop|upgrade` are rejected with
   `INVALID_ARGUMENT`; there is no compatibility shim. The foreground GUI is
   not a background service.
 - The native shell (`clients/native/`, packaged by `packaging/clients/`) runs
-  `hyprial gui --no-open --json --port 0 --stdin-stop` and shows what that
+  `mobe gui --no-open --json --port 0 --stdin-stop` and shows what that
   command reports. It does not start or stop the daemon.
 
 The daemon driver (the default) reaches the daemon through `request_http`, the
 HTTP projection of the daemon's request methods, which the session host runs
-inside its own process: `hyprial gui` starts one Python child and there is no
+inside its own process: `mobe gui` starts one Python child and there is no
 second HTTP server between the host and the daemon. The explicit `contract-mock`
 driver serves the synthetic Contract Mock instead, as a separate Node child, and
 needs no daemon.
@@ -39,11 +39,11 @@ requirements; source and tests remain authoritative.
 
 ## Dev/product parity
 
-`hyprial gui dev` and `hyprial gui` serve one product composition: both mount
+`mobe gui dev` and `mobe gui` serve one product composition: both mount
 the same `App`, and the launcher-level driver selection (`daemon` vs
 `contract-mock`) plus the injected capabilities are the only intended
 differences. Product components must not branch on `import.meta.env.DEV`,
-`__HYPRIAL_DEV_*` or build mode, and `firstRunWizardEnabled` is capability
+`__MOBE_DEV_*` or build mode, and `firstRunWizardEnabled` is capability
 data, never a build-mode check. The dev-only surface is the independent
 floating tool layer (default-collapsed launcher ball, expand on click) mounted
 outside the product `#root`; it never alters product layout and never ships in
@@ -64,26 +64,26 @@ For an isolated local Docker test of a static build from remote `dev`, see
 [GUI Docker debug run](gui-docker-debug.md).
 
 ```sh
-hyprial gui                 # installed: verified wheel assets; source: npm build, then the Python host serves gui/dist
-hyprial gui dev             # source checkout: its own gui/ + npm run dev (Vite) behind the Python host; wheel: exact sourceCommit worktree
-hyprial gui --with-dev-tools   # the built GUI plus the developer tool layer
-hyprial gui --live-source      # the Vite dev server behind the host, without the tool layer
+mobe gui                 # installed: verified wheel assets; source: npm build, then the Python host serves gui/dist
+mobe gui dev             # source checkout: its own gui/ + npm run dev (Vite) behind the Python host; wheel: exact sourceCommit worktree
+mobe gui --with-dev-tools   # the built GUI plus the developer tool layer
+mobe gui --live-source      # the Vite dev server behind the host, without the tool layer
 ```
 
 `dev` is an alias for `--with-dev-tools --live-source`; combining it with either
 flag changes nothing. The two flags are independent: `--with-dev-tools` decides
 whether the tool layer is served, `--live-source` whether the page comes from the
 GUI source through Vite (edits reload in the browser) or from built assets. What
-this guide says about `hyprial gui dev` and its source selection applies to
+this guide says about `mobe gui dev` and its source selection applies to
 `--live-source` in the same way.
 
-An installed wheel carries a built GUI snapshot under `hyprial/_gui` plus a
+An installed wheel carries a built GUI snapshot under `mobe/_gui` plus a
 `release.json` manifest (full source commit, source remote, package/GUI
-versions, and a SHA-256 for every served file). Bare `hyprial gui` verifies and
+versions, and a SHA-256 for every served file). Bare `mobe gui` verifies and
 serves that snapshot with a loopback Python server, so it needs no Git, Node,
 npm, or source checkout. Normal mode has two targets only: the wheel `_gui`,
 else the source checkout it runs in. `--gui-home` is rejected with
-`INVALID_ARGUMENT`, and a `HYPRIAL_GUI_HOME` inherited from the caller is
+`INVALID_ARGUMENT`, and a `MOBE_GUI_HOME` inherited from the caller is
 rejected with `GUI_CONFIG_CONFLICT`; the variable is only the launcher's handoff
 to its own child processes. A missing, malformed, incomplete,
 or tampered snapshot fails closed with `GUI_ASSETS_MISSING`,
@@ -104,7 +104,7 @@ Minimal options:
 | --- | --- |
 | `--ip IP` | Frontend bind address; default `127.0.0.1`. An IP literal or `localhost` only. |
 | `--port PORT` | Frontend port; default `4173`, range 0–65535. A conflict fails; there is no silent fallback. `0` lets the session host bind a free loopback port; `port` and `url` in the startup record (and the handoff URL) name the port it bound, never 0. In `dev` mode the public port is the host's, not Vite's. With `0` the browser origin changes on every launch, so `localStorage` starts empty. |
-| `--gui-home PATH` | Live source only (`--live-source` or `dev`): the `gui/` project directory containing `package.json`; overrides `HYPRIAL_DEV_GUI_HOME`. Without live source it is rejected with `INVALID_ARGUMENT` naming `--live-source`, and `HYPRIAL_DEV_GUI_HOME` is not read. |
+| `--gui-home PATH` | Live source only (`--live-source` or `dev`): the `gui/` project directory containing `package.json`; overrides `MOBE_DEV_GUI_HOME`. Without live source it is rejected with `INVALID_ARGUMENT` naming `--live-source`, and `MOBE_DEV_GUI_HOME` is not read. |
 | `--with-dev-tools` | Serve the developer tool layer (module index; an API docs link over the daemon driver). The only switch for it: no environment variable, URL or storage key stands in. `dev` implies it. |
 | `--live-source` | Serve the GUI source through the Vite dev server behind the host; needs Git, Node and npm. `dev` implies it. The startup record says `live_source: true`; the Vite port is not exposed. |
 | `--no-open` | Do not call the browser. The only secret-bearing handoff is an exclusive private file; stdout/JSON expose its path, never the URL or grant. |
@@ -149,7 +149,7 @@ The record carries `record_version: 1`; its schema, the failure object
 ## Remote use through an SSH tunnel
 
 To open the GUI from another machine, start it on the host with
-`hyprial gui --no-open --json`. The record gives `port` and `handoff_path`; the
+`mobe gui --no-open --json`. The record gives `port` and `handoff_path`; the
 file at `handoff_path` (mode 0600, one line, `launch.url`) holds the full URL
 including the one-use `#grant=...` fragment.
 
@@ -166,12 +166,12 @@ including the one-use `#grant=...` fragment.
   a user who will open it from another machine gives that user the URL from the
   handoff file directly and promptly in its reply, because it is the only way in.
 - `scripts/ops/dev_upgrade_smoke.py apply --gui` (see `scripts/ops/README.md`)
-  runs `hyprial gui --no-open --json --stdin-stop` as a child of the script
+  runs `mobe gui --no-open --json --stdin-stop` as a child of the script
   against the upgrade's own home and checks the startup record, listener and
   daemon identity without reading the handoff. It stops the GUI by closing its
   stdin when the check ends (a failed GUI check rolls the upgrade back). Before
   it stops the daemon it probes the home with the installed CLI's
-  `hyprial gui --port 0 --stdin-stop`, stopped at once (not read-only: a GUI
+  `mobe gui --port 0 --stdin-stop`, stopped at once (not read-only: a GUI
   host runs briefly and writes a one-time grant file), and refuses with exit 2
   when that answers `GUI_RUNTIME_BUSY`. With
   `--gui-hold-minutes N --ssh-host <host>` it keeps the GUI open for N minutes
@@ -180,37 +180,37 @@ including the one-use `#grant=...` fragment.
 
 ## Development source selection
 
-`hyprial gui dev` and `hyprial gui --live-source` resolve a source in this order:
+`mobe gui dev` and `mobe gui --live-source` resolve a source in this order:
 
 1. `--gui-home PATH`;
-2. a non-empty `HYPRIAL_DEV_GUI_HOME`;
+2. a non-empty `MOBE_DEV_GUI_HOME`;
 3. the nearest source checkout whose HEAD contains `gui/package.json`; its own `gui/` directory is used in place;
 4. the installed wheel manifest's exact `sourceCommit` (not for a release wheel, see below).
 
-Dev ignores `HYPRIAL_GUI_HOME`. Pointing dev at the wheel's `_gui` or at an
+Dev ignores `MOBE_GUI_HOME`. Pointing dev at the wheel's `_gui` or at an
 extracted asset directory is `GUI_DEV_HOME_INVALID`.
 
 ### Installed wheel
 
 The manifest records a full 40-character `sourceCommit` and the trusted
 `sourceRemote`. A release wheel records the public repository address there
-(`HYPRIAL_BUILD_SOURCE_REMOTE`, see
+(`MOBE_BUILD_SOURCE_REMOTE`, see
 [wheel distribution](wheel-distribution.md)); a wheel built locally records the
 builder's checkout remote and is for local use only. The public mirror receives
 snapshot commits and a release wheel's `sourceCommit` is an internal commit it
-does not contain, so a release wheel does not support `hyprial gui dev`
-(decision 2026-11-16): with no `--gui-home`, no `HYPRIAL_DEV_GUI_HOME` and no
+does not contain, so a release wheel does not support `mobe gui dev`
+(decision 2026-11-16): with no `--gui-home`, no `MOBE_DEV_GUI_HOME` and no
 verifiable source checkout, a manifest whose `sourceRemote` is the public
 repository is refused at once with `INVALID_ARGUMENT` (this is a release build;
-run from a source checkout or pass `--gui-home <path>`; plain `hyprial gui`
+run from a source checkout or pass `--gui-home <path>`; plain `mobe gui`
 works), before any fetch or managed-cache operation (the local source-checkout
 discovery still runs first, so a checkout keeps priority). A wheel built locally
 from a clone of the public mirror also records the public repository and
 therefore also refuses `gui dev` without `--gui-home`; run `gui dev` from that
 clone instead. A wheel whose manifest names any other remote (an internal or
 local build) continues as follows. The CLI keeps a bare cache at
-`<HYPRIAL_HOME>/state/gui-dev/source.git` and a detached worktree at
-`<HYPRIAL_HOME>/state/gui-dev/worktrees/<full-sourceCommit>`. It checks the
+`<MOBE_HOME>/state/gui-dev/source.git` and a detached worktree at
+`<MOBE_HOME>/state/gui-dev/worktrees/<full-sourceCommit>`. It checks the
 cache first, then fetches **only that object id** from the recorded remote and
 verifies the result. It never substitutes a latest branch or another remote.
 An unreachable remote or missing object is `GUI_DEV_SOURCE_MISSING` with the
@@ -236,7 +236,7 @@ the CLI; after checking it for uncommitted work, remove it with
 
 ### Explicit worktree
 
-Explicit `--gui-home` and `HYPRIAL_DEV_GUI_HOME` use that project and create
+Explicit `--gui-home` and `MOBE_DEV_GUI_HOME` use that project and create
 nothing. Inspection is read-only: the CLI verifies Git provenance, real HEAD,
 branch, remote, and dirty state, but never runs `checkout`, `reset`, `clean`,
 `rebase`, or writes into the selected worktree. The startup record and the
@@ -271,7 +271,7 @@ git -C /path/to/gui-visual-<task> sparse-checkout set --cone gui
 git -C /path/to/gui-visual-<task> checkout
 cd /path/to/gui-visual-<task>/gui
 npm ci --ignore-scripts
-HYPRIAL_DEV_GUI_HOME="$PWD" hyprial gui dev
+MOBE_DEV_GUI_HOME="$PWD" mobe gui dev
 ```
 
 Use a base that contains `gui/`; do not copy files into a directory without Git
@@ -298,7 +298,7 @@ checkout, runs the locked editable install with the repository's native Rust
 engine build enabled, builds the GUI and Tailcat from that checkout, mints a
 fresh node id, and starts the official daemon-backed GUI. A machine needs the
 repository toolchain prerequisites (including Rust 1.93.1; rustup's standard
-`$HOME/.cargo/bin` location is detected automatically); no `HYPRIAL_*` or
+`$HOME/.cargo/bin` location is detected automatically); no `MOBE_*` or
 provider environment setup is required for the default run.
 The new home has no login or organization membership; complete the authorization
 in the browser before using organization features. The daemon completes device
@@ -306,7 +306,7 @@ registration and initialization before it reports the serving phase. Use
 `--network-mode labrelay` for a private two-node test topology or
 `--network-mode isolated` for UI-only work. `--no-open`, `--port`,
 `--run-root`, and `--go-cache-home` are available for non-default runs; the
-older `HYPRIAL_GUI_*` environment variables remain accepted.
+older `MOBE_GUI_*` environment variables remain accepted.
 
 The launcher is a POSIX Bash source-development tool. It is tested on macOS
 and uses Linux-specific path and permission handling, but Windows is not a
@@ -315,21 +315,21 @@ supported target for this workflow.
 The following run uses an empty, disposable home. It uses no production home,
 daemon, Lark/IdP/provider credential or machine-level settings. Run it from the
 source checkout with Node 24 and npm installed; `uv sync --extra test` pins the
-checkout's Python entry point. `hyprial gui` ensures the daemon itself: there
+checkout's Python entry point. `mobe gui` ensures the daemon itself: there
 is no daemon to start by hand, and the empty home gets a bootstrap daemon, so
 the page opens on the login entry.
 
 ```sh
-cd /path/to/harness-bridge
+cd /path/to/mobe
 uv sync --extra test
-export HYPRIAL_BIN="$PWD/.venv/bin/hyprial"
+export MOBE_BIN="$PWD/.venv/bin/mobe"
 if [[ ! -d gui/node_modules ]]; then npm --prefix gui ci --ignore-scripts; fi
 
-export GUI_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/hyprial-gui.XXXXXX")"
+export GUI_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/mobe-gui.XXXXXX")"
 chmod 700 "$GUI_ROOT"
 umask 077
 export HOME="$GUI_ROOT/user"
-export HYPRIAL_HOME="$GUI_ROOT/home"
+export MOBE_HOME="$GUI_ROOT/home"
 export HARNESS_STATE_DIR="$GUI_ROOT/state"
 export XDG_CONFIG_HOME="$GUI_ROOT/xdg-config"
 export XDG_STATE_HOME="$GUI_ROOT/xdg-state"
@@ -339,27 +339,27 @@ export XDG_RUNTIME_DIR="$GUI_ROOT/runtime"
 export TMPDIR="$GUI_ROOT/tmp"
 export UV_CACHE_DIR="$GUI_ROOT/uv-cache"
 export npm_config_cache="$GUI_ROOT/npm-cache"
-export HYPRIAL_NODE_ID=gui-demo-node
-export HYPRIAL_NETWORK_ISOLATED=1
-export HYPRIAL_ZENOH_LISTEN=
-export HYPRIAL_ZENOH_CONNECT=
-export HYPRIAL_PEER_DISCOVERY=0
+export MOBE_NODE_ID=gui-demo-node
+export MOBE_NETWORK_ISOLATED=1
+export MOBE_ZENOH_LISTEN=
+export MOBE_ZENOH_CONNECT=
+export MOBE_PEER_DISCOVERY=0
 export NO_PROXY=127.0.0.1,localhost,::1
 export no_proxy="$NO_PROXY"
-unset HYPRIAL_OWNER HYPRIAL_BACKEND_ENDPOINT HYPRIAL_GUI_BACKEND_DRIVER \
-  HYPRIAL_GUI_PRINCIPAL HYPRIAL_GUI_UPSTREAM_TOKEN HYPRIAL_GUI_LAUNCH_GRANT \
-  HYPRIAL_GUI_HANDOFF_PATH HYPRIAL_GUI_AUTH HYPRIAL_GUI_SETUP \
-  HYPRIAL_GUI_SETUP_CLI HYPRIAL_GUI_CONTRACT_MOCK_SCENARIO
-mkdir -p "$HOME" "$HYPRIAL_HOME" "$HARNESS_STATE_DIR" "$XDG_CONFIG_HOME" \
+unset MOBE_OWNER MOBE_BACKEND_ENDPOINT MOBE_GUI_BACKEND_DRIVER \
+  MOBE_GUI_PRINCIPAL MOBE_GUI_UPSTREAM_TOKEN MOBE_GUI_LAUNCH_GRANT \
+  MOBE_GUI_HANDOFF_PATH MOBE_GUI_AUTH MOBE_GUI_SETUP \
+  MOBE_GUI_SETUP_CLI MOBE_GUI_CONTRACT_MOCK_SCENARIO
+mkdir -p "$HOME" "$MOBE_HOME" "$HARNESS_STATE_DIR" "$XDG_CONFIG_HOME" \
   "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR" \
   "$TMPDIR" "$UV_CACHE_DIR" "$npm_config_cache"
-test "$HYPRIAL_HOME" != "$HOME/.hyprial"
+test "$MOBE_HOME" != "$HOME/.mobe"
 ```
 
 To get a serving daemon without a login, write a synthetic owner into the
 settings before the first launch, as the Docker entry does:
-`printf '%s\n' '{"version":1,"owner":"gui-demo-owner"}' > "$HYPRIAL_HOME/settings.json"`.
-`hyprial gui` then starts the daemon for that home and admits it by the
+`printf '%s\n' '{"version":1,"owner":"gui-demo-owner"}' > "$MOBE_HOME/settings.json"`.
+`mobe gui` then starts the daemon for that home and admits it by the
 daemon's own phase.
 
 Run the normal source entry. It builds the ordinary SPA, ensures the daemon,
@@ -367,7 +367,7 @@ and serves `gui/dist`. `--json` prints exactly one startup object and then
 remains in the foreground.
 
 ```sh
-"$HYPRIAL_BIN" gui --no-open --json \
+"$MOBE_BIN" gui --no-open --json \
   > "$GUI_ROOT/gui.json" 2> "$GUI_ROOT/gui.log" &
 gui_pid=$!
 for _ in {1..1200}; do grep -q '"handoff_path"' "$GUI_ROOT/gui.json" 2>/dev/null && break; sleep 0.1; done
@@ -383,7 +383,7 @@ On Linux, replace the macOS `open` command with `xdg-open`; in a headless run,
 use browser automation that reads the file and navigates to that URL. Do not
 print, `cat`, `echo` or shell-trace the handoff contents. The URL's fragment is
 consumed once, scrubbed from browser history/storage, and the Python session host
-unlinks `launch.url`. If you do not open it within `HYPRIAL_GUI_LAUNCH_TTL_MS` (default
+unlinks `launch.url`. If you do not open it within `MOBE_GUI_LAUNCH_TTL_MS` (default
 60 seconds), the file is removed and the launch must be restarted to mint a new
 grant.
 
@@ -396,8 +396,8 @@ wait "$gui_pid" || gui_status=$?
 test "${gui_status:-0}" -eq 143
 test ! -e "$handoff"
 
-"$HYPRIAL_BIN" daemon status --json
-"$HYPRIAL_BIN" daemon stop
+"$MOBE_BIN" daemon status --json
+"$MOBE_BIN" daemon stop
 rm -rf "$GUI_ROOT"
 ```
 
@@ -408,14 +408,14 @@ status/stop/upgrade command.
 
 For the dev entry, use the same isolated environment. There is no production build:
 the launcher starts the Vite dev server on an ephemeral loopback port with no
-`HYPRIAL_GUI_*` variable, waits for its readiness line, and then starts the
+`MOBE_GUI_*` variable, waits for its readiness line, and then starts the
 Python session host on the public port with `--live-upstream` pointing at it.
 The browser only ever sees the host's origin; the host serves `/daemon/*` and
 `/__gui/healthz` itself and relays everything else, including the HMR WebSocket
 (which must carry a same-origin `Origin`), to Vite:
 
 ```sh
-"$HYPRIAL_BIN" gui dev --gui-home "$PWD/gui" --no-open --json \
+"$MOBE_BIN" gui dev --gui-home "$PWD/gui" --no-open --json \
   > "$GUI_ROOT/gui-dev.json" 2> "$GUI_ROOT/gui-dev.log" &
 ```
 
@@ -428,9 +428,9 @@ upstream changes. `success`, `empty`, `unconfigured` and `error` are the accepte
 scenario names.
 
 ```sh
-HYPRIAL_GUI_BACKEND_DRIVER=contract-mock \
-HYPRIAL_GUI_CONTRACT_MOCK_SCENARIO=empty \
-  "$HYPRIAL_BIN" gui dev --gui-home "$PWD/gui" --no-open --json \
+MOBE_GUI_BACKEND_DRIVER=contract-mock \
+MOBE_GUI_CONTRACT_MOCK_SCENARIO=empty \
+  "$MOBE_BIN" gui dev --gui-home "$PWD/gui" --no-open --json \
   > "$GUI_ROOT/gui-mock.json" 2> "$GUI_ROOT/gui-mock.log" &
 mock_gui_pid=$!
 handoff="$HARNESS_STATE_DIR/gui/contract-mock/launch.url"
@@ -442,35 +442,35 @@ User-provided source-entry inputs are limited to:
 
 | Variable | Meaning |
 | --- | --- |
-| `HYPRIAL_GUI_BACKEND_DRIVER` | Optional: exactly `daemon` (the default when unset) or `contract-mock`. |
-| `HYPRIAL_GUI_CONTRACT_MOCK_SCENARIO` | Contract Mock only: `success`, `empty`, `unconfigured` or `error`; default `success`. |
-| `HYPRIAL_GUI_PRINCIPAL` | Optional; if present it must exactly equal the verified canonical `user:<owner>`. It is never accepted from a browser request. The Python session host also receives the verified `HYPRIAL_NODE_ID`. |
-| `HYPRIAL_GUI_LAUNCH_TTL_MS` | Optional one-time grant/handoff lifetime, 1000–86400000 ms; default 60000. |
-| `HYPRIAL_GUI_SESSION_TTL_MS` | Optional host session lifetime, 1000–86400000 ms; default 12 hours. |
-| `HYPRIAL_GUI_MAX_SESSIONS` | Optional live session capacity, 1–1024; default 32. |
+| `MOBE_GUI_BACKEND_DRIVER` | Optional: exactly `daemon` (the default when unset) or `contract-mock`. |
+| `MOBE_GUI_CONTRACT_MOCK_SCENARIO` | Contract Mock only: `success`, `empty`, `unconfigured` or `error`; default `success`. |
+| `MOBE_GUI_PRINCIPAL` | Optional; if present it must exactly equal the verified canonical `user:<owner>`. It is never accepted from a browser request. The Python session host also receives the verified `MOBE_NODE_ID`. |
+| `MOBE_GUI_LAUNCH_TTL_MS` | Optional one-time grant/handoff lifetime, 1000–86400000 ms; default 60000. |
+| `MOBE_GUI_SESSION_TTL_MS` | Optional host session lifetime, 1000–86400000 ms; default 12 hours. |
+| `MOBE_GUI_MAX_SESSIONS` | Optional live session capacity, 1–1024; default 32. |
 
-Any `HYPRIAL_OWNER` value is forbidden, including one equal to the committed
-settings owner. `HYPRIAL_BACKEND_ENDPOINT`, `HYPRIAL_GUI_UPSTREAM_TOKEN`,
-`HYPRIAL_GUI_LAUNCH_GRANT`, `HYPRIAL_GUI_HANDOFF_PATH`, `HYPRIAL_GUI_HOME` (normal mode),
-`HYPRIAL_GUI_PUBLICATION_PATH`, and the old
+Any `MOBE_OWNER` value is forbidden, including one equal to the committed
+settings owner. `MOBE_BACKEND_ENDPOINT`, `MOBE_GUI_UPSTREAM_TOKEN`,
+`MOBE_GUI_LAUNCH_GRANT`, `MOBE_GUI_HANDOFF_PATH`, `MOBE_GUI_HOME` (normal mode),
+`MOBE_GUI_PUBLICATION_PATH`, and the old
 auth/setup/reference/preview variables are child-only or retired and are
 rejected when inherited from the user environment. The launcher gives its own
 children private values and none of them is accepted from the user environment
 or from a browser request. With the daemon driver the host gets the launch
 grant, the handoff and publication paths, the driver name, the node id and the
-home and state directory (`HYPRIAL_NODE_ID`, `HYPRIAL_HOME`,
+home and state directory (`MOBE_NODE_ID`, `MOBE_HOME`,
 `HARNESS_STATE_DIR`), and the arguments `--home`, `--state-dir`, `--socket` and
 `--node`; it gets no endpoint, no bearer, no authority file and no principal
 variable, because it derives the principal from the daemon in its own process.
 With the `contract-mock` driver the host gets the mock's endpoint and bearer and
-the verified principal instead. The Vite server gets no `HYPRIAL_GUI_*`
+the verified principal instead. The Vite server gets no `MOBE_GUI_*`
 variable. The file-based authority (`frontend-authority.json` and the
-`HYPRIAL_GUI_AUTHORITY_PATH` variable) no longer exists: the daemon-driver host
+`MOBE_GUI_AUTHORITY_PATH` variable) no longer exists: the daemon-driver host
 receives a new bearer and principal in memory, and the Contract Mock host keeps
 the authority it was started with.
 
 Build and dependency-install children do not inherit the launch grant, the
-upstream bearer or `HYPRIAL_OWNER`. Contract Mock's synthetic bearer is captured
+upstream bearer or `MOBE_OWNER`. Contract Mock's synthetic bearer is captured
 from its private output, redacted before logging, and never passed in argv.
 
 ## Daemon admission
@@ -490,7 +490,7 @@ this order:
 
 1. Checks the environment first, before the home is looked at. The driver
    must be exactly `daemon` or `contract-mock` (`GUI_BACKEND_DRIVER`).
-   `HYPRIAL_OWNER` is forbidden (`GUI_OWNER_OVERRIDE`). Inherited endpoint,
+   `MOBE_OWNER` is forbidden (`GUI_OWNER_OVERRIDE`). Inherited endpoint,
    credential, grant, handoff, publication and preview variables are refused
    (`GUI_CONFIG_CONFLICT`, `data.variables` lists them).
 2. Checks the home. It must exist as a directory (`GUI_HOME_NOT_INITIALIZED`
@@ -500,15 +500,15 @@ this order:
    not change permissions, so verify the directory and its ownership before
    correcting them. A directory created by plain `mkdir -p` may not qualify.
 3. Checks identity inputs. An explicit
-   `HYPRIAL_GUI_PRINCIPAL` must equal the canonical `user:<owner>`, and a home
+   `MOBE_GUI_PRINCIPAL` must equal the canonical `user:<owner>`, and a home
    without an owner has no principal to match (`GUI_PRINCIPAL_MISMATCH`).
    `HARNESS_SOCKET_PATH` cannot replace the socket derived from the home
    (`GUI_SOCKET_MISMATCH`).
 4. Ensures the daemon. If nothing answers, the launcher starts the home's
-   daemon through the same launch primitive as `hyprial daemon start`; a running
+   daemon through the same launch primitive as `mobe daemon start`; a running
    daemon is reused. The primitive returns once the daemon answers `ping`,
    which is before restore ends. A start failure is reported with the
-   primitive's own code and message. `hyprial gui` never installs or re-homes an
+   primitive's own code and message. `mobe gui` never installs or re-homes an
    OS service; an already installed unit of this home still starts the daemon
    through its service manager. This step runs in every home state, a home
    without an owner included, and only after the checks above, so a refused
@@ -535,7 +535,7 @@ this order:
 
 The supervisor contacts the daemon only through the public IPC helpers. It does
 not stop, adopt or restart the daemon, and closing the GUI never stops one.
-Stop it with `hyprial daemon stop`; the operator guide
+Stop it with `mobe daemon stop`; the operator guide
 ([operator-guide.md](operator-guide.md), section 关闭 GUI 不停 daemon) says how to
 see and stop it.
 
@@ -557,19 +557,19 @@ on its own with a non-zero status after its ready line is explained once on stde
 `--json`); the command still exits with that status and prints no further stdout line. The Vite
 child (dev only) gets its own 30 seconds to print its readiness line.
 
-The Python supervisor (the `hyprial gui` command) owns only these children, each
+The Python supervisor (the `mobe gui` command) owns only these children, each
 in its own process group:
 
 1. an optional production build (normal source mode only);
 2. the Python session host, the one same-origin host that serves the page, the
    session routes and `/daemon/*`;
-3. the Vite dev server (`--live-source` only, loopback, no `HYPRIAL_GUI_*`
+3. the Vite dev server (`--live-source` only, loopback, no `MOBE_GUI_*`
    variable); and
 4. the Contract Mock (`contract-mock` driver only), a separate Node child.
 
 With the daemon driver the session host serves `request_http` in its own
 process: the HTTP-to-daemon dispatch is not a second process and has no
-listener of its own. `hyprial gui` therefore starts one Python child and there
+listener of its own. `mobe gui` therefore starts one Python child and there
 is one loopback listener, the public address. The launcher starts no
 `request_http` child, writes no `server.json` and no `frontend-authority.json`,
 creates no `server.lock` and passes the host no bearer; the host holds its
@@ -579,10 +579,10 @@ bearer in memory. After start a runtime directory holds `host.log`,
 record has `backend_pid: null` and an empty `backend_endpoint` for this driver
 (`record_version` stays 1). With the `contract-mock` driver the launcher still
 starts the Contract Mock as a separate Node child, records its pid and endpoint,
-and the host relays to it. `python -m hyprial.shell.impl.request_http serve`
+and the host relays to it. `python -m mobe.shell.impl.request_http serve`
 still exists as a standalone entry for `local-operator` configurations only; given
 a `local-gui` configuration it exits 2 with `CONFIG_INVALID`, because the GUI host
-serves that principal in its own process. `hyprial gui` does not use it.
+serves that principal in its own process. `mobe gui` does not use it.
 
 The supervisor records the process groups it created. It stops the host first,
 then the Vite server, then the Contract Mock if there is one. The Vite server
@@ -618,7 +618,7 @@ supply or override that identity.
 `source_commit`, `source_remote`, `auto_worktree`, `dev_prompt`, `business`,
 `note`, `handoff_path` and `handoff_note`. The schema is
 `contract/cli/gui-startup-record.v1.json`; the record is built by
-`src/hyprial/shell/impl/gui/install/report.py`. `backend_principal` is `null`
+`src/mobe/shell/impl/gui/install/report.py`. `backend_principal` is `null`
 for a bootstrap launch, `dev_tools` and `api_docs` are optional booleans, and
 `live_source` equals `hot_reload`. The Vite port is not part of the record.
 `backend_owned` is `false` for the daemon driver (the launcher starts no backend child and never stops the
@@ -628,15 +628,15 @@ daemon) and `true` for the contract-mock driver, which launches its own child.
 
 - `POST /daemon/session` with exactly `{"grant":"..."}` consumes the one-time
   grant and issues HttpOnly control/business cookies. A refresh sends `{}` with
-  the control cookie and `x-hyprial-view`; it rotates the business session,
+  the control cookie and `x-mobe-view`; it rotates the business session,
   CSRF and transport generation while retaining the same view.
-- Every business request carries the business cookie, `x-hyprial-view` and the
-  current `x-hyprial-generation`. Mutating catalog methods additionally require
-  `x-hyprial-csrf`.
+- Every business request carries the business cookie, `x-mobe-view` and the
+  current `x-mobe-generation`. Mutating catalog methods additionally require
+  `x-mobe-csrf`.
 - The host admits only a method present and `callable: true` in the pinned
   catalog; otherwise it returns `404 METHOD_NOT_FOUND` or `409
   METHOD_NOT_CALLABLE` with `dispatch: "not-dispatched"`.
-- `x-hyprial-catalog-digest` must equal the session pin when supplied. The host
+- `x-mobe-catalog-digest` must equal the session pin when supplied. The host
   forwards its pinned digest even when the browser omitted it, and refuses a
   differing browser value with `409 CATALOG_MISMATCH`.
 - State-changing session/request calls require an exact same-origin `Origin`
@@ -665,16 +665,16 @@ transport and one `/daemon/*` path.
 
 ## Installed wheel boundary
 
-The installed wheel verifies its `hyprial/_gui/release.json` manifest and serves
+The installed wheel verifies its `mobe/_gui/release.json` manifest and serves
 the built snapshot through the Python session host
-(`python -m hyprial.shell.impl.gui.host`). Its launch goes through the same
+(`python -m mobe.shell.impl.gui.host`). Its launch goes through the same
 daemon admission as the source stack, including ensuring the daemon, and the
 host serves `/daemon/*` by dispatching to the daemon from its own process with
 the principal it derives from the daemon. It
 starts no Node/npm/Git child.
 
-- `HYPRIAL_GUI_BACKEND_DRIVER` defaults to `daemon` for the installed target;
-  `hyprial gui --json` reports the driver as `backend_driver`. `contract-mock`
+- `MOBE_GUI_BACKEND_DRIVER` defaults to `daemon` for the installed target;
+  `mobe gui --json` reports the driver as `backend_driver`. `contract-mock`
   from a wheel returns `GUI_MOCK_UNAVAILABLE` (the mock needs a source tree and
   Node). A blank or unknown value is still `GUI_BACKEND_DRIVER`.
 - A stopped daemon and a home without an owner are not admission errors: the
@@ -712,7 +712,7 @@ initial launch. In-flight writes are never replayed; a response that crosses
 the switch is reported as outcome unknown.
 
 Logout inside the GUI uses the daemon's `auth.logout`, and a terminal
-`hyprial logout` sends that same one request (it starts a daemon when none
+`mobe logout` sends that same one request (it starts a daemon when none
 runs and does not wait for any exit). It removes only
 login-owned artifacts, and the daemon returns to its bootstrap phase in the
 same process, and the GUI re-attaches in place. A daemon
@@ -725,13 +725,13 @@ described below until a daemon runs. Logout does not sign
 out the Casdoor web session. Device and agent credentials and history remain,
 and a later login again uses the daemon operation before serving is reported.
 
-When the daemon goes away while the GUI is open (`hyprial daemon stop`, a
+When the daemon goes away while the GUI is open (`mobe daemon stop`, a
 crash, or a logout after which an owner still resolves), the GUI stays open. Every request is answered `DAEMON_UNAVAILABLE`
-(HTTP 503, not dispatched). Start a daemon with `hyprial daemon start`: the same
+(HTTP 503, not dispatched). Start a daemon with `mobe daemon start`: the same
 GUI works again without a restart, with a new bearer if the daemon returns in
-another phase or under another account. Do not run a second `hyprial gui` for
+another phase or under another account. Do not run a second `mobe gui` for
 this; a concurrent foreground launch of the same home is refused. If the daemon
-cannot be started when `hyprial gui` launches, the command exits with the start
+cannot be started when `mobe gui` launches, the command exits with the start
 primitive's error, or `GUI_DAEMON_UNAVAILABLE` for a home without an owner.
 
 Recovery in the page has a single 30-second deadline from entering the
@@ -752,7 +752,7 @@ not a daemon business method. A change retires the old client before a normal
 
 To try a real first login by hand, use an empty isolated home, the daemon
 driver and a Tailcat executable available to that home
-(`HYPRIAL_TAILCAT_BINARY`) for the device step. The run contacts the real
+(`MOBE_TAILCAT_BINARY`) for the device step. The run contacts the real
 account authorization website; the isolated network settings only turn off
 node discovery. Such a run is not accepted evidence of the account flow.
 
@@ -769,13 +769,13 @@ The canonical capability ledger is
 ## 纯前端开发预览
 
 ```sh
-env -u HYPRIAL_GUI_BACKEND_DRIVER -u HYPRIAL_BACKEND_ENDPOINT \
-  -u HYPRIAL_GUI_AUTH -u HYPRIAL_GUI_SETUP -u HYPRIAL_GUI_SETUP_CLI \
-  HYPRIAL_GUI_DEV_PREVIEW=1 \
+env -u MOBE_GUI_BACKEND_DRIVER -u MOBE_BACKEND_ENDPOINT \
+  -u MOBE_GUI_AUTH -u MOBE_GUI_SETUP -u MOBE_GUI_SETUP_CLI \
+  MOBE_GUI_DEV_PREVIEW=1 \
   npm --prefix gui run dev -- --host 127.0.0.1 --port 4180
 ```
 
-打开 `http://127.0.0.1:4180/?hyprialScenario=logged-in-init&hyprialFirstRun=false`。
+打开 `http://127.0.0.1:4180/?mobeScenario=logged-in-init&mobeFirstRun=false`。
 这是已登录、已初始化、业务为空的前端 mock 起点。头像菜单 → Agent 设置 → 凭据设置/平台接入；
 再到 Agent 创建与配置，最后开始聊天。刷新会重置模拟业务数据，不访问真实 daemon/平台。
 未登录起点将 `logged-in-init` 换为 `logged-out-init`。
@@ -783,17 +783,17 @@ env -u HYPRIAL_GUI_BACKEND_DRIVER -u HYPRIAL_BACKEND_ENDPOINT \
 ## 开发工具层：`--with-dev-tools`
 
 ```sh
-uv run hyprial gui --with-dev-tools --port 4181
+uv run mobe gui --with-dev-tools --port 4181
 ```
 
 - 这是开发工具层唯一的开关：没有环境变量、URL 参数或存储键能替代它。不带该参数的
-  `hyprial gui`（以及原生外壳）不提供工具：`/dev-tools/*`、`/docs-assets/*` 返回 404，`/docs` 只是应用页面。
-- 带上后，页面右下角出现“开发”浮动球，展开为模块索引。`hyprial gui dev` 自带该开关。
+  `mobe gui`（以及原生外壳）不提供工具：`/dev-tools/*`、`/docs-assets/*` 返回 404，`/docs` 只是应用页面。
+- 带上后，页面右下角出现“开发”浮动球，展开为模块索引。`mobe gui dev` 自带该开关。
   源码 checkout 与发布 wheel 都接受这个参数，产物相同。
 - 后端驱动是 daemon 且构建带有 Swagger UI 文件时，面板里多一个“API 文档”链接。它在新标签页打开
   会话 host 自己的 `/docs` 页面，沿用当前页面的会话；页面里没有也不需要填写 bearer。
   直接在地址栏打开 `/docs`（没有来源标签页）会回到 `/`。Contract Mock 下没有 API 文档。
-- `hyprial gui dev`（live source + 工具层）的 API 文档文件取自所选 `gui/node_modules/swagger-ui-dist`
+- `mobe gui dev`（live source + 工具层）的 API 文档文件取自所选 `gui/node_modules/swagger-ui-dist`
   （wheel 的受管工作树取自内置 `_gui/dev-tools/docs`）；目录里两个文件不全时照常启动，只是没有文档链接
   （`api_docs` 为 `false`）。
 - `--json` 启动记录多两个可选布尔键：`dev_tools`（是否请求了工具层）与 `api_docs`
@@ -805,19 +805,19 @@ uv run hyprial gui --with-dev-tools --port 4181
 ## 源码热更新：`--live-source`
 
 ```sh
-uv run hyprial gui --live-source --gui-home "$PWD/gui" --port 4181
+uv run mobe gui --live-source --gui-home "$PWD/gui" --port 4181
 ```
 
 - 页面来自 GUI 源码：launcher 多起一个 Vite 开发服务器（临时 loopback 端口，不持有任何后端变量），
   会话 host 在公开端口前转发它的资源与热更新 WebSocket。浏览器只看到 host 的地址。
 - 单独使用时没有工具层：会话不报告 `devTools`，host 对 `/docs`、`/docs-assets/*`、`/dev-tools/*`
   回 404；源码文件本身照常可取（live source 本来就暴露全部源码）。要工具层就再加 `--with-dev-tools`，
-  或直接用 `hyprial gui dev`。
-- `--gui-home` 与 `HYPRIAL_DEV_GUI_HOME` 只在 live source 下生效；不带 `--live-source`（或 `dev`）时
+  或直接用 `mobe gui dev`。
+- `--gui-home` 与 `MOBE_DEV_GUI_HOME` 只在 live source 下生效；不带 `--live-source`（或 `dev`）时
   传 `--gui-home` 返回 `INVALID_ARGUMENT` 并提示加 `--live-source`。
 - 需要 Git、Node 24+ 与 npm；缺失时在启动任何子进程前以 `GUI_GIT_MISSING` / `GUI_NODE_MISSING` /
   `GUI_NPM_MISSING` 失败。发布 wheel 不含 GUI 源码：没有 `--gui-home` 也不在源码 checkout 内时以
-  `INVALID_ARGUMENT` 拒绝，普通 `hyprial gui`（可加 `--with-dev-tools`）照常可用。
+  `INVALID_ARGUMENT` 拒绝，普通 `mobe gui`（可加 `--with-dev-tools`）照常可用。
 - `--json` 启动记录多一个可选布尔键 `live_source`（与 `hot_reload` 相同）；不暴露 Vite 端口。
   `mode` 只有在两个开关都开启时才是 `dev`。
 

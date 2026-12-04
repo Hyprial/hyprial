@@ -3,7 +3,7 @@
 结论：ACCEPTED
 
 - 分支 `wp5c-codex/send-links`，HEAD cd4397fea，base ba6ae30dc（WP5-A）。提交：585c65a1e（先红测试）→ 2370a2a04（实现）→ cd4397fea（证据）。
-- 验收者：opus 角色（claude-opus-5-5），2026-10-15。工作树开始时干净；未推送、未发 hyprial 消息、未改 `links/**` 与 `ports.py`。
+- 验收者：opus 角色（claude-opus-5-5），2026-10-15。工作树开始时干净；未推送、未发 mobe 消息、未改 `links/**` 与 `ports.py`。
 
 ## 逐项
 

@@ -1,12 +1,12 @@
 /**
  * Decision record (PR 5/S3/S4 browser acceptance, 2026-11-17..2026-11-22)
- * - Cases L (`hyprial gui dev --gui-home`) and L-plain
- *   (`hyprial gui --live-source --gui-home`) run over a detached temporary Git
+ * - Cases L (`mobe gui dev --gui-home`) and L-plain
+ *   (`mobe gui --live-source --gui-home`) run over a detached temporary Git
  *   worktree of HEAD with `node_modules` symlinked to this checkout's, rewrite
  *   one label of `RailFrame.tsx` on disk, and verify HMR/reload updates the
  *   open page within 10 s without a second launch grant on the host's public
  *   origin.
- * - Case L-daemon runs `hyprial gui dev --gui-home` over the isolated real
+ * - Case L-daemon runs `mobe gui dev --gui-home` over the isolated real
  *   daemon and verifies `/docs` and "Try it out" return 200 without leaking
  *   credentials.
  */
@@ -76,7 +76,7 @@ async function runLiveSourceBrowser(gui, guiHome, { layer }) {
     } else {
       await delay(1_500);
       assert.equal(await page.locator('[data-dev-tools]').count(), 0, 'no tool layer without --with-dev-tools');
-      for (const path of ['/docs', '/docs-assets/swagger-ui.css', '/docs-assets/hyprial-docs.js', '/dev-tools/tools.js']) {
+      for (const path of ['/docs', '/docs-assets/swagger-ui.css', '/docs-assets/mobe-docs.js', '/dev-tools/tools.js']) {
         const answer = await probe(gui.origin, path);
         assert.equal(answer.status, 404, `${path} must be 404 with live source and no tools`);
         assert.equal(JSON.parse(answer.body).code, 'NOT_FOUND');
@@ -119,11 +119,11 @@ for (const scenario of [
 ]) {
   test(`actual CLI live source case ${scenario.name}: ${scenario.mode === 'dev' ? 'gui dev' : 'gui --live-source'} reloads an edit on the public port`, { timeout: 300_000 }, async () => {
     if (!driverEnabled('contract-mock')) {
-      recordNotRun(`actual-cli live-source ${scenario.name}`, 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+      recordNotRun(`actual-cli live-source ${scenario.name}`, 'filtered by MOBE_ACCEPTANCE_DRIVERS');
       return;
     }
     await withSourceWorktree(async (guiHome) => {
-      await withRoot(`hyprial-gui-live-${scenario.name.toLowerCase()}-`, async (root) => {
+      await withRoot(`mobe-gui-live-${scenario.name.toLowerCase()}-`, async (root) => {
         let gui = null;
         try {
           await prepareRoot(root);
@@ -148,11 +148,11 @@ for (const scenario of [
 
 test('actual CLI live source case L-daemon: gui dev over the real daemon serves the API docs page', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli live-source L-daemon', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli live-source L-daemon', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
   await withSourceWorktree(async (guiHome) => {
-    await withRoot('hyprial-gui-live-daemon-', async (root) => {
+    await withRoot('mobe-gui-live-daemon-', async (root) => {
       let daemon = null;
       let gui = null;
       try {

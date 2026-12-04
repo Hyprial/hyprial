@@ -11,18 +11,18 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.pac.graphs.flags as flags_module
-import hyprial.daemon.impl.pac.graphs.reactor as reactor_module
-from hyprial.identity import PAC_FLAG_ALREADY_SET, PAC_FLAG_NOT_OWNER, PacError
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.storage.journal import activation_id
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+import mobe.daemon.impl.pac.graphs.flags as flags_module
+import mobe.daemon.impl.pac.graphs.reactor as reactor_module
+from mobe.identity import PAC_FLAG_ALREADY_SET, PAC_FLAG_NOT_OWNER, PacError
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.daemon.impl.pac.storage.journal import activation_id
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
 
 @pytest.fixture()
 def graph(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYPRIAL_OWNER", "owner")
+    monkeypatch.setenv("MOBE_OWNER", "owner")
     store = PacGraphStore(tmp_path / "pac-graph.sqlite3")
     gid = create_graph(store, name="join", created_by="user:owner")["graphId"]
     version = 1
@@ -221,8 +221,8 @@ def test_process_exit_mid_transaction_rolls_back(graph, boundary):
     PacReactor(store).set_flag(gid, "a", actor="user:owner")
     code = '''
 import os, sys
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.graphs.reactor import PacReactor
 r = PacReactor(PacGraphStore(sys.argv[1]))
 if sys.argv[3] == "plan":
     r._plan_set = lambda *args: os._exit(73)

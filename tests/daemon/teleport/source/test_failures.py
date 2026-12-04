@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.teleport import TeleportError
-from hyprial.daemon.impl.teleport.protocol import AbortRequest
+from mobe.daemon.impl.teleport import TeleportError
+from mobe.daemon.impl.teleport.protocol import AbortRequest
 
 from .fakes import (
     AGENT,

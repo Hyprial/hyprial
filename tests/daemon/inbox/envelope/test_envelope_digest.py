@@ -14,9 +14,9 @@ from collections.abc import Callable
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
-from hyprial.kernel import MessageClass, mint_cell_id, mint_thread_id
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
+from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 _PINNED_LEGACY_DIGEST = (
     "sha256:685df1039a1992087884254481d0432aa55aef40f48761d985e245c7f4536498"

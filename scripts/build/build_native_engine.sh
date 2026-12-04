@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Build the native actor engine (crates/) and stage it as the private
-# `hyprial._core.actors` extension inside the source tree so an editable
+# `mobe._core.actors` extension inside the source tree so an editable
 # `uv` environment imports it directly.
 #
 # This is the developer-loop helper for the actor-rustify line; the wheel
 # path stays owned by the Hatch build hook per the build/distribution ADR.
 #
-# `hyprial._core` is a PEP 420 namespace package (no __init__.py): its only
-# member is the compiled `hyprial._core.actors` (ENGINE_ABI_VERSION 1), which
+# `mobe._core` is a PEP 420 namespace package (no __init__.py): its only
+# member is the compiled `mobe._core.actors` (ENGINE_ABI_VERSION 1), which
 # keeps the module-boundary gate's five-domain mapping intact without a
 # Python file that belongs to no domain. Import contract: the adapter fails
 # closed when the extension is absent or reports a foreign ABI version; a
-# missing `hyprial._core.actors` is an error, never a fallback to the Python
+# missing `mobe._core.actors` is an error, never a fallback to the Python
 # engine.
 #
 # Usage: scripts/build/build_native_engine.sh [--debug] [--conformance] [--free-threaded]
@@ -19,7 +19,7 @@
 # --free-threaded builds a version-specific module for the uv-managed
 # free-threaded CPython 3.14t (PyO3 builds no abi3 module for free-threaded
 # interpreters) into crates/target-ft and stages it under
-# crates/target-ft/stage; that directory is the HYPRIAL_CONFORMANCE_FT_PATH of
+# crates/target-ft/stage; that directory is the MOBE_CONFORMANCE_FT_PATH of
 # the conformance case FREE-03. The editable-tree module is left untouched.
 #
 # --conformance adds the test-only `conformance-handlers` feature (spec
@@ -27,12 +27,12 @@
 # handler factories through register_native_factory. Never used for wheels.
 #
 # The default (non --free-threaded) path is `native_editable.py build` in
-# src/hyprial/shell/impl/packaging/: the same Python entry the editable build
-# hook calls in-process, so a Windows `HYPRIAL_BUILD_NATIVE=1 uv sync` needs
+# src/mobe/shell/impl/packaging/: the same Python entry the editable build
+# hook calls in-process, so a Windows `MOBE_BUILD_NATIVE=1 uv sync` needs
 # no bash (KP-135); it applies the same rustup/rustc toolchain rule as the
-# check below. It stages src/hyprial/_core/actors<suffix> (the
+# check below. It stages src/mobe/_core/actors<suffix> (the
 # interpreter's stable-ABI extension suffix: actors.abi3.so on Linux and
-# macOS, actors.pyd on Windows) and records src/hyprial/_core/actors.stamp.json
+# macOS, actors.pyd on Windows) and records src/mobe/_core/actors.stamp.json
 # (the digest of every crates/ input, the module's SHA-256, features and
 # profile) through native_engine.py. An editable build
 # (uv sync) verifies the staged module against that stamp and its
@@ -53,14 +53,14 @@ cd "${ROOT}"
 RUST_VERSION="1.93.1"
 if command -v rustup >/dev/null 2>&1; then
     if [[ "$(rustup run "${RUST_VERSION}" rustc --version 2>/dev/null || true)" != *"${RUST_VERSION}"* ]]; then
-        echo "error: Rust ${RUST_VERSION} is not available: install it with \`rustup toolchain install ${RUST_VERSION}\`, or skip the native build by leaving HYPRIAL_BUILD_NATIVE unset when running uv sync" >&2
+        echo "error: Rust ${RUST_VERSION} is not available: install it with \`rustup toolchain install ${RUST_VERSION}\`, or skip the native build by leaving MOBE_BUILD_NATIVE unset when running uv sync" >&2
         exit 1
     fi
     RUNNER=(rustup run "${RUST_VERSION}")
 else
     RUNNER=()
     if ! rustc --version 2>/dev/null | grep -q "${RUST_VERSION}"; then
-        echo "error: Rust ${RUST_VERSION} is not available: install it with \`rustup toolchain install ${RUST_VERSION}\`, or skip the native build by leaving HYPRIAL_BUILD_NATIVE unset when running uv sync" >&2
+        echo "error: Rust ${RUST_VERSION} is not available: install it with \`rustup toolchain install ${RUST_VERSION}\`, or skip the native build by leaving MOBE_BUILD_NATIVE unset when running uv sync" >&2
         exit 1
     fi
 fi
@@ -83,17 +83,17 @@ if [[ "${FREE_THREADED}" == "1" ]]; then
     FT_SUFFIX="$("${FT_PYTHON}" -c 'import sysconfig; print(sysconfig.get_config_var("EXT_SUFFIX"))')"
     PYO3_PYTHON="${FT_PYTHON}" CARGO_TARGET_DIR=crates/target-ft \
         "${RUNNER[@]+"${RUNNER[@]}"}" cargo build ${CARGO_PROFILE} --locked --manifest-path crates/Cargo.toml \
-        --features "${FEATURES}" -p hyprial-py
+        --features "${FEATURES}" -p mobe-py
     STAGE="crates/target-ft/stage"
-    mkdir -p "${STAGE}/hyprial/_core"
-    : > "${STAGE}/hyprial/__init__.py"
-    : > "${STAGE}/hyprial/_core/__init__.py"
+    mkdir -p "${STAGE}/mobe/_core"
+    : > "${STAGE}/mobe/__init__.py"
+    : > "${STAGE}/mobe/_core/__init__.py"
     FT_EXT="crates/target-ft/${PROFILE}/libactors.so"
     [[ "$(uname)" == "Darwin" ]] && FT_EXT="crates/target-ft/${PROFILE}/libactors.dylib"
-    cp "${FT_EXT}" "${STAGE}/hyprial/_core/actors${FT_SUFFIX}"
-    echo "staged ${STAGE}/hyprial/_core/actors${FT_SUFFIX}"
-    echo "HYPRIAL_CONFORMANCE_FT_PYTHON=${FT_PYTHON}"
-    echo "HYPRIAL_CONFORMANCE_FT_PATH=$(pwd)/${STAGE}"
+    cp "${FT_EXT}" "${STAGE}/mobe/_core/actors${FT_SUFFIX}"
+    echo "staged ${STAGE}/mobe/_core/actors${FT_SUFFIX}"
+    echo "MOBE_CONFORMANCE_FT_PYTHON=${FT_PYTHON}"
+    echo "MOBE_CONFORMANCE_FT_PATH=$(pwd)/${STAGE}"
     exit 0
 fi
 
@@ -111,5 +111,5 @@ fi
 BUILD_ARGS=()
 [[ "${PROFILE}" == "debug" ]] && BUILD_ARGS+=(--debug)
 [[ "${FEATURES}" == *conformance-handlers* ]] && BUILD_ARGS+=(--conformance)
-uv run --no-project --python 3.12 python src/hyprial/shell/impl/packaging/native_editable.py \
+uv run --no-project --python 3.12 python src/mobe/shell/impl/packaging/native_editable.py \
     build "${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}"

@@ -8,7 +8,7 @@ import stat
 
 import pytest
 
-from hyprial.shell.impl.request_http.config import (
+from mobe.shell.impl.request_http.config import (
     ConfigFailure,
     RuntimeLock,
     load_config,

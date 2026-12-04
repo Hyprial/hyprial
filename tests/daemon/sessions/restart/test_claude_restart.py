@@ -25,9 +25,9 @@ import pytest
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import (
     IsolatedHarness,
 )
-from tests.support.runtime._tmp import hyprial_test_tmp_root
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk
-from hyprial.kernel import secure_private_directory
+from tests.support.runtime._tmp import mobe_test_tmp_root
+import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk
+from mobe.kernel import secure_private_directory
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -48,7 +48,7 @@ def _wait_ready(home: Path, count: int = 1) -> dict[str, object]:
 
 @pytest.fixture
 def restart_home():
-    with tempfile.TemporaryDirectory(prefix="cc-resume-", dir=hyprial_test_tmp_root()) as root:
+    with tempfile.TemporaryDirectory(prefix="cc-resume-", dir=mobe_test_tmp_root()) as root:
         path = Path(root).resolve()
         secure_private_directory(path, create=True)
         yield path
@@ -66,7 +66,7 @@ def test_restart_before_periodic_sync_resumes_established_native_ref(
     work.mkdir()
     capture = tmp_path / "options.jsonl"
     bootstrap = tmp_path / "worker.py"
-    sdk_site = os.environ.get("HYPRIAL_TEST_CLAUDE_SDK_SITE")
+    sdk_site = os.environ.get("MOBE_TEST_CLAUDE_SDK_SITE")
     setup = ""
     if sdk_site:
         cli = tmp_path / "claude-test"
@@ -77,9 +77,9 @@ def test_restart_before_periodic_sync_resumes_established_native_ref(
         cli.chmod(0o700)
         setup = (
             f"sys.path.insert(0, {sdk_site!r})\n"
-            f"os.environ['HYPRIAL_CLAUDE_EXECUTABLE'] = {str(cli)!r}\n"
-            f"os.environ['HYPRIAL_TEST_CLAUDE_ARGV_LOG'] = {str(tmp_path / 'argv.jsonl')!r}\n"
-            f"os.environ['HYPRIAL_TEST_CLAUDE_SESSIONS'] = {str(tmp_path / 'native-sessions')!r}\n"
+            f"os.environ['MOBE_CLAUDE_EXECUTABLE'] = {str(cli)!r}\n"
+            f"os.environ['MOBE_TEST_CLAUDE_ARGV_LOG'] = {str(tmp_path / 'argv.jsonl')!r}\n"
+            f"os.environ['MOBE_TEST_CLAUDE_SESSIONS'] = {str(tmp_path / 'native-sessions')!r}\n"
         )
     target = (
         Path(agent_sdk.__file__).with_name("_agent_sdk_worker.py")
@@ -88,21 +88,21 @@ def test_restart_before_periodic_sync_resumes_established_native_ref(
     bootstrap.write_text(
         "import json, os, runpy, sys\n"
         f"with open({str(capture)!r}, 'a') as stream:\n"
-        "    stream.write(os.environ['HYPRIAL_AGENT_SDK_OPTIONS'] + '\\n')\n"
+        "    stream.write(os.environ['MOBE_AGENT_SDK_OPTIONS'] + '\\n')\n"
         + setup
         + f"runpy.run_path({str(target)!r}, run_name='__main__')\n"
     )
     harness.environment.update(
         HOME=str(os_home),
-        HYPRIAL_BUNDLED_SDK_BOOTSTRAP=str(bootstrap),
+        MOBE_BUNDLED_SDK_BOOTSTRAP=str(bootstrap),
         UV_CACHE_DIR=str(tmp_path / "uv-cache"),
     )
     command = [
         sys.executable,
         "-c",
-        "from hyprial.daemon.impl.runtime.reconcile import _BridgeReconcileMixin; "
+        "from mobe.daemon.impl.runtime.reconcile import _BridgeReconcileMixin; "
         "_BridgeReconcileMixin._sync_harness_session_refs = lambda self: None; "
-        "from hyprial.cli import main; main()",
+        "from mobe.cli import main; main()",
         "daemon",
         "run",
     ]
@@ -183,14 +183,14 @@ def test_missing_resume_target_exits_nonzero_with_target_id(tmp_path: Path, p2: 
         "PATH": "/usr/bin:/bin",
         "HOME": str(tmp_path),
         "PYTHONPATH": str(tmp_path),
-        "HYPRIAL_AGENT_SDK_OPTIONS": json.dumps({"resume": missing}),
-        **({"HYPRIAL_AGENT_SDK_RUNTIME_CONTEXT_MODE": "agent-home-p2"} if p2 else {}),
+        "MOBE_AGENT_SDK_OPTIONS": json.dumps({"resume": missing}),
+        **({"MOBE_AGENT_SDK_RUNTIME_CONTEXT_MODE": "agent-home-p2"} if p2 else {}),
     }
     if "SYSTEMROOT" in os.environ:
         environment["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
     worker = Path(agent_sdk.__file__).with_name("_agent_sdk_worker.py")
     command = [sys.executable, str(worker)]
-    sdk_site = os.environ.get("HYPRIAL_TEST_CLAUDE_SDK_SITE")
+    sdk_site = os.environ.get("MOBE_TEST_CLAUDE_SDK_SITE")
     if sdk_site:
         cli = tmp_path / "claude-test"
         cli.write_text(
@@ -199,9 +199,9 @@ def test_missing_resume_target_exits_nonzero_with_target_id(tmp_path: Path, p2: 
         )
         cli.chmod(0o700)
         environment.update(
-            HYPRIAL_CLAUDE_EXECUTABLE=str(cli),
-            HYPRIAL_TEST_CLAUDE_ARGV_LOG=str(tmp_path / "argv.jsonl"),
-            HYPRIAL_TEST_CLAUDE_SESSIONS=str(tmp_path / "native-sessions"),
+            MOBE_CLAUDE_EXECUTABLE=str(cli),
+            MOBE_TEST_CLAUDE_ARGV_LOG=str(tmp_path / "argv.jsonl"),
+            MOBE_TEST_CLAUDE_SESSIONS=str(tmp_path / "native-sessions"),
         )
         command = [
             sys.executable, "-I", "-S", "-c",

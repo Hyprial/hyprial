@@ -1,4 +1,4 @@
-"""``hyprial user provider list|logout``: exact IPC params and logout confirmation.
+"""``mobe user provider list|logout``: exact IPC params and logout confirmation.
 
 Contract §6: logout without --yes lists the affected agents on stderr and asks;
 non-interactive and --json callers must pass --yes.

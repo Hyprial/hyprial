@@ -1,7 +1,7 @@
 """Run scripts/build/setup-macos-signing-identity.sh against fake host tools.
 
 The script takes every tool from ``/usr/bin:/bin:/usr/sbin:/sbin`` unless the
-test-only variable ``HYPRIAL_SIGNING_SETUP_TOOL_PATH`` names a PATH to use
+test-only variable ``MOBE_SIGNING_SETUP_TOOL_PATH`` names a PATH to use
 instead. These helpers build that PATH from scratch: one fake written in
 Python (``security``, ``openssl``, ``xcrun``, ``codesign``, ``curl``,
 ``uname``) plus links to the few real utilities the script needs, so no tool
@@ -313,7 +313,7 @@ class Host:
             "HOME": str(self.home),
             "LANG": "C",
             "TMPDIR": str(tmp_path),
-            "HYPRIAL_SIGNING_SETUP_TOOL_PATH": str(self.bin),
+            "MOBE_SIGNING_SETUP_TOOL_PATH": str(self.bin),
             "FAKE_STATE": str(self.state),
             "FAKE_KC_PASSWORD": password,
             "FAKE_PIN": PIN,

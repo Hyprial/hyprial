@@ -2,7 +2,7 @@
 
 Owner decision 2026-11-21 (the product has no read-only query): before
 ``service.stop``, with ``--gui``, the installed CLI's
-``hyprial gui --no-open --json --port 0 --stdin-stop`` is started against the
+``mobe gui --no-open --json --port 0 --stdin-stop`` is started against the
 target home and stopped at once.  Everything runs through the fake runner, the
 fake child (``probe_overrides`` describe the probe child) and the fake clock.
 
@@ -80,7 +80,7 @@ def test_a_busy_runtime_refuses_before_the_stop(
 def test_a_free_runtime_lets_the_upgrade_proceed_to_the_gui_check(
     tmp_path: Path, listener: Listener, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_GUI_LAUNCH_TTL_MS", "86400000")
+    monkeypatch.setenv("MOBE_GUI_LAUNCH_TTL_MS", "86400000")
     instance, runner = build(tmp_path, listener.port, ["--gui", "--gui-hold-minutes", "5"])
 
     rc = instance.run_apply()
@@ -103,7 +103,7 @@ def test_a_free_runtime_lets_the_upgrade_proceed_to_the_gui_check(
     assert spawn["argv"][spawn["argv"].index("--port") + 1] == "0"
     for flag in ("--stdin-stop", "--no-open", "--json"):
         assert flag in spawn["argv"]
-    assert "HYPRIAL_GUI_LAUNCH_TTL_MS" not in spawn["env"]
+    assert "MOBE_GUI_LAUNCH_TTL_MS" not in spawn["env"]
     assert spawn["stderr"].name == f"gui-probe-{WALL}.err.log"
     assert len(runner.gui_spawns()) == 1
 
@@ -160,7 +160,7 @@ NO_ANSWER = {
         "exit_after_record_code": 1,
     },
     "invalid-record": {"record_overrides": {"backend_owned": True}},
-    "not-json": {"raw_record": "Usage: hyprial gui [OPTIONS]"},
+    "not-json": {"raw_record": "Usage: mobe gui [OPTIONS]"},
     "no-record-in-time": {"write_record": False},
     "cannot-spawn": {"spawn_error": FileNotFoundError(2, "No such file or directory")},
 }

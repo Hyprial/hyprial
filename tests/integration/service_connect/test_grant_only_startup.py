@@ -17,14 +17,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.netendpoints import services as services_module
-from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_connect import manager as manager_module
-from hyprial.identity import DeviceRecord, write_device_record
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.netendpoints import services as services_module
+from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.service_connect import manager as manager_module
+from mobe.identity import DeviceRecord, write_device_record
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _daemon_dependencies
 from tests.daemon.service_connect.support import FakeController, write_access
 from tests.daemon.service_grants.consumer.support import PORT, as_author, device_row
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
@@ -70,7 +70,7 @@ def _application(tmp_path: Path) -> tuple[DaemonApplication, FakeController]:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="grant-only-startup",
-        hyprial_home=home,
+        mobe_home=home,
         owner="bob",
         forwarding_discovery=ForwardingEndpoints(controller, slots=lambda: ()),
         **_daemon_dependencies(),
@@ -106,7 +106,7 @@ def _scheduler_threads() -> list[threading.Thread]:
 
 
 def _access_record(app: DaemonApplication) -> Path:
-    return app.hyprial_home / "state" / "tailcat" / "service-access.json"
+    return app.mobe_home / "state" / "tailcat" / "service-access.json"
 
 
 def test_a_grant_only_recipient_starts_service_connect_at_startup(tmp_path: Path) -> None:
@@ -289,7 +289,7 @@ def test_the_startup_grant_check_stays_cheap_as_grants_accumulate(tmp_path: Path
         started = time.monotonic()
         answer = services_module.has_effective_grant(
             orgfs=app._require_orgfs_runtime().facade,
-            home=app.hyprial_home,
+            home=app.mobe_home,
             owner="bob",
             device_id="device-b",
         )

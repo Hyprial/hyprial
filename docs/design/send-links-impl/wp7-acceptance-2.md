@@ -9,8 +9,8 @@
 1b 回收排干 PASS：test_r3_reclaim_drain_then_old_completed_yields_no_notice，先 ack 再喂旧 turn.completed，system_notices 为空、open_requests_by_sender 为 {}。
 1c owner 请求 PASS：test_r3_owner_request_is_reminded_without_a_link_file，user:wp7-owner 的请求在 I1、I2 两条路径都返回 o1，字段与 notice 均生成。
 1d LINK_* 保真 BLOCKED-on-WP2/WP4：blocked.txt 写明未来测试名 test_d5_open_requests_field_preserves_hold_result[LINK_*] 与断言。核实确属阻塞：grep -rn admit_send src 仅命中 links/ports.py:143，send 路径无 gate 注入点，本分支产不出任何 hold。
-2 BLOCKED/UNKNOWN 清单 PASS：blocked.txt 含 W1 投影 BLOCKED-on-WP3-A（grep bodyBytes src/hyprial/daemon 无 pending.list 投影）、interactive turn 上报 BLOCKED-on-WP5、1d BLOCKED-on-WP2/WP4、R3 分区副本、UNKNOWN 项。
-3 grep 如实 PASS：grep -rn "hyprial.biz" src/hyprial/daemon 仅输出 application/ports.py:3（base 既有），与 gates.txt 返工段一致。
+2 BLOCKED/UNKNOWN 清单 PASS：blocked.txt 含 W1 投影 BLOCKED-on-WP3-A（grep bodyBytes src/mobe/daemon 无 pending.list 投影）、interactive turn 上报 BLOCKED-on-WP5、1d BLOCKED-on-WP2/WP4、R3 分区副本、UNKNOWN 项。
+3 grep 如实 PASS：grep -rn "mobe.biz" src/mobe/daemon 仅输出 application/ports.py:3（base 既有），与 gates.txt 返工段一致。
 建议 _completed 重放 PASS：每 actor 记 (source, seq) 高水位，旧事件记 reply_reminder.stale_replay 并返回，finally 只在非重放时推进。红绿已实测：39927b151 的测试对 0865f3459 代码 6 failed（2 个 stale replay 断言失败，4 个 now_ms TypeError），HEAD 43 passed。
 建议 now_ms PASS：reply_reminders.py 签名与 send.py 调用均已删除，红绿同上。
 建议 A2 边界 PASS：test_a2_window_edges_recipient_and_id_dedup（等于 end 计入、晚于 end 不计、他人 recipient 不计、I1/I2 去重）与 test_a2_first_fetch_stamp_is_not_rewritten。

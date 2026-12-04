@@ -6,7 +6,7 @@
 ## 1. 总体结构
 
 ```text
-shell   hyprial login / org create|invite|execute|network / desktop_network
+shell   mobe login / org create|invite|execute|network / desktop_network
           │  只做编排，不复制身份、目录或 ready 的判定
 daemon  network/tailcat/   边车安装、进程监督、v3 客户端
         forwarding/        沿用现有 supervisor/controller，协议改为 v3
@@ -15,21 +15,21 @@ daemon  network/tailcat/   边车安装、进程监督、v3 客户端
 identity device/           设备 key（文件位置、公钥、代次）、设备记录
         org_directory/     组织目录与邀请的语义模型（纯模型 + 存储端口，不 import daemon）
 kernel  基础类型（不变）
-Go      sidecar/hyprial-tailcat   Tailcat 引擎 + stdio JSON v3；不是用户或组织权威
+Go      sidecar/mobe-tailcat   Tailcat 引擎 + stdio JSON v3；不是用户或组织权威
 ```
 
 依赖方向保持 kernel → identity → daemon → biz → shell。identity 定义目录模型和存储端口（Protocol），daemon 提供基于 OrgFS 的实现，由组合根注入。
 
 ## 2. 基本流程（本轮要跑通）
 
-1. `hyprial login`：只走 auth.hyprial.com（现有身份流程保留），去掉边车安装和 Headscale join。登录成功后确保本机设备 key 存在（`hyprial-tailcat genkey`），并写出设备记录。
-2. daemon 启动：forwarding supervisor 启动 `hyprial-tailcat forward`，发送 `up`（key 文件、allow 集、入站目标 = 本机 Zenoh 监听）。边车把本机 Tailcat 地址写入 0600 文件；daemon 把本机设备记录（含地址引用）发布到所属组织的目录。
-3. `hyprial org create <org>`：Casdoor 建组（尽力而为，失败只警告，`LAX`），建立该组织的 OrgFS 空间和目录文档，写入本机设备。
-4. `hyprial org invite <org>`：生成邀请链接，内容为 orgId、邀请者设备 id、邀请者 Tailcat 地址、一次性 token、引导 workflow 及其 sha256；在目录中登记待处理邀请；邀请窗口内 owner 边车 `allowAny=true`（`LAX`）。
-5. `hyprial org join <link>`（原 `org execute`，已并入 `join`）：解析链接 → 校验来源（本轮只核对链接内 sha 与 token 格式，`LAX`）→ 依次执行声明式引导步骤：`connect-inviter`（map-peer）→ `join-org`（经 Zenoh 向邀请者 daemon 发送加入请求，邀请者写入目录）→ `sync-directory` → `connect-members`。
-6. `hyprial org network [<org>]`：分三栏展示目录成员/设备、本机 mapped peers、边车 status，并标明各自的数据来源。
+1. `mobe login`：只走 auth.hyprial.com（现有身份流程保留），去掉边车安装和 Headscale join。登录成功后确保本机设备 key 存在（`mobe-tailcat genkey`），并写出设备记录。
+2. daemon 启动：forwarding supervisor 启动 `mobe-tailcat forward`，发送 `up`（key 文件、allow 集、入站目标 = 本机 Zenoh 监听）。边车把本机 Tailcat 地址写入 0600 文件；daemon 把本机设备记录（含地址引用）发布到所属组织的目录。
+3. `mobe org create <org>`：Casdoor 建组（尽力而为，失败只警告，`LAX`），建立该组织的 OrgFS 空间和目录文档，写入本机设备。
+4. `mobe org invite <org>`：生成邀请链接，内容为 orgId、邀请者设备 id、邀请者 Tailcat 地址、一次性 token、引导 workflow 及其 sha256；在目录中登记待处理邀请；邀请窗口内 owner 边车 `allowAny=true`（`LAX`）。
+5. `mobe org join <link>`（原 `org execute`，已并入 `join`）：解析链接 → 校验来源（本轮只核对链接内 sha 与 token 格式，`LAX`）→ 依次执行声明式引导步骤：`connect-inviter`（map-peer）→ `join-org`（经 Zenoh 向邀请者 daemon 发送加入请求，邀请者写入目录）→ `sync-directory` → `connect-members`。
+6. `mobe org network [<org>]`：分三栏展示目录成员/设备、本机 mapped peers、边车 status，并标明各自的数据来源。
 
-## 3. 边车协议 v3（`sidecar/hyprial-tailcat`）
+## 3. 边车协议 v3（`sidecar/mobe-tailcat`）
 
 ### 3.1 子命令
 
@@ -99,7 +99,7 @@ stdin 到达边车，所有 observation、事件和诊断都不得携带 address
 
 ## 4. Python 实施规格（冻结接口，供并行 worker 对齐）
 
-路径相对 `src/hyprial/`。标 `LAX` 的地方是本轮的宽松实现，必须在代码注释中写 `# LAX(tailnet-cutover):` 并说明正式做法。
+路径相对 `src/mobe/`。标 `LAX` 的地方是本轮的宽松实现，必须在代码注释中写 `# LAX(tailnet-cutover):` 并说明正式做法。
 
 ### 4.1 identity 域（W-B）
 
@@ -170,7 +170,7 @@ class InviteLink:
     token: str              # secrets.token_urlsafe(24)
     workflow_yaml: str; workflow_sha256: str
     expires_at: str
-INVITE_SCHEME = "hyprial-invite:v1:"
+INVITE_SCHEME = "mobe-invite:v1:"
 def encode_invite(link: InviteLink) -> str          # scheme + base64url(json)，无 padding
 def decode_invite(text: str) -> InviteLink          # 校验 scheme、字段、sha256(workflow_yaml)==workflow_sha256、未过期
                                                     # LAX：不验签名；正式实现需要管理员设备签名
@@ -183,21 +183,21 @@ class InviteError(ValueError): code: str            # INVITE_MALFORMED / INVITE_
 新增 `daemon/impl/network/tailcat/`；删除 `network/tsnet_join.py`、`network/tsnet_sidecar.py`。
 ```python
 TAILCAT_COMMIT = "b4dc28e8aa8936f0a90a41ad8293a64e3d6b645f"
-SIDECAR_BINARY_NAME = "hyprial-tailcat"
-BINARY_ENV = "HYPRIAL_TAILCAT_BINARY"              # 显式路径，优先级最高
+SIDECAR_BINARY_NAME = "mobe-tailcat"
+BINARY_ENV = "MOBE_TAILCAT_BINARY"              # 显式路径，优先级最高
 class TailcatSidecarError(RuntimeError): code: str  # SIDECAR_MISSING / SIDECAR_INVALID / KEYGEN_FAILED
-def sidecar_binary_path(home: Path) -> Path         # $HYPRIAL_HOME/bin/hyprial-tailcat
+def sidecar_binary_path(home: Path) -> Path         # $MOBE_HOME/bin/mobe-tailcat
 def locate_tailcat_sidecar(home: Path, environ=None) -> Path      # env > home/bin；不存在则抛 SIDECAR_MISSING
 def verify_tailcat_sidecar(home: Path, environ=None) -> dict       # 运行 `version`，核对 tailcat == TAILCAT_COMMIT
 def ensure_device_key(home: Path, *, owner: str, device_id: str, environ=None) -> DeviceRecord
     # 运行 `genkey --out <device_key_path>`：退出码 0（新建）或 3（已存在）都从 stdout 读取公钥；随后写 DeviceRecord 并返回
 ```
-- 安装：本轮不实现下载。`hyprial-tailcat` 由 `go build` 产出后放入 `$HYPRIAL_HOME/bin`，或用 `HYPRIAL_TAILCAT_BINARY` 指定（`LAX`）。发布与 CI 走 integration-request。
+- 安装：本轮不实现下载。`mobe-tailcat` 由 `go build` 产出后放入 `$MOBE_HOME/bin`，或用 `MOBE_TAILCAT_BINARY` 指定（`LAX`）。发布与 CI 走 integration-request。
 - forwarding 改用 v3：
   - `forwarding/policy.py`：`FORWARD_PROTOCOL_VERSION = 3`；exposure 的 Python 侧 `"none"` 在线上写成 `""`。
   - `forwarding/controller.py`：`up` 校验改为 v3 字段；hello capabilities 用 v3 集合；`map_peer(peer, address)`；`whois` 改为 `peer_key(addr) -> {"addr","found","key"}`；新增 `allow(keys, allow_any)`；`status` 的 peers 为 `[{peer, localPort}]`。
   - `forwarding/supervisor.py`：同步改名（`whois` → `peer_key`），新增 `allow` 透传。
-  - `forwarding_config.py`：`daemon_forwarding_environment` 生成 v3 `up`，内容为 `keyFile=device_key_path`、`allow=[]`、`allowAny=True`（`LAX`：引导期全放行；正式实现由目录生成 allow 集）、`addressFile=address_path`、`inboundTarget`、`peerPort`；可选 `HYPRIAL_TAILCAT_DERP` 环境变量（JSON），透传为 `up.derp`，供测试使用本地中继。资格判定从「已 tsnet join」改为「设备 key 与 DeviceRecord 存在且边车可定位」。
+  - `forwarding_config.py`：`daemon_forwarding_environment` 生成 v3 `up`，内容为 `keyFile=device_key_path`、`allow=[]`、`allowAny=True`（`LAX`：引导期全放行；正式实现由目录生成 allow 集）、`addressFile=address_path`、`inboundTarget`、`peerPort`；可选 `MOBE_TAILCAT_DERP` 环境变量（JSON），透传为 `up.derp`，供测试使用本地中继。资格判定从「已 tsnet join」改为「设备 key 与 DeviceRecord 存在且边车可定位」。
 - `bootstrap/discovery.py`：删除 `TailscaleEndpoints`、`local_tailnet_endpoint`、`tailnet_status_projection`。`ForwardingEndpoints` 新增参数 `directory: Callable[[], Mapping[str, str]]`（deviceId → address，已排除本机），对缺失项调用 `map_peer(peer, address)`，对过期项调用 `unmap`。
 - `application/netendpoints/endpoints.py`：去掉宿主 tailscale 发现和 tailnet listen 推导；directory 回调由 W-D 的目录读取函数提供（经 `self._tailcat_directory_peers()`，W-C 先实现为返回 `{}` 的方法，W-D 接线）。
 - `network/peer_reachability.py`：删除 tailnet status 投影；保留 `tcp_probe`。
@@ -251,46 +251,46 @@ def ensure_device_key(home: Path, *, owner: str, device_id: str, environ=None) -
 
 ### 5.1 链接格式（三种形式，同一个 payload）
 
-`<payload>` = base64url(JSON(InviteLink))，无 padding；也就是 §4.1 中 `encode_invite` 去掉 `hyprial-invite:v1:` 前缀后的部分。
+`<payload>` = base64url(JSON(InviteLink))，无 padding；也就是 §4.1 中 `encode_invite` 去掉 `mobe-invite:v1:` 前缀后的部分。
 
 | 形式 | 示例 | 用途 |
 |---|---|---|
 | https（主形式） | `https://<INVITE_HOST>/join#v1.<payload>` | 聊天应用中可点击；落地页；手机和电脑都能用 |
-| deep-link | `hyprial://join#v1.<payload>` | 本机装有 Desktop 时由落地页跳转，或直接点击 |
-| 裸 token | `hyprial-invite:v1:<payload>` | 复制粘贴、脚本 |
+| deep-link | `mobe://join#v1.<payload>` | 本机装有 Desktop 时由落地页跳转，或直接点击 |
+| 裸 token | `mobe-invite:v1:<payload>` | 复制粘贴、脚本 |
 
 - payload 只放在 `#` fragment 中，浏览器不会把它发给服务器，所以落地页只需静态托管。
 - `decode_invite` 接受以上三种形式。
-- `hyprial org invite` 默认输出 https 形式和一行可复制的 `hyprial org join '<链接>'`。
+- `mobe org invite` 默认输出 https 形式和一行可复制的 `mobe org join '<链接>'`。
 - `<INVITE_HOST>` 来自 profile 字段 `inviteBaseUrl`，默认值为 `https://hyprial.ai`（运维已上线落地页，2026-10-03 起替换原占位符）。
 
 ### 5.2 两条接受路径
 
 ```text
-路径 1（直接）：在装有 hyprial 的设备上执行 `hyprial org join '<链接>'`，或经 Desktop deep-link 触发
+路径 1（直接）：在装有 mobe 的设备上执行 `mobe org join '<链接>'`，或经 Desktop deep-link 触发
               → 本机 daemon 直接执行引导步骤
 
 路径 2（账号绑定，主路径）：任意设备、任意浏览器打开 https 链接
-  → 落地页用 Hyprial 账号登录（auth.hyprial.com，OIDC + PKCE）
+  → 落地页用 mobe 账号登录（auth.hyprial.com，OIDC + PKCE）
   → 点击「接受」→ 页面 JS 用该用户自己的 token，把邀请写入其 Casdoor 用户属性
-     `hyprialInvites`（JSON 数组，元素为 {payload, acceptedAt}）
+     `mobeInvites`（JSON 数组，元素为 {payload, acceptedAt}）
   → 该用户已登录的设备拾取后自动加入（或提示确认）
 ```
 
 ### 5.3 设备侧拾取（本轮实现客户端，页面由运维实现）
 
 - **由 shell 执行，不由 daemon 执行**：daemon 不读取 `secrets/login.json`（T11 不变量）。
-- 新命令 `hyprial org pending [--accept-all]`：
+- 新命令 `mobe org pending [--accept-all]`：
   1. 用 `refresh_access_token` 换取 access token；
-  2. 调用 Casdoor `get-account` 读取 `hyprialInvites`；
+  2. 调用 Casdoor `get-account` 读取 `mobeInvites`；
   3. 向本机 daemon 查询 `org.list`，得到本机已加入的组织（按 `spaceId`）和主动退出过的组织（`leftOrgs`）；
   4. 跳过本机已加入或主动退出过的组织，其余邀请逐个执行与 `org join` 相同的步骤。
 - **CLI 只读 Casdoor，不写**（Allen 2026-10-04 裁决，取代原来的 `consumedBy` 写回）：
   - 账号属性只记录用户意图，即「我在落地页接受了这个邀请」，唯一的写入方是落地页；
   - 「本设备是否已处理」是设备事实，由本机组织状态和 OrgFS 目录表达；
-  - 主动退出过的组织不会被旧邀请自动拉回，只有显式执行 `hyprial org join` 才会重新加入，并清除退出记录；
+  - 主动退出过的组织不会被旧邀请自动拉回，只有显式执行 `mobe org join` 才会重新加入，并清除退出记录；
   - 实测表明，真实部署也拒绝 CLI 客户端改写该属性。
-- `hyprial login` 成功后自动执行一次 `org pending`。Desktop 可以定时调用（补丁中注明）。
+- `mobe login` 成功后自动执行一次 `org pending`。Desktop 可以定时调用（补丁中注明）。
 - 验收（2026-10-04 实测，真实账号、真实落地页）：网页接受 → `org pending --accept-all` 加入：PASS。证据见 `docs/evidence/tailnet-cutover-2026-10-03/verification/landing-page-invite.md`。
 
 ### 5.4 后续项（不在本轮）

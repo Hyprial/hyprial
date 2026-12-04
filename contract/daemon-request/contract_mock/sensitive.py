@@ -65,7 +65,7 @@ def _is_sensitive(key: str) -> bool:
 def _check_string(value: str, path: str, findings: list[str]) -> None:
     if value.startswith(_CREDENTIAL_PREFIXES):
         findings.append(f"{path}: looks like a credential prefix")
-    if "/Users/" in value or "HYPRIAL_HOME" in value or "~/." in value:
+    if "/Users/" in value or "MOBE_HOME" in value or "~/." in value:
         findings.append(f"{path}: absolute user-home path is not allowed")
     if (
         _LONG_BASE64.fullmatch(value)

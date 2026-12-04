@@ -1,7 +1,7 @@
 /**
  * Decision record (WP1 composition root, 2026-11-09; deep modules 2026-11-10):
 - The entry is the only token-aware file, and it carries no mock code: the
-  `__HYPRIAL_DEV_PREVIEW__` and `__HYPRIAL_PARITY__` branches dynamically
+  `__MOBE_DEV_PREVIEW__` and `__MOBE_PARITY__` branches dynamically
   import `dev/parity-composition`, which owns the scenario URL contract, the
   mock kit and both mock entry renderers. With both tokens false the formal
   `dist` runs the same-origin backend composition only, and the dynamic
@@ -9,9 +9,9 @@
   scenario data are all DCE'd out of the release artifact (verified by the
   production copy gate). The dynamic dev import is the single built-in
   exception of the import-boundary gate.
-- Build shapes: `__HYPRIAL_DEV_PREVIEW__` mounts the development preview
+- Build shapes: `__MOBE_DEV_PREVIEW__` mounts the development preview
   (product tree in `#root`, floating tools portal outside it) around the same
-  `App`; `__HYPRIAL_PARITY__` builds the separate `dist-parity` TEST artifact
+  `App`; `__MOBE_PARITY__` builds the separate `dist-parity` TEST artifact
   with exactly the same mock composition and no development tooling. The
   parity artifact registers the chat mock port like the development entry;
   the formal artifact gate scans only the formal `dist`.
@@ -35,12 +35,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { Button, LoadingState } from './components/primitives';
-import brandMark from './assets/brand/hyprial-mark.svg';
+import brandMark from './assets/brand/mobe-mark.svg';
 import { BrowserBootstrapError, connectBrowserBackend, watchBrowserSession, type BrowserBackendBootstrap, type BackendTransition } from './app/backend';
 import type { GuiPage } from './state/gui-view-model';
 
 /** Declared by the build (vite define, dev tooling group); module-local on purpose. */
-declare const __HYPRIAL_PARITY__: boolean;
+declare const __MOBE_PARITY__: boolean;
 
 import './styles/tokens.css';
 import './styles/app.css';
@@ -66,14 +66,14 @@ function BootstrapUnavailable({ error }: { readonly error: unknown }) {
       data-page="bootstrap-unavailable"
       aria-labelledby="bootstrap-title"
     >
-      <img className="bootstrap-card__mark" src={brandMark} alt="Hyprial" />
+      <img className="bootstrap-card__mark" src={brandMark} alt="mobe" />
       <h1 className="bootstrap-card__title" id="bootstrap-title">
         {recoveryTimeout ? '本机服务连接超时' : '这个页面不能直接打开'}
       </h1>
       <p className="bootstrap-card__body" role="alert">
         {recoveryTimeout
-          ? '请重新检查；若仍未恢复，请重新打开 Hyprial。'
-          : '请从 Hyprial 桌面应用或启动器打开界面，以连接本机服务。打开后，如果此页面仍未恢复，请点击“重新检查”。'}
+          ? '请重新检查；若仍未恢复，请重新打开 mobe。'
+          : '请从 mobe 桌面应用或启动器打开界面，以连接本机服务。打开后，如果此页面仍未恢复，请点击“重新检查”。'}
       </p>
       <Button variant="primary" className="bootstrap-primary-layout" onClick={() => window.location.reload()}>
         重新检查
@@ -89,20 +89,20 @@ function BootstrapTransition({ reason }: { readonly reason: BackendTransition })
   const title = reason === 'logout' ? '正在退出本机登录'
     : reason === 'initialize' ? '正在启动本机服务' : '正在连接本机服务';
   return <main className="app app-first-run bootstrap-page bootstrap-transition">
-    <section className="bootstrap-card bootstrap-transition__card" aria-label="Hyprial" data-page="bootstrap-transition">
-      <img className="bootstrap-card__mark" src={brandMark} alt="Hyprial" />
+    <section className="bootstrap-card bootstrap-transition__card" aria-label="mobe" data-page="bootstrap-transition">
+      <img className="bootstrap-card__mark" src={brandMark} alt="mobe" />
       <LoadingState title={title} className="bootstrap-transition__status" />
     </section>
   </main>;
 }
 
 async function renderApp(): Promise<void> {
-  if (__HYPRIAL_DEV_PREVIEW__) {
+  if (__MOBE_DEV_PREVIEW__) {
     const { renderDevEntry } = await import('./dev/parity-composition');
     await renderDevEntry(root);
     return;
   }
-  if (__HYPRIAL_PARITY__) {
+  if (__MOBE_PARITY__) {
     const { renderParityEntry } = await import('./dev/parity-composition');
     await renderParityEntry(root);
     return;

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import RequestPortError
+from mobe.kernel import RequestPortError
 from tests.daemon.delivery.message.test_message_history import SESSION, harness as harness
 from tests.support.actor_hosts import new_actor_host
 
@@ -203,8 +203,8 @@ def test_ordinary_accepted_send_never_uses_lookup():
 def test_real_admitted_inbox_command_is_looked_up_without_resubmission(harness):
     import threading
 
-    from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-    from hyprial.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
+    from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+    from mobe.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
 
     scenario = helper()
     entered = threading.Event()

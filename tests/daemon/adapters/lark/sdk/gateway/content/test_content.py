@@ -4,8 +4,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway, normalize_sdk_event
-from hyprial.daemon.impl.adapters.lark.contracts.messages import VisibleAttachmentLabel, VisibleLinkLabel, VisibleMessage, VisibleParagraph, VisibleHeading, VisiblePlaceholder, VisibleText, _card_message, _post_message, _render_message, _visible_message_for_content, normalize_lark_message_content
+from mobe.daemon.impl.adapters.lark import LarkSdkGateway, normalize_sdk_event
+from mobe.daemon.impl.adapters.lark.contracts.messages import VisibleAttachmentLabel, VisibleLinkLabel, VisibleMessage, VisibleParagraph, VisibleHeading, VisiblePlaceholder, VisibleText, _card_message, _post_message, _render_message, _visible_message_for_content, normalize_lark_message_content
 
 from ..support import (
     FIXTURES,

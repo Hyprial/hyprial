@@ -3,160 +3,160 @@
   "status": "review-proposals-only; does not modify CI manifests",
   "existingExceptions": [
     {
-      "path": "src/hyprial/shell/impl/cli/commands/adapter/admin.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/adapter/admin.py",
+      "module": "mobe.daemon",
       "symbol": "downgrade_adapter_state_result",
       "count": 1,
       "category": "offline-maintenance",
       "condition": "adapter downgrade-state; offline direct state rollback while the daemon ownership fence is held; result boundary maps the public refusal (no preview/commit)"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/claude.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "module": "mobe.daemon",
       "symbol": "validate_legacy_claude_auth",
       "count": 1,
       "category": "bootstrap",
       "condition": "legacy PTY launch admits only the auth sources this launch already has; no new secret transport is opened"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/claude.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "module": "mobe.kernel",
       "symbol": "Logger",
       "count": 1,
       "category": "bootstrap",
       "condition": "single launch-path credential-source telemetry helper shared by both runtime modes; never a transport"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
-      "module": "hyprial.identity",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "module": "mobe.identity",
       "symbol": "PAC_PRINCIPAL_UNVERIFIED",
       "count": 1,
       "category": "protocol",
       "condition": "identity error vocabulary used by the worker-binding refusal mapping"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
-      "module": "hyprial.identity",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "module": "mobe.identity",
       "symbol": "PacError",
       "count": 1,
       "category": "protocol",
       "condition": "identity error vocabulary used by the worker-binding refusal mapping"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "module": "mobe.daemon",
       "symbol": "wait_for_state_ownership",
       "count": 1,
       "category": "bootstrap",
       "condition": "daemon run: the bounded first lock attempt loses to a live daemon, then the CLI waits while a serving daemon answers and takes the state lock when it exits (Allen 2026-10-29) instead of exiting into launchd KeepAlive; public fence+probe ports, no direct state write"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/service.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/service.py",
+      "module": "mobe.daemon",
       "symbol": "USER_BUS_ADDRESS_UNREACHABLE_REASON",
       "count": 1,
       "category": "protocol",
       "condition": "public diagnostic reason vocabulary for the per-user systemd bus, mapped into `daemon service` output"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/service.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/service.py",
+      "module": "mobe.daemon",
       "symbol": "USER_BUS_UNAVAILABLE_REASON",
       "count": 1,
       "category": "protocol",
       "condition": "public diagnostic reason vocabulary for the per-user systemd bus, mapped into `daemon service` output"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/checks/names.py",
-      "module": "hyprial.identity",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "module": "mobe.identity",
       "symbol": "AgentRegistry",
       "count": 1,
       "category": "offline-maintenance",
       "condition": "B06 only after agent.list/adapter.list raise DAEMON_UNAVAILABLE; no online direct store read"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/checks/names.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "module": "mobe.kernel",
       "symbol": "ChannelConfiguration",
       "count": 1,
       "category": "offline-maintenance",
       "condition": "B06 only after agent.list/adapter.list raise DAEMON_UNAVAILABLE; offline channels.json read"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/checks/names.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
       "category": "protocol",
       "condition": "official public request/transport error vocabulary used to distinguish DaemonUnavailableError from permission/timeouts; no other kernel helper"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/checks/names.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/names.py",
+      "module": "mobe.kernel",
       "symbol": "parse_agent_uri",
       "count": 1,
       "category": "protocol",
       "condition": "canonical agent URI parser for online/offline doctor name collision names; no bare split"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/checks/org_metadata.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/org_metadata.py",
+      "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
       "category": "protocol",
       "condition": "org-metadata check reads `org.network`; on CliError/TransientDaemonError it omits the row (returns None) instead of reporting a pass. `ipc_errors.TransientDaemonError` is the public transport error vocabulary for that distinction, same as before the extraction"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/checks/start_failures.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/start_failures.py",
+      "module": "mobe.daemon",
       "symbol": "read_start_failures",
       "count": 1,
       "category": "offline-maintenance",
       "condition": "doctor reads the persisted state/daemon-start-failures.json unconditionally (read-only local file, no daemon round-trip); the daemon start path writes it, so a restart loop stays visible from the product surface"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/checks/redemption.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/checks/redemption.py",
+      "module": "mobe.daemon",
       "symbol": "read_degraded_redemption",
       "count": 1,
       "category": "offline-maintenance",
       "condition": "doctor reads the persisted tailnet/redemption-degraded.json unconditionally (read-only local file, no daemon round-trip); the daemon start path writes it, so a degraded pending redemption stays visible even when the daemon is not running"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/route_session.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/route_session.py",
+      "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
       "category": "protocol",
       "condition": "doctor route-session reads persisted lifecycle errorCode and compares canonical ipc_errors.ROUTE_IO_FAILED only; no backend business helper or new request path"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/message/threads/history.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/message/threads/history.py",
+      "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
       "category": "protocol",
       "condition": "canonical public IPC error vocabulary for message history argument validation; no backend business helper or new request path"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/message/threads/reader.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/message/threads/reader.py",
+      "module": "mobe.kernel",
       "symbol": "ipc_errors",
       "count": 1,
       "category": "protocol",
       "condition": "canonical public IPC error vocabulary and typed transient transport error for thread target resolution and legacy alias fallback; no backend business helper or new request path"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/org/authority.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/org/authority.py",
+      "module": "mobe.daemon",
       "symbol": "OfflineMembership",
       "count": 1,
       "category": "offline-maintenance",
       "condition": "only the existing `org pin-authority` and `org migration-status` maintenance commands: the former previews and confirms a settings-only pin (forwarding.tailnet.authorities[<spaceId>]) and refuses an already initialized membership table or a replacement of a different pin; the latter reports local migration state. The context manager acquires NO ownership fence and both commands explicitly allow a running daemon; this is not the stopped-daemon/fence guarantee of TailnetMaintenance and not a general online store fallback (org repin stays the post-import tool)"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/org/maintenance.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/org/maintenance.py",
+      "module": "mobe.daemon",
       "symbol": "TailnetMaintenance",
       "count": 1,
       "category": "offline-maintenance",
@@ -169,8 +169,8 @@
   "proposals": [
     {
       "id": "I078",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/claude.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
       "group": "agent",
@@ -190,8 +190,8 @@
     },
     {
       "id": "I079",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/claude.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/claude.py",
+      "module": "mobe.daemon",
       "symbol": "session_name_for_actor",
       "count": 1,
       "group": "agent",
@@ -211,8 +211,8 @@
     },
     {
       "id": "I095",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/dsh/launch.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/dsh/launch.py",
+      "module": "mobe.daemon",
       "symbol": "process_identity_for_tui",
       "count": 1,
       "group": "agent",
@@ -232,8 +232,8 @@
     },
     {
       "id": "I096",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/dsh/launch.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/dsh/launch.py",
+      "module": "mobe.daemon",
       "symbol": "write_dsh_tui_plugin",
       "count": 1,
       "group": "agent",
@@ -253,8 +253,8 @@
     },
     {
       "id": "I117",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/sessions.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py",
+      "module": "mobe.daemon",
       "symbol": "find_pi_package_root",
       "count": 1,
       "group": "agent",
@@ -274,8 +274,8 @@
     },
     {
       "id": "I123",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/sessions.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py",
+      "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
       "group": "agent",
@@ -295,8 +295,8 @@
     },
     {
       "id": "I126",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/sessions.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py",
+      "module": "mobe.daemon",
       "symbol": "session_name_for_actor",
       "count": 2,
       "group": "agent",
@@ -321,8 +321,8 @@
     },
     {
       "id": "I165",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_start.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
+      "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
       "group": "common",
@@ -336,14 +336,14 @@
         {
           "line": 523,
           "text": "process_identity = _read_process_identity(process.pid)",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_start.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py"
         }
       ]
     },
     {
       "id": "I169",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_start.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
+      "module": "mobe.kernel",
       "symbol": "lock_exclusive",
       "count": 1,
       "group": "common",
@@ -357,14 +357,14 @@
         {
           "line": 416,
           "text": "lock_exclusive(launch_lock.fileno())",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_start.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py"
         }
       ]
     },
     {
       "id": "I170",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_start.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
+      "module": "mobe.kernel",
       "symbol": "resolve_node_id",
       "count": 1,
       "group": "common",
@@ -378,14 +378,14 @@
         {
           "line": 475,
           "text": "node_id=resolve_node_id(environment),",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_start.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py"
         }
       ]
     },
     {
       "id": "I173",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "module": "mobe.daemon",
       "symbol": "owner_process_status",
       "count": 2,
       "group": "common",
@@ -399,19 +399,19 @@
         {
           "line": 370,
           "text": "return _owner_process_status(pid, identity).value in {",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
         },
         {
           "line": 400,
           "text": "status = _owner_process_status(pid, identity).value",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I174",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "module": "mobe.daemon",
       "symbol": "read_process_identity",
       "count": 1,
       "group": "common",
@@ -425,19 +425,19 @@
         {
           "line": 108,
           "text": "read_identity=_read_process_identity,",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
         },
         {
           "line": 132,
           "text": "old_identity = _read_process_identity(old_pid)",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I176",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "module": "mobe.kernel",
       "symbol": "lock_exclusive",
       "count": 1,
       "group": "common",
@@ -451,14 +451,14 @@
         {
           "line": 283,
           "text": "lock_exclusive(stream.fileno(), blocking=False)",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I177",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "module": "mobe.kernel",
       "symbol": "probe_process",
       "count": 1,
       "group": "common",
@@ -472,14 +472,14 @@
         {
           "line": 375,
           "text": "probe_process(pid)",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I178",
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py",
+      "module": "mobe.kernel",
       "symbol": "unlock",
       "count": 1,
       "group": "common",
@@ -493,14 +493,14 @@
         {
           "line": 287,
           "text": "unlock(stream.fileno())",
-          "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/daemon_stop.py"
         }
       ]
     },
     {
       "id": "I182",
-      "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py",
+      "module": "mobe.daemon",
       "symbol": "updates",
       "count": 1,
       "group": "common",
@@ -514,44 +514,44 @@
         {
           "line": 76,
           "text": "updates.export_locked_constraints(url, resolution.commit, constraints)",
-          "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
         },
         {
           "line": 77,
           "text": "except updates.UpdateProbeError as error:",
-          "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
         },
         {
           "line": 98,
           "text": "env=updates.git_env(),",
-          "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
         },
         {
           "line": 99,
           "text": "timeout=updates.UV_INSTALL_TIMEOUT,",
-          "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
         },
         {
           "line": 104,
           "text": "f\"uv tool install timed out after {updates.UV_INSTALL_TIMEOUT:g}s; \"",
-          "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
         },
         {
           "line": 123,
           "text": "installed = updates.read_installation()",
-          "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
         },
         {
           "line": 126,
           "text": "updates.write_lock_receipt(",
-          "path": "src/hyprial/shell/impl/cli/commands/common/pending_restart.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/pending_restart.py"
         }
       ]
     },
     {
       "id": "I191",
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "module": "mobe.kernel",
       "symbol": "canonical_user_uri",
       "count": 1,
       "group": "common",
@@ -564,20 +564,20 @@
       "evidence": [
         {
           "line": 525,
-          "text": "f\"{canonical_user_uri(owner)} yet. Set it up with: hyprial squire setup\"",
-          "path": "src/hyprial/shell/impl/cli/commands/common/support.py"
+          "text": "f\"{canonical_user_uri(owner)} yet. Set it up with: mobe squire setup\"",
+          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
         },
         {
           "line": 768,
-          "text": "return canonical_user_uri(resolve_node_owner(hyprial_home=home))",
-          "path": "src/hyprial/shell/impl/cli/commands/common/support.py"
+          "text": "return canonical_user_uri(resolve_node_owner(mobe_home=home))",
+          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I192",
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "module": "mobe.kernel",
       "symbol": "daemon_request",
       "count": 1,
       "group": "common",
@@ -591,14 +591,14 @@
         {
           "line": 205,
           "text": "return daemon_request(",
-          "path": "src/hyprial/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I193",
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "module": "mobe.kernel",
       "symbol": "daemon_socket_path",
       "count": 1,
       "group": "common",
@@ -612,14 +612,14 @@
         {
           "line": 142,
           "text": "return daemon_socket_path(services._state_dir, env=os.environ)",
-          "path": "src/hyprial/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I195",
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "module": "mobe.kernel",
       "symbol": "parse_agent_uri",
       "count": 1,
       "group": "common",
@@ -633,19 +633,19 @@
         {
           "line": 707,
           "text": "parsed = parse_agent_uri(worker_actor) if worker_actor else None",
-          "path": "src/hyprial/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
         },
         {
           "line": 759,
           "text": "parsed = parse_agent_uri(peer)",
-          "path": "src/hyprial/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I196",
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
+      "module": "mobe.kernel",
       "symbol": "short_actor_name",
       "count": 1,
       "group": "common",
@@ -659,14 +659,14 @@
         {
           "line": 666,
           "text": "return short_actor_name(str(value or \"-\"))",
-          "path": "src/hyprial/shell/impl/cli/commands/common/support.py"
+          "path": "src/mobe/shell/impl/cli/commands/common/support.py"
         }
       ]
     },
     {
       "id": "I207",
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "module": "mobe.daemon",
       "symbol": "DaemonApplication",
       "count": 1,
       "group": "daemon",
@@ -685,8 +685,8 @@
     },
     {
       "id": "I209",
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "module": "mobe.daemon",
       "symbol": "DaemonStateOwnershipFence",
       "count": 1,
       "group": "daemon",
@@ -713,8 +713,8 @@
     },
     {
       "id": "I210",
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "module": "mobe.daemon",
       "symbol": "application_lock_wait_timeout",
       "count": 1,
       "group": "daemon",
@@ -737,8 +737,8 @@
     },
     {
       "id": "I212",
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/commands.py",
-      "module": "hyprial.identity",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/commands.py",
+      "module": "mobe.identity",
       "symbol": "IdentityTransactionLock",
       "count": 1,
       "group": "daemon",
@@ -761,8 +761,8 @@
     },
     {
       "id": "I218",
-      "path": "src/hyprial/shell/impl/cli/commands/daemon/service.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/daemon/service.py",
+      "module": "mobe.daemon",
       "symbol": "ServiceManager",
       "count": 1,
       "group": "daemon",
@@ -781,8 +781,8 @@
     },
     {
       "id": "I228",
-      "path": "src/hyprial/shell/impl/cli/commands/doctor/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/doctor/commands.py",
+      "module": "mobe.daemon",
       "symbol": "verify_tailcat_sidecar",
       "count": 1,
       "group": "doctor",
@@ -801,8 +801,8 @@
     },
     {
       "id": "I242",
-      "path": "src/hyprial/shell/impl/cli/commands/fs/commands.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/fs/commands.py",
+      "module": "mobe.kernel",
       "symbol": "parse_orgfs_uri",
       "count": 1,
       "group": "fs",
@@ -816,14 +816,14 @@
         {
           "line": 87,
           "text": "parsed = parse_orgfs_uri(target)",
-          "path": "src/hyprial/shell/impl/cli/commands/fs/commands.py"
+          "path": "src/mobe/shell/impl/cli/commands/fs/commands.py"
         }
       ]
     },
     {
       "id": "I244",
-      "path": "src/hyprial/shell/impl/cli/commands/init/init.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/init/init.py",
+      "module": "mobe.daemon",
       "symbol": "node_owner_or_none",
       "count": 1,
       "group": "init",
@@ -842,8 +842,8 @@
     },
     {
       "id": "I245",
-      "path": "src/hyprial/shell/impl/cli/commands/init/init.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/init/init.py",
+      "module": "mobe.daemon",
       "symbol": "resolve_node_owner",
       "count": 1,
       "group": "init",
@@ -862,8 +862,8 @@
     },
     {
       "id": "I267",
-      "path": "src/hyprial/shell/impl/cli/commands/login/flow.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "module": "mobe.daemon",
       "symbol": "DaemonStateOwnershipFence",
       "count": 1,
       "group": "login",
@@ -882,8 +882,8 @@
     },
     {
       "id": "I271",
-      "path": "src/hyprial/shell/impl/cli/commands/login/flow.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "module": "mobe.daemon",
       "symbol": "live_daemon_pid",
       "count": 1,
       "group": "login",
@@ -902,8 +902,8 @@
     },
     {
       "id": "I273",
-      "path": "src/hyprial/shell/impl/cli/commands/login/flow.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "module": "mobe.daemon",
       "symbol": "owner_process_status",
       "count": 1,
       "group": "login",
@@ -922,8 +922,8 @@
     },
     {
       "id": "I279",
-      "path": "src/hyprial/shell/impl/cli/commands/login/flow.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/login/flow.py",
+      "module": "mobe.kernel",
       "symbol": "probe_process",
       "count": 1,
       "group": "login",
@@ -942,8 +942,8 @@
     },
     {
       "id": "I282",
-      "path": "src/hyprial/shell/impl/cli/commands/message/observe/trajectory.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py",
+      "module": "mobe.kernel",
       "symbol": "parse_agent_uri",
       "count": 1,
       "group": "message",
@@ -957,14 +957,14 @@
         {
           "line": 209,
           "text": "if parse_agent_uri(sender) is not None",
-          "path": "src/hyprial/shell/impl/cli/commands/message/observe/trajectory.py"
+          "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py"
         }
       ]
     },
     {
       "id": "I283",
-      "path": "src/hyprial/shell/impl/cli/commands/message/observe/trajectory.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py",
+      "module": "mobe.kernel",
       "symbol": "short_actor_name",
       "count": 1,
       "group": "message",
@@ -978,14 +978,14 @@
         {
           "line": 314,
           "text": "actor_names = {short_actor_name(actor) for actor in actors}",
-          "path": "src/hyprial/shell/impl/cli/commands/message/observe/trajectory.py"
+          "path": "src/mobe/shell/impl/cli/commands/message/observe/trajectory.py"
         }
       ]
     },
     {
       "id": "I290",
-      "path": "src/hyprial/shell/impl/cli/commands/meta/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/meta/commands.py",
+      "module": "mobe.daemon",
       "symbol": "updates",
       "count": 1,
       "group": "meta",
@@ -1014,14 +1014,14 @@
         },
         {
           "line": 48,
-          "text": "warning = updates.retired_track_warning(services._hyprial_home())"
+          "text": "warning = updates.retired_track_warning(services._mobe_home())"
         }
       ]
     },
     {
       "id": "I306",
-      "path": "src/hyprial/shell/impl/cli/commands/profile/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/profile/commands.py",
+      "module": "mobe.daemon",
       "symbol": "read_profile",
       "count": 3,
       "group": "profile",
@@ -1052,8 +1052,8 @@
     },
     {
       "id": "I307",
-      "path": "src/hyprial/shell/impl/cli/commands/profile/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/profile/commands.py",
+      "module": "mobe.daemon",
       "symbol": "validate_profile",
       "count": 1,
       "group": "profile",
@@ -1072,8 +1072,8 @@
     },
     {
       "id": "I308",
-      "path": "src/hyprial/shell/impl/cli/commands/profile/commands.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/profile/commands.py",
+      "module": "mobe.daemon",
       "symbol": "write_profile",
       "count": 1,
       "group": "profile",
@@ -1086,14 +1086,14 @@
       "evidence": [
         {
           "line": 243,
-          "text": "write_profile(profile, hyprial_home=home)"
+          "text": "write_profile(profile, mobe_home=home)"
         }
       ]
     },
     {
       "id": "I314",
-      "path": "src/hyprial/shell/impl/cli/commands/routine/commands.py",
-      "module": "hyprial.biz",
+      "path": "src/mobe/shell/impl/cli/commands/routine/commands.py",
+      "module": "mobe.biz",
       "symbol": "template_text",
       "count": 1,
       "group": "routine",
@@ -1107,14 +1107,14 @@
         {
           "line": 68,
           "text": "text = template_text(name)",
-          "path": "src/hyprial/shell/impl/cli/commands/routine/commands.py"
+          "path": "src/mobe/shell/impl/cli/commands/routine/commands.py"
         }
       ]
     },
     {
       "id": "I327",
-      "path": "src/hyprial/shell/impl/cli/commands/squire/squire.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/squire/squire.py",
+      "module": "mobe.kernel",
       "symbol": "parse_channel_uri",
       "count": 1,
       "group": "squire",
@@ -1128,14 +1128,14 @@
         {
           "line": 268,
           "text": "parsed_channel = parse_channel_uri(channel)",
-          "path": "src/hyprial/shell/impl/cli/commands/squire/squire.py"
+          "path": "src/mobe/shell/impl/cli/commands/squire/squire.py"
         }
       ]
     },
     {
       "id": "I339",
-      "path": "src/hyprial/shell/impl/cli/commands/squire/user_proxy.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py",
+      "module": "mobe.kernel",
       "symbol": "agent_uri_actor",
       "count": 1,
       "group": "squire",
@@ -1149,14 +1149,14 @@
         {
           "line": 193,
           "text": "and agent_uri_actor(candidate[\"uri\"]) == proxy_name",
-          "path": "src/hyprial/shell/impl/cli/commands/squire/user_proxy.py"
+          "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py"
         }
       ]
     },
     {
       "id": "I341",
-      "path": "src/hyprial/shell/impl/cli/commands/squire/user_proxy.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py",
+      "module": "mobe.kernel",
       "symbol": "parse_channel_uri",
       "count": 1,
       "group": "squire",
@@ -1170,14 +1170,14 @@
         {
           "line": 151,
           "text": "parse_channel_uri(squire_adapter)",
-          "path": "src/hyprial/shell/impl/cli/commands/squire/user_proxy.py"
+          "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py"
         }
       ]
     },
     {
       "id": "I342",
-      "path": "src/hyprial/shell/impl/cli/commands/squire/user_proxy.py",
-      "module": "hyprial.kernel",
+      "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py",
+      "module": "mobe.kernel",
       "symbol": "parse_route_uri",
       "count": 1,
       "group": "squire",
@@ -1191,14 +1191,14 @@
         {
           "line": 112,
           "text": "if parse_route_uri(route_uri) is None:",
-          "path": "src/hyprial/shell/impl/cli/commands/squire/user_proxy.py"
+          "path": "src/mobe/shell/impl/cli/commands/squire/user_proxy.py"
         }
       ]
     },
     {
       "id": "I344",
-      "path": "src/hyprial/shell/impl/cli/commands/transfer/runtime.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/transfer/runtime.py",
+      "module": "mobe.daemon",
       "symbol": "probe_smolvm",
       "count": 1,
       "group": "transfer",
@@ -1212,14 +1212,14 @@
         {
           "line": 59,
           "text": "lambda: probe_smolvm(binary=smolvm, rootfs=rootfs, output=output, resize2fs=resize2fs),",
-          "path": "src/hyprial/shell/impl/cli/commands/transfer/runtime.py"
+          "path": "src/mobe/shell/impl/cli/commands/transfer/runtime.py"
         }
       ]
     },
     {
       "id": "I376",
-      "path": "src/hyprial/shell/impl/cli/commands/workflow/inspect.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/commands/workflow/inspect.py",
+      "module": "mobe.daemon",
       "symbol": "follow_lifetime",
       "count": 1,
       "group": "workflow",
@@ -1233,14 +1233,14 @@
         {
           "line": 142,
           "text": "with follow_lifetime(follow) as output:",
-          "path": "src/hyprial/shell/impl/cli/commands/workflow/inspect.py"
+          "path": "src/mobe/shell/impl/cli/commands/workflow/inspect.py"
         }
       ]
     },
     {
       "id": "I409",
-      "path": "src/hyprial/shell/impl/cli/runtime/services.py",
-      "module": "hyprial.daemon",
+      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "module": "mobe.daemon",
       "symbol": "process_cpu_seconds",
       "count": 1,
       "group": "runtime",
@@ -1253,21 +1253,21 @@
       "evidence": [
         {
           "line": 54,
-          "text": "from hyprial.daemon import process_cpu_seconds as _real",
-          "path": "src/hyprial/shell/impl/cli/runtime/services.py"
+          "text": "from mobe.daemon import process_cpu_seconds as _real",
+          "path": "src/mobe/shell/impl/cli/runtime/services.py"
         },
         {
           "line": 56,
           "text": "return _real(*args, **kwargs)",
-          "path": "src/hyprial/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/shell/impl/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I414",
-      "path": "src/hyprial/shell/impl/cli/runtime/services.py",
-      "module": "hyprial.kernel",
-      "symbol": "configured_hyprial_home",
+      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "module": "mobe.kernel",
+      "symbol": "configured_mobe_home",
       "count": 1,
       "group": "runtime",
       "reason": "选择 CLI 当前 home 路径，供 bootstrap 和 socket 定位；不得扩至读取业务状态。",
@@ -1279,16 +1279,16 @@
       "evidence": [
         {
           "line": 207,
-          "text": "configured_hyprial_home=configured_hyprial_home,",
-          "path": "src/hyprial/shell/impl/cli/runtime/services.py"
+          "text": "configured_mobe_home=configured_mobe_home,",
+          "path": "src/mobe/shell/impl/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I415",
-      "path": "src/hyprial/shell/impl/cli/runtime/services.py",
-      "module": "hyprial.kernel",
-      "symbol": "default_hyprial_home",
+      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "module": "mobe.kernel",
+      "symbol": "default_mobe_home",
       "count": 1,
       "group": "runtime",
       "reason": "选择默认 CLI home 路径，供 bootstrap。",
@@ -1300,16 +1300,16 @@
       "evidence": [
         {
           "line": 208,
-          "text": "default_hyprial_home=default_hyprial_home,",
-          "path": "src/hyprial/shell/impl/cli/runtime/services.py"
+          "text": "default_mobe_home=default_mobe_home,",
+          "path": "src/mobe/shell/impl/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I416",
-      "path": "src/hyprial/shell/impl/cli/runtime/services.py",
-      "module": "hyprial.kernel",
-      "symbol": "initialize_hyprial_home",
+      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "module": "mobe.kernel",
+      "symbol": "initialize_mobe_home",
       "count": 1,
       "group": "runtime",
       "reason": "初始化 home 目录，外部 bootstrap 候选；实际注入 ensure_dispatch_policy 另列 a。",
@@ -1322,15 +1322,15 @@
         {
           "line": 40,
           "text": "return _kernel_initialize(",
-          "path": "src/hyprial/shell/impl/cli/runtime/services.py"
+          "path": "src/mobe/shell/impl/cli/runtime/services.py"
         }
       ]
     },
     {
       "id": "I417",
-      "path": "src/hyprial/shell/impl/cli/runtime/services.py",
-      "module": "hyprial.kernel",
-      "symbol": "require_initialized_hyprial_home",
+      "path": "src/mobe/shell/impl/cli/runtime/services.py",
+      "module": "mobe.kernel",
+      "symbol": "require_initialized_mobe_home",
       "count": 1,
       "group": "runtime",
       "reason": "CLI 确认 home 已初始化以定位本地连接，具体调用范围待核。",
@@ -1342,8 +1342,8 @@
       "evidence": [
         {
           "line": 213,
-          "text": "require_initialized_hyprial_home=require_initialized_hyprial_home,",
-          "path": "src/hyprial/shell/impl/cli/runtime/services.py"
+          "text": "require_initialized_mobe_home=require_initialized_mobe_home,",
+          "path": "src/mobe/shell/impl/cli/runtime/services.py"
         }
       ]
     }

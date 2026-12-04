@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.state import (
+from mobe.daemon.impl.orgfs.state import (
     COMPACTION_BYTES,
     COMPACTION_RECORDS,
     Batch,

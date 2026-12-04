@@ -60,7 +60,7 @@ GIT_ENV = {
 
 FAKE_PRELUDE = (
     'printf "%s %s\\n" "$(basename "$0")" "$*" >> "${FAKE_LOG:-/dev/null}"\n'
-    'if [ -n "${FAKE_LOG:-}" ]; then printf "%s UV_PYTHON=%s visible=%s\\n" "$(basename "$0")" "${UV_PYTHON-unset}" "$(compgen -v | grep -E \'^(APPLE_|TAURI_SIGNING|HYPRIAL_SIGN_BUNDLE)\' | tr \'\\n\' , || true)" >> "${FAKE_LOG}.env"; fi\n'
+    'if [ -n "${FAKE_LOG:-}" ]; then printf "%s UV_PYTHON=%s visible=%s\\n" "$(basename "$0")" "${UV_PYTHON-unset}" "$(compgen -v | grep -E \'^(APPLE_|TAURI_SIGNING|MOBE_SIGN_BUNDLE)\' | tr \'\\n\' , || true)" >> "${FAKE_LOG}.env"; fi\n'
     'fail() { case " ${FAKE_FAIL:-} " in *" $1 "*) echo "fake $1 failure"; exit 3 ;; esac; }\n'
 )
 FAKE_UV = FAKE_PRELUDE + r"""
@@ -121,18 +121,18 @@ case "${script}" in
         dmg_sum="$(sum "${out}/${dmg}")"
         case " ${FAKE_FAIL:-} " in *" verified_mismatch "*) dmg_sum="$(printf 'x' | shasum -a 256 | sed 's/ .*//')" ;; esac
         printf '{\n  "finalCopy": {\n    "app": "%s",\n    "dmgSha256": "%s"\n  },\n  "verifiedSha256": {\n    "%s": "%s",\n    "SHA256SUMS": "%s",\n    "runtime-manifest.json": "%s"\n  }\n}\n' \
-          "${extract}/app/HyprialOS.app" "${dmg_sum}" "${dmg}" "$(sum "${out}/${dmg}")" "$(sum "${out}/SHA256SUMS")" "$(sum "${out}/runtime-manifest.json")" > "${evidence}"
+          "${extract}/app/mobe.app" "${dmg_sum}" "${dmg}" "$(sum "${out}/${dmg}")" "$(sum "${out}/SHA256SUMS")" "$(sum "${out}/runtime-manifest.json")" > "${evidence}"
         if [ -n "${mark}" ]; then mkdir -p "${extract}"; echo "NOT a release: unfinished (fake)" > "${extract}/UNFINISHED.txt"; fi
-        mkdir -p "${extract}/app/HyprialOS.app/Contents"
+        mkdir -p "${extract}/app/mobe.app/Contents"
         ;;
       sign)
         printf '{\n  "notary": [\n    {\n      "id": "11111111-2222-3333-4444-555555555555",\n      "label": "app"\n    },\n    {\n      "id": "66666666-7777-8888-9999-000000000000",\n      "label": "dmg"\n    }\n  ]\n}\n' > "${evidence}"
         fail sign
-        mkdir -p "${out}/app/HyprialOS.app/Contents"
-        printf 'signed dmg' > "${out}/HyprialOS_0.0.0_aarch64-signed.dmg"
+        mkdir -p "${out}/app/mobe.app/Contents"
+        printf 'signed dmg' > "${out}/mobe_0.0.0_aarch64-signed.dmg"
         echo '{"files": {"signed": true}}' > "${out}/runtime-manifest.json"
-        case " ${FAKE_FAIL:-} " in *" signed_build_info "*) ;; *) printf 'HyprialOS desktop bundle, Developer ID signed (not ad hoc), notarized and stapled\nteam id: ABCDE12345\n' > "${out}/BUILD-INFO.txt" ;; esac
-        (cd "${out}" && shasum -a 256 HyprialOS_0.0.0_aarch64-signed.dmg runtime-manifest.json > SHA256SUMS)
+        case " ${FAKE_FAIL:-} " in *" signed_build_info "*) ;; *) printf 'mobe desktop bundle, Developer ID signed (not ad hoc), notarized and stapled\nteam id: ABCDE12345\n' > "${out}/BUILD-INFO.txt" ;; esac
+        (cd "${out}" && shasum -a 256 mobe_0.0.0_aarch64-signed.dmg runtime-manifest.json > SHA256SUMS)
         if [ -n "${mark}" ]; then echo "NOT a release: unfinished (fake)" > "${out}/UNFINISHED.txt"; fi
         ;;
     esac
@@ -171,15 +171,15 @@ case "$1" in
       head) git -c user.name=t -c user.email=t@example.test commit -q --allow-empty -m moved ;;
     esac
     bundle=target/release/bundle
-    mkdir -p "${bundle}/macos/HyprialOS.app/Contents/Resources/runtime" "${bundle}/dmg"
-    if [ -z "${FAKE_NO_DMG:-}" ]; then printf 'dmg bytes' > "${bundle}/dmg/HyprialOS_0.0.0_aarch64.dmg"; fi
+    mkdir -p "${bundle}/macos/mobe.app/Contents/Resources/runtime" "${bundle}/dmg"
+    if [ -z "${FAKE_NO_DMG:-}" ]; then printf 'dmg bytes' > "${bundle}/dmg/mobe_0.0.0_aarch64.dmg"; fi
     ;;
 esac
 """
 FAKE_CODESIGN = FAKE_PRELUDE + r"""
 fail codesign
 if [ "$1" = -dv ]; then
-  echo "Identifier=com.hyprial.hyprialos" >&2
+  echo "Identifier=com.hyprial.mobe" >&2
   echo "Signature=adhoc" >&2
 fi
 """
@@ -192,8 +192,8 @@ esac
 FAKE_WHEEL_BUILD = FAKE_PRELUDE + r"""
 fail wheel
 mkdir -p "$1"
-printf 'wheel' > "$1/hyprial-0.0.0+gabcdef0-py3-none-macosx_13_0_arm64.whl"
-if [ -n "${FAKE_TWO_WHEELS:-}" ]; then printf 'wheel' > "$1/hyprial-0.0.1-py3-none-macosx_13_0_arm64.whl"; fi
+printf 'wheel' > "$1/mobe-0.0.0+gabcdef0-py3-none-macosx_13_0_arm64.whl"
+if [ -n "${FAKE_TWO_WHEELS:-}" ]; then printf 'wheel' > "$1/mobe-0.0.1-py3-none-macosx_13_0_arm64.whl"; fi
 """
 
 

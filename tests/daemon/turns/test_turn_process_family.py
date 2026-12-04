@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.harnesses import (
+from mobe.daemon.impl.harnesses import (
     BaseTurnProcess,
     ConcurrentTurnProcess,
     PythonHarnessProcess,

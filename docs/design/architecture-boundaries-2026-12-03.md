@@ -48,7 +48,7 @@ Clients
 - Cell 只能依赖 Cell 自身领域模块和公开 Runtime 契约；不得 import Magpie、具体 Harness SDK、Harness 实现、Rust Engine/ABI 或其内部目录。Agent Cell 的模型调用路径必须是 Cell → Agent Runtime → Provider Port，不允许 Cell 绕过 Agent Runtime 直接访问 Provider Port 的具体实现。
 - Harness Runtime 通过稳定的 Harness Port 接入具体 Harness；Cell 不直接构造、启动或控制某个 Harness 实现。
 - Agent Runtime 向 Agent Cell 暴露模型能力；Agent Runtime 内部依赖稳定的 Provider Port，由 Provider Adapter 实现。Magpie 是 Provider Adapter/网关的一种具体实现：只有该适配器及 Provider Management 边界直接接触 Magpie 管理 API；Cell 和 PAC 均不感知 Magpie。
-- Provider Management（登录、账号、Key、模型目录管理）属于 Provider Adapter/管理边界；模型选择和成员配置属于 Hyprial 的领域服务。两者通过契约交互。
+- Provider Management（登录、账号、Key、模型目录管理）属于 Provider Adapter/管理边界；模型选择和成员配置属于 mobe 的领域服务。两者通过契约交互。
 - PAC 通过 Cell Address、Message 和 Runtime 契约委派任务；不得 import Cell 的实现模块或直接访问 Cell 私有存储。
 - Domain Graph 的读写经各自领域权威；禁止为了“统一 Graph”而绕过领域边界直接访问其他领域数据库。
 - 依赖注入和具体实现选择放在 composition root；不得让业务模块通过全局单例或隐式 import 发现具体实现。
@@ -139,4 +139,4 @@ Cell 不直接指向 Model Provider Port 或 Harness Port；两条路径都经 A
 - [原始架构设计记录](design.md)
 - [目标模块结构与迁移](module-structure-target-2026-12-03.md)
 - [Actor 资源与 Runtime 目标设计](actor-rustify-target-architecture-2026-10-24.md)
-- [Provider / Magpie 目标设计（PR #97 固定提交）](https://github.com/Hyprial/hyprial/blob/de958a94ce92b86db5fd1d3bf64a8e1c271b9933/docs/design/provider-magpie-2026-11-27.md)
+- [Provider / Magpie 目标设计（PR #97 固定提交）](https://github.com/Hyprial/mobe/blob/de958a94ce92b86db5fd1d3bf64a8e1c271b9933/docs/design/provider-magpie-2026-11-27.md)

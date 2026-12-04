@@ -6,7 +6,7 @@ These helpers do not start any scenario during import.
 from __future__ import annotations
 from typing import Any
 def start_worker(_entry: dict[str, Any], /, daemon, report, *, harness, name, nickname, cwd, args, check, model):
-    """`hyprial agent start --headless` with E2E-006's BLOCKED/FAIL separation."""
+    """`mobe agent start --headless` with E2E-006's BLOCKED/FAIL separation."""
 
     command = ["agent", "start", harness, "--name", name]
     if nickname is not None:

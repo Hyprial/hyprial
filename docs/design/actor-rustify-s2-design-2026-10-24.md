@@ -18,10 +18,10 @@ S0主成果为[目标分层图](actor-rustify-target-architecture-2026-10-24.md)
 
 ```text
 Python identity / daemon / biz / shell 应用服务
-  └─ hyprial.kernel 公共CommandHandler / 数据类型
-      └─ kernel内的薄adapter → hyprial._core扩展
-          └─ crates/hyprial-py：转换、await桥、错误映射
-              └─ crates/hyprial-core：Ractor宿主与通用资源
+  └─ mobe.kernel 公共CommandHandler / 数据类型
+      └─ kernel内的薄adapter → mobe._core扩展
+          └─ crates/mobe-py：转换、await桥、错误映射
+              └─ crates/mobe-core：Ractor宿主与通用资源
 ```
 
 core内部按资源/机制分模块，不能出现Inbox、PAC、Lark、Casdoor、Jev专用handler或业务状态机。SQL/schema/注册语句与业务判定在Python定义，native只执行有界注册操作及原子前置条件。原Python领域消息可以继续作为普通应用请求类型，但不能原样注册成Rust中的几百种领域消息分派。

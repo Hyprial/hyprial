@@ -10,7 +10,7 @@ beforeAll(stubRadixPointerApis);
 
 type User = ReturnType<typeof renderOrgScenario>['user'];
 
-const ORG = 'group-hyprial-dev';
+const ORG = 'group-mobe-dev';
 const SPACE = 'space-team';
 
 function folderNode(id: string, path: string, kind: 'dir' | 'doc', version = 'delete-batch') {
@@ -141,7 +141,7 @@ function renderLiveOrg(port: OrgRequestPort) {
 
 async function openTrash(user: User): Promise<HTMLElement> {
   await user.click(screen.getByRole('button', { name: '组织' }));
-  await screen.findByRole('heading', { name: 'hyprial-dev' });
+  await screen.findByRole('heading', { name: 'mobe-dev' });
   await openOrgTab(user, '文件');
   const groups = screen.getByRole('tablist', { name: '文件分组' });
   await user.click(within(groups).getByRole('tab', { name: '回收站' }));

@@ -82,7 +82,7 @@ describe('account menu', () => {
     expect(screen.queryByRole('dialog', { name: '登出此账号？' })).toBeNull();
     await user.click(await screen.findByRole('button', { name: '退出本机登录' }));
     await user.click(screen.getByRole('button', { name: '确认退出' }));
-    expect(await screen.findByRole('button', { name: '登录 Hyprial' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '登录 mobe' })).toBeInTheDocument();
     expect(screen.queryByText(/已清空当前会话/)).toBeNull();
   });
 });

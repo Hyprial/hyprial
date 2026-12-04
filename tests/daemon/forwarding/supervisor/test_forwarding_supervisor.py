@@ -22,15 +22,15 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel.impl.actor_runtime.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
-from hyprial.kernel.impl.actor_runtime.scheduler import GenerationScheduler
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.forwarding import (
+from mobe.kernel.impl.actor_runtime.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
+from mobe.kernel.impl.actor_runtime.scheduler import GenerationScheduler
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.forwarding import (
     ForwardingControllerAuthority,
     ForwardingSidecarError,
     ForwardingSidecarSupervisor,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 FIXTURE = Path(__file__).resolve().parents[4] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 
@@ -404,7 +404,7 @@ def test_exit_while_running_relaunches_within_the_backoff_bound() -> None:
 
 
 def test_a_relaunch_recomputes_tcp_up_slots(generation_scheduler) -> None:
-    from hyprial.kernel import FORWARDING_UP_ENV
+    from mobe.kernel import FORWARDING_UP_ENV
 
     seen: list[list[str]] = []
     current = [["tcp:127.0.0.1:0", "tcp:127.0.0.1:0"]]
@@ -455,9 +455,9 @@ def test_close_cancels_pending_relaunch_and_is_terminal() -> None:
 
 
 def _app(tmp_path: Path, monkeypatch, *, command: str) -> DaemonApplication:
-    monkeypatch.setenv("HYPRIAL_FORWARDING_COMMAND", command)
+    monkeypatch.setenv("MOBE_FORWARDING_COMMAND", command)
     monkeypatch.setenv(
-        "HYPRIAL_FORWARDING_UP",
+        "MOBE_FORWARDING_UP",
         json.dumps(
             {
                 "v": 7, "requestId": "up-fixture",
@@ -473,22 +473,22 @@ def _app(tmp_path: Path, monkeypatch, *, command: str) -> DaemonApplication:
     )
     monkeypatch.setenv("FAKE_FORWARD_RECEIPT", str(tmp_path / "receipt.jsonl"))
     # The test daemon never asks the host's tailscale for peers.
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     # A small fixed pool so the dialed slot set is short and assertable.
-    monkeypatch.setenv("HYPRIAL_ZENOH_SLOT_POOL", "2")
+    monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
     (tmp_path / "state").mkdir(parents=True, exist_ok=True)
     return DaemonApplication(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="relaunch-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
     **_deep_module_daemon_dependencies())
 
 
 def test_forwarding_ops_do_not_import_service_grants() -> None:
     source = Path(
-        "src/hyprial/daemon/impl/application/netendpoints/forwarding.py"
+        "src/mobe/daemon/impl/application/netendpoints/forwarding.py"
     ).read_text(encoding="utf-8")
 
     assert "service_grants" not in source
@@ -498,7 +498,7 @@ def test_forwarding_start_waits_for_orgfs_before_service_admission(
     tmp_path, monkeypatch
 ) -> None:
     app = _app(tmp_path, monkeypatch, command=json.dumps([sys.executable, str(FIXTURE)]))
-    from hyprial.daemon.impl.service_grants.enforcement import wiring
+    from mobe.daemon.impl.service_grants.enforcement import wiring
 
     installed: list[DaemonApplication] = []
     monkeypatch.setattr(wiring, "install", installed.append)
@@ -520,7 +520,7 @@ def test_status_payload_exposes_off_running_and_failed(tmp_path, monkeypatch) ->
         state_dir=tmp_path / "a-state",
         socket_path=tmp_path / "a-state/daemon.sock",
         node_id="status-node",
-        hyprial_home=tmp_path / "a-home",
+        mobe_home=tmp_path / "a-home",
         owner="tester",
     **_deep_module_daemon_dependencies())
     try:
@@ -530,7 +530,7 @@ def test_status_payload_exposes_off_running_and_failed(tmp_path, monkeypatch) ->
 
     app = _app(tmp_path, monkeypatch, command='["/missing/candidate","forward"]')
     try:
-        from hyprial.daemon.impl.forwarding.slots import slot_endpoints
+        from mobe.daemon.impl.forwarding.slots import slot_endpoints
 
         # A failed start still dials the fixed slot set (derivable from the
         # home -- design §5), never an empty or fallback set.
@@ -583,7 +583,7 @@ def test_daemon_relaunches_real_sidecar_after_exit_and_recovers(
         lambda _level, _component, event, **fields: events.append((event, fields)),
     )
     try:
-        from hyprial.daemon.impl.forwarding.slots import slot_endpoints
+        from mobe.daemon.impl.forwarding.slots import slot_endpoints
 
         slots = slot_endpoints(tmp_path / "home", 2)
         # The connect set is the fixed slot set across the exit and relaunch

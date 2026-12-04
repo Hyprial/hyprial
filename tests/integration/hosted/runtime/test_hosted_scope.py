@@ -22,6 +22,6 @@ def test_only_the_identity_actor_calls_hosting_authority() -> None:
                     commands.append(relative)
             if isinstance(node, ast.Constant) and isinstance(node.value, str) and "squire-container" in node.value:
                 reserved.append((relative, node.value))
-    assert sorted(calls) == ["hyprial/identity/impl/agents/actor/_generation_dispatch.py"]
-    assert commands == ["hyprial/daemon/impl/composition/views.py"]
+    assert sorted(calls) == ["mobe/identity/impl/agents/actor/_generation_dispatch.py"]
+    assert commands == ["mobe/daemon/impl/composition/views.py"]
     assert reserved == []

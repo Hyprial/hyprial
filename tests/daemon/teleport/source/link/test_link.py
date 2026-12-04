@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.teleport import (
+from mobe.daemon.impl.teleport import (
     TeleportError,
     decode_chunk_request,
     encode_error_reply,
     encode_frame,
 )
-from hyprial.daemon.impl.teleport.protocol import (
+from mobe.daemon.impl.teleport.protocol import (
     AbortReply,
     AbortRequest,
     CommitReply,
@@ -38,7 +38,7 @@ from hyprial.daemon.impl.teleport.protocol import (
     encode_prepare_reply,
     encode_receive_reply,
 )
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
+from mobe.daemon.impl.transport import KeySpace, TransportSample
 
 from ...support import QueryCall, ScriptedSession, auto_ack, sha256_hex, stream_bytes
 from ..fakes import source

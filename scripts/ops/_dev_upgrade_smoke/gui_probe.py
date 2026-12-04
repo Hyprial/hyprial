@@ -3,7 +3,7 @@
 Decisions (owner, 2026-11-21, after PR-3 found no read-only product query):
 - With ``--gui`` and before ``service.stop`` the INSTALLED CLI answers the one
   question "does a foreground GUI already hold this home's runtime": the script
-  starts ``hyprial gui --no-open --json --port 0 --stdin-stop`` as its child
+  starts ``mobe gui --no-open --json --port 0 --stdin-stop`` as its child
   (the same spawn seam and environment as the post-upgrade GUI check, without a
   grant override, so the product default applies), reads the first stdout line
   and stops the child at once (stdin close, then SIGTERM, then SIGKILL to its
@@ -25,7 +25,7 @@ Decisions (owner, 2026-11-21, after PR-3 found no read-only product query):
   pid/socket/unit-pid comparison as ``gui.daemon-identity``), refuses before the
   stop as well: no upgrade with a stray GUI holding the lock or with another
   daemon.
-- No running target daemon before the probe: ``hyprial gui`` would start one,
+- No running target daemon before the probe: ``mobe gui`` would start one,
   so the probe is NOT_RUN and the upgrade proceeds.
 - The probe's stderr goes to ``<artifacts>/gui-probe-<epoch>.err.log``; when that
   file exists the run is refused before the stop (a reused artifacts dir).
@@ -61,7 +61,7 @@ class GuiProbeMixin:
             self.check(
                 "gui.runtime-free",
                 NOT_RUN,
-                "no running target daemon to keep: hyprial gui would start one, "
+                "no running target daemon to keep: mobe gui would start one, "
                 "so the runtime was not probed",
             )
             return None

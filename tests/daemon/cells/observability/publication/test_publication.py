@@ -2,12 +2,12 @@
 from dataclasses import replace
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.composition.cell_observation import CellObservationView
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.composition.cell_observation import CellObservationView
+from mobe.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
+from mobe.kernel import HarnessLaunchSpec
 
-from hyprial.daemon.impl.cells.observability.model import RunFacts
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+from mobe.daemon.impl.cells.observability.model import RunFacts
+from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
 from tests.daemon.cells.observability.mount.test_mount import composed as composed, registered, settle, Process
 
 

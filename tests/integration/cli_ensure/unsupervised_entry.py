@@ -10,7 +10,7 @@ one seam before it runs the unmodified CLI: the platform answer of
 
 from __future__ import annotations
 
-from hyprial.shell.impl.cli.commands.daemon import service
+from mobe.shell.impl.cli.commands.daemon import service
 
 
 def _unsupported():
@@ -19,7 +19,7 @@ def _unsupported():
 
 service._service_manager = _unsupported
 
-from hyprial.shell import main  # noqa: E402
+from mobe.shell import main  # noqa: E402
 
 if __name__ == "__main__":
     main()

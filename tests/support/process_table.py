@@ -5,8 +5,8 @@ and daemons used to read ``/proc`` (child listing, zombie state, "is it gone"),
 which does not exist on macOS: ``not Path("/proc/<pid>").exists()`` is always
 true there, so a "the process is gone" assertion proved nothing.  Everything here
 goes through ``ps -A -o pid=,ppid=,stat=,command=`` (same flags on Linux and
-macOS), the existence probe ``pid_alive`` (``hyprial.kernel.probe_process``, a
-signal-zero probe on POSIX) and ``hyprial.kernel.process_birth_identity`` (which
+macOS), the existence probe ``pid_alive`` (``mobe.kernel.probe_process``, a
+signal-zero probe on POSIX) and ``mobe.kernel.process_birth_identity`` (which
 already picks ``/proc`` on Linux, libproc on macOS and ``ps lstart`` elsewhere),
 so there is one POSIX implementation and no Linux/macOS branch.
 A pid is never signalled by number alone: it is recorded together with its birth
@@ -32,7 +32,7 @@ name a process that exited long ago and whose pid was reused, so a row is a
 child of ``parent`` there only when its creation time is not earlier than the
 parent's; a row whose creation time cannot be read is never a child.  Windows
 has no signals to send by number: ``Ledger.signal`` calls
-``hyprial.kernel.terminate_fenced_process`` with the recorded birth, which
+``mobe.kernel.terminate_fenced_process`` with the recorded birth, which
 checks that birth on an open process handle before ``TerminateProcess``, so the
 fence is the same and every signal number ends the process.  ``KILL`` is
 ``SIGKILL`` where it exists and ``SIGTERM`` otherwise; ``stop`` and
@@ -61,7 +61,7 @@ from ctypes import wintypes
 from dataclasses import dataclass
 from typing import Any
 
-from hyprial.kernel import process_birth_identity, terminate_fenced_process
+from mobe.kernel import process_birth_identity, terminate_fenced_process
 from tests.support.windows_suite.host import pid_alive
 
 DEAD_STATES = frozenset({"Z", "X"})

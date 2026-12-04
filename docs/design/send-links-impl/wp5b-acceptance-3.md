@@ -54,8 +54,8 @@
 
 ## 集成者合入时要做
 
-- PR 正文写 Skill-Impact：hyprial-ops SKILL 新增 interactive codex 审批条。
-  附注：`src/hyprial/skills/hyprial-ops/SKILL.md:256` 列了 `-a never` 与 `--dangerously-bypass-approvals-and-sandbox`，
+- PR 正文写 Skill-Impact：mobe-ops SKILL 新增 interactive codex 审批条。
+  附注：`src/mobe/skills/mobe-ops/SKILL.md:256` 列了 `-a never` 与 `--dangerously-bypass-approvals-and-sandbox`，
   没有提 `--yolo`（它是后者的别名）。建议合入时顺手补上，不返工。
 - PR 正文写 Contract-Impact，沿用 `wp5b-acceptance-2.md` 第 8 项，并在拒绝列表中加 `--yolo` 与 `-a<值>` 粘连形式（如 `-anever`）。
 - `docs/evidence` 下的 WORM 原字节（`probe.py.txt:27` 行尾空格）在 `--check` 时排除。

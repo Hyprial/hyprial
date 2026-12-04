@@ -20,7 +20,7 @@ type AccountClient = Pick<GeneratedClient, 'auth' | 'onboarding'>;
 const asClient = (client: FakeClient) => client as unknown as AccountClient;
 const asStatus = (value: object) => value as unknown as OnboardingStatusResult;
 
-const OWNER = 'a7-owner@agents.hyprial.local';
+const OWNER = 'a7-owner@agents.mobe.local';
 
 function diagnostics(method: string, dispatch: 'not-dispatched' | 'dispatched' | 'unknown') {
   return {
@@ -101,7 +101,7 @@ describe('connected account port', () => {
     const client = fakeClient();
     client.onboarding.status.mockRejectedValue(new TransportError('network', 'NETWORK_ERROR', 'lost', diagnostics('onboarding.status', 'unknown')));
     const port = createConnectedAccountPort(asClient(client), allowAll());
-    expect((await port.actions.getAccountState!()).account).toEqual({ status: 'unavailable', message: '无法连接本机服务，请重新打开 Hyprial。' });
+    expect((await port.actions.getAccountState!()).account).toEqual({ status: 'unavailable', message: '无法连接本机服务，请重新打开 mobe。' });
     expect(client.auth.login.begin).not.toHaveBeenCalled();
   });
   beforeEach(() => {
@@ -503,7 +503,7 @@ describe('F8 a partial removal keeps its code and labels', () => {
     const port = createConnectedAccountPort(asClient(client), allowAll());
     const result = await port.actions.logoutAccount!();
     expect(result).toMatchObject({ status: 'failed', removed: ['settings.owner'], nextAction: 'inspect' });
-    expect(result.message).toContain('重新打开 Hyprial');
+    expect(result.message).toContain('重新打开 mobe');
     if (source === 'initial') expect(client.auth.operation.get).not.toHaveBeenCalled();
     else expect(result.code).toBe('removal-failed');
     expect(client.auth.logout).toHaveBeenCalledOnce();
@@ -701,7 +701,7 @@ it('forwards username from onboarding.status while preserving owner and surfaces
     ...signedOut,
     operations: [{ operationId: 'conflict-op', kind: 'login', state: 'pending', receiptId: null }],
   });
-  const conflictMessage = '此 HYPRIAL_HOME 已绑定另一个账号并留有其数据，本次登录未写入任何内容。请换一个新的 HYPRIAL_HOME，或让 agent 按 docs/guides/migration-account-binding.md 处理后重试。';
+  const conflictMessage = '此 MOBE_HOME 已绑定另一个账号并留有其数据，本次登录未写入任何内容。请换一个新的 MOBE_HOME，或让 agent 按 docs/guides/migration-account-binding.md 处理后重试。';
   client.auth.operation.get.mockResolvedValue({
     ok: true,
     operation: {

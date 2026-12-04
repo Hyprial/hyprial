@@ -16,7 +16,7 @@ from typing import Any
 import anyio
 import pytest
 
-from hyprial.daemon.impl.inbox_watch import (
+from mobe.daemon.impl.inbox_watch import (
     InboxWatch,
     ListInbox,
     Ok,
@@ -26,8 +26,8 @@ from hyprial.daemon.impl.inbox_watch import (
     Rejected,
     Request,
 )
-from hyprial.daemon.impl.mcp.api import SESSION_SUPERSEDED_CODE
-from hyprial.daemon.impl.mcp.channel.loops import _run_channel_poll_loop
+from mobe.daemon.impl.mcp.api import SESSION_SUPERSEDED_CODE
+from mobe.daemon.impl.mcp.channel.loops import _run_channel_poll_loop
 
 OVERLOADED = "SESSION_PERSISTENCE_OVERLOADED"
 

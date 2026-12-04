@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.codec import CELL_SCHEMA, verify
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from hyprial.kernel import is_device_id_segment, is_user_id_segment, subject_cell_id
+from mobe.daemon.impl.cells.codec import CELL_SCHEMA, verify
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope
+from mobe.kernel import is_device_id_segment, is_user_id_segment, subject_cell_id
 
 FIXTURES = Path(__file__).with_name("fixtures")
 FIRST_LOGIN = json.loads((FIXTURES / "zero-member.json").read_text(encoding="utf-8"))

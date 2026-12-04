@@ -50,7 +50,7 @@ S0的目标是把现有owner/消息循环收敛为少数资源原语和Python应
 
 在首个S1实现PR前，以一份ADR收敛以下六项，并同步本计划与10-23旧survey的冲突：
 
-1. 源码位置、core/binding拆分及是否同一个hyprial wheel。
+1. 源码位置、core/binding拆分及是否同一个mobe wheel。
 2. 保留Hatchling时，hook使用cargo还是maturin-as-tool。
 3. ABI/CPython支持策略，包括是否abi3、free-threaded是否在支持范围。
 4. 平台矩阵、每个目标的编译方式、runner及运行验收方式。
@@ -59,7 +59,7 @@ S0的目标是把现有owner/消息循环收敛为少数资源原语和Python应
 
 [ADR](actor-rustify-build-distribution-adr-2026-10-24.md)选择**同仓crates、同一wheel、Hatch调用Cargo、abi3-py312标准CPython、本goal两硬格加三后续格和独立core/Tauri锁**，不再保留互相冲突的首选方案。规则已获Allen裁定，实际构建验证仍OPEN；新增源码根必须同步AGENTS、结构门、构建产物排除和SNAPSHOT_WHITELIST，不能先放到未扫描目录。
 
-已核对当前源码：Hatchling只声明`packages=["src/hyprial"]`；GUI hook已有force_include和`py3-none-<plat>` tag设置；wheel-release在Ubuntu循环构建五个Go目标；结构门点名源码根，当前没有`crates/`；`app/src-tauri`有独立workspace和MSRV1.85。它们足以证明ADR必要，但不能证明新增扩展已经可发布。
+已核对当前源码：Hatchling只声明`packages=["src/mobe"]`；GUI hook已有force_include和`py3-none-<plat>` tag设置；wheel-release在Ubuntu循环构建五个Go目标；结构门点名源码根，当前没有`crates/`；`app/src-tauri`有独立workspace和MSRV1.85。它们足以证明ADR必要，但不能证明新增扩展已经可发布。
 
 ### S0-5：实施任务包
 
@@ -88,7 +88,7 @@ S1明确只支持已实现的能力。没有持久回执/恢复的资源不能�
 
 ### S1-3：同一wheel与安装验证
 
-- 在原hyprial wheel中包含正确目标扩展，安装后可经公共面import并使用；tag、Python/native版本及ABI与ADR一致。
+- 在原mobe wheel中包含正确目标扩展，安装后可经公共面import并使用；tag、Python/native版本及ABI与ADR一致。
 - 源码安装可重建扩展；缺Rust/C工具链、扩展缺失/不兼容有明确错误，不静默启动另一种backend。
 - 兼容现有GUI/Go产物构建，不用“本地cargo build通过”代替wheel、升级及安装证明。
 - 公网快照包含构建所需源码，构建不依赖仅内部可获取的第二个同步版本包。
@@ -99,7 +99,7 @@ S1明确只支持已实现的能力。没有持久回执/恢复的资源不能�
 
 交叉编译产物也必须验证目标架构/tag及可运行性，不能拿Go交叉编译成功代替PyO3验证。后续三格未PASS前#1897不得合入dev或进入任何发布，缺`_core`不得fallback。CI-I是S1-D/E前置；同步结构门、公开快照清单、工具链版本、wheel扩展检查，并保持已有GUI/Go检查有效。
 
-**S1完成条件：** 在干净隔离环境中，通过正常uv安装一个hyprial包，启动共享宿主，创建多个测试资源、发送命令、获得结果并正确关闭；[附录G](actor-rustify-g0-decisions-and-acceptance-2026-10-25.md)本goal两硬格和失败路径有证据。只有手工加载实验.so、只跑一个计数器，或仍靠Pykka兜底，都不能算S1完成。S1是自动内部里程碑，不等待人工再规划。
+**S1完成条件：** 在干净隔离环境中，通过正常uv安装一个mobe包，启动共享宿主，创建多个测试资源、发送命令、获得结果并正确关闭；[附录G](actor-rustify-g0-decisions-and-acceptance-2026-10-25.md)本goal两硬格和失败路径有证据。只有手工加载实验.so、只跑一个计数器，或仍靠Pykka兜底，都不能算S1完成。S1是自动内部里程碑，不等待人工再规划。
 
 ## 阶段衔接
 

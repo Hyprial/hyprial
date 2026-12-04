@@ -10,34 +10,34 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.daemon.impl.application.onboarding.account_lifecycle import (
     SERVING_PERMIT_SECONDS,
     ServingRelogin,
     classify_startup,
     observe_account,
     startup_decision,
 )
-from hyprial.daemon.impl.application.onboarding.errors import (
+from mobe.daemon.impl.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from hyprial.daemon.impl.application.onboarding.service import (
+from mobe.daemon.impl.application.onboarding.service import (
     ServingOnboardingGateway,
 )
-from hyprial.daemon.impl.onboarding.operations import journal
-from hyprial.daemon.impl.onboarding.operations import OperationService
-from hyprial.daemon.impl.onboarding.operations.journal import (
+from mobe.daemon.impl.onboarding.operations import journal
+from mobe.daemon.impl.onboarding.operations import OperationService
+from mobe.daemon.impl.onboarding.operations.journal import (
     OPERATION_STORE_CORRUPT,
     OperationReceiptError,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import (
+from mobe.daemon.impl.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
     Surface,
 )
-from hyprial.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.daemon.impl.request_catalog.onboarding.specs import (
     REGISTRATION_UNAVAILABLE,
 )
-from hyprial.identity import (
+from mobe.identity import (
     AuthProfile,
     DeviceRecord,
     IdentityBegin,
@@ -45,7 +45,7 @@ from hyprial.identity import (
     IdentitySnapshot,
     IdentityTransactionBusy,
 )
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 ISSUER = "https://issuer.example.test"
 OTHER_ISSUER = "https://other-issuer.example.test"

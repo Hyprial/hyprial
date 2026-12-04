@@ -30,7 +30,7 @@ if ! command -v tar >/dev/null 2>&1; then
 fi
 
 umask 077
-build_root="$(mktemp -d "${TMPDIR:-/tmp}/hyprial-gui-build.XXXXXX")"
+build_root="$(mktemp -d "${TMPDIR:-/tmp}/mobe-gui-build.XXXXXX")"
 container=""
 cleanup() {
   if [[ -n "$container" ]]; then docker rm --force "$container" >/dev/null 2>&1 || true; fi
@@ -46,10 +46,10 @@ context="$build_root/context"
 mkdir -p "$context/scripts/build/docker"
 if [[ "$source_kind" == acceptance ]]; then
   git -C "$repository" archive HEAD pyproject.toml uv.lock VERSION README.md \
-    src gui sidecar/hyprial-tailcat | tar -x -C "$context"
+    src gui sidecar/mobe-tailcat | tar -x -C "$context"
   gui_sha="$backend_sha"
   dockerfile="$script_dir/Dockerfile.gui-acceptance"
-  image_prefix="hyprial-gui-acceptance"
+  image_prefix="mobe-gui-acceptance"
 else
   remote="$(git -C "$repository" remote get-url origin)"
   if [[ "$remote" =~ ^https?://[^/]*@ ]]; then
@@ -72,7 +72,7 @@ else
     | tar -x -C "$context"
   cp -a "$gui_source/gui" "$context/gui"
   dockerfile="$script_dir/Dockerfile.gui-live"
-  image_prefix="hyprial-gui-live"
+  image_prefix="mobe-gui-live"
 fi
 cp "$script_dir/gui-debug-proxy.py" "$context/scripts/build/docker/"
 cp "$script_dir/gui-debug-container-entrypoint.sh" "$context/scripts/build/docker/"
@@ -84,16 +84,16 @@ container="$(docker run --detach \
   --publish "127.0.0.1:${port}:4174" \
   --tmpfs /runtime:rw,nosuid,size=128m,uid=10001,gid=10001 \
   --cap-drop ALL --security-opt no-new-privileges \
-  --label "hyprial.gui.debug.backend=${backend_sha}" \
-  --label "hyprial.gui.debug.frontend=${gui_sha}" \
-  --env "HYPRIAL_GUI_PUBLIC_PORT=${port}" \
+  --label "mobe.gui.debug.backend=${backend_sha}" \
+  --label "mobe.gui.debug.frontend=${gui_sha}" \
+  --env "MOBE_GUI_PUBLIC_PORT=${port}" \
   "$image" "$mode")"
 
 for (( attempt=0; attempt<1200; attempt++ )); do
   container_logs="$(docker logs "$container" 2>&1 || true)"
   if [[ "$container_logs" == *"GUI_CONTAINER_READY mode=$mode"* ]]; then break; fi
   if [[ "$(docker inspect --format '{{.State.Running}}' "$container")" != true ]]; then
-    diagnostic="$(mktemp -d "${TMPDIR:-/tmp}/hyprial-gui-diagnostic.XXXXXX")"
+    diagnostic="$(mktemp -d "${TMPDIR:-/tmp}/mobe-gui-diagnostic.XXXXXX")"
     docker logs "$container" > "$diagnostic/container.log" 2>&1 || true
     for name in gui.json gui.log proxy.log; do
       docker exec "$container" cat "/runtime/$name" > "$diagnostic/$name" 2>/dev/null \

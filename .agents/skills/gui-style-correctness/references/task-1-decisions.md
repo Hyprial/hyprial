@@ -7,7 +7,7 @@ Use this reference when a GUI task touches Task 1 surfaces or needs examples of 
 | Source | Pin | Meaning |
 | --- | --- | --- |
 | GUI Style Skill v0.1 base | `dev@3f2914996ca49a3764fb536a1e412d4a616822dd` | Repository scripts and architecture inspected for v0.1 |
-| Design System B0 | `ed625a0dead02f5acc44138e0d0d5a4f3014b6af` | Owner-approved Hyprial Bento visual reference |
+| Design System B0 | `ed625a0dead02f5acc44138e0d0d5a4f3014b6af` | Owner-approved mobe Bento visual reference |
 | B0 specimen | SHA-256 `4d2146be8aadee47be6dbbb4b172a4592a8f83f6eb34aa3bd7491581c483301a` | Exact `specimen.html` bytes |
 | B0 merge | `31db29eecefea6c5563e845616df1cea81b4506e` | B0 entered main through PR #18 |
 | Cached Design System main context | `c91a2bae475195f1dc405578af1c5762fe9625fb` | Contains B1 tokens; not claimed as the current remote head |
@@ -29,7 +29,7 @@ A fresh unauthenticated GitHub probe was unavailable during v0.1 authoring. Do n
 The following decisions apply across Task 1 GUI work:
 
 - Fresh `dev` is the implementation base. Keep v5 theme architecture, `impl/` modules, public barrels, HYP/IM shell, bundled fonts, and production/dev parity.
-- `gui/src/styles/themes/hyprial-v5.css` is the only source for colour, shadow, and font-family literals. Components consume `--ui-*`.
+- `gui/src/styles/themes/mobe-v5.css` is the only source for colour, shadow, and font-family literals. Components consume `--ui-*`.
 - Production and development use the same product pages and components. Mock inputs and development tools stay at composition roots.
 - Static surfaces stay flat. Floating elevation belongs to overlays.
 - Semantic HTML, keyboard access, focus restoration, reduced motion, and capability truth remain required.

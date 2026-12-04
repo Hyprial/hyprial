@@ -1,7 +1,7 @@
 """Real ``kill -9`` crash matrix for the serving-start onboarding recovery (Z-3).
 
 Decision: daemon-first-z3-crash-matrix-20261116.  Each row runs the unmodified
-``hyprial daemon run`` path in a real process on an isolated short-path home,
+``mobe daemon run`` path in a real process on an isolated short-path home,
 kills it with SIGKILL at one stage of onboarding, restarts it and reads the
 public ``onboarding.status`` plus the durable operation journal.  The identity
 port, the issuer profile and both device provisioners are controlled
@@ -26,9 +26,9 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.daemon.impl.onboarding.operations import OperationService, journal
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from hyprial.identity import DeviceRecord, read_device_record, write_device_record
+from mobe.daemon.impl.onboarding.operations import OperationService, journal
+from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.identity import DeviceRecord, read_device_record, write_device_record
 
 pytestmark = pytest.mark.skipif(
     os.name == "nt", reason="POSIX unix-socket and signal lifecycle; Windows is not a current target (KP-080)"

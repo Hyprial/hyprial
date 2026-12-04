@@ -3,7 +3,7 @@
 Decisions:
 
 - Scope is the operational instructions an agent follows: ``.agents/skills``
-  and the packaged ``src/hyprial/skills``.  ``docs/notes`` and ``docs/evidence``
+  and the packaged ``src/mobe/skills``.  ``docs/notes`` and ``docs/evidence``
   are WORM history and historical design documents describe the past; both
   are out of scope here.
 - A hit is an ``agent move`` / ``agent transfer`` command or one of the nine
@@ -18,7 +18,7 @@ import pytest
 
 from .support import LEGACY_METHODS, ROOT
 
-SKILL_ROOTS = (ROOT / ".agents" / "skills", ROOT / "src" / "hyprial" / "skills")
+SKILL_ROOTS = (ROOT / ".agents" / "skills", ROOT / "src" / "mobe" / "skills")
 
 LEGACY_TEXT = re.compile(
     r"\bagent\s+(move|transfer)\b|(?<![\w.])("

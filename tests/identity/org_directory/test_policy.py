@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.identity.impl.org_directory.policy import (
+from mobe.identity.impl.org_directory.policy import (
     ACTION_INVITE,
     ACTION_LEAVE,
     ACTION_READ,

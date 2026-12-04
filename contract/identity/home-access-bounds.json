@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "path": "src/hyprial/identity/impl/agents/actor/_home_calls.py",
+  "path": "src/mobe/identity/impl/agents/actor/_home_calls.py",
   "symbol": "HomeCallRegistry",
-  "owner": "hyprial-cli-developer",
+  "owner": "mobe-cli-developer",
   "card": "f6e2219e-e611-42e0-807a-ad2dd0c6e08f",
   "pending_capacity": 32,
   "settled_capacity": 128,

@@ -9,9 +9,9 @@ import logging
 
 import pytest
 
-from hyprial.daemon.impl.application import compose_daemon_worker_launch
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.application import compose_daemon_worker_launch
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.kernel import HarnessLaunchSpec
 
 LEGACY_VALUE = "LEGACY-SENTINEL-0123456789"
 OWNER_VALUE = "OWNER-SENTINEL-9876543210"
@@ -22,7 +22,7 @@ def _compose(harness, *, app=None):
     channel = build_worker_channel(
         actor="agent:owner-a:pk-node:worker",
         session_ref="sess-1",
-        hyprial_home=harness.home,
+        mobe_home=harness.home,
         state_dir=harness.state,
         node_id="pk-node",
         owner="owner-a",
@@ -30,7 +30,7 @@ def _compose(harness, *, app=None):
     spec = HarnessLaunchSpec(harness="pi", name="worker", headless=True)
     kwargs = {} if app is None else {"app": app}
     return compose_daemon_worker_launch(
-        registry=harness.registry, hyprial_home=harness.home, spec=spec,
+        registry=harness.registry, mobe_home=harness.home, spec=spec,
         channel=channel, environ={"PATH": "/usr/bin:/bin"}, **kwargs,
     )
 
@@ -122,9 +122,9 @@ def test_every_launch_asks_the_service_again(harness, gate):
     assert [call[0] for call in harness.service.calls] == ["launch_secrets", "launch_secrets"]
 
 
-@pytest.mark.parametrize("name", ["PATH", "HOME", "HYPRIAL_TOKEN", "ANTHROPIC_OAUTH_TOKEN", "lower"])
+@pytest.mark.parametrize("name", ["PATH", "HOME", "MOBE_TOKEN", "ANTHROPIC_OAUTH_TOKEN", "lower"])
 def test_an_unsafe_owner_environment_name_fails_the_launch_closed(harness, gate, name):
-    from hyprial.identity import SecretResolutionError
+    from mobe.identity import SecretResolutionError
 
     gate("owner-keys")
     harness.service.answer = (frozenset({"openai"}), (harness.held("openai", name),))
@@ -134,7 +134,7 @@ def test_an_unsafe_owner_environment_name_fails_the_launch_closed(harness, gate,
 
 
 def test_an_environment_collision_with_a_legacy_grant_fails_closed(harness, gate):
-    from hyprial.identity import SecretResolutionError
+    from mobe.identity import SecretResolutionError
 
     gate("owner-keys")
     harness.legacy_private_grant("deepseek", "SHARED_API_KEY")
@@ -146,7 +146,7 @@ def test_an_environment_collision_with_a_legacy_grant_fails_closed(harness, gate
 
 
 def test_a_collision_is_refused_before_any_legacy_value_is_read(harness, gate):
-    from hyprial.identity import SecretResolutionError
+    from mobe.identity import SecretResolutionError
 
     gate("owner-keys")
     harness.legacy_user_grant("anthropic", "anthropic", "SHARED_API_KEY", write=False)
@@ -157,7 +157,7 @@ def test_a_collision_is_refused_before_any_legacy_value_is_read(harness, gate):
 
 
 def test_two_held_secrets_on_one_environment_name_fail_closed(harness, gate):
-    from hyprial.identity import SecretResolutionError
+    from mobe.identity import SecretResolutionError
 
     gate("owner-keys")
     harness.service.answer = (frozenset({"openai", "azure"}), (
@@ -170,7 +170,7 @@ def test_two_held_secrets_on_one_environment_name_fail_closed(harness, gate):
 
 @pytest.mark.parametrize("name", ["SSL_CERT_FILE", "XDG_CONFIG_HOME", "CLAUDE_CONFIG_DIR", "TERM"])
 def test_a_child_vocabulary_name_is_refused_whatever_the_daemon_environ(harness, gate, name):
-    from hyprial.identity import SecretResolutionError
+    from mobe.identity import SecretResolutionError
 
     gate("owner-keys")
     harness.service.answer = (frozenset({"openai"}), (harness.held("openai", name),))
@@ -185,7 +185,7 @@ def test_the_receipt_writing_call_runs_once_per_launch_and_never_for_foreign_hos
     _compose(harness, app=harness.app)
     assert [call[0] for call in harness.service.calls] == ["launch_secrets"]
     guest = harness.foreign_hosted()
-    from hyprial.daemon.impl.provider_keys.launch import launch_resolver
+    from mobe.daemon.impl.provider_keys.launch import launch_resolver
 
     assert launch_resolver(harness.app, registry=harness.registry)(guest.actor) is None
     assert [call[0] for call in harness.service.calls] == ["launch_secrets"]

@@ -21,12 +21,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial.daemon.impl.configuration.network_profile import NetworkProfile
-from hyprial.kernel import RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.commands.common.root import app
-from hyprial.shell.impl.cli.commands.common.services import get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.daemon.impl.configuration.network_profile import NetworkProfile
+from mobe.kernel import RequestPortError, ipc_errors
+from mobe.shell.impl.cli.commands.common import support
+from mobe.shell.impl.cli.commands.common.root import app
+from mobe.shell.impl.cli.commands.common.services import get_services
 
 OWNER = "alicesmith"
 OPERATION_ID = "op-first-login-0001"
@@ -147,12 +147,12 @@ def make_world(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     def build(*, cell: str = "ownerless", phase: str | None = None, env_owner: bool = False) -> World:
         home, state = tmp_path / "home", tmp_path / "state"
         state.mkdir(mode=0o700, exist_ok=True)
-        monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
-        monkeypatch.setenv("HYPRIAL_HOME", str(home))
+        monkeypatch.delenv("MOBE_OWNER", raising=False)
+        monkeypatch.setenv("MOBE_HOME", str(home))
         monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
         monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
         if env_owner:
-            monkeypatch.setenv("HYPRIAL_OWNER", "env-owner")
+            monkeypatch.setenv("MOBE_OWNER", "env-owner")
         _write_home(home, cell)
         world = World(home=home, state=state, phase=phase)
         install(world, monkeypatch)
@@ -196,15 +196,15 @@ def install(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
 
     def launch(**kwargs: Any) -> Any:
         world.launches.append(kwargs)
-        world.phase = "serving" if os.environ.get("HYPRIAL_OWNER") else "bootstrap"
+        world.phase = "serving" if os.environ.get("MOBE_OWNER") else "bootstrap"
         return SimpleNamespace(running=True, already_running=world.already_running)
 
     monkeypatch.setattr(support, "daemon_request", request)
     monkeypatch.setattr(services, "_launch_daemon_process", launch)
     monkeypatch.setattr(services, "resolve_profile", lambda *a, **k: (profile, "profile.json"))
     monkeypatch.setattr(services, "_initialize_org_context", lambda: None)
-    import hyprial.shell.impl.cli.commands.login.aftercare as cli_aftercare
-    import hyprial.shell.impl.login.flow as login_flow
+    import mobe.shell.impl.cli.commands.login.aftercare as cli_aftercare
+    import mobe.shell.impl.login.flow as login_flow
 
     monkeypatch.setattr(
         login_flow, "open_verification_uri", lambda url: world.opened.append(url) or True, raising=False
@@ -217,5 +217,5 @@ def install(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(cli_aftercare, "_pickup_org_invites_after_login", pickup)
     monkeypatch.setattr(
-        "hyprial.shell.impl.cli.commands.login.commands._squire_setup_warning", lambda: None, raising=False
+        "mobe.shell.impl.cli.commands.login.commands._squire_setup_warning", lambda: None, raising=False
     )

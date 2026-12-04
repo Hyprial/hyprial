@@ -15,7 +15,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 
 # relative path -> expected number of direct ActorHostRegistry() calls.
 EXPECTED_REGISTRIES: dict[str, int] = {
@@ -60,11 +60,11 @@ def test_only_entries_and_standalone_custody_create_a_registry() -> None:
 
 
 def test_mutation_new_private_registry_is_red(tmp_path: Path) -> None:
-    tree = tmp_path / "hyprial"
+    tree = tmp_path / "mobe"
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     mutant = tree / "daemon" / "impl" / "leaked_owner.py"
     mutant.write_text(
-        "from hyprial.daemon.impl.composition.actors import ActorHostRegistry\n"
+        "from mobe.daemon.impl.composition.actors import ActorHostRegistry\n"
         "\n"
         "registry = ActorHostRegistry()\n",
         encoding="utf-8",
@@ -76,11 +76,11 @@ def test_mutation_new_private_registry_is_red(tmp_path: Path) -> None:
 
 
 def test_mutation_attribute_style_construction_is_red(tmp_path: Path) -> None:
-    tree = tmp_path / "hyprial"
+    tree = tmp_path / "mobe"
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     mutant = tree / "biz" / "impl" / "leaked_owner.py"
     mutant.write_text(
-        "from hyprial.daemon.impl.composition import actors\n"
+        "from mobe.daemon.impl.composition import actors\n"
         "\n"
         "registry = actors.ActorHostRegistry()\n",
         encoding="utf-8",

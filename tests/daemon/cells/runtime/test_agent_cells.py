@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellBinding, CellError, CellMember, CellScope
-from hyprial.daemon.impl.cells.runtime.agents import agent_cell_spec, register_agents
-from hyprial.identity.impl.agents import Agent
+from mobe.daemon.impl.cells.model import CellBinding, CellError, CellMember, CellScope
+from mobe.daemon.impl.cells.runtime.agents import agent_cell_spec, register_agents
+from mobe.identity.impl.agents import Agent
 
 from tests.daemon.cells.runtime.cell_runtime_support import org_fs, runtime
 

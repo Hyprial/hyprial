@@ -1,6 +1,6 @@
-# Handoff prompt — hyprial agent teleport
+# Handoff prompt — mobe agent teleport
 
-> 将本文件作为开发者的接手提示。目标是从 `dev` 以小片 PR 实现 `hyprial agent teleport`，不是继续完成旧 agent-move B01 清单。
+> 将本文件作为开发者的接手提示。目标是从 `dev` 以小片 PR 实现 `mobe agent teleport`，不是继续完成旧 agent-move B01 清单。
 >
 > 当前状态：设计交接，不代表 teleport 已实现、已接线或已通过真实双机验收。
 >
@@ -12,14 +12,14 @@
 - 开发基线：`dev`。2026-11-12 就绪度核对所用 head 为 `c9b2f33d466e2e1a87ef83ce6bbbb486b58d3c6d`。
 - 历史 PR：<https://code.hyprial.com/HyprialOS/hyprial/pulls/2147>（head 分支 `feat/agent-move-b01-contract`，旧 agent-move B01 工位）。
 
-#2147 的 `contract/agent-move/`、`src/hyprial/daemon/impl/move/`、`tests/daemon/move/` 与 `docs/evidence/` 过程材料**不在 `dev` 上**，也不带入 teleport。它们和 `dev` 上的 P2 custody 一样只是历史工作材料，不是 teleport 的需求或验收依据。不要继续补 B01、B02…B18，不要围绕旧 immutable plan、intent、TTL、receipt 或 OrgPolicy 设计新实现。
+#2147 的 `contract/agent-move/`、`src/mobe/daemon/impl/move/`、`tests/daemon/move/` 与 `docs/evidence/` 过程材料**不在 `dev` 上**，也不带入 teleport。它们和 `dev` 上的 P2 custody 一样只是历史工作材料，不是 teleport 的需求或验收依据。不要继续补 B01、B02…B18，不要围绕旧 immutable plan、intent、TTL、receipt 或 OrgPolicy 设计新实现。
 
 2026-11-12 核对时 #2147 分支落后 `dev` 616 个提交、有 3 个文件冲突，diff 中约三分之二是过程 evidence。因此 teleport 不从该分支切出，也不需要“清理旧 B01”的提交；该 PR 的去留由 Allen 决定。WORM `docs/notes/` 不篡改。
 
 ## 2. 已确认的产品决策（必须遵守）
 
 1. **业务语义**：teleport 只是把 agent home 和执行主体绑定在该 agent 上的 routine 迁移到另一个 host，并在目标 runtime 重新启动。
-2. **最终命名**：公开命令是 `hyprial agent teleport`。旧 `agent move` 和 `agent transfer` 全部退场，不保留 alias。
+2. **最终命名**：公开命令是 `mobe agent teleport`。旧 `agent move` 和 `agent transfer` 全部退场，不保留 alias。
 3. **唯一业务边界**：跨机编排在源 daemon。CLI 与 GUI 都只是 daemon request 的包装，不实现业务。
 4. **传输通道**：源 daemon 直接通过 Zenoh 与目标 daemon 协作，不使用 SSH，也不提供 SSH 自动回退。
 5. **首版复制语义**：接受全量复制，不做增量复制、断点续传或 rsync 优化。
@@ -33,14 +33,14 @@
 ### 公开命令
 
 ```text
-hyprial agent teleport AGENT --to HOST [--dry-run | --yes] [--json]
+mobe agent teleport AGENT --to HOST [--dry-run | --yes] [--json]
 ```
 
 首版只支持已有 agent home 的注册 agent。旧 non-agent-home worker 先走现有 `agent ensure-home`，不在 teleport 内保留第二条 P0 文件/session 搬运路径。
 
 不公开以下参数或动作：
 
-- `--remote-hyprial`、container、image、外部 cwd 映射；
+- `--remote-mobe`、container、image、外部 cwd 映射；
 - request/invite/confirm/start/cancel/retry/list/status；
 - moveId、TTL、idempotency-key 业务订单；
 - SSH 用户、目标 socket 或 shell 命令。
@@ -73,8 +73,8 @@ CLI / GUI
 建议代码位置：
 
 ```text
-src/hyprial/shell/impl/cli/commands/teleport/
-src/hyprial/daemon/impl/teleport/
+src/mobe/shell/impl/cli/commands/teleport/
+src/mobe/daemon/impl/teleport/
 contract/agent-teleport/
 ```
 
@@ -201,7 +201,7 @@ receive 已发出但结果未知时，不盲目恢复源。源 agent 与 routine
 
 为让后续 ACL 能接上，首版必须做到：
 
-- keyspace 把目标节点与操作类型放在 key 中，形如 `hyprial/v1/agent-teleport/<targetNode>/<op>/<operationId>`，使 ACL 可以按目标和操作分别放行，例如单独拦截 `receive`，或限制谁可以为某节点声明该 queryable。
+- keyspace 把目标节点与操作类型放在 key 中，形如 `mobe/v1/agent-teleport/<targetNode>/<op>/<operationId>`，使 ACL 可以按目标和操作分别放行，例如单独拦截 `receive`，或限制谁可以为某节点声明该 queryable。
 - prepare 的操作描述保留 operationId、源/目标 host、owner、agent、manifest digest 和 routine 列表，chunk 与 manifest digest 关联，后续接入认证或 ACL 时不改 wire 结构。
 - 不新增密钥、信任库或授权账本。
 
@@ -228,7 +228,7 @@ routine 名称冲突、在途任务未清零或定义无法重建时，必须在
 
 实现过程中删除，不保留兼容 alias：
 
-- `hyprial agent move` 与整个隐藏 `hyprial agent transfer`；
+- `mobe agent move` 与整个隐藏 `mobe agent transfer`；
 - `transfer.*` daemon 方法（`dev` 上没有 `move.*`）；
 - P2 custody/journal/override 和 daemon restore/shutdown 中的相关 wiring；
 - `agent_home_chain.py` 的双 daemon 编排；
@@ -247,7 +247,7 @@ routine 名称冲突、在途任务未清零或定义无法重建时，必须在
 2. **teleport wire 与分块**：`agent-teleport` keyspace、prepare/chunk/receive/commit/abort 的编解码、目标私有 staging 与 digest 校验、`contract/agent-teleport/`。用两个真实 Zenoh transport 验证错误 digest、错误目标、重复块和中断重试。
 3. **抽出生命周期原语**：把 quiesce、strict resume 和 `RuntimeContextActivation` 从 `transfer.*` handler 与 `p2/` 中抽成可复用单元，行为不变。
 4. **目标侧 service**：五类操作的 handler、home landing、runtime context 激活、strict resume；先不含 routine。
-5. **源侧 service 与公开入口**：`AgentTeleportService`、`teleport.run` 的真实 MethodSpec 与 OpenAPI、`hyprial agent teleport` CLI、禁止 shell/GUI 导入 daemon 私有 teleport 实现的架构测试、单 agent-home 的真实双 daemon 流程。
+5. **源侧 service 与公开入口**：`AgentTeleportService`、`teleport.run` 的真实 MethodSpec 与 OpenAPI、`mobe agent teleport` CLI、禁止 shell/GUI 导入 daemon 私有 teleport 实现的架构测试、单 agent-home 的真实双 daemon 流程。
 6. **routine 全链路**：暂停与等待、目标 paused 重建与 URI 重写、commit 后恢复 enabled。
 7. **删除旧面**：`agent move`、隐藏 `agent transfer`、`transfer.*`、P2 custody/journal/override 及其 restore/shutdown 接线、SSH 总控，不留 alias；同步 skill、文档与导出面。
 8. **最终验收**：结构门、焦点测试、全量测试、ruff 和真实双 daemon/Zenoh 验收。GUI 入口在 GUI 后端接线后另行补上。
@@ -310,7 +310,7 @@ uv run ruff check .
 | 7 | 删除 `agent move`、`agent transfer`、`transfer.*`、P2 custody、SSH 总控 | #2723 |
 | 8 | 验收证据 | #2724 |
 
-`hyprial agent teleport AGENT --to HOST [--dry-run | --yes] [--json]` 是唯一的迁移入口。#2147 原有的 B01 实现、
+`mobe agent teleport AGENT --to HOST [--dry-run | --yes] [--json]` 是唯一的迁移入口。#2147 原有的 B01 实现、
 `contract/agent-move/` 与 `docs/evidence/agent-move-*` 不进入文件树，保留在该分支的 git 历史中。
 
 未完成或未验证：
@@ -322,7 +322,7 @@ uv run ruff check .
 - #2721、#2723、#2724 合入时 CI 未全绿，由产品负责人知情后手动合入。当时的三个未决问题：
   pytest worker 原生崩溃（KP-048）；teleport 双 daemon 用例所在分片的 worker 被杀（推断为 CI 内存上限，未证实）；
   routine 在途场景在 CI 偶发失败（本地未复现，原因未知）。
-- `agent transfer runtime downgrade-state|probe` 已改挂到 `hyprial agent runtime …`，不留 alias。
+- `agent transfer runtime downgrade-state|probe` 已改挂到 `mobe agent runtime …`，不留 alias。
 
 后续工作：
 

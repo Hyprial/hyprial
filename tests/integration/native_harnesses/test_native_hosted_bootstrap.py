@@ -26,16 +26,16 @@ def _load(name):
 
 
 def _run(runner, tmp_path, *, mutated=None, source_root=ROOT, import_root=ROOT):
-    for name in ("home", "hyprial", "state", "config", "cache"):
+    for name in ("home", "mobe", "state", "config", "cache"):
         (tmp_path / name).mkdir()
     environment = {key: value for key, value in os.environ.items() if key in {"PATH", "LANG", "LC_ALL", "SYSTEMROOT", "WINDIR"}}
     environment.update({
-        "HOME": str(tmp_path / "home"), "HYPRIAL_HOME": str(tmp_path / "hyprial"),
+        "HOME": str(tmp_path / "home"), "MOBE_HOME": str(tmp_path / "mobe"),
         "HARNESS_STATE_DIR": str(tmp_path / "state"), "TMPDIR": str(tmp_path),
         "HARNESS_SOCKET_PATH": str(tmp_path / "daemon.sock"), "HARNESS_CONFIG": str(tmp_path / "config.json"),
         "XDG_CONFIG_HOME": str(tmp_path / "config"), "XDG_CACHE_HOME": str(tmp_path / "cache"),
-        "HYPRIAL_NETWORK_ISOLATED": "1", "HYPRIAL_ZENOH_LISTEN": "", "HYPRIAL_ZENOH_CONNECT": "",
-        "HYPRIAL_USAGE_DISABLE": "1", "HYPRIAL_OWNER": "bootstrap-counterexample",
+        "MOBE_NETWORK_ISOLATED": "1", "MOBE_ZENOH_LISTEN": "", "MOBE_ZENOH_CONNECT": "",
+        "MOBE_USAGE_DISABLE": "1", "MOBE_OWNER": "bootstrap-counterexample",
         "PYTHONPATH": str(import_root / "src"), "PYTHONDONTWRITEBYTECODE": "1",
         "AT01_SOURCE": str(source_root), "AT01_IMPORT_EVIDENCE": str(tmp_path / "imports.json"),
         "AT01_TIMING_EVIDENCE": str(tmp_path / "timing.json"),
@@ -43,10 +43,10 @@ def _run(runner, tmp_path, *, mutated=None, source_root=ROOT, import_root=ROOT):
         "AT01_PROBE_EVIDENCE": str(tmp_path / "probe.jsonl"),
     })
     bootstrap = runner.BOOTSTRAP if mutated is None else mutated
-    assert bootstrap.count("hyprial.cli.main()") == 1
+    assert bootstrap.count("mobe.cli.main()") == 1
     # Do not pre-import CLI: native entry imports must remain inside measured region.
-    bootstrap = bootstrap.replace("hyprial.cli.main()",
-                                  "hyprial.cli.main = lambda: print('CLI-STUB-ONLY')\nhyprial.cli.main()")
+    bootstrap = bootstrap.replace("mobe.cli.main()",
+                                  "mobe.cli.main = lambda: print('CLI-STUB-ONLY')\nmobe.cli.main()")
     child = subprocess.Popen([sys.executable, "-c", bootstrap], env=environment,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     try:
@@ -76,7 +76,7 @@ def test_real_native_generated_bootstrap_imports_and_times_owned_providers(tmp_p
         provider = Path(record["path"])
         assert provider.is_relative_to(ROOT / "src")
         assert hashlib.sha256(provider.read_bytes()).hexdigest() == record["sha256"]
-        assert provider == (ROOT / "src/hyprial" / module.replace(".", "/")).with_suffix(".py") or provider == ROOT / "src/hyprial" / module.replace(".", "/") / "__init__.py"
+        assert provider == (ROOT / "src/mobe" / module.replace(".", "/")).with_suffix(".py") or provider == ROOT / "src/mobe" / module.replace(".", "/") / "__init__.py"
     assert timing["coreWall"] == pytest.approx(sum(timing["modules"][item]["wall"] for item in CORE))
     assert timing["coreCpu"] == pytest.approx(sum(timing["modules"][item]["cpu"] for item in CORE))
     assert timing["allWall"] == pytest.approx(sum(value["wall"] for value in timing["modules"].values()))
@@ -119,7 +119,7 @@ LEGACY_CORE = ("cli", "daemon.application", "daemon.owner_migration", "agents.re
 
 def _original_tree(root):
     for name in (*LEGACY_CORE, "agents.grants"):
-        path = root / "src/hyprial" / (name.replace(".", "/") + ".py")
+        path = root / "src/mobe" / (name.replace(".", "/") + ".py")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("def main():\n    pass\n" if name == "cli" else "VALUE = 1\n")
         parent = path.parent
@@ -149,7 +149,7 @@ def test_selected_original_layout_preserves_actual_provider_names_and_timing(tmp
 def test_selected_original_layout_missing_provider_fails_closed_before_cli(tmp_path):
     runner = _load("run-hosted-registry.py")
     source = _original_tree(tmp_path / "original")
-    (source / "src/hyprial/daemon/application.py").unlink()
+    (source / "src/mobe/daemon/application.py").unlink()
     output = tmp_path / "probe"
     output.mkdir()
     result = _run(runner, output, source_root=source, import_root=source)
@@ -161,7 +161,7 @@ def test_selected_original_layout_missing_provider_fails_closed_before_cli(tmp_p
 def test_original_provider_internal_import_error_is_not_retried_in_another_layout(tmp_path):
     runner = _load("run-hosted-registry.py")
     source = _original_tree(tmp_path / "original")
-    (source / "src/hyprial/daemon/application.py").write_text("raise ImportError('ORIGINAL_INNER_IMPORT_FAILED')\n")
+    (source / "src/mobe/daemon/application.py").write_text("raise ImportError('ORIGINAL_INNER_IMPORT_FAILED')\n")
     output = tmp_path / "probe"
     output.mkdir()
     result = _run(runner, output, source_root=source, import_root=source)

@@ -1,4 +1,4 @@
-//! Operating-system half of the child supervisor: how `hyprial gui` is
+//! Operating-system half of the child supervisor: how `mobe gui` is
 //! started, reaped and stopped together with everything it started.
 //!
 //! Decisions (W1C-LAUNCHER, Windows portability 2026-11-21):
@@ -15,7 +15,7 @@
 //! - "Group" is the set the shell must not leave behind: the POSIX process
 //!   group of the leader, or the Windows Job Object the leader was created in.
 //!   Children that deliberately leave it (`setsid`/`start_new_session` on
-//!   POSIX, `CREATE_BREAKAWAY_FROM_JOB` on Windows; the daemon `hyprial gui`
+//!   POSIX, `CREATE_BREAKAWAY_FROM_JOB` on Windows; the daemon `mobe gui`
 //!   ensures) are out of reach on both, by design.
 //! - No platform refuses to run: there is no "unsupported" branch.
 

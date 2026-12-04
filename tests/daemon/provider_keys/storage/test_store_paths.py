@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.provider_keys import storage
+from mobe.identity import ProviderKeys
+from mobe.kernel import ipc_errors
 
 KEY_ID = "pk.mfrggzdfmztwq2lknnwg23tpob"
 AGENT = "0123abcd-4567-4890-abcd-ef0123456789"

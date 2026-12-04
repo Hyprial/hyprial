@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import is_device_id_segment, resolve_node_id
-from hyprial.kernel.impl.configuration.home import initialize_hyprial_home
-from hyprial.kernel.impl.primitives.node_identity import (
+from mobe.kernel import is_device_id_segment, resolve_node_id
+from mobe.kernel.impl.configuration.home import initialize_mobe_home
+from mobe.kernel.impl.primitives.node_identity import (
     NodeIdNotConfigured,
     mint_node_id,
     node_id_path,
@@ -22,12 +22,12 @@ def _home(tmp_path: Path, content: str | None) -> dict[str, str]:
     home.mkdir()
     if content is not None:
         node_id_path(home).write_text(content, encoding="utf-8")
-    return {"HYPRIAL_HOME": str(home)}
+    return {"MOBE_HOME": str(home)}
 
 
 def test_override_wins_over_the_file(tmp_path: Path) -> None:
     environ = _home(tmp_path, "d.from-file\n")
-    environ["HYPRIAL_NODE_ID"] = " node-a "
+    environ["MOBE_NODE_ID"] = " node-a "
     assert resolve_node_id(environ) == "node-a"
 
 
@@ -41,13 +41,13 @@ def test_explicit_empty_override_warns_once_and_reads_the_file(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     environ = _home(tmp_path, "d.from-file")
-    environ["HYPRIAL_NODE_ID"] = " \t "
+    environ["MOBE_NODE_ID"] = " \t "
     with caplog.at_level(logging.WARNING):
         resolved = resolve_node_id(environ)
 
     assert resolved == "d.from-file"
     assert [record.getMessage() for record in caplog.records] == [
-        "HYPRIAL_NODE_ID is empty after trimming; ignoring it and reading "
+        "MOBE_NODE_ID is empty after trimming; ignoring it and reading "
         "the home's node-id file"
     ]
 
@@ -79,13 +79,13 @@ def test_mint_writes_a_device_shaped_id_and_never_replaces(tmp_path: Path) -> No
 
 def test_init_mints_only_into_a_new_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fresh = tmp_path / "fresh"
-    monkeypatch.setenv("HYPRIAL_HOME", str(fresh))
-    initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+    monkeypatch.setenv("MOBE_HOME", str(fresh))
+    initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     minted = node_id_path(fresh).read_text(encoding="utf-8").strip()
     assert is_device_id_segment(minted)
 
     # Re-running init keeps the value.
-    initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+    initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     assert node_id_path(fresh).read_text(encoding="utf-8").strip() == minted
 
     # An existing home without the file is not converted: the operator
@@ -93,6 +93,6 @@ def test_init_mints_only_into_a_new_home(tmp_path: Path, monkeypatch: pytest.Mon
     existing = tmp_path / "existing"
     existing.mkdir()
     (existing / "settings.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setenv("HYPRIAL_HOME", str(existing))
-    initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+    monkeypatch.setenv("MOBE_HOME", str(existing))
+    initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     assert not node_id_path(existing).exists()

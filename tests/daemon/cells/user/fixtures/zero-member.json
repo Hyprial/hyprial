@@ -1,5 +1,5 @@
 {
-  "schema": "hyprial-cell/v1",
+  "schema": "mobe-cell/v1",
   "kind": "user",
   "cellId": "c.wq7yxhtshi7grfd4h2coygbtri",
   "binding": { "type": "subject", "value": "u.12345678-1234-4321-8123-123456789abc" },

@@ -13,7 +13,7 @@ import tempfile
 import threading
 from uuid import UUID, uuid4
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import artifacts_root
@@ -172,7 +172,7 @@ def resident_root(failed):
     if threading.current_thread() is threading.main_thread():
         previous = signal.signal(signal.SIGTERM, terminated)
     try:
-        with tempfile.TemporaryDirectory(prefix="hyprial-e2e-006-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="mobe-e2e-006-") as temporary:
             root = Path(temporary)
             with failure_evidence(root, failed):
                 yield root

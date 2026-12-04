@@ -47,7 +47,7 @@ def test_tripwire_controls_pytest_exit_status(tmp_path, change):
 def test_snapshot_covers_both_managers_without_reading_contents(tmp_path, monkeypatch):
     units = [tmp_path / suffix for suffix in (
         "Library/LaunchAgents/com.hyprial.test.plist",
-        ".config/systemd/user/hyprial.service",
+        ".config/systemd/user/mobe.service",
     )]
     for unit in units:
         unit.parent.mkdir(parents=True)
@@ -65,7 +65,7 @@ def test_cleanup_removes_only_exact_isolated_units(tmp_path):
 
     env = isolated_environment(tmp_path)
     home = Path(env["HOME"])
-    for suffix in ("Library/LaunchAgents/com.hyprial.hyprial.daemon.plist", ".config/systemd/user/hyprial.service"):
+    for suffix in ("Library/LaunchAgents/com.hyprial.mobe.daemon.plist", ".config/systemd/user/mobe.service"):
         unit = home / suffix
         unit.parent.mkdir(parents=True, exist_ok=True)
         unit.touch()
@@ -83,7 +83,7 @@ def test_cleanup_rejects_a_symlink_outside_the_isolated_home(tmp_path):
     home = Path(env["HOME"])
     outside = tmp_path / "outside"
     outside.mkdir()
-    sentinel = outside / "com.hyprial.hyprial.daemon.plist"
+    sentinel = outside / "com.hyprial.mobe.daemon.plist"
     sentinel.touch()
     (home / "Library").mkdir()
     (home / "Library/LaunchAgents").symlink_to(outside, target_is_directory=True)

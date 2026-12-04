@@ -31,7 +31,7 @@ class IdempotencyTests(RepoFixture):
         super().setUp()
         self._toolchain = Path(__file__).resolve().parents[4]
         standard_repo(self.root)
-        self.write("src/hyprial/daemon/desired.py", "class Spec:\n    pass\n")
+        self.write("src/mobe/daemon/desired.py", "class Spec:\n    pass\n")
         self.head = self.commit_all()
         self.rule = {
             "rule_id": "extract",
@@ -40,10 +40,10 @@ class IdempotencyTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "test",
-            "source_path": "src/hyprial/daemon/desired.py",
-            "source_sha256": sha((self.root / "src/hyprial/daemon/desired.py").read_bytes()),
+            "source_path": "src/mobe/daemon/desired.py",
+            "source_sha256": sha((self.root / "src/mobe/daemon/desired.py").read_bytes()),
             "symbols": ["Spec"],
-            "target_path": "src/hyprial/kernel/contracts.py",
+            "target_path": "src/mobe/kernel/contracts.py",
             "dependencies": [],
         }
 
@@ -110,7 +110,7 @@ class IdempotencyTests(RepoFixture):
         mp = self._manifest()
         first = self._plan_apply(mp)
         self.assertEqual(first.returncode, 0, first.stderr)
-        target = self.root / "src/hyprial/kernel/contracts.py"
+        target = self.root / "src/mobe/kernel/contracts.py"
         target.write_text("# externally tampered\n")  # left uncommitted on purpose
         second = self._plan_apply(mp)
         self.assertEqual(second.returncode, runner.EXIT_DRIFT, second.stderr)
@@ -120,7 +120,7 @@ class IdempotencyTests(RepoFixture):
         mp = self._manifest()
         first = self._plan_apply(mp)
         self.assertEqual(first.returncode, 0, first.stderr)
-        (self.root / "src/hyprial/kernel/contracts.py").unlink()
+        (self.root / "src/mobe/kernel/contracts.py").unlink()
         second = self._plan_apply(mp)
         # the deletion is caught as a completed-record mismatch (EXIT_DRIFT),
         # never reported as a legitimate already-done state
@@ -135,10 +135,10 @@ class IdempotencyTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "test",
-            "source_path": "src/hyprial/daemon/missing.py",
+            "source_path": "src/mobe/daemon/missing.py",
             "source_sha256": "0" * 64,
             "symbols": ["Nope"],
-            "target_path": "src/hyprial/kernel/other.py",
+            "target_path": "src/mobe/kernel/other.py",
             "dependencies": [],
         }
         mp = self.write_manifest(
@@ -163,9 +163,9 @@ class TouchedPathsTests(RepoFixture):
         super().setUp()
         self._toolchain = Path(__file__).resolve().parents[4]
         standard_repo(self.root)
-        self.write("src/hyprial/daemon/core.py", "class Pump:\n    pass\n")
-        self.write("src/hyprial/agents/consumer.py", "from hyprial.daemon.impl.core import Pump\n\nx = Pump\n")
-        self.write("src/hyprial/agents/dir/inner.py", "A = 1\n")
+        self.write("src/mobe/daemon/core.py", "class Pump:\n    pass\n")
+        self.write("src/mobe/agents/consumer.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("src/mobe/agents/dir/inner.py", "A = 1\n")
         self.head = self.commit_all()
 
     def _apply(self, rules):
@@ -203,11 +203,11 @@ class TouchedPathsTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "test",
-            "source_path": "src/hyprial/daemon/core.py",
-            "source_sha256": sha((self.root / "src/hyprial/daemon/core.py").read_bytes()),
-            "old_module": "hyprial.daemon.impl.core",
+            "source_path": "src/mobe/daemon/core.py",
+            "source_sha256": sha((self.root / "src/mobe/daemon/core.py").read_bytes()),
+            "old_module": "mobe.daemon.impl.core",
             "old_symbol": "Pump",
-            "new_module": "hyprial.kernel.contracts",
+            "new_module": "mobe.kernel.contracts",
             "new_symbol": "Pump",
         }
         base.update(kw)
@@ -216,7 +216,7 @@ class TouchedPathsTests(RepoFixture):
     def test_dirty_consumer_blocks_apply_even_with_matching_count(self):
         # first-fail: _touched_paths only had explicit fields, so the dirty
         # consumer escaped the drift gate and would have been rewritten
-        consumer = self.root / "src/hyprial/agents/consumer.py"
+        consumer = self.root / "src/mobe/agents/consumer.py"
         consumer.write_text(consumer.read_text() + "# local edit\n")
         proc = self._apply([self._rule()])
         self.assertEqual(proc.returncode, runner.EXIT_DRIFT, proc.stderr)
@@ -231,10 +231,10 @@ class TouchedPathsTests(RepoFixture):
             "expected_matches": 1,
             "reason": "test",
             "moves": [
-                {"from": "src/hyprial/agents/dir", "to": "src/hyprial/kernel/dir"}
+                {"from": "src/mobe/agents/dir", "to": "src/mobe/kernel/dir"}
             ],
         }
-        (self.root / "src/hyprial/agents/dir/inner.py").write_text("A = 2\n")
+        (self.root / "src/mobe/agents/dir/inner.py").write_text("A = 2\n")
         proc = self._apply([rule])
         self.assertEqual(proc.returncode, runner.EXIT_DRIFT, proc.stderr)
         self.assertIn("inner.py", proc.stderr)
@@ -249,25 +249,25 @@ class TouchedPathsTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "test",
-            "source_path": "src/hyprial/daemon/core.py",
-            "source_sha256": sha((self.root / "src/hyprial/daemon/core.py").read_bytes()),
+            "source_path": "src/mobe/daemon/core.py",
+            "source_sha256": sha((self.root / "src/mobe/daemon/core.py").read_bytes()),
             "symbols": ["Pump"],
-            "target_path": "src/hyprial/kernel/contracts.py",
+            "target_path": "src/mobe/kernel/contracts.py",
             "dependencies": [],
         }
-        (self.root / "src/hyprial/kernel/contracts.py").write_text("# untracked\n")
+        (self.root / "src/mobe/kernel/contracts.py").write_text("# untracked\n")
         proc = self._apply([rule])
         self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         # the untracked file is refused as a target conflict and survives
         self.assertIn("TARGET-CONFLICT", proc.stdout + proc.stderr)
         self.assertEqual(
-            (self.root / "src/hyprial/kernel/contracts.py").read_text(), "# untracked\n"
+            (self.root / "src/mobe/kernel/contracts.py").read_text(), "# untracked\n"
         )
 
     def test_git_status_z_parsing_with_spaces_and_unicode(self):
         from scripts.refactor.run import _dirty_tracked_paths
 
-        weird = "src/hyprial/agents/wei rd 名.py"
+        weird = "src/mobe/agents/wei rd 名.py"
         self.write(weird, "x = 1\n")
         self.git_add(weird)
         (self.root / weird).write_text("x = 2\n")

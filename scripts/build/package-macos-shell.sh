@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package the native shell as a macOS arm64 HyprialOS.app and .dmg, locally.
+# Package the native shell as a macOS arm64 mobe.app and .dmg, locally.
 #
 # Decision record (file header; no other comments by repository rule):
 # - Owner decision 2026-11-17: packaging is done by this one script, run by a
@@ -49,7 +49,7 @@
 #   removed (a SIGKILLed run can leave one attached).
 # - Fail closed in that mode: any failed stage fails the run (exit 1); there
 #   is no path that falls back to ad hoc. Collect copies the signed dmg
-#   (`HyprialOS_<version>_aarch64-signed.dmg`), the regenerated
+#   (`mobe_<version>_aarch64-signed.dmg`), the regenerated
 #   runtime-manifest.json and SHA256SUMS only when every stage passed and
 #   they are the verified files, and
 #   BUILD-INFO.txt then carries sign_bundle's record (signing method, Team ID,
@@ -65,7 +65,7 @@
 #   BUILD-INFO.txt says no, or "internal verification only": owner decision
 #   2026-11-19, until the repository has moved to GitHub signed packages are
 #   not distributed externally (the recorded commit may not exist on the
-#   public remote, and an installed `hyprial gui dev` fetches it there);
+#   public remote, and an installed `mobe gui dev` fetches it there);
 #   after the move an externally distributed package must be built from a
 #   commit that already exists on GitHub. The build never contacts GitHub.
 #   The identity SHA-1 is never printed (`<identity>`, as sign_bundle.py
@@ -159,13 +159,13 @@
 #   SIGINTs: exit 130, nothing left). Collect
 #   re-checks HEAD == --source-sha and a clean tree; a change collects nothing.
 # - The WebKit data of the smoke lands in the account's
-#   ~/Library/{WebKit,Caches}/com.hyprial.hyprialos and
-#   ~/Library/HTTPStorages/com.hyprial.hyprialos.binarycookies whatever HOME
+#   ~/Library/{WebKit,Caches}/com.hyprial.mobe and
+#   ~/Library/HTTPStorages/com.hyprial.mobe.binarycookies whatever HOME
 #   is (KP-096). The script lists those entries and never deletes them.
 # - The verifier and the smokes make a short parent under SHORT_TMP (default
 #   /tmp; the macOS AF_UNIX limit is 103 bytes) and every stage that makes one
 #   removes it when empty on every exit path, failure included.
-# - The daemon of the isolated home that `hyprial gui` leaves running is
+# - The daemon of the isolated home that `mobe gui` leaves running is
 #   expected and is stopped by the verifier and the smoke themselves
 #   (packaging/clients/README.md "Daemon of the isolated home"); the script
 #   only runs them.
@@ -208,7 +208,7 @@ init_paths() {
     WORK="${ROOT}/dist/shell-macos-work"
     WHEEL_DIR="${WORK}/wheel"
     BUNDLE="${ROOT}/clients/native/src-tauri/target/release/bundle"
-    APP="${BUNDLE}/macos/HyprialOS.app"
+    APP="${BUNDLE}/macos/mobe.app"
     SIGNED="${WORK}/signed"
     FINAL="${WORK}/final"
 }
@@ -234,7 +234,7 @@ usage() {
     cat <<'EOF'
 Usage: scripts/build/package-macos-shell.sh [options]
 
-Package the native shell as HyprialOS.app and .dmg on a macOS arm64 Mac:
+Package the native shell as mobe.app and .dmg on a macOS arm64 Mac:
 host check, Node 24 selection, pinned toolchain check, tauri-cli install,
 wheel, runtime staging and verification, cargo tauri build, signature and
 bundle check, the two launch smokes, collection of the results.
@@ -259,7 +259,7 @@ Developer ID signing (off unless --developer-id is given):
                          sign_bundle.py after the build; needs --source-sha,
                          one of --identity / --discover-identity and
                          --notary-profile; refuses --skip-smoke. The signed
-                         dmg is named HyprialOS_<version>_aarch64-signed.dmg
+                         dmg is named mobe_<version>_aarch64-signed.dmg
                          and is collected only when every stage passed
   --identity <40-hex>    SHA-1 of the Developer ID Application identity
   --discover-identity    use the single valid Developer ID Application identity
@@ -591,11 +591,11 @@ stage_smoke_kill9() {
         --evidence "${OUT}/smoke-kill9.json"
 }
 
-APP_DATA_ENTRIES="WebKit/com.hyprial.hyprialos
-Caches/com.hyprial.hyprialos
-HTTPStorages/com.hyprial.hyprialos.binarycookies
-Logs/com.hyprial.hyprialos
-Application Support/com.hyprial.hyprialos"
+APP_DATA_ENTRIES="WebKit/com.hyprial.mobe
+Caches/com.hyprial.mobe
+HTTPStorages/com.hyprial.mobe.binarycookies
+Logs/com.hyprial.mobe
+Application Support/com.hyprial.mobe"
 
 list_app_data() {
     local entry
@@ -739,7 +739,7 @@ SIGNED_BUILD_PATH="source host node toolchain sign_preflight tauri_cli wheel sta
 SIGNED_STAGES="source host node toolchain sign_preflight tauri_cli wheel stage verify_staged build_app verify_bundle sign verify_signed smoke_sigterm smoke_kill9 collect"
 
 prepare_signed_mode() {
-    unset HYPRIAL_SIGN_BUNDLE_TOOL_PATH
+    unset MOBE_SIGN_BUNDLE_TOOL_PATH
     BUILD_PATH="${SIGNED_BUILD_PATH}"
     ALL_STAGES="${SIGNED_STAGES}"
     case "${IDENTITY_ARG}" in
@@ -856,7 +856,7 @@ main() {
     signed_stage sign
     signed_stage verify_signed
     if [ "${DEVELOPER_ID}" -eq 1 ]; then
-        APP="${FINAL}/app/HyprialOS.app"
+        APP="${FINAL}/app/mobe.app"
     fi
     smoke_stage smoke_sigterm
     smoke_stage smoke_kill9

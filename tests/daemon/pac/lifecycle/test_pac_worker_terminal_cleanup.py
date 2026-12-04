@@ -5,16 +5,16 @@ from __future__ import annotations
 import sqlite3
 import pytest
 
-from hyprial.daemon.impl.pac.actors.coordinator import (
+from mobe.daemon.impl.pac.actors.coordinator import (
     CLEANUP_ATTEMPT_LIMIT,
     ActorCoordinator,
     FileLaunchResolver,
     RuntimeObservation,
 )
-from hyprial.daemon.impl.pac.graphs.edits import close_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.graphs.edits import close_graph
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
 
 USER = "user:test"

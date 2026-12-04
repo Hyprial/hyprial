@@ -7,10 +7,10 @@ git identity.
 
 from __future__ import annotations
 
-from hyprial.identity import AgentToolProfile
+from mobe.identity import AgentToolProfile
 
 TEST_TOOL_PROFILE = AgentToolProfile(
     profile_id="agent-test-v1",
-    git_author_name="Hyprial Test Runner",
+    git_author_name="mobe Test Runner",
     git_author_email="test-runner@agents.invalid",
 )

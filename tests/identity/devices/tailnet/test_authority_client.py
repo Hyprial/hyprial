@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     ClientTlsMaterial,
     TailnetCredentialError,
     TransportClientError,
@@ -41,7 +41,7 @@ def test_fresh_send_gate_prevents_real_http(tmp_path, case):
         if case == "owner":
             c.snapshot = replace(s, local_member=replace(s.local_member, owner="other"))
         if case == "uid":
-            from hyprial.identity import write_device_record
+            from mobe.identity import write_device_record
 
             write_device_record(tmp_path, replace(c.record, device_uid=uuid4().hex))
         if case.startswith("pin-"):
@@ -177,7 +177,7 @@ def test_retryable_authority_error_stays_unknown_and_replays(tmp_path):
 
 
 def test_cosmetic_local_rename_does_not_strand_unknown_replay(tmp_path):
-    from hyprial.identity import write_device_record
+    from mobe.identity import write_device_record
 
     with LoopbackAuthority([], max_sessions=2) as server:
         c = connect_context(tmp_path, server)

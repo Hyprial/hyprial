@@ -59,7 +59,7 @@ def test_hosted_scenario_pairs_owner_with_cell_authority_uid(tmp_path: Path) -> 
     runner = _load(f"scenario_env_{tmp_path.name}")
     scenario = runner.Scenario(tmp_path, tmp_path / "production.sock")
 
-    assert scenario.env["HYPRIAL_USER_ID"] == runner.paired_user_id("host-owner")
+    assert scenario.env["MOBE_USER_ID"] == runner.paired_user_id("host-owner")
 
 
 def _scenario(stop_error: Exception | None, run_error: Exception | None = None) -> type:

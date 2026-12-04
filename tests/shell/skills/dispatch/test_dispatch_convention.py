@@ -1,7 +1,7 @@
 """派单三条约定(design-dispatch-always-pac-2026-09-03 §三①)必须有载体且可执行。
 
-hyprial-workflow skill 必须携带「派单三条」全文,且其安装节写明的 pi 安装命令
-必须原样可执行(装出 ~/.pi/agent/skills/hyprial-workflow/SKILL.md)。
+mobe-workflow skill 必须携带「派单三条」全文,且其安装节写明的 pi 安装命令
+必须原样可执行(装出 ~/.pi/agent/skills/mobe-workflow/SKILL.md)。
 测试只认真实产物:命令从 skill 文档里解析,不另造形态。
 """
 
@@ -10,11 +10,11 @@ import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-SKILL_PATH = REPO_ROOT / ".agents" / "skills" / "hyprial-workflow" / "SKILL.md"
+SKILL_PATH = REPO_ROOT / ".agents" / "skills" / "mobe-workflow" / "SKILL.md"
 
 CONVENTION_HEADING = "## Dispatch through a PAC graph"
 RULE_MARKERS = (
-    "hyprial workflow run", "version: 2", "--request-id", "--reason-ref",
+    "mobe workflow run", "version: 2", "--request-id", "--reason-ref",
     "first_output_eta", "human_gates", "interactive actors may plan, dispatch or",
     "Never use await.match", "Explicit alternatives are continue",
 )
@@ -51,5 +51,5 @@ def test_install_section_command_installs_skill(tmp_path: Path) -> None:
         text=True,
     )
     assert result.returncode == 0, result.stderr
-    installed = tmp_path / ".pi" / "agent" / "skills" / "hyprial-workflow" / "SKILL.md"
+    installed = tmp_path / ".pi" / "agent" / "skills" / "mobe-workflow" / "SKILL.md"
     assert installed.is_file(), f"安装命令没有产出 {installed}"
