@@ -19,8 +19,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from mobe.core.domain.cells.kinds.agent.runtime.secrets  import ResolvedSecret
-
 _LOG = logging.getLogger(__name__)
 
 OwnerSecrets = Callable[[str], "tuple[frozenset[str], tuple[Any, ...]] | None"]
@@ -28,6 +26,7 @@ OwnerSecrets = Callable[[str], "tuple[frozenset[str], tuple[Any, ...]] | None"]
 if TYPE_CHECKING:
     from .native_imports.launch import NativeAuthLaunch
     from mobe.core.domain.cells.kinds.agent.runtime.context  import AgentRuntimeContext
+    from mobe.core.domain.cells.kinds.agent.runtime.secrets import ResolvedSecret
     from mobe.core.domain.cells.kinds.agent.state.worker_proxy  import WorkerProxyRoute
 
 __all__ = [
@@ -126,7 +125,7 @@ def _owner_held(
             raise SecretResolutionError("invalid", agent_name, "owner-key")
         seen.add(grant.grant_id)
         claimed |= names
-        resolved.append(ResolvedSecret(grant, secret.value))
+        resolved.append(grant.with_value(secret.value))
     return tuple(resolved)
 
 
