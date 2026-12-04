@@ -854,6 +854,7 @@ class _AgentRegistryOpsMixin:
         launch_token: str,
         *,
         operation_id: str | None = None,
+        resolve_secrets: bool = True,
     ) -> Any:
         from mobe.identity import (
             AcquireAgentRuntimeLaunchCommand,
@@ -872,6 +873,8 @@ class _AgentRegistryOpsMixin:
                 "AGENT_RUNTIME_LAUNCH_NOT_ACQUIRED",
                 "Agent runtime launch lease was not acquired",
             )
+        if not resolve_secrets:
+            return event, {}
         from .provider_credential import materialize_agent_secret_environment
 
         try:
