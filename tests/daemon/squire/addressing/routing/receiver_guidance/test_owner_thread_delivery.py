@@ -109,7 +109,7 @@ def test_mixed_versions_exchange_the_unchanged_v1_result_frame() -> None:
 
     import json
 
-    from mobe.core.edge.adapters.transport.transport.user_delivery.frames import encode_user_result
+    from mobe.core.edge.adapters.transport.user_delivery.frames import encode_user_result
     from mobe.core.runtime.ports.interface import UserDeliveryResult
 
     frame = json.loads(encode_user_result(UserDeliveryResult(

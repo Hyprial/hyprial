@@ -11,11 +11,12 @@ from mobe.core.edge.adapters.storage.user_delivery.ledger import (
     USER_DELIVERY_LEDGER_RETENTION_DAYS,
     UserDeliveryLedger,
 )
-from mobe.core.edge.adapters.transport.transport.user_delivery.transport import (
+from mobe.core.edge.adapters.transport.user_delivery.transport import (
     ZenohUserDeliveryEndpoint,
     ZenohUserDeliveryTransport,
 )
 from mobe.core.edge.adapters.transport.network.route_push import display_sender
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
 from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
@@ -253,9 +254,9 @@ def test_two_daemons_route_to_the_receivers_owner_push_and_retry_idempotently(
     receiver_session = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     sender_session = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     receiver_endpoint = ZenohUserDeliveryEndpoint(
-        receiver_session, UserDeliveryActor(receiver, actor_host=actor_host)
+        receiver_session, UserDeliveryActor(receiver, actor_host=actor_host), keys=KeySpace(),
     )
-    sender = ZenohUserDeliveryTransport(sender_session, receipt_timeout=2.0)
+    sender = ZenohUserDeliveryTransport(sender_session, keys=KeySpace(), receipt_timeout=2.0)
     try:
         time.sleep(0.5)
         first = sender.deliver(_request())

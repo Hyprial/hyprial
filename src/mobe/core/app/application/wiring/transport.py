@@ -772,7 +772,7 @@ class _WiringTransportMixin:
     def _startup_compose_runtime_bridge(self, graph: _StartupGraph, desired: DesiredState) -> None:
         """Bind service endpoints, start the bridge, retain the composition."""
         from mobe.core.edge.adapters.storage.user_delivery.interface import UserDeliveryLedger
-        from mobe.core.edge.adapters.transport.transport.interface import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
+        from mobe.core.edge.adapters.transport.user_delivery.interface import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
         from mobe.core.domain.messaging.interface import ReceiverUserDelivery, UserDeliveryActor
 
         endpoint = ZenohInboxEndpoint(
@@ -810,9 +810,12 @@ class _WiringTransportMixin:
             ),
         )
         user_host = self._agent_session_domains.actor_hosts.host_for("user-delivery")
-        user_endpoint = ZenohUserDeliveryEndpoint(graph.transport, UserDeliveryActor(user_receiver, actor_host=user_host))
+        user_keys = KeySpace()
+        user_endpoint = ZenohUserDeliveryEndpoint(
+            graph.transport, UserDeliveryActor(user_receiver, actor_host=user_host), keys=user_keys,
+        )
         user_delivery = ZenohUserDeliveryTransport(
-            graph.transport,
+            graph.transport, keys=user_keys,
             logger=self._logger.bind(component="user-delivery"),
         )
         graph.org_endpoint = OrgContextMesh(

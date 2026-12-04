@@ -411,7 +411,7 @@ def test_application_composition_wires_progress_only_on_the_node_endpoint(
     )
     monkeypatch.setattr(daemon_application, "ZenohInboxEndpoint", _CompositionEndpoint)
     monkeypatch.setattr(daemon_application, "DeliveryStatusEndpoint", _CloseOnly)
-    from mobe.core.edge.adapters.transport.transport import interface as user_wire
+    from mobe.core.edge.adapters.transport.user_delivery import interface as user_wire
     from mobe.core.domain.messaging import interface as user_actor
 
     monkeypatch.setattr(user_actor, "UserDeliveryActor", _CloseOnly)

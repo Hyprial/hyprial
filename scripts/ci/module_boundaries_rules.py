@@ -69,7 +69,7 @@ NEW_SUBMODULES = {
     ),
     "edge.adapters.provider": ("magpie", "provider_auth", "provider_key_management", "provider_keys"),
     "edge.adapters.storage": ("replicated_spaces", "user_delivery"),
-    "edge.adapters.transport": ("network", "transport"),
+    "edge.adapters.transport": ("network", "transport", "user_delivery"),
 }
 CLOSED_OWNERS = frozenset({
     "domain", "domain.cells.kinds", "runtime", "edge", "edge.adapters",

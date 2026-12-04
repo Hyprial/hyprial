@@ -99,7 +99,7 @@ class IntraDomainRuleTests(unittest.TestCase):
 
     def test_user_delivery_rules_reject_concrete_imports_and_accept_the_port(self):
         policy = "mobe.core.domain.messaging.user_delivery"
-        wire = "mobe.core.edge.adapters.transport.transport.user_delivery"
+        wire = "mobe.core.edge.adapters.transport.user_delivery"
         ledger = "mobe.core.edge.adapters.storage.user_delivery.ledger"
         app = "mobe.core.app.application.messaging"
         def put(module, contents):
@@ -435,7 +435,7 @@ class IntraDomainRuleTableTests(unittest.TestCase):
             f"{IMPL}.{name}" for name in ("inbox", "application", "network", "composition", "links", "threads"))))
         self.assertEqual(rows["intra/user-delivery-isolation"], ((f"{IMPL}.adapters.user_delivery",), (*isolated, f"{IMPL}.threads")))
         user = "mobe.core.domain.messaging.user_delivery"
-        adapters = ("mobe.core.edge.adapters.transport.transport.user_delivery", "mobe.core.edge.adapters.storage.user_delivery.ledger")
+        adapters = ("mobe.core.edge.adapters.transport.user_delivery", "mobe.core.edge.adapters.storage.user_delivery.ledger")
         self.assertEqual(rows["intra/user-delivery-policy"], ((user,), ("mobe.core.edge.adapters.transport", adapters[1])))
         self.assertEqual(rows["intra/messaging-user-port"], (("mobe.core.app.application.messaging",), adapters))
         self.assertEqual(rows["intra/user-delivery-port-only"], ((*adapters, "mobe.core.runtime.ports.interface", "mobe.core.runtime.ports.user_delivery"),

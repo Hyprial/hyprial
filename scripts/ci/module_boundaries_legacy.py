@@ -139,7 +139,7 @@ ISOLATED_FROM_THREADS = (*ISOLATED_FROM_CELLS, f"{DAEMON_IMPL}.threads")
 MESSAGING_DELIVERY = f"{DAEMON_IMPL}.application.messaging.delivery"
 USER_DELIVERY = "mobe.core.domain.messaging.user_delivery"
 USER_LEDGER = "mobe.core.edge.adapters.storage.user_delivery.ledger"
-USER_ADAPTERS = ("mobe.core.edge.adapters.transport.transport.user_delivery", USER_LEDGER)
+USER_ADAPTERS = ("mobe.core.edge.adapters.transport.user_delivery", USER_LEDGER)
 LEGACY_INTRA_RULES = (
     IntraRule("intra/user-delivery-policy", (USER_DELIVERY,), ("mobe.core.edge.adapters.transport", USER_LEDGER)),
     IntraRule("intra/messaging-user-port", ("mobe.core.app.application.messaging",), USER_ADAPTERS),

@@ -57,7 +57,7 @@ def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], No
     )
     monkeypatch.setattr(wiring, "ZenohInboxEndpoint", probe._CompositionEndpoint)
     monkeypatch.setattr(wiring, "DeliveryStatusEndpoint", probe._CloseOnly)
-    from mobe.core.edge.adapters.transport.transport import interface as user_wire
+    from mobe.core.edge.adapters.transport.user_delivery import interface as user_wire
     from mobe.core.domain.messaging import interface as user_actor
 
     monkeypatch.setattr(user_actor, "UserDeliveryActor", probe._CloseOnly)

@@ -4,6 +4,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
 from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
 
@@ -205,7 +206,7 @@ def test_delivery_exception_settles_and_does_not_kill_authority(actor_host):
 
 def test_endpoint_registration_failure_drains_allocated_authority(actor_host):
     import pytest
-    from mobe.core.edge.adapters.transport.transport.user_delivery import transport as addressing
+    from mobe.core.edge.adapters.transport.user_delivery import transport as addressing
 
     closed = []
 
@@ -222,7 +223,7 @@ def test_endpoint_registration_failure_drains_allocated_authority(actor_host):
     owner = UserDeliveryActor(receiver, actor_host=actor_host)
     with pytest.raises(OSError, match="declaration failure"):
         addressing.ZenohUserDeliveryEndpoint(
-            session, owner
+            session, owner, keys=KeySpace()
         )
     assert closed == [True]
     assert owner.snapshot().closed
@@ -301,7 +302,7 @@ def test_outcome_unknown_result_stays_exactly_once_through_actor(
 
 
 def test_delivery_certainty_survives_receipt_wire():
-    from mobe.core.edge.adapters.transport.transport.user_delivery.frames import encode_user_result, decode_user_result
+    from mobe.core.edge.adapters.transport.user_delivery.frames import encode_user_result, decode_user_result
 
     for certain in (False, True):
         result = UserDeliveryResult("id", False, definitely_not_sent=certain)

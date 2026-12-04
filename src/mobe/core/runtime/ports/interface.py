@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+from .transport import PresenceView, TransportSample, TransportSession
 from .user_delivery import (
     Registration,
     UserDeliveryIngress,
@@ -44,7 +45,10 @@ __all__ = [
     "ModelExecution",
     "ModelProviderError",
     "ModelProviderPort",
+    "PresenceView",
     "Registration",
+    "TransportSample",
+    "TransportSession",
     "UserDeliveryIngress",
     "UserDeliveryPort",
     "UserDeliveryReceipts",

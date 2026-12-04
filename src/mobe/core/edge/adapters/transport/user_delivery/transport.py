@@ -4,13 +4,20 @@ from __future__ import annotations
 
 import time
 from dataclasses import replace
-from typing import Any
+from typing import Any, Protocol
 from uuid import uuid4
 
 from mobe.core.runtime.ports.interface import UserDeliveryIngress, UserDeliveryRequest, UserDeliveryResult
-from mobe.core.edge.adapters.transport.transport import KeySpace, Registration, TransportSession
+from mobe.core.runtime.ports.interface import Registration, TransportSession
 from mobe.kernel import AdmissionResult, ipc_errors
 from .frames import decode_user_delivery, decode_user_result, encode_user_delivery, encode_user_result
+
+
+class UserDeliveryKeys(Protocol):
+    def user_delivery(self, owner: str, message_id: str) -> str: ...
+    def user_delivery_any(self) -> str: ...
+    def user_receipt(self, sender: str, message_id: str) -> str: ...
+    def user_receipt_any(self) -> str: ...
 
 
 class ZenohUserDeliveryEndpoint:
@@ -21,9 +28,9 @@ class ZenohUserDeliveryEndpoint:
         session: TransportSession,
         authority: UserDeliveryIngress,
         *,
-        keys: KeySpace | None = None,
+        keys: UserDeliveryKeys,
     ) -> None:
-        self._keys = keys or KeySpace()
+        self._keys = keys
         self._authority = authority
         self._registrations: list[Registration] = []
         try:
@@ -69,12 +76,12 @@ class ZenohUserDeliveryTransport:
         self,
         session: TransportSession,
         *,
-        keys: KeySpace | None = None,
+        keys: UserDeliveryKeys,
         receipt_timeout: float = 3.0,
         logger: Any | None = None,
     ) -> None:
         self._session = session
-        self._keys = keys or KeySpace()
+        self._keys = keys
         self._receipt_timeout = receipt_timeout
         self._logger = logger
 
