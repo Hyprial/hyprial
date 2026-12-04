@@ -22,3 +22,17 @@
 - `check_structural_limits.py` 和 `check_module_boundaries.py` 均退出 0。模块门报告 PASS，含原有诊断。
 - `scripts/verify/check_mobe_merge_residuals.py --base-ref origin/dev` 退出 1，四处命中同一既有组织 Secret 名（架构审查 workflow、指南、脚本和测试）。需按 PR 要求恢复门禁后合入；各工作包记录其相对基线的变化。
 - 本次使用本机会话的三个 worker，在独立 worktree 开发；本机会话没有绑定 PAC。Git SSH 可读取仓库，GitHub CLI 待本机登录。
+
+### 开发与初审 · 2026-12-05
+
+| 项目 | 检查过的提交 | 实测 |
+|---|---|---|
+| 设计、版本 | #151 `d1672f91`、版本分支 `d0eda579` | #151 的两处合并冲突已解决，原 PR 已更新；版本与 CHANGELOG 焦点测试 37 PASS。 |
+| 构建与附件 | `eb3103af` | D1 焦点测试 7 FAIL 后修复，扩展运行 267 PASS、2 个 Windows 运行用例在 macOS 上 skip。两处结构门 PASS。 |
+| 五平台工作流 | `41441fa2` | 来源与工作流用例先有 13 FAIL，修复后焦点测试 41 PASS；actionlint PASS，CI scope/plan 172 PASS。Actions 五宿主 NOT_RUN。 |
+| tag 与安装器 | `020d635a`、重试修复 `74d7ff9f` | 首次候选测试 1 FAIL；实现后 tag/安装器/CI 策略共 126 PASS。Git 实仓重试与倒退保护 2 PASS。 |
+| PyPI | `fc29ecff` | 摘要用例先因缺实现失败，随后 PyPI、构建来源策略与权限焦点测试 90 PASS。匿名读取改用发行端已验证的 HTTP 请求头。真实上传 NOT_RUN。 |
+| 客户端 D3 | `f8f09a53` | 定向测试 7 FAIL 后 9 PASS，Ruff PASS。uv 对按索引安装与直接 wheel 路径安装留下的不同来源记录已实际验证。全量和 E2E 正在执行。 |
+| 本地原生预演 | `a2ee1600321c614f241e530e10ead6f594c9c335` | 临时整合分支已开始 macOS arm64 原生构建；此 SHA 仅供预演。 |
+
+GitHub 读回确认 #151 仍为 Draft，尚未合入；stable Release 当前可更新。tag 与分发写入、正式候选 SHA、线上 run ID 和公网安装证据仍待产生。独立整改分支 `fix/organization-review-secret` 正在修复四处上游残留，保留现有组织凭据的查找方式与事件限制。
