@@ -29,7 +29,9 @@ import pytest
 
 RUNNER = Path(__file__).resolve().parents[4] / 'contract/e2e/run-hosted-registry.py'
 SUITE = Path(__file__).resolve().parents[4] / 'contract/e2e/run-hosted-suite.py'
-CORE = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
+CORE = ("cli.runtime.entry", "core.app.application", "core.domain.cells.kinds.agent.registry")
+REGISTRY_SOURCE = "core/domain/cells/kinds/agent/registry/__init__.py"
+GRANTS = "core.domain.cells.kinds.agent.runtime.grants"
 
 
 def _mobe_modules() -> set[str]:
@@ -74,12 +76,9 @@ def _fake_tree(root: Path, cli_body: str = "def main():\n    import time\n    ti
                extra: dict[str, str] | None = None) -> Path:
     """A build tree whose src/mobe has BOOTSTRAP's modules; ``cli.main`` just waits."""
     package = root / "src" / "mobe"
-    files = {"__init__.py": "", "identity/__init__.py": "", "identity/impl/__init__.py": "",
-             "identity/impl/agents/__init__.py": "", "identity/impl/agents/registry.py": "VALUE = 1\n",
-             "daemon/__init__.py": "", "daemon/impl/__init__.py": "",
-             "daemon/impl/application.py": "VALUE = 1\n",
-             "shell/__init__.py": "", "shell/impl/__init__.py": "", "shell/impl/cli/runtime/__init__.py": "",
-             "shell/impl/cli/runtime/entry.py": cli_body, "cli.py": cli_body, **(extra or {})}
+    files = {"__init__.py": "", "cli/__init__.py": "from .runtime.entry import main\n",
+             "cli/runtime/entry.py": cli_body, "core/app/application/__init__.py": "VALUE = 1\n",
+             REGISTRY_SOURCE: "VALUE = 1\n", **(extra or {})}
     for rel, text in files.items():
         path = package / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -109,10 +108,20 @@ def _ready_after(runner: Any, scenario: Any, marker: Path) -> Any:
 
 # ---------- B4: BOOTSTRAP timing covers import_module only, core vs all ----------
 
-def test_real_start_records_bootstrap_timing_and_a_ready_attempt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("with_grants", [False, True], ids=["core", "with-grants"])
+def test_real_start_records_bootstrap_timing_and_a_ready_attempt(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, with_grants: bool) -> None:
     runner = _load(RUNNER, "timing_ready")
     monkeypatch.setattr(runner.os, "nice", lambda _increment: None)
-    tree = _fake_tree(tmp_path / "tree")
+    modules = CORE
+    extra = {}
+    if with_grants:
+        registry_end = f"'{CORE[-1]}')"
+        assert runner.BOOTSTRAP.count(registry_end) == 1
+        monkeypatch.setattr(runner, "BOOTSTRAP", runner.BOOTSTRAP.replace(registry_end, f"'{CORE[-1]}', '{GRANTS}')"))
+        modules = (*CORE, GRANTS)
+        extra[GRANTS.replace(".", "/") + ".py"] = "VALUE = 1\n"
+    tree = _fake_tree(tmp_path / "tree", extra=extra)
     scenario = _scenario(runner, tmp_path, tree)
     monkeypatch.setattr(runner, "ping", _ready_after(runner, scenario, scenario.root / "daemon-1-timing.json"))
     try:
@@ -121,11 +130,13 @@ def test_real_start_records_bootstrap_timing_and_a_ready_attempt(tmp_path: Path,
         _stop(scenario.process)
 
     timing = _read(scenario.root / "daemon-1-timing.json")
-    assert list(timing["modules"]) == list(CORE)
-    assert timing["coreWall"] == pytest.approx(sum(timing["modules"][n]["wall"] for n in CORE))
-    assert timing["allWall"] == pytest.approx(timing["coreWall"]) and timing["sourceCheckWall"] >= 0
+    assert tuple(timing["modules"]) == modules
+    for clock, field in (("wall", "Wall"), ("cpu", "Cpu")):
+        assert timing[f"core{field}"] == pytest.approx(sum(timing["modules"][n][clock] for n in CORE))
+        assert timing[f"all{field}"] == pytest.approx(sum(timing["modules"][n][clock] for n in modules))
+    assert timing["sourceCheckWall"] >= 0
     imports = _read(scenario.root / "daemon-1-imports.json")
-    assert set(imports) == set(CORE) and all(set(v) == {"path", "sha256"} for v in imports.values())
+    assert set(imports) == set(modules) and all(set(v) == {"path", "sha256"} for v in imports.values())
 
     ledger = _read(scenario.root / "attempts.json")
     assert [entry["label"] for entry in ledger] == ["daemon-1"] and ledger[0]["startedUtc"].endswith("+00:00")
@@ -179,6 +190,26 @@ def test_source_check_time_is_never_counted_as_import(tmp_path: Path, monkeypatc
     assert all(timing["modules"][n] == {"wall": 1.0, "cpu": 1.0} for n in CORE)
     assert timing["coreWall"] == 3.0 and timing["allWall"] == 3.0
     assert timing["sourceCheckWall"] == 21.0
+
+
+def test_bootstrap_closes_stack_dump_when_a_provider_is_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import faulthandler
+    import signal
+
+    runner = _load(RUNNER, "timing_missing_provider")
+    monkeypatch.delenv("AT01_PROBE_EVIDENCE", raising=False)
+    monkeypatch.setenv("AT01_SOURCE", str(tmp_path))
+    monkeypatch.setenv("AT01_FAULTHANDLER_EVIDENCE", str(tmp_path / "sigusr2.txt"))
+    namespace = {"__name__": "__bootstrap__"}
+    try:
+        with pytest.raises(AssertionError, match=r"\('cli', \[\]\)"):
+            exec(compile(runner.BOOTSTRAP, "<BOOTSTRAP>", "exec"), namespace)
+        assert namespace["stack_dump"].closed
+        assert not faulthandler.unregister(signal.SIGUSR2)
+    finally:
+        faulthandler.unregister(signal.SIGUSR2)
+        if stack_dump := namespace.get("stack_dump"):
+            stack_dump.close()
 
 
 # ---------- B1: every attempt ends in exactly one terminal record ----------
@@ -410,8 +441,8 @@ def _timing(**overrides: Any) -> dict[str, Any]:
     (_timing(allCpu=9.0), CORE),
     (_timing(modules={n: {"wall": 1.0, "cpu": 0.5} for n in CORE[:2]}), CORE),
     (_timing(modules={**{n: {"wall": 1.0, "cpu": 0.5} for n in CORE}, "x": {"wall": 1.0, "cpu": 1.0}}), CORE),
-    (_timing(), (*CORE, "identity.impl.agents.runtime.grants")),                 # imports.json has a 5th module
-    (_timing(modules={**{n: {"wall": 1.0, "cpu": 0.5} for n in CORE[:2]}, "identity.impl.agents.registry": {"wall": -1, "cpu": 0}}), CORE),
+    (_timing(), (*CORE, GRANTS)),
+    (_timing(modules={**{n: {"wall": 1.0, "cpu": 0.5} for n in CORE[:2]}, CORE[-1]: {"wall": -1, "cpu": 0}}), CORE),
 ])
 def test_timing_arithmetic_and_module_set_are_checked(tmp_path: Path, body: dict[str, Any], imported: tuple[str, ...]) -> None:
     runner = _load(RUNNER, "timing_arith")
@@ -424,11 +455,11 @@ def test_timing_arithmetic_and_module_set_are_checked(tmp_path: Path, body: dict
 
 def test_valid_timing_with_the_extra_at02_module(tmp_path: Path) -> None:
     runner = _load(RUNNER, "timing_valid5")
-    body = _timing(modules={**{n: {"wall": 1.0, "cpu": 0.5} for n in CORE}, "identity.impl.agents.runtime.grants": {"wall": 2.0, "cpu": 1.0}},
+    body = _timing(modules={**{n: {"wall": 1.0, "cpu": 0.5} for n in CORE}, GRANTS: {"wall": 2.0, "cpu": 1.0}},
                    allWall=5.0, allCpu=2.5)
     path, imports = tmp_path / "t.json", tmp_path / "i.json"
     path.write_text(json.dumps(body))
-    imports.write_text(json.dumps({n: {"path": "p", "sha256": "s"} for n in (*CORE, "identity.impl.agents.runtime.grants")}))
+    imports.write_text(json.dumps({n: {"path": "p", "sha256": "s"} for n in (*CORE, GRANTS)}))
     summary = runner.read_import_timing(path, imports)
     assert summary == {"coreWall": 3.0, "coreCpu": 1.5, "allWall": 5.0, "allCpu": 2.5, "modules": 4, "note": None}
 
@@ -889,7 +920,7 @@ def test_oversized_json_integer_is_a_missing_measurement_not_an_exception(tmp_pa
     """R3a: 10**400 is valid JSON but not a representable duration."""
     runner = _load(RUNNER, "timing_bigint")
     body = _timing()
-    body["modules"]["shell.impl.cli.runtime.entry"]["wall"] = 10 ** 400
+    body["modules"][CORE[0]]["wall"] = 10 ** 400
     path = tmp_path / "t.json"
     path.write_text(json.dumps(body))
     summary = runner.read_import_timing(path)
@@ -904,7 +935,7 @@ def test_oversized_integer_at_timeout_keeps_the_timeout_diagnostics_and_record(
     scenario = _scenario(runner, tmp_path, _fake_tree(tmp_path / "tree"))
     monkeypatch.setattr(runner, "ping", lambda _socket: (_ for _ in ()).throw(OSError("not ready")))
     body = _timing()
-    body["modules"]["shell.impl.cli.runtime.entry"]["wall"] = 10 ** 400
+    body["modules"][CORE[0]]["wall"] = 10 ** 400
     (scenario.root / "daemon-1-timing.json").write_text(json.dumps(body))
     (scenario.root / "daemon-1-imports.json").write_text(json.dumps({n: {"path": "p", "sha256": "s"} for n in CORE}))
     called: list[bool] = []

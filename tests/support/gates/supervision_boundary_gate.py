@@ -1,6 +1,6 @@
 """Static supervision-boundary checks: who still builds their own start logic.
 
-Six capabilities belong to ``mobe.actor_runtime`` and nowhere else (see
+Six capabilities belong to the actor engine implementation (see
 ``docs/notes/supervision-consolidation-standard-2026-08-29.md`` §1): non-blocking
 start, ready reporting, start timeout, retry/backoff, quarantine, and child
 lifetime binding.  The same shape has now been written three times, each after
@@ -61,14 +61,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from tests.support.gates.actor_boundary_gate import is_engine_source
 from tests.support.gates.authority_migration import SUPERVISION_CROSSWALK, lexical_definitions
-
-#: ``actor_runtime`` is the definition site for every managed capability, so it
-#: is the one place allowed to name them.  Exempting it is not a concession --
-#: a hit inside core is core doing its job.
-#: (PY-BATCH-2026-10-01 foundation: the package moved to kernel/impl/actor_runtime;
-#: the core check follows the package, authority semantics unchanged.)
-CORE_ROOT = Path("kernel/impl/actor_runtime")
 
 # ── the compound name rule ────────────────────────────────────────────────
 
@@ -192,8 +186,7 @@ def _label(path: Path, src_root: Path) -> str:
 
 
 def _is_core(path: Path, src_root: Path) -> bool:
-    relative = path.relative_to(src_root)
-    return relative.parts[: len(CORE_ROOT.parts)] == CORE_ROOT.parts
+    return is_engine_source(path.relative_to(src_root))
 
 
 def _assignment_targets(node: ast.Assign | ast.AnnAssign) -> Iterator[str]:
