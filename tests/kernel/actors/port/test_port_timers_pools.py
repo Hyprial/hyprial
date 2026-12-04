@@ -7,6 +7,14 @@
 #   logical actor, tokens keyed by (operation_id, generation), completion as
 #   internal admission to the owner, OwnerGone dead letters, and joint drain
 #   that counts a live token as not idle.
+# - Conformance-only native holds make cancellation/admission races
+#   deterministic. Their assertions cover the cancel result, mailbox-visible
+#   handler log and dead-letter sink; ordinary backends skip these
+#   instrumentation cases and the native-only PanicException regression,
+#   never the public ABI cases above.
+# - The native panic regression uses the direct ABI Engine because the public
+#   adapter deliberately isolates BaseException inside its own sink wrapper;
+#   the probe must reach the Rust call boundary without changing that adapter.
 """Public actor port: send_after and worker-pool custody."""
 
 from __future__ import annotations
@@ -14,6 +22,7 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -27,6 +36,7 @@ from mobe.core.engine import (
 )
 from mobe.core.engine.effects import EffectCompleted
 from mobe.core.engine.port import (
+    ActorEngine,
     ActorEngineConfig,
     ActorPoolSpec,
     create_engine,
@@ -217,6 +227,294 @@ def test_send_after_cancelled_at_stop_acceptance_and_drain_start() -> None:
     assert log == []
     assert dead == []
     assert engine.shutdown(1.0) is True
+
+
+def _timer_controls(engine: ActorEngine) -> Any:
+    native = getattr(engine, "_native", None)
+    if native is None or not hasattr(native, "_test_timer_hold"):
+        assert engine.shutdown(1.0) is True
+        pytest.skip("requires the native conformance timer holds")
+    return native
+
+
+@pytest.mark.parametrize(
+    ("hold", "cancelled"),
+    [("before", True), ("after", False)],
+    ids=["before", "after"],
+)
+def test_send_after_cancel_and_accepted_admission_are_one_decision(
+    hold: str, cancelled: bool
+) -> None:
+    log: list[object] = []
+    dead: list[tuple[object, str]] = []
+    engine = create_engine(_config())
+    controls = _timer_controls(engine)
+    handle = engine.spawn(
+        ActorSpec(
+            name=f"timer-admission-{hold}",
+            handler_factory=lambda: _recorder(log),
+            undelivered_sink=lambda command, reason: dead.append((command, reason)),
+        )
+    )
+    controls._test_timer_hold("arm", hold)
+    try:
+        timer_id = engine.send_after(handle, 0.0, "tick")
+        _wait_until(lambda: controls._test_timer_hold("reached") == 1)
+        assert engine.cancel_after(timer_id) is cancelled
+        controls._test_timer_hold("release")
+        _wait_until(lambda: controls._test_timer_hold("finished"))
+        assert engine.ask(handle, "probe", 1.0) == "probe"
+        expected = ["probe"] if cancelled else ["tick", "probe"]
+        assert log == expected
+        assert dead == []
+        assert engine.cancel_after(timer_id) is False
+    finally:
+        try:
+            controls._test_timer_hold("clear")
+        finally:
+            assert engine.shutdown(1.0) is True
+
+
+def test_send_after_full_mailbox_competitor_preserves_cancellation() -> None:
+    release = threading.Event()
+    entered = threading.Event()
+    log: list[object] = []
+    dead: list[tuple[object, str]] = []
+
+    def blocking(command: object) -> None:
+        if command == "block":
+            entered.set()
+            assert release.wait(2.0)
+        log.append(command)
+
+    engine = create_engine(_config())
+    controls = _timer_controls(engine)
+    handle = engine.spawn(
+        ActorSpec(
+            name="timer-full-competitor",
+            handler_factory=lambda: blocking,
+            mailbox_capacity=1,
+            undelivered_sink=lambda command, reason: dead.append((command, reason)),
+        )
+    )
+    controls._test_timer_hold("arm", "before,retry")
+    try:
+        assert engine.tell(handle, "block") is AdmissionResult.ACCEPTED
+        assert entered.wait(1.0)
+        timer_id = engine.send_after(handle, 0.0, "timer")
+        _wait_until(lambda: controls._test_timer_hold("reached") == 1)
+        assert engine.tell(handle, "filler") is AdmissionResult.ACCEPTED
+        controls._test_timer_hold("release")
+        _wait_until(lambda: controls._test_timer_hold("reached") == 2)
+        assert engine.cancel_after(timer_id) is True
+        assert engine.cancel_after(timer_id) is False
+        controls._test_timer_hold("release")
+        _wait_until(lambda: controls._test_timer_hold("finished"))
+        release.set()
+        assert engine.drain((handle,), 1.0).complete is True
+        assert log == ["block", "filler"]
+        assert dead == []
+    finally:
+        try:
+            controls._test_timer_hold("clear")
+        finally:
+            release.set()
+            assert engine.shutdown(1.0) is True
+
+
+def test_send_after_terminal_dead_letter_and_cancel_choose_one_owner() -> None:
+    dead: list[tuple[object, str]] = []
+    engine = create_engine(_config(max_restarts=0))
+    controls = _timer_controls(engine)
+    handle = engine.spawn(
+        ActorSpec(
+            name="timer-terminal-cancel",
+            handler_factory=lambda: _recorder([]),
+            undelivered_sink=lambda command, reason: dead.append((command, reason)),
+        )
+    )
+    assert engine.stop(handle, 1.0) is True
+    controls._test_timer_hold("arm", "before")
+    try:
+        timer_id = engine.send_after(handle, 0.0, "after-stop")
+        _wait_until(lambda: controls._test_timer_hold("reached") == 1)
+        assert engine.cancel_after(timer_id) is True
+        controls._test_timer_hold("release")
+        _wait_until(lambda: controls._test_timer_hold("finished"))
+        assert dead == []
+        assert engine.cancel_after(timer_id) is False
+    finally:
+        try:
+            controls._test_timer_hold("clear")
+        finally:
+            assert engine.shutdown(1.0) is True
+
+
+def test_send_after_restart_cannot_admit_the_old_generation() -> None:
+    log: list[object] = []
+    dead: list[tuple[object, str]] = []
+
+    def handler(command: object) -> object:
+        if command == "crash":
+            raise RuntimeError("boom")
+        log.append(command)
+        return command
+
+    engine = create_engine(_config())
+    controls = _timer_controls(engine)
+    handle = engine.spawn(
+        ActorSpec(
+            name="timer-restart-admission",
+            handler_factory=lambda: handler,
+            undelivered_sink=lambda command, reason: dead.append((command, reason)),
+        )
+    )
+    controls._test_timer_hold("arm", "before")
+    try:
+        engine.send_after(handle, 0.0, "stale")
+        _wait_until(lambda: controls._test_timer_hold("reached") == 1)
+        assert engine.tell(handle, "crash") is AdmissionResult.ACCEPTED
+        _wait_until(lambda: engine.snapshot(handle).generation == 2)
+        assert engine.tell(handle, "marker") is AdmissionResult.ACCEPTED
+        controls._test_timer_hold("release")
+        _wait_until(lambda: controls._test_timer_hold("finished"))
+        assert engine.ask(handle, "probe", 1.0) == "probe"
+        assert log == ["marker", "probe"]
+        assert dead == []
+    finally:
+        try:
+            controls._test_timer_hold("clear")
+        finally:
+            assert engine.shutdown(1.0) is True
+
+
+def test_send_after_drain_cancels_a_full_mailbox_retry() -> None:
+    release = threading.Event()
+    entered = threading.Event()
+    log: list[object] = []
+    dead: list[tuple[object, str]] = []
+
+    def blocking(command: object) -> None:
+        if command == "block":
+            entered.set()
+            assert release.wait(2.0)
+        log.append(command)
+
+    engine = create_engine(_config())
+    controls = _timer_controls(engine)
+    handle = engine.spawn(
+        ActorSpec(
+            name="timer-retry-drain",
+            handler_factory=lambda: blocking,
+            mailbox_capacity=1,
+            undelivered_sink=lambda command, reason: dead.append((command, reason)),
+        )
+    )
+    controls._test_timer_hold("arm", "retry")
+    try:
+        assert engine.tell(handle, "block") is AdmissionResult.ACCEPTED
+        assert entered.wait(1.0)
+        assert engine.tell(handle, "filler") is AdmissionResult.ACCEPTED
+        timer_id = engine.send_after(handle, 0.0, "timer")
+        _wait_until(lambda: controls._test_timer_hold("reached") == 1)
+        assert engine.drain((handle,), 0.05).complete is False
+        assert engine.cancel_after(timer_id) is False
+        controls._test_timer_hold("release")
+        _wait_until(lambda: controls._test_timer_hold("finished"))
+        release.set()
+        assert engine.drain((handle,), 1.0).complete is True
+        assert log == ["block", "filler"]
+        assert dead == []
+    finally:
+        try:
+            controls._test_timer_hold("clear")
+        finally:
+            release.set()
+            assert engine.shutdown(1.0) is True
+
+
+def test_send_after_drain_preserves_an_already_admitted_payload() -> None:
+    release = threading.Event()
+    entered = threading.Event()
+    log: list[object] = []
+    dead: list[tuple[object, str]] = []
+
+    def blocking(command: object) -> None:
+        if command == "block":
+            entered.set()
+            assert release.wait(2.0)
+        log.append(command)
+
+    engine = create_engine(_config())
+    controls = _timer_controls(engine)
+    handle = engine.spawn(
+        ActorSpec(
+            name="timer-admitted-drain",
+            handler_factory=lambda: blocking,
+            undelivered_sink=lambda command, reason: dead.append((command, reason)),
+        )
+    )
+    controls._test_timer_hold("arm", "after")
+    try:
+        assert engine.tell(handle, "block") is AdmissionResult.ACCEPTED
+        assert entered.wait(1.0)
+        timer_id = engine.send_after(handle, 0.0, "tick")
+        _wait_until(lambda: controls._test_timer_hold("reached") == 1)
+        assert engine.drain((handle,), 0.05).complete is False
+        assert engine.cancel_after(timer_id) is False
+        controls._test_timer_hold("release")
+        release.set()
+        _wait_until(lambda: controls._test_timer_hold("finished"))
+        assert engine.drain((handle,), 1.0).complete is True
+        assert log == ["block", "tick"]
+        assert dead == []
+    finally:
+        try:
+            controls._test_timer_hold("clear")
+        finally:
+            release.set()
+            assert engine.shutdown(1.0) is True
+
+
+def test_dead_letter_panic_exception_does_not_stop_other_timers() -> None:
+    engine = create_engine(_config(max_restarts=0))
+    abi = getattr(engine, "_native", None)
+    if abi is None:
+        assert engine.shutdown(1.0) is True
+        pytest.skip("requires the conformance native Rust panic sink")
+    import mobe._core.actors as native_module
+
+    if not hasattr(native_module, "_test_panic_sink"):
+        assert engine.shutdown(1.0) is True
+        pytest.skip("requires the conformance native Rust panic sink")
+
+    calls: list[tuple[object, str]] = []
+
+    def panic_sink(command: object, reason: str) -> None:
+        calls.append((command, reason))
+        native_module._test_panic_sink(command, reason)
+
+    log: list[object] = []
+    stopped_name = "timer-panicking-dead-letter"
+    survivor_name = "timer-after-dead-letter-panic"
+    try:
+        stopped = abi.spawn(
+            stopped_name,
+            lambda: _recorder([]),
+            32,
+            STATE_AUTHORITY,
+            dead_letter_sink=panic_sink,
+        )
+        survivor = abi.spawn(
+            survivor_name, lambda: _recorder(log), 32, STATE_AUTHORITY
+        )
+        assert abi.stop(stopped, stopped_name, 1.0) is True
+        abi.send_after(stopped, stopped_name, 0.0, "panic")
+        abi.send_after(survivor, survivor_name, 0.05, "survived")
+        _wait_until(lambda: log == ["survived"], timeout=3.0)
+        assert calls == [("panic", "stopped")]
+    finally:
+        assert abi.shutdown(1.0) is True
 
 
 def _owner(
