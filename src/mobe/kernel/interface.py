@@ -146,6 +146,7 @@ from mobe.kernel.impl.contracts.execution.session import (
     SESSION_CARRIER_SOURCES,
     session_fetch_params,
 )
+from mobe.kernel.impl.contracts.execution.worker_session import read_worker_session_claim
 from mobe.kernel.impl.contracts.pac_gc import (
     PAC_GC_INTERVAL_SECONDS,
     PAC_GC_JITTER_RATIO,
@@ -661,6 +662,7 @@ __all__ = [
     "private_metadata_violation",
     "private_tree_violation",
     "read_private_file",
+    "read_worker_session_claim",
     "secure_private_directory",
     "write_private_file_atomic",
     "hidden_subprocess_kwargs",
