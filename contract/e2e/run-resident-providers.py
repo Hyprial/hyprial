@@ -37,14 +37,14 @@ from _deepseek import (
 # test, not a hard-coded expectation: a provider whose headless execution is
 # honestly declared degraded (e.g. startup-task-only, daemon deliveries are
 # not received) cannot roundtrip by design, and the scenario
-# locks that honest baseline instead of failing on it.  capabilities.py is
-# self-contained (stdlib-only); load it by path so the runner keeps working
-# under a bare system interpreter without the project installed.
+# locks that honest baseline instead of failing on it.
 def _load_capability_module() -> Any:
+    """Read the capability declaration from this checkout, not an installed copy."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "mobe_capabilities_under_test", ROOT / "src" / "mobe" / "daemon" / "impl" / "harnesses" / "capabilities.py"
+        "mobe_capabilities_under_test",
+        ROOT / "src" / "mobe" / "core" / "runtime" / "harness" / "capabilities.py",
     )
     if spec is None or spec.loader is None:
         raise AssertionError("cannot load the capability table of the code under test")
