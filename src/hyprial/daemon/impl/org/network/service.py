@@ -52,7 +52,7 @@ from hyprial.daemon.impl.org.network.create.sub_org import (
     list_orgs_payload,
     resolve_sub_org_context,
     sub_org_binding,
-    validate_join_identity_flow,
+    verify_sub_org_join_link,
     walk_parent_chain,
 )
 from hyprial.daemon.impl.org.network.device_key import published_pair
@@ -73,7 +73,9 @@ from hyprial.daemon.impl.org.network.state import (
 from hyprial.daemon.impl.org.network.status.view import network_view
 from hyprial.kernel import canonical_user_uri, ipc_errors, parse_user_uri
 from hyprial.identity import (
+    BootstrapStep,
     DeviceRecord,
+    JoinIdentityError,
     id_form_minting,
     mark_first_published,
     read_device_record,
@@ -170,8 +172,7 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
         sleep: Callable[[float], None] = time.sleep,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         ensure_owner_cell: Callable[[str, str], Mapping[str, Any] | None] | None = None,
-        owner_cell_roster: Callable[[str], Mapping[str, Any] | None] | None = None, oidc_issuer: Callable[[str], str | None] | None = None,
-        oidc_roster: Callable[[str], Mapping[str, Mapping[str, Any]]] | None = None,
+        owner_cell_roster: Callable[[str], Mapping[str, Any] | None] | None = None,
         org_cell_bound: Callable[[str, str], bool | None] | None = None,
         owner_cell_binding: Callable[[str], Mapping[str, Any] | None] | None = None,
         encryption_key: Callable[[], Mapping[str, str] | None] | None = None,
@@ -217,7 +218,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
         self._sleep = sleep
         self._now = now
         self._ensure_owner_cell, self._read_owner_cell_roster = ensure_owner_cell, owner_cell_roster
-        self._oidc_issuer, self._oidc_roster = oidc_issuer, oidc_roster
         self._org_cell_bound = org_cell_bound
         self._owner_cell_binding = owner_cell_binding
         self._encryption_key = encryption_key
@@ -360,7 +360,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
 
     def invite(self, org: str, user: str) -> dict[str, Any]:
         """Invite one user and return the encoded one-time link (§2.4)."""
-
         if self._network_isolated:
             raise OrgNetworkError(
                 "MEMBERSHIP_NOT_INITIALIZED", "Tailnet sidecar unavailable."
@@ -378,9 +377,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
                 "the forwarding sidecar has not written this device's "
                 "Tailcat address yet; retry once the daemon is connected",
             )
-        # OrgFS keys members by user URI (``user:<name>``), the same form the
-        # joining daemon presents as its OrgFS author; a bare name would be a
-        # member nobody can ever act as (E2E-025: "not-a-member").
         acl_space = self._require_acl_space(org)
         refuse_deleted_or_unbound(self, org, space.space_id)
         sub_parent, _ = sub_org_binding(self._fs, self._home, org, space_id=space.space_id)
@@ -396,7 +392,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
             'owner': member_uri.removeprefix('user:'),
             'expiresAtMs': int((self._now().timestamp() + min(3600, self._invite_ttl_seconds)) * 1000),
         })['invite']
-        # The authority first (design §2); a failed OrgFS write undoes the add.
         member, acl_member = self._invite_casdoor_first(
             org, space.space_id, acl_space.space_id, member_uri
         )
@@ -422,8 +417,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
             tailnet=tailnet_invite,
             parent_org=sub_parent,
         )
-        # The raw token never lands in the directory — only its digest, so
-        # the pending-invite document cannot leak the bearer secret.
         token_id = hashlib.sha256(token.encode("utf-8")).hexdigest()
         store_org_invite(
             self,
@@ -440,10 +433,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
                 "expiresAt": expires_at,
             },
         )
-        # §5.1: one payload, three forms — the clickable https landing
-        # page (main form), the Desktop deep link, and the bare-token
-        # form kept as ``invite`` for scripts and copy-paste.  The https
-        # host comes from the profile's inviteBaseUrl.
         https_link = invite_https_url(link, self._invite_base_url())
         self._log(
             "info", "org", "org.invite", org=org, user=user, spaceId=space.space_id
@@ -470,19 +459,15 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
             },
         }
 
-    def execute(self, link: str, *, claims: Mapping[str, Any] | None = None, oidc_claims: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    def execute(self, link: str) -> dict[str, Any]:
         """Decode a link and run its declarative join workflow (§2.5)."""
-
         parsed = decode_invite(link)
-        if claims is None:
-            claims = oidc_claims
-        self._validate_join_identity(parsed, claims)
+        steps = self._validate_join(parsed)
         self._join_budget = JoinBudget()
         try:
             self._redeem_tailnet(parsed)
             self._join_budget.remaining("member-announce")
             self._announce_tailnet(link_tailnet_id(parsed))
-            steps = parse_bootstrap_yaml(parsed.workflow_yaml)
             executed: list[dict[str, Any]] = []
             for step in steps:
                 self._join_budget.remaining(step.kind)
@@ -496,18 +481,33 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
         finally:
             self._join_budget = None
 
-    def join(self, link: str, *, claims: Mapping[str, Any] | None = None) -> dict[str, Any]:
-        """Join via any invite form — bare token, https URL, deep link (§5.1).
+    def join(self, link: str) -> dict[str, Any]:
+        """Join via a bare token, HTTPS URL, or deep link (§5.1)."""
+        return self.execute(link)
 
-        Equivalent to :meth:`execute`; :func:`decode_invite` accepts all
-        three link forms, so this is a named alias for the §5.1 command
-        surface (``hyprial org join '<链接>'``).
-        """
-
-        return self.execute(link, claims=claims)
-
-    def _validate_join_identity(self, parsed: Any, claims: Mapping[str, Any] | None) -> None:
-        validate_join_identity_flow(self, parsed, claims)
+    def _validate_join(self, parsed: InviteLink) -> tuple[BootstrapStep, ...]:
+        try:
+            record = self._require_device_record()
+        except (OSError, ValueError) as error:
+            raise OrgNetworkError(
+                ipc_errors.IDENTITY_CONFLICT, "local device identity is unreadable"
+            ) from error
+        if record.owner.removeprefix("user:") != self._owner or record.device_id != self._node_id:
+            raise OrgNetworkError(
+                ipc_errors.IDENTITY_CONFLICT, "local device does not match the signed-in identity"
+            )
+        if not parsed.tailnet or parsed.tailnet["owner"] != self._owner:
+            raise OrgNetworkError("INVITE_INVALID", "invitation is addressed to another user")
+        verify_sub_org_join_link(self, parsed)
+        try:
+            steps = parse_bootstrap_yaml(parsed.workflow_yaml)
+        except ValueError as error:
+            raise OrgNetworkError(ipc_errors.INVALID_ARGUMENT, "invitation workflow is invalid") from error
+        try:
+            self._join_tokens.consume(hashlib.sha256(parsed.token.encode("utf-8")).hexdigest())
+        except JoinIdentityError as error:
+            raise OrgNetworkError(error.code, str(error), error.details) from error
+        return steps
 
     def invite_missing_step(self, link: str) -> str | None:
         """Read back directory, ACL membership/policy and their exact binding."""
@@ -523,14 +523,14 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
                 return "register-device"
         return missing
 
-    def accept_invite(self, link: str, *, claims: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    def accept_invite(self, link: str) -> dict[str, Any]:
         """Resume the confirmed invite; the caller owns its single flight."""
         from hyprial.identity import invite_identifier
         from ..membership.invites.journal import AcceptJournal
         from ..membership.invites.recovery import run_bootstrap
 
         parsed = decode_invite(link)
-        self._validate_join_identity(parsed, claims)
+        self._validate_join(parsed)
         journal = AcceptJournal(self._home, invite_identifier(link))
         journal.start()
         return run_bootstrap(self, parsed, journal)
