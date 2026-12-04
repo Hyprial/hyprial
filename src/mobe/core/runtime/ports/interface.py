@@ -16,6 +16,9 @@ from .user_delivery import (
 )
 
 
+PI_CONNECTION_KEY_ENV = "MOBE_PI_CONNECTION_KEY"
+
+
 class ModelProviderError(RuntimeError):
     """A provider failure identified by a neutral reason without upstream payloads."""
 
@@ -44,6 +47,7 @@ __all__ = [
     "ModelExecution",
     "ModelProviderError",
     "ModelProviderPort",
+    "PI_CONNECTION_KEY_ENV",
     "Registration",
     "UserDeliveryIngress",
     "UserDeliveryPort",

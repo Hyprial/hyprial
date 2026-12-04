@@ -12,8 +12,8 @@ use crate::pool::Pool;
 
 /// Deliver queued messages to `sink(message, reason)` in admission order.
 /// Called with the GIL held (or attaching here) and no engine lock held;
-/// sink exceptions are swallowed (EVT-03). The engine never interprets the
-/// message (CUS-04).
+/// sink exceptions and resumed PyO3 panics are isolated per item (EVT-03).
+/// The engine never interprets the message (CUS-04).
 pub(crate) fn deliver_dead_letters(
     sink: &Option<Py<PyAny>>,
     items: Vec<QueueEntry>,
@@ -22,7 +22,9 @@ pub(crate) fn deliver_dead_letters(
     let Some(sink) = sink else { return };
     crate::gate::attach(|py| {
         for entry in items {
-            let _ = sink.bind(py).call1((entry.command.bind(py), reason));
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _ = sink.bind(py).call1((entry.command.bind(py), reason));
+            }));
         }
     });
 }
@@ -156,7 +158,7 @@ pub(crate) fn run_drain(
             let mut inner = lock(&cell.inner);
             inner.draining = true;
         }
-        engine.timers.cancel_cell(&cell.id);
+        engine.timers.cancel_cell_for_drain(&cell.id);
     }
     for pool in pools {
         lock(&pool.inner).draining = true;

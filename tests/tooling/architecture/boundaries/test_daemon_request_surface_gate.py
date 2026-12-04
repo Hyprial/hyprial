@@ -403,6 +403,13 @@ def test_harness_failure_codes_carry_the_harness_field() -> None:
     it before this decision.  Every other launch code keeps the bare
     ``lastError`` data, so a ``harness`` on one of them is a published field
     nothing sends.
+
+    Recorded addition (S4 unified start, 2026-12-03): ``agent.start`` is now
+    the one method that also runs a start-with-resume, so it declares the two
+    neutral resume refusals, and both send the harness from the lifecycle
+    primitives (``primitives/resume.py`` and ``resume_support.py``):
+    ``RESUME_SESSION_NOT_FOUND`` and ``STRICT_RESUME_FAILED``.  Both are
+    neutral codes that name no harness; the harness arrives only as data.
     """
 
     document = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
@@ -421,6 +428,8 @@ def test_harness_failure_codes_carry_the_harness_field() -> None:
         "HARNESS_CREDENTIAL_MISSING",
         "HARNESS_LAUNCH_UNTRUSTED",
         "HARNESS_ARGS_INVALID",
+        "RESUME_SESSION_NOT_FOUND",
+        "STRICT_RESUME_FAILED",
     }, f"agent.start codes whose data declares harness: {sorted(with_harness)}"
     for code in ("HARNESS_CREDENTIAL_MISSING", "HARNESS_LAUNCH_UNTRUSTED"):
         properties = (declared[code].get("dataSchema") or {}).get("properties") or {}

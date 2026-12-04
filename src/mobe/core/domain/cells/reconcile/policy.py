@@ -92,6 +92,8 @@ def resolve_member_policy(
     harness: str,
     allow: tuple[str, ...] | None,
     deny: tuple[str, ...] | None,
+    *,
+    headless: bool = True,
 ) -> MemberPolicy | None:
     """The member's policy, or None when the document declares none."""
 
@@ -104,7 +106,7 @@ def resolve_member_policy(
         allow=allow_rules,
         deny=deny_rules,
         digest=policy_digest(
-            harness=harness, headless=True, allow=allow_rules, deny=deny_rules
+            harness=harness, headless=headless, allow=allow_rules, deny=deny_rules
         ),
     )
 
@@ -145,7 +147,7 @@ REASON_POLICY_NO_MEMBER = "policy-no-member"
 
 
 def document_launch_policy(
-    cell: Cell, member: str, harness: str
+    cell: Cell, member: str, harness: str, *, headless: bool = True
 ) -> tuple[LaunchPolicy | None, str | None]:
     """The launch policy *cell* declares for *member*, and why there is none.
 
@@ -159,7 +161,7 @@ def document_launch_policy(
     declared = next((item for item in structure.members if item.name == member), None)
     if declared is None:
         return None, REASON_POLICY_NO_MEMBER
-    policy = resolve_member_policy(harness, declared.allow, declared.deny)
+    policy = resolve_member_policy(harness, declared.allow, declared.deny, headless=headless)
     if policy is None:
         return None, None
     if not supports_policy(harness):

@@ -65,7 +65,7 @@ def _canonical_holder_name(name: str) -> str:
 class _AgentRegistryOpsMixin:
     """Application cluster mixin; the state owner is DaemonApplication."""
 
-    def _handle_agent(self, method: str, params: JsonObject, *, expected_secret_agent=None) -> Any:
+    def _handle_agent(self, method: str, params: JsonObject, *, expected_secret_agent=None, resume_token: str | None = None) -> Any:
         target = expected_secret_target(self, method, params, expected_secret_agent)
         if method in {"agent.create", "agent.start.preflight"}:
             from mobe.core.app.bootstrap.names import require_agent_name_available
@@ -369,6 +369,8 @@ class _AgentRegistryOpsMixin:
                     "agent.create does not accept an organization",
                 )
             existing = self.agents.current(name)
+            if resume_token is not None and (existing is None or existing.entity_token != resume_token):
+                raise DaemonRequestError(ipc_errors.AGENT_INCARNATION_MISMATCH, "Agent changed during resume preflight.")
             if existing is not None and not reuse:
                 raise DaemonRequestError(
                     ipc_errors.AGENT_EXISTS,
@@ -427,9 +429,13 @@ class _AgentRegistryOpsMixin:
             handover: HandoverNotice | None = None
             resume_before: Agent | None = None
             if harness_name is not None:
+                from mobe.kernel import member_actor_uri
+
+                member = params.get("member") or name
+                runtime_uri = agent.uri if member == name else self._agent_address(member_actor_uri(name, member), agent.owner)
                 with self._interactive_route_effect(agent.uri):
                     self._refuse_if_running(
-                        agent.uri,
+                        runtime_uri,
                         harness=harness_name,
                         runtime=str(params.get("runtime") or RUNTIME_HEADLESS),
                     )
@@ -438,8 +444,11 @@ class _AgentRegistryOpsMixin:
                         and existing is not None
                     ):
                         resume_before = self.agents.current(agent.uri)
+                    if resume_token is not None and (resume_before is None or resume_before.entity_token != resume_token):
+                        raise DaemonRequestError(ipc_errors.AGENT_INCARNATION_MISMATCH, "Agent changed before resume registration.")
                     agent = self._ensure_agent(
                         agent.uri, harness=harness_name,
+                        expected_agent=resume_before if resume_token is not None else None,
                         interactive=params.get("runtime") == RUNTIME_INTERACTIVE,
                         cwd=effective_cwd,
                         prepare_existing_home=True,
@@ -448,7 +457,7 @@ class _AgentRegistryOpsMixin:
                         ),
                         model=_optional_string_param(params.get("model"), "model"),
                     )
-                    if params.get("includeResumeSnapshot") is True:
+                    if resume_token is None and params.get("includeResumeSnapshot") is True:
                         assert agent is not None
                         self._resume_agent_restore_guards[agent.uri] = (
                             resume_before,
@@ -461,6 +470,7 @@ class _AgentRegistryOpsMixin:
                     self._agent_session_domains.agent.prepare_workspace(agent.actor)
             if (
                 harness_name is not None
+                and params.get("member", name) == name
                 and agent.last_harness is not None
                 and agent.last_harness != harness_name
             ):

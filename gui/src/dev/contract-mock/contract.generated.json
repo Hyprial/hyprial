@@ -5935,13 +5935,23 @@
             "description": "Pi only: true strictly resolves the explicit existing absolute cwd and approves that canonical directory path for this launch and automatic restoration of its saved launch intent. It is not a one-shot permission. The Pi project guard still applies. False refuses before mutation even with stored --approve; omitted preserves existing stored-argument behavior. False does not revoke prior approval; stop removes the running desired intent. Does not edit harnessArgs.",
             "type": "boolean"
           },
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "cwd": {
-            "description": "Existing absolute working directory for this start. Omitted/null preserves the prior launch directory or registered workspace. A valid selection is saved before launch; a later launch failure does not roll back that selection. The Agent home is not moved.",
+            "description": "Existing absolute working directory for this start. Omitted/null preserves the prior launch directory or registered workspace. A valid selection is saved before launch. A plain start keeps that selection when the launch fails; a start with sessionRef instead restores the Agent it had before this request, including its directory. The Agent home is not moved.",
             "minLength": 1,
             "type": [
               "string",
               "null"
             ]
+          },
+          "effort": {
+            "minLength": 1,
+            "type": "string"
           },
           "harness": {
             "description": "Harness to start on; omitted uses the registered preference.",
@@ -5955,6 +5965,18 @@
             "description": "Ignore stored harnessArgs for this start only without mutating the Agent record.",
             "type": "boolean"
           },
+          "member": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "mode": {
+            "default": "headless",
+            "enum": [
+              "headless",
+              "interactive"
+            ],
+            "type": "string"
+          },
           "model": {
             "description": "Model id preference for this start.",
             "type": [
@@ -5967,12 +5989,20 @@
             "minLength": 1,
             "type": "string"
           },
+          "nickname": {
+            "minLength": 1,
+            "type": "string"
+          },
           "provider": {
             "description": "Model vendor preference for this start.",
             "type": [
               "string",
               "null"
             ]
+          },
+          "sessionRef": {
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
@@ -5980,7 +6010,10 @@
         ],
         "type": "object"
       },
-      "selectors": [],
+      "selectors": [
+        "mode",
+        "sessionRef"
+      ],
       "echo": {},
       "mutates": true,
       "gaps": {
@@ -15820,9 +15853,6 @@
           {}
         ],
         "properties": {
-          "includeDeleted": {
-            "type": "boolean"
-          },
           "provider": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
             "type": "string"
@@ -15839,81 +15869,67 @@
       "gaps": {},
       "examples": [
         {
-          "description": "List the owner's active key.",
+          "description": "Local operator request.",
           "kind": "success",
-          "name": "one-key",
+          "name": "accepted",
           "params": {},
           "result": {
-            "invalid": [],
-            "keys": [
+            "providers": [
               {
-                "createdAt": 1700000000000,
-                "dekVersion": 1,
-                "environmentNames": [
-                  "EXAMPLE_API_KEY"
-                ],
-                "grants": [],
-                "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "kind": "api-key",
-                "label": "",
-                "lastUsedAt": null,
-                "owner": "owner@example.test",
-                "provider": "example",
-                "recipients": [
+                "accounts": [],
+                "enabled": true,
+                "keys": [
                   {
-                    "deviceUid": "example-node",
-                    "recipientKeyId": "x25519:00000000000000000000000000000000",
-                    "role": "owner-device"
+                    "enabled": true,
+                    "keyId": "sample-key-id"
                   }
                 ],
-                "state": "active",
-                "updatedAt": 1700000000000
+                "provider": "example"
               }
             ]
           }
         },
         {
-          "description": "The owner has no provider keys.",
-          "kind": "empty",
-          "name": "no-keys",
-          "params": {},
-          "reason": "An owner may have no keys.",
-          "result": {
-            "invalid": [],
-            "keys": []
-          }
-        },
-        {
-          "description": "includeDeleted must be a boolean",
+          "description": "Unexpected parameter.",
           "error": {
             "code": "INVALID_ARGUMENT",
-            "message": "includeDeleted must be a boolean"
+            "message": "Unexpected parameter."
           },
           "kind": "invalid-params",
-          "name": "invalid-filter",
+          "name": "invalid",
           "params": {
-            "includeDeleted": "yes"
+            "extra": true
           }
         },
         {
-          "description": "provider-key owner store unavailable",
+          "description": "Account service unavailable.",
           "error": {
-            "code": "PROVIDER_STORE_UNAVAILABLE",
-            "message": "provider-key owner store unavailable"
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
           },
           "kind": "domain-error",
-          "name": "store-unavailable",
+          "name": "unavailable",
           "params": {}
         },
         {
-          "description": "A bound agent calls this local-operator method.",
+          "description": "Only an admitted local operator may access accounts.",
           "error": {
             "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
+            "message": "Operator required."
           },
           "kind": "domain-error",
           "name": "denied",
           "params": {}
+        },
+        {
+          "description": "No providers configured.",
+          "kind": "empty",
+          "name": "empty",
+          "params": {},
+          "reason": "The catalog can be empty.",
+          "result": {
+            "providers": []
+          }
         }
       ]
     },
@@ -15923,45 +15939,51 @@
         "additionalProperties": false,
         "examples": [
           {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
+            "kind": "subscription",
+            "provider": "example"
           },
           {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
+            "kind": "subscription",
+            "provider": "example"
           },
           {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
+            "kind": "subscription",
+            "provider": "example"
+          }
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "kind": {
+                "const": "api-key"
+              }
+            },
+            "required": [
+              "secret"
+            ],
+            "type": "object"
+          },
+          {
+            "not": {
+              "required": [
+                "secret"
+              ],
+              "type": "object"
+            },
+            "properties": {
+              "kind": {
+                "const": "subscription"
+              }
+            },
+            "type": "object"
           }
         ],
         "properties": {
-          "environmentNames": {
-            "items": {
-              "pattern": "^[A-Z][A-Z0-9_]*$",
-              "type": "string"
-            },
-            "maxItems": 8,
-            "minItems": 1,
-            "type": "array",
-            "uniqueItems": true
-          },
           "kind": {
             "enum": [
-              "api-key"
-            ],
-            "type": "string"
-          },
-          "label": {
-            "maxLength": 128,
-            "not": {
-              "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]",
-              "type": "string"
-            },
-            "type": "string"
+              "api-key",
+              "subscription"
+            ]
           },
           "provider": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
@@ -15980,97 +16002,344 @@
         },
         "required": [
           "provider",
-          "kind",
-          "secret"
+          "kind"
         ],
         "type": "object"
       },
       "selectors": [
-        "environmentNames",
-        "kind",
-        "label",
         "provider"
       ],
       "echo": {},
       "mutates": true,
       "gaps": {
-        "empty": "Login returns the created key."
+        "empty": "A successful operation has a receipt."
       },
       "examples": [
         {
-          "description": "Create a provider key.",
+          "description": "Local operator request.",
           "kind": "success",
-          "name": "created",
+          "name": "accepted",
           "params": {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
+            "kind": "subscription",
+            "provider": "example"
           },
           "result": {
-            "key": {
-              "createdAt": 1700000000000,
-              "dekVersion": 1,
-              "environmentNames": [
-                "EXAMPLE_API_KEY"
-              ],
-              "grants": [],
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "kind": "api-key",
-              "label": "",
-              "lastUsedAt": null,
-              "owner": "owner@example.test",
-              "provider": "example",
-              "recipients": [
-                {
-                  "deviceUid": "example-node",
-                  "recipientKeyId": "x25519:00000000000000000000000000000000",
-                  "role": "owner-device"
-                }
-              ],
-              "state": "active",
-              "updatedAt": 1700000000000
-            }
+            "operationId": "example-flow",
+            "state": "waiting",
+            "userCode": "AB-CD",
+            "verificationUrl": "https://example.test/device"
           }
         },
         {
-          "description": "secret is required",
+          "description": "Unexpected parameter.",
           "error": {
             "code": "INVALID_ARGUMENT",
-            "message": "secret is required"
+            "message": "Unexpected parameter."
           },
           "kind": "invalid-params",
-          "name": "missing-secret",
+          "name": "invalid",
           "params": {
-            "kind": "api-key",
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "kind": "subscription",
             "provider": "example"
           }
         },
         {
-          "description": "user key absent; log in on this device",
-          "error": {
-            "code": "USER_KEY_ABSENT",
-            "message": "user key absent; log in on this device"
-          },
-          "kind": "domain-error",
-          "name": "no-signing-key",
-          "params": {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
-          }
-        },
-        {
-          "description": "A bound agent calls this local-operator method.",
+          "description": "Only an admitted local operator may access accounts.",
           "error": {
             "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
+            "message": "Operator required."
           },
           "kind": "domain-error",
           "name": "denied",
           "params": {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
+            "kind": "subscription",
+            "provider": "example"
+          }
+        }
+      ]
+    },
+    "user.provider.login.callback": {
+      "path": "/daemon/request/user.provider.login.callback",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
+          },
+          {
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
+          },
+          {
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
+          }
+        ],
+        "properties": {
+          "callbackUrl": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "not": {
+              "pattern": "[\\r\\n]",
+              "type": "string"
+            },
+            "type": "string",
+            "writeOnly": true
+          },
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "callbackUrl"
+        ],
+        "type": "object"
+      },
+      "selectors": [
+        "operationId"
+      ],
+      "echo": {},
+      "mutates": true,
+      "gaps": {
+        "empty": "A successful operation has a receipt."
+      },
+      "examples": [
+        {
+          "description": "Local operator request.",
+          "kind": "success",
+          "name": "accepted",
+          "params": {
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
+          },
+          "result": {
+            "operationId": "example-flow",
+            "state": "done"
+          }
+        },
+        {
+          "description": "Unexpected parameter.",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unexpected parameter."
+          },
+          "kind": "invalid-params",
+          "name": "invalid",
+          "params": {
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
+          }
+        },
+        {
+          "description": "Only an admitted local operator may access accounts.",
+          "error": {
+            "code": "CALLER_NOT_AUTHORIZED",
+            "message": "Operator required."
+          },
+          "kind": "domain-error",
+          "name": "denied",
+          "params": {
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
+          }
+        }
+      ]
+    },
+    "user.provider.login.cancel": {
+      "path": "/daemon/request/user.provider.login.cancel",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "operationId": "example-flow"
+          },
+          {
+            "operationId": "example-flow"
+          },
+          {
+            "operationId": "example-flow"
+          }
+        ],
+        "properties": {
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "type": "object"
+      },
+      "selectors": [
+        "operationId"
+      ],
+      "echo": {},
+      "mutates": true,
+      "gaps": {
+        "empty": "A successful operation has a receipt."
+      },
+      "examples": [
+        {
+          "description": "Local operator request.",
+          "kind": "success",
+          "name": "accepted",
+          "params": {
+            "operationId": "example-flow"
+          },
+          "result": {
+            "accepted": true,
+            "operationId": "example-flow"
+          }
+        },
+        {
+          "description": "Unexpected parameter.",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unexpected parameter."
+          },
+          "kind": "invalid-params",
+          "name": "invalid",
+          "params": {
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "operationId": "example-flow"
+          }
+        },
+        {
+          "description": "Only an admitted local operator may access accounts.",
+          "error": {
+            "code": "CALLER_NOT_AUTHORIZED",
+            "message": "Operator required."
+          },
+          "kind": "domain-error",
+          "name": "denied",
+          "params": {
+            "operationId": "example-flow"
+          }
+        }
+      ]
+    },
+    "user.provider.login.status": {
+      "path": "/daemon/request/user.provider.login.status",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "operationId": "example-flow"
+          },
+          {
+            "operationId": "example-flow"
+          },
+          {
+            "operationId": "example-flow"
+          }
+        ],
+        "properties": {
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "type": "object"
+      },
+      "selectors": [
+        "operationId"
+      ],
+      "echo": {},
+      "mutates": false,
+      "gaps": {
+        "empty": "A successful operation has a receipt."
+      },
+      "examples": [
+        {
+          "description": "Local operator request.",
+          "kind": "success",
+          "name": "accepted",
+          "params": {
+            "operationId": "example-flow"
+          },
+          "result": {
+            "operationId": "example-flow",
+            "state": "waiting",
+            "userCode": "AB-CD",
+            "verificationUrl": "https://example.test/device"
+          }
+        },
+        {
+          "description": "Unexpected parameter.",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unexpected parameter."
+          },
+          "kind": "invalid-params",
+          "name": "invalid",
+          "params": {
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "operationId": "example-flow"
+          }
+        },
+        {
+          "description": "Only an admitted local operator may access accounts.",
+          "error": {
+            "code": "CALLER_NOT_AUTHORIZED",
+            "message": "Operator required."
+          },
+          "kind": "domain-error",
+          "name": "denied",
+          "params": {
+            "operationId": "example-flow"
           }
         }
       ]
@@ -16081,204 +16350,114 @@
         "additionalProperties": false,
         "examples": [
           {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+            "keyId": "sample-key-id",
+            "provider": "example"
           },
           {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+            "keyId": "sample-key-id",
+            "provider": "example"
           },
           {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+            "keyId": "sample-key-id",
+            "provider": "example"
+          }
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "accountId"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "keyId"
+            ],
+            "type": "object"
           }
         ],
         "properties": {
-          "keyId": {
-            "pattern": "^pk\\.[a-z2-7]{26}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "keyId"
-        ],
-        "type": "object"
-      },
-      "selectors": [
-        "keyId"
-      ],
-      "echo": {},
-      "mutates": true,
-      "gaps": {
-        "empty": "Logout returns a deletion receipt."
-      },
-      "examples": [
-        {
-          "description": "Delete a key with no grants.",
-          "kind": "success",
-          "name": "deleted",
-          "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-          },
-          "result": {
-            "alreadyDeleted": false,
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "revokedGrants": [],
-            "state": "deleted"
-          }
-        },
-        {
-          "description": "keyId must be a provider key identifier",
-          "error": {
-            "code": "INVALID_ARGUMENT",
-            "message": "keyId must be a provider key identifier"
-          },
-          "kind": "invalid-params",
-          "name": "invalid-key-id",
-          "params": {
-            "keyId": "unknown"
-          }
-        },
-        {
-          "description": "provider key not found",
-          "error": {
-            "code": "PROVIDER_KEY_NOT_FOUND",
-            "message": "provider key not found"
-          },
-          "kind": "domain-error",
-          "name": "key-not-found",
-          "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-          }
-        },
-        {
-          "description": "A bound agent calls this local-operator method.",
-          "error": {
-            "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
-          },
-          "kind": "domain-error",
-          "name": "denied",
-          "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-          }
-        }
-      ]
-    },
-    "user.provider.rotate": {
-      "path": "/daemon/request/user.provider.rotate",
-      "paramsSchema": {
-        "additionalProperties": false,
-        "examples": [
-          {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "replaceSecret": "example-not-a-credential"
-          },
-          {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-          },
-          {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "replaceSecret": "example-not-a-credential"
-          }
-        ],
-        "properties": {
-          "keyId": {
-            "pattern": "^pk\\.[a-z2-7]{26}$",
-            "type": "string"
-          },
-          "replaceSecret": {
-            "maxLength": 16384,
+          "accountId": {
+            "maxLength": 512,
             "minLength": 1,
-            "not": {
-              "pattern": "[\\r\\n]",
-              "type": "string"
-            },
-            "type": "string",
-            "writeOnly": true
+            "type": "string"
+          },
+          "keyId": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "provider": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
           }
         },
         "required": [
-          "keyId"
+          "provider"
         ],
         "type": "object"
       },
       "selectors": [
-        "keyId"
+        "accountId",
+        "keyId",
+        "provider"
       ],
       "echo": {},
       "mutates": true,
       "gaps": {
-        "empty": "Rotation returns the updated key."
+        "empty": "A successful operation has a receipt."
       },
       "examples": [
         {
-          "description": "Rotate a key with no active grants.",
+          "description": "Local operator request.",
           "kind": "success",
-          "name": "rotated",
+          "name": "accepted",
           "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "replaceSecret": "example-not-a-credential"
+            "keyId": "sample-key-id",
+            "provider": "example"
           },
           "result": {
-            "key": {
-              "createdAt": 1700000000000,
-              "dekVersion": 2,
-              "environmentNames": [
-                "EXAMPLE_API_KEY"
-              ],
-              "grants": [],
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "kind": "api-key",
-              "label": "",
-              "lastUsedAt": null,
-              "owner": "owner@example.test",
-              "provider": "example",
-              "recipients": [
-                {
-                  "deviceUid": "example-node",
-                  "recipientKeyId": "x25519:00000000000000000000000000000000",
-                  "role": "owner-device"
-                }
-              ],
-              "state": "active",
-              "updatedAt": 1700000001000
-            },
-            "reissuedGrants": 0
+            "keyId": "sample-key-id",
+            "provider": "example",
+            "state": "removed"
           }
         },
         {
-          "description": "keyId must be a provider key identifier",
+          "description": "Unexpected parameter.",
           "error": {
             "code": "INVALID_ARGUMENT",
-            "message": "keyId must be a provider key identifier"
+            "message": "Unexpected parameter."
           },
           "kind": "invalid-params",
-          "name": "invalid-key-id",
+          "name": "invalid",
           "params": {
-            "keyId": "unknown"
+            "extra": true
           }
         },
         {
-          "description": "provider key not found",
+          "description": "Account service unavailable.",
           "error": {
-            "code": "PROVIDER_KEY_NOT_FOUND",
-            "message": "provider key not found"
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
           },
           "kind": "domain-error",
-          "name": "key-not-found",
+          "name": "unavailable",
           "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+            "keyId": "sample-key-id",
+            "provider": "example"
           }
         },
         {
-          "description": "A bound agent calls this local-operator method.",
+          "description": "Only an admitted local operator may access accounts.",
           "error": {
             "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
+            "message": "Operator required."
           },
           "kind": "domain-error",
           "name": "denied",
           "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "replaceSecret": "example-not-a-credential"
+            "keyId": "sample-key-id",
+            "provider": "example"
           }
         }
       ]

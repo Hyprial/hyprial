@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS harnesses (
     nickname TEXT, cwd TEXT, endpoint TEXT, session_ref TEXT, command_json TEXT NOT NULL,
     turn_timeout_seconds REAL, idle_timeout_seconds REAL, containerized INTEGER NOT NULL,
     pinned_owner TEXT, container_image TEXT, model_vendor TEXT, model TEXT,
-    status TEXT NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'failed')), model_binding_json TEXT, PRIMARY KEY (harness, name, member)
+    status TEXT NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'failed', 'stopped')), model_binding_json TEXT, PRIMARY KEY (harness, name, member)
 );
 """
 
@@ -527,9 +527,8 @@ class DesiredStateSqliteShadow:
           -- or a completed receipt, or rescued by the journal) backfills
           to 'running'.
 
-        Exactly-once by construction: the column's presence is the
-        sentinel.  Callers must guard on ``state_db.exists()`` so read-only
-        stores never create the file.
+        Upgrading only the status constraint preserves all existing rows;
+        it does not repeat ghost resolution. A missing database stays absent.
 
         Why the agents registry is NOT consulted as success evidence
         (checked 2026-09-04 against mobe-developer's counter-example; both
@@ -559,35 +558,34 @@ class DesiredStateSqliteShadow:
 
         if not self._state_db.exists():
             return
-        with self._state_db.read() as db:
+        def layout(db):
             table = db.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'table' "
-                "AND name = 'harnesses'"
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'harnesses'"
             ).fetchone()
-            if table is None:
-                return
             info = list(db.execute("PRAGMA table_info(harnesses)"))
             columns = {row[1] for row in info}
             primary_key = {row[1] for row in info if row[5]}
-        if _HARNESS_COLUMNS.issubset(columns) and primary_key == _MEMBER_PRIMARY_KEY:
+            legacy_layout = not _HARNESS_COLUMNS.issubset(columns) or primary_key != _MEMBER_PRIMARY_KEY
+            return table, columns, legacy_layout
+
+        with self._state_db.read() as db:
+            table, _, legacy_layout = layout(db)
+        if table is None or (not legacy_layout and "'stopped'" in table[0]):
             return
         with self._state_db.transaction(schema=_SCHEMA) as db:
-            # Re-check under the write lock: another process may have run
-            # the migration between our read and this transaction.
-            info = list(db.execute("PRAGMA table_info(harnesses)"))
-            columns = {row[1] for row in info}
-            primary_key = {row[1] for row in info if row[5]}
-            if _HARNESS_COLUMNS.issubset(columns) and primary_key == _MEMBER_PRIMARY_KEY:
+            table, columns, legacy_layout = layout(db)
+            if not legacy_layout and "'stopped'" in table[0]:
                 return
-            if not _HARNESS_COLUMNS.issubset(columns) or primary_key != _MEMBER_PRIMARY_KEY:
-                db.execute("ALTER TABLE harnesses RENAME TO harnesses_legacy_member_migration")
-                db.execute(_HARNESS_SCHEMA)
-                defaults = {"member": "name", "headless": "0", "args_json": "'[]'", "ownership": "'managed'", "command_json": "'[]'", "containerized": "0", "status": "'running'"}
-                expressions = {column: "COALESCE(NULLIF(member, ''), name)" if column == "member" else column for column in _HARNESS_COLUMN_ORDER}
-                select = ", ".join(expression if column in columns else defaults.get(column, "NULL") for column, expression in expressions.items())
-                target = ", ".join(_HARNESS_COLUMN_ORDER)
-                db.execute("INSERT INTO harnesses (" + target + ") SELECT " + select + " FROM harnesses_legacy_member_migration")
-                db.execute("DROP TABLE harnesses_legacy_member_migration")
+            db.execute("ALTER TABLE harnesses RENAME TO harnesses_legacy_member_migration")
+            db.execute(_HARNESS_SCHEMA)
+            defaults = {"member": "name", "headless": "0", "args_json": "'[]'", "ownership": "'managed'", "command_json": "'[]'", "containerized": "0", "status": "'running'"}
+            expressions = {column: "COALESCE(NULLIF(member, ''), name)" if legacy_layout and column == "member" else column for column in _HARNESS_COLUMN_ORDER}
+            select = ", ".join(expression if column in columns else defaults.get(column, "NULL") for column, expression in expressions.items())
+            target = ", ".join(_HARNESS_COLUMN_ORDER)
+            db.execute("INSERT INTO harnesses (" + target + ") SELECT " + select + " FROM harnesses_legacy_member_migration")
+            db.execute("DROP TABLE harnesses_legacy_member_migration")
+            if not legacy_layout:
+                return
             proved_running = _journal_proved_running(db)
             candidates = db.execute(
                 "SELECT harness, name, member FROM harnesses WHERE "

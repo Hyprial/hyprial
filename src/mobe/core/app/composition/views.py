@@ -685,6 +685,15 @@ class AgentIdentityProjectionView(AgentIdentityProjectionPort):
         self._agent = domains.agent
 
     def entity_token(self, actor: str) -> str | None:
+        from mobe.kernel import member_actor_parts, parse_agent_uri
+
+        address = parse_agent_uri(actor)
+        member = None if address is None else member_actor_parts(address[2])
+        if address is not None and member is not None:
+            owner = self._agent.read_agent(member[0])
+            if owner is None or (owner.owner, owner.machine, owner.actor) != (*address[:2], member[0]):
+                return None
+            return owner.entity_token
         projection = self._agent.read_agent(actor)
         return None if projection is None else projection.entity_token
 

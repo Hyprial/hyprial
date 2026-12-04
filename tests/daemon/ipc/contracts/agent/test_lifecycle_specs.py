@@ -356,6 +356,12 @@ def test_agent_start_declares_its_real_error_set() -> None:
     declared = {e.code: e for e in spec.errors}
     assert ipc_errors.DAEMON_NOT_READY not in declared
     assert {ipc_errors.USE_ADAPTER_COMMAND, ipc_errors.TRANSFER_STARTS_HELD} <= set(declared)
+    assert spec.params_schema["properties"]["mode"]["default"] == "headless"
+    assert "replaceInteractive" not in spec.params_schema["properties"]
+    for code in (ipc_errors.TERMINAL_HOST_UNAVAILABLE, ipc_errors.STRICT_RESUME_FAILED):
+        detail = declared[code].data_schema["properties"]
+        assert "lastError" in detail
+        assert detail["restoreError"]["properties"]["code"] == {"const": ipc_errors.RESUME_AGENT_RESTORE_FAILED}
     unknown = declared[ipc_errors.SUBMIT_OUTCOME_UNKNOWN]
     assert unknown.data_schema is not None
     assert set(unknown.data_schema["required"]) == {"operationId"}
@@ -918,7 +924,7 @@ def test_http_exposure_is_explicit() -> None:
         "user.provider.list",
         "user.provider.login",
         "user.provider.logout",
-        "user.provider.rotate",
+        "user.provider.login.status", "user.provider.login.cancel", "user.provider.login.callback",
         # cell-model phase B first slice: HTTP-exposed conversation reads.
         "conversations.history",
         "conversations.list",
