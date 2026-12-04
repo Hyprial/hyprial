@@ -20,11 +20,11 @@ def load_adapter() -> Callable[
     [dict[str, Any], dict[str, dict[str, Any]]], dict[str, Any]
 ]:
     try:
-        from hyprial.daemon.impl.ipc.wire import evaluate_case
+        from mobe.daemon.impl.ipc.wire import evaluate_case
     except ImportError as error:
         raise RuntimeError(
             "Python wire adapter is not implemented: expected "
-            "hyprial.contracts.wire.evaluate_case"
+            "mobe.contracts.wire.evaluate_case"
         ) from error
     return evaluate_case
 

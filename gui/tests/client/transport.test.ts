@@ -432,7 +432,7 @@ describe('HttpTransport', () => {
         jsonResponse(
           200,
           success('agent.list', { agents: [] }),
-          { 'x-hyprial-catalog-digest': 'sha256:new-catalog' },
+          { 'x-mobe-catalog-digest': 'sha256:new-catalog' },
         ),
       { expectedCatalogDigest: 'sha256:old-catalog' },
     );
@@ -455,11 +455,11 @@ describe('HttpTransport', () => {
     );
 
     const error = (await transport
-      .invoke('agent.list', {}, { headers: { 'x-hyprial-catalog-digest': 'sha256:caller' } })
+      .invoke('agent.list', {}, { headers: { 'x-mobe-catalog-digest': 'sha256:caller' } })
       .catch((value: unknown) => value)) as CatalogDriftError;
 
     expect(error).toBeInstanceOf(CatalogDriftError);
-    expect(new Headers(calls[0].init.headers).get('x-hyprial-catalog-digest')).toBe('sha256:pinned');
+    expect(new Headers(calls[0].init.headers).get('x-mobe-catalog-digest')).toBe('sha256:pinned');
   });
 
   it('keeps a 409 scenario refusal as its declared domain error', async () => {

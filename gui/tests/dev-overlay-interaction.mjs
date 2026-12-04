@@ -9,7 +9,7 @@
  * - The interactive-control reachability sweep keeps the historical business
  *   coverage (all pages, account menu pages, combobox/field/click semantics and
  *   the Radix focus-restore behavior) on the development entry, entered with
- *   `hyprialFirstRun=false` because the fixture-composition wizard conversation
+ *   `mobeFirstRun=false` because the fixture-composition wizard conversation
  *   step is deliberately blocked (no mock send). Controls that sit entirely
  *   outside the viewport by design are keyboard-first (the skip link): the
  *   sweep checks pointer reachability only for in-viewport controls and the
@@ -34,9 +34,9 @@ import {
 } from './support/dev-parity-browser.mjs';
 
 // The dev-overlay composition is part of this gate's contract; it is enabled here
-// so the gate never depends on an operator shell exporting HYPRIAL_GUI_DEV_PREVIEW.
-process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
-process.env.HYPRIAL_DEV_MODULE_LABELS = '1';
+// so the gate never depends on an operator shell exporting MOBE_GUI_DEV_PREVIEW.
+process.env.MOBE_GUI_DEV_PREVIEW = '1';
+process.env.MOBE_DEV_MODULE_LABELS = '1';
 
 const CHROME_PATH = browserExecutable();
 const VIEWPORT_WIDTHS = [375, 760, 800, 900, 1440];

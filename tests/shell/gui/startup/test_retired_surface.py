@@ -6,9 +6,9 @@ import pytest
 
 
 @pytest.mark.parametrize("name", [
-    "hyprial.shell.impl.gui.adapter.chat",
-    "hyprial.shell.impl.gui.adapter.host",
-    "hyprial.shell.impl.gui.adapter.errors",
+    "mobe.shell.impl.gui.adapter.chat",
+    "mobe.shell.impl.gui.adapter.host",
+    "mobe.shell.impl.gui.adapter.errors",
 ])
 def test_chat_adapter_is_gone(name):
     with pytest.raises(ModuleNotFoundError):
@@ -16,10 +16,10 @@ def test_chat_adapter_is_gone(name):
 
 
 @pytest.mark.parametrize("name", [
-    "hyprial.shell.impl.gui.backend.onboarding",
-    "hyprial.shell.impl.gui.backend.transport.replacement",
-    "hyprial.shell.impl.gui.backend.transport.client",
-    "hyprial.shell.impl.gui.backend.transport.probe",
+    "mobe.shell.impl.gui.backend.onboarding",
+    "mobe.shell.impl.gui.backend.transport.replacement",
+    "mobe.shell.impl.gui.backend.transport.client",
+    "mobe.shell.impl.gui.backend.transport.probe",
 ])
 def test_launcher_has_no_logout_coordinator(name):
     with pytest.raises(ModuleNotFoundError):
@@ -27,7 +27,7 @@ def test_launcher_has_no_logout_coordinator(name):
 
 
 def test_launcher_session_cannot_replace_or_stop_a_backend_generation():
-    from hyprial.shell.impl.gui.backend import lifecycle
+    from mobe.shell.impl.gui.backend import lifecycle
 
     for name in ("replace_backend", "stop_backend_generation"):
         assert not hasattr(lifecycle.GuiSession, name)
@@ -35,7 +35,7 @@ def test_launcher_session_cannot_replace_or_stop_a_backend_generation():
 
 
 def test_shell_public_face_has_no_gui_lifecycle():
-    import hyprial.shell as shell
+    import mobe.shell as shell
 
     for name in (
         "gui_status",
@@ -48,26 +48,26 @@ def test_shell_public_face_has_no_gui_lifecycle():
         assert name not in shell.__all__
         assert not hasattr(shell, name)
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("hyprial.shell.impl.gui.runtime")
+        importlib.import_module("mobe.shell.impl.gui.runtime")
 
 
 def test_gui_apps_keeps_only_the_upgrade_placeholder():
-    from hyprial.shell.impl.gui import apps
+    from mobe.shell.impl.gui import apps
 
     assert not hasattr(apps, "perform")
     assert not hasattr(apps, "resolve_invocation")
 
 
 def test_cli_services_carry_no_gui_background_start():
-    from hyprial.shell.impl.cli.commands.common.services import CliServices
+    from mobe.shell.impl.cli.commands.common.services import CliServices
 
     assert "start_gui_background" not in CliServices.__dataclass_fields__
 
 
 @pytest.mark.parametrize("name", [
-    "hyprial.shell.impl.gui.backend.transport",
-    "hyprial.shell.impl.gui.backend.transport.binding",
-    "hyprial.shell.impl.gui.backend.lifecycle.rebind",
+    "mobe.shell.impl.gui.backend.transport",
+    "mobe.shell.impl.gui.backend.transport.binding",
+    "mobe.shell.impl.gui.backend.lifecycle.rebind",
 ])
 def test_launcher_has_no_request_http_transport_binding_or_rebind(name):
     with pytest.raises(ModuleNotFoundError):
@@ -85,15 +85,15 @@ def test_launcher_has_no_request_http_transport_binding_or_rebind(name):
     "_assert_no_live_request_http",
 ])
 def test_launcher_source_has_no_request_http_child_helper(name):
-    from hyprial.shell.impl.gui.backend import source
+    from mobe.shell.impl.gui.backend import source
 
     assert not hasattr(source, name)
     assert name not in getattr(source, "__all__", ())
 
 
 def test_launcher_lifecycle_waits_for_no_request_http_capability():
-    from hyprial.shell.impl.gui.backend import lifecycle
-    from hyprial.shell.impl.gui.backend.lifecycle import process
+    from mobe.shell.impl.gui.backend import lifecycle
+    from mobe.shell.impl.gui.backend.lifecycle import process
 
     assert not hasattr(process, "_wait_for_capability")
     assert not hasattr(lifecycle, "_wait_for_capability")
@@ -101,8 +101,8 @@ def test_launcher_lifecycle_waits_for_no_request_http_capability():
 
 
 def test_request_http_entry_has_no_gui_child_serve():
-    from hyprial.shell.impl import request_http
-    from hyprial.shell.impl.request_http.bootstrap import gui
+    from mobe.shell.impl import request_http
+    from mobe.shell.impl.request_http.bootstrap import gui
 
     for name in ("_gui_host", "_gui_home"):
         assert not hasattr(request_http, name)
@@ -115,16 +115,16 @@ def test_the_host_has_no_file_authority_reader():
     import dataclasses
     from pathlib import Path
 
-    import hyprial
-    from hyprial.shell.impl.gui.host import config
+    import mobe
+    from mobe.shell.impl.gui.host import config
 
     assert not hasattr(config, "AuthorityReader")
     assert not hasattr(config, "AUTHORITY_MAX_BYTES")
     assert "authority_path" not in {field.name for field in dataclasses.fields(config.HostConfig)}
-    retired = "HYPRIAL_GUI_" + "AUTHORITY_PATH"
+    retired = "MOBE_GUI_" + "AUTHORITY_PATH"
     holders = [
         str(path)
-        for path in Path(hyprial.__file__).parent.rglob("*.py")
+        for path in Path(mobe.__file__).parent.rglob("*.py")
         if retired in path.read_text(encoding="utf-8")
     ]
     assert holders == []

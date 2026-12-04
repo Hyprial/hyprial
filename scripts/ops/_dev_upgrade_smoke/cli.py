@@ -10,19 +10,19 @@ from typing import Sequence
 from .common import BLOCKED, EXIT_BLOCKED, EXIT_FAILED, EXIT_USAGE, FAIL
 from .smoke import Smoke
 
-DESCRIPTION = """Smoke-test a hyprial dev wheel on a test host.
+DESCRIPTION = """Smoke-test a mobe dev wheel on a test host.
 
 The five-step flow this instrument encodes is deliberately smaller than a
 release drill:
 
 1. Record the installed production daemon, its wheel, and the state of the
-   home's per-home OS service (``hyprial daemon service status --json``).
+   home's per-home OS service (``mobe daemon service status --json``).
 2. Install the candidate wheel into a throwaway uv tool environment and run
    its CLI surface there.  A cold daemon start is optional because an empty
    home has no identity and stops at device authorization.
-3. Stop the daemon with ``hyprial daemon stop`` and prove it is gone.
+3. Stop the daemon with ``mobe daemon stop`` and prove it is gone.
 4. Install the candidate into the live uv tool environment and start the
-   daemon with ``hyprial daemon start`` against the existing production home,
+   daemon with ``mobe daemon start`` against the existing production home,
    then wait up to ``--ready-timeout`` for it to be ready.  The start command
    gives up after its own 30 s without startup progress
    (``DAEMON_START_TIMEOUT``); when the unit is running that is not a failed
@@ -30,7 +30,7 @@ release drill:
 5. If any step fails, reinstall the recorded old wheel and start it again.
 
 Both service managers (systemd user units, launchd agents) are driven only
-through hyprial; the home must already have an installed unit attributable to
+through mobe; the home must already have an installed unit attributable to
 this installation, and the script never installs one.  A baseline wheel whose
 service status predates ``supervision``/``attributed`` keeps the former
 ``systemctl --user`` path on Linux and is refused elsewhere.
@@ -41,21 +41,21 @@ non-interactive runs.  The old wheel must exist on disk before the daemon is
 stopped; without it there is no rollback path.
 
 This script is intentionally host-neutral: every path and wheel is an
-argument and the unit is derived from the home by hyprial (``--service`` is
+argument and the unit is derived from the home by mobe (``--service`` is
 deprecated and only compared).  It never reads the GUI handoff file (the
 one-time grant), never writes to the production home, and never installs or
-edits a service unit.  Every hyprial command it runs gets the target home and
-state dir, ``--bin-dir`` first on PATH, and none of HYPRIAL_DAEMON_AUTOSTART,
-HYPRIAL_SERVICE_AUTOINSTALL, HARNESS_SOCKET_PATH, HYPRIAL_OWNER,
-HYPRIAL_NODE_ID (the installed unit sets none of them either); the summary's
+edits a service unit.  Every mobe command it runs gets the target home and
+state dir, ``--bin-dir`` first on PATH, and none of MOBE_DAEMON_AUTOSTART,
+MOBE_SERVICE_AUTOINSTALL, HARNESS_SOCKET_PATH, MOBE_OWNER,
+MOBE_NODE_ID (the installed unit sets none of them either); the summary's
 ``droppedEnvironment`` names those that were set.
 
-``apply --gui`` runs ``hyprial gui --no-open --json --stdin-stop`` as a child of
+``apply --gui`` runs ``mobe gui --no-open --json --stdin-stop`` as a child of
 this script against the same home (no ``systemd-run``, no unit; the GUI never
 outlives the script) and checks its startup record, listener, handoff file mode
 and the daemon's identity.  ``--gui-hold-minutes`` keeps it open for a person.
 Before the stop, ``--gui`` probes the home's GUI runtime with the installed
-CLI's ``hyprial gui --port 0 --stdin-stop`` (not read-only: a GUI host runs for
+CLI's ``mobe gui --port 0 --stdin-stop`` (not read-only: a GUI host runs for
 a moment and writes a one-time grant file, never read).  GUI_RUNTIME_BUSY
 refuses the run with exit 2 before anything is stopped; a probe without an
 answer is NOT_RUN and the upgrade proceeds.  A GUI that appears after the probe
@@ -68,7 +68,7 @@ Exit codes:
        restarts the old daemon once the stop has ended and also exits 1
     2  usage or safety guard rejected the run before mutation (also: no
        installed attributable unit, a daemon outside its unit's custody,
-       --service different from the derived unit, HYPRIAL_DAEMON_AUTOSTART=0,
+       --service different from the derived unit, MOBE_DAEMON_AUTOSTART=0,
        a legacy baseline wheel on macOS, and with --gui a GUI already holding
        the home's runtime or a probe GUI that could not be stopped)
     3  rollback failed, the stop outcome stayed unknown, or the GUI child was
@@ -124,7 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
         subparser.add_argument(
             "--service",
             default=None,
-            help="deprecated: hyprial derives the unit from the home; when given "
+            help="deprecated: mobe derives the unit from the home; when given "
             "it must equal that unit or the run is refused",
         )
         subparser.add_argument("--tool-dir", type=Path)
@@ -168,14 +168,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--gui",
         action="store_true",
         help="probe the home's GUI runtime before the stop (refuses when another "
-        "GUI holds it), then after the upgrade run hyprial gui --stdin-stop as a "
+        "GUI holds it), then after the upgrade run mobe gui --stdin-stop as a "
         "child of this script and check it; a failed GUI check rolls back",
     )
     apply.add_argument(
         "--gui-port",
         type=int,
         default=4173,
-        help="port for hyprial gui --port; 0 lets the GUI pick one",
+        help="port for mobe gui --port; 0 lets the GUI pick one",
     )
     apply.add_argument(
         "--gui-hold-minutes",

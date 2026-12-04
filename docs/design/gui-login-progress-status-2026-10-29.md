@@ -10,7 +10,7 @@
   #2068 仍以其为 head、以 `feat/gui-dev01-real-login-20261029` 为 base，
   PR #2065 以 `intg/gui-init` 为 base；本分支不直合 dev）
 - 范围：只改 `gui/` 前端、GUI 本地认证中间件的安全字段映射、测试和本文档；
-  未改 `src/hyprial`、`clients/native`、`.forgejo`/CI、登录协议、绑定规则或
+  未改 `src/mobe`、`clients/native`、`.forgejo`/CI、登录协议、绑定规则或
   服务端真实事件定义。
 
 > 2026-11-18 更新：登录不再取得绑定证明（owner 决定：适配器的绑定不得阻塞任何主流程，也不得

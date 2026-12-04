@@ -22,8 +22,8 @@ from collections.abc import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.membership.contract import Accepted, Pending
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.membership.contract import Accepted, Pending
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StatePeers,
     open_state_peers,

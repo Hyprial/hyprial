@@ -11,7 +11,7 @@ import signal
 import sys
 from pathlib import Path
 
-from hyprial.daemon import BootstrapWireHost
+from mobe.daemon import BootstrapWireHost
 
 
 def main(home: str, state: str) -> int:

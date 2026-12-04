@@ -9,14 +9,14 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.harnesses import codex
+from mobe.daemon.impl.harnesses import codex
 
 from ..support import ACTOR, THREAD_ID
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class StatefulResumeDaemon:
@@ -113,7 +113,7 @@ def _launch(monkeypatch: pytest.MonkeyPatch, daemon: StatefulResumeDaemon, serve
             processes.append(self)
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", server)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", server)
     monkeypatch.setattr(_cli_subprocess, "Popen", RecordingProcess)
     return processes
 

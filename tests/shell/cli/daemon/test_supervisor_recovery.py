@@ -18,14 +18,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import ServiceStatus
-from hyprial.kernel import TEARDOWN_BUDGETED_SECONDS, ipc_errors
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.commands.daemon import service as service_module
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.operations.service import ServiceStatus
+from mobe.kernel import TEARDOWN_BUDGETED_SECONDS, ipc_errors
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.daemon import service as service_module
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SERVICES_DIR = (
-    Path(__file__).resolve().parents[4] / "src" / "hyprial" / "daemon" / "impl" / "services"
+    Path(__file__).resolve().parents[4] / "src" / "mobe" / "daemon" / "impl" / "services"
 )
 
 
@@ -42,7 +42,7 @@ def _launchd(*, loaded: bool, pid: int | None = None) -> tuple[Any, Any, _Runner
     runner = _Runner()
     status = ServiceStatus(
         platform="launchd",
-        unit="com.hyprial.hyprial.daemon",
+        unit="com.hyprial.mobe.daemon",
         unit_path=Path("/LaunchAgents/x.plist"),
         installed=True,
         loaded=loaded,
@@ -63,7 +63,7 @@ def _launchd(*, loaded: bool, pid: int | None = None) -> tuple[Any, Any, _Runner
 @pytest.fixture
 def services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
     services = _cli_get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: tmp_path / "home")
+    monkeypatch.setattr(services, "_mobe_home", lambda: tmp_path / "home")
     monkeypatch.setattr(services, "_state_dir", lambda: tmp_path / "state")
     return services
 
@@ -129,7 +129,7 @@ def test_supervisor_stop_reads_the_process_identity_before_signalling(
     )
 
     assert result["processIdentity"] == "start-time-of-77"
-    assert runner.commands == [("launchctl", "bootout", "gui/501/com.hyprial.hyprial.daemon")]
+    assert runner.commands == [("launchctl", "bootout", "gui/501/com.hyprial.mobe.daemon")]
 
 
 def test_unit_stop_budgets_cover_the_daemon_teardown() -> None:
@@ -152,8 +152,8 @@ def test_daemon_run_never_holds_the_identity_lock_across_a_fence_wait(
 
     from contextlib import contextmanager
 
-    from hyprial.daemon import DaemonStateOwnershipFence
-    from hyprial.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.daemon import DaemonStateOwnershipFence
+    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
 
     holder = DaemonStateOwnershipFence.acquire(tmp_path)
     events: list[str] = []

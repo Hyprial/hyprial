@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Language-neutral black-box contract checks for an installed hyprial CLI."""
+"""Language-neutral black-box contract checks for an installed mobe CLI."""
 
 from __future__ import annotations
 
@@ -26,9 +26,9 @@ class ContractFailure(AssertionError):
     pass
 
 
-def resolve_hyprial_executable(value: str, source: str) -> str:
+def resolve_mobe_executable(value: str, source: str) -> str:
     if not value:
-        raise ContractFailure(f"{source} is empty; set it to an executable hyprial CLI")
+        raise ContractFailure(f"{source} is empty; set it to an executable mobe CLI")
 
     candidate = Path(value)
     if candidate.parent != Path(".") or os.sep in value:
@@ -64,13 +64,13 @@ class Runner:
         self.timeout = timeout
         self.doctor_schema = doctor_schema
         self.last_returncode: int | None = None
-        self._temporary = tempfile.TemporaryDirectory(prefix="hyprial-cli-contract-")
+        self._temporary = tempfile.TemporaryDirectory(prefix="mobe-cli-contract-")
         root = Path(self._temporary.name)
         self.isolated_home = root / "home"
         self.isolated_state = root / "state"
         self.npm_cache = root / "npm-cache"
         self.isolated_state.mkdir(parents=True)
-        # Only `hyprial init` may create a home in the product; the contract
+        # Only `mobe init` may create a home in the product; the contract
         # runner creates its disposable home explicitly, like a fixture.
         self.isolated_home.mkdir(parents=True)
 
@@ -98,18 +98,18 @@ class Runner:
         env = dict(os.environ)
         env["NPM_CONFIG_CACHE"] = str(self.npm_cache)
         if isolated:
-            env["HYPRIAL_HOME"] = str(self.isolated_home)
+            env["MOBE_HOME"] = str(self.isolated_home)
             env["HARNESS_STATE_DIR"] = str(self.isolated_state)
-            env["HYPRIAL_OWNER"] = "e2e"
-            env["HYPRIAL_USER_ID"] = "ou_" + "e2e0" * 8
-            env["HYPRIAL_NETWORK_ISOLATED"] = "1"
+            env["MOBE_OWNER"] = "e2e"
+            env["MOBE_USER_ID"] = "ou_" + "e2e0" * 8
+            env["MOBE_NETWORK_ISOLATED"] = "1"
             for name in (
                 "HARNESS_CONFIG",
-                "HYPRIAL_AGENT_SESSION",
-                "HYPRIAL_MANAGED_WORKER",
-                "HYPRIAL_WORKER_ACTOR",
-                "HYPRIAL_WORKER_SESSION_REF",
-                "HYPRIAL_WORKER_SESSION_REF_FILE",
+                "MOBE_AGENT_SESSION",
+                "MOBE_MANAGED_WORKER",
+                "MOBE_WORKER_ACTOR",
+                "MOBE_WORKER_SESSION_REF",
+                "MOBE_WORKER_SESSION_REF_FILE",
             ):
                 env.pop(name, None)
         for name in drop:
@@ -129,7 +129,7 @@ class Runner:
             value = json.loads(completed.stdout)
         except json.JSONDecodeError as error:
             raise ContractFailure(
-                f"hyprial {' '.join(args)} did not emit exactly one JSON value: "
+                f"mobe {' '.join(args)} did not emit exactly one JSON value: "
                 f"{completed.stdout.strip()!r}"
             ) from error
         require(isinstance(value, dict), "top-level JSON value must be an object")
@@ -152,14 +152,14 @@ class Runner:
                 check=False,
             )
         except FileNotFoundError as error:
-            raise ContractFailure(f"hyprial executable not found: {self.executable}") from error
+            raise ContractFailure(f"mobe executable not found: {self.executable}") from error
         except subprocess.TimeoutExpired as error:
-            raise ContractFailure(f"command timed out: hyprial {' '.join(args)}") from error
+            raise ContractFailure(f"command timed out: mobe {' '.join(args)}") from error
 
         self.last_returncode = completed.returncode
         if completed.returncode not in exits:
             raise ContractFailure(
-                f"hyprial {' '.join(args)} exited {completed.returncode}; "
+                f"mobe {' '.join(args)} exited {completed.returncode}; "
                 f"stderr={completed.stderr.strip()!r} stdout={completed.stdout.strip()!r}"
             )
         return completed
@@ -184,10 +184,10 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
         usage = value.get("usage")
         require(isinstance(usage, str), "help.usage must be a string")
         for command in ("version", "doctor", "log", "message"):
-            require(f"hyprial {command}" in usage, f"help must advertise hyprial {command}")
-        require("hyprial ps" not in usage, "help must not advertise the retired hyprial ps (R7)")
+            require(f"mobe {command}" in usage, f"help must advertise mobe {command}")
+        require("mobe ps" not in usage, "help must not advertise the retired mobe ps (R7)")
         if runner.doctor_schema == "sealed":
-            for command in ("hyprial service", "hyprial agent cell"):
+            for command in ("mobe service", "mobe agent cell"):
                 require(command in usage, f"sealed help must advertise {command}")
 
     checks.append(("help JSON and command inventory", help_contract))
@@ -236,7 +236,7 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
         retired_ps = runner.invoke("ps", "--json", isolated=True, exits=(2,))
         require(
             retired_ps.get("ok") is False and "daemon" not in retired_ps,
-            "retired hyprial ps must emit only a CLI error",
+            "retired mobe ps must emit only a CLI error",
         )
 
         listing = runner.invoke(
@@ -285,7 +285,7 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
                 tail = " --json" if suffix else ""
                 require(retired.stdout == "", "moved paths must not fabricate a result")
                 require(
-                    retired.stderr == f"moved: hyprial {old}{tail}  →  hyprial {new}{tail}\n",
+                    retired.stderr == f"moved: mobe {old}{tail}  →  mobe {new}{tail}\n",
                     "moved paths must emit exactly one migration line",
                 )
 
@@ -343,7 +343,7 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
     def uninitialized_home_contract() -> None:
         missing = runner.isolated_home.parent / "never-initialized-home"
         env = runner.env(isolated=True)
-        env["HYPRIAL_HOME"] = str(missing)
+        env["MOBE_HOME"] = str(missing)
         completed = subprocess.run(
             [runner.executable, "daemon", "status", "--json"],
             env=env, text=True, capture_output=True,
@@ -352,14 +352,14 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
         require(completed.returncode == 1, "uninitialized-home daemon status must exit 1")
         value = json.loads(completed.stdout)
         require(value.get("ok") is False, "uninitialized-home daemon status must fail")
-        require(value.get("code") == "HYPRIAL_HOME_NOT_INITIALIZED",
-                "uninitialized-home daemon status must use HYPRIAL_HOME_NOT_INITIALIZED")
+        require(value.get("code") == "MOBE_HOME_NOT_INITIALIZED",
+                "uninitialized-home daemon status must use MOBE_HOME_NOT_INITIALIZED")
         # Fact-reporting contract: name the path and its source, no remedies.
         require(str(missing) in str(value.get("error")),
                 "uninitialized-home error must name the configured path")
-        require("HYPRIAL_HOME environment variable" in str(value.get("error")),
-                "uninitialized-home error must name the HYPRIAL_HOME source")
-        require("hyprial init" not in str(value.get("error")),
+        require("MOBE_HOME environment variable" in str(value.get("error")),
+                "uninitialized-home error must name the MOBE_HOME source")
+        require("mobe init" not in str(value.get("error")),
                 "uninitialized-home error must not prescribe remedies")
         require(not missing.exists(),
                 "a failing command must never create the home")
@@ -375,7 +375,7 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
         # which keeps this check strict where the command exists without
         # demanding it elsewhere.
         usage = runner.invoke("help", "--json", isolated=True)
-        if "hyprial daemon" not in usage.get("usage", ""):
+        if "mobe daemon" not in usage.get("usage", ""):
             return
         value = runner.invoke("daemon", "upgrade", "status", "--json", isolated=True)
         require(value.get("ok") is True, "daemon upgrade status.ok must be true")
@@ -504,7 +504,7 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
             # (guidance lives in skills/docs, not in string constants).
             require("daemon.sock" in str(value.get("error")),
                     f"isolated {name} must name the socket path")
-            require("hyprial init" not in str(value.get("error")),
+            require("mobe init" not in str(value.get("error")),
                     f"isolated {name} must not prescribe remedies")
         return check
 
@@ -819,7 +819,7 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
                 kind = target.get("targetKind")
                 require(kind in {"agent", "user"},
                         "targets lists delivery promises only: agent or user "
-                        "(nodes live in `hyprial host list`, never here)")
+                        "(nodes live in `mobe host list`, never here)")
                 require(isinstance(target.get("targetUri"), str), "targetUri must be a string")
                 if kind == "agent":
                     require(target["targetUri"].startswith("agent:"),
@@ -875,7 +875,7 @@ def build_checks(runner: Runner, include_live: bool) -> list[Check]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--hyprial", default=None, help="hyprial executable to test")
+    parser.add_argument("--mobe", default=None, help="mobe executable to test")
     parser.add_argument("--timeout", type=float, default=45.0, help="per-command timeout in seconds")
     parser.add_argument(
         "--isolated-only",
@@ -890,18 +890,18 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if args.hyprial is not None:
-        executable_source = "--hyprial"
-        executable_value = args.hyprial
-    elif "HYPRIAL_BIN" in os.environ:
-        executable_source = "HYPRIAL_BIN"
-        executable_value = os.environ["HYPRIAL_BIN"]
+    if args.mobe is not None:
+        executable_source = "--mobe"
+        executable_value = args.mobe
+    elif "MOBE_BIN" in os.environ:
+        executable_source = "MOBE_BIN"
+        executable_value = os.environ["MOBE_BIN"]
     else:
-        executable_source = "hyprial on PATH"
-        executable_value = "hyprial"
+        executable_source = "mobe on PATH"
+        executable_value = "mobe"
 
     try:
-        executable = resolve_hyprial_executable(executable_value, executable_source)
+        executable = resolve_mobe_executable(executable_value, executable_source)
     except ContractFailure as error:
         print(f"RESULT FAIL 0/0: {error}")
         return 1

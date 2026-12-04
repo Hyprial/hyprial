@@ -45,7 +45,7 @@ def main() -> int:
         spec.loader.exec_module(module)
         manifest = root / "tests" / f"{manifest_name}.json"
         data = manifest.read_bytes()
-        errors = getattr(module, validator_name)(root / "src" / "hyprial", manifest)
+        errors = getattr(module, validator_name)(root / "src" / "mobe", manifest)
         rows.append(
             {
                 "gate": module_name,

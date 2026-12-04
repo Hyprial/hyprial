@@ -14,13 +14,13 @@ the two link-era body methods, so a method added anywhere must be classified
 here.  The snapshot files are pinned by sha256: changing a recorded response
 needs both a re-record and a visible pin change in this manifest.
 
-``HYPRIAL_GOLDEN_RECORD=1`` re-derives the pins and the covered entries from
+``MOBE_GOLDEN_RECORD=1`` re-derives the pins and the covered entries from
 the snapshots and keeps the authored reasons; a newly unprotected method
 without a reason still fails.  Record the scenarios first, then re-pin, then
 run once plainly (the mutation probes are skipped while recording):
 
-    HYPRIAL_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden -k "not manifest"
-    HYPRIAL_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden/test_golden_manifest.py
+    MOBE_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden -k "not manifest"
+    MOBE_GOLDEN_RECORD=1 uv run pytest tests/daemon/golden/test_golden_manifest.py
     uv run pytest tests/daemon/golden
 
 A pin left stale by recording in one pass fails the next plain run.
@@ -33,16 +33,16 @@ import json
 import re
 from pathlib import Path
 
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import IPC_MESSAGE_READ_BODY, IPC_MESSAGE_SETTLE_HINT
+from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.kernel import IPC_MESSAGE_READ_BODY, IPC_MESSAGE_SETTLE_HINT
 from tests.support.golden.snapshot import SNAPSHOT_ROOT, SNAPSHOT_SCHEMA, recording, render
 
 MANIFEST = SNAPSHOT_ROOT / "manifest.json"
 RAW_UUID4 = re.compile(
     r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 )
-MANIFEST_SCHEMA = "hyprial-golden-manifest/v1"
+MANIFEST_SCHEMA = "mobe-golden-manifest/v1"
 
 PHASE_A_REQUIRED = frozenset(
     {
@@ -201,7 +201,7 @@ def test_harness_artifacts_are_declared() -> None:
 
 def test_snapshot_files_match_their_pinned_sha256() -> None:
     pinned = _load()["snapshots"]
-    assert pinned == _pins(), "re-record with HYPRIAL_GOLDEN_RECORD=1 and review the pin diff"
+    assert pinned == _pins(), "re-record with MOBE_GOLDEN_RECORD=1 and review the pin diff"
 
 
 def test_snapshot_paths_stay_inside_the_snapshot_root() -> None:

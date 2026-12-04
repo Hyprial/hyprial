@@ -12,6 +12,21 @@ purpose: a ``user:<owner>`` counterpart is always its own conversation; I4a,
 2026-11-24, retired the ``route:`` endpoint, so a route peer has no key and
 only a stored stamp still files its rows), and after the derivation moves to conversations.keys
 this file must keep passing byte for byte, one line unchanged.
+
+Decision (2026-12-03, product rename): the literals were recorded again.
+``DIRECT_SEED_TAG``, the kernel's mint tags and ``PAIR_SEED_TAG`` hold the
+product name and changed with it, by owner ruling: the derivation seeds follow
+the rename as a breaking migration (R2), so no conversation of the previous
+version is read by this one.  The framing, the endpoint grammar and the
+keyed-cell formula did not change.  This is the first change to the literals
+since the move described above, and it touches only the derived ids, the seed
+tag and the ``dc.`` conversation id that the "dc-derived" row names as its
+input.  Each new id came from two sources that had to agree: the renamed
+derivation, and a standard-library reference that first reproduced every
+previous id from the pre-rename source.  Two literals are not expectations and
+stayed: ``BOUND_THREAD`` is a stored stamp used as input, and the group id of
+letter a to z is only a spelling sample.  The original generator is not in the
+repository; the previous ids are those of commit ``0ca475467e``.
 """
 
 from __future__ import annotations
@@ -19,17 +34,17 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.conversations.keys import (
+from mobe.daemon.impl.conversations.keys import (
     direct_key,
     direct_seed,
 )
-from hyprial.daemon.impl.conversations.record.contracts import (
+from mobe.daemon.impl.conversations.record.contracts import (
     conversation_attribution,
     conversation_cell_id,
     conversation_key,
     conversation_pair_key,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     is_group_id_segment,
     is_thread_id_segment,
     mint_group_id,
@@ -50,13 +65,13 @@ ADAPTER3 = "adapter:lark:golden-lark"
 CHANNEL3 = "channel:lark:golden-lark"
 DISPATCH = "agent:op:node-1:dispatch-coordinator"
 HOOKS = "agent:op:node-1:_turn-hooks"
-SYSTEM = "system:hyprial:node-1"
+SYSTEM = "system:mobe:node-1"
 BARE = "alpha"
 AUTHORITY = "user:op"
 BOUND_THREAD = "t.cr73ph3yqiav6fkikqpv7occla"
 
 ALICE_CHANNEL = "channel:alice:node:alice-squire"
-T_ALPHA_BETA = "t.36d3esmiwzmpa5t65pgokfc5zy"
+T_ALPHA_BETA = "t.bbrjp4wpov6cdsylxz2q2gnboq"
 
 THREAD_MATRIX = [
     ("agent_pair_name_ab", (ALPHA, BETA)),
@@ -82,84 +97,84 @@ THREAD_MATRIX = [
 PINNED = {
     "agent_pair_name_ab": (
         ("agent", ALPHA, BETA),
-        "t.36d3esmiwzmpa5t65pgokfc5zy",
-        "p.ttws2vkhapiagac5p56thq3ohq",
-        "t.36d3esmiwzmpa5t65pgokfc5zy",
-        "c.zoawnxyj5onq2otkhasqqppa74",
+        "t.bbrjp4wpov6cdsylxz2q2gnboq",
+        "p.6uf3b26qp5zkj5zizffu4rokti",
+        "t.bbrjp4wpov6cdsylxz2q2gnboq",
+        "c.74pxwkaqynvqexaboef7ebaorm",
     ),
     "agent_pair_name_ba": (
         ("agent", ALPHA, BETA),
-        "t.36d3esmiwzmpa5t65pgokfc5zy",
-        "p.ttws2vkhapiagac5p56thq3ohq",
-        "t.36d3esmiwzmpa5t65pgokfc5zy",
-        "c.zoawnxyj5onq2otkhasqqppa74",
+        "t.bbrjp4wpov6cdsylxz2q2gnboq",
+        "p.6uf3b26qp5zkj5zizffu4rokti",
+        "t.bbrjp4wpov6cdsylxz2q2gnboq",
+        "c.74pxwkaqynvqexaboef7ebaorm",
     ),
     "agent_pair_id_form": (
         ("agent", ALPHA_ID, BETA_ID),
-        "t.efo3fugzbhggf5ufhofabe2yly",
-        "p.pygbh467a7h2c7uffc4thekab4",
-        "t.efo3fugzbhggf5ufhofabe2yly",
-        "c.kbhbkkfu4qrergskk2dsxe3zhe",
+        "t.4m7qnog5qa5wmf3k6uaegkq3ze",
+        "p.xiafmwbxsbx4oyduncbofbq2na",
+        "t.4m7qnog5qa5wmf3k6uaegkq3ze",
+        "c.atz6ykgjo6zsb35tmjv5jy6j3u",
     ),
     "agent_pair_id_form_reversed": (
         ("agent", ALPHA_ID, BETA_ID),
-        "t.efo3fugzbhggf5ufhofabe2yly",
-        "p.pygbh467a7h2c7uffc4thekab4",
-        "t.efo3fugzbhggf5ufhofabe2yly",
-        "c.kbhbkkfu4qrergskk2dsxe3zhe",
+        "t.4m7qnog5qa5wmf3k6uaegkq3ze",
+        "p.xiafmwbxsbx4oyduncbofbq2na",
+        "t.4m7qnog5qa5wmf3k6uaegkq3ze",
+        "c.atz6ykgjo6zsb35tmjv5jy6j3u",
     ),
     "agent_route": (None, None, None, None, None),
     "agent_route_reversed": (None, None, None, None, None),
     "agent_adapter4": (
         ("adapter", ALPHA, ADAPTER4),
-        "t.domxikoti4obuse7pp5vt5bgva",
-        "p.27qvvze5j7up2bthzwcer63ada",
-        "t.domxikoti4obuse7pp5vt5bgva",
-        "c.dppnjwxdm54tzgkcri4mtshlcu",
+        "t.cezyyfadwmzc4fvb2nzt4ik7s4",
+        "p.zerlzurn2wfvmre4wgugjnwmrm",
+        "t.cezyyfadwmzc4fvb2nzt4ik7s4",
+        "c.7f76loubodr4mk3eijymcwtldm",
     ),
     "agent_adapter4_legacy_spelling": (None, None, None, None, None),
     "agent_user_unbound": (
         ("user", ALPHA, USER_OP),
-        "t.473x3nmznel2jvkxyvny7426lm",
-        "p.f44kijr6jxrjoxn6r5clghphc4",
-        "t.473x3nmznel2jvkxyvny7426lm",
-        "c.p2a4dlaczbk2hq2ckmup66zsxi",
+        "t.dwlgypurtezqv3znfjwut7ng3m",
+        "p.bqldmdvbbatg33jffpkwawgqu4",
+        "t.dwlgypurtezqv3znfjwut7ng3m",
+        "c.fv5bhb2yehq3qfkejjt2e4sqwm",
     ),
     "agent_user_unbound_reversed": (
         ("user", ALPHA, USER_OP),
-        "t.473x3nmznel2jvkxyvny7426lm",
-        "p.f44kijr6jxrjoxn6r5clghphc4",
-        "t.473x3nmznel2jvkxyvny7426lm",
-        "c.p2a4dlaczbk2hq2ckmup66zsxi",
+        "t.dwlgypurtezqv3znfjwut7ng3m",
+        "p.bqldmdvbbatg33jffpkwawgqu4",
+        "t.dwlgypurtezqv3znfjwut7ng3m",
+        "c.fv5bhb2yehq3qfkejjt2e4sqwm",
     ),
     "reserved_dispatch_agent": (
         None,
         None,
-        "p.keux2xksaw5aem7riis4sqlkkm",
-        "p.keux2xksaw5aem7riis4sqlkkm",
-        "c.sgevd6yesejosaxpxozblxj4xu",
+        "p.o5337oleerabcpbzipvmz6e6zi",
+        "p.o5337oleerabcpbzipvmz6e6zi",
+        "c.qsdif2xpq2qfxeya24q5pyzlde",
     ),
     "reserved_hooks_agent": (
         None,
         None,
-        "p.lxjhkzcxgkauwpsb7u6owhhpv4",
-        "p.lxjhkzcxgkauwpsb7u6owhhpv4",
-        "c.hr5ue7hahjyl4sdk264imyvs44",
+        "p.qhi7ikjc5p7cr4v4nefr26brxu",
+        "p.qhi7ikjc5p7cr4v4nefr26brxu",
+        "c.y5kf377ylm23x2aa4wj7otefzq",
     ),
     "adapter3_agent": (
         None,
         None,
-        "p.leef2clq7gbjyjr2w7xtjqfwna",
-        "p.leef2clq7gbjyjr2w7xtjqfwna",
-        "c.5yzt465klvfchqixuq7rc35dr4",
+        "p.spfc3lqtqlebhbacycmxstepje",
+        "p.spfc3lqtqlebhbacycmxstepje",
+        "c.q6tq4oufys42bmzmeztn5jx5k4",
     ),
     "adapter3_legacy_spelling": (None, None, None, None, None),
     "user_user": (
         None,
         None,
-        "p.vdihrxcwromczafe2h4qlzeyuy",
-        "p.vdihrxcwromczafe2h4qlzeyuy",
-        "c.e5xpr6uucm7q3qnop3yykj23my",
+        "p.s77regxb6xaoikf35mhi2xjc2y",
+        "p.s77regxb6xaoikf35mhi2xjc2y",
+        "c.ev4ru4isddqifvcjd36junnonm",
     ),
     "user_route": (None, None, None, None, None),
     "system_agent": (None, None, None, None, None),
@@ -167,39 +182,39 @@ PINNED = {
 }
 
 CONVERSATION_ID_MATRIX = [
-    (None, f"{T_ALPHA_BETA}\0", "c.zoawnxyj5onq2otkhasqqppa74"),
-    ("", f"{T_ALPHA_BETA}\0", "c.zoawnxyj5onq2otkhasqqppa74"),
+    (None, f"{T_ALPHA_BETA}\0", "c.74pxwkaqynvqexaboef7ebaorm"),
+    ("", f"{T_ALPHA_BETA}\0", "c.74pxwkaqynvqexaboef7ebaorm"),
     (
-        "dc.quh7gwxudevchjablaf4yh6yxq",
-        f"{T_ALPHA_BETA}\0dc.quh7gwxudevchjablaf4yh6yxq",
-        "c.as7zs45b5ccradorkczgzna6a4",
+        "dc.g2w6yfpuf6etbe23dt2z5qoqdy",
+        f"{T_ALPHA_BETA}\0dc.g2w6yfpuf6etbe23dt2z5qoqdy",
+        "c.xs3m2dayq57d4lnehtrz6o7qym",
     ),
     (
         "conv-custom-1",
         f"{T_ALPHA_BETA}\0conv-custom-1",
-        "c.h4k7kois3i2ya2my5haq2o35oy",
+        "c.eqngow5ns2v2cz4rjweitrowt4",
     ),
     (
         "g.abcdefghijklmnopqrstuvwxyz",
         f"{T_ALPHA_BETA}\0g.abcdefghijklmnopqrstuvwxyz",
-        "c.hmcyxdwlnc4owuvpr7xrvcjcay",
+        "c.gcd3eeifoah4d4dp5fihkbwpau",
     ),
 ]
 
 STAMP_MATRIX = [
     (
-        "t.oq575fyi6fgxr4affnvkq6yzea",
+        "t.2mmfpzailaf25yaccm3ufwx4ae",
         b"cross-node-sender-stamp",
         ALPHA,
         BETA,
-        "c.helwxdet2riu53ngzjhxc2j23m",
+        "c.xj7iwgxlk6tyemedcrwi2ltpt4",
     ),
     (
-        "t.trxfnefq3b7cx46msc6r5eno6u",
+        "t.ca2bmf4he4gqc2kpnkdzpebdtu",
         b"inherited-thread",
         USER_OP,
         ROUTE,
-        "c.j3ritrz35h2xxzwarepnpgt5xa",
+        "c.rgsgc5nl2txehijmvx4aojyxrq",
     ),
 ]
 
@@ -233,7 +248,7 @@ def test_the_seed_framing_is_pinned_bytes() -> None:
     key = direct_key(ALPHA, BETA)
     assert key is not None
     assert direct_seed(key) == (
-        b"hyprial-thread-v1\0"
+        b"mobe-thread-v1\0"
         + b"\x00\x00\x00\x05agent"
         + len(ALPHA).to_bytes(4, "big")
         + ALPHA.encode()
@@ -279,7 +294,7 @@ def test_group_ids_never_come_from_this_derivation() -> None:
     group = "g.abcdefghijklmnopqrstuvwxyz"
     assert is_group_id_segment(group)
     assert not is_thread_id_segment(group)
-    assert mint_group_id(b"frozen-keys-sample") == "g.5tzh4ydovsqwg5l5wxysvohhu4"
+    assert mint_group_id(b"frozen-keys-sample") == "g.thm6zrdblp7fnfi5rhx5v7qzqy"
     thread_ids = [
         pinned[1] for pinned in PINNED.values() if pinned[1] is not None
     ] + [BOUND_THREAD] + [row[0] for row in STAMP_MATRIX]
@@ -289,29 +304,29 @@ def test_group_ids_never_come_from_this_derivation() -> None:
 
 
 def test_literals_already_pinned_elsewhere_in_the_repo_reproduce() -> None:
-    assert _thread_id(ALPHA, BETA) == "t.36d3esmiwzmpa5t65pgokfc5zy"
+    assert _thread_id(ALPHA, BETA) == "t.bbrjp4wpov6cdsylxz2q2gnboq"
     adapter_thread = _thread_id("adapter:op:node-1:golden-lark", BETA_GOLDEN)
-    assert adapter_thread == "t.jdknpmo63tkapzzqbsmeehd7xe"
+    assert adapter_thread == "t.6mwhrk7wifkcsalr5simdplxhu"
     assert (
         conversation_cell_id(AUTHORITY, adapter_thread, "lark-conversation-1")
-        == "c.2nwbnegg2lkzyxsnligwjjxvpi"
+        == "c.3ylujjhrm3pzcbhrhvvezzbax4"
     )
     user_thread = _thread_id(USER_OP, BETA_GOLDEN)
-    assert user_thread == "t.cja4j77timli7gjcf5ch3x72tm"
+    assert user_thread == "t.jbxrxh7ekcvxvpgspdneovvq34"
     assert (
         conversation_cell_id(AUTHORITY, user_thread, "conv-owner")
-        == "c.ohxebo23rrgm2cvq5xnb34mdum"
+        == "c.2spczclfu7wcacve7bwjvnzb6u"
     )
 
 
 def test_the_frozen_cell_literals_pin_the_record_directory_paths() -> None:
     """Review R2: the frozen ``c.`` literals name the record directories."""
 
-    from hyprial.daemon.impl.conversations.record.segments import SegmentStore
+    from mobe.daemon.impl.conversations.record.segments import SegmentStore
 
     store = SegmentStore(fs=lambda: None, space_for=lambda _a: None, writer="node-1")
-    default_cell = "c.zoawnxyj5onq2otkhasqqppa74"
-    binding_cell = "c.swodmerqzz63a6rqc6eelpmkia"
+    default_cell = "c.74pxwkaqynvqexaboef7ebaorm"
+    binding_cell = "c.4hpfukhmm5mrwyno7kiaadsnky"
     assert default_cell == conversation_cell_id(AUTHORITY, T_ALPHA_BETA, None)
     assert binding_cell == conversation_cell_id(
         "user:alice", BOUND_THREAD, None

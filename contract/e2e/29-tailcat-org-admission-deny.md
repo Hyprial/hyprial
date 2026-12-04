@@ -45,8 +45,8 @@ puts and preservation of a local OrgFS replica are NOT_RUN here.
 - Control remains reachable independently of business admission.
 - Exactly the named Go test must execute and pass; zero tests and skips fail.
 
-The source is `sidecar/hyprial-tailcat/internal/membershiptest/join_scenarios_test.go`
+The source is `sidecar/mobe-tailcat/internal/membershiptest/join_scenarios_test.go`
 (`TestE2E029AdmissionDeny`). Direct diagnostic command, from the sidecar directory:
 `go test ./internal/membershiptest -run '^TestE2E029AdmissionDeny$' -count=1 -v`.
 The runner writes sanitized JSON under `e2e-artifacts/` (override with
-`HYPRIAL_E2E_ARTIFACTS`); it never writes invitations or full Tailcat addresses.
+`MOBE_E2E_ARTIFACTS`); it never writes invitations or full Tailcat addresses.

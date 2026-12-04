@@ -19,7 +19,7 @@ def main(_entry: dict[str, Any], /):
     options = parser.parse_args()
 
     report = _entry['Report']()
-    executable = _entry['hyprial_executable']()
+    executable = _entry['mobe_executable']()
     available = _entry['preflight_binaries'](report)
     lark_preflight = _entry['preflight_lark'](report)
     lark_secret = lark_preflight[0] if lark_preflight is not None else None
@@ -28,7 +28,7 @@ def main(_entry: dict[str, Any], /):
         report.forbidden.append(lark_secret)
 
     with _entry['tempfile'].TemporaryDirectory(
-        prefix="hyprial-e2e-013-", dir=_entry['short_temp_root']()
+        prefix="mobe-e2e-013-", dir=_entry['short_temp_root']()
     ) as temporary:
         root = _entry['Path'](temporary)
         # The CFGPROBE skill must exist before the pi worker launches with
@@ -80,7 +80,7 @@ def main(_entry: dict[str, Any], /):
         report.add(
             "PASS",
             "preflight.isolated-daemon",
-            f"HYPRIAL_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'}",
+            f"MOBE_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'}",
         )
         # resolve-or-reject (Allen b): the CLI probe sender must be a
         # registered identity — no more bare node_id as sender.

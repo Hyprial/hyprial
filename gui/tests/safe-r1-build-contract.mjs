@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const outputRoot = mkdtempSync(join(tmpdir(), 'hyprial-safe-r1-build-'));
+const outputRoot = mkdtempSync(join(tmpdir(), 'mobe-safe-r1-build-'));
 const developmentOutput = join(outputRoot, 'development');
 const productionOutput = join(outputRoot, 'production');
 const moduleIds = Array.from({ length: 6 }, (_, index) => `dev-0${index + 1}`);
@@ -50,8 +50,8 @@ function build(mode, output) {
       cwd: root,
       env: {
         ...process.env,
-        HYPRIAL_DEV_MODULE_LABELS: '1',
-        HYPRIAL_GUI_DEV_PREVIEW: '1',
+        MOBE_DEV_MODULE_LABELS: '1',
+        MOBE_GUI_DEV_PREVIEW: '1',
       },
       stdio: 'inherit',
     },

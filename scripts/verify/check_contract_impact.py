@@ -17,7 +17,7 @@ Contract of this script:
   pointless re-reviews after every merge.
 - Candidates are published-name literals on DELETED lines under ``src/``:
   dict/JSON keys (``"meshHolders": ...``), error codes (``code="..."``),
-  dotted event names. Ruled 2026-09-15 (hyprial-developer, after the broader
+  dotted event names. Ruled 2026-09-15 (mobe-developer, after the broader
   touched-lines draft measured 7/20 red on merged PRs): a purely ADDED key
   breaks no published contract -- what breaks one is an existing definition
   line being deleted or modified, and a modification already appears on the
@@ -319,7 +319,7 @@ def check(
     changed = _changed_files(repo, merge_base, head)
     deleted, added = _diff_src_lines(repo, merge_base, head)
 
-    # Deleted-side-only candidates, ruled 2026-09-15 (hyprial-developer): a
+    # Deleted-side-only candidates, ruled 2026-09-15 (mobe-developer): a
     # purely added key breaks no published contract; a modified definition
     # line already appears on the deleted side of its hunk. The added side
     # is used ONLY to cancel a move/reformat: the same name with the same

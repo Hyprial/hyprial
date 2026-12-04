@@ -62,14 +62,14 @@ MethodSpec 是唯一契约源：参数、结果、错误、身份绑定、读写
 
 ### 2.3 一个开关与一次装配
 
-唯一模式配置沿用键名，扩展取值：`HYPRIAL_GUI_BACKEND_DRIVER=daemon|contract-mock`。这是拟议新行为，当前代码并不支持本文完整语义。
+唯一模式配置沿用键名，扩展取值：`MOBE_GUI_BACKEND_DRIVER=daemon|contract-mock`。这是拟议新行为，当前代码并不支持本文完整语义。
 
 - 模式仅由启动宿主解析一次；非法/缺失值 fail closed。产品默认启动器可显式选择 daemon，测试选择 contract-mock。
 - 四条线不得各读模式环境变量、query 参数或创建自己的 endpoint/token/principal。
 - 同一份构建资源可用两种模式运行，模式必须来自宿主的安全运行时描述，不能依赖 Vite build 时布尔值。
 - 宿主描述仅含 mode、ready phase、公共 catalog 元数据、连接 generation；无 bearer、refresh token、任意 socket/home 路径。
 - 切换模式必须退出并以独立 home/runtime/端口重新启动；不在已有真实会话中无提示热切换。界面全局显示当前来源。
-- `HYPRIAL_GUI_REFERENCE_CONFIG`、`HYPRIAL_GUI_AUTH`、`HYPRIAL_GUI_SETUP`、`HYPRIAL_BACKEND_ENDPOINT` 不再作为并行产品业务入口开关。旧测试 reference 保留时必须不能混入普通产品构建。
+- `MOBE_GUI_REFERENCE_CONFIG`、`MOBE_GUI_AUTH`、`MOBE_GUI_SETUP`、`MOBE_BACKEND_ENDPOINT` 不再作为并行产品业务入口开关。旧测试 reference 保留时必须不能混入普通产品构建。
 - 开发 fixture 仅保留在显式组件演示/测试入口；普通 DEV App 也不得自动使用 fixture。
 - 登录 provider 的远程认证和业务 Contract Mock 是不同概念；mock 模式不得读取真实凭据、启动真实业务 daemon 或联系真实身份提供方。
 
@@ -112,11 +112,11 @@ MethodSpec 是唯一契约源：参数、结果、错误、身份绑定、读写
 |---|---|
 | G1 静态调用边界 | 产品组件/feature 不直接 fetch、启动 Python、读 env token；网络实现仅公共 transport。确有非业务浏览器资源/授权导航要明确区分。没有 /api/gui/v1/live、auth/setup 业务旁路 |
 | G2 空 home | 普通产品页面启动→login/register intent→提供方授权或明确注册不可用→身份/设备→初始化→模型/管理 agent。未登录调用 org/agent/chat 写操作同时被 HTTP/IPC 拒绝 |
-| G3 身份/T11 | daemon 不读取 refresh credential、不反向 import shell；bootstrap token 不具正常 owner 权限；旧 v1 parser 不执行 v2 请求、握手不符不监听；HTTP PID/birth/controller/view/receipt 全绑定；跨 home、过期、旧 generation、伪造 principal、CSRF、HYPRIAL_OWNER override 均拒绝 |
+| G3 身份/T11 | daemon 不读取 refresh credential、不反向 import shell；bootstrap token 不具正常 owner 权限；旧 v1 parser 不执行 v2 请求、握手不符不监听；HTTP PID/birth/controller/view/receipt 全绑定；跨 home、过期、旧 generation、伪造 principal、CSRF、MOBE_OWNER override 均拒绝 |
 | G4 四线真接线 | 每线至少真实读、真实写或真实拒绝；浏览器请求与 daemon receipt/requestId 对应。数据库由 daemon 管理，不能只看 HTTP 200 或 UI toast |
 | G5 Mock 唯一开关 | 相同 build、页面、adapter、URL，只有宿主 driver 不同；Contract Mock 来自同版本 Spec/examples。缺场景报 409，绝不 fallback fixture |
 | G6 写入不确定性 | 人为断开写请求后的响应，显示 unknown；刷新后查询同 receipt/business key，无重复发送/创建；拒绝臆测回滚 |
-| G7 组合/安装态 | 源码 npm 与 wheel `hyprial gui` 协议一致；wheel 无源码/Node/npm/Git 可启动并完成同旅程；退出只清自有子进程 |
+| G7 组合/安装态 | 源码 npm 与 wheel `mobe gui` 协议一致；wheel 无源码/Node/npm/Git 可启动并完成同旅程；退出只清自有子进程 |
 | G8 结构/契约/CI | 结构门、模块依赖门、Spec/OpenAPI/client 一致、错误/权限负例、GUI typecheck/build/焦点与全量适用套件；平台失败与产品断言失败分开 |
 
 实施者先跑直接焦点测试，再按改动运行以下已有命令；本文件不是这些命令已经执行的声明：

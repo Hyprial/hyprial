@@ -1,9 +1,9 @@
 """Bounded diagnostic receipts, not a turn or message authority."""
 from dataclasses import replace
 
-from hyprial.daemon.impl.cells.observability.model import RunFacts
-from hyprial.daemon.impl.cells.observability.projection import RunLedger, RunProjection
-from hyprial.daemon.impl.cells.observability.policy import RunPolicy
+from mobe.daemon.impl.cells.observability.model import RunFacts
+from mobe.daemon.impl.cells.observability.projection import RunLedger, RunProjection
+from mobe.daemon.impl.cells.observability.policy import RunPolicy
 
 
 def test_duplicate_and_end_before_start_and_eviction():

@@ -9,24 +9,33 @@ or cryptographic authentication acceptance.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.daemon.impl.forwarding import slots
+from mobe.daemon.impl.org.network import ipc
+from mobe.daemon.impl.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.identity import DeviceRecord, read_device_record, write_device_record
+from mobe.kernel import DaemonRequestError
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from tests.support.tailnet_daemon import bind_runtime
 
 from ..orgfs.presence.test_orgfs_rebuild_catchup import _Bus
+from ..orgfs.runtime_state.support import eventually
 
 OWNER = "owner@example"
 INVITEE = "x@example"
@@ -39,9 +48,9 @@ NOW = datetime.now(UTC).replace(microsecond=0)
 
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _home(root: Path, owner: str, device_id: str) -> Path:
@@ -148,7 +157,6 @@ def test_another_identity_holding_the_invitees_link_is_refused(tmp_path: Path) -
             service.execute(org.link)
 
         assert refused.value.code == "INVITE_INVALID"
-        # Refused at v2 redemption, before join-org; neither space was copied.
         held = {space.space_id for space in runtime.facade.spaces()}
         assert held.isdisjoint({org.space_id, org.acl_space_id})
         assert org.member_users() == before
@@ -176,6 +184,86 @@ def test_the_invitee_with_the_same_link_joins(tmp_path: Path) -> None:
     finally:
         runtime.close()
         org.runtime.close()
+
+
+def test_first_join_through_two_daemon_applications(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, own_daemon_application,
+) -> None:
+    bus = _Bus()
+    authority = FakeMembershipSidecar(owner=OWNER, device_id="node-owner", now_ms=None)
+    member = authority.for_device(INVITEE, "node-x")
+    monkeypatch.setattr(slots, "bind_peer_slot", lambda *_args, **_kwargs: 41000)
+
+    def assemble(sidecar: FakeMembershipSidecar) -> DaemonApplication:
+        node_id, owner = sidecar.local["deviceId"], sidecar.local["owner"]
+        home = _home(tmp_path / node_id, owner, node_id)
+        ipc.address_path(home).write_text(sidecar.local["address"], encoding="utf-8")
+        app = own_daemon_application(DaemonApplication(
+            state_dir=home / "state", socket_path=home / "daemon.sock",
+            mobe_home=home, node_id=node_id, owner=owner, **daemon_dependencies(),
+        ))
+        monkeypatch.setattr(app, "_forwarding_supervisor", SimpleNamespace(
+            membership_request=sidecar.membership_request, endpoints=lambda: None,
+            close=lambda: None,
+        ))
+        monkeypatch.setattr(app, "_start_forwarding_supervisor", lambda: None)
+        monkeypatch.setattr(app, "_await_forwarding_reconcile", lambda *_args, **_kwargs: None)
+        bind_runtime(
+            app._require_orgfs_runtime(), bus.session(node_id),
+            supplier_online=lambda _peer: True, holder_candidates=lambda: ("node-owner",),
+        )
+        return app
+
+    inviter, invitee = assemble(authority), assemble(member)
+    inviter_runtime = inviter._require_orgfs_runtime()
+    invitee_fs = invitee._require_orgfs_runtime().facade
+    assert not invitee_fs.spaces()
+    created = ipc.ipc_org_create(inviter, {"org": ORG})
+    link = ipc.ipc_org_invite(inviter, {"org": ORG, "user": INVITEE})["link"]
+    for mesh in inviter_runtime._meshes.values():
+        mesh.announce()
+
+    params = {"link": link}
+    with pytest.raises(DaemonRequestError) as wrong_recipient:
+        METHOD_REGISTRY.invoke(inviter, "org.join", params)
+    assert (wrong_recipient.value.code, wrong_recipient.value.data) == ("INVITE_INVALID", None)
+
+    device = read_device_record(invitee.mobe_home)
+    assert device is not None
+    marker = "synthetic-device-identity-marker"
+    for mismatch in (replace(device, owner=marker), replace(device, device_id=marker)):
+        write_device_record(invitee.mobe_home, mismatch)
+        with pytest.raises(DaemonRequestError) as conflict:
+            METHOD_REGISTRY.invoke(invitee, "org.join", params)
+        assert (conflict.value.code, conflict.value.data) == ("IDENTITY_CONFLICT", None)
+        assert str(conflict.value) == "local device does not match the signed-in identity"
+    write_device_record(invitee.mobe_home, device)
+    assert [op for op, _params in member.calls if op == "invite-redeem"] == []
+    assert not invitee_fs.spaces()
+
+    joined = ipc.ipc_org_join(invitee, params)
+    assert joined["spaceId"] == created["spaceId"]
+    assert [(step["kind"], step["ok"]) for step in joined["steps"]] == [
+        ("connect-inviter", True), ("join-org", True),
+        ("register-device", True), ("connect-members", True),
+    ]
+    assert joined["steps"][2]["detail"] == "registered this device in the org directory"
+    for space, mode in (("spaceId", "rw"), ("aclSpaceId", "ro")):
+        assert any(
+            entry.user == f"user:{INVITEE}" and entry.mode == mode
+            for entry in invitee_fs.members(created[space])
+        )
+    device_doc = f"directory/devices/{INVITEE}/{invitee.node_id}.json"
+    eventually(lambda: inviter_runtime.facade.stat(created["spaceId"], device_doc))
+    inviter_runtime.await_text(created["spaceId"], device_doc, timeout=5)
+    rows = OrgFsDirectoryStore(inviter_runtime.facade).list_devices(ORG)
+    (row,) = [entry for entry in rows if entry.owner == INVITEE and entry.device_id == invitee.node_id]
+    assert (row.client_public, row.server_public) == (device.client_public, device.server_public)
+
+    with pytest.raises(DaemonRequestError) as replayed:
+        METHOD_REGISTRY.invoke(invitee, "org.join", params)
+    assert (replayed.value.code, replayed.value.data) == ("INVITE_CONSUMED", None)
+    assert [op for op, _params in member.calls].count("invite-redeem") == 1
 
 
 @pytest.mark.xfail(

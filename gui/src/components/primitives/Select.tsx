@@ -32,7 +32,7 @@ export interface SelectProps extends Pick<AriaAttributes,
   readonly ref?: Ref<HTMLButtonElement>;
 }
 
-const EMPTY_VALUE = '__hyprial-empty__';
+const EMPTY_VALUE = '__mobe-empty__';
 
 /**
  * Project-facing single-choice select over the shadcn/Radix base component.

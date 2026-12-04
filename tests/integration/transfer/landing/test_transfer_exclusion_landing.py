@@ -13,20 +13,20 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.network.member_agents.exclusions import (
+from mobe.daemon.impl.org.network.member_agents.exclusions import (
     TRANSFER_EXCLUSIONS_RELPATH,
     OrgAgentExclusion,
     OrgAgentExclusionStore,
 )
-from hyprial.daemon.impl.transfer.landing import registry as landing_registry
-from hyprial.daemon.impl.transfer.landing.registry import (
+from mobe.daemon.impl.transfer.landing import registry as landing_registry
+from mobe.daemon.impl.transfer.landing.registry import (
     LandingError,
     LandingFailed,
     _adopt_carried_org_exclusions,
     land_bundle_into_registry,
 )
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
-from hyprial.kernel import canonical_user_uri, current_uid
+from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.kernel import canonical_user_uri, current_uid
 from tests.integration.transfer.landing.test_transfer_registry_landing import (
     ACTOR,
     OWNER,
@@ -261,8 +261,8 @@ def test_landing_refuses_broad_mode_carried_exclusions_before_confirm(
 def test_landing_rolls_back_exclusions_when_post_publish_dir_fsync_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hyprial.daemon.impl.org.network.member_agents.exclusions as mod
-    from hyprial.kernel.impl.manysys.fs import private_access
+    import mobe.daemon.impl.org.network.member_agents.exclusions as mod
+    from mobe.kernel.impl.manysys.fs import private_access
 
     home = _source_home(tmp_path)
     src_carried = home / TRANSFER_EXCLUSIONS_RELPATH
@@ -325,8 +325,8 @@ def test_landing_rolls_back_exclusions_when_post_publish_dir_fsync_fails(
 def test_adopt_for_agent_returns_exact_delta_and_concurrent_writer_is_preserved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hyprial.daemon.impl.org.network.member_agents.exclusions as mod
-    from hyprial.kernel.impl.manysys.fs import private_access
+    import mobe.daemon.impl.org.network.member_agents.exclusions as mod
+    from mobe.kernel.impl.manysys.fs import private_access
 
     home = tmp_path / "concurrent-home"
     home.mkdir(mode=0o700)

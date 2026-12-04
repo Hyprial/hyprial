@@ -8,7 +8,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import pytest
 
-from hyprial.identity import UserKey
+from mobe.identity import UserKey
 
 AGENT = "12345678-1234-4234-8234-123456789abc"
 
@@ -42,7 +42,7 @@ def test_grant_matches_fixed_independent_vector(core, vector, grant_vector, mate
     actual = signed(core, vector, materials)
     assert actual == grant_vector["grant"]
     payload = actual["payload"]
-    raw = b"hyprial/provider-key/grant/v1\0" + hashlib.sha256(UserKey.canonical_bytes(payload)).digest()
+    raw = b"mobe/provider-key/grant/v1\0" + hashlib.sha256(UserKey.canonical_bytes(payload)).digest()
     assert base64.b64encode(raw).decode() == grant_vector["signingInput"]
     assert verify(core, actual, vector, materials) == payload
     assert access(core, actual, vector, materials) == payload
@@ -106,7 +106,7 @@ def test_grant_owner_and_key_kind_are_not_replaceable(core, vector, materials):
 def test_grant_cannot_use_envelope_purpose(core, vector, materials):
     grant = signed(core, vector, materials)
     key = Ed25519PrivateKey.from_private_bytes(base64.b64decode(vector["ownerPrivate"]))
-    raw = b"hyprial/provider-key/envelope/v1\0" + hashlib.sha256(UserKey.canonical_bytes(grant["payload"])).digest()
+    raw = b"mobe/provider-key/envelope/v1\0" + hashlib.sha256(UserKey.canonical_bytes(grant["payload"])).digest()
     grant["sealedBy"]["sig"] = base64.b64encode(key.sign(raw)).decode()
     with pytest.raises(core.Error):
         verify(core, grant, vector, materials)
@@ -149,7 +149,7 @@ def test_verification_returns_no_mutable_alias(core, vector, materials):
 
 
 def test_replay_fence_and_signature_use_one_detached_candidate(core, vector, materials, monkeypatch):
-    from hyprial.identity.impl.provider_keys import policy
+    from mobe.identity.impl.provider_keys import policy
 
     old = signed(core, vector, materials)
     latest = signed(core, vector, materials, issuedAt=1500)
@@ -170,7 +170,7 @@ def test_replay_fence_and_signature_use_one_detached_candidate(core, vector, mat
 
 
 def test_failure_fixture_is_executable(core, vector, materials):
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     path = Path(__file__).resolve().parents[4] / "contract/fixtures/provider-keys/failures.json"
     fixture = json.loads(path.read_text())
@@ -184,7 +184,7 @@ def test_failure_fixture_is_executable(core, vector, materials):
 
 
 def _second_owner_key(core, owner="test-sub"):
-    from hyprial.identity.impl.user_key.crypto import key_id
+    from mobe.identity.impl.user_key.crypto import key_id
 
     private = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
     public = private.public_key().public_bytes_raw()

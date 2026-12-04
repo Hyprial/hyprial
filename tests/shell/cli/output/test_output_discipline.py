@@ -3,9 +3,9 @@
 import ast
 from pathlib import Path
 
-import hyprial
+import mobe
 
-SRC = Path(hyprial.__file__).resolve().parent
+SRC = Path(mobe.__file__).resolve().parent
 COMMANDS = SRC / "shell" / "impl" / "cli" / "commands"
 
 # Direct output a command module must not perform: results go through

@@ -37,7 +37,7 @@
 
 import { ClientError, DomainError, accessRefusal, methodRefusal, type MethodAccess } from '../../../../client';
 
-export const CHAT_SEND_OPERATION_KEY_NAME = 'hyprial.gui.chat.send.operationKey';
+export const CHAT_SEND_OPERATION_KEY_NAME = 'mobe.gui.chat.send.operationKey';
 export const CHAT_SEND_ACCEPTED_NOTICE = '消息已提交。';
 export const CHAT_SEND_UNKNOWN_NOTICE = '发送结果未知；不会自动重发，可用该操作键手动查询。';
 export const CHAT_SEND_STORE_FAILED_NOTICE = '无法保存恢复键，发送未开始。';

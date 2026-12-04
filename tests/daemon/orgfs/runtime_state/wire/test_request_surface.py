@@ -25,10 +25,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
@@ -36,14 +36,14 @@ STATUS_FIELDS = {"space_id", "synced", "holders_online", "content_pending", "rej
 
 
 def _application(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> DaemonApplication:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     return DaemonApplication(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id="node-a",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="owner@example.com",
         **daemon_dependencies(),
     )

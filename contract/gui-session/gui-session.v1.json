@@ -1,9 +1,9 @@
 {
-  "contract": "hyprial.gui-session",
+  "contract": "mobe.gui-session",
   "sessionContractVersion": 1,
   "description": "Machine corpus of the browser session contract between the GUI client and its same-origin host. README.md is the normative prose; this file is the single source for the vitest conformance suite, the pytest unit tests and the client test. Method names, catalog contents and upstream envelopes are not part of it.",
   "versioning": {
-    "requestHeader": "x-hyprial-session-contract",
+    "requestHeader": "x-mobe-session-contract",
     "requestHeaderAppliesTo": "POST /daemon/session",
     "absentMeans": 1,
     "responseField": "sessionContract",
@@ -45,8 +45,8 @@
     "cookieMaxAge": "max(1, floor(remaining milliseconds of the value the cookie carries / 1000))"
   },
   "cookies": {
-    "control": { "name": "hyprial_gui_control" },
-    "session": { "name": "hyprial_gui_session" },
+    "control": { "name": "mobe_gui_control" },
+    "session": { "name": "mobe_gui_session" },
     "attributes": ["Path=/daemon", "HttpOnly", "SameSite=Strict"],
     "forbiddenAttributes": ["Secure", "Domain"],
     "maxAgeMinimumSeconds": 1,
@@ -56,20 +56,20 @@
   "headers": {
     "namesAreCaseInsensitive": true,
     "emptyRequestHeaderValueMeansAbsent": true,
-    "toUpstream": ["accept", "content-type (with a body)", "x-hyprial-catalog-digest (the pin)", "x-hyprial-request-id (browser's when non-empty, else the host's)", "authorization"],
+    "toUpstream": ["accept", "content-type (with a body)", "x-mobe-catalog-digest (the pin)", "x-mobe-request-id (browser's when non-empty, else the host's)", "authorization"],
     "hostFailureHasNoDispatchHeader": true,
     "request": [
-      { "name": "x-hyprial-view", "meaning": "per-view proof, kept by the browser across reloads" },
-      { "name": "x-hyprial-generation", "meaning": "generation rotated by every handshake" },
-      { "name": "x-hyprial-csrf", "meaning": "CSRF value rotated with the generation; required for mutating methods and logout" },
-      { "name": "x-hyprial-catalog-digest", "meaning": "the digest the session pinned; a different value is 409 CATALOG_MISMATCH" },
-      { "name": "x-hyprial-request-id", "meaning": "browser request id, forwarded upstream when present" },
-      { "name": "x-hyprial-session-contract", "meaning": "contract version the client speaks; absent means 1" }
+      { "name": "x-mobe-view", "meaning": "per-view proof, kept by the browser across reloads" },
+      { "name": "x-mobe-generation", "meaning": "generation rotated by every handshake" },
+      { "name": "x-mobe-csrf", "meaning": "CSRF value rotated with the generation; required for mutating methods and logout" },
+      { "name": "x-mobe-catalog-digest", "meaning": "the digest the session pinned; a different value is 409 CATALOG_MISMATCH" },
+      { "name": "x-mobe-request-id", "meaning": "browser request id, forwarded upstream when present" },
+      { "name": "x-mobe-session-contract", "meaning": "contract version the client speaks; absent means 1" }
     ],
     "response": [
-      { "name": "x-hyprial-request-id", "meaning": "host-built: the envelope requestId; relayed: upstream body requestId, else upstream header, else absent" },
-      { "name": "x-hyprial-catalog-digest", "meaning": "host-built readiness and catalog: the pin; relayed: upstream header, else upstream body catalogDigest, else the pin" },
-      { "name": "x-hyprial-dispatch", "meaning": "relayed: upstream header, else body dispatch, else absent; never on a host-built response" }
+      { "name": "x-mobe-request-id", "meaning": "host-built: the envelope requestId; relayed: upstream body requestId, else upstream header, else absent" },
+      { "name": "x-mobe-catalog-digest", "meaning": "host-built readiness and catalog: the pin; relayed: upstream header, else upstream body catalogDigest, else the pin" },
+      { "name": "x-mobe-dispatch", "meaning": "relayed: upstream header, else body dispatch, else absent; never on a host-built response" }
     ],
     "hostResponseFixed": {
       "content-type": "application/json; charset=utf-8",
@@ -115,7 +115,7 @@
       "methods": ["POST"],
       "forms": [
         { "id": "grant", "body": { "grant": "<one-time grant>" }, "requires": [] },
-        { "id": "refresh", "body": {}, "requires": ["control cookie", "x-hyprial-view"] }
+        { "id": "refresh", "body": {}, "requires": ["control cookie", "x-mobe-view"] }
       ],
       "origin": "required",
       "csrf": "never",
@@ -134,7 +134,7 @@
       "id": "session.status",
       "path": "/daemon/session/status",
       "methods": ["POST"],
-      "forms": [{ "id": "status", "body": {}, "requires": ["control cookie", "x-hyprial-view"] }],
+      "forms": [{ "id": "status", "body": {}, "requires": ["control cookie", "x-mobe-view"] }],
       "origin": "required",
       "csrf": "never",
       "bodyLimit": "sessionBodyBytes",
@@ -149,7 +149,7 @@
       "path": "/daemon/session/logout",
       "methods": ["POST"],
       "forms": [
-        { "id": "logout", "body": {}, "requires": ["session cookie", "x-hyprial-view", "x-hyprial-generation", "x-hyprial-csrf"] }
+        { "id": "logout", "body": {}, "requires": ["session cookie", "x-mobe-view", "x-mobe-generation", "x-mobe-csrf"] }
       ],
       "origin": "required",
       "csrf": "always",
@@ -165,7 +165,7 @@
       "id": "daemon.readyz",
       "path": "/daemon/readyz",
       "methods": ["GET"],
-      "forms": [{ "id": "read", "requires": ["session cookie", "x-hyprial-view", "x-hyprial-generation"] }],
+      "forms": [{ "id": "read", "requires": ["session cookie", "x-mobe-view", "x-mobe-generation"] }],
       "origin": "optional",
       "csrf": "never",
       "response": "relayed",
@@ -179,7 +179,7 @@
       "id": "daemon.catalog",
       "path": "/daemon/request",
       "methods": ["GET"],
-      "forms": [{ "id": "read", "requires": ["session cookie", "x-hyprial-view", "x-hyprial-generation"] }],
+      "forms": [{ "id": "read", "requires": ["session cookie", "x-mobe-view", "x-mobe-generation"] }],
       "origin": "optional",
       "csrf": "never",
       "response": "relayed",
@@ -193,7 +193,7 @@
       "id": "daemon.method",
       "path": "/daemon/request/{method}",
       "methods": ["POST"],
-      "forms": [{ "id": "call", "requires": ["session cookie", "x-hyprial-view", "x-hyprial-generation", "x-hyprial-csrf when the pinned catalog says mutates"] }],
+      "forms": [{ "id": "call", "requires": ["session cookie", "x-mobe-view", "x-mobe-generation", "x-mobe-csrf when the pinned catalog says mutates"] }],
       "origin": "required",
       "csrf": "mutating",
       "bodyLimit": "methodBodyBytes",
@@ -211,7 +211,7 @@
       "flag": "devTools",
       "path": "/daemon/session/attach",
       "methods": ["POST"],
-      "forms": [{"id": "attach", "body": {}, "requires": ["control cookie", "session cookie", "x-hyprial-view"]}],
+      "forms": [{"id": "attach", "body": {}, "requires": ["control cookie", "session cookie", "x-mobe-view"]}],
       "origin": "required",
       "csrf": "never",
       "bodyLimit": "sessionBodyBytes",
@@ -228,7 +228,7 @@
       "driver": "daemon",
       "path": "/daemon/openapi.json",
       "methods": ["GET"],
-      "forms": [{"id": "read", "requires": ["session cookie", "x-hyprial-view", "x-hyprial-generation"]}],
+      "forms": [{"id": "read", "requires": ["session cookie", "x-mobe-view", "x-mobe-generation"]}],
       "origin": "optional",
       "csrf": "never",
       "response": "projected upstream schema",
@@ -297,10 +297,10 @@
       "withFlag": {
         "dev-tools/*": "served, Cache-Control: no-store; a missing file is 404 NOT_FOUND, never the fallback",
         "/docs": "with apiDocs: the host's API docs document; otherwise as without the flag",
-        "/docs-assets/*": "with apiDocs: hyprial-docs.js, swagger-ui-bundle.js, swagger-ui.css; anything else, or without apiDocs, 404 NOT_FOUND"
+        "/docs-assets/*": "with apiDocs: mobe-docs.js, swagger-ui-bundle.js, swagger-ui.css; anything else, or without apiDocs, 404 NOT_FOUND"
       },
       "docsDocumentHeaders": ["content-security-policy", "x-frame-options: DENY", "x-content-type-options: nosniff", "cache-control: no-store"],
-      "docsDocumentInput": "sessionStorage key hyprial.gui.session-view, inherited from the opener; without it the document navigates to / and makes no request",
+      "docsDocumentInput": "sessionStorage key mobe.gui.session-view, inherited from the opener; without it the document navigates to / and makes no request",
       "healthzField": "devTools",
       "readyLineFields": ["devTools", "apiDocs"]
     },
@@ -320,7 +320,7 @@
     "relayedEnvelopes": "opaque bytes, governed by contract/http-request and contract/daemon-request",
     "relayedMethodEnvelopeChecks": "schemaVersion 1, ok boolean, requestId non-empty, dispatch in dispatchValues, method equals the requested name; else 502 UPSTREAM_INVALID_RESPONSE",
     "methodFieldOnFailure": "every failure on /daemon/request/<x> (non-empty x) carries method x; no other route does",
-    "relayedResponseHeaders": ["content-type", "cache-control", "x-content-type-options", "x-hyprial-request-id", "x-hyprial-catalog-digest", "x-hyprial-dispatch"]
+    "relayedResponseHeaders": ["content-type", "cache-control", "x-content-type-options", "x-mobe-request-id", "x-mobe-catalog-digest", "x-mobe-dispatch"]
   },
   "errors": [
     { "code": "INVALID_REQUEST", "status": [400], "dispatch": ["not-dispatched"], "when": "malformed body, cookie encoding or request target" },

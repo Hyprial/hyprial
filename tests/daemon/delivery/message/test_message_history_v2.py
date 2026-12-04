@@ -16,7 +16,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.application import DaemonRequestError
 from tests.daemon.delivery.message.test_message_history import (  # noqa: F401 - fixtures/helpers
     CONVERSATION,
     OTHER_CONVERSATION,

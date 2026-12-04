@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.bindings.launch import bind_launch, PiModelBindingError, start_failure
+from mobe.daemon.impl.harnesses.pi.bindings.launch import bind_launch, PiModelBindingError, start_failure
 from .test_binding import binding
 
 
@@ -21,7 +21,7 @@ def test_bound_payload_never_contains_key(tmp_path):
     data, env = payload(tmp_path), {}
     bind_launch(data, env, binding=binding(), agent_home=tmp_path / "agent", mode="rpc")
     assert "synthetic-pi-test-key" not in json.dumps(data)
-    assert env == {"HYPRIAL_PI_CONNECTION_KEY": "synthetic-pi-test-key"}
+    assert env == {"MOBE_PI_CONNECTION_KEY": "synthetic-pi-test-key"}
     assert data["modelBinding"]["bindingRef"].startswith("fixture:")
 
 
@@ -39,13 +39,13 @@ def test_external_and_shared_roots_refused(tmp_path, monkeypatch):
     foreign.mkdir()
     with pytest.raises(PiModelBindingError, match="session-storage"):
         bind_launch(data, {}, binding=binding(), agent_home=foreign, mode="rpc")
-    monkeypatch.setattr("hyprial.kernel.manysys.local_filesystem", lambda _: False)
+    monkeypatch.setattr("mobe.kernel.manysys.local_filesystem", lambda _: False)
     with pytest.raises(PiModelBindingError, match="session-storage"):
         bind_launch(data, {}, binding=binding(), agent_home=tmp_path / "agent", mode="rpc")
 
 
 def test_marker_decodes_without_copying_stderr():
-    error = start_failure(b"secret must not escape\nHYPRIAL_PI_START_FAILURE:MODEL_RESUME_MISMATCH\nresume/provenance-missing\n")
+    error = start_failure(b"secret must not escape\nMOBE_PI_START_FAILURE:MODEL_RESUME_MISMATCH\nresume/provenance-missing\n")
     assert error.code == "MODEL_RESUME_MISMATCH"
     assert error.data["reason"] == "provenance-missing"
     assert "secret" not in str(error)
@@ -62,7 +62,7 @@ def test_root_alias_is_refused_before_canonicalization(tmp_path):
 
 
 def test_missing_key_marker_is_classified():
-    error = start_failure(b"HYPRIAL_PI_START_FAILURE:MODEL_AUTH_UNAVAILABLE\nauthorize/missing\n")
+    error = start_failure(b"MOBE_PI_START_FAILURE:MODEL_AUTH_UNAVAILABLE\nauthorize/missing\n")
     assert error.code == "MODEL_AUTH_UNAVAILABLE"
     assert error.data == {"phase": "authorize", "reason": "missing"}
 

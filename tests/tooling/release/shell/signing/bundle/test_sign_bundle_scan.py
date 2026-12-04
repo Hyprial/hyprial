@@ -60,7 +60,7 @@ def test_mach_o_files_are_found_by_magic_deepest_first_without_the_main_executab
     found = sign_bundle.signing_order(app)
     runtime = _runtime(app)
     assert {path.relative_to(runtime).as_posix() for path in found} == RUNTIME_MACHOS
-    assert app / "Contents" / "MacOS" / "hyprial-desktop" not in found
+    assert app / "Contents" / "MacOS" / "mobe-desktop" not in found
     depths = [len(path.parts) for path in found]
     assert depths == sorted(depths, reverse=True)
     assert all(not path.is_symlink() for path in found)

@@ -6,7 +6,7 @@ from collections import deque
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     NativeTargetResolution,
     OnboardingAttempt,
     SealedProviderMediaRef,
@@ -17,7 +17,7 @@ from .support import FakeWorker, MemoryStream, instance, operation, target
 
 def test_unavailable_candidate_is_typed_blocked_without_import_or_native_call() -> None:
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppOnboarding
+        from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppOnboarding
 
         worker = FakeWorker()
         onboarding = WhatsAppOnboarding(
@@ -44,7 +44,7 @@ def test_unavailable_candidate_is_typed_blocked_without_import_or_native_call() 
 
 def test_qr_pairing_lifecycle_identity_fingerprint_and_capabilities_are_exact() -> None:
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppOnboarding
+        from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppOnboarding
 
         worker = FakeWorker()
         worker.add("onboarding.inspect", {"state": "ready", "reasonCodes": []})
@@ -112,7 +112,7 @@ def test_qr_pairing_lifecycle_identity_fingerprint_and_capabilities_are_exact() 
 
 def test_qr_resolve_and_status_reject_wrong_binding_and_expiry() -> None:
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppOnboarding
+        from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppOnboarding
 
         worker = FakeWorker()
         worker.add(
@@ -144,7 +144,7 @@ def test_qr_resolve_and_status_reject_wrong_binding_and_expiry() -> None:
 
 def test_media_uses_bounded_chunks_and_accepts_only_after_native_send_evidence() -> None:
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppMedia
+        from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppMedia
 
         worker = FakeWorker()
         worker.add(
@@ -198,7 +198,7 @@ def test_media_uses_bounded_chunks_and_accepts_only_after_native_send_evidence()
 
 def test_runtime_crash_and_revoke_share_one_effect_fence_with_media() -> None:
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.whatsapp import (
+        from mobe.daemon.impl.adapters.whatsapp import (
             ArtifactStatus,
             WhatsAppEffectFence,
             WhatsAppMedia,
@@ -245,7 +245,7 @@ def test_runtime_crash_and_revoke_share_one_effect_fence_with_media() -> None:
 
 def test_media_rejects_wrong_instance_generation_before_native_access() -> None:
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppMedia
+        from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppMedia
 
         worker = FakeWorker()
         media = WhatsAppMedia(

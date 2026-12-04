@@ -1,8 +1,8 @@
 # 生命周期操作根治方案（2026-10-05）
 
-来源：PAC 图 wf-43a162e3 节点 `plan`。Allen 原话：「pac 失效的临时解决办法放行，然后让 hyprial-cli-developer 规划根治，基于最新的 dev」。
+来源：PAC 图 wf-43a162e3 节点 `plan`。Allen 原话：「pac 失效的临时解决办法放行，然后让 mobe-cli-developer 规划根治，基于最新的 dev」。
 基线：dev b132c5a9（0.5.0 + #1130 + #1131 + #1132）。本文只给方案，不含实现。
-生产读数全部由 hq-adjutant 代取（本节点不读写生产 `~/.hyprial`）。
+生产读数全部由 hq-adjutant 代取（本节点不读写生产 `~/.mobe`）。
 
 ## 结论
 
@@ -35,10 +35,10 @@
 | 编号 | 读数 | 来源 |
 |---|---|---|
 | R1 | 新 daemon（epoch f57fc7e6，17:30 起）上的冒烟操作 `pac-start:99c2a2bc`：09:32:50Z 提交；09:33:22Z 才到 agent.home；09:33:34Z codex 连接器就绪；09:34:11Z 在 80667 ms 处判为未落定。 | `daemon.jsonl`（只读） |
-| R2 | 同一 0.5.0 程序、全新隔离 daemon（`HYPRIAL_NETWORK_ISOLATED=1`）：6 次 create（含回滚）每次 0.6–1.0 s。worker 被 codex 配置校验挡下，没真正跑起来，所以「就绪之后那一段」没有对比。 | 本机隔离实验 |
+| R2 | 同一 0.5.0 程序、全新隔离 daemon（`MOBE_NETWORK_ISOLATED=1`）：6 次 create（含回滚）每次 0.6–1.0 s。worker 被 codex 配置校验挡下，没真正跑起来，所以「就绪之后那一段」没有对比。 | 本机隔离实验 |
 | R3 | 99c2a2bc 的 agent.create、route.persona.ensure、agent.bind、harness.ensure 四步 forward 全部 completed，之后被判超时进入补偿。排在它前面的 3 条 create 也都超时后 compensated。 | hq 代取 lifecycle-operations 副本 |
 | R4 | `lifecycle_operations` 共 2443 行（completed 2209 / compensated 205 / failed 26 / compensating 3）；`lifecycle_effects` 10740 行；`pending_session_agent_effects` 69 行。`inbox.sqlite3` 204 MB。 | 同上 |
-| R5 | `hyprial down/start kanban` 期间每 2 s 取一份栈，共 15 份：12 份里唯一的调用线程停在 `lifecycle_coordinator.result → settled_journal → StatePersistenceAuthority._call` 的等待上；15 份里没有任何 effect worker 在执行 `advance`；actor 线程几乎全部空闲。 | `diag-050-2026-10-05/dumps-lifecycle.txt` |
+| R5 | `mobe down/start kanban` 期间每 2 s 取一份栈，共 15 份：12 份里唯一的调用线程停在 `lifecycle_coordinator.result → settled_journal → StatePersistenceAuthority._call` 的等待上；15 份里没有任何 effect worker 在执行 `advance`；actor 线程几乎全部空闲。 | `diag-050-2026-10-05/dumps-lifecycle.txt` |
 | R6 | 同期 macOS `sample`：462 个线程；等 GIL 的平均约 0.6 个线程；在 CPU 上的时间分散，没有单一热点。 | `sample3.txt` |
 | R7 | 4 条被补偿 start 的 effect 行：harness.ensure 补偿 completed、changed=0；agent.bind 补偿 completed、changed=1；其中 kanban 那条的 harness 补偿仍 dispatched。 | hq 代取 |
 
@@ -81,7 +81,7 @@ R5 加 R6 的含义：一次读的往返很长，但写入者自己并不忙，C
 
 ## c. 慢的部分
 
-- **C0 先测量。** 在 `StatePersistenceAuthority` 和 actor runtime 上加指标，进 `hyprial ps` 和 ipc stats：
+- **C0 先测量。** 在 `StatePersistenceAuthority` 和 actor runtime 上加指标，进 `mobe ps` 和 ipc stats：
   - mailbox 深度；
   - 每条命令的排队时长与执行时长，按命令类型和来源统计；
   - runtime 全局锁（`guardian.tell` / `_command_started` 共用一把锁，锁内还有一次 `uuid4()`）的等待和持有时长。
@@ -109,7 +109,7 @@ R5 加 R6 的含义：一次读的往返很长，但写入者自己并不忙，C
 
 | 拆分 | 内容 | 验收 | 突变（应变红） |
 |---|---|---|---|
-| S1 | C0 指标：写入者队列、排队与执行时长、runtime 锁 | `hyprial ps --json` 出现这些字段；单元测试注入延迟后读数随之变化 | 去掉记录调用 |
+| S1 | C0 指标：写入者队列、排队与执行时长、runtime 锁 | `mobe ps --json` 出现这些字段；单元测试注入延迟后读数随之变化 | 去掉记录调用 |
 | S2 | B1 补偿死线 + FAILED + 告警 + 释放资源（含 B2 跨代） | A1 由红变绿：同一 actor 的后续操作在死线后能执行 | 删掉补偿分支的死线检查 |
 | S3 | B3 harness 未移除则不解绑 | A3 由红变绿 | 恢复无条件 `ReleaseAgentCommand` |
 | S4 | C1 读走只读连接 | A2：一次 create 期间写入者 mailbox 收到的读命令数为 0；在写入者注入 200 ms 延迟后，create 的耗时不随之线性增长 | 把读路由回写入者 |

@@ -15,23 +15,23 @@ from pathlib import Path
 _SOURCE_REMOTE = runpy.run_path(str(Path(__file__).with_name("wheel_source_remote.py")))
 SourceRemoteError = _SOURCE_REMOTE["SourceRemoteError"]
 TARGETS = {
-    "darwin/arm64": ("macosx_13_0_arm64", "hyprial/_bin/hyprial-tailcat", "macho", 0x0100000C),
-    "darwin/amd64": ("macosx_13_0_x86_64", "hyprial/_bin/hyprial-tailcat", "macho", 0x01000007),
+    "darwin/arm64": ("macosx_13_0_arm64", "mobe/_bin/mobe-tailcat", "macho", 0x0100000C),
+    "darwin/amd64": ("macosx_13_0_x86_64", "mobe/_bin/mobe-tailcat", "macho", 0x01000007),
     "linux/amd64": (
         "manylinux_2_17_x86_64.manylinux2014_x86_64",
-        "hyprial/_bin/hyprial-tailcat",
+        "mobe/_bin/mobe-tailcat",
         "elf",
         62,
     ),
     "linux/arm64": (
         "manylinux_2_17_aarch64.manylinux2014_aarch64",
-        "hyprial/_bin/hyprial-tailcat",
+        "mobe/_bin/mobe-tailcat",
         "elf",
         183,
     ),
-    "windows/amd64": ("win_amd64", "hyprial/_bin/hyprial-tailcat.exe", "pe", 0x8664),
+    "windows/amd64": ("win_amd64", "mobe/_bin/mobe-tailcat.exe", "pe", 0x8664),
 }
-ALLOW_MISSING_ENV = "HYPRIAL_TAILCAT_ALLOW_MISSING"
+ALLOW_MISSING_ENV = "MOBE_TAILCAT_ALLOW_MISSING"
 SUPPORTED_ABIS = ("py3-none", "cp312-abi3")
 
 
@@ -144,7 +144,7 @@ def verify_wheel(path: Path, version: str, target: str) -> None:
     platform_tag, binary_path, kind, machine = TARGETS[target]
     matching_abis = [
         abi for abi in SUPPORTED_ABIS
-        if path.name == f"hyprial-{version}-{abi}-{platform_tag}.whl"
+        if path.name == f"mobe-{version}-{abi}-{platform_tag}.whl"
     ]
     if len(matching_abis) != 1:
         fail(f"unexpected wheel filename for {target}: {path.name!r}")
@@ -158,9 +158,9 @@ def verify_wheel(path: Path, version: str, target: str) -> None:
             if len(names) != len(set(names)):
                 fail(f"duplicate ZIP member in {path.name}")
             members = [info for info in infos if not info.is_dir()]
-            binaries = [info for info in members if info.filename.startswith("hyprial/_bin/")]
+            binaries = [info for info in members if info.filename.startswith("mobe/_bin/")]
             if [info.filename for info in binaries] != [binary_path]:
-                fail(f"{path.name} must contain only {binary_path} under hyprial/_bin/")
+                fail(f"{path.name} must contain only {binary_path} under mobe/_bin/")
             binary_mode = (binaries[0].external_attr >> 16) & 0xFFFF
             if not stat.S_ISREG(binary_mode):
                 fail(f"{path.name} {binary_path} must be a regular file")
@@ -189,18 +189,18 @@ def verify_wheel(path: Path, version: str, target: str) -> None:
                 if ": " in line:
                     key, value = line.split(": ", 1)
                     fields.setdefault(key, []).append(value)
-            if fields.get("Name") != ["hyprial"] or fields.get("Version") != [version]:
-                fail(f"{path.name} METADATA Name/Version do not match hyprial {version}")
+            if fields.get("Name") != ["mobe"] or fields.get("Version") != [version]:
+                fail(f"{path.name} METADATA Name/Version do not match mobe {version}")
             verify_binary(archive.read(binary_path), kind, machine, platform_tag)
             try:
                 _SOURCE_REMOTE["check_archive"](archive, path.name)
             except SourceRemoteError as error:
                 fail(str(error))
-            actors = [info for info in members if info.filename.startswith("hyprial/_core/")]
+            actors = [info for info in members if info.filename.startswith("mobe/_core/")]
             if abi == "py3-none" and actors:
                 fail(f"{path.name} cannot label a native actor payload as py3-none")
             if abi == "cp312-abi3":
-                actor_path = "hyprial/_core/" + ("actors.pyd" if kind == "pe" else "actors.abi3.so")
+                actor_path = "mobe/_core/" + ("actors.pyd" if kind == "pe" else "actors.abi3.so")
                 if [info.filename for info in actors] != [actor_path]:
                     fail(f"{path.name} must contain exactly the native actor module {actor_path}")
                 actor_mode = (actors[0].external_attr >> 16) & 0xFFFF
@@ -215,15 +215,15 @@ def verify_set(dist: Path, version: str, commit: str) -> list[Path]:
     if os.environ.get(ALLOW_MISSING_ENV) == "1":
         fail(f"release verification forbids {ALLOW_MISSING_ENV}=1")
     if not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
-        fail("HYPRIAL_TAILCAT_SOURCE_COMMIT must be a full 40-character Git SHA")
+        fail("MOBE_TAILCAT_SOURCE_COMMIT must be a full 40-character Git SHA")
     stamped = re.search(r"\+g([0-9a-fA-F]{7})$", version)
     if not stamped or stamped.group(1).lower() != commit[:7].lower():
-        fail("wheel version must carry +g<short7> matching HYPRIAL_TAILCAT_SOURCE_COMMIT")
+        fail("wheel version must carry +g<short7> matching MOBE_TAILCAT_SOURCE_COMMIT")
     wheels = sorted(dist.glob("*.whl"))
     actual = {path.name for path in wheels}
     matching_abis = [
         abi for abi in SUPPORTED_ABIS
-        if actual == {f"hyprial-{version}-{abi}-{platform_tag}.whl" for platform_tag, *_ in TARGETS.values()}
+        if actual == {f"mobe-{version}-{abi}-{platform_tag}.whl" for platform_tag, *_ in TARGETS.values()}
     ]
     if len(wheels) != len(TARGETS) or len(matching_abis) != 1:
         fail(f"dist must contain exactly the five target wheels with one supported ABI; got={sorted(actual)!r}")
@@ -231,7 +231,7 @@ def verify_set(dist: Path, version: str, commit: str) -> list[Path]:
     by_name = {path.name: path for path in wheels}
     verified = []
     for target, (platform_tag, *_rest) in TARGETS.items():
-        path = by_name[f"hyprial-{version}-{abi}-{platform_tag}.whl"]
+        path = by_name[f"mobe-{version}-{abi}-{platform_tag}.whl"]
         verify_wheel(path, version, target)
         verified.append(path)
     return verified
@@ -241,8 +241,8 @@ def main() -> int:
     if len(sys.argv) != 2:
         print("usage: verify_tailcat_wheels.py DIST_DIR", file=sys.stderr)
         return 2
-    version = os.environ.get("HYPRIAL_TAILCAT_WHEEL_VERSION", "")
-    commit = os.environ.get("HYPRIAL_TAILCAT_SOURCE_COMMIT", "")
+    version = os.environ.get("MOBE_TAILCAT_WHEEL_VERSION", "")
+    commit = os.environ.get("MOBE_TAILCAT_SOURCE_COMMIT", "")
     try:
         wheels = verify_set(Path(sys.argv[1]), version, commit)
     except (OSError, UnicodeError, WheelError, struct.error) as error:

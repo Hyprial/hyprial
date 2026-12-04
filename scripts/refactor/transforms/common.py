@@ -102,7 +102,7 @@ class ModuleIndex:
 
     Namespace aware: every ancestor directory of a tracked module counts as a
     package even without ``__init__.py``. Files under ``src/`` use the
-    src-layout package root (``src/hyprial/...`` -> ``hyprial....``); every
+    src-layout package root (``src/mobe/...`` -> ``mobe....``); every
     other tracked Python file is indexed by its path-derived module name.
     """
 

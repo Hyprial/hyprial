@@ -1,4 +1,15 @@
-"""Conversation record contracts: cell ids, entry keys, refs and the line format."""
+"""Conversation record contracts: cell ids, entry keys, refs and the line format.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+Only the two literals of the pinned test changed.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +18,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.conversations import (
+from mobe.daemon.impl.conversations import (
     RecordDraft,
     RecordEntry,
     RecordRef,
@@ -19,11 +30,11 @@ from hyprial.daemon.impl.conversations import (
     entry_key,
     no_redaction,
 )
-from hyprial.daemon.impl.conversations.record.contracts import pair_endpoint
-from hyprial.daemon.impl.delivery.ports import BODY_REF_MAX_CHARS, BodyGrant
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.conversations.keys import direct_key
-from hyprial.kernel import canonical_agent_uri, is_thread_id_segment, keyed_cell_id
+from mobe.daemon.impl.conversations.record.contracts import pair_endpoint
+from mobe.daemon.impl.delivery.ports import BODY_REF_MAX_CHARS, BodyGrant
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.kernel import canonical_agent_uri, is_thread_id_segment, keyed_cell_id
 
 ALPHA = canonical_agent_uri("op", "node-1", "alpha")
 BETA = canonical_agent_uri("op", "node-1", "beta")
@@ -74,9 +85,9 @@ def test_the_id_path_and_line_are_pinned_to_the_values_before_the_storage_split(
     """
 
     authority = "user:op"
-    thread = "t.pcemxskk5bbr2ehimzv5ibfgyi"
+    thread = "t.pxx3qyijyb3ilfqxxysycmbz4m"
     cell = conversation_cell_id(authority, thread, "conversation-1")
-    assert cell == "c.oaaogrvkivlie6ggdg34u6gbsu"
+    assert cell == "c.awde2cjxr4gzrrbjxmrngt7cgq"
     store = SegmentStore(fs=lambda: None, space_for=lambda _a: None, writer="node-1")
     assert store.directory(cell) == f"cells/conversation/{cell}/rec-node-1"
     assert store.segment_path(cell, 0) == f"cells/conversation/{cell}/rec-node-1/000000.jsonl"
@@ -100,7 +111,7 @@ def test_the_id_path_and_line_are_pinned_to_the_values_before_the_storage_split(
     assert entry.to_line() == (
         '{"body":"eyJtZXNzYWdlIjoibS0xIn0="'
         f',"cellId":"{cell}","conversationId":"conversation-1","createdAtMs":1000'
-        ',"format":"hyprial-conversation-record/v1","intent":"request"'
+        ',"format":"mobe-conversation-record/v1","intent":"request"'
         f',"key":"inbox:3:{sha}","messageClass":"interaction","messageId":"m-1"'
         f',"payloadSha256":"{sha}","position":3,"recipient":"agent:op:node-1:reader"'
         ',"recordedAtMs":1700000000000,"redacted":false'
@@ -138,7 +149,7 @@ def test_an_entry_line_is_one_json_line_and_keeps_bytes_exactly() -> None:
 
 
 def test_a_malformed_line_decodes_to_none() -> None:
-    for line in ("", "{", "[]", '{"format":"other"}', '{"format":"hyprial-conversation-record/v1"}'):
+    for line in ("", "{", "[]", '{"format":"other"}', '{"format":"mobe-conversation-record/v1"}'):
         assert RecordEntry.from_line(line) is None
 
 
@@ -181,7 +192,7 @@ def test_the_pair_key_is_unordered_canonical_and_never_a_thread_id() -> None:
     assert conversation_pair_key("channel:lark:golden", BETA) is None
     assert conversation_pair_key("channel:op:node-1:golden", BETA) is None
     assert conversation_pair_key("user:op", "user:other") is not None
-    for unaddressed in ("system:hyprial:node-1", "beta", "", "adapter:lark", "route:x"):
+    for unaddressed in ("system:mobe:node-1", "beta", "", "adapter:lark", "route:x"):
         assert conversation_pair_key(unaddressed, BETA) is None
 
 
@@ -210,7 +221,7 @@ _PAIR_ENDPOINTS: tuple[tuple[object, str | None], ...] = (
     ("adapter:lark:a:b", "adapter:lark:a:b"),
     ("adapter:lark:a:b:c", None),
     ("channel:lark:main:", None),
-    ("system:hyprial:node-1", None),
+    ("system:mobe:node-1", None),
     ("system:daemon", None),
     ("bare-name", None),
     ("", None),
@@ -238,13 +249,13 @@ def test_attribution_prefers_the_thread_then_the_pair() -> None:
     assert conversation_attribution(None, COORDINATOR, BETA) == (
         conversation_pair_key(COORDINATOR, BETA)
     )
-    assert conversation_attribution(None, "system:hyprial:node-1", BETA) is None
+    assert conversation_attribution(None, "system:mobe:node-1", BETA) is None
 
 
 def test_an_entry_carries_its_class_and_a_v1_line_without_one_reads_as_interaction() -> None:
     system = _entry(message_class="system")
     assert system.to_json()["messageClass"] == "system"
-    assert system.to_json()["format"] == "hyprial-conversation-record/v1"
+    assert system.to_json()["format"] == "mobe-conversation-record/v1"
     assert RecordEntry.from_line(system.to_line()) == system
 
     document = _entry().to_json()

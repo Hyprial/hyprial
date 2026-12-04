@@ -21,8 +21,8 @@ from typing import Any
 import pytest
 from tests.support.tailnet_membership import confirm_removal, confirm_ipc_removal
 
-from hyprial.daemon.impl.org.network.casdoor import CasdoorGroupError
-from hyprial.daemon.impl.org.network.casdoor.sync import (
+from mobe.daemon.impl.org.network.casdoor import CasdoorGroupError
+from mobe.daemon.impl.org.network.casdoor.sync import (
     CasdoorMembershipSync,
     ConfirmedMembers,
     breaker_trips,
@@ -79,7 +79,7 @@ class FakeCasdoor:
 
 
 def _c(user: str) -> str:
-    return f"hyprial/{user}"
+    return f"mobe/{user}"
 
 
 def _org_with(runtime: Any, home: Path, casdoor: FakeCasdoor, *members: str) -> None:
@@ -152,11 +152,11 @@ def test_a_forged_event_changes_nothing_on_its_own(runtime, home) -> None:
         casdoor.reads.clear()
 
         sync.user_changed(_c(BOB))  # Casdoor still says member
-        sync.user_changed("hyprial/nobody@example")  # never a member anywhere
+        sync.user_changed("mobe/nobody@example")  # never a member anywhere
         _settle(sync)
 
         assert _member_users(runtime, ORG) == before
-        assert casdoor.reads == [_c(BOB), "hyprial/nobody@example"]
+        assert casdoor.reads == [_c(BOB), "mobe/nobody@example"]
         assert sync.status(ORG)["casdoorOnly"] == []
     finally:
         sync.stop()
@@ -414,7 +414,7 @@ class _RecordingSync:
 
 
 def test_invite_and_remove_tell_the_actor_and_network_shows_its_status(runtime, home) -> None:
-    from hyprial.daemon.impl.org.network.ipc import (
+    from mobe.daemon.impl.org.network.ipc import (
         ipc_org_invite,
         ipc_org_network,
         ipc_org_remove,
@@ -422,7 +422,7 @@ def test_invite_and_remove_tell_the_actor_and_network_shows_its_status(runtime, 
 
     from .network.test_org_lifecycle import _IpcApp
 
-    from hyprial.identity import address_path
+    from mobe.identity import address_path
 
     _service(runtime, home).create(ORG)
     address_path(home).parent.mkdir(parents=True, exist_ok=True)

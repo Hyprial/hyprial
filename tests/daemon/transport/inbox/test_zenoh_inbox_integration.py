@@ -6,12 +6,12 @@ import time
 import unittest
 from pathlib import Path
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.route_registration import RouteRegistrationClient, RouteRegistrationIo
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.route_registration import RouteRegistrationClient, RouteRegistrationIo
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
@@ -24,9 +24,9 @@ from hyprial.daemon.impl.inbox import (
     ZenohInboxEndpoint,
     publish_fetch_receipt,
 )
-from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent, encode_progress_event
-from hyprial.daemon.impl.transport import LivelinessDirectory, ZenohConfig, ZenohTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent, encode_progress_event
+from mobe.daemon.impl.transport import LivelinessDirectory, ZenohConfig, ZenohTransport
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -465,7 +465,7 @@ class ZenohInboxIntegrationTests(unittest.TestCase):
         endpoint = f"tcp/127.0.0.1:{_port()}"
         receiver_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
         sender_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
-        with tempfile.TemporaryDirectory(dir=hyprial_test_tmp_root()) as directory:
+        with tempfile.TemporaryDirectory(dir=mobe_test_tmp_root()) as directory:
             root = Path(directory)
             receiver = InboxService(
                 root / "receiver.sqlite3", MemoryDeliveryTransport()
@@ -967,17 +967,17 @@ class ZenohProgressSubscriptionDeclarationTests(unittest.TestCase):
             ZenohInboxEndpoint(
                 wired_session, service, "mac", progress_node="mac"  # type: ignore[arg-type]
             )
-            self.assertIn("hyprial/v1/progress/mac/**", wired_session.subscriptions)
+            self.assertIn("mobe/v1/progress/mac/**", wired_session.subscriptions)
 
             deaf_session = _RecordingSession()
             ZenohInboxEndpoint(
                 deaf_session, service, "mac", notice_node="mac"  # type: ignore[arg-type]
             )
             self.assertNotIn(
-                "hyprial/v1/progress/mac/**", deaf_session.subscriptions
+                "mobe/v1/progress/mac/**", deaf_session.subscriptions
             )
             self.assertIn(
-                "hyprial/v1/system-notice/mac/**", deaf_session.subscriptions
+                "mobe/v1/system-notice/mac/**", deaf_session.subscriptions
             )
         finally:
             service.close()

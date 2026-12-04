@@ -21,25 +21,25 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.cells.reconcile.policy import (
+from mobe.daemon.impl.cells.reconcile.policy import (
     MemberLaunchPolicies,
     launch_key,
     resolve_member_policy,
 )
-from hyprial.daemon.impl.cells.runtime.agents import agent_cell_spec
-from hyprial.daemon.impl.cells.structure import parse_structure
-from hyprial.daemon.impl.composition.cells import (
+from mobe.daemon.impl.cells.runtime.agents import agent_cell_spec
+from mobe.daemon.impl.cells.structure import parse_structure
+from mobe.daemon.impl.composition.cells import (
     cell_runtime,
     close_cell_runtime,
     seed_launch_policy,
 )
-from hyprial.daemon.impl.composition.cells.agents import SEED_FAILED_EVENT
-from hyprial.daemon.impl.composition.cells.reconcile import (
+from mobe.daemon.impl.composition.cells.agents import SEED_FAILED_EVENT
+from mobe.daemon.impl.composition.cells.reconcile import (
     POLICY_UNAVAILABLE_EVENT,
     member_launch_policy,
 )
-from hyprial.identity.impl.agents import Agent
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.identity.impl.agents import Agent
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.composition.cells.test_agent_cell_registration import (
     _Agents,
     _app,
@@ -118,7 +118,7 @@ def test_settle_seeds_the_template_and_answers_the_post_seed_revision(
 def test_registrar_does_not_overwrite_document_edited_members_on_index(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.cells.model import CellMember
+    from mobe.daemon.impl.cells.model import CellMember
 
     agents = _Agents()
     ext = _agent("ext", custody="external", attached=True)
@@ -154,25 +154,24 @@ def test_registrar_does_not_overwrite_document_edited_members_on_index(
 
 
 MANAGED_ALLOW = [
-    "mcp__harness-bridge__harness_ack",
-    "mcp__harness-bridge__harness_delegate",
-    "mcp__harness-bridge__harness_progress",
-    "mcp__harness-bridge__harness_read",
-    "mcp__harness-bridge__harness_read_body",
-    "mcp__harness-bridge__harness_reply",
-    "mcp__harness-bridge__harness_send",
-    "mcp__harness-bridge__harness_targets",
-    "mcp__harness-bridge__harness_whoami",
-    "mcp__harness-bridge__workflow_complete",
-    "mcp__harness-bridge__workflow_fail",
-    "Bash(hyprial:*)",
+    "mcp__mobe__harness_ack",
+    "mcp__mobe__harness_delegate",
+    "mcp__mobe__harness_progress",
+    "mcp__mobe__harness_read",
+    "mcp__mobe__harness_read_body",
+    "mcp__mobe__harness_reply",
+    "mcp__mobe__harness_send",
+    "mcp__mobe__harness_targets",
+    "mcp__mobe__harness_whoami",
+    "mcp__mobe__workflow_complete",
+    "mcp__mobe__workflow_fail",
+    "Bash(mobe:*)",
 ]
 MANAGED_DENY = [
-    "Bash(hyprial agent destroy:*)",
-    "Bash(hyprial daemon upgrade:*)",
-    "Bash(hyprial daemon:*)",
-    "Bash(hyprial init:*)",
-    "Bash(hyprial org:*)",
+    "Bash(mobe agent destroy:*)",
+    "Bash(mobe daemon:*)",
+    "Bash(mobe init:*)",
+    "Bash(mobe org fs:*)",
 ]
 
 
@@ -186,8 +185,8 @@ def _member_rules(cell: Any, member: str) -> dict[str, Any]:
 
 
 def _with_desired(app: Any, *specs: HarnessLaunchSpec) -> Any:
-    from hyprial.daemon.impl.desired_state.documents import DesiredState
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.daemon.impl.desired_state.documents import DesiredState
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     app.desired_state = SimpleNamespace(load=lambda: DesiredState(harnesses=specs))
     app.desired_state.model_binding_store = ModelBindingStore(app.desired_state)

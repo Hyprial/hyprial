@@ -6,9 +6,9 @@
 make accept-gui MODE=normal PORT=4178
 ```
 
-镜像使用 Go 1.27.1 构建 `hyprial-tailcat`，安装到源码包的 `hyprial/_bin/`，并在构建时执行包内 `verify_tailcat_sidecar()`。该检查要求协议 v7 和 daemon 固定的 tailcat 引擎提交一致；不匹配会使构建失败。启动命令打印候选 SHA、镜像来源及私密 handoff 文件路径，不打印一次性浏览器 grant。手动测试后按 Ctrl-C 停止命令，并检查它创建的容器已退出；镜像缓存保留。
+镜像使用 Go 1.27.1 构建 `mobe-tailcat`，安装到源码包的 `mobe/_bin/`，并在构建时执行包内 `verify_tailcat_sidecar()`。该检查要求协议 v7 和 daemon 固定的 tailcat 引擎提交一致；不匹配会使构建失败。启动命令打印候选 SHA、镜像来源及私密 handoff 文件路径，不打印一次性浏览器 grant。手动测试后按 Ctrl-C 停止命令，并检查它创建的容器已退出；镜像缓存保留。
 
-当前阶段仍设置 `HYPRIAL_NETWORK_ISOLATED=1` 并使用合成 owner，且以 `HYPRIAL_BUILD_SKIP_NATIVE=1` 安装可编辑源码。因此这里只能验证同一 SHA 的构建、sidecar 打包和隔离 GUI 本地入口。不能把该结果记为真实设备加入、跨节点、外部登录、wheel 安装态或 M2/G1–G8 完整验收通过。完整目标和后续阶段见 [设计](../design/gui-full-acceptance-2026-11-11.md)。
+当前阶段仍设置 `MOBE_NETWORK_ISOLATED=1` 并使用合成 owner，且以 `MOBE_BUILD_SKIP_NATIVE=1` 安装可编辑源码。因此这里只能验证同一 SHA 的构建、sidecar 打包和隔离 GUI 本地入口。不能把该结果记为真实设备加入、跨节点、外部登录、wheel 安装态或 M2/G1–G8 完整验收通过。完整目标和后续阶段见 [设计](../design/gui-full-acceptance-2026-11-11.md)。
 
 ## 本地实测（2026-11-11）
 
@@ -20,7 +20,7 @@ make accept-gui MODE=normal PORT=4178
 | 双节点连接与真实首次旅程 | UNKNOWN | 此阶段尚未执行，不由上述健康检查推断 |
 | wheel 安装态与外部服务 | UNKNOWN | 此阶段没有构建完整 wheel，也未使用测试账号 |
 
-宿主启动器与容器入口的焦点测试共 8 项通过。入口脚本默认使用容器内 4173；宿主测试通过 `HYPRIAL_GUI_APP_PORT` 选择空闲端口，避免与现有手动测试实例冲突。该变量只改变 GUI 与本地代理之间的内部端口。
+宿主启动器与容器入口的焦点测试共 8 项通过。入口脚本默认使用容器内 4173；宿主测试通过 `MOBE_GUI_APP_PORT` 选择空闲端口，避免与现有手动测试实例冲突。该变量只改变 GUI 与本地代理之间的内部端口。
 
 `npm --prefix gui run test:browser` 的五个开发入口视口（375/760/800/900/1440px）均通过；`verify:first-run-browser` 在重新构建 `gui/dist` 后的开发与生产各四个视口也通过。这只证明当前浏览器契约，未证明真实账号登录或 M2 全流程。
 

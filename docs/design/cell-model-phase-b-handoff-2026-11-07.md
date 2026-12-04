@@ -8,8 +8,8 @@
 
 - 集成分支：`intg/cell-model-phase-b`；目标分支：`dev`。仅含交接文档阶段的 rebase 已完成，当前交接提交落在 `dev@284dcf72942b1b1b2495c9bbddc1e646cfc386a3` 之上。
 - #2513 的最终提交 `54d8637680897d65fef4632937f068fc723f99ce` 是当前 HEAD 的祖先。原 `release/v0.5.5.4` 分支已删除，不再要求新 session 对该引用执行不可用的祖先检查。
-- `src/hyprial/daemon/impl/{cells,threads,delivery,conversations}/` 均存在。
-- `src/hyprial/daemon/impl/squire/` 不存在。squire 已由 `agent_templates/squire` 创建为普通 agent，角色在 cell params，user delivery 在 `adapters/user_delivery/`；**不得恢复 squire 代码特例目录**。
+- `src/mobe/daemon/impl/{cells,threads,delivery,conversations}/` 均存在。
+- `src/mobe/daemon/impl/squire/` 不存在。squire 已由 `agent_templates/squire` 创建为普通 agent，角色在 cell params，user delivery 在 `adapters/user_delivery/`；**不得恢复 squire 代码特例目录**。
 - S8 attach 已在树中：`daemon/impl/composition/cells/attach.py` 存在。`agent.attach/detach` 仍按既定决定只走 IPC。
 - `threads.get/list` 已是 HTTP exposed，使用 `local-owner-user-selector`，并具有 examples 和真实 HTTP 测试。
 - `conversations.list/history` 已注册 IPC handler，但两个 MethodSpec 仍为 `http_exposed=False`，没有 HTTP examples；这就是第一个子 PR 的起点。
@@ -38,7 +38,7 @@
 目标不是简单把 `http_exposed=False` 改为 true，而是复用 `threads.*` 已验证的 HTTP 身份边界，保持 IPC 行为不变：
 
 - 为两个方法设置正确的 `HttpBinding(IdentityBinding(...))`，由宿主注入 `from=user:<owner>`。
-- 按 `threads.*` 的 `x-hyprial-http-forbidden` 规则处理宿主专用字段；浏览器提交的 `onBehalfOf` / `sessionRef` 必须在 dispatch 前返回 400 `INVALID_ARGUMENT`，不能伪造 session 或 operator 身份。
+- 按 `threads.*` 的 `x-mobe-http-forbidden` 规则处理宿主专用字段；浏览器提交的 `onBehalfOf` / `sessionRef` 必须在 dispatch 前返回 400 `INVALID_ARGUMENT`，不能伪造 session 或 operator 身份。
 - 保持现有 IPC params/result/error 语义、conversation cell id 与 thread 的映射、cursor/limit/mode 和 OrgFS 不可用时可读的保证。
 - 新增 schema-validated examples，至少覆盖 success、empty、invalid-params；注册进 `request_catalog/registry.py`，contract mock 不得新增 skip。
 - 更新真实 HTTP entry 测试，证明两个方法可调用、host-only 字段被省略/拒绝、身份不能被浏览器选择。
@@ -70,7 +70,7 @@
 ## 4. 既定但不在本线顺手改变的决定
 
 - 不新增对发送方 `threadId` 与端点关系的额外限制；这是 Allen 在 #2358 的既定决定。
-- 不在本线顺带修改 `TARGET_SQUIRE_*` 的跨版本映射、proxy 未声明错误码映射、`HYPRIAL_SENDER_AUTH_MODE=enforce` 下 attach 读取限制。
+- 不在本线顺带修改 `TARGET_SQUIRE_*` 的跨版本映射、proxy 未声明错误码映射、`MOBE_SENDER_AUTH_MODE=enforce` 下 attach 读取限制。
 - `agent.attach/detach` 仍只走 IPC，不在 conversations HTTP 子 PR 中额外暴露。
 - `management.squire.prepare` 的注册缺口不属于本批；不要借恢复 squire 特例解决。
 - 不加没有明确必要的新安全限制；发现设计与代码冲突时报告 Allen。

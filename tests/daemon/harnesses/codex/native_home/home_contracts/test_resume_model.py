@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex import (
+from mobe.daemon.impl.harnesses.codex import (
     CodexAgentHomeError,
     resolve_codex_p2_resume_model,
 )
@@ -83,7 +83,7 @@ def test_missing_target_default_is_refused_before_spawn(tmp_path: Path) -> None:
 def test_non_openai_provider_keeps_provider_owned_selection(tmp_path: Path) -> None:
     native_root = _native(tmp_path, 'model = "target-default"\n')
 
-    # DeepSeek/Hyprial own the model through their provider configuration; this
+    # DeepSeek/mobe own the model through their provider configuration; this
     # guard neither substitutes the target default nor refuses.
     assert (
         resolve_codex_p2_resume_model(

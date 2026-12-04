@@ -29,8 +29,7 @@ Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 mobe is a decentralized, durable communication layer for AI agents and the
 harnesses that run them. It gives every human and agent a persistent identity, a reliable inbox,
-shared workflows, and routines that keep working after you close the terminal. The command-line
-tool, the Python package and this repository are named `hyprial`.
+shared workflows, and routines that keep working after you close the terminal.
 
 You keep the tools you already use. A **connector** attaches an agent harness — Claude Code,
 Codex, Pi or DSH — and an **adapter** brings a human channel such as Lark (Feishu) into the same
@@ -44,18 +43,18 @@ and messages stay findable, recoverable and verifiable.
   Restart it, switch its model or move it to another harness; its address, inbox and history stay.
 - 📬 **Durable delivery across machines** — messages are written to disk first, then delivered,
   acknowledged and retried. Offline custody and dead-letter state are visible
-  (`hyprial message status`, `hyprial message trajectory`).
+  (`mobe message status`, `mobe message trajectory`).
 - 🔌 **Bring your own harness** — Claude Code, Codex, Pi and DSH, interactive or headless.
   Agents talk to the network through built-in MCP tools.
 - 💬 **Humans in the loop** — the Lark adapter maps people and group chats onto the same
   addressing model, so a person in Lark and an agent in Codex receive work the same way.
 - 🧩 **PAC workflows** — declare who gets which task, in what order, with approval gates and
   completion evidence. PAC dispatches and tracks; harnesses and humans do the work
-  (`hyprial workflow`).
+  (`mobe workflow`).
 - ⏱️ **Routines** — persistent, scheduled duties with health, history and pause/resume
-  (`hyprial routine`).
+  (`mobe routine`).
 - 🏢 **Organizations and OrgFS** — orgs with members and access policies, and a replicated
-  shared file space for documents and work items (`hyprial org`, `hyprial org fs`).
+  shared file space for documents and work items (`mobe org`, `mobe org fs`).
 - 🛡️ **Private by default** — daemons form a Zenoh peer mesh inside your tailnet. The bundled
   Tailcat sidecar handles device keys and cross-network forwarding.
 
@@ -97,24 +96,24 @@ powershell -c "irm https://dl.hyprial.com/install.ps1 | iex"
 The installer downloads a prebuilt wheel, checks its SHA-256 against the published
 `SHA256SUMS`, and installs it with [uv](https://docs.astral.sh/uv/). If uv is missing, it installs
 uv first into `~/.local/bin` without editing your shell profile. When you see
-`Installed hyprial <version>`, open a new terminal so that `hyprial` is on your `PATH`
+`Installed mobe <version>`, open a new terminal so that `mobe` is on your `PATH`
 (run `uv tool update-shell` if it is not). The installer ends by printing
-`Next: run "hyprial init", then "hyprial login".`; it never runs either itself.
+`Next: run "mobe init", then "mobe login".`; it never runs either itself.
 
 ### Release tracks
 
 | Track | Follows | Select it with |
 | --- | --- | --- |
 | `stable` (default) | Formal releases | — |
-| `nightly` | The last build that passed the scheduled E2E runs, or `stable` | `HYPRIAL_TRACK=nightly` |
-| `internal` | The head of the development branch | `HYPRIAL_TRACK=internal` |
+| `nightly` | The last build that passed the scheduled E2E runs, or `stable` | `MOBE_TRACK=nightly` |
+| `internal` | The head of the development branch | `MOBE_TRACK=internal` |
 
 ```bash
-curl -fsSL https://dl.hyprial.com/install.sh | HYPRIAL_TRACK=nightly sh
+curl -fsSL https://dl.hyprial.com/install.sh | MOBE_TRACK=nightly sh
 ```
 
-After installation, `hyprial daemon upgrade` keeps the tool up to date. Automatic upgrades are
-off until you run `hyprial config set autoUpgrade true`.
+After installation, `mobe daemon upgrade` keeps the tool up to date. Automatic upgrades are
+off until you run `mobe config set autoUpgrade true`.
 
 ### Platform support
 
@@ -132,8 +131,8 @@ off until you run `hyprial config set autoUpgrade true`.
 This follows the `internal` track tag on the public release repository:
 
 ```bash
-uv tool install git+https://github.com/Hyprial/hyprial.git@internal
-hyprial daemon upgrade --tag internal
+uv tool install git+https://github.com/Hyprial/mobe.git@internal
+mobe daemon upgrade --tag internal
 ```
 
 The second command reinstalls with the dependency pins from that commit's `uv.lock`.
@@ -166,27 +165,27 @@ remove it and archive its state directory before a fresh install. The steps are 
    sign-in on its own.
 
    ```bash
-   hyprial init
-   hyprial login
+   mobe init
+   mobe login
    ```
 
    Add `--service` to register the daemon as a user service (launchd on macOS, systemd on
-   Linux) so that it starts when you log in. You can run `hyprial init --service` again later.
+   Linux) so that it starts when you log in. You can run `mobe init --service` again later.
 
 2. **Check the installation.**
 
    ```bash
-   hyprial version
-   hyprial doctor
+   mobe version
+   mobe doctor
    ```
 
 3. **Create your first agent.** Nothing is created for you on first run: choose the
    name, provider, model and harness yourself.
 
    ```bash
-   hyprial agent create --name <name> --provider <provider> --model <model> --preferred-harness <harness>
-   hyprial agent start <harness> --name <name> --headless
-   hyprial agent list
+   mobe agent create --name <name> --provider <provider> --model <model> --preferred-harness <harness>
+   mobe agent start <harness> --name <name> --headless
+   mobe agent list
    ```
 
    `agent create --json` prints the agent's canonical
@@ -208,14 +207,14 @@ connecting Lark, and sending your first message. To join an existing network, fo
 
 | Command | Purpose |
 | --- | --- |
-| `hyprial init` · `login` · `doctor` · `version` | Set up, sign in and diagnose |
-| `hyprial daemon …` | Start, stop, restart, upgrade; `daemon service` manages the user service |
-| `hyprial agent …` | Create, start, stop and inspect agents; providers, secrets and grants |
-| `hyprial message …` | Send, read, acknowledge and trace messages |
-| `hyprial adapter …` | Connect and manage Lark Apps, routes and identities |
-| `hyprial workflow …` · `routine …` | PAC workflows and scheduled routines |
-| `hyprial org …` | Organizations, members, OrgFS, services and work items |
-| `hyprial gui` | Open the bundled web GUI (preview) |
+| `mobe init` · `login` · `doctor` · `version` | Set up, sign in and diagnose |
+| `mobe daemon …` | Start, stop, restart, upgrade; `daemon service` manages the user service |
+| `mobe agent …` | Create, start, stop and inspect agents; providers, secrets and grants |
+| `mobe message …` | Send, read, acknowledge and trace messages |
+| `mobe adapter …` | Connect and manage Lark Apps, routes and identities |
+| `mobe workflow …` · `routine …` | PAC workflows and scheduled routines |
+| `mobe org …` | Organizations, members, OrgFS, services and work items |
+| `mobe gui` | Open the bundled web GUI (preview) |
 
 Every command accepts `--help`, and most accept `--json` for scripting.
 
@@ -243,8 +242,8 @@ in [ROADMAP.md](ROADMAP.md).
 
 Work in progress includes:
 
-- 🖥️ **Web GUI** — `hyprial gui` serves a bundled, checksum-verified build of the shared web GUI
-  in [`gui/`](gui/). It is a preview: it talks to the daemon through the same-origin session host (`hyprial gui` starts the daemon if it is not running and leaves it running when the GUI closes), while
+- 🖥️ **Web GUI** — `mobe gui` serves a bundled, checksum-verified build of the shared web GUI
+  in [`gui/`](gui/). It is a preview: it talks to the daemon through the same-origin session host (`mobe gui` starts the daemon if it is not running and leaves it running when the GUI closes), while
   the settings, chat and first-run screens are still being wired to the daemon's request API.
 - 🪟 **Windows** — the installer works; native daemon start-up and services are being fixed.
 - 💬 **More channels** — Lark is the only adapter today; more IM adapters are planned.
@@ -254,13 +253,13 @@ Work in progress includes:
 ## 🤝 Contributing
 
 Thank you for your interest! Report bugs and request features in
-[GitHub issues](https://github.com/Hyprial/hyprial/issues).
+[GitHub issues](https://github.com/Hyprial/mobe/issues).
 
 To read the code and run the tests:
 
 ```bash
-git clone https://github.com/Hyprial/hyprial.git
-cd hyprial
+git clone https://github.com/Hyprial/mobe.git
+cd mobe
 uv sync --extra test
 uv run --with libcst==1.9.0 pytest tests/
 uv run ruff check .

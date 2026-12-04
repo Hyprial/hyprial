@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex import (
+from mobe.daemon.impl.harnesses.codex import (
     CodexAgentHomeError,
     prepare_codex_runtime_roots,
 )
@@ -160,7 +160,7 @@ def test_reparse_sessions_link_is_admitted_and_rogue_junction_is_refused(
 ) -> None:
     import stat
     from types import SimpleNamespace
-    from hyprial.daemon.impl.harnesses.codex import native_env
+    from mobe.daemon.impl.harnesses.codex import native_env
 
     projection, native, sessions = _roots(tmp_path)
     codex = _codex_bin(tmp_path)

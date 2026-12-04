@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel.impl.manysys.ipc import (
+from mobe.kernel.impl.manysys.ipc import (
     LocalIpcListener,
     LocalIpcPeer,
     LocalIpcStream,

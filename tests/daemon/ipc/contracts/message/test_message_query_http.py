@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from hyprial.daemon.impl.application.messaging.inbox_surface.queries import _MessageQueriesMixin
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.daemon.impl.application.messaging.inbox_surface.queries import _MessageQueriesMixin
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
 
 def test_query_binds_existing_non_consuming_reader_to_owner_user() -> None:

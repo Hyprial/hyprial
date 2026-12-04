@@ -1,6 +1,6 @@
 """Exercise domain deletion independently of transport confirmation tests."""
 
-from hyprial.daemon.impl.request_catalog.agent.entity import translated_agent_errors
+from mobe.daemon.impl.request_catalog.agent.entity import translated_agent_errors
 
 
 def destroy_agent(app, name):

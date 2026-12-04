@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hyprial.identity import read_login_generation
+from mobe.identity import read_login_generation
 
 
 def _write_login(home: Path, record: object) -> None:

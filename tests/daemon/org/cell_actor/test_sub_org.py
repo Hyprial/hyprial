@@ -11,18 +11,18 @@ import uuid
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.org.cell_actor import (
+from mobe.daemon.impl.composition.cells import cell_runtime
+from mobe.daemon.impl.org.cell_actor import (
     OrgMemberWrite,
     ensure_owner_org_cell,
     org_cell_actors,
     retire_owner_org_cell,
 )
-from hyprial.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
-from hyprial.daemon.impl.org.network import state as org_state
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
+from mobe.daemon.impl.org.network import state as org_state
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.daemon.impl.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
     ipc_org_join,
@@ -32,12 +32,12 @@ from hyprial.daemon.impl.org.network.ipc import (
     ipc_org_repair,
     process_leave_requests_for_app,
 )
-from hyprial.daemon.impl.org.membership.context import for_app
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog.org import ORG_LIST_SPEC
-from hyprial.identity import ORG_META_DOC
-from hyprial.identity.impl.org_directory import decode_invite
-from hyprial.kernel import DaemonRequestError, keyed_cell_id
+from mobe.daemon.impl.org.membership.context import for_app
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.request_catalog.org import ORG_LIST_SPEC
+from mobe.identity import ORG_META_DOC
+from mobe.identity.impl.org_directory import decode_invite
+from mobe.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
 from tests.daemon.org.cell_actor.test_org_cell_actor import (
     ALICE_DEVICE_UID,
@@ -72,9 +72,6 @@ def _confirm_in_org(
     joined_at_ms: int = 2_000,
 ) -> None:
     """Confirm user in both OrgFS space access and parent org cell roster."""
-    roster = dict(app.oidc_roster or {})
-    roster[f"user:{user_owner}"] = {"sub": user_uid, "preferred_username": user_owner}
-    app.oidc_roster = roster
     space_id = _network_orgs(app)[org]["spaceId"]
     app._require_orgfs_runtime().facade.invite(space_id, f"user:{user_owner}", mode="rw")
     org_cell_actors(app).for_org(org).upsert_member(
@@ -96,14 +93,6 @@ def _confirm_in_org(
     )
 
 
-def _seed_root_membership(app: _OrgApp, org: str) -> str:
-    """Ensure local owner is present in oidc_roster for the given org."""
-    app.oidc_roster = {
-        f"user:{app.owner}": {"sub": app.user_id, "preferred_username": app.owner}
-    }
-    return str(_network_orgs(app)[org]["spaceId"])
-
-
 def test_sub_org_inherits_parent_tailnet_with_separate_orgfs_space_and_nesting(
     tmp_path: Path,
 ) -> None:
@@ -120,11 +109,9 @@ def test_sub_org_inherits_parent_tailnet_with_separate_orgfs_space_and_nesting(
     try:
         root = ipc_org_create(app, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app, "group-root")
 
         dept = ipc_org_create(app, {"org": "group-dept", "parent": "group-root"})
         dept_space = dept["spaceId"]
-        _seed_root_membership(app, "group-dept")
 
         team = ipc_org_create(app, {"org": "group-team", "parent": "group-dept"})
         team_space = team["spaceId"]
@@ -233,7 +220,6 @@ def test_sub_org_membership_requires_parent_and_is_non_transitive(tmp_path: Path
     try:
         root = ipc_org_create(app_a, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app_a, "group-root")
 
         dept_a = ipc_org_create(app_a, {"org": "group-dept-a", "parent": "group-root"})
         dept_b = ipc_org_create(app_a, {"org": "group-dept-b", "parent": "group-root"})
@@ -255,11 +241,6 @@ def test_sub_org_membership_requires_parent_and_is_non_transitive(tmp_path: Path
         assert upsert_denied.value.code == "ORG_ACTION_NOT_AUTHORIZED"
 
         root_invite = ipc_org_invite(app_a, {"org": "group-root", "user": f"user:{BOB_OWNER}"})
-        app_a.oidc_roster[f"user:{BOB_OWNER}"] = {
-            "sub": BOB_UID,
-            "preferred_username": BOB_OWNER,
-        }
-        app_b.oidc_roster = dict(app_a.oidc_roster)
         with pytest.raises(DaemonRequestError) as unconfirmed_root_denied:
             ipc_org_invite(app_a, {"org": "group-dept-a", "user": f"user:{BOB_OWNER}"})
         assert unconfirmed_root_denied.value.code == "ORG_ACTION_NOT_AUTHORIZED"
@@ -352,13 +333,7 @@ def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_s
     try:
         root = ipc_org_create(app, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app, "group-root")
         root_inv = ipc_org_invite(app, {"org": "group-root", "user": f"user:{BOB_OWNER}"})
-        app.oidc_roster[f"user:{BOB_OWNER}"] = {
-            "sub": BOB_UID,
-            "preferred_username": BOB_OWNER,
-        }
-        app_b.oidc_roster = dict(app.oidc_roster)
         ipc_org_join(app_b, {"link": root_inv["link"]})
         _confirm_in_org(app, "group-root", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
 
@@ -452,13 +427,7 @@ def test_sub_org_leave_and_repair_preserve_inherited_tailnet(tmp_path: Path) -> 
     try:
         root = ipc_org_create(app_a, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app_a, "group-root")
         root_inv = ipc_org_invite(app_a, {"org": "group-root", "user": f"user:{BOB_OWNER}"})
-        app_a.oidc_roster[f"user:{BOB_OWNER}"] = {
-            "sub": BOB_UID,
-            "preferred_username": BOB_OWNER,
-        }
-        app_b.oidc_roster = dict(app_a.oidc_roster)
         ipc_org_join(app_b, {"link": root_inv["link"]})
         _confirm_in_org(app_a, "group-root", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
 
@@ -478,7 +447,7 @@ def test_sub_org_leave_and_repair_preserve_inherited_tailnet(tmp_path: Path) -> 
         broken = "group-broken-sub"
         broken_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app_a.hyprial_home,
+            app_a.mobe_home,
             org=broken,
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -488,7 +457,7 @@ def test_sub_org_leave_and_repair_preserve_inherited_tailnet(tmp_path: Path) -> 
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app_a.hyprial_home,
+            app_a.mobe_home,
             broken,
             directory_space_id=broken_space,
         )
@@ -540,27 +509,17 @@ def test_member_readonly_lookup_does_not_initialize_cell_runtime_or_write_cell(
     link_replicas(app_a, app_b)
     try:
         root = ipc_org_create(app_a, {"org": "group-root"})
-        _seed_root_membership(app_a, "group-root")
         root_inv = ipc_org_invite(app_a, {"org": "group-root", "user": f"user:{BOB_OWNER}"})
-        app_a.oidc_roster[f"user:{BOB_OWNER}"] = {
-            "sub": BOB_UID,
-            "preferred_username": BOB_OWNER,
-        }
-        app_b.oidc_roster = dict(app_a.oidc_roster)
         ipc_org_join(app_b, {"link": root_inv["link"]})
         _confirm_in_org(app_a, "group-root", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
 
         ipc_org_create(app_a, {"org": "group-dept", "parent": "group-root"})
         dept_inv = ipc_org_invite(app_a, {"org": "group-dept", "user": f"user:{BOB_OWNER}"})
 
-        app_b.oidc_roster = None
-        app_b.authenticated_oidc_issuer = lambda _org: None
         assert getattr(app_b, "_cell_runtime", None) is None
         assert not (app_b.state_dir / "cells.sqlite3").exists()
 
-        with pytest.raises(DaemonRequestError) as join_err:
-            ipc_org_join(app_b, {"link": dept_inv["link"]})
-        assert join_err.value.code == "IDENTITY_CONFLICT"
+        assert ipc_org_join(app_b, {"link": dept_inv["link"]})["org"] == "group-dept"
         assert getattr(app_b, "_cell_runtime", None) is None
         assert not (app_b.state_dir / "cells.sqlite3").exists()
 
@@ -568,9 +527,9 @@ def test_member_readonly_lookup_does_not_initialize_cell_runtime_or_write_cell(
         assert runtime_b is not None
         assert runtime_b.index().of_kind("org") == ()
 
-        with pytest.raises(DaemonRequestError) as join_err_with_runtime:
-            ipc_org_join(app_b, {"link": dept_inv["link"]})
-        assert join_err_with_runtime.value.code == "IDENTITY_CONFLICT"
+        ipc_org_create(app_a, {"org": "group-other-dept", "parent": "group-root"})
+        fresh = ipc_org_invite(app_a, {"org": "group-other-dept", "user": f"user:{BOB_OWNER}"})
+        assert ipc_org_join(app_b, {"link": fresh["link"]})["org"] == "group-other-dept"
         assert runtime_b.index().of_kind("org") == ()
         assert ensure_owner_org_cell(app_b, org="group-root", space_id=root["spaceId"]) is None
         assert runtime_b.index().of_kind("org") == ()
@@ -594,7 +553,6 @@ def test_active_top_level_org_cannot_be_reparented_or_fork_cell_metadata(
     )
     try:
         ipc_org_create(app, {"org": "group-root"})
-        _seed_root_membership(app, "group-root")
         plain = ipc_org_create(app, {"org": "group-plain"})
         plain_space = plain["spaceId"]
 
@@ -649,14 +607,13 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
     try:
         root = ipc_org_create(app, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app, "group-root")
         facade = app._require_orgfs_runtime().facade
         runtime = cell_runtime(app)
         assert runtime is not None
 
         ok_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-ok",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -666,7 +623,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app.hyprial_home, "group-sub-ok", directory_space_id=ok_space
+            app.mobe_home, "group-sub-ok", directory_space_id=ok_space
         )
         facade.create_space("group-sub-ok", space_id=ok_space)
 
@@ -687,7 +644,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
         stale_parent_space = str(uuid.uuid4())
         stale_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-stale",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -697,7 +654,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app.hyprial_home, "group-sub-stale", directory_space_id=stale_space
+            app.mobe_home, "group-sub-stale", directory_space_id=stale_space
         )
         facade.create_space("group-sub-stale", space_id=stale_space)
 
@@ -720,7 +677,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
 
         missing_psid_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-missing-psid",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -729,7 +686,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             "group-sub-missing-psid",
             directory_space_id=missing_psid_space,
         )
@@ -759,7 +716,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
         other_space = str(uuid.uuid4())
         bad_tailnet_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-bad-tailnet",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -769,7 +726,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=other_space,
         )
         org_state.update_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             "group-sub-bad-tailnet",
             directory_space_id=bad_tailnet_space,
         )
@@ -817,7 +774,6 @@ def test_root_org_tailnet_invariant_enforced_in_network_and_cell_resolution(
         root_space = root["spaceId"]
         other = ipc_org_create(app, {"org": "group-other"})
         other_space = other["spaceId"]
-        _seed_root_membership(app, "group-root")
 
         facade = app._require_orgfs_runtime().facade
         OrgFsDirectoryStore(facade).put_org_meta(

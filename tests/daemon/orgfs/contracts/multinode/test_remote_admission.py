@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs import OrgFsError
 
 from ..support import eventually, holds
 

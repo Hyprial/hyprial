@@ -29,7 +29,7 @@ def test_driver_uses_the_published_id_and_keeps_it_while_peer_is_offline(monkeyp
     assert runner.driver_uri(node) == uri
 
 
-@pytest.mark.parametrize("uri", [None, "agent:fixture-owner:hyprial-e2e001-a:legacy-driver"])
+@pytest.mark.parametrize("uri", [None, "agent:fixture-owner:mobe-e2e001-a:legacy-driver"])
 def test_driver_creation_refuses_a_missing_or_retired_address(monkeypatch, uri):
     runner = load_runner()
 

@@ -1,8 +1,8 @@
 # Member launch policy (cell reconcile)
 
 The standalone authority supervisor is no longer started by the daemon
-(I6-5a). `HYPRIAL_AUTHORITY_SUPERVISOR`, `HYPRIAL_AUTHORITY_STORE` and
-`HYPRIAL_AUTHORITY_AUDIT` have no effect, and the `authority.*` requests were
+(I6-5a). `MOBE_AUTHORITY_SUPERVISOR`, `MOBE_AUTHORITY_STORE` and
+`MOBE_AUTHORITY_AUDIT` have no effect, and the `authority.*` requests were
 retired in I6-4. A harness member's launch-time allow/deny policy now lives
 in its agent cell document and is applied by the member reconcile loop.
 
@@ -14,14 +14,14 @@ Write the rules under the harness member in `cell.members`:
 {
   "cell.members": {
     "agent:alice:mac:worker": {
-      "allow": ["Read", "Bash(hyprial:*)"],
-      "deny": ["Bash(hyprial daemon:*)"]
+      "allow": ["Read", "Bash(mobe:*)"],
+      "deny": ["Bash(mobe daemon:*)"]
     }
   }
 }
 ```
 
-Apply it with `hyprial agent cell apply <agent> --expected-revision N --file CELL.json`
+Apply it with `mobe agent cell apply <agent> --expected-revision N --file CELL.json`
 (or `agent.cell.update`). The rule strings are passed to the harness verbatim.
 A member without `allow` and `deny` declares no policy.
 
@@ -30,10 +30,11 @@ A member without `allow` and `deny` declares no policy.
 The daemon has no built-in allow or deny list. When a `claude` harness member
 declares neither `allow` nor `deny`, the agent cell registrar writes the
 `managed-worker` template rules into the document once (`allow`: the
-`mcp__harness-bridge__*` tools plus `Bash(hyprial:*)`; `deny`: the daemon,
-init, org, agent-destroy and upgrade commands). It does this when the
-member's harness becomes known (its local launch record) and right before
-`hyprial agent start` launches it. An owner edit is never overwritten: a member
+`mcp__mobe__*` tools plus `Bash(mobe:*)`; `deny`: only the
+irreversible `Bash(mobe daemon:*)`, `Bash(mobe agent destroy:*)`,
+`Bash(mobe init:*)` and `Bash(mobe org fs:*)` commands). It does this
+when the member's harness becomes known (its local launch record) and right before
+`mobe agent start` launches it. An owner edit is never overwritten: a member
 that declares either key is left alone. Members of other harnesses are not
 seeded. A seed that cannot be written (cell runtime unavailable, slow or
 stale) is logged as `cell.member_policy_seed_failed` and the start proceeds
@@ -53,7 +54,7 @@ with the document as it is.
   in both lists is rejected as a whole (`members-policy-type`,
   `members-policy-overlap`); the last effective revision stays in force.
 - An agent has one harness. Its own member (the member named by the agent's
-  URI) is the harness `hyprial agent start` runs, `<harness>:<agent name>`.
+  URI) is the harness `mobe agent start` runs, `<harness>:<agent name>`.
   Reconcile never launches a second one: it takes over the running harness
   when it already runs the declared configuration and acknowledged the
   declared policy, and otherwise restarts that same harness through the
@@ -61,7 +62,7 @@ with the document as it is.
   session cannot be resumed, nothing is stopped: a policy change leaves the
   previous policy running and the cell `degraded`. A `kind` in the document
   that differs from the running harness is refused before anything is
-  stopped (switch harnesses with `hyprial agent start --harness`): the agent
+  stopped (switch harnesses with `mobe agent start --harness`): the agent
   keeps running and the cell is `degraded` until the document is reverted.
 - Reconcile manages only members declared in `cell.members`; a claude
   agent's own member is declared by the template seed. At daemon start it
@@ -74,7 +75,7 @@ with the document as it is.
   own; the document matching the running harness, or a daemon restart,
   clears the state (KP-122). An agent that restore left down (its last
   start failed) stays down whatever the document says, including the
-  seed's revision and later edits; only `hyprial agent start` starts it
+  seed's revision and later edits; only `mobe agent start` starts it
   again.
 - A restart keeps the agent's launch intent. Reconcile stops the harness
   without removing its desired-state row, so a daemon killed between the
@@ -84,21 +85,21 @@ with the document as it is.
   configuration and policy it ran before; the member stops admitting new
   work and the cell is `degraded`. If that relaunch fails too, the agent is
   down and the member `failed` until the next daemon start, a revision that
-  changes its configuration, or `hyprial agent start` (KP-131).
+  changes its configuration, or `mobe agent start` (KP-131).
 - A member kept running after a failed start is not marked healthy by a
   later revision that leaves its configuration unchanged; it stays
   `degraded` until it acknowledges the declared rules. The relaunch does not
-  pin anything: a later `hyprial agent stop` and `hyprial agent start` reads
+  pin anything: a later `mobe agent stop` and `mobe agent start` reads
   the document's rules again, and reconcile checks that launch's
   acknowledgement before it admits work again.
 - Every launch of the member reads its policy from one place: the policy
   reconcile last published for that launch, otherwise the member's rules in
   the local copy of its cell document (a read-only cache read; OrgFS is not
-  contacted). This covers `hyprial agent start`, recovery after a daemon
+  contacted). This covers `mobe agent start`, recovery after a daemon
   restart and crash restarts.
 - Without a usable document policy (no cell yet, an unreadable cache, a
   document with structure problems, or no rules declared) the worker starts
-  with its harness-bridge tools only, and the reason is logged as
+  with its mobe tools only, and the reason is logged as
   `cell.member_policy_unavailable`. No policy is ever made up in code.
 
 ## Apply outcomes

@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
 
 
 def test_two_orgfs_joins_share_remaining_budget(monkeypatch):
-    from hyprial.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
 
     clock = [0.0]
     calls = []
@@ -21,8 +21,6 @@ def test_two_orgfs_joins_share_remaining_budget(monkeypatch):
     service = object.__new__(OrgNetworkService)
     service._join_budget = budget
     service._join_timeout_seconds = 30
-    service._oidc_issuer = None
-    service._oidc_roster = None
     service._fs = SimpleNamespace(join=join)
     service._sleep = lambda seconds: None
     clock[0] = 60
@@ -35,7 +33,7 @@ def test_two_orgfs_joins_share_remaining_budget(monkeypatch):
 
 
 def test_expired_deadline_names_stage_without_starting_next_effect():
-    from hyprial.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
 
     clock = [0.0]
     budget = JoinBudget(clock=lambda: clock[0])
@@ -49,13 +47,13 @@ def test_expired_deadline_names_stage_without_starting_next_effect():
 
 
 def test_ipc_membership_redial_and_mapping_draw_from_shared_deadline(monkeypatch, tmp_path):
-    from hyprial.daemon.impl.forwarding import slots
-    from hyprial.daemon.impl.org.network.ipc import _request_service
-    from hyprial.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.daemon.impl.forwarding import slots
+    from mobe.daemon.impl.org.network.ipc import _request_service
+    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
 
     calls = []
     app = SimpleNamespace(
-        hyprial_home=tmp_path, node_id="node", owner="owner",
+        mobe_home=tmp_path, node_id="node", owner="owner",
         _require_orgfs_runtime=lambda: SimpleNamespace(facade=object()),
         _start_forwarding_supervisor=lambda: None,
         _forwarding_supervisor=SimpleNamespace(
@@ -81,9 +79,9 @@ def test_ipc_membership_redial_and_mapping_draw_from_shared_deadline(monkeypatch
 @pytest.mark.parametrize("timeout,expected", [(7, 7), (None, 120)])
 @pytest.mark.parametrize("operation", ["join", "checkout", "open-mesh"])
 def test_orgfs_lifecycle_bounds_wait_without_cancelling_accepted_operation(monkeypatch, timeout, expected, operation):
-    from hyprial.daemon.impl.orgfs.api import OrgFsError
-    from hyprial.daemon.impl.orgfs.composition import lifecycle
-    from hyprial.kernel import AdmissionResult
+    from mobe.daemon.impl.orgfs.api import OrgFsError
+    from mobe.daemon.impl.orgfs.composition import lifecycle
+    from mobe.kernel import AdmissionResult
 
     waits = []
     records = []
@@ -132,17 +130,14 @@ def test_orgfs_lifecycle_bounds_wait_without_cancelling_accepted_operation(monke
 
 
 def test_join_returns_at_shared_deadline_when_orgfs_never_answers(monkeypatch):
-    from hyprial.daemon.impl.org.network import service as module
-    from hyprial.daemon.impl.orgfs.api import OrgFsError
+    from mobe.daemon.impl.org.network import service as module
+    from mobe.daemon.impl.orgfs.api import OrgFsError
 
     clock = [0.0]
     calls = []
     monkeypatch.setattr(module.time, "monotonic", lambda: clock[0])
     parsed = SimpleNamespace(space_id="directory", acl_space_id="acl", workflow_yaml="", parent_org=None)
     monkeypatch.setattr(module, "decode_invite", lambda link: parsed)
-    monkeypatch.setattr(module, "parse_bootstrap_yaml", lambda value: [
-        SimpleNamespace(kind="join-org"), SimpleNamespace(kind="register-device"),
-    ])
 
     def never_answers(space, *, timeout):
         calls.append((space, timeout))
@@ -150,11 +145,12 @@ def test_join_returns_at_shared_deadline_when_orgfs_never_answers(monkeypatch):
         raise OrgFsError("unavailable", {"leg": "join-orgfs", "budgetSeconds": timeout})
 
     service = object.__new__(OrgNetworkService)
+    service._validate_join = lambda _parsed: (
+        SimpleNamespace(kind="join-org"), SimpleNamespace(kind="register-device"),
+    )
     service._redeem_tailnet = lambda parsed: clock.__setitem__(0, 100)
     service._announce_tailnet = lambda space: None
     service._join_timeout_seconds = 30
-    service._oidc_issuer = None
-    service._oidc_roster = None
     service._fs = SimpleNamespace(join=never_answers)
     with pytest.raises(OrgNetworkError) as caught:
         service.execute("invite")
@@ -165,7 +161,7 @@ def test_join_returns_at_shared_deadline_when_orgfs_never_answers(monkeypatch):
 
 
 def test_join_cli_budget_and_stage_plan_use_stderr(capsys):
-    from hyprial.shell.impl.invites.join import request_join
+    from mobe.shell.impl.invites.join import request_join
 
     calls = []
     runtime = SimpleNamespace(request=lambda *args, **kwargs: calls.append((args, kwargs)))

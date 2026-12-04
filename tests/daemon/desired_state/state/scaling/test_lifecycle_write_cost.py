@@ -8,18 +8,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
 )
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
     StoredLifecycleReceipt,
     StoredLifecycleResource,
 )
-from hyprial.daemon.impl.state_db import StateDatabase
-from hyprial.daemon.impl.state_persistence import StatePersistenceAuthority
-from hyprial.kernel import HarnessLaunchSpec, LifecycleMutationRequest, MutationProvenance
+from mobe.daemon.impl.state_db import StateDatabase
+from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
+from mobe.kernel import HarnessLaunchSpec, LifecycleMutationRequest, MutationProvenance
 
 
 def _resource(index: int, *, active: bool = False) -> StoredLifecycleResource:

@@ -231,7 +231,7 @@ describe('composition-owned state seed overlays the reducer state', () => {
       />,
     );
 
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     await user.click(await screen.findByRole('button', { name: '继续到设备' }));
     await vi.waitFor(() => {
       expect(screen.getByRole('button', { name: '初始化当前设备' })).toBeEnabled();
@@ -253,7 +253,7 @@ describe('composition-owned state seed overlays the reducer state', () => {
       />,
     );
 
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     await vi.waitFor(() => {
       expect(screen.getByRole('button', { name: /初始化|继续/ })).toBeEnabled();
     }, { timeout: 3_000 });

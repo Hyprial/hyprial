@@ -2,11 +2,11 @@
 
 from types import SimpleNamespace
 
-from hyprial.kernel import LifecycleTarget, HarnessLaunchSpec, ProcessLiveness, ProcessLivenessState
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from hyprial.daemon.impl.lifecycle.observation.ports import LifecycleObservationOwner
-from hyprial.daemon.impl.session_actor.internals import _SessionRuntimeState
-from hyprial.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
+from mobe.kernel import LifecycleTarget, HarnessLaunchSpec, ProcessLiveness, ProcessLivenessState
+from mobe.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
+from mobe.daemon.impl.lifecycle.observation.ports import LifecycleObservationOwner
+from mobe.daemon.impl.session_actor.internals import _SessionRuntimeState
+from mobe.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
 
 
 TARGET = LifecycleTarget("host", "harness.lifecycle", "agent:o:host:a/incarnation")

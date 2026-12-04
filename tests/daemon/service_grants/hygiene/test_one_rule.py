@@ -15,11 +15,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.network.grant_docs import ServiceGrantDocuments
-from hyprial.daemon.impl.service_grants import models
-from hyprial.identity import SealedEnvelope
+from mobe.daemon.impl.org.network.grant_docs import ServiceGrantDocuments
+from mobe.daemon.impl.service_grants import models
+from mobe.identity import SealedEnvelope
 
-SRC = Path(__file__).resolve().parents[4] / "src" / "hyprial" / "daemon" / "impl"
+SRC = Path(__file__).resolve().parents[4] / "src" / "mobe" / "daemon" / "impl"
 LINE = (SRC / "service_grants", SRC / "org" / "network" / "grant_docs")
 SAMPLES = (
     "alice", "device-a", "@alice", "a" * 256, "a" * 257, ".", "..", "a/b", "a\\b", "a:b",

@@ -36,9 +36,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import RequestPortError, daemon_request_once, ipc_errors
-from hyprial.shell.impl.request_http.config import load_config
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.kernel import RequestPortError, daemon_request_once, ipc_errors
+from mobe.shell.impl.request_http.config import load_config
+from mobe.shell.impl.request_http.server import RequestHttpServer
 
 from tests.integration.request_http.conftest import (
     ACTOR,
@@ -186,7 +186,7 @@ def test_org_list_success_is_authenticated_and_reads_isolated_orgfs(
         "kind": "work",
         "current": False,
     }
-    assert headers["X-Hyprial-Request-Id"].startswith("http-")
+    assert headers["X-Mobe-Request-Id"].startswith("http-")
 
 
 def test_org_list_ambiguous_space_keeps_code_and_data_through_ipc_and_http(
@@ -415,7 +415,7 @@ def test_org_fetch_reports_the_reachable_not_joined_state(
     assert status == 500, payload
     assert payload["dispatch"] == "dispatched"
     assert payload["code"] == ipc_errors.ORG_SPACE_NOT_JOINED
-    assert payload["data"] == {"hint": "hyprial org fs space join <spaceId>"}
+    assert payload["data"] == {"hint": "mobe org fs space join <spaceId>"}
 
 
 def test_org_fetch_post_dispatch_timeout_is_unknown_and_never_retried(
@@ -460,10 +460,10 @@ def test_openapi_exposes_both_org_operations_and_declared_errors(http_server) ->
     assert "/daemon/request/org.fetch" in paths
     read = paths["/daemon/request/org.list"]["post"]
     write = paths["/daemon/request/org.fetch"]["post"]
-    assert read["x-hyprial-call-profile"] == "read"
-    assert write["x-hyprial-call-profile"] == "write"
-    assert write["x-hyprial-mutates"] is True
-    assert write["x-hyprial-retry"] == "never"
+    assert read["x-mobe-call-profile"] == "read"
+    assert write["x-mobe-call-profile"] == "write"
+    assert write["x-mobe-mutates"] is True
+    assert write["x-mobe-retry"] == "never"
     for operation in (read, write):
         codes = {
             variant["properties"]["code"]["const"]
@@ -493,7 +493,7 @@ def test_org_create_success_and_resume_keep_the_real_publish_flags(
     assert payload["ok"] is True
     assert payload["method"] == "org.create"
     assert payload["dispatch"] == "dispatched"
-    assert headers["X-Hyprial-Request-Id"].startswith("http-")
+    assert headers["X-Mobe-Request-Id"].startswith("http-")
 
     result = payload["result"]
     assert result["org"] == "group-http-org"
@@ -662,17 +662,17 @@ def test_org_invite_success_returns_the_three_real_link_forms(
         "invite": "link-shape-mismatch",
         "sha256": _invite_marker(link),
     }
-    deep_link_shaped = deep_link.startswith("hyprial://join#v2.")
+    deep_link_shaped = deep_link.startswith("mobe://join#v2.")
     assert deep_link_shaped, {
         "invite": "deep-link-shape-mismatch",
         "sha256": _invite_marker(deep_link),
     }
-    command_matches = command == f"hyprial org join '{link}'"
+    command_matches = command == f"mobe org join '{link}'"
     assert command_matches, {
         "invite": "command-shape-mismatch",
         "sha256": _invite_marker(command),
     }
-    token_shaped = token.startswith("hyprial-invite:v2:")
+    token_shaped = token.startswith("mobe-invite:v2:")
     assert token_shaped, {
         "invite": "token-shape-mismatch",
         "sha256": _invite_marker(token),
@@ -719,19 +719,26 @@ def test_org_invite_parameter_rejection_and_fail_closed_policy(
 def test_org_join_parameter_rejection_and_real_decode_failures(
     org_http_server: HttpProcess,
 ) -> None:
-    status, _, payload = org_http_server.request(
-        "POST", "/daemon/request/org.join", body={}
-    )
-    assert (status, payload["code"], payload["dispatch"]) == (
-        400,
-        "INVALID_ARGUMENT",
-        "not-dispatched",
-    )
+    for body in (
+        {},
+        {"link": "synthetic-invite-marker", "owner": "synthetic-owner-marker"},
+        {"link": "synthetic-invite-marker", "claims": {"sub": "synthetic-subject-marker"}},
+    ):
+        status, _, payload = org_http_server.request(
+            "POST", "/daemon/request/org.join", body=body
+        )
+        assert (status, payload["code"], payload["dispatch"]) == (
+            400,
+            "INVALID_ARGUMENT",
+            "not-dispatched",
+        )
+        assert "data" not in payload
+        assert "synthetic-" not in json.dumps(payload)
 
     status, _, payload = org_http_server.request(
         "POST",
         "/daemon/request/org.join",
-        body={"link": "hyprial-invite:v1:not-base64!!!"},
+        body={"link": "mobe-invite:v1:not-base64!!!"},
     )
     assert status == 500, payload
     assert payload["dispatch"] == "dispatched"
@@ -823,9 +830,9 @@ def test_openapi_exposes_the_lifecycle_operations_as_writes(http_server) -> None
         ("org.join", "INVITE_MALFORMED"),
     ):
         operation = paths[f"/daemon/request/{name}"]["post"]
-        assert operation["x-hyprial-call-profile"] == "write"
-        assert operation["x-hyprial-mutates"] is True
-        assert operation["x-hyprial-retry"] == "never"
+        assert operation["x-mobe-call-profile"] == "write"
+        assert operation["x-mobe-mutates"] is True
+        assert operation["x-mobe-retry"] == "never"
         codes = {
             variant["properties"]["code"]["const"]
             for variant in operation["responses"]["default"]["content"][
@@ -906,7 +913,7 @@ def test_batch_one_openapi_profiles(org_http_server: HttpProcess) -> None:
         path = f"/daemon/request/{name}"
         assert path in paths, name
         operation = paths[path]["post"]
-        assert operation["x-hyprial-call-profile"] == "write", name
+        assert operation["x-mobe-call-profile"] == "write", name
         codes = {
             variant["properties"]["code"]["const"]
             for variant in operation["responses"]["default"]["content"][
@@ -963,17 +970,17 @@ def test_batch_two_openapi_profiles(org_http_server: HttpProcess) -> None:
     assert status == 200
     paths = document["paths"]
     network = paths["/daemon/request/org.network"]["post"]
-    assert network["x-hyprial-call-profile"] == "read"
-    assert network["x-hyprial-mutates"] is False
-    assert network["x-hyprial-retry"] == "safe"
+    assert network["x-mobe-call-profile"] == "read"
+    assert network["x-mobe-mutates"] is False
+    assert network["x-mobe-retry"] == "safe"
     for name, code in (
         ("org.repair", "CASDOOR_GROUP_UNAVAILABLE"),
         ("org.publish", ipc_errors.DAEMON_NOT_READY),
     ):
         operation = paths[f"/daemon/request/{name}"]["post"]
-        assert operation["x-hyprial-call-profile"] == "write", name
-        assert operation["x-hyprial-mutates"] is True, name
-        assert operation["x-hyprial-retry"] == "never", name
+        assert operation["x-mobe-call-profile"] == "write", name
+        assert operation["x-mobe-mutates"] is True, name
+        assert operation["x-mobe-retry"] == "never", name
         codes = {
             variant["properties"]["code"]["const"]
             for variant in operation["responses"]["default"]["content"][

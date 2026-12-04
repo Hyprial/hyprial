@@ -86,7 +86,7 @@ describe('start page recommendation card colours', () => {
 
   it('keeps the v13 green tokens at their approved values', () => {
     const tokens = read('src/styles/tokens.css');
-    const theme = read('src/styles/themes/hyprial-v5.css');
+    const theme = read('src/styles/themes/mobe-v5.css');
     expect(theme).toContain('--accent-soft: #dff493;');
     expect(tokens).toContain('--ui-lime-soft: var(--accent-soft);');
   });

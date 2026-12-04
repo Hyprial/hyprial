@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.daemon.impl.orgfs.membership import (
     Accepted,
     Pending,
     Rejected,

@@ -10,22 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
     compose_worker_child_launch,
 )
-from hyprial.identity.impl.agents.runtime.context import (
+from mobe.identity.impl.agents.runtime.context import (
     AgentRuntimeContext,
     resolve_agent_runtime_context,
 )
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import (
+from mobe.daemon.impl.api import HarnessDelivery
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.agent_sdk import (
     ClaudeAgentSdkProcess,
 )
-from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
@@ -155,13 +155,13 @@ def _configured_claude_launch(
     skill = personality / "shared" / "skills" / "p23-unit" / "SKILL.md"
     skill.parent.mkdir(parents=True)
     skill.write_text("# P23 unit\n", encoding="utf-8")
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir()
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="alice",
         machine="mac",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     try:
         registry.create(
@@ -184,13 +184,13 @@ def _configured_claude_launch(
         channel = build_worker_channel(
             actor=registry.require("claude-worker").uri,
             session_ref="session-config",
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             state_dir=tmp_path / "daemon-state",
             runtime_context=context,
         )
         launch = compose_worker_child_launch(
             registry=registry,
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             channel=channel,
             environ={
                 "PATH": "/usr/bin:/bin",

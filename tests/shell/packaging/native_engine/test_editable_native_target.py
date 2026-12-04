@@ -45,11 +45,11 @@ def _checkout(tmp_path: Path) -> Path:
     script = root / "scripts/build/build_native_engine.sh"
     shutil.copy2(source_root / "scripts/build/build_native_engine.sh", script)
     script.chmod(0o755)
-    native_engine = root / "src/hyprial/shell/impl/packaging/native_engine.py"
+    native_engine = root / "src/mobe/shell/impl/packaging/native_engine.py"
     native_engine.parent.mkdir(parents=True)
-    shutil.copy2(source_root / "src/hyprial/shell/impl/packaging/native_engine.py", native_engine)
+    shutil.copy2(source_root / "src/mobe/shell/impl/packaging/native_engine.py", native_engine)
     shutil.copy2(
-        source_root / "src/hyprial/shell/impl/packaging/native_editable.py",
+        source_root / "src/mobe/shell/impl/packaging/native_editable.py",
         native_engine.with_name("native_editable.py"),
     )
     return root
@@ -97,9 +97,9 @@ def test_script_stages_the_artefact_cargo_reports(tmp_path: Path, way: str) -> N
     )
 
     assert completed.returncode == 0, completed.stderr
-    staged = (root / "src/hyprial/_core/actors.abi3.so").read_bytes()
+    staged = (root / "src/mobe/_core/actors.abi3.so").read_bytes()
     assert staged == b"fresh-artifact"
     if way != "default":
         assert hashlib.sha256(decoy.read_bytes()).hexdigest() == decoy_before
-    assert (root / "src/hyprial/_core/actors.stamp.json").is_file()
-    assert "staged src/hyprial/_core/actors.abi3.so (from " in completed.stdout
+    assert (root / "src/mobe/_core/actors.stamp.json").is_file()
+    assert "staged src/mobe/_core/actors.abi3.so (from " in completed.stdout

@@ -27,22 +27,22 @@ import pytest
 
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import (
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.daemon.impl.inbox.links.zenoh_link import (
     ZenohDeliveryTransport,
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 NODE = "node-1"
 OWNER = "op"

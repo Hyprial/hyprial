@@ -2,8 +2,8 @@
 
 import threading
 from types import SimpleNamespace
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.identity.impl.provider_auth.helper import HelperOutcome
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.identity.impl.provider_auth.helper import HelperOutcome
 
 from .support import (
     ACCOUNT_FAILURE,

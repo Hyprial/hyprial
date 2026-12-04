@@ -34,7 +34,7 @@ flowchart LR
 
 ## 2. 将 actor 放到 BEAM：收益与新增边界
 
-BEAM/OTP 直接提供成熟的进程调度、消息、监督和运行时诊断，能够减少自行实现 actor 生命周期机制的工作。它不自动提供 Hyprial 的 durable inbox、幂等、提交或 generation 语义。
+BEAM/OTP 直接提供成熟的进程调度、消息、监督和运行时诊断，能够减少自行实现 actor 生命周期机制的工作。它不自动提供 mobe 的 durable inbox、幂等、提交或 generation 语义。
 
 在“业务仍由 Python 负责”的前提下，通常需要 Python 与 BEAM 通过端口/本地 IPC 等交换数据，而不能把 Python 对象当作 BEAM 内部状态直接使用。这是候选部署判断，本轮没有实现该桥接或测量开销。
 

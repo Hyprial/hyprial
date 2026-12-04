@@ -17,8 +17,8 @@ from typing import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.service_grants.renewal._world import (
     BOB_NODE,
     CAROL_NODE,

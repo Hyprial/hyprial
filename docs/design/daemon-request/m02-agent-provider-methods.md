@@ -14,17 +14,17 @@ semantics. It does not add an OAuth flow, a provider/model list, a second
 credential store, or a second default authority.
 
 The declaration module is
-`src/hyprial/daemon/impl/request_catalog/agent_provider.py`; the runtime
+`src/mobe/daemon/impl/request_catalog/agent_provider.py`; the runtime
 handlers remain in
-`src/hyprial/daemon/impl/application/actors/agents_admin/provider_credential.py`.
+`src/mobe/daemon/impl/application/actors/agents_admin/provider_credential.py`.
 
 ## 2. Method matrix
 
 | Method | Existing CLI path | Params (declared) | Result (declared) | Domain errors |
 | --- | --- | --- | --- | --- |
-| `agent.provider.default` | `hyprial agent provider default [--clear]`; `login --default` without `--actor` calls `{"provider": name}` | `{}` read; `{"clear": true}` clear; `{"provider": "claude"\|"codex"\|"pi"}` legacy provider write | `{ok, provider, previous}` plus optional `credentialSource`, `defaultCredential` when a captured Claude reference exists | `INVALID_ARGUMENT`, `CALLER_NOT_AUTHORIZED`, `TARGET_NOT_AUTHORIZED`, `AGENT_NOT_FOUND`, `AGENT_ERROR`, `PROVIDER_UNSUPPORTED`, `DAEMON_ERROR` |
-| `agent.provider.login` | `hyprial agent provider login <provider> --actor NAME [--source PATH] [--force] [--setup-token] [--default]` | `{actor, provider, files[{filename, contentBase64}], force?, makeDefault?}` or `{actor, provider, setupToken, force?, makeDefault?}` | `{ok, actor, provider}` plus `files[]` for native seeding or `credentialSource: "setup-token"` for the token path, and `default` when `makeDefault` | `INVALID_ARGUMENT`, `CALLER_NOT_AUTHORIZED`, `TARGET_NOT_AUTHORIZED`, `AGENT_NOT_FOUND`, `AGENT_ERROR`, `PROVIDER_UNSUPPORTED`, `PROVIDER_CREDENTIAL_EXISTS`, `PROVIDER_UNSAFE_PATH`, `UNSUPPORTED`, `STALE_AGENT_SECRET_GRANT`, `DAEMON_ERROR` |
-| `agent.provider.logout` | `hyprial agent provider logout <provider> --actor NAME` | `{actor, provider}` | `{ok, actor, provider, removed[], absent[]}` | `INVALID_ARGUMENT`, `TARGET_NOT_AUTHORIZED`, `AGENT_NOT_FOUND`, `AGENT_ERROR`, `PROVIDER_UNSUPPORTED`, `PROVIDER_UNSAFE_PATH`, `UNSUPPORTED`, `DAEMON_ERROR` |
+| `agent.provider.default` | `mobe agent provider default [--clear]`; `login --default` without `--actor` calls `{"provider": name}` | `{}` read; `{"clear": true}` clear; `{"provider": "claude"\|"codex"\|"pi"}` legacy provider write | `{ok, provider, previous}` plus optional `credentialSource`, `defaultCredential` when a captured Claude reference exists | `INVALID_ARGUMENT`, `CALLER_NOT_AUTHORIZED`, `TARGET_NOT_AUTHORIZED`, `AGENT_NOT_FOUND`, `AGENT_ERROR`, `PROVIDER_UNSUPPORTED`, `DAEMON_ERROR` |
+| `agent.provider.login` | `mobe agent provider login <provider> --actor NAME [--source PATH] [--force] [--setup-token] [--default]` | `{actor, provider, files[{filename, contentBase64}], force?, makeDefault?}` or `{actor, provider, setupToken, force?, makeDefault?}` | `{ok, actor, provider}` plus `files[]` for native seeding or `credentialSource: "setup-token"` for the token path, and `default` when `makeDefault` | `INVALID_ARGUMENT`, `CALLER_NOT_AUTHORIZED`, `TARGET_NOT_AUTHORIZED`, `AGENT_NOT_FOUND`, `AGENT_ERROR`, `PROVIDER_UNSUPPORTED`, `PROVIDER_CREDENTIAL_EXISTS`, `PROVIDER_UNSAFE_PATH`, `UNSUPPORTED`, `STALE_AGENT_SECRET_GRANT`, `DAEMON_ERROR` |
+| `agent.provider.logout` | `mobe agent provider logout <provider> --actor NAME` | `{actor, provider}` | `{ok, actor, provider, removed[], absent[]}` | `INVALID_ARGUMENT`, `TARGET_NOT_AUTHORIZED`, `AGENT_NOT_FOUND`, `AGENT_ERROR`, `PROVIDER_UNSUPPORTED`, `PROVIDER_UNSAFE_PATH`, `UNSUPPORTED`, `DAEMON_ERROR` |
 
 All three declarations use:
 

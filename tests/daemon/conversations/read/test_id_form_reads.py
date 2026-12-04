@@ -12,8 +12,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.kernel import canonical_agent_uri, is_agent_id_segment, parse_agent_uri
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.kernel import canonical_agent_uri, is_agent_id_segment, parse_agent_uri
 from tests.support.golden.app import SESSIONS, golden_daemon as golden_daemon
 
 

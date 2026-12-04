@@ -1,13 +1,13 @@
 """Read-only baseline and throwaway-isolated candidate checks.
 
 Decisions (plan section 4.1, owner answers Q3, Q5 and Q6, 2026-11-20):
-- The home is an input: ``--home`` > ``HYPRIAL_HOME`` > ``~/.hyprial`` (state:
+- The home is an input: ``--home`` > ``MOBE_HOME`` > ``~/.mobe`` (state:
   ``--state-dir`` > ``HARNESS_STATE_DIR`` > ``<home>/state``), resolved before the
-  first service command because hyprial derives the unit from it.  The unit's
+  first service command because mobe derives the unit from it.  The unit's
   ``Environment=`` is read only on the legacy systemctl control, as the
   ``baseline.unit-home`` / ``baseline.unit-state`` cross-check it always was.
 - ``toolchain.systemctl`` exists only on the legacy control.
-- ``HYPRIAL_DAEMON_AUTOSTART=0`` in the caller's environment is refused
+- ``MOBE_DAEMON_AUTOSTART=0`` in the caller's environment is refused
   (``env.autostart``, exit 2).
 - On macOS (``sys.platform == "darwin"``), the isolated preflight root uses
   ``dir="/tmp"`` with a short ``"hsm-"`` prefix because ``$TMPDIR`` under
@@ -20,7 +20,7 @@ Decisions (plan section 4.1, owner answers Q3, Q5 and Q6, 2026-11-20):
 - After the socket bound guard passes, ``cold_start`` creates ``cold-home``,
   ``cold-state``, and ``cold-user`` (mode ``0o700``), writes the throwaway
   ``cold-home/node-id`` with mode ``0o600``, sets
-  ``HYPRIAL_NETWORK_ISOLATED="1"`` in the child environment, and records a
+  ``MOBE_NETWORK_ISOLATED="1"`` in the child environment, and records a
   redacted ``outputExcerpt`` capped at 500 characters on ``FAIL``.
 """
 
@@ -58,7 +58,7 @@ def allocate_isolated_root() -> Path:
     """Allocate a throwaway isolated preflight root within platform AF_UNIX bounds."""
     if sys.platform == "darwin":
         return Path(tempfile.mkdtemp(prefix="hsm-", dir="/tmp"))
-    return Path(tempfile.mkdtemp(prefix="hyprial-smoke-isolated-"))
+    return Path(tempfile.mkdtemp(prefix="mobe-smoke-isolated-"))
 
 
 class PreflightMixin:
@@ -179,12 +179,12 @@ class PreflightMixin:
         if not self.service.baseline():
             return False
         if self.home is None or self.state_dir is None:
-            self.check("baseline.home", FAIL, "could not resolve HYPRIAL_HOME/state dir")
+            self.check("baseline.home", FAIL, "could not resolve MOBE_HOME/state dir")
         else:
             self.check(
                 "baseline.home",
                 PASS,
-                f"HYPRIAL_HOME={self.home} HARNESS_STATE_DIR={self.state_dir}",
+                f"MOBE_HOME={self.home} HARNESS_STATE_DIR={self.state_dir}",
             )
 
         version_payload, error = self.live_version()
@@ -302,9 +302,9 @@ class PreflightMixin:
             )
             if install.returncode != 0:
                 return
-            binary = root / "bin" / "hyprial"
+            binary = root / "bin" / "mobe"
             if not binary.exists():
-                binary = root / "tools" / "hyprial" / "bin" / "hyprial"
+                binary = root / "tools" / "mobe" / "bin" / "mobe"
             self.isolated["cli"] = str(binary)
             if not binary.exists():
                 self.check(
@@ -407,9 +407,9 @@ class PreflightMixin:
         env.update(
             {
                 "HOME": str(user),
-                "HYPRIAL_HOME": str(home),
+                "MOBE_HOME": str(home),
                 "HARNESS_STATE_DIR": str(state),
-                "HYPRIAL_NETWORK_ISOLATED": "1",
+                "MOBE_NETWORK_ISOLATED": "1",
             }
         )
         log_path = root / "cold-start.log"

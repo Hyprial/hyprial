@@ -14,14 +14,14 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.service_grants import (
+from mobe.daemon.impl.service_grants import (
     ALL_MEMBERS,
     GrantRecipient,
     ServiceEndpoint,
     ServiceGrant,
     StoredServiceGrant,
 )
-from hyprial.daemon.impl.service_grants.enforcement import (
+from mobe.daemon.impl.service_grants.enforcement import (
     AdmissionProjection,
     AdmissionSet,
     UnresolvedGrant,

@@ -10,9 +10,9 @@ import assert from "node:assert/strict";
 import worker from "../src/index.ts";
 import { signForTest, type Jwks } from "../src/jwt.ts";
 
-const ISS = "https://auth.hyprial.com";
+const ISS = "https://auth.hyprial.ai";
 const AUD = "2cdd1defc1a0e219fafb";
-const JWKS_URL = "https://auth.hyprial.com/.well-known/jwks";
+const JWKS_URL = "https://auth.hyprial.ai/.well-known/jwks";
 const URL_BASE = "https://model.hyprial.ai";
 
 type RunCall = { model: string; input: unknown; opts: any };
@@ -127,7 +127,7 @@ test("⑤ 模型 id 缺厂商前缀 ⇒ 400，且【未触达模型】（拒在�
   const { env, ctx, runs } = harness();
   stubFetch(serveJwks(jwks));
   const now = Math.floor(Date.now() / 1000);
-  const tok = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
+  const tok = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
   const res = await worker.fetch(
     post("/v1/chat/completions", { model: "claude-sonnet-4-6", messages: [] }, { authorization: `Bearer ${tok}` }),
     env,
@@ -142,12 +142,12 @@ test("⑥ 合法请求走通：转发参数正确（skipCache / gateway id / met
   const { env, ctx, runs, waited } = harness();
   stubFetch(serveJwks(jwks));
   const now = Math.floor(Date.now() / 1000);
-  const tok = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
+  const tok = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
   const res = await worker.fetch(
     post(
       "/v1/chat/completions",
       { model: "anthropic/claude-sonnet-4-6", messages: [{ role: "user", content: "hi" }] },
-      { authorization: `Bearer ${tok}`, "x-hyprial-agent": "homepage-maintainer", "x-hyprial-run": "r-9" },
+      { authorization: `Bearer ${tok}`, "x-mobe-agent": "homepage-maintainer", "x-mobe-run": "r-9" },
     ),
     env,
     ctx,
@@ -159,7 +159,7 @@ test("⑥ 合法请求走通：转发参数正确（skipCache / gateway id / met
   assert.equal(call.opts.gateway.id, "default");
   assert.equal(call.opts.gateway.skipCache, true, "⛔ 必须关 CF 网关缓存");
   const md = call.opts.gateway.metadata as Record<string, string>;
-  assert.equal(md.org, "hyprial");
+  assert.equal(md.org, "mobe");
   assert.equal(md.user, "u1");
   assert.ok(Object.keys(md).length <= 5, `metadata 不得超过 5 项，实得 ${Object.keys(md).length}`);
   assert.ok(
@@ -175,7 +175,7 @@ test("⑦ anthropic 面缺 anthropic-version ⇒ 400（与真网关一致）", a
   const { env, ctx, runs } = harness();
   stubFetch(serveJwks(jwks));
   const now = Math.floor(Date.now() / 1000);
-  const tok = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
+  const tok = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
   const res = await worker.fetch(
     post("/anthropic/v1/messages", { model: "anthropic/claude-sonnet-4-6", messages: [] }, { authorization: `Bearer ${tok}` }),
     env,
@@ -193,7 +193,7 @@ test("⑧ 上游抛错 ⇒ UPSTREAM_ERROR 且不吞（有可读码）", async ()
   };
   stubFetch(serveJwks(jwks));
   const now = Math.floor(Date.now() / 1000);
-  const tok = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
+  const tok = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
   const res = await worker.fetch(
     post("/v1/chat/completions", { model: "anthropic/claude-sonnet-4-6", messages: [] }, { authorization: `Bearer ${tok}` }),
     env,
@@ -221,7 +221,7 @@ test("⑨ stream:true ⇒ 上游流**原样透传**（⛔ 不得 stringify 成 `
     });
   stubFetch(serveJwks(jwks));
   const now = Math.floor(Date.now() / 1000);
-  const tok = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
+  const tok = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "access-token" }, kp.privateKey, "k1");
   const res = await worker.fetch(
     post(
       "/v1/chat/completions",
@@ -243,7 +243,7 @@ test("⑩ ⭐ refreshToken 不得当 API 凭据（tokenType 白名单，fail-clo
   const now = Math.floor(Date.now() / 1000);
   // 实测（2026-10-13 真实交换）：refresh token 带 tokenType="refresh-token"；access 才是 "access-token"
   const tok = await signForTest(
-    { sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "refresh-token" },
+    { sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [AUD], exp: now + 60, tokenType: "refresh-token" },
     kp.privateKey,
     "k1",
   );
@@ -261,7 +261,7 @@ test("⑪ 缺 tokenType 也拒（白名单＝只认 access-token，⛔ 无缺省
   const { env, ctx, runs } = harness();
   stubFetch(serveJwks(jwks));
   const now = Math.floor(Date.now() / 1000);
-  const tok = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [AUD], exp: now + 60 }, kp.privateKey, "k1");
+  const tok = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [AUD], exp: now + 60 }, kp.privateKey, "k1");
   const res = await worker.fetch(
     post("/v1/chat/completions", { model: "deepseek/deepseek-chat", messages: [] }, { authorization: `Bearer ${tok}` }),
     env,

@@ -1,8 +1,8 @@
 """In-process fake of the host the dev-upgrade smoke drives.
 
-Nothing is executed: no hyprial, systemctl, launchctl, ps or uv.  The fake
-answers the commands of the service seam (``hyprial daemon service status``,
-``hyprial daemon stop|start|status --json``, ``hyprial version --json``,
+Nothing is executed: no mobe, systemctl, launchctl, ps or uv.  The fake
+answers the commands of the service seam (``mobe daemon service status``,
+``mobe daemon stop|start|status --json``, ``mobe version --json``,
 ``ps -o stat= -o lstart= -p``, ``uv tool install``) and, for the legacy path and
 the rollback-only raw stop, ``systemctl --user`` and ``launchctl bootout``.
 
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "ops"))
 
 import _dev_upgrade_smoke as smoke  # noqa: E402
 
-SERVICE = "hyprial.service"
+SERVICE = "mobe.service"
 BIRTH = "Mon Nov 20 10:00:00 2026"
 OTHER_BIRTH = "Tue Nov 21 11:00:00 2026"
 FIRST_PID = 123
@@ -69,10 +69,10 @@ class FakeClock:
 def write_wheel(path: Path, version: str) -> None:
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(
-            f"hyprial-{version}.dist-info/METADATA",
-            f"Metadata-Version: 2.1\nName: hyprial\nVersion: {version}\n",
+            f"mobe-{version}.dist-info/METADATA",
+            f"Metadata-Version: 2.1\nName: mobe\nVersion: {version}\n",
         )
-        archive.writestr("hyprial/_core/actors.abi3.so", b"\x7fELF")
+        archive.writestr("mobe/_core/actors.abi3.so", b"\x7fELF")
 
 
 def result(command: list[str], rc: int, stdout: Any = "", stderr: str = "") -> Any:
@@ -340,7 +340,7 @@ class FakeHost:
                 command, 0,
                 f"ActiveState={state}\nSubState={sub}\nMainPID={main}\n"
                 f"NRestarts=0\nResult=success\n"
-                f"Environment=HYPRIAL_HOME={self.home} SECRET_TOKEN=do-not-log\n",
+                f"Environment=MOBE_HOME={self.home} SECRET_TOKEN=do-not-log\n",
             )
         if verb == "stop":
             if command[3] != self.unit:
@@ -380,7 +380,7 @@ class FakeHost:
         self.installs.append(version)
         return result(command, 0)
 
-    def hyprial(self, command: list[str]) -> Any:
+    def mobe(self, command: list[str]) -> Any:
         if self.installed_version in self.broken_versions:
             return result(command, 1, "", "Traceback (most recent call last):\nImportError: boom\n")
         verb = command[1:]
@@ -405,7 +405,7 @@ class FakeHost:
                 return self.daemon_status_override(command)
             return result(command, 0, self.daemon_payload())
         if verb[:2] == ["version", "--json"]:
-            origin = self.tmp_path / f"hyprial-{self.installed_version}-py3-none-any.whl"
+            origin = self.tmp_path / f"mobe-{self.installed_version}-py3-none-any.whl"
             return result(
                 command, 0,
                 {"packageVersion": self.installed_version, "installOrigin": origin.as_uri()},
@@ -421,8 +421,8 @@ class FakeHost:
             return self.ps(command)
         if command[:3] == ["uv", "tool", "install"]:
             return self.install(command)
-        if command[0].endswith("hyprial"):
-            return self.hyprial(command)
+        if command[0].endswith("mobe"):
+            return self.mobe(command)
         return result(command, 0)
 
     def run(self, argv: Sequence[str], **kwargs: Any) -> Any:
@@ -448,11 +448,11 @@ def build_apply(
     clock = FakeClock()
     host = host_class(tmp_path, home, *host_args)
     host.clock = clock
-    new_wheel = tmp_path / "hyprial-0.2.0-py3-none-any.whl"
-    old_wheel = tmp_path / "hyprial-0.1.0-py3-none-any.whl"
+    new_wheel = tmp_path / "mobe-0.2.0-py3-none-any.whl"
+    old_wheel = tmp_path / "mobe-0.1.0-py3-none-any.whl"
     write_wheel(new_wheel, "0.2.0")
     write_wheel(old_wheel, "0.1.0")
-    live_cli = tmp_path / "hyprial"
+    live_cli = tmp_path / "mobe"
     live_cli.write_text("#!/bin/sh\nexit 0\n")
     live_cli.chmod(0o755)
     argv = [

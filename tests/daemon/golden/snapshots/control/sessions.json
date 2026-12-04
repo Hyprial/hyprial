@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "control",
  "scenario": "sessions",
  "steps": [
@@ -263,7 +263,7 @@
    },
    "error": {
     "code": "AGENT_ALREADY_RUNNING",
-    "message": "agent agent:op:node-1:alpha already has a live connector on claude (interactive, session session-alpha-2); hyprial agent start will not attach to a running agent. To move it to claude, stop the current connector first — exit that session — then start it again. This is not a name conflict: it stays the same agent with the same identity, and its previous harness and session id are reported on the next start so you can restore that conversation by hand.",
+    "message": "agent agent:op:node-1:alpha already has a live connector on claude (interactive, session session-alpha-2); mobe agent start will not attach to a running agent. To move it to claude, stop the current connector first — exit that session — then start it again. This is not a name conflict: it stays the same agent with the same identity, and its previous harness and session id are reported on the next start so you can restore that conversation by hand.",
     "data": {
      "actor": "agent:op:node-1:alpha",
      "existing": {

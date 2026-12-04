@@ -9,8 +9,8 @@
 - 作者:rsch-ptc(Allen 命题,hq-adjutant 转达)
 - 状态:**已实装并在生产运行;本稿为设计记录**(更新于 2026-08-28)
   - 原状态行写的是「设计待评审;纯设计不实现(PAC #229/#230 未合 dev)」。那两条**都已合入 dev**,
-    而 §6 的实现清单也**已经做完**:`src/hyprial/routine/`(registry / service / store / schema /
-    source / cli)、`routines.sqlite3`(service.py:102)、`hyprial routine` 七个子命令
+    而 §6 的实现清单也**已经做完**:`src/mobe/routine/`(registry / service / store / schema /
+    source / cli)、`routines.sqlite3`(service.py:102)、`mobe routine` 七个子命令
     (plan / add / list / status / rm / pause / resume);生产上有在跑的 routine。
   - ⚠️ **只更新了这一行状态陈述,设计内容与结论一字未动。** §6 的清单保持原样,
     它记录的是**当时规划了什么**,不是**现在还缺什么** —— 两者不该混写在一处。
@@ -23,14 +23,14 @@
   📌 本稿以下各节**凡出现这四种说法的,都以本行为准**,⛔ 不再成立:
   ① 「产出一次性 PAC run」(§2 判断二、§3)⇒ 产出一张图:`work`(kind=task,owner=被派方)+ `deadline`(kind=clock,
      `guarded_by_node_id=work`,owner=上报接收人),耐久键 `operation_key = routine:<routine>:<task uuid>`;
-  ② 「await DONE/BLOCKED match」(§3 每周期伪码)⇒ 无 await、无匹配器:完成 = owner 跑 `hyprial workflow complete <graph> work`;
+  ② 「await DONE/BLOCKED match」(§3 每周期伪码)⇒ 无 await、无匹配器:完成 = owner 跑 `mobe workflow complete <graph> work`;
      派发正文由 routine 自己投递(PAC 通知只带 brief_ref、激活不派根任务),并在正文末尾附上这条任务自己的 flag 命令;
-  ③ 「workflow list/status 可查」(§4 第 5 条「可审」)⇒ 改为 `hyprial workflow status <graph>` / 图快照;
+  ③ 「workflow list/status 可查」(§4 第 5 条「可审」)⇒ 改为 `mobe workflow status <graph>` / 图快照;
   ④ 「`{{nonce}}`」(§3 模板示例)⇒ 已无作用(渲染为空字符串)。schema 仍接受这个占位符,
      ⛔ 只是为了不让生产上已注册的 routine.yaml 在升级后变成 schema_error —— 真正删除它是 U5/U7 的事。
   ⚠️ 「超时」的口径:严格晚于截止(`now > deadline_ms`)才上报,与 reactor `_plan_clocks` 同一条件;
   上报后该任务**直接记为失败**,routine ⛔ 不自动重派 —— 是否重排由被上报的人/agent 决定(Allen 2026-09-17 原话)。
-- 命题:协调者到检查点就停、不主动推不卡他的活(hyprial 协调者通病)——用"常驻 routine 定时查 kanban → 找可自驱任务 → 驱动"系统化解决;**对所有 hyprial 协调者通用**。
+- 命题:协调者到检查点就停、不主动推不卡他的活(mobe 协调者通病)——用"常驻 routine 定时查 kanban → 找可自驱任务 → 驱动"系统化解决;**对所有 mobe 协调者通用**。
 
 ---
 
@@ -41,7 +41,7 @@
 
 **判断二:常驻 = daemon 内 routine 注册表 + reconcile 节拍;不是长驻 run,不是外部 cron。**
 - PAC v1 的 run 有确定性终局义务,**长驻 run 直接违反**,否;
-- 外部 cron(launchd)起 `hyprial workflow run` 可行但把调度状态推出 daemon(不可观测、不可审、重启无恢复),否;
+- 外部 cron(launchd)起 `mobe workflow run` 可行但把调度状态推出 daemon(不可观测、不可审、重启无恢复),否;
 - daemon 已有全部设施:1s reconcile 节拍(workflow tick 已挂)、持久化惯例、告警通道。**routine 是 reconcile 上的一个到期检查**(对齐 retry_due 形状),产出一次性 PAC run——**周期性由 routine 外壳提供,一次性由 run 保持**,两者各守其界。
 
 **判断三:自驱的载体是 PAC run;"协调者自己做"= 派给它自己的 actor。**
@@ -119,7 +119,7 @@ on_task_timeout: { action: escalate, escalate_to: user:allen }
 
 ## 5. 通用性(要点 5)
 
-routine 是 daemon 设施:任何协调者在自己节点 `hyprial routine add my.yaml` 即得自驱;标注约定在 org-context 层共享(与 norms 同册);`route:self` 的"self"解析为注册者自己 canonical actor——无 per-person 特判。
+routine 是 daemon 设施:任何协调者在自己节点 `mobe routine add my.yaml` 即得自驱;标注约定在 org-context 层共享(与 norms 同册);`route:self` 的"self"解析为注册者自己 canonical actor——无 per-person 特判。
 
 ## 6. 实现规划
 
@@ -131,7 +131,7 @@ routine 是 daemon 设施:任何协调者在自己节点 `hyprial routine add my
 3. routine.yaml schema(fail-loud,同 workflow schema 家规);
 4. **幂等关联**:task UUID → (routine, target) 映射持久化;start 前查在驱集合,重启动不重派;
 5. 熔断/并发上限(limits 段语义);
-6. CLI:`hyprial routine add|list|pause|resume|status --json`(契约测试);
+6. CLI:`mobe routine add|list|pause|resume|status --json`(契约测试);
 7. E2E:隔离 daemon + 临时 TASKDATA + 脚本化 worker,跑通"标注→分流→派发→超时升级→熔断→暂停恢复"全链(real_env:false,沿用 E2E-015 §B 模式)。
 
 **落点**:PAC M2(#230)合 dev 之后动工;routine service 与 workflow service 并列,是它的 producer。与 #113(业务场景补全)合流时,B4(定时值班扇出)即 routine 的第一个内建剧本。
@@ -145,29 +145,29 @@ routine 是 daemon 设施:任何协调者在自己节点 `hyprial routine add my
 
 ---
 
-## 8. task-association:接口边界(2026-08-21 重裁:逻辑归 devusr/kanban,hyprial 只出扩展点)
+## 8. task-association:接口边界(2026-08-21 重裁:逻辑归 devusr/kanban,mobe 只出扩展点)
 
-> 重裁记录:初版 §8 把判定/存储/提醒都设计在 hyprial 侧;Allen 2026-08-21 裁定"什么算 task、怎么关联"归 devusr/kanban,hyprial 只定义挂点与判定接口。hq-adjutant 同日补一刀 split(待与 devusr 敲定):**强制机制(hook + task_links + 提醒)留 hyprial 是纯机制,真正归 devusr 的是"task_ref↔卡 id 约定 + 什么算有效 task"**——比"hook 全归 devusr"更干净,kanban 侧可无感。本节按"机制 hyprial / 语义 kanban"的候选缝写;缝的最终位置以 hq×devusr 敲定为准。**hyprial 侧当前只定接口,不写实现。**
+> 重裁记录:初版 §8 把判定/存储/提醒都设计在 mobe 侧;Allen 2026-08-21 裁定"什么算 task、怎么关联"归 devusr/kanban,mobe 只定义挂点与判定接口。hq-adjutant 同日补一刀 split(待与 devusr 敲定):**强制机制(hook + task_links + 提醒)留 mobe 是纯机制,真正归 devusr 的是"task_ref↔卡 id 约定 + 什么算有效 task"**——比"hook 全归 devusr"更干净,kanban 侧可无感。本节按"机制 mobe / 语义 kanban"的候选缝写;缝的最终位置以 hq×devusr 敲定为准。**mobe 侧当前只定接口,不写实现。**
 
 ### 8.1 ownership 划分(钉死)
 
 | 侧 | owns | 不碰 |
 |---|---|---|
-| **hyprial** | ①hook 挂载点定义(消息路径哪层);②"实质工作动作"的**判定接口**(默认谓词 + 可替换协议);③提醒通道的存在性(system notice);④扩展点的注册/开关机制 | 任务语义、关联记录、建卡、提醒文案、kanban 任何内部 |
+| **mobe** | ①hook 挂载点定义(消息路径哪层);②"实质工作动作"的**判定接口**(默认谓词 + 可替换协议);③提醒通道的存在性(system notice);④扩展点的注册/开关机制 | 任务语义、关联记录、建卡、提醒文案、kanban 任何内部 |
 | **kanban(devusr)** | 什么算 task、怎么关联、关联存储、提醒/拒绝策略与文案、`task link` 类工具 | daemon 消息路径内部 |
 
-### 8.2 hyprial 侧扩展点(交付 devusr 的接口面)
+### 8.2 mobe 侧扩展点(交付 devusr 的接口面)
 
 1. **挂载点**:`message.send` handler,resolve-or-reject 之后、submit 之前(application.py:2141 起;CLI/MCP/worker 三路发送汇聚于此,单点全覆盖)。读取面(pending.list/ack/reply)不经 send,天然不沾;
-2. **判定接口**(hyprial 定义的协议,kanban 侧提供实现):
+2. **判定接口**(mobe 定义的协议,kanban 侧提供实现):
 
 ```python
 class TaskAssociationPolicy(Protocol):
-    """注册于 daemon 的关联策略扩展点;hyprial 只定义形状。"""
+    """注册于 daemon 的关联策略扩展点;mobe 只定义形状。"""
     def classify(self, ctx: SendContext) -> AssociationVerdict: ...
 
 @dataclass(frozen=True)
-class SendContext:        # hyprial 提供给策略的全部事实,不多给
+class SendContext:        # mobe 提供给策略的全部事实,不多给
     sender: str           # canonical actor(已 resolve)
     targets: tuple[str, ...]
     intent: str           # request | reply | system
@@ -179,25 +179,25 @@ class SendContext:        # hyprial 提供给策略的全部事实,不多给
 # reject 是 hard 模式候选,试点数据出来前不进枚举。
 ```
 
-3. **hyprial 内置默认谓词**(策略缺省时的判定,也是给 kanban 侧的参考实现语义):`intent == "request"` + 非 workflow 内部 + 目标是 `agent:` + 会话无既有标注 → `remind`;其余一律 `pass`。**宁可漏判不可误判**;
-4. **提醒通道**:system notice(`receive_system_notice` → 随 pending.list 捞出,daemon 既有);hyprial 保证通道在,**文案与节流归策略实现**;
+3. **mobe 内置默认谓词**(策略缺省时的判定,也是给 kanban 侧的参考实现语义):`intent == "request"` + 非 workflow 内部 + 目标是 `agent:` + 会话无既有标注 → `remind`;其余一律 `pass`。**宁可漏判不可误判**;
+4. **提醒通道**:system notice(`receive_system_notice` → 随 pending.list 捞出,daemon 既有);mobe 保证通道在,**文案与节流归策略实现**;
 5. **注册/开关**:靠 §9 的 depend 机制声明(`task-association` feature `requires: [kanban]`)+ mode 开关(默认 off,off 零行为变化,守卫测试钉死)。
 
 ### 8.3 交 devusr 的工作项(按此接口)
 
 - 实现 TaskAssociationPolicy:什么算 task、topic/会话怎么关联、关联存哪、提醒文案与节流;
-- 建卡/标卡工具(如 `task link` 类)——CLI 形状由 kanban 侧定,hyprial 可提供挂载建议;
-- 与 routine 的衔接协议:routine 需要的"已在驱"信号(task_ref ↔ run 映射)从 kanban 侧关联记录读——**接口形状两边约定**(建议:kanban 侧暴露只读查询,hyprial routine 经 daemon IPC 或直接读约定的存储,待定)。
+- 建卡/标卡工具(如 `task link` 类)——CLI 形状由 kanban 侧定,mobe 可提供挂载建议;
+- 与 routine 的衔接协议:routine 需要的"已在驱"信号(task_ref ↔ run 映射)从 kanban 侧关联记录读——**接口形状两边约定**(建议:kanban 侧暴露只读查询,mobe routine 经 daemon IPC 或直接读约定的存储,待定)。
 
-### 8.4 明确不做的(hyprial 侧)
+### 8.4 明确不做的(mobe 侧)
 
-不写策略实现、不建 task_links 表、不出提醒文案、不做自动建卡。hyprial 对 kanban 的全部知识 = §8.2 的协议文件。
+不写策略实现、不建 task_links 表、不出提醒文案、不做自动建卡。mobe 对 kanban 的全部知识 = §8.2 的协议文件。
 
 ## 9. 组件依赖声明(depend 机制;self-drive 缺口的正式形态,比 self-drive 普适)
 
-**查实现状**:`hyprial socialware install` 仍是恒 `COMING_SOON` 的占位，也无"feature 依赖组件"
+**查实现状**:`mobe socialware install` 仍是恒 `COMING_SOON` 的占位，也无"feature 依赖组件"
 声明机制——只有 lark 专用 capability 与 python 包依赖;self-drive 依赖 kanban、task-association
-依赖 kanban,都需要它。旧一级 `hyprial install` 已删除。
+依赖 kanban,都需要它。旧一级 `mobe install` 已删除。
 
 ### 9.1 形状(轻量,照能力表的诚实哲学)
 
@@ -211,12 +211,12 @@ requires:
 
 ### 9.2 机制三件套
 
-1. **组件注册表**:daemon persistent config 里 `components:` 段(kanban/squire/lark-adapter 等),记录"装了没、配好没";注册/注销经 CLI(`hyprial component register kanban ...` 或由 install 流程写);
-2. **启用时检查**:feature 启用(routine add / 策略注册)时求值 requires:`refuse` 缺依赖 → 报错带 remedy("先 hyprial component register kanban …");`degrade` → 启用但 doctor 挂警告,feature 自身声明降级语义(self-drive 缺 kanban = 不启动调度,不是半跑);
-3. **doctor 面**:`hyprial doctor` 增"feature 依赖"段——每 feature 的 requires 满足态一目了然(对齐 §7 告警可观测惯例)。
+1. **组件注册表**:daemon persistent config 里 `components:` 段(kanban/squire/lark-adapter 等),记录"装了没、配好没";注册/注销经 CLI(`mobe component register kanban ...` 或由 install 流程写);
+2. **启用时检查**:feature 启用(routine add / 策略注册)时求值 requires:`refuse` 缺依赖 → 报错带 remedy("先 mobe component register kanban …");`degrade` → 启用但 doctor 挂警告,feature 自身声明降级语义(self-drive 缺 kanban = 不启动调度,不是半跑);
+3. **doctor 面**:`mobe doctor` 增"feature 依赖"段——每 feature 的 requires 满足态一目了然(对齐 §7 告警可观测惯例)。
 
 ### 9.3 裁决
 
 - **声明与检查分离**:feature 只声明,检查器只有一处(daemon/CLI 共用),防"声明了没检查"漂移(照 capabilities.py 的表→代码链接测试哲学,加守卫);
 - **不做版本约束**:v1 只查"在不在",不做版本/兼容矩阵(超轻量承诺;版本是 v2 且需真实需求驱动);
-- **普适性**:任何 hyprial feature 可声明 requires——self-drive 是第一个消费者,task-association(§8)第二个,lark 依赖类 feature 后续可迁入。
+- **普适性**:任何 mobe feature 可声明 requires——self-drive 是第一个消费者,task-association(§8)第二个,lark 依赖类 feature 后续可迁入。

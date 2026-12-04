@@ -5,7 +5,7 @@
 //   addition to the existing fixture/scenario copy markers, so any dev tool,
 //   fixture composition, scenario copy or dev CSS that reaches the production
 //   bundle fails the gate.
-// - The parity URL parameters (hyprialFixture/hyprialScenario/hyprialFirstRun)
+// - The parity URL parameters (mobeFixture/mobeScenario/mobeFirstRun)
 //   and the mock composition symbols belong to the dist-parity test artifact
 //   only; the release dist must never carry them, and this gate scans only the
 //   release dist, never dist-parity.
@@ -78,7 +78,7 @@ const FORBIDDEN_COPY = [
   { label: '不会更改连接状态', pattern: /不会更改连接状态/u },
   { label: 'add-failure', pattern: /add-failure/u },
   { label: 'authorize-failure', pattern: /authorize-failure/u },
-  { label: 'dev-token', pattern: /__HYPRIAL_DEV/u },
+  { label: 'dev-token', pattern: /__MOBE_DEV/u },
   { label: 'dev-preview-toolbar', pattern: /dev-preview-toolbar/u },
   { label: 'dev-preview-footer', pattern: /dev-preview-footer/u },
   { label: 'dev-session', pattern: /dev-session/u },
@@ -88,9 +88,9 @@ const FORBIDDEN_COPY = [
   { label: 'DevModuleIndex', pattern: /DevModuleIndex/u },
   { label: 'DevScenarioSelector', pattern: /DevScenarioSelector/u },
   { label: 'devLabels', pattern: /devLabels/u },
-  { label: 'hyprialFixture', pattern: /hyprialFixture/u },
-  { label: 'hyprialScenario', pattern: /hyprialScenario/u },
-  { label: 'hyprialFirstRun', pattern: /hyprialFirstRun/u },
+  { label: 'mobeFixture', pattern: /mobeFixture/u },
+  { label: 'mobeScenario', pattern: /mobeScenario/u },
+  { label: 'mobeFirstRun', pattern: /mobeFirstRun/u },
   { label: 'mockComposition', pattern: /mockComposition/u },
   { label: 'mock-composition', pattern: /mock-composition/u },
   { label: 'demo-scenario', pattern: /`demo`/u },

@@ -15,7 +15,7 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.kernel import RequestPortError, ipc_errors
+from mobe.kernel import RequestPortError, ipc_errors
 from tests.daemon.onboarding.first_login.first_login_support import (
     PROJECTION_THREADS,
     PendingIdentity,
@@ -297,7 +297,7 @@ def test_a_parked_wait_refuses_unknown_params_like_the_normal_path(open_driven):
 
 
 def test_an_answer_never_pairs_a_pending_view_with_a_stopped_stage():
-    from hyprial.daemon.impl.application.onboarding.first_login import FirstLoginRun
+    from mobe.daemon.impl.application.onboarding.first_login import FirstLoginRun
 
     pending = {
         "operationId": "op-0123456789abcdef",

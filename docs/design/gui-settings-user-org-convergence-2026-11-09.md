@@ -118,7 +118,7 @@ error、unsupported、unknown、键盘和受影响宽度。跳过测试不能冒
 ### 未覆盖与后续问题
 
 - `auth.hyprial.com` 生产登录为 BLOCKED：目前没有已授权的专用测试账号/U4 条件。默认 issuer 由
-  `src/hyprial/daemon/impl/configuration/network_profile.py` 的 `DEFAULT_PROFILE` 固定为
+  `src/mobe/daemon/impl/configuration/network_profile.py` 的 `DEFAULT_PROFILE` 固定为
   `https://auth.hyprial.com`；GUI 没有交付通用 OIDC 配置功能。fake OIDC 只验证上述隔离协议链路，
   不能写成生产登录 PASS。需要在无自定义 `profile.json` 的全新隔离 home 中启动真实 GUI，由获授权的
   测试账号或用户本人完成官方登录，再读取账号状态；不得读取或记录凭据。
@@ -151,9 +151,9 @@ Skill-Impact: not-needed: 本容器实施既定 GUI/daemon request 工作流，�
 | 升级状态与迁移步骤 | `autoupdate.status`、`upgrade.steps.status` | `createSettingsReadApis` | `upgradeStatus.status/steps` | PASS（接线）；不提供未声明的升级写操作 |
 | 主机、在线诊断、日志摘要 | `hosts`、`top.snapshot`、`log.page` | `createHostsApiFromClient`、`createDiagnosticApiFromClient`、`createSettingsReadApis` | 对应 fixture API | PASS（接线）；producer 结果仍按真实环境 UNKNOWN |
 
-开发预览新增两个可直接使用的起点：`hyprialScenario=j1=logged-out-init` 表示服务可用但账号未
-登录、设备未就绪；`hyprialScenario=j1=logged-in-init` 表示账号已登录且设备已初始化。两者都只在
-`HYPRIAL_GUI_DEV_PREVIEW=1` 或 parity 入口生效，不能被当作 M1 真实 daemon 状态。`account-ready`
+开发预览新增两个可直接使用的起点：`mobeScenario=j1=logged-out-init` 表示服务可用但账号未
+登录、设备未就绪；`mobeScenario=j1=logged-in-init` 表示账号已登录且设备已初始化。两者都只在
+`MOBE_GUI_DEV_PREVIEW=1` 或 parity 入口生效，不能被当作 M1 真实 daemon 状态。`account-ready`
 另作为选择器场景保留，便于在不改变 URL 的情况下复现已初始化起点。
 
 本轮浏览器单元组合验证覆盖了：已登录起点的设置卡片、设备卡片、用户目录以及退出本机登录后

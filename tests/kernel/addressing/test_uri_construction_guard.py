@@ -1,6 +1,6 @@
 """CI 守卫:URI 产生点唯一(Allen)。
 
-`agent:` URI 只能由 `hyprial.uri.canonical_agent_uri` 构造。
+`agent:` URI 只能由 `mobe.uri.canonical_agent_uri` 构造。
 src/ 下的 f-string 拼接(`f"agent:…"`)是一条不受类型检查、不做段校验
 的暗道 —— 每一处都可能产生构造函数拒绝的形态。本测试扫描 src/ 全文,
 发现一处拼接即红;变异证明:在任意 src 文件造一处拼接,本测试必须失败。
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[3] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[3] / 'src/mobe'
 
 # f-string 拼接的两种引号形态。canonical_agent_uri 自身用
 # f"{AGENT_URI_PREFIX}…"（前缀是常量，不是字面量拼接），不在此列。

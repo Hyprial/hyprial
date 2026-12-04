@@ -160,7 +160,7 @@ def _schema_findings(old: Any, new: Any, where: str) -> list[Finding]:
 
 
 def _methods(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    entries = document.get("x-hyprial-methods")
+    entries = document.get("x-mobe-methods")
     if not isinstance(entries, list):
         return {}
     return {
@@ -182,7 +182,7 @@ def _paths(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def _cases(operation: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    cases = operation.get("x-hyprial-examples")
+    cases = operation.get("x-mobe-examples")
     if not isinstance(cases, list):
         return {}
     return {
@@ -269,8 +269,8 @@ def _compare_examples(
             findings.append(
                 Finding("NOTICE", f"path {name}.examples.{case}", "fixture values changed")
             )
-    old_gaps = before.get("x-hyprial-example-gaps")
-    new_gaps = after.get("x-hyprial-example-gaps")
+    old_gaps = before.get("x-mobe-example-gaps")
+    new_gaps = after.get("x-mobe-example-gaps")
     old_gaps = old_gaps if isinstance(old_gaps, dict) else {}
     new_gaps = new_gaps if isinstance(new_gaps, dict) else {}
     for gap in sorted(set(new_gaps) - set(old_gaps)):

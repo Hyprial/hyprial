@@ -12,12 +12,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import PortAdmission
-from hyprial.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
-from hyprial.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+from mobe.kernel import PortAdmission
+from mobe.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
+from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
     CarrierReconcileError,
 )
-from hyprial.daemon.impl.harnesses.codex.carrier import CodexInteractiveCarrier
+from mobe.daemon.impl.harnesses.codex.carrier import CodexInteractiveCarrier
 from tests.daemon.harnesses.interactive.test_codex_carrier_replay import (
     ACTOR as ACTOR,
 )
@@ -41,12 +41,12 @@ FINAL_TURN = {
 @pytest.fixture
 def settle_rig(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home" / ".hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home" / ".mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "unused.sock"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.streaming.process.StreamingTurnProcess", Pump
+        "mobe.daemon.impl.harnesses.streaming.process.StreamingTurnProcess", Pump
     )
     context = SimpleNamespace(now=1000.0, calls=[], hint="keep")
 

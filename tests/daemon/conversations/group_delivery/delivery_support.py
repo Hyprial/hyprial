@@ -21,7 +21,7 @@ import importlib
 import time
 from typing import Any
 
-from hyprial.daemon.impl.conversations.groups import CLASS_INTERACTION, GroupEntry
+from mobe.daemon.impl.conversations.groups import CLASS_INTERACTION, GroupEntry
 from tests.daemon.conversations.group_messages.group_message_support import (
     OWNER,
     GroupDaemon,
@@ -34,7 +34,7 @@ from tests.daemon.conversations.group_messages.group_message_support import (
 )
 from tests.support.golden.app import SESSIONS
 
-GROUPS_PACKAGE = "hyprial.daemon.impl.application.messaging.inbox_surface.groups"
+GROUPS_PACKAGE = "mobe.daemon.impl.application.messaging.inbox_surface.groups"
 
 
 def linked_group_daemon(golden_daemon: Any, monkeypatch: Any) -> GroupDaemon:
@@ -42,8 +42,8 @@ def linked_group_daemon(golden_daemon: Any, monkeypatch: Any) -> GroupDaemon:
 
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-    from hyprial.daemon.impl.orgfs import LocalOrgFs
+    from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+    from mobe.daemon.impl.orgfs import LocalOrgFs
     from tests.daemon.conversations.conversation_support import FlakyOrgFs
 
     daemon = golden_daemon(id_form=True, user_agent=True, bypass=False)
@@ -97,7 +97,7 @@ def write_unannounced(booted: GroupDaemon, group: str, text: str, *, entry_id: s
                       at_ms: int, mentions: tuple[str, ...] = ()) -> GroupEntry:
     """Append an owner message entry to the document without creating any row."""
 
-    from hyprial.daemon.impl.application.messaging.inbox_surface.groups.requests import (
+    from mobe.daemon.impl.application.messaging.inbox_surface.groups.requests import (
         group_log,
     )
 

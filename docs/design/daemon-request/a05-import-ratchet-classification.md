@@ -21,18 +21,18 @@ module. The 31 rows are:
 
 | Domain | Count | Symbols | Classification |
 | --- | ---: | --- | --- |
-| `hyprial.daemon` | 25 | env flags, desired-state/forwarding/service/restart types, startup-failure readers, upgrade-step runner, MCP entry, TCP probe | Upgrade bootstrap warmup |
-| `hyprial.identity` | 5 | transaction lock/error/env, user-profile store/error | Upgrade bootstrap warmup |
-| `hyprial.kernel` | 1 | `DaemonLaunchResult` | Pure protocol data type read by the restart reader; not initialization |
+| `mobe.daemon` | 25 | env flags, desired-state/forwarding/service/restart types, startup-failure readers, upgrade-step runner, MCP entry, TCP probe | Upgrade bootstrap warmup |
+| `mobe.identity` | 5 | transaction lock/error/env, user-profile store/error | Upgrade bootstrap warmup |
+| `mobe.kernel` | 1 | `DaemonLaunchResult` | Pure protocol data type read by the restart reader; not initialization |
 
 Convergence option (design.md §5 bootstrap/offline whitelist, per capability; protocol data under §11 item 1):
 
 1. Add one public daemon bootstrap capability, e.g.
-   `hyprial.daemon.prime_post_install_imports()`, owned by the daemon
+   `mobe.daemon.prime_post_install_imports()`, owned by the daemon
    interface. It imports its own 25 modules and returns the loaded set; it may
    reuse the existing public `prime_upgrade_alert_imports()` precedent.
 2. Add one public identity bootstrap capability, e.g.
-   `hyprial.identity.prime_post_install_imports()`, for the 5 identity
+   `mobe.identity.prime_post_install_imports()`, for the 5 identity
    modules.
 3. Keep `DaemonLaunchResult` as protocol data on the daemon public face
    (design.md §11 item 1; it is a value type, not a warmup), so the CLI imports
@@ -49,17 +49,17 @@ proposal only; no implementation is included in A05.
 
 | Path | Symbol | Count change | Classification | Minimal compliant disposition |
 | --- | --- | ---: | --- | --- |
-| `adapter/admin.py` | `hyprial.daemon.downgrade_adapter_state` | 0→1 | Offline maintenance (local state mutation, no daemon IPC) | Per-item offline-maintenance capability, or move behind a public daemon maintenance operation; not a transport request |
-| `adapter/admin.py` | `hyprial.daemon.DaemonOwnershipBusy` | 1→2 | Protocol/error vocabulary for the same offline operation; duplicate occurrence | Deduplicate to the accepted single import; no behavior change |
-| `adapter/admin.py` | `hyprial.kernel.DesiredStateError` | 1→2 | Protocol/error vocabulary; duplicate occurrence | Deduplicate to the accepted single import; no behavior change |
-| `agent/runtime/start.py` | `hyprial.daemon.with_reasoning_effort` | 0→1 | Behavior function (launch reasoning-effort handling), not pure vocabulary | Fold into the public launch request or approve a named §5 bootstrap/offline capability; do not call it protocol vocabulary |
-| `common/support.py` | `hyprial.biz.worker_binding` | 0→1 | Identity binding helper that reads credential/binding files; behavior, not pure vocabulary | Consume a public identity binding operation or approve a named §5 offline/identity capability; not vocabulary |
-| `common/support.py` | `hyprial.identity.PAC_PRINCIPAL_UNVERIFIED` | 0→1 | Pure identity error vocabulary | Protocol/error vocabulary under §11 item 1; per-item review |
-| `common/support.py` | `hyprial.identity.PacError` | 0→1 | Pure identity error vocabulary | Protocol/error vocabulary under §11 item 1; per-item review |
-| `doctor/checks/names.py` | `hyprial.identity.AgentRegistry` | 0→1 | Online direct read of `agents.sqlite3`; direct business storage access, not an offline diagnostic | Replace with a public identity query/request; do not grant an offline exception for an online direct store read |
-| `doctor/checks/names.py` | `hyprial.kernel.ChannelConfiguration` | 0→1 | Pure configuration/protocol data | Protocol data under §11 item 1; per-item review |
-| `message/send.py` | `hyprial.biz.worker_binding` | 0→1 | Duplicate of the `common/support.py` binding import | Consolidate the caller on the one public binding helper; duplicate edge disappears |
-| `org/maintenance.py` | `hyprial.daemon.TailnetMaintenance` | 0→1 | Offline maintenance (local tailnet state) | Per-item offline-maintenance capability, or a public daemon maintenance operation; no daemon transport |
+| `adapter/admin.py` | `mobe.daemon.downgrade_adapter_state` | 0→1 | Offline maintenance (local state mutation, no daemon IPC) | Per-item offline-maintenance capability, or move behind a public daemon maintenance operation; not a transport request |
+| `adapter/admin.py` | `mobe.daemon.DaemonOwnershipBusy` | 1→2 | Protocol/error vocabulary for the same offline operation; duplicate occurrence | Deduplicate to the accepted single import; no behavior change |
+| `adapter/admin.py` | `mobe.kernel.DesiredStateError` | 1→2 | Protocol/error vocabulary; duplicate occurrence | Deduplicate to the accepted single import; no behavior change |
+| `agent/runtime/start.py` | `mobe.daemon.with_reasoning_effort` | 0→1 | Behavior function (launch reasoning-effort handling), not pure vocabulary | Fold into the public launch request or approve a named §5 bootstrap/offline capability; do not call it protocol vocabulary |
+| `common/support.py` | `mobe.biz.worker_binding` | 0→1 | Identity binding helper that reads credential/binding files; behavior, not pure vocabulary | Consume a public identity binding operation or approve a named §5 offline/identity capability; not vocabulary |
+| `common/support.py` | `mobe.identity.PAC_PRINCIPAL_UNVERIFIED` | 0→1 | Pure identity error vocabulary | Protocol/error vocabulary under §11 item 1; per-item review |
+| `common/support.py` | `mobe.identity.PacError` | 0→1 | Pure identity error vocabulary | Protocol/error vocabulary under §11 item 1; per-item review |
+| `doctor/checks/names.py` | `mobe.identity.AgentRegistry` | 0→1 | Online direct read of `agents.sqlite3`; direct business storage access, not an offline diagnostic | Replace with a public identity query/request; do not grant an offline exception for an online direct store read |
+| `doctor/checks/names.py` | `mobe.kernel.ChannelConfiguration` | 0→1 | Pure configuration/protocol data | Protocol data under §11 item 1; per-item review |
+| `message/send.py` | `mobe.biz.worker_binding` | 0→1 | Duplicate of the `common/support.py` binding import | Consolidate the caller on the one public binding helper; duplicate edge disappears |
+| `org/maintenance.py` | `mobe.daemon.TailnetMaintenance` | 0→1 | Offline maintenance (local tailnet state) | Per-item offline-maintenance capability, or a public daemon maintenance operation; no daemon transport |
 
 Summary of the 11: 3 duplicate occurrences (two adapter errors and the second
 `worker_binding`), 3 pure protocol/data entries (two PAC errors and

@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.identity import IDENTITY_BINDINGS
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.identity import UserStore
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.request_catalog.identity import IDENTITY_BINDINGS
+from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.identity import UserStore
+from mobe.kernel import DaemonRequestError
 
 WRITE_METHODS = ("identity.users.add",)
 REGISTRY = MethodRegistry.from_bindings(IDENTITY_BINDINGS)
@@ -22,7 +22,7 @@ def real_app(tmp_path):
     home = tmp_path / "home"
     state = home / "state"
     state.mkdir(parents=True)
-    return SimpleNamespace(state_dir=state, hyprial_home=home)
+    return SimpleNamespace(state_dir=state, mobe_home=home)
 
 
 def add_guest(app, display_name="Guest"):
@@ -125,7 +125,7 @@ def test_member_requires_owner_and_guest_forbids_owner(real_app):
 def test_add_creates_the_store_and_mirrors_the_home(real_app):
     key = add_guest(real_app)
     assert (real_app.state_dir / "users.sqlite3").is_file()
-    assert (real_app.hyprial_home / "users" / key / "profile.json").is_file()
+    assert (real_app.mobe_home / "users" / key / "profile.json").is_file()
 
 
 def test_unopenable_store_is_source_unavailable(real_app):

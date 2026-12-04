@@ -1,11 +1,11 @@
 import threading
 import time
 
-from hyprial.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-from hyprial.identity.impl.provider_auth.coordinator._base import (
+from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.identity.impl.provider_auth.coordinator._base import (
     REASON_PROVIDER_AUTH_INVALID,
 )
-from hyprial.identity import RuntimeCapability, RuntimeCapabilityStore
+from mobe.identity import RuntimeCapability, RuntimeCapabilityStore
 from tests.support.actor_hosts import new_actor_host
 
 FAILURE = "OAuth refresh failed for kimi-coding: Kimi Code token refresh unauthorized (status 400): The provided authorization grant is invalid"

@@ -26,7 +26,7 @@ Graphs can be dispatched at any time. Each ready worker node waits in an explici
 | Per-graph fairness | running workers of one graph | ≤ a configurable cap (default 3) |
 
 - Each signal is measured locally. Missing measurement support (for example on another OS) counts as "unknown → pass", and is shown as such. The gate never deadlocks on an unmeasurable signal.
-- Thresholds live in the daemon's operator config (`hyprial config`), not in graph YAML, so one rogue graph cannot opt out of the gate.
+- Thresholds live in the daemon's operator config (`mobe config`), not in graph YAML, so one rogue graph cannot opt out of the gate.
 
 ### 3.2 Behaviour
 
@@ -35,7 +35,7 @@ Graphs can be dispatched at any time. Each ready worker node waits in an explici
 - Admission is FIFO by ready time, with the per-graph cap preventing starvation. Review and end nodes that run no worker are never queued.
 - Node timeouts start at launch, not while queued. A separate queue budget (default 6 h) moves a node to `admission-expired` and applies the graph's `on_failure` policy.
 - `workflow status` / `inspect` show `admission: queued (reason: host-load 23.4 > 20; since 12:01; next check 12:03)`. The 480 s no-progress watchdog does not fire for queued nodes.
-- An operator override, `hyprial workflow admit <graph> <node>`, admits once and is audited. It is for a critical-path node; this is the formal version of the manual exception used on 2026-10-21.
+- An operator override, `mobe workflow admit <graph> <node>`, admits once and is audited. It is for a critical-path node; this is the formal version of the manual exception used on 2026-10-21.
 
 ### 3.3 Layering
 

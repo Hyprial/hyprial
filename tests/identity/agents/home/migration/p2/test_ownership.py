@@ -4,11 +4,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
-import hyprial.identity.impl.agents.addressing as addressing
-from hyprial.identity.impl.agents import (
+import mobe.identity.impl.agents.addressing as addressing
+from mobe.identity.impl.agents import (
     AgentConfig,
 )
-from hyprial.identity.impl.agents.migration._base import (
+from mobe.identity.impl.agents.migration._base import (
     AgentHomeMigrationError,
     MigrationEntry,
     SupportKey,
@@ -309,7 +309,7 @@ def test_t16_checked_in_support_table_matches_integrated_p23_rows() -> None:
 
 def test_t16_packaged_support_table_pins_claude_2_1_283_observations() -> None:
     path = (
-        Path(__file__).resolve().parents[6] / 'src/hyprial/identity/impl/agents/migration/migration-support-matrix.json'
+        Path(__file__).resolve().parents[6] / 'src/mobe/identity/impl/agents/migration/migration-support-matrix.json'
     )
     raw = json.loads(path.read_text(encoding="utf-8"))
     keys = [

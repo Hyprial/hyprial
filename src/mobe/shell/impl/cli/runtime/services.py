@@ -1,0 +1,175 @@
+"""Explicit assembly of the legacy ``CliServices`` instance.
+
+The composition root calls :func:`install_services` once after every command
+family has been imported.  The helper functions are imported from their owning
+modules here, not re-exported through the process entry and not re-read from
+module globals on every lookup.  Request/execute are the sole exceptions:
+they stay on :class:`CliRuntime` and are read from the explicit owners in
+``commands.common.support`` by the runtime resolvers.
+
+New B/C code must use :class:`CliRuntime`; this module exists only to keep the
+unmigrated command families working while C/DR-30 retires them by group.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+import time as _time
+from typing import TYPE_CHECKING
+from uuid import uuid4
+
+from mobe.shell.impl.cli.commands.common.services import (
+    CliServices,
+    install_services as _install_services,
+)
+
+if TYPE_CHECKING:
+    from mobe.shell.impl.cli.runtime.composition import CliRuntime
+
+
+def initialize_mobe_home() -> Path:
+    """Shell composition of the kernel-owned home initializer.
+
+    Kernel owns selection/mkdir semantics; the dispatch-policy callback is
+    daemon-owned and injected here so kernel never imports daemon
+    (kernel signature decision, PY-BATCH-2026-10-01 integration).
+    """
+
+    from mobe.daemon import ensure_dispatch_policy
+    from mobe.kernel import initialize_mobe_home as _kernel_initialize
+
+    return _kernel_initialize(
+        ensure_dispatch_policy=ensure_dispatch_policy,
+    )
+
+
+# Late-bound daemon/gui capabilities: importing the composition root must not
+# import mobe.daemon or the GUI runtime until a command actually uses them.
+def process_cpu_seconds(*args, **kwargs):
+    from mobe.daemon import process_cpu_seconds as _real
+
+    return _real(*args, **kwargs)
+
+
+def resolve_profile(*args, **kwargs):
+    from mobe.daemon import resolve_profile as _real
+
+    return _real(*args, **kwargs)
+
+
+def tcp_probe(*args, **kwargs):
+    from mobe.daemon import tcp_probe as _real
+
+    return _real(*args, **kwargs)
+
+
+def write_failure_marker(*args, **kwargs):
+    from mobe.daemon import write_failure_marker as _real
+
+    return _real(*args, **kwargs)
+
+
+def assemble_services(runtime: CliRuntime) -> CliServices:
+    """Import owning helpers and build the one explicit service instance."""
+
+    from mobe.kernel import (
+        configured_mobe_home,
+        default_mobe_home,
+        require_initialized_mobe_home,
+    )
+    from mobe.shell.impl.cli.commands.adapter.lark_auth import _lark_auth_timer_check
+    from mobe.shell.impl.cli.commands.agent.create import _create_agent_for_start
+    from mobe.shell.impl.cli.commands.agent.runtime.claude import (
+        _start_interactive_claude,
+    )
+    from mobe.shell.impl.cli.commands.agent.runtime.interactive import (
+        _runtime_context_environment,
+    )
+    from mobe.shell.impl.cli.commands.agent.runtime.sessions import (
+        _start_interactive_codex,
+        _start_interactive_pi,
+    )
+    from mobe.shell.impl.cli.commands.common.daemon_start import (
+        _launch_daemon_process,
+        _launch_daemon_process_locked,
+    )
+    from mobe.shell.impl.cli.commands.common.daemon_stop import (
+        _describe_survivor,
+        _stop_daemon_gracefully,
+        _stopped_process,
+    )
+    from mobe.shell.impl.cli.commands.common.support import (
+        CliError,
+        _daemon_probe,
+        _daemon_ready_for_process,
+        _mobe_home,
+        _socket_path,
+        _state_dir,
+        _stdin_isatty,
+        _wait_for_daemon,
+    )
+    from mobe.shell.impl.cli.commands.daemon.restart import _restart_is_interactive
+    from mobe.shell.impl.cli.commands.init.init import (
+        _complete_initialization,
+        _initialize_org_context,
+    )
+    from mobe.shell.impl.cli.commands.routine.commands import _routine_identity
+    from mobe.shell.impl.cli.commands.socialware.commands import (
+        _prime_post_install_restart_imports,
+        _running_daemon_before_upgrade,
+    )
+    from mobe.shell.impl.cli.commands.upgrade.commands import (
+        _perform_upgrade,
+        _perform_upgrade_and_report,
+    )
+    from mobe.shell.impl.cli.commands.workflow.internal.worktrees import (
+        _run_worktree_git,
+    )
+
+    return CliServices(
+        runtime=runtime,
+        CliError=CliError,
+        time=_time,
+        print=print,
+        uuid4=uuid4,
+        _complete_initialization=_complete_initialization,
+        _create_agent_for_start=_create_agent_for_start,
+        _daemon_probe=_daemon_probe,
+        _daemon_ready_for_process=_daemon_ready_for_process,
+        _describe_survivor=_describe_survivor,
+        _mobe_home=_mobe_home,
+        _initialize_org_context=_initialize_org_context,
+        _lark_auth_timer_check=_lark_auth_timer_check,
+        _launch_daemon_process=_launch_daemon_process,
+        _launch_daemon_process_locked=_launch_daemon_process_locked,
+        _perform_upgrade=_perform_upgrade,
+        _perform_upgrade_and_report=_perform_upgrade_and_report,
+        _prime_post_install_restart_imports=_prime_post_install_restart_imports,
+        _restart_is_interactive=_restart_is_interactive,
+        _routine_identity=_routine_identity,
+        _run_worktree_git=_run_worktree_git,
+        _running_daemon_before_upgrade=_running_daemon_before_upgrade,
+        _runtime_context_environment=_runtime_context_environment,
+        _socket_path=_socket_path,
+        _start_interactive_claude=_start_interactive_claude,
+        _start_interactive_codex=_start_interactive_codex,
+        _start_interactive_pi=_start_interactive_pi,
+        _state_dir=_state_dir,
+        _stdin_isatty=_stdin_isatty,
+        _stop_daemon_gracefully=_stop_daemon_gracefully,
+        _stopped_process=_stopped_process,
+        _wait_for_daemon=_wait_for_daemon,
+        configured_mobe_home=configured_mobe_home,
+        default_mobe_home=default_mobe_home,
+        initialize_mobe_home=initialize_mobe_home,
+        process_cpu_seconds=process_cpu_seconds,
+        require_initialized_mobe_home=require_initialized_mobe_home,
+        resolve_profile=resolve_profile,
+        tcp_probe=tcp_probe,
+        write_failure_marker=write_failure_marker,
+    )
+
+
+def install_services(runtime: CliRuntime) -> None:
+    """Build and install the single legacy service instance."""
+
+    _install_services(assemble_services(runtime))

@@ -67,7 +67,7 @@ def test_an_authenticated_read_may_omit_origin_but_state_changes_may_not() -> No
             method="POST",
             body={},
             omit_origin=True,
-            headers={"x-hyprial-view": str(opened.session["view"])},
+            headers={"x-mobe-view": str(opened.session["view"])},
         )
         assert (write.status, write.json["code"]) == (403, "ORIGIN_REQUIRED")
 
@@ -121,7 +121,7 @@ def test_a_copied_business_cookie_without_the_view_proof_is_rejected() -> None:
         opened = await gateway.open()
         reply = await gateway.call(
             "/daemon/readyz",
-            headers={"cookie": opened.cookies, "x-hyprial-generation": str(opened.session["generation"])},
+            headers={"cookie": opened.cookies, "x-mobe-generation": str(opened.session["generation"])},
         )
         assert reply.status == 401
         assert reply.json["code"] == "SESSION_REQUIRED" and reply.json["dispatch"] == "not-dispatched"
@@ -134,12 +134,12 @@ def test_refresh_rotates_generation_and_csrf_and_retires_the_old_credentials() -
 
     async def scenario(gateway) -> None:
         opened = await gateway.open()
-        control = next(p for p in opened.cookies.split("; ") if p.startswith("hyprial_gui_control="))
+        control = next(p for p in opened.cookies.split("; ") if p.startswith("mobe_gui_control="))
         refreshed = await gateway.call(
             "/daemon/session",
             method="POST",
             body={},
-            headers={"cookie": control, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": control, "x-mobe-view": str(opened.session["view"])},
         )
         assert refreshed.status == 200
         following = refreshed.json
@@ -153,8 +153,8 @@ def test_refresh_rotates_generation_and_csrf_and_retires_the_old_credentials() -
             body={},
             headers={
                 "cookie": opened.cookies,
-                "x-hyprial-view": str(opened.session["view"]),
-                "x-hyprial-generation": str(opened.session["generation"]),
+                "x-mobe-view": str(opened.session["view"]),
+                "x-mobe-generation": str(opened.session["generation"]),
             },
         )
         assert retired.status == 401
@@ -175,9 +175,9 @@ def test_refresh_rotates_generation_and_csrf_and_retires_the_old_credentials() -
             body={},
             headers={
                 "cookie": refreshed.cookies(),
-                "x-hyprial-view": str(following["view"]),
-                "x-hyprial-generation": str(following["generation"]),
-                "x-hyprial-catalog-digest": DIGEST,
+                "x-mobe-view": str(following["view"]),
+                "x-mobe-generation": str(following["generation"]),
+                "x-mobe-catalog-digest": DIGEST,
             },
         )
         assert no_csrf_needed.status == 200
@@ -192,21 +192,21 @@ def test_refresh_needs_the_control_cookie_and_view_proof() -> None:
         without = await gateway.call("/daemon/session", method="POST", body={})
         assert (without.status, without.json["code"]) == (401, "SESSION_REQUIRED")
         wrong_view = await gateway.call(
-            "/daemon/session", method="POST", body={}, headers={"cookie": opened.cookies, "x-hyprial-view": "wrong"}
+            "/daemon/session", method="POST", body={}, headers={"cookie": opened.cookies, "x-mobe-view": "wrong"}
         )
         assert wrong_view.status == 401
         filled = await gateway.call(
             "/daemon/session",
             method="POST",
             body={"grant": GRANT, "x": 1},
-            headers={"cookie": opened.cookies, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": opened.cookies, "x-mobe-view": str(opened.session["view"])},
         )
         assert filled.status == 400
         nonempty = await gateway.call(
             "/daemon/session",
             method="POST",
             body={"x": 1},
-            headers={"cookie": opened.cookies, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": opened.cookies, "x-mobe-view": str(opened.session["view"])},
         )
         assert (nonempty.status, nonempty.json["code"]) == (400, "INVALID_REQUEST")
 
@@ -233,8 +233,8 @@ def test_sessions_expire_and_logout_revokes_both_cookies() -> None:
         assert logout.json["ok"] is True and logout.json["revoked"] is True
         cleared = logout.headers.get_list("set-cookie")
         assert cleared == [
-            "hyprial_gui_control=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict",
-            "hyprial_gui_session=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict",
+            "mobe_gui_control=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict",
+            "mobe_gui_session=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict",
         ]
         after = await gateway.call("/daemon/readyz", headers=live.headers())
         assert after.status == 401
@@ -242,7 +242,7 @@ def test_sessions_expire_and_logout_revokes_both_cookies() -> None:
             "/daemon/session",
             method="POST",
             body={},
-            headers={"cookie": live.cookies, "x-hyprial-view": str(live.session["view"])},
+            headers={"cookie": live.cookies, "x-mobe-view": str(live.session["view"])},
         )
         assert refresh.status == 401
 
@@ -257,7 +257,7 @@ def test_logout_requires_csrf_and_a_current_generation() -> None:
         )
         assert (no_csrf.status, no_csrf.json["code"]) == (403, "CSRF_REJECTED")
         stale = live.headers()
-        stale["x-hyprial-generation"] = "old"
+        stale["x-mobe-generation"] = "old"
         generation = await gateway.call("/daemon/session/logout", method="POST", body={}, headers=stale)
         assert (generation.status, generation.json["code"]) == (403, "GENERATION_REJECTED")
         wrong_verb = await gateway.call("/daemon/session/logout", headers=live.headers())

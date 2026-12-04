@@ -23,7 +23,7 @@
 - #2077 输入：`internal/design/provider-key-ownership` =
   `62a697c49f511ff09c3aab9904e704211daf84b6`，已完整读取其设计和 2026-10-31 实施计划。
   其中 grant 存放位置以 #2078 Q7=A 为准，改为 **key 主人的个人 org**。
-- 源码路径以下相对 `src/hyprial/`；`tests/`、`contract/` 是仓库相对路径。
+- 源码路径以下相对 `src/mobe/`；`tests/`、`contract/` 是仓库相对路径。
   `[新]` 表示拟建文件。S/M/L 是范围，不是工期；L 必须拆子片派单。
 
 本版固定规则：
@@ -68,11 +68,11 @@
 | C13 | LinkAdmission 的共同调用条件只管 agent↔agent；所有 user 两端不进入该条件。只改 policy.governed 不能覆盖 R4 | `daemon/impl/dispatch/admission.py:120-153`；`daemon/impl/application/messaging/inbox_surface/link_send.py:329-366` |
 | C14 | ingress 当前只返回 bool→LINK_UNKNOWN，异常时接收；dispatch 只读内存且不能做 I/O。新错误码和投影需独立接入 | `daemon/impl/dispatch/admission.py:169-176,237-266`；`daemon/impl/inbox/service/delivery/receive.py:174-181` |
 | C15 | upgrade runner 单锁、原子 marker；失败可重试，非 repeatable 的 done 会跳过；返回 data.failed 控制失败状态 | `daemon/impl/upgrade/runner.py:44-62,101-170`；`daemon/impl/upgrade/steps/__init__.py:16-43` |
-| C16 | upgrade 和 doctor 传 Hyprial home；IPC upgrade.steps.run 却传 Path.home。doctor fix 又丢弃 fix 返回值重读状态。迁移上下文和报告需统一 | `shell/impl/cli/commands/upgrade/commands.py:691-699`；`shell/impl/cli/commands/doctor/upgrade_steps.py:14-19`；`daemon/impl/ipc/router.py:463-471` |
+| C16 | upgrade 和 doctor 传 mobe home；IPC upgrade.steps.run 却传 Path.home。doctor fix 又丢弃 fix 返回值重读状态。迁移上下文和报告需统一 | `shell/impl/cli/commands/upgrade/commands.py:691-699`；`shell/impl/cli/commands/doctor/upgrade_steps.py:14-19`；`daemon/impl/ipc/router.py:463-471` |
 | C17 | catalog 目前只迁 link family；router 先查 registry，再禁迁移 family 回退。不能直接把 org/agent 整族标 migrated，旧子方法会失效 | `daemon/impl/request_catalog/registry.py:20-22,244-247`；`daemon/impl/ipc/router.py:423-433,245-265` |
 | C18 | MethodRegistry 校验 params/result/声明错误；OpenAPI 由纯声明生成，非 HTTP server | `daemon/impl/request_catalog/registry.py:131-199`；`contract/daemon-request/README.md:3-24` |
 | C19 | supplier health 跨 space 共用；到 hold 期限继续 probe；成功将计数减半，尚无 dormant。授权失败被区分为空间局部失败 | `daemon/impl/orgfs/network/supplier_health.py:87-126,183-212,229-246` |
-| C20 | Zenoh 重连是持久 desired link；sidecar 每条本地 slot 连接都可能再拨远端，失败后关闭本地连接。只停 OrgFS sync 不会停止设备拨号 | `daemon/impl/transport/zenoh/config.py:202-217`；`sidecar/hyprial-tailcat/internal/engine/slots.go:197-246` |
+| C20 | Zenoh 重连是持久 desired link；sidecar 每条本地 slot 连接都可能再拨远端，失败后关闭本地连接。只停 OrgFS sync 不会停止设备拨号 | `daemon/impl/transport/zenoh/config.py:202-217`；`sidecar/mobe-tailcat/internal/engine/slots.go:197-246` |
 | C21 | slot reconcile 每 tick 重绑 wanted peers；不能用普通 unmap 表示 dormant，再等下个 tick 自动绑回 | `daemon/impl/forwarding/slots/reconcile.py:1-16,155-164,219-238` |
 | C22 | Casdoor sync 有 webhook/全量 backstop 和 breaker，但已判 removed 仍走未确认 Tailnet removal；未 complete 时保留 pending。不能声称 A7 已自动关闭 | `daemon/impl/org/network/casdoor/sync.py:14-26,499-530`；`daemon/impl/org/network/tailnet/__init__.py:77-98` |
 | C23 | OrgFS 有 create_only/expect_version、watch/watch_meta；准入有 membership frontier/removal-wins 和保护路径。可扩展现有权威，不另建共享库 | `daemon/impl/orgfs/api.py:238-283`；`daemon/impl/orgfs/storage/store/admission.py:436-526` |
@@ -184,7 +184,7 @@ RED：`[新] tests/daemon/org_membership/storage/{test_personal,test_membership,
 - shell：`impl/cli/commands/{upgrade/commands,doctor/upgrade_steps}.py`。
   两个 CLI 只调用 daemon 方法，不打开 registry/OrgFS 执行业务。
 - 声明：`[新] daemon/impl/request_catalog/upgrade/{__init__,methods}.py`：
-  `upgrade.steps.status/run`，保持旧参数兼容；修正 Hyprial home 输入（C16）。
+  `upgrade.steps.status/run`，保持旧参数兼容；修正 mobe home 输入（C16）。
 
 RED：`[新] tests/daemon/org_membership/migration/{test_inventory,test_resume,test_multinode,test_conflicts}.py`；
 修改 `tests/daemon/upgrade/test_steps.py`、`tests/shell/cli/test_daemon_upgrade_steps.py`。
@@ -385,13 +385,13 @@ A3/A7 真实拒绝继续标 0.5.5.4 NOT_RUN，不能报全量 A1–A9 PASS。
   `impl/forwarding/slots/reconcile.py`；`impl/forwarding/controller.py`；
   `impl/transport/presence_actor.py`；`impl/org/network/status/view.py`；
   `impl/application/messaging/inbox_surface/send.py`；catalog `org/network.py`。
-- sidecar：`sidecar/hyprial-tailcat/internal/engine/slots.go`；
-  `[新] sidecar/hyprial-tailcat/internal/engine/reachability/{budget,state}.go`；
-  `sidecar/hyprial-tailcat/internal/engine/engine.go`（预算装配）；
-  `sidecar/hyprial-tailcat/internal/proto/message.go`（命令解析与状态字段）；
-  `[新] sidecar/hyprial-tailcat/internal/proto/reachability.go`（新字段校验）；
-  `sidecar/hyprial-tailcat/internal/serve/serve.go`（分发与状态投影）；
-  `[新] sidecar/hyprial-tailcat/internal/serve/reachability.go`（新命令委托）。
+- sidecar：`sidecar/mobe-tailcat/internal/engine/slots.go`；
+  `[新] sidecar/mobe-tailcat/internal/engine/reachability/{budget,state}.go`；
+  `sidecar/mobe-tailcat/internal/engine/engine.go`（预算装配）；
+  `sidecar/mobe-tailcat/internal/proto/message.go`（命令解析与状态字段）；
+  `[新] sidecar/mobe-tailcat/internal/proto/reachability.go`（新字段校验）；
+  `sidecar/mobe-tailcat/internal/serve/serve.go`（分发与状态投影）；
+  `[新] sidecar/mobe-tailcat/internal/serve/reachability.go`（新命令委托）。
   engine.go 现为 915 行（:1-915），先提取到 reachability 子包再加装配，不能突破 1000 行。
   当前 map-peer 的 parser/handler 分别在这两个文件 :329-340 和 :158-170；新增 wake/暂停语义先过 R7。
 - shell：`impl/cli/commands/org/commands.py`（网络命令委托）；
@@ -399,7 +399,7 @@ A3/A7 真实拒绝继续标 0.5.5.4 NOT_RUN，不能报全量 A1–A9 PASS。
 
 MethodSpec：`org.network`、`org.network.retry`，retry 只接受经过 org 设备解析的 device，不接受任意地址。
 RED：`[新] tests/daemon/org_membership/reachability/{test_budget,test_wake,test_persistence,test_multispace}.py`；
-`[新] sidecar/hyprial-tailcat/internal/engine/reachability/budget_test.go`；
+`[新] sidecar/mobe-tailcat/internal/engine/reachability/budget_test.go`；
 `[新] tests/integration/org_membership/test_dormant.py`。
 fake clock 8 次后推进 10 分钟拨号为 0；再逐个测试四类唤醒，各恰 1 次；
 多 space/并发 wake/daemon 与 sidecar 重启不重置；真实 10 分钟观测含远端 dial 和本地热循环计数。
@@ -513,7 +513,7 @@ git archive 178d60063595e031a94d692af6bbde191c55c2ab | tar -x -C /tmp/org-plan-d
 cd /tmp/org-plan-dev-178d60063
 RG=/opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@vscode/ripgrep-darwin-arm64/bin/rg
 "$RG" -n 'owner_of|is_owner_pair|same-owner|bare_owner'
-"$RG" -n 'owner.*==|==.*owner|owner.* in |in .*owner' src/hyprial/daemon/impl/{links,dispatch,composition}
+"$RG" -n 'owner.*==|==.*owner|owner.* in |in .*owner' src/mobe/daemon/impl/{links,dispatch,composition}
 "$RG" -n 'same_owner|owner_pair|sender_owner|recipient_owner|owner.*bypass|bypass.*owner|owner.*exempt|exempt.*owner|owner.*privilege' src
 ```
 
@@ -521,7 +521,7 @@ RG=/opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@vscode/ripgrep-
 不是每个同词命中都是授权；保留项必须标明用途。
 补充搜索在产品 src 命中 15 行，均为下表已有的 links/dispatch 条目。
 
-| 位置（产品路径相对 src/hyprial/） | 处理片与理由 |
+| 位置（产品路径相对 src/mobe/） | 处理片与理由 |
 |---|---|
 | `daemon/impl/links/model.py:39,98,101,104,181,271,286` | O3 删除 is_owner_pair 特权、导出及调用；self 去重保留 |
 | `daemon/impl/links/model.py:43,89`；`links/service/views.py:74` | owner_of 仅显示可保留；加测试证明不参与授权 |
@@ -559,7 +559,7 @@ O3 合入前重跑审计，检查所有新增/遗留 `is_owner_pair` 行。
 runner 保持锁和 marker 唯一 owner。步骤只通过运行中 daemon/注入端口访问 OrgFS 与 identity。
 不得在 step 里另开一份 registry 或第二个 OrgFS replica。
 升级 shell、doctor 和 daemon IPC 共用这个入口；daemon handler 不递归请求自身。
-外部执行用客户端适配，进程内执行注入同服务。调用上下文必须显式是目标 Hyprial home（C16）。
+外部执行用客户端适配，进程内执行注入同服务。调用上下文必须显式是目标 mobe home（C16）。
 
 ### 6.2 实体级阶段和报告
 
@@ -655,7 +655,7 @@ uv run ruff check .
 E2E 新文件：`contract/e2e/org-membership/{run.py,scenarios.json,README.md}`；
 接入 `contract/e2e/{scenarios.json,validate.py}` 和 `contract/run-all.sh` 的 hermetic 分组。
 按 A1–A9 分别输出 PASS/FAIL/BLOCKED，并为 observe 的待 enforce 断言单独报 NOT_RUN。
-合成 homes、loopback 传输和隔离 Casdoor；daemon 测试显式 `HYPRIAL_NETWORK_ISOLATED=1`。
+合成 homes、loopback 传输和隔离 Casdoor；daemon 测试显式 `MOBE_NETWORK_ISOLATED=1`。
 真实跨设备/外部 Casdoor 测试仅使用批准的测试账号、设备和网络资源。
 不得读取、复制或改动生产 home/daemon/凭据。10 分钟 dormant 观测不能用 skip 代替。
 
@@ -671,8 +671,8 @@ E2E 新文件：`contract/e2e/org-membership/{run.py,scenarios.json,README.md}`�
 | A8 | D1 | Casdoor 先删；tombstone 后写；其它节点按 leave 不再列出；阶段故障续作 |
 | A9 | O1b+O2b | 固定对象逐一验证；人人 personal、agent 非空归属、OrgFS receiver；两节点升级幂等及冲突报告 |
 
-发布检查同步 `.agents/skills/hyprial-e2e/SKILL.md`、操作指南和 CLI 帮助。
-hyprial-ops 用户级 skill 由其 owner 同步，不能把用户私有目录提交本仓。
+发布检查同步 `.agents/skills/mobe-e2e/SKILL.md`、操作指南和 CLI 帮助。
+mobe-ops 用户级 skill 由其 owner 同步，不能把用户私有目录提交本仓。
 
 ## 8. 风险和待关闭问题
 
@@ -697,12 +697,12 @@ hyprial-ops 用户级 skill 由其 owner 同步，不能把用户私有目录提
 - **R3**：新增独立设置 `admission.mode = observe | enforce`，0.5.5.3 默认 observe，只能由 home 主人在本机 CLI 修改。observe 期间旧的链接逻辑（含现有 bypass 默认值）**原样决定投递**，新的共享 org 判定只记录 would-refuse 事件，不影响投递。D1–D4 的删除与 enforce 一起在 0.5.5.4 生效。0.5.5.3 只落代码路径和 observe 记录，不改现有放行行为。回滚就是把 mode 设回 observe。
 - **R4**：Casdoor 移除用户后，投影里该用户的 agent 在该 org 的归属立刻失效（epoch 递增），重新加入要重新批准（新 epoch）。已经投递的消息不追回；撤销之后的回复，在发送时按当时的归属判定。归属只看 agent 的主人 userKey，host 和 sponsor 不参与。
 - **R5**：个人 org 不能 delete 或 leave，只随用户账号删除。D1 等 infra 交付 Casdoor delete-group API 和可区分的回执，并明确 Tailnet authority 的停机步骤，在此之前不开工，可以顺延到 0.5.5.4。
-  - infra-ops 读数（2026-10-31，只读）：Casdoor 有 `POST /api/delete-group`，但有成员或子 group 时拒删，须先清成员。有权限的调用者能区分 Affected/Unaffected；hyprial 现用的非 admin service user 无权调用，且“无权”与“不存在”返回同一句 `Unauthorized operation`。最小权限能否按 group 收窄尚无实测。Tailnet authority 停机目前没有任何能力（org delete 抛 LAST_AUTHORITY_REFUSED）。
+  - infra-ops 读数（2026-10-31，只读）：Casdoor 有 `POST /api/delete-group`，但有成员或子 group 时拒删，须先清成员。有权限的调用者能区分 Affected/Unaffected；mobe 现用的非 admin service user 无权调用，且“无权”与“不存在”返回同一句 `Unauthorized operation`。最小权限能否按 group 收窄尚无实测。Tailnet authority 停机目前没有任何能力（org delete 抛 LAST_AUTHORITY_REFUSED）。
   - **裁定：D1 顺延到 0.5.5.4。** 前置条件：专用 delete 凭据和最小权限 dry-run；删除前先 GET 确认存在；Tailnet authority 显式停机能力。
   - **最小权限实测（infra-ops，2026-10-31T03:47–03:52Z，临时授权，测完已清理，DB 复核残留 0 行）**：
-    - Casdoor 原生的 `/api/delete-group` **不能**用 permission 收窄。五种 policy 测试用户全部得到 Unauthorized：API `hyprial/delete-group` POST、API `/api/delete-group` POST、API `delete-group` POST、API `hyprial/*` `*`、按 group 授予 Read+Write。同一凭据访问自定义端点 `/api/hyprial/group-member` 时能通过鉴权（返回的是参数错误），说明权限机制本身有效，只是这条原生路由不受 policy 管辖，只有 admin 能调用。
+    - Casdoor 原生的 `/api/delete-group` **不能**用 permission 收窄。五种 policy 测试用户全部得到 Unauthorized：API `mobe/delete-group` POST、API `/api/delete-group` POST、API `delete-group` POST、API `mobe/*` `*`、按 group 授予 Read+Write。同一凭据访问自定义端点 `/api/mobe/group-member` 时能通过鉴权（返回的是参数错误），说明权限机制本身有效，只是这条原生路由不受 policy 管辖，只有 admin 能调用。
     - 存在性判定：在 admin 权限下，get-group 返回 `data:null`、删不存在的 group 返回 `Unaffected`、真删返回 `Affected`，三种情况可以区分。非 admin 调用 get-group 同样得到 Unauthorized。
-    - **裁定（研发负责人与 infra-ops）**：D1 的删除能力仿照 ensure-org-group，走打过补丁的端点 `/api/hyprial/delete-group`。admin 凭据只由本机 sidecar 持有（仅 127.0.0.1），daemon 不持有可删除的凭据。删除流程沿用 `--yes`、删前 GET 和六字段回执。仍在 0.5.5.4。
+    - **裁定（研发负责人与 infra-ops）**：D1 的删除能力仿照 ensure-org-group，走打过补丁的端点 `/api/mobe/delete-group`。admin 凭据只由本机 sidecar 持有（仅 127.0.0.1），daemon 不持有可删除的凭据。删除流程沿用 `--yes`、删前 GET 和六字段回执。仍在 0.5.5.4。
 - **R6**：current 指向 left、deleted 或 sync-problem 的 org 时，下一条命令自动清除 current，在 stderr 提示，再按“显式、唯一、ORG_REQUIRED”的顺序解析。个人 org 可以承载 work 命令。候选只取 active 的 org。
 - **R7**：sidecar 持唯一的拨号计数；daemon 只发 `wake(device)` 请求。新增的 wire 字段先进 `contract/`，版本化，由 transport owner 冻结后再开 N1b。N1a（daemon 侧状态与 GUI 事件）可以先做。
 - **R8**：不阻塞 #2078 的 0.5.5.3 分片。B 取授权的方式，在 #2077 第二段里设计：由 key 主人的节点在 agent 启动时把密封信封直接交给 B 的节点，B 不读个人 org。生产发布继续等这一段。
@@ -787,18 +787,18 @@ identity/PAC 的“不得按 owner 猜身份”测试保留。contract 的 owner
 | `docs/notes/rehearsal-login-u5-2026-09-04.md` | 9, 23 |
 | `docs/notes/review-agent-transfer-at08-2b-runtime-2026-09-28.md` | 66 |
 | `scripts/archived/rehearse_login_switch.py` | 5, 10, 557, 577 |
-| `src/hyprial/daemon/impl/composition/links.py` | 235, 253, 294 |
-| `src/hyprial/daemon/impl/forwarding/membership/hardening/authority.py` | 42, 43 |
-| `src/hyprial/daemon/impl/links/model.py` | 39, 43, 89, 98, 101, 104, 181, 271, 286 |
-| `src/hyprial/daemon/impl/links/policy.py` | 31, 167, 192, 253, 282 |
-| `src/hyprial/daemon/impl/links/service/gate.py` | 105 |
-| `src/hyprial/daemon/impl/links/service/views.py` | 74, 134 |
-| `src/hyprial/daemon/impl/pac/views/context.py` | 52 |
-| `src/hyprial/daemon/impl/runtime/forwards.py` | 535 |
-| `src/hyprial/identity/impl/agents/registry/_records.py` | 699 |
-| `src/hyprial/identity/impl/org_directory/models.py` | 256, 257, 258, 260 |
-| `src/hyprial/identity/impl/principal.py` | 139 |
-| `src/hyprial/shell/impl/login/flow.py` | 199, 441, 587 |
+| `src/mobe/daemon/impl/composition/links.py` | 235, 253, 294 |
+| `src/mobe/daemon/impl/forwarding/membership/hardening/authority.py` | 42, 43 |
+| `src/mobe/daemon/impl/links/model.py` | 39, 43, 89, 98, 101, 104, 181, 271, 286 |
+| `src/mobe/daemon/impl/links/policy.py` | 31, 167, 192, 253, 282 |
+| `src/mobe/daemon/impl/links/service/gate.py` | 105 |
+| `src/mobe/daemon/impl/links/service/views.py` | 74, 134 |
+| `src/mobe/daemon/impl/pac/views/context.py` | 52 |
+| `src/mobe/daemon/impl/runtime/forwards.py` | 535 |
+| `src/mobe/identity/impl/agents/registry/_records.py` | 699 |
+| `src/mobe/identity/impl/org_directory/models.py` | 256, 257, 258, 260 |
+| `src/mobe/identity/impl/principal.py` | 139 |
+| `src/mobe/shell/impl/login/flow.py` | 199, 441, 587 |
 | `tests/daemon/links/composition/test_adapters.py` | 722 |
 | `tests/daemon/links/test_model.py` | 19, 23, 73, 74, 75, 76, 77, 78, 79, 80 |
 | `tests/daemon/links/test_store.py` | 180, 570, 746, 794 |

@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.request_catalog.agent import PARTIAL_MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.agent.cell import (
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.daemon.impl.request_catalog.agent import PARTIAL_MIGRATED_METHODS
+from mobe.daemon.impl.request_catalog.agent.cell import (
     AGENT_CELL_GET,
     AGENT_CELL_GET_SPEC,
     AGENT_CELL_UPDATE,
@@ -22,8 +22,8 @@ from hyprial.daemon.impl.request_catalog.agent.cell import (
     CELL_SPECS,
     cell_update,
 )
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.kernel import export_openapi, ipc_errors, validate_method_specs
+from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.kernel import export_openapi, ipc_errors, validate_method_specs
 
 ROOT = Path(__file__).resolve().parents[6]
 
@@ -35,7 +35,7 @@ def test_agent_cell_methods_are_registered_in_i6_4() -> None:
     assert AGENT_CELL_UPDATE in PARTIAL_MIGRATED_METHODS
 
     openapi = json.loads((ROOT / "contract/daemon-request/openapi.json").read_text(encoding="utf-8"))
-    exported_names = {entry["name"] for entry in openapi["x-hyprial-methods"]}
+    exported_names = {entry["name"] for entry in openapi["x-mobe-methods"]}
     assert AGENT_CELL_GET in exported_names
     assert AGENT_CELL_UPDATE in exported_names
 
@@ -77,7 +77,7 @@ def test_isolated_openapi_export_validates_specs_and_canonical_examples() -> Non
         f"/daemon/request/{AGENT_CELL_UPDATE}",
     }
     for path in document["paths"].values():
-        assert path["post"]["x-hyprial-examples"]
+        assert path["post"]["x-mobe-examples"]
 
 
 def test_isolated_openapi_projects_cleanly_through_contract_mock() -> None:
@@ -116,12 +116,12 @@ def test_merged_openapi_export_passes_runtime_metadata_guard() -> None:
     merged = {
         **base,
         "paths": {**base["paths"], **isolated["paths"]},
-        "x-hyprial-methods": [*base["x-hyprial-methods"], *isolated["x-hyprial-methods"]],
+        "x-mobe-methods": [*base["x-mobe-methods"], *isolated["x-mobe-methods"]],
     }
     _assert_no_runtime_metadata(merged)
 
     get_examples = isolated["paths"][f"/daemon/request/{AGENT_CELL_GET}"]["post"][
-        "x-hyprial-examples"
+        "x-mobe-examples"
     ]
     active_case = next(case for case in get_examples if case["name"] == "active-cell")
     assert active_case["result"]["snapshot"] is None
@@ -135,7 +135,7 @@ def test_isolated_registry_invokes_handlers_and_validates_cas_data() -> None:
         _make_cell,
         _make_snapshot,
     )
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     registry = MethodRegistry.from_bindings(CELL_BINDINGS)
     registry.verify()
@@ -163,7 +163,7 @@ def test_isolated_registry_invokes_handlers_and_validates_cas_data() -> None:
     assert conflict.value.code == ipc_errors.INVALID_ARGUMENT
     assert conflict.value.data == {"expected": 6, "current": 7}
 
-    for target in ("worker", "hyprial-user"):
+    for target in ("worker", "mobe-user"):
         with pytest.raises(DaemonRequestError) as unauthorized:
             registry.invoke(
                 app,
@@ -182,7 +182,7 @@ def test_isolated_registry_invokes_handlers_and_validates_cas_data() -> None:
             app,
             AGENT_CELL_UPDATE,
             {
-                "name": "hyprial-user",
+                "name": "mobe-user",
                 "expectedRevision": 7,
                 "cellName": "x",
             },
@@ -213,18 +213,18 @@ def test_isolated_registry_invokes_handlers_and_validates_cas_data() -> None:
     assert app._cell_runtime.update_calls == []
 
     with pytest.raises(DaemonRequestError) as user_get_refused:
-        registry.invoke(app, AGENT_CELL_GET, {"name": "hyprial-user"})
+        registry.invoke(app, AGENT_CELL_GET, {"name": "mobe-user"})
     assert user_get_refused.value.code == ipc_errors.DAEMON_ERROR
 
 
 def test_cell_catalog_import_does_not_load_application_composition_mcp_or_uvicorn() -> None:
     script = (
         "import sys; "
-        "from hyprial.daemon.impl.request_catalog.agent.cell import CELL_EXAMPLES, CELL_SPECS; "
-        "from hyprial.kernel import export_openapi; "
+        "from mobe.daemon.impl.request_catalog.agent.cell import CELL_EXAMPLES, CELL_SPECS; "
+        "from mobe.kernel import export_openapi; "
         "export_openapi(CELL_SPECS, example_sets=CELL_EXAMPLES); "
-        "loaded = sorted(m for m in ('uvicorn', 'mcp', 'hyprial.daemon.impl.composition', "
-        "'hyprial.daemon.impl.application') if m in sys.modules); "
+        "loaded = sorted(m for m in ('uvicorn', 'mcp', 'mobe.daemon.impl.composition', "
+        "'mobe.daemon.impl.application') if m in sys.modules); "
         "assert not loaded, loaded"
     )
     proc = subprocess.run(

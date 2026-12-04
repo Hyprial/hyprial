@@ -24,7 +24,7 @@
 
 公开集成头e4828e768合入dev cecde87f6；共同基线64551e355。按每个MethodSpec比较三方契约，上游仅新增 `teleport.run`（非HTTP），未退役或改变本线方法。本线15个新增、9个变更声明均保留；合并目录153个声明/124个HTTP方法，与运行时导出逐字一致。正式业务链仍是共享GUI → GeneratedClient → HTTP → MethodSpec → daemon request → daemon。teleport新增的服务装配/关闭顺序需要实际回归，目录一致不等于运行通过。
 
-已实读 [#2755](https://code.hyprial.com/HyprialOS/hyprial/pulls/2755) 的 `docs/design/gui-single-launch-2026-11-14.md`：当前只是设计，没有新增参数或替换宿主。目标是统一Python同源宿主，Vite只供开发资源，原生只提供窗口/宿主能力。当前源码手测应在固定checkout目录，显式设置隔离HOME/HYPRIAL_HOME/HARNESS_STATE_DIR和 `HYPRIAL_GUI_BACKEND_DRIVER=daemon` 后运行 `uv run hyprial gui --port <隔离端口> --json`；**不传普通GUI的 `--gui-home`**，它会选静态资源路径。不能使用尚未实现的 `--with-dev-tools` / `--live-source`。完整环境与重启说明沿用 [开发指南](../guides/gui-dev-mode.md)，实际服务地址和固定SHA在验收时记录。
+已实读 [#2755](https://code.hyprial.com/HyprialOS/hyprial/pulls/2755) 的 `docs/design/gui-single-launch-2026-11-14.md`：当前只是设计，没有新增参数或替换宿主。目标是统一Python同源宿主，Vite只供开发资源，原生只提供窗口/宿主能力。当前源码手测应在固定checkout目录，显式设置隔离HOME/MOBE_HOME/HARNESS_STATE_DIR和 `MOBE_GUI_BACKEND_DRIVER=daemon` 后运行 `uv run mobe gui --port <隔离端口> --json`；**不传普通GUI的 `--gui-home`**，它会选静态资源路径。不能使用尚未实现的 `--with-dev-tools` / `--live-source`。完整环境与重启说明沿用 [开发指南](../guides/gui-dev-mode.md)，实际服务地址和固定SHA在验收时记录。
 
 此次不恢复已删除的Web auth/setup/live、reference产品入口或另一份登录流程；保留四步共享引导及现有原生生命周期。合并后正式启动、隔离浏览器/Pi与用户厂商认证需重新验证，原生安装包仍由打包线验收。
 
@@ -228,8 +228,8 @@ MethodSpec 是声明和准入依据，不是另一套业务实现。CLI 可能�
 这两种情况都必须核查，不能仅因 OpenAPI 没有名字，就断言后端业务不存在。
 前端不能调用 CLI、读写本地配置库，或继承宿主环境变量绕开此链。
 
-源入口：[GUI 装配](../../gui/src/app/capabilities.tsx)、[HTTP 分发](../../src/hyprial/shell/impl/request_http/server.py)、
-[注册表](../../src/hyprial/daemon/impl/request_catalog/registry.py)、[legacy router](../../src/hyprial/daemon/impl/ipc/router.py)。
+源入口：[GUI 装配](../../gui/src/app/capabilities.tsx)、[HTTP 分发](../../src/mobe/shell/impl/request_http/server.py)、
+[注册表](../../src/mobe/daemon/impl/request_catalog/registry.py)、[legacy router](../../src/mobe/daemon/impl/ipc/router.py)。
 
 ## 一、现有组件与读写逐项对应
 
@@ -249,8 +249,8 @@ MethodSpec 是声明和准入依据，不是另一套业务实现。CLI 可能�
 | 添加/更换时“测试” | 只有前端可选 `testKey` 端口；正式组合未提供 | 已批准待实现 `user.provider.test`，细节见第三节；mock 通过不代表真实测试 |
 | Auth 只读记录 | 共享 Auth 清单 UI、隔离 mock 与正式元数据读取已实现，97e7966 独立审核限定范围 PASS | 统一清单投影 `agent.provider.auth.list`，支持按 Agent 筛选，每条附状态；创建/导入即出现记录，不等启动才登记，不另增 status |
 
-共享 Key 库/handler 已有完整代码路径：[provider_keys](../../src/hyprial/daemon/impl/provider_keys/ipc.py)、
-[装配 context](../../src/hyprial/daemon/impl/provider_keys/context.py)。
+共享 Key 库/handler 已有完整代码路径：[provider_keys](../../src/mobe/daemon/impl/provider_keys/ipc.py)、
+[装配 context](../../src/mobe/daemon/impl/provider_keys/context.py)。
 此前隔离 HTTP 已返回 `PROVIDER_STORE_UNAVAILABLE`，见 KP-030 和下方启动组合；
 本机通过 daemon 环境继承、旧 secret set 或原生文件启动，不能证明这条共享 Key 通路完成。
 
@@ -283,15 +283,15 @@ U2 验证来源提交 `63db6c3d5916afb21fbda75c83923c238a33db8b`，发布保留�
 | 权限状态、已授权/缺失项 | `adapter scopes check` → `diagnose_scopes`；`scope_inventory` 已有投影 | `adapter.authorization.status` 已补 daemon/HTTP/GUI，独立审核 PASS；沿用能力 ID，不本地维护中文权限翻译；如展示原始 scope，消费诊断里的 matchedScope/anyOf |
 | 发起授权、刷新操作、取消 | `LarkAuthorizationService` 已有 `start/operation/cancel/status`，CLI 已有授权流程 | 已实现 `adapter.authorization.begin/operation/cancel`，独立审核 PASS；begin 复用 service.start，不重写平台授权逻辑 |
 | 同步平台身份 | CLI → `configured_identity_gateway` / `sync_identities`，写本地身份 store | 已实现 `adapter.identities.sync`（ad135057d 独立复核限定通过）；是写操作，部分错误不可显示完整成功 |
-| 读取同步结果列表、类型、采集状态、时间 | CLI `adapter identities list` → `open_identity_store` | 已实现 `adapter.identities.list`（ad135057d 独立复核限定通过）；沿用 kind/user-bot-app、standing、source、first/lastSeen、unionId/hyprialOwner；无绑定不能编造 owner |
-| 查询平台用户对应的 Hyprial 用户 | **`identity.resolve` 已有 HTTP**，unionId 或 adapter+openId | 已接平台身份表的用户行“查询绑定”，一次显式点击一次读取，无自动逐行查询；结果显示后端 user/kind，verified=false 单独显示仅出站绑定。未绑定/冲突/读取失败分别展示；不推断邮箱或 App 创建者，不新增方法 |
+| 读取同步结果列表、类型、采集状态、时间 | CLI `adapter identities list` → `open_identity_store` | 已实现 `adapter.identities.list`（ad135057d 独立复核限定通过）；沿用 kind/user-bot-app、standing、source、first/lastSeen、unionId/mobeOwner；无绑定不能编造 owner |
+| 查询平台用户对应的 mobe 用户 | **`identity.resolve` 已有 HTTP**，unionId 或 adapter+openId | 已接平台身份表的用户行“查询绑定”，一次显式点击一次读取，无自动逐行查询；结果显示后端 user/kind，verified=false 单独显示仅出站绑定。未绑定/冲突/读取失败分别展示；不推断邮箱或 App 创建者，不新增方法 |
 | 删除确认预览 / 删除 | CLI 先确认已停止 → **`management.adapter.remove`** → `remove_lark_gateway` → reload | 已有 legacy daemon 删除；补 `management.adapter.remove.preview`，原名 execute 只收 operationId，绑定目标版本和可信调用者；领域内预约、停止、删除事务、settlement 防止并发启动，不使用前端拼接预览代替协议 |
 | 企业微信、WhatsApp | 当前未接此流程 | 保持不可选，不扩成一套空后端 |
 
-关键实现：[CLI admin](../../src/hyprial/shell/impl/cli/commands/adapter/admin.py)、
-[CLI identities](../../src/hyprial/shell/impl/cli/commands/adapter/data.py)、
-[平台注册/删除/路由库](../../src/hyprial/daemon/impl/bootstrap/adapter_registration.py)、
-[授权服务](../../src/hyprial/daemon/impl/adapters/lark/credentials/authorization/service.py)。
+关键实现：[CLI admin](../../src/mobe/shell/impl/cli/commands/adapter/admin.py)、
+[CLI identities](../../src/mobe/shell/impl/cli/commands/adapter/data.py)、
+[平台注册/删除/路由库](../../src/mobe/daemon/impl/bootstrap/adapter_registration.py)、
+[授权服务](../../src/mobe/daemon/impl/adapters/lark/credentials/authorization/service.py)。
 
 旧台账中的 `adapter.remove`、`adapter.remove.preview` 不作为已确定的新方法继续排单：
 先复用 `management.adapter.remove`。如果以后统一重命名，必须是同一 handler 的迁移及旧消费者退场，不能双实现。
@@ -327,8 +327,8 @@ U2 验证来源提交 `63db6c3d5916afb21fbda75c83923c238a33db8b`，发布保留�
 | Pi 启动的工作目录信任确认 | 既有 `agent.start` 增加可选布尔 `approve`，同步 MethodSpec/OpenAPI/GeneratedClient/共享启动弹窗 | `true` 仅 Pi 且必须显式绝对 cwd，严格解析后保存规范路径；这是目录路径级信任，不是目录 inode/仓库内容身份锁；批准与 cwd 随 desired launch intent 保存，自动恢复继续使用，不是一启动即失效。`false` 前置拒绝且不被 stored --approve 覆盖；省略兼容原调用，false 不撤销旧批准；停止移除运行 desired intent，关闭自动恢复。页面每次打开/修改目录清除确认，未确认零请求；不写 create.harnessArgs，不新增 RPC，不绕过 Pi guard。真实 Chrome→Node→HTTP→daemon→Pi 启动、导航 Chat 已在隔离环境通过；模型及身份服务受控，厂商认证 UNKNOWN |
 | 创建后改 harness | 当前 UI 固定创建选择，单一展示 | 从本轮 TODO 移出；不为旧的“默认/运行 harness”双入口补 setter |
 
-原生导入实现：[provider_credential.py](../../src/hyprial/daemon/impl/application/actors/agents_admin/provider_credential.py)。
-删除实现入口：[registry_ops.py](../../src/hyprial/daemon/impl/application/actors/agents_admin/registry_ops.py)。
+原生导入实现：[provider_credential.py](../../src/mobe/daemon/impl/application/actors/agents_admin/provider_credential.py)。
+删除实现入口：[registry_ops.py](../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py)。
 `agent.config.rebind` 确实存在，但参数是 source/rollbackReceiptId/dryRun，处理配置树发布与回滚，
 **不是工作目录编辑**；`agent.migrate.*` 是 home 迁移，也不能直接拿来充当编辑 cwd。
 
@@ -336,15 +336,15 @@ U2 验证来源提交 `63db6c3d5916afb21fbda75c83923c238a33db8b`，发布保留�
 
 | 创建时 harness | 后端声明的 provider 范围 | 原生 Auth 导入 | 启动条件 / 真实链路限制 |
 |---|---|---|---|
-| Claude | anthropic / deepseek / hyprial | Claude `.credentials.json` | DeepSeek 转 Anthropic 接口；Hyprial 必须有 `vendor/model`；原生文件与显式 Key 同时出现会拒绝，不能当成自动切换 |
-| Codex | openai / deepseek / hyprial | Codex `auth.json` | DeepSeek 仅 `deepseek-flash`，使用 Responses；Hyprial 必须有 `vendor/model`；默认 file 凭据模式要求 agent-owned auth.json，仅注入 OPENAI_API_KEY 不等价于完成原生认证 |
-| Pi | Pi 已注册服务商（包含 kimi-coding / moonshotai 等）；hyprial 明确拒绝 | Pi 自己的 `auth.json` + `models-store.json` | 显式 provider/model 成对；选择校验器接受任意字符串，不代表 SDK 有目录项；GUI 自定义 endpoint 正式写入仍不可用 |
+| Claude | anthropic / deepseek / mobe | Claude `.credentials.json` | DeepSeek 转 Anthropic 接口；mobe 必须有 `vendor/model`；原生文件与显式 Key 同时出现会拒绝，不能当成自动切换 |
+| Codex | openai / deepseek / mobe | Codex `auth.json` | DeepSeek 仅 `deepseek-flash`，使用 Responses；mobe 必须有 `vendor/model`；默认 file 凭据模式要求 agent-owned auth.json，仅注入 OPENAI_API_KEY 不等价于完成原生认证 |
+| Pi | Pi 已注册服务商（包含 kimi-coding / moonshotai 等）；mobe 明确拒绝 | Pi 自己的 `auth.json` + `models-store.json` | 显式 provider/model 成对；选择校验器接受任意字符串，不代表 SDK 有目录项；GUI 自定义 endpoint 正式写入仍不可用 |
 
 这些是后端选择/文件规则，不代表 GUI 共享 Key 已跑通。Claude/Codex/Pi 仅导入自己的原生格式；
 Pi 的两个文件是一条 Auth 记录，不能将 Claude/Codex JSON 改文件名冒充 Pi。导入只检查文件集合、非空及安全落盘，
 厂商认证和模型响应要在实际运行中验证。`agent.provider.login.provider` 是 harness ID，`agent.start.provider` 是模型服务商 ID。
 
-当前 GUI 创建只写记录和凭据，然后进入配置：Hyprial Key 的 `vendor/model` 在启动前填写；
+当前 GUI 创建只写记录和凭据，然后进入配置：mobe Key 的 `vendor/model` 在启动前填写；
 Codex DeepSeek 只允许 `deepseek-flash`；Pi 显式 provider/model 成对。模型可停止后更换，启动失败也可能已经保存记录。
 Codex 共享 OpenAI Key 不会自动生成默认 file 模式所需的 auth.json，所以该选项不可用；自定义 endpoint 待链路补齐后仅面向 Pi。
 
@@ -369,19 +369,19 @@ Kimi/Moonshot 的真实模型回复仍须分别验收，不能按服务商字符
 | 首页任务数 | 当前正式 StartPage 没有 task summary adapter | `workflow.list`、`routine.list/status` 都已有 HTTP；先定义任务计数口径再投影，不能据此新增 task.summary |
 | Squire / 个人侍从 | 普通 Agent 创建/凭据/启动方法已有；旧 `management.squire.ensure` legacy 在场 | 当前快捷选择有前端 identity store；旧 management.squire.prepare 虽有 spec 文件但**未绑定进注册表**，且固定 Pi/DeepSeek。不能宣称已开放，也不新建 Squire 业务；引导复用普通 Agent 链，用户选择需单独接 UI |
 
-路由源：[CLI routes](../../src/hyprial/shell/impl/cli/commands/adapter/routes.py)。
+路由源：[CLI routes](../../src/mobe/shell/impl/cli/commands/adapter/routes.py)。
 GUI 操作：创建 Agent 后进入平台绑定 → 绑定一个接入 → 平台收到消息后点「读取候选」→
 填写路由名称、选择目标聊天，可勾选默认 → 保存路由。读取与写入独立请求；pin 为入站绑定，
 route 为命名外发目标，配置成功不代表平台在线或已经完成一次对话。共享 Key 的 T10 仍属本轮计划，
 不以 BLOCKED 条目代替其正式依赖核实与接线；未经验证不宣布包含 Key 的整段流程完成。
 聊天源：[connected-chat](../../gui/src/features/chat-channels/impl/connected-chat.ts)、
-[HTTP send 约束](../../src/hyprial/daemon/impl/request_catalog/message/send/specs.py)、
-[参与者历史读取](../../src/hyprial/daemon/impl/application/messaging/inbox_surface/history/__init__.py)。
+[HTTP send 约束](../../src/mobe/daemon/impl/request_catalog/message/send/specs.py)、
+[参与者历史读取](../../src/mobe/daemon/impl/application/messaging/inbox_surface/history/__init__.py)。
 GUI 只能读当前可信主体有权查看的历史；“像 TUI 一样完整”不能解释为无授权读取 Agent 全部 inbox。
 
 ### 前置登录、设备与状态读数
 
-当前点击路径：启动器打开 GUI → 用户设置 → 登录 Hyprial → 外部授权页注册或登录 →
+当前点击路径：启动器打开 GUI → 用户设置 → 登录 mobe → 外部授权页注册或登录 →
 返回 GUI → 设备 → 初始化当前设备（一次 initialize，daemon 内准备设备并初始化）。只有 authenticated、deviceReady、initialized、serving 均满足才读取设备详情。
 初始化和退出在原 GUI 窗口恢复；授权网站独立打开。未登录业务页显示登录入口，不读旧账号数据。
 
@@ -396,7 +396,7 @@ GUI 只能读当前可信主体有权查看的历史；“像 TUI 一样完整�
 | 升级迁移记录 | `upgrade.steps.status` | 迁移状态、次数、时间、旧文件/进程计数；旧进程数是系统进程扫描，非日志或当前 home 专属；扫描失败返回零不能证明无旧进程 |
 | 运行诊断 | `top.snapshot` | 观测时间、Agent/滞留收件人条目数，不等于健康数 |
 | 日志事件摘要 | `log.page` | 安全事件投影、每页 20 条、cursor/上下页；不含消息正文，不承诺全局时间排序 |
-| 主机列表 | `hosts` | 已有 HTTP，当前设备页不消费；是 Hyprial presence，不是纯 Tailscale 列表，也非所有读取都以加入组织为前提 |
+| 主机列表 | `hosts` | 已有 HTTP，当前设备页不消费；是 mobe presence，不是纯 Tailscale 列表，也非所有读取都以加入组织为前提 |
 
 正式适配入口：`features/account/impl/connected-account-actions.ts`、
 `features/settings/impl/device/device-actions.ts`、`read-adapters/`、`diagnostic/`、`logs/`；
@@ -437,7 +437,7 @@ GUI 只能读当前可信主体有权查看的历史；“像 TUI 一样完整�
 | `adapter.authorization.begin` | name、明确批准的能力、operationKey → operationId/URL | 已实现且独立PASS；复用 LarkAuthorizationService；必须显式包含三项必需能力，选填能力不会自动申请 |
 | `adapter.authorization.operation` | operationId 或 name（互斥）→ 状态/授权结果 | 已实现且独立PASS；按 name 恢复最近一次操作；无记录为 ADAPTER_OPERATION_NOT_FOUND |
 | `adapter.authorization.cancel` | operationId → 取消结果 | 已实现且独立PASS；停止等待并回收所持进程，不撤销平台已授予权限 |
-| `adapter.identities.sync` | name → bot/chats/chatsComplete/identitiesRecorded/errors | 已独立审核通过；复用 sync_identities；写入观测，保留已有绑定；不能新建 Hyprial 账号 |
+| `adapter.identities.sync` | name → bot/chats/chatsComplete/identitiesRecorded/errors | 已独立审核通过；复用 sync_identities；写入观测，保留已有绑定；不能新建 mobe 账号 |
 | `adapter.identities.list` | name → 类型/平台标识/展示名/unionId/已知归属/standing/source/时间 | 已独立审核通过；复用身份 store 的既有查询与字段投影 |
 | `adapter.routes.candidates` | name → candidates[{chatId,chatType}]，类型未知为 null | 独立限定 PASS；复用 observed_chats，只读当前接入的观测，不猜 chat ID、不吞数据库失败 |
 | `adapter.routes.list` | name → adapter{name,provider,appId,routes,defaultRoute,revision} | 独立限定 PASS；复用 list_gateway_routes，隐藏文件路径与 credentialRef；revision 为完整接入配置的摘要 |

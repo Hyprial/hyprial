@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app
 
 

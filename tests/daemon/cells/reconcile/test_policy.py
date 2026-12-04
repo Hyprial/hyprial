@@ -21,8 +21,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.reconcile import (
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.daemon.impl.cells.reconcile import (
     CellReconcileCoordinator,
     CellReconcileState,
     DictLocalMemberFacts,
@@ -34,7 +34,7 @@ from hyprial.daemon.impl.cells.reconcile import (
     ReconcileStepKind,
     plan_cell_reconcile,
 )
-from hyprial.daemon.impl.cells.reconcile.policy import (
+from mobe.daemon.impl.cells.reconcile.policy import (
     POLICY_HARNESSES,
     MemberLaunchPolicies,
     PolicyHandshakeError,
@@ -44,21 +44,21 @@ from hyprial.daemon.impl.cells.reconcile.policy import (
     resolve_member_policy,
     supports_policy,
 )
-from hyprial.daemon.impl.cells.structure import (
+from mobe.daemon.impl.cells.structure import (
     MEMBERS_POLICY_OVERLAP,
     MEMBERS_POLICY_TYPE,
     parse_structure,
 )
-from hyprial.daemon.impl.composition.cells.reconcile import AppMemberEffectPort
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents
-from hyprial.daemon.impl.composition.harness_ports import HarnessPortClient
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.capabilities import support
-from hyprial.daemon.impl.state_db import StateDatabase
-from hyprial.identity.impl.agents import Agent
+from mobe.daemon.impl.composition.cells.reconcile import AppMemberEffectPort
+from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
+from mobe.daemon.impl.composition.harness_ports import HarnessPortClient
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
+from mobe.daemon.impl.harnesses.capabilities import support
+from mobe.daemon.impl.state_db import StateDatabase
+from mobe.identity.impl.agents import Agent
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for
-from hyprial.kernel import (
+from mobe.kernel import (
     DECLARED_HARNESSES,
     Capability,
     HarnessLaunchSpec,
@@ -69,7 +69,7 @@ from tests.daemon.cells.actor.actor_support import wait_until
 
 WORKER_MODEL = (
     Path(__file__).resolve().parents[4]
-    / "src/hyprial/daemon/impl/harnesses/agent_sdk/authority_model.py"
+    / "src/mobe/daemon/impl/harnesses/agent_sdk/authority_model.py"
 )
 REFUSE_RULE = "Bash(refuse-ack:*)"
 
@@ -328,7 +328,7 @@ def test_isolated_worker_loads_the_policy_model_from_its_sibling_path() -> None:
         "import importlib.util, sys\n"
         "spec = importlib.util.spec_from_file_location('m', sys.argv[1])\n"
         "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
-        "assert not any(name.startswith('hyprial') for name in sys.modules)\n"
+        "assert not any(name.startswith('mobe') for name in sys.modules)\n"
         "print(m.policy_digest(harness='claude', headless=True, allow=['Read'], deny=[]))\n"
     )
     env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
@@ -455,20 +455,20 @@ def test_policy_apply_intent_carries_the_effective_spec_for_rollback() -> None:
 
 def test_policy_digest_is_order_independent_and_field_sensitive() -> None:
     first = policy_digest(
-        harness="claude", headless=True, allow=("Read", "Bash(hyprial:*)"), deny=("Bash(rm:*)",)
+        harness="claude", headless=True, allow=("Read", "Bash(mobe:*)"), deny=("Bash(rm:*)",)
     )
     reordered = policy_digest(
-        harness="claude", headless=True, allow=("Bash(hyprial:*)", "Read"), deny=("Bash(rm:*)",)
+        harness="claude", headless=True, allow=("Bash(mobe:*)", "Read"), deny=("Bash(rm:*)",)
     )
     assert first == reordered
     assert first != policy_digest(
         harness="claude", headless=True, allow=("Read",), deny=("Bash(rm:*)",)
     )
     assert first != policy_digest(
-        harness="claude", headless=False, allow=("Read", "Bash(hyprial:*)"), deny=("Bash(rm:*)",)
+        harness="claude", headless=False, allow=("Read", "Bash(mobe:*)"), deny=("Bash(rm:*)",)
     )
     assert first != policy_digest(
-        harness="pi", headless=True, allow=("Read", "Bash(hyprial:*)"), deny=("Bash(rm:*)",)
+        harness="pi", headless=True, allow=("Read", "Bash(mobe:*)"), deny=("Bash(rm:*)",)
     )
 
 

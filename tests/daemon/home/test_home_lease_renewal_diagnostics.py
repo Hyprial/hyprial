@@ -2,8 +2,8 @@
 
 import threading
 
-from hyprial.daemon.impl.configuration.home_guard import ActiveDaemonHeartbeat
-from hyprial.daemon.impl.configuration.home_lease_actor import HomeLeaseAuthority
+from mobe.daemon.impl.configuration.home_guard import ActiveDaemonHeartbeat
+from mobe.daemon.impl.configuration.home_lease_actor import HomeLeaseAuthority
 
 
 def test_stalled_file_renewal_reports_io_stage_at_original_fence(

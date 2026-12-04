@@ -8,9 +8,9 @@ import json
 import pytest
 from pathlib import Path
 
-from hyprial.daemon import daemon_catalog, daemon_openapi
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import export_openapi
+from mobe.daemon import daemon_catalog, daemon_openapi
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import export_openapi
 
 ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT = ROOT / "contract" / "daemon-request" / "openapi.json"
@@ -35,7 +35,7 @@ def test_export_is_independent_of_declaration_order() -> None:
 def test_isolated_onboarding_export_declares_thirteen_paths_with_phases_and_examples() -> None:
     """A1 fixes the isolated contract; generating the snapshot is the A1b mechanical commit."""
 
-    from hyprial.daemon.impl.request_catalog.onboarding import (
+    from mobe.daemon.impl.request_catalog.onboarding import (
         ONBOARDING_EXAMPLES,
         ONBOARDING_SPECS,
     )
@@ -45,17 +45,17 @@ def test_isolated_onboarding_export_declares_thirteen_paths_with_phases_and_exam
     assert set(document["paths"]) == expected
     assert len(document["paths"]) == 13
     for operation in document["paths"].values():
-        assert operation["post"]["x-hyprial-phase-caller"]
-        assert operation["post"]["x-hyprial-examples"]
+        assert operation["post"]["x-mobe-phase-caller"]
+        assert operation["post"]["x-mobe-examples"]
     # The isolated declaration must agree with how the registered production
     # registry projects these same thirteen methods.
     production = daemon_openapi()
     assert expected <= set(production["paths"])
     isolated_methods = {
-        entry["name"]: entry for entry in document["x-hyprial-methods"]
+        entry["name"]: entry for entry in document["x-mobe-methods"]
     }
     production_methods = {
-        entry["name"]: entry for entry in production["x-hyprial-methods"]
+        entry["name"]: entry for entry in production["x-mobe-methods"]
     }
     for name in isolated_methods:
         assert isolated_methods[name]["phaseCaller"] == production_methods[name]["phaseCaller"]
@@ -67,12 +67,12 @@ def test_paths_are_the_explicit_http_projection_only() -> None:
     document = daemon_openapi()
     assert document["openapi"] == "3.1.0"
     assert document["info"] == {
-        "title": "Hyprial daemon request contract",
+        "title": "mobe daemon request contract",
         "version": "1",
     }
     # Exact equality made every new http_exposed MethodSpec edit this test;
     # the invariant is that the listed routes are present, while the rest of
-    # the document (x-hyprial-methods) remains the full declaration catalog.
+    # the document (x-mobe-methods) remains the full declaration catalog.
     assert {
         "/daemon/request/agent.create",
         "/daemon/request/agent.home-census",
@@ -98,7 +98,7 @@ def test_paths_are_the_explicit_http_projection_only() -> None:
         "/daemon/request/conversations.history",
         "/daemon/request/conversations.list",
     } <= set(document["paths"])
-    methods = {entry["name"]: entry for entry in document["x-hyprial-methods"]}
+    methods = {entry["name"]: entry for entry in document["x-mobe-methods"]}
     assert set(methods) == set(METHOD_REGISTRY.names)
     assert "daemon.catalog" in methods
     assert methods["daemon.catalog"]["httpExposed"] is False
@@ -117,7 +117,7 @@ def test_paths_are_the_explicit_http_projection_only() -> None:
         "readiness": "inbox-service",
     }
     assert document["paths"]["/daemon/request/message.query"]["post"][
-        "x-hyprial-http-binding"
+        "x-mobe-http-binding"
     ]["identity"]["mode"] == "local-owner-user-selector"
     assert methods["conversations.list"]["idempotency"]["mode"] == "safe"
     assert methods["org.list"]["mutates"] is False
@@ -157,15 +157,15 @@ def test_the_five_agent_methods_carry_same_source_examples() -> None:
         "agent.provider.login",
         "agent.provider.logout",
     ):
-        operation = next(entry for entry in document["x-hyprial-methods"] if entry["name"] == method)
-        cases = operation["x-hyprial-examples"]
+        operation = next(entry for entry in document["x-mobe-methods"] if entry["name"] == method)
+        cases = operation["x-mobe-examples"]
         assert cases, method
         assert {case["kind"] for case in cases} & {"success"}, method
         assert {case["kind"] for case in cases} & {"invalid-params"}, method
         assert {case["kind"] for case in cases} & {
             "domain-error",
             "semantic-param-error",
-        } or operation.get("x-hyprial-example-gaps", {}).get("domainErrors"), method
+        } or operation.get("x-mobe-example-gaps", {}).get("domainErrors"), method
 
 
 def test_http_request_bodies_carry_media_type_examples() -> None:
@@ -235,7 +235,7 @@ def _snapshot_results(document: dict) -> list[dict]:
     operation = document["paths"]["/daemon/request/top.snapshot"]["post"]
     method = next(
         entry
-        for entry in document["x-hyprial-methods"]
+        for entry in document["x-mobe-methods"]
         if entry["name"] == "top.snapshot"
     )
     results = list(
@@ -245,14 +245,14 @@ def _snapshot_results(document: dict) -> list[dict]:
     )
     assert len(results) == 2
     for entry in (operation, method):
-        cases = {case["name"]: case for case in entry["x-hyprial-examples"]}
+        cases = {case["name"]: case for case in entry["x-mobe-examples"]}
         results.extend(cases[name]["result"] for name in ("empty-runtime", "no-actors"))
     inspect = next(
         entry
-        for entry in document["x-hyprial-methods"]
+        for entry in document["x-mobe-methods"]
         if entry["name"] == "top.inspect"
     )
-    inspect_cases = {case["name"]: case for case in inspect["x-hyprial-examples"]}
+    inspect_cases = {case["name"]: case for case in inspect["x-mobe-examples"]}
     results.extend(
         inspect_cases[name]["result"]
         for name in ("one-actor", "no-process-sample", "no-actors")
@@ -278,7 +278,7 @@ def _assert_no_runtime_metadata(document: dict) -> None:
         "adapter.status": ("properties", "adapter", "properties"),
         "adapter.stop": ("properties", "adapter", "oneOf", 0, "properties"),
     }
-    methods = {entry["name"]: entry for entry in document["x-hyprial-methods"]}
+    methods = {entry["name"]: entry for entry in document["x-mobe-methods"]}
     for name, path in pid_schema_paths.items():
         schemas = [
             methods[name]["resultSchema"],
@@ -288,12 +288,12 @@ def _assert_no_runtime_metadata(document: dict) -> None:
             for segment in path:
                 schema = schema[segment]
             assert schema.pop("pid") == {"minimum": 0, "type": "integer"}
-    for case in methods["top.inspect"]["x-hyprial-examples"]:
+    for case in methods["top.inspect"]["x-mobe-examples"]:
         if "pid" in case.get("params", {}):
             assert case["params"]["pid"] == 123
             case["params"].pop("pid")
     text = json.dumps(document, sort_keys=True)
-    for forbidden in ('"nowMs"', '"pid"', "HYPRIAL_HOME", "/Users/"):
+    for forbidden in ('"nowMs"', '"pid"', "MOBE_HOME", "/Users/"):
         if forbidden in text:
             raise AssertionError(f"runtime metadata outside fixed fixtures: {forbidden}")
     assert set(document) == {
@@ -302,9 +302,9 @@ def _assert_no_runtime_metadata(document: dict) -> None:
         "info",
         "paths",
         "components",
-        "x-hyprial-methods",
+        "x-mobe-methods",
     }
-    for entry in document["x-hyprial-methods"]:
+    for entry in document["x-mobe-methods"]:
         assert not {"epoch", "pid", "nowMs", "home", "socket"} & set(entry)
     for path in document["paths"].values():
         for operation in path.values():
@@ -340,7 +340,7 @@ def test_projection_rejects_nonfixture_runtime_values(
         ("pid", 4242),
         ("epoch", "epoch-example"),
         ("path", "/Users/private"),
-        ("config", "HYPRIAL_HOME"),
+        ("config", "MOBE_HOME"),
     ],
 )
 def test_projection_rejects_runtime_fields_outside_exact_fixture_locations(

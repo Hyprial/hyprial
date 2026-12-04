@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import TransientDaemonError
+from mobe.kernel.impl.contracts.daemon.ipc_errors import TransientDaemonError
 
 import sys
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import (
     IsolatedDaemon,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     teardown_guard,
 )
 
@@ -100,16 +100,16 @@ def ack(daemon: IsolatedDaemon, actor: str, session_ref: str, message_id: str) -
 
 
 def main() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     endpoint = free_tcp_endpoint()
-    with tempfile.TemporaryDirectory(prefix="hyprial-regfix-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="mobe-regfix-") as temporary:
         root = Path(temporary)
         left = IsolatedDaemon(executable, root / "left", "regfix-left", listen=endpoint)
         right = IsolatedDaemon(
             executable, root / "right", "regfix-right", connect=endpoint
         )
-        left.env["HYPRIAL_OWNER"] = OWNER
-        right.env["HYPRIAL_OWNER"] = OWNER
+        left.env["MOBE_OWNER"] = OWNER
+        right.env["MOBE_OWNER"] = OWNER
         with teardown_guard(right.stop, left.stop):
             left.start()
             right.start()

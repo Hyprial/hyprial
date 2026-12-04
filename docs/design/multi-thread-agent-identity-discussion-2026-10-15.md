@@ -6,7 +6,7 @@
 
 ## 问题
 
-当前 hyprial 的 agent 不能稳定区分消息的来源(单聊、群聊、agent-to-agent)。
+当前 mobe 的 agent 不能稳定区分消息的来源(单聊、群聊、agent-to-agent)。
 
 实测样本:一个 agent 通过 `route:hq-adjutant-feishu:allen-dm` 发消息,落点是 all-member 群。路由名与落点不一致,发送方没有任何一栏能看出。
 
@@ -30,7 +30,7 @@
 
 ### 3. 产品已有"身份 ≠ 运行时"抽象
 
-`hyprial agent --help`:"an identity plus its configuration; the harness it runs on is a runtime binding, not part of the agent"。
+`mobe agent --help`:"an identity plus its configuration; the harness it runs on is a runtime binding, not part of the agent"。
 
 ## hq-adjutant 的判断
 

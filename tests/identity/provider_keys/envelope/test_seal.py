@@ -6,8 +6,8 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import pytest
 
-from hyprial.identity import UserKey
-from hyprial.kernel import ipc_errors
+from mobe.identity import UserKey
+from mobe.kernel import ipc_errors
 
 from vectors import envelope_vector
 
@@ -65,8 +65,8 @@ def test_reseal_increments_version_and_old_dek_cannot_decrypt(core, vector, mate
 
 
 def test_no_production_signer_activation(core):
-    assert "hyprial/provider-key/envelope/v1" not in UserKey.PURPOSES
-    assert "hyprial/provider-key/grant/v1" not in UserKey.PURPOSES
+    assert "mobe/provider-key/envelope/v1" not in UserKey.PURPOSES
+    assert "mobe/provider-key/grant/v1" not in UserKey.PURPOSES
     for name in ("StoragePort", "OwnerKeyPort", "RecipientPort"):
         assert getattr(core, name)
 

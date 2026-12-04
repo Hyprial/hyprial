@@ -17,9 +17,9 @@ from collections.abc import Callable
 
 import pytest
 
-from hyprial.daemon.impl.api import classify_harness_failure, harness_failure_is_permanent
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import EnqueueTurnCommand, TurnDeliveryProjection
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import (
+from mobe.daemon.impl.api import classify_harness_failure, harness_failure_is_permanent
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import EnqueueTurnCommand, TurnDeliveryProjection
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import (
     _TERMINAL_PROVIDER_ERROR_MARKERS,
     TurnRuntime,
     provider_failure_is_terminal,

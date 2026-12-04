@@ -10,28 +10,28 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.agy.acp_client import (
+from mobe.daemon.impl.harnesses.agy.acp_client import (
     AgyAcpClient,
     AgySessionNotFoundError,
 )
-from hyprial.daemon.impl.harnesses.agy.projection import (
-    allowed_harness_bridge_tool_names,
+from mobe.daemon.impl.harnesses.agy.projection import (
+    allowed_mobe_tool_names,
     select_permission_option,
     worker_channel_to_acp_mcp_server,
 )
-from hyprial.daemon.impl.harnesses.agy.protocol import (
+from mobe.daemon.impl.harnesses.agy.protocol import (
     AgyStartPreconditionError,
     AgyTurnOutcome,
 )
-from hyprial.daemon.impl.harnesses.streaming.protocol import ProgressObservation
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.daemon.impl.inbox.tracking.progress import (
+from mobe.daemon.impl.harnesses.streaming.protocol import ProgressObservation
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.daemon.impl.inbox.tracking.progress import (
     PHASE_MESSAGE_SEGMENT,
     PHASE_THINKING,
     PHASE_TOOL_CALL,
     PHASE_TOOL_RESULT,
 )
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.daemon.harnesses.agy.conftest import (
     agy_spec,
     fake_acp_command,
@@ -40,14 +40,14 @@ from tests.daemon.harnesses.agy.conftest import (
 
 
 def _channel(tmp_path: Path):
-    home = tmp_path / "hyprial-home"
-    state = tmp_path / "hyprial-state"
+    home = tmp_path / "mobe-home"
+    state = tmp_path / "mobe-state"
     home.mkdir(parents=True, exist_ok=True)
     state.mkdir(parents=True, exist_ok=True)
     return build_worker_channel(
         actor="agent:op:node-1:agy-worker",
         session_ref="worker-sess-1",
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=state,
         python_executable=sys.executable,
     )
@@ -56,13 +56,13 @@ def _channel(tmp_path: Path):
 def test_worker_channel_to_acp_mcp_server_converts_env_dict(tmp_path: Path) -> None:
     channel = _channel(tmp_path)
     converted = worker_channel_to_acp_mcp_server(channel)
-    assert converted["name"] == "harness-bridge"
+    assert converted["name"] == "mobe"
     assert "type" not in converted
     assert converted["command"] == sys.executable
     assert isinstance(converted["env"], list)
     env_map = {item["name"]: item["value"] for item in converted["env"]}
-    assert env_map["HYPRIAL_WORKER_SESSION_REF"] == "worker-sess-1"
-    assert env_map["HYPRIAL_HOME"] == str(tmp_path / "hyprial-home")
+    assert env_map["MOBE_WORKER_SESSION_REF"] == "worker-sess-1"
+    assert env_map["MOBE_HOME"] == str(tmp_path / "mobe-home")
 
 
 @pytest.mark.anyio
@@ -117,7 +117,7 @@ async def test_handshake_gemini_dir_api_key_auth_and_turn_observations(tmp_path:
     assert methods.index("authenticate") < methods.index("session/new")
     new_payload = next(e["payload"] for e in events if e["event"] == "session/new")
     assert new_payload["_meta"]["antigravity"]["systemPrompt"]["append"]
-    assert new_payload["mcpServers"][0]["name"] == "harness-bridge"
+    assert new_payload["mcpServers"][0]["name"] == "mobe"
     config_calls = [e["payload"] for e in events if e["event"] == "session/set_config_option"]
     assert [(c["configId"], c["value"]) for c in config_calls] == [
         ("model", "gemini-3.8-flash"),
@@ -151,7 +151,7 @@ async def test_resume_reapplies_config_and_injects_mcp_and_system_prompt(tmp_pat
     assert any(isinstance(i, AgyTurnOutcome) and i.result == "echo:after resume" for i in items)
     events = read_fake_log(log_path)
     resume_payload = next(e["payload"] for e in events if e["event"] == "session/resume")
-    assert resume_payload["mcpServers"][0]["name"] == "harness-bridge"
+    assert resume_payload["mcpServers"][0]["name"] == "mobe"
     assert resume_payload["_meta"]["antigravity"]["systemPrompt"]["append"]
     config_calls = [e["payload"] for e in events if e["event"] == "session/set_config_option"]
     assert [(c["configId"], c["value"]) for c in config_calls] == [
@@ -272,14 +272,14 @@ async def test_permission_preserves_id_types_and_enforces_mcp_policy(
 
     noncanonical = select_permission_option(
         {
-            "toolCall": {"name": "mcp__harness-bridge__harness_read"},
+            "toolCall": {"name": "mcp__mobe__harness_read"},
             "options": [
                 {"optionId": "allow", "kind": "allow_once"},
                 {"optionId": "deny", "kind": "reject_once"},
             ],
         },
         allow_all=False,
-        allowed_mcp_tools=allowed_harness_bridge_tool_names(channel),
+        allowed_mcp_tools=allowed_mobe_tool_names(channel),
     )
     assert noncanonical["outcome"] == {"outcome": "selected", "optionId": "deny"}
 
@@ -411,11 +411,11 @@ async def _collect_all(ait):
 @pytest.mark.anyio
 async def test_real_agent_channel_mcp_server_discover_and_whoami(tmp_path: Path) -> None:
     import threading
-    from hyprial.kernel import listen_local_ipc
+    from mobe.kernel import listen_local_ipc
 
-    with tempfile.TemporaryDirectory(prefix="agy-mcp-", dir=hyprial_test_tmp_root()) as raw_sock_dir:
+    with tempfile.TemporaryDirectory(prefix="agy-mcp-", dir=mobe_test_tmp_root()) as raw_sock_dir:
         sock_dir = Path(raw_sock_dir)
-        home_dir = tmp_path / "hyprial-home"
+        home_dir = tmp_path / "mobe-home"
         home_dir.mkdir(parents=True, exist_ok=True)
         actor = "agent:op:node-1:agy-worker"
         session_ref = "worker-sess-real-1"
@@ -454,7 +454,7 @@ async def test_real_agent_channel_mcp_server_discover_and_whoami(tmp_path: Path)
             channel = build_worker_channel(
                 actor=actor,
                 session_ref=session_ref,
-                hyprial_home=home_dir,
+                mobe_home=home_dir,
                 state_dir=sock_dir,
                 python_executable=sys.executable,
             )

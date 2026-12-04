@@ -18,7 +18,7 @@ from pathlib import Path
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import ROOT, hyprial_executable, short_temp_root
+from _daemon_runner import ROOT, mobe_executable, short_temp_root
 from _runner_shared.ps import ps_from_env
 from _deepseek import (
     MODEL as DEEPSEEK_MODEL,
@@ -29,13 +29,13 @@ from _deepseek import (
 )
 
 sys.path.insert(0, str(ROOT / "src"))
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerProcess
+from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.codex.client import CodexAppServerProcess
 
 
 CODEX = Path(
-    os.environ.get("HYPRIAL_CODEX_BIN")
+    os.environ.get("MOBE_CODEX_BIN")
     or shutil.which("codex")
     or "codex"
 )
@@ -55,10 +55,10 @@ def cli(executable: Path, env: dict[str, str], *args: str) -> dict[str, object]:
         timeout=45, check=False,
     )
     if completed.returncode != 0:
-        raise AssertionError(f"hyprial {' '.join(args)} failed: {completed.stderr[-1000:]}")
+        raise AssertionError(f"mobe {' '.join(args)} failed: {completed.stderr[-1000:]}")
     value = json.loads(completed.stdout)
     if not isinstance(value, dict):
-        raise AssertionError("hyprial CLI returned a non-object")
+        raise AssertionError("mobe CLI returned a non-object")
     return value
 
 
@@ -108,7 +108,7 @@ def descendants(parent: int) -> list[tuple[int, str]]:
 
 
 def main() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     version = subprocess.run(
         [str(CODEX), "--version"], text=True, capture_output=True, timeout=10, check=False
     ).stdout.strip()
@@ -127,17 +127,17 @@ def main() -> int:
     # A short root keeps state/daemon.sock under the AF_UNIX limit even after
     # macOS resolves /var/folders/... to /private/var/folders/....
     with tempfile.TemporaryDirectory(
-        prefix="hyprial-codex-as-", dir=short_temp_root()
+        prefix="mobe-codex-as-", dir=short_temp_root()
     ) as temporary:
         root = Path(temporary)
-        # Only `hyprial init` creates a home in the product; the runner creates
+        # Only `mobe init` creates a home in the product; the runner creates
         # its disposable home explicitly, like a fixture.
         (root / "home").mkdir(mode=0o700)
         env = dict(os.environ)
         env.update(
-            HYPRIAL_HOME=str(root / "home"), HARNESS_STATE_DIR=str(root / "state"),
-            HYPRIAL_NODE_ID="codex-app-server-e2e",
-            HYPRIAL_NETWORK_ISOLATED="1",
+            MOBE_HOME=str(root / "home"), HARNESS_STATE_DIR=str(root / "state"),
+            MOBE_NODE_ID="codex-app-server-e2e",
+            MOBE_NETWORK_ISOLATED="1",
         )
         env.update(provider_environment)
         env.pop("HARNESS_SOCKET_PATH", None)
@@ -171,15 +171,15 @@ def main() -> int:
                 isinstance(item, dict) and item.get("id") == "codex:codex-real"
                 and item.get("running") is True for item in connectors
             ):
-                raise AssertionError("hyprial agent start did not register a ready Codex actor")
+                raise AssertionError("mobe agent start did not register a ready Codex actor")
             result("PASS", "a.start-register", "managed default is ready app-server")
 
             conversation = f"codex-e2e-{time.time_ns()}"
             sent = cli(
                 executable, env, "message", "send", "--from", DRIVER,
                 "--to", "codex-real", "--conversation", conversation,
-                "--summary", "Reply exactly HYPRIAL_CODEX_DAEMON_OK.",
-                "Reply exactly HYPRIAL_CODEX_DAEMON_OK.", "--json",
+                "--summary", "Reply exactly MOBE_CODEX_DAEMON_OK.",
+                "Reply exactly MOBE_CODEX_DAEMON_OK.", "--json",
             )
             request_id = sent.get("messageId")
             deadline = time.monotonic() + 180

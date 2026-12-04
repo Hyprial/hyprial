@@ -7,6 +7,12 @@ assertions: while the threads package exists, every frozen literal in
 test_frozen_keys must also be the direct derivation's answer, and the two
 derivations must agree on every input.  Delete the equivalence asserts with
 the threads package (plan T1c).
+
+Decision (2026-12-03, product rename): the seed tag holds the product name
+and changed with it (owner ruling: the derivation seeds follow the rename as a
+breaking migration, R2).  The literal on the seed test is the same thread id
+as ``T_ALPHA_BETA`` in test_frozen_keys and was recorded again with it; the
+seed framing itself is unchanged except for the tag.
 """
 
 from __future__ import annotations
@@ -16,8 +22,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.conversations import conversation_cell_id
-from hyprial.daemon.impl.conversations.keys import (
+from mobe.daemon.impl.conversations import conversation_cell_id
+from mobe.daemon.impl.conversations.keys import (
     DIRECT_KINDS,
     DIRECT_SEED_TAG,
     DirectEndpoint,
@@ -25,7 +31,7 @@ from hyprial.daemon.impl.conversations.keys import (
     direct_key,
     direct_seed,
 )
-from hyprial.kernel import is_thread_id_segment, mint_thread_id
+from mobe.kernel import is_thread_id_segment, mint_thread_id
 from tests.daemon.conversations.keys.test_frozen_keys import (
     ADAPTER3,
     ADAPTER4,
@@ -43,7 +49,7 @@ from tests.daemon.conversations.keys.test_frozen_keys import (
     USER_OP,
 )
 
-IMPL = Path(__file__).resolve().parents[4] / "src/hyprial/daemon/impl"
+IMPL = Path(__file__).resolve().parents[4] / "src/mobe/daemon/impl"
 
 
 def test_kinds_are_the_three_phase_a_kinds() -> None:
@@ -101,8 +107,8 @@ def test_internal_and_system_actors_have_no_key() -> None:
 def test_the_seed_and_tag_are_the_frozen_bytes() -> None:
     key = direct_key(ALPHA, BETA)
     assert key is not None
-    assert DIRECT_SEED_TAG == b"hyprial-thread-v1\0"
-    assert key.id == mint_thread_id(direct_seed(key)) == "t.36d3esmiwzmpa5t65pgokfc5zy"
+    assert DIRECT_SEED_TAG == b"mobe-thread-v1\0"
+    assert key.id == mint_thread_id(direct_seed(key)) == "t.bbrjp4wpov6cdsylxz2q2gnboq"
 
 
 def test_keys_module_is_pure() -> None:
@@ -113,9 +119,9 @@ def test_keys_module_is_pure() -> None:
             names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
             names.add(node.module)
-    assert {name for name in names if name.startswith("hyprial.")} <= {
-        "hyprial.kernel",
-        *{f"hyprial.kernel.{name.split('.')[-1]}" for name in names},
+    assert {name for name in names if name.startswith("mobe.")} <= {
+        "mobe.kernel",
+        *{f"mobe.kernel.{name.split('.')[-1]}" for name in names},
     }
 
 

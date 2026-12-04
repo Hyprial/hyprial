@@ -16,12 +16,12 @@ I6-4（`agent.cell.get` / `agent.cell.update` 公开、pins 与 authority 公开
 
 | 退役（本版本删除） | 替换 |
 |---|---|
-| `adapter.pin` / `adapter.unpin`（IPC 与 CLI `hyprial adapter pin|unpin`） | `hyprial agent cell apply <agent> --expected-revision N --file CELL.json`（给目标 agent 的 cell 增加/移除 adapter 成员） |
-| `adapter.pins`（IPC，含 GUI 读取） | `adapter.list` 的 `agent` 字段（由 cell 路由索引解析）与 `hyprial agent cell show <agent>` |
-| `authority.set` / `authority.get` / `authority.list`（IPC 与 CLI `hyprial agent authority …`） | cell 文档每 harness 成员的 `allow` / `deny`（I6-5 才接入应用循环，见第 4 节） |
+| `adapter.pin` / `adapter.unpin`（IPC 与 CLI `mobe adapter pin|unpin`） | `mobe agent cell apply <agent> --expected-revision N --file CELL.json`（给目标 agent 的 cell 增加/移除 adapter 成员） |
+| `adapter.pins`（IPC，含 GUI 读取） | `adapter.list` 的 `agent` 字段（由 cell 路由索引解析）与 `mobe agent cell show <agent>` |
+| `authority.set` / `authority.get` / `authority.list`（IPC 与 CLI `mobe agent authority …`） | cell 文档每 harness 成员的 `allow` / `deny`（I6-5 才接入应用循环，见第 4 节） |
 | identity `pins` 表（`state/agents.sqlite3`）与 pin 命令、removal pin custody | 不再读取；可手工 `DROP TABLE pins`（第 5 节） |
 | 旧 desired-state `channelPins` staging 的启动迁移 | 该键被忽略，保存时不再写回（第 7 节） |
-| agent 记录与 `agent.list` / `ps` 行里的 `pinnedAdapters` | `hyprial agent cell show <agent>` 与 `adapter.list` |
+| agent 记录与 `agent.list` / `ps` 行里的 `pinnedAdapters` | `mobe agent cell show <agent>` 与 `adapter.list` |
 | `agent.destroy.preview` 的 `pinnedAdapters`、`agent.destroy` 的 `unpinnedAdapters` | `adapterBindings` / `unboundAdapters`（同样来自 cell 文档） |
 
 旧脚本里的退役调用会失败：CLI 报 `No such command`，daemon 答
@@ -31,19 +31,19 @@ I6-4（`agent.cell.get` / `agent.cell.update` 公开、pins 与 authority 公开
 
 在**升级之前**（旧版本仍在运行时）执行，并把输出保存到安全位置：
 
-1. 导出 pins：`hyprial adapter list --json`（`agent` 字段即 adapter → agent
+1. 导出 pins：`mobe adapter list --json`（`agent` 字段即 adapter → agent
    绑定），或对每个 adapter 记录 `adapter.pins` 的内容。
-2. 导出 AuthoritySet：`hyprial agent authority list --json`（或读
+2. 导出 AuthoritySet：`mobe agent authority list --json`（或读
    `state/authority-set/*.jsonl`），按 target 记录最新 APPLIED 的
    allow/deny 与 version。
-3. 记录每个受影响 agent 的名字与 URI（`hyprial agent list --json`）。
+3. 记录每个受影响 agent 的名字与 URI（`mobe agent list --json`）。
 
 ## 3. 升级后：用 cell 文档重建
 
 先确认目标 agent 的 cell 现状：
 
 ```bash
-hyprial agent cell show <agent> --json
+mobe agent cell show <agent> --json
 ```
 
 记下返回的 `revision`（例如 7），写一个完整片段文件 `CELL.json`
@@ -68,7 +68,7 @@ hyprial agent cell show <agent> --json
 应用（CAS：`expectedRevision` 必须等于上一步读到的 revision）：
 
 ```bash
-hyprial agent cell apply <agent> --expected-revision 7 --file CELL.json
+mobe agent cell apply <agent> --expected-revision 7 --file CELL.json
 ```
 
 - **adapter 绑定**：为每个旧 pin 建一个 `role: "adapter"` 的成员，其
@@ -114,10 +114,10 @@ I6-4 只删除公开的 `authority.*` 写/读面；独立的 `authority_service`
   `agent.cell.update`（CAS），冲突时提示重读；不再调用 `adapter.pin(s)`。
 - GUI「平台接入」删除确认：显示 `boundAgent`（来自 cell 路由），删除
   只移除本机配置，**保留** Agent 与其 cell 绑定。
-- 新 CLI：`hyprial agent cell show <agent>` 与
-  `hyprial agent cell apply <agent> --expected-revision N --file CELL.json`。
-- Lark 聊天的 `/hyprial agents pin|unpin`：只读显示当前绑定，并指向
-  `hyprial agent cell show/apply`；聊天内改绑仍不支持。
+- 新 CLI：`mobe agent cell show <agent>` 与
+  `mobe agent cell apply <agent> --expected-revision N --file CELL.json`。
+- Lark 聊天的 `/mobe agents pin|unpin`：只读显示当前绑定，并指向
+  `mobe agent cell show/apply`；聊天内改绑仍不支持。
 
 ## 7. F1b：删除 `channel_pins` 存储（保留旧表，无自动迁移）
 
@@ -129,7 +129,7 @@ I6-4 只删除公开的 `authority.*` 写/读面；独立的 `authority_service`
 - 回滚到紧邻的上一版本（仍是 adapter 模型、schema 3）：该版本仍读取
   `channel_pins` 表，读到的是升级时遗留、此后不再更新的旧行；表不存在
   时它会先建空表，读到空集合。回滚前先按旧版本的方式核对或重新固定。
-- 经 `hyprial adapter downgrade-state` 回退到 schema 2 的 adapter 模型
+- 经 `mobe adapter downgrade-state` 回退到 schema 2 的 adapter 模型
   之前版本：该版本加载 desired-state 时直接查询 `channel_pins`，**不会**
   建表；表不存在则启动失败（`no such table: channel_pins`）。以下两种
   数据库没有这张表：由新版本首次从旧 `.v1` JSON 迁移出的数据库，以及
@@ -137,7 +137,7 @@ I6-4 只删除公开的 `authority.*` 写/读面；独立的 `authority_service`
   启动旧版本之前，在 daemon 停止时确保表存在（先备份数据库文件）：
 
   ```sh
-  sqlite3 "<HYPRIAL_HOME>/state/lifecycle-operations.sqlite3" "CREATE TABLE IF NOT EXISTS channel_pins (channel TEXT PRIMARY KEY, agent TEXT NOT NULL);"
+  sqlite3 "<MOBE_HOME>/state/lifecycle-operations.sqlite3" "CREATE TABLE IF NOT EXISTS channel_pins (channel TEXT PRIMARY KEY, agent TEXT NOT NULL);"
   ```
 
 - `downgrade-state` 重建的 schema 2 文档不含 `channelPins`：从 `.v1`
@@ -173,7 +173,7 @@ I6-4 只删除公开的 `authority.*` 写/读面；独立的 `authority_service`
     不确认、保持待处理，不写入 outbox；收件人为 `channel:` 的发送按未知地址拒绝
     （`UNSUPPORTED_TARGET`），未指定生命周期时按 online-only 处理。
   - outbox：收件人为 `channel:lark:<adapter>` 的旧排队行成为不可投递行，
-    `hyprial message outbox prune` 会把它们移入死信（可先加 `--dry-run` 查看）。
+    `mobe message outbox prune` 会把它们移入死信（可先加 `--dry-run` 查看）。
   - 展示：没有来源记录的 `channel:` 发件人的 `origin.via` 显示为
     `daemon`（原为 `adapter`），告警受众判为 `agent`（原为 `human`）。
 - 升级前若要保留关联：先处理完待回复的 Lark 旧消息、清空发往 `channel:`
@@ -187,11 +187,11 @@ I6-4 只删除公开的 `authority.*` 写/读面；独立的 `authority_service`
   （各为该 harness 自己的规则字符串列表，原样传给 launch）。不写这两个键即
   「未声明策略」，代码不再补默认值。`claude` 成员两个键都没有时，agent cell
   registrar 把 `managed-worker` 模板规则写入文档一次（成员 harness 已知时，
-  以及 `hyprial agent start` 启动前）；已声明任一键的成员不会被改写，其他
+  以及 `mobe agent start` 启动前）；已声明任一键的成员不会被改写，其他
   harness 的成员不写入。
-- 每一次启动（`hyprial agent start`、daemon 重启后的恢复、崩溃重启）都只从
+- 每一次启动（`mobe agent start`、daemon 重启后的恢复、崩溃重启）都只从
   cell 文档取策略：先用 reconcile 已发布的策略，否则读本机 cell 缓存中的文档
-  （只读，不访问 OrgFS）。文档没有可用策略时 worker 只带 harness-bridge
+  （只读，不访问 OrgFS）。文档没有可用策略时 worker 只带 mobe
   工具，并记录 `cell.member_policy_unavailable`。
 - 修订只改变策略时，reconcile 对该成员执行 `cell.member.policy.apply`：停止、
   按新策略启动、校验 worker ready 帧回执的 digest 与版本（cell revision）。
@@ -202,17 +202,17 @@ I6-4 只删除公开的 `authority.*` 写/读面；独立的 `authority_service`
   `members-policy-type` / `members-policy-overlap`），继续沿用上一个有效修订。
 - 当前只有 `claude` 有策略映射；其他 harness 成员声明策略时该成员失败、
   cell 为 `degraded`，不会静默忽略。
-- 独立 authority 应用循环不再随 daemon 启动；`HYPRIAL_AUTHORITY_SUPERVISOR`、
-  `HYPRIAL_AUTHORITY_STORE`、`HYPRIAL_AUTHORITY_AUDIT` 不再起作用。
+- 独立 authority 应用循环不再随 daemon 启动；`MOBE_AUTHORITY_SUPERVISOR`、
+  `MOBE_AUTHORITY_STORE`、`MOBE_AUTHORITY_AUDIT` 不再起作用。
   `state/authority-set/` 与 `<daemon state>/authority/` 下的 JSONL 不再被读取，
   可在确认第 3 节重建完成后手工归档或删除。升级前仍未应用的 authority 任务
   不会再被执行，请改写进 cell 文档。
 - 升级后第一次启动 daemon 时，若 cell runtime 尚未组合，恢复启动的 `claude`
-  worker 读到的是尚未写入模板规则的文档，只带 harness-bridge 工具、不能执行
-  `hyprial` CLI。对该 agent 执行一次 `hyprial agent stop` 再
-  `hyprial agent start`（启动前会写入模板规则），或用
-  `hyprial agent cell apply` 显式写入 `allow` / `deny`。只写 `deny` 时
-  `allowedTools` 为空：请同时声明需要的 `allow`（含 `mcp__harness-bridge__*`）。
+  worker 读到的是尚未写入模板规则的文档，只带 mobe 工具、不能执行
+  `mobe` CLI。对该 agent 执行一次 `mobe agent stop` 再
+  `mobe agent start`（启动前会写入模板规则），或用
+  `mobe agent cell apply` 显式写入 `allow` / `deny`。只写 `deny` 时
+  `allowedTools` 为空：请同时声明需要的 `allow`（含 `mcp__mobe__*`）。
 
 
 ## 10. I6-5b：独立 AuthoritySet 存储与审计删除
@@ -232,16 +232,16 @@ I6-4 只删除公开的 `authority.*` 写/读面；独立的 `authority_service`
   每条事件带 `cell`、`agent`、`member`、`harness`、`revision`（即策略版本）、
   `policyDigest` 与 `previousPolicyDigest`。reconcile 接管一个已确认该策略
   的运行中 harness 时记 `cell.member_policy_applied`（`action=adopt`）。
-- 一个 agent 只有一个 harness：`hyprial agent start` 启动的 `<harness>:<agent 名>`。
+- 一个 agent 只有一个 harness：`mobe agent start` 启动的 `<harness>:<agent 名>`。
   策略或配置变化时 reconcile 停止并重启这同一个 harness（续用已记录的会话），
   不会再以 agent URI 另起第二个。会话无法续用时什么都不停止：旧策略继续运行，
   cell 为 `degraded`。文档里的 `kind` 与正在运行的 harness 不同会在停止任何东西之前被拒绝，
   agent 继续运行、cell 为 `degraded`，直到文档改回；切换请用
-  `hyprial agent start --harness`。新配置失败（策略未确认、`model` 变更起不来）时，
+  `mobe agent start --harness`。新配置失败（策略未确认、`model` 变更起不来）时，
   reconcile 以失败前运行的配置与策略重新拉起同一个 harness，成员不再接新工作、cell 为
   `degraded`。重启时不删除 desired-state 行，daemon 在停与启之间被杀，下次启动会恢复该
   agent；重拉也失败时 agent 停下、成员为 `failed`，直到下次启动、改变其配置的修订或
-  `hyprial agent start`（KP-131）。这样保留下来的成员在其配置未变的后续修订中仍为
+  `mobe agent start`（KP-131）。这样保留下来的成员在其配置未变的后续修订中仍为
   `degraded`，直到它确认文档规则。这次重拉不钉住任何策略，之后的
-  `hyprial agent stop` + `hyprial agent start` 会重新读取文档规则，reconcile 检查该次启动的确认后才恢复接收工作。这偏离了裁决 §12.1.3「审计保留」：
+  `mobe agent stop` + `mobe agent start` 会重新读取文档规则，reconcile 检查该次启动的确认后才恢复接收工作。这偏离了裁决 §12.1.3「审计保留」：
   owner 批准（Q0-e）以 cell 可观测事件取代独立审计存储。

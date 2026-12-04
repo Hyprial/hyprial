@@ -34,10 +34,10 @@ the same observation.
 
 Why we do not grep for a method name
 ------------------------------------
-The obvious observable -- grep the hyprial logs for a refusal string -- was tried
+The obvious observable -- grep the mobe logs for a refusal string -- was tried
 and is wrong twice over. That string lives only in the `execCommandApproval` /
 `applyPatchApproval` branches, and codex has no MCP-specific approval method at
-all; MCP tool approval appears to travel by MCP *elicitation*, which hyprial does
+all; MCP tool approval appears to travel by MCP *elicitation*, which mobe does
 not handle anywhere. Guessing the name right requires being right twice (the
 name, then the semantics of the reply).
 
@@ -64,9 +64,9 @@ printed evidence against docs/notes/e2e-controlled-codex-line-2026-08-31.md §7.
 
 ⚠️ Two surfaces, not one
 ------------------------
-Only the hyprial side is captured here. Codex's own refusal sentence does not appear
-on any hyprial surface -- `contract/e2e/README.md:131` says so explicitly,
-and grepping the hyprial side for it is what cost three days. For arm 2, also read
+Only the mobe side is captured here. Codex's own refusal sentence does not appear
+on any mobe surface -- `contract/e2e/README.md:131` says so explicitly,
+and grepping the mobe side for it is what cost three days. For arm 2, also read
 the rollout under the run-scoped CODEX_HOME this probe creates. ⛔ Do not read
 `~/.codex/sessions`: that is the developer's own directory, and it will be full
 of unrelated content that looks like content.
@@ -96,13 +96,13 @@ from _deepseek import (
 )
 
 sys.path.insert(0, str(ROOT / "src"))
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses import codex as codex_module
-from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerProcess
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses import codex as codex_module
+from mobe.daemon.impl.harnesses.codex.client import CodexAppServerProcess
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
 
-CODEX = Path(os.environ.get("HYPRIAL_CODEX_BIN") or shutil.which("codex") or "codex")
+CODEX = Path(os.environ.get("MOBE_CODEX_BIN") or shutil.which("codex") or "codex")
 
 PRE_APPROVAL_KEY = "default_tools_approval_mode"
 
@@ -136,7 +136,7 @@ def _without_pre_approval(original):
 
     def patched(channel):
         config = original(channel)
-        config["mcp_servers"]["harness-bridge"].pop(PRE_APPROVAL_KEY, None)
+        config["mcp_servers"]["mobe"].pop(PRE_APPROVAL_KEY, None)
         return config
 
     return patched
@@ -155,7 +155,7 @@ def run_arm(
     channel = build_worker_channel(
         actor="agent:probe:local:codex-preapproval",
         session_ref=f"probe-{approval_policy}-{variant}",
-        hyprial_home=workspace / f"home-{approval_policy}-{variant}",
+        mobe_home=workspace / f"home-{approval_policy}-{variant}",
         state_dir=workspace / f"state-{approval_policy}-{variant}",
     )
     spec = HarnessLaunchSpec(
@@ -194,7 +194,7 @@ def run_arm(
                     # Names the tool explicitly: an ambiguous prompt lets the
                     # model route around the tool, and "the model chose not to"
                     # is indistinguishable from "the tool was refused".
-                    "Call the harness_whoami tool from the harness-bridge MCP "
+                    "Call the harness_whoami tool from the mobe MCP "
                     "server and reply with exactly what it returns. If the tool "
                     "is unavailable or refused, reply exactly TOOL_REFUSED and "
                     "say which error you saw.",
@@ -252,11 +252,11 @@ def assert_control_is_actually_different() -> None:
         channel = build_worker_channel(
             actor="agent:probe:local:selfcheck",
             session_ref="selfcheck",
-            hyprial_home=workspace / "home",
+            mobe_home=workspace / "home",
             state_dir=workspace / "state",
         )
         original = codex_module._worker_channel_config
-        treated = original(channel)["mcp_servers"]["harness-bridge"]
+        treated = original(channel)["mcp_servers"]["mobe"]
         if PRE_APPROVAL_KEY not in treated:
             raise AssertionError(
                 f"{PRE_APPROVAL_KEY} is not injected at all -- this probe compares "
@@ -265,7 +265,7 @@ def assert_control_is_actually_different() -> None:
             )
         try:
             codex_module._worker_channel_config = _without_pre_approval(original)
-            control = codex_module._worker_channel_config(channel)["mcp_servers"]["harness-bridge"]
+            control = codex_module._worker_channel_config(channel)["mcp_servers"]["mobe"]
         finally:
             codex_module._worker_channel_config = original
         if PRE_APPROVAL_KEY in control:
@@ -339,7 +339,7 @@ def main() -> int:
             "PROBE DONE -- evidence only. Read it against "
             "docs/notes/e2e-controlled-codex-line-2026-08-31.md §7, and for the "
             "`never` arm also read the rollout under the CODEX_HOME printed "
-            "above. The hyprial side does not carry codex's own refusal sentence.",
+            "above. The mobe side does not carry codex's own refusal sentence.",
             flush=True,
         )
         return 0

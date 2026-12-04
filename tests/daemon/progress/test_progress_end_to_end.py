@@ -15,20 +15,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.application.wiring import transport as daemon_application
-from hyprial.daemon.impl.application.netendpoints import endpoints as transport_owner
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.application.wiring import transport as daemon_application
+from mobe.daemon.impl.application.netendpoints import endpoints as transport_owner
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
-from hyprial.daemon.impl.harnesses.streaming.protocol import ProgressObservation
-from hyprial.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.harnesses.streaming.protocol import ProgressObservation
+from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
-from hyprial.daemon.impl.inbox.tracking.progress import decode_progress_event
+from mobe.daemon.impl.inbox.tracking.progress import decode_progress_event
 
 OWNER = "op"
 NODE = "node-1"
@@ -221,7 +221,7 @@ class _CompositionDirectory:
         return False
 
     def presence_projection(self):  # type: ignore[no-untyped-def]
-        from hyprial.daemon.impl.transport.presence_actor import PresenceProjection
+        from mobe.daemon.impl.transport.presence_actor import PresenceProjection
 
         return PresenceProjection(1)
 
@@ -387,7 +387,7 @@ def test_application_composition_wires_progress_only_on_the_node_endpoint(
     # The composition builds its network transport through the inbox factory
     # (wire-B payload envelope); patch the link class where that factory reads it.
     monkeypatch.setattr(
-        "hyprial.daemon.impl.inbox.network.ZenohDeliveryTransport",
+        "mobe.daemon.impl.inbox.network.ZenohDeliveryTransport",
         _CompositionDelivery,
     )
     monkeypatch.setattr(daemon_application, "LocalFirstDeliveryTransport", _CompositionDelivery)
@@ -426,7 +426,7 @@ def test_application_composition_wires_progress_only_on_the_node_endpoint(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id=NODE,
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         owner=OWNER,
     **_deep_module_daemon_dependencies())
     try:

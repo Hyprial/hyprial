@@ -45,7 +45,7 @@ export async function observe(response: Response): Promise<Observed> {
   } catch {
     envelope = { raw: text };
   }
-  return { status: response.status, envelope, digest: response.headers.get('x-hyprial-catalog-digest') };
+  return { status: response.status, envelope, digest: response.headers.get('x-mobe-catalog-digest') };
 }
 
 export function differences(

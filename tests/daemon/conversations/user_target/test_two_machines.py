@@ -6,12 +6,22 @@ owner's end is ``user:op`` on both, so the default conversation of the owner
 and an agent is the same whichever machine computes it, and a message
 addressed to the other machine's user agent instance lands with the local
 ``user:op``.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+Only ``DEFAULT_ALPHA_USER`` changed.
 """
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.kernel import canonical_agent_uri
+from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.kernel import canonical_agent_uri
 from tests.daemon.acceptance.acceptance_support import attach_cell_orgfs
 from tests.daemon.conversations.bypass.bypass_support import stored
 from tests.daemon.conversations.user_target.user_target_support import user_agent_id_address
@@ -23,7 +33,7 @@ from tests.support.golden.app import (
     golden_daemon as golden_daemon,
 )
 
-DEFAULT_ALPHA_USER = "dc.xy6aor733a6q3lphrp6gaaxmay"
+DEFAULT_ALPHA_USER = "dc.274nyuw5e3t2r2mjhevbzyqpse"
 SECOND = "node-2"
 SECOND_ALPHA = canonical_agent_uri(OWNER, SECOND, "alpha")
 
@@ -62,8 +72,8 @@ def test_the_other_machines_instance_lands_with_the_local_owner(golden_daemon, m
     second = _machine(golden_daemon, monkeypatch, node=SECOND)
     direct = _send(second, SECOND_ALPHA, OWNER_USER, "direct")
 
-    via_first = _send(second, SECOND_ALPHA, f"agent:{OWNER}:node-1:hyprial-user", "via-first")
-    via_second = _send(first, ALPHA, f"agent:{OWNER}:{SECOND}:hyprial-user", "via-second")
+    via_first = _send(second, SECOND_ALPHA, f"agent:{OWNER}:node-1:mobe-user", "via-first")
+    via_second = _send(first, ALPHA, f"agent:{OWNER}:{SECOND}:mobe-user", "via-second")
 
     assert via_first["deliveries"][0]["target"] == OWNER_USER
     assert via_first["conversationId"] == direct["conversationId"]

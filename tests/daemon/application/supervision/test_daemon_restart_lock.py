@@ -2,7 +2,7 @@
 
 A daemon releases its ``daemon.lock`` flock only at the very end of shutdown,
 after the control socket it advertises has already been unlinked.  Because
-Historically ``hyprial daemon stop`` (and ``IsolatedDaemon.sigterm``) reported
+Historically ``mobe daemon stop`` (and ``IsolatedDaemon.sigterm``) reported
 success as soon as that socket disappeared, so a rapid restart could overtake
 the old process's teardown.  Startup still waits defensively, and the public
 stop command now also waits for the final lock-release completion receipt.
@@ -24,16 +24,16 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.cli.commands.common import daemon_stop, pending_restart
-from hyprial.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.cli.commands.common import daemon_stop, pending_restart
+from mobe.shell.impl.cli.commands.upgrade import commands as upgrade_commands
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.daemon_stop as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.common.daemon_stop as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _app(tmp_path: Path) -> DaemonApplication:
@@ -70,7 +70,7 @@ def test_acquire_lock_waits_for_previous_daemon_to_release(
     monkeypatch: Any, tmp_path: Path, own_daemon_application
 ) -> None:
     import fcntl
-    monkeypatch.delenv("HYPRIAL_DAEMON_LOCK_WAIT_TIMEOUT", raising=False)  # default window
+    monkeypatch.delenv("MOBE_DAEMON_LOCK_WAIT_TIMEOUT", raising=False)  # default window
     app = own_daemon_application(_app(tmp_path))
     holder = _hold_lock(app.state_dir)
 
@@ -113,7 +113,7 @@ def test_acquire_lock_times_out_with_diagnostic_message(
     monkeypatch: Any, tmp_path: Path, own_daemon_application
 ) -> None:
     import fcntl
-    monkeypatch.setenv("HYPRIAL_DAEMON_LOCK_WAIT_TIMEOUT", "0.3")
+    monkeypatch.setenv("MOBE_DAEMON_LOCK_WAIT_TIMEOUT", "0.3")
     app = own_daemon_application(_app(tmp_path))
     holder = _hold_lock(app.state_dir)
     try:
@@ -136,7 +136,7 @@ def test_acquire_lock_fail_fast_when_wait_disabled(
     monkeypatch: Any, tmp_path: Path, own_daemon_application
 ) -> None:
     import fcntl
-    monkeypatch.setenv("HYPRIAL_DAEMON_LOCK_WAIT_TIMEOUT", "0")
+    monkeypatch.setenv("MOBE_DAEMON_LOCK_WAIT_TIMEOUT", "0")
     app = own_daemon_application(_app(tmp_path))
     holder = _hold_lock(app.state_dir)
     try:
@@ -171,7 +171,7 @@ def test_operator_stop_waits_for_complete_daemon_teardown(
         },
     )
     monkeypatch.setattr(
-        "hyprial.daemon.impl.mcp.channel.ownership._read_process_identity",
+        "mobe.daemon.impl.mcp.channel.ownership._read_process_identity",
         lambda _pid: "pid:test-old",
     )
     # ⚠️ The fake must model a daemon that actually exits. It used to return
@@ -413,7 +413,7 @@ def test_public_stop_does_not_wait_on_replacement_socket(
         },
     )
     monkeypatch.setattr(
-        "hyprial.daemon.impl.mcp.channel.ownership._read_process_identity",
+        "mobe.daemon.impl.mcp.channel.ownership._read_process_identity",
         lambda _pid: "pid:old-daemon",
     )
     # The old daemon really goes once it has handed over; see the note in
@@ -506,7 +506,7 @@ def test_a_survivor_alerts_a_person_while_an_ordinary_timeout_does_not() -> None
     # This remains a bounded structural check over the whole upgrade/report
     # path, with headroom rather than a byte-exact boundary. F5 moved the
     # stop/survivor/launch skeleton into `restart_daemon` (same module,
-    # same discipline, now also shared with `hyprial daemon restart`); the guard
+    # same discipline, now also shared with `mobe daemon restart`); the guard
     # follows the skeleton.
     skeleton = source[source.index("def restart_daemon") :][:32000]
     assert 'stop_error.code == "DAEMON_STOP_SURVIVOR"' in skeleton, (
@@ -543,7 +543,7 @@ def test_daemon_stop_answers_at_once_and_reports_a_survivor_as_a_fact(
 ) -> None:
     """It must not wait for an exit its caller has no use for -- nor lie about it.
 
-    On 2026-08-31 `hyprial daemon stop` inherited the upgrade path's requirement to
+    On 2026-08-31 `mobe daemon stop` inherited the upgrade path's requirement to
     see the process exit, and every caller giving it twenty seconds timed out:
     four CI failures on a change that was right for the *other* caller.
 

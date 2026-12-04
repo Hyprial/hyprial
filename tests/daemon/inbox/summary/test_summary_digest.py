@@ -12,15 +12,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
-from hyprial.daemon.impl.inbox.actor.internal import _SubmissionReceiptConflict
-from hyprial.daemon.impl.inbox.contracts.ports import SubmitMessageCommand
+from mobe.daemon.impl.inbox.actor.custody.submit import DeliveryCustodySubmitMixin
+from mobe.daemon.impl.inbox.actor.internal import _SubmissionReceiptConflict
+from mobe.daemon.impl.inbox.contracts.ports import SubmitMessageCommand
 
 # The pre-summary digest of ``_reply(None)``; pinned so a storage change that
 # silently rewrites already-settled receipts fails loudly.

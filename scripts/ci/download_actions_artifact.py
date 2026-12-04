@@ -31,7 +31,7 @@ import zipfile
 from pathlib import Path
 
 TIMEOUT_SECONDS = 300
-USER_AGENT = "hyprial-ci-download-artifact/1"
+USER_AGENT = "mobe-ci-download-artifact/1"
 
 
 class ArtifactError(ValueError):

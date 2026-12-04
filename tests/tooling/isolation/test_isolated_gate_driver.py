@@ -48,8 +48,8 @@ def gate(tmp_path, monkeypatch):  # type: ignore[no-untyped-def]
     scripts = tmp_path / "scenarios"
     scripts.mkdir()
     monkeypatch.setattr(module, "SCENARIO_DIR", scripts)
-    monkeypatch.setattr(module, "HYPRIAL_E2E_ROOT", None, raising=False)
-    monkeypatch.setenv("HYPRIAL_E2E_ROOT", str(tmp_path / "runroot"))
+    monkeypatch.setattr(module, "MOBE_E2E_ROOT", None, raising=False)
+    monkeypatch.setenv("MOBE_E2E_ROOT", str(tmp_path / "runroot"))
     monkeypatch.delenv("GITHUB_RUN_ID", raising=False)
     return module, tmp_path
 
@@ -60,19 +60,19 @@ def diag(gate_module) -> Path:  # type: ignore[no-untyped-def]
 
 def test_env_differences_match_the_old_workflow_steps(gate, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """批复 §3a: the per-scenario env the old workflow steps set must survive
-    the move into one driver process.  E2E-005/E2E-010 never saw HYPRIAL_BIN;
+    the move into one driver process.  E2E-005/E2E-010 never saw MOBE_BIN;
     every other scenario did."""
 
     module, _tmp = gate
-    monkeypatch.setenv("HYPRIAL_BIN", "/workspace/.venv/bin/hyprial")
-    without = {scenario for scenario, _ in module.SCENARIOS if scenario in module.NO_HYPRIAL_BIN}
+    monkeypatch.setenv("MOBE_BIN", "/workspace/.venv/bin/mobe")
+    without = {scenario for scenario, _ in module.SCENARIOS if scenario in module.NO_MOBE_BIN}
     assert without == {"E2E-005", "E2E-010"}
     for scenario, _script in module.SCENARIOS:
         environment = module.scenario_environment(scenario)
         if scenario in without:
-            assert "HYPRIAL_BIN" not in environment, scenario
+            assert "MOBE_BIN" not in environment, scenario
         else:
-            assert environment.get("HYPRIAL_BIN") == "/workspace/.venv/bin/hyprial", scenario
+            assert environment.get("MOBE_BIN") == "/workspace/.venv/bin/mobe", scenario
 
 
 def test_first_failure_does_not_stop_later_scenarios(gate, capsys) -> None:  # type: ignore[no-untyped-def]

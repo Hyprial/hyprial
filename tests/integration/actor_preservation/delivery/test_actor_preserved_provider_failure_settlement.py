@@ -16,21 +16,21 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.state.worker_state import BlockingFailureAuthority
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents.state.worker_state import BlockingFailureAuthority
 
-from hyprial.daemon.impl.api import (
+from mobe.daemon.impl.api import (
     HarnessDelivery,
     HarnessResult,
     HarnessResultStatus,
     classify_harness_failure,
 )
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.runtime.ports import ClaimedHarnessResult
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.runtime.ports import ClaimedHarnessResult
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.daemon.impl.inbox import (
     ConsumptionState,
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
@@ -38,7 +38,7 @@ from hyprial.daemon.impl.inbox import (
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 ACTOR = "agent:op:provider-failure-node:worker"
@@ -535,7 +535,7 @@ def test_transient_budget_exhaustion_is_terminal_and_preserves_all_attempts(
 
 
 def test_terminal_read_and_ack_semantics_survive_real_socket_daemon_rebuild() -> None:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-pfs-", dir="/tmp"))
+    root = Path(tempfile.mkdtemp(prefix="mobe-pfs-", dir="/tmp"))
     state = root / "state"
     state.mkdir(parents=True)
     database = state / "inbox.sqlite3"
@@ -559,7 +559,7 @@ def test_terminal_read_and_ack_semantics_survive_real_socket_daemon_rebuild() ->
         state_dir=state,
         socket_path=state / "d.sock",
         node_id="provider-failure-node",
-        hyprial_home=root / "home",
+        mobe_home=root / "home",
     **_deep_module_daemon_dependencies())
     second = _inbox(database)
     app._inbox = second
@@ -705,7 +705,7 @@ def test_rate_limited_failure_settles_terminal_without_blocking_the_agent(
         tmp_path / "state" / "agents.sqlite3",
         owner="op",
         machine="provider-failure-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
     )
     registry.create("worker", cwd=str(tmp_path))
     owner_notices: list[tuple[str, str]] = []

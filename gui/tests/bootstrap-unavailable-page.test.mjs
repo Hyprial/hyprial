@@ -11,11 +11,11 @@ describe('bootstrap unavailable page copy', () => {
   it('renders the owner-approved title, body, primary action and problem code', () => {
     expect(main).toContain('这个页面不能直接打开');
     expect(main).toContain(
-      '请从 Hyprial 桌面应用或启动器打开界面，以连接本机服务。打开后，如果此页面仍未恢复，请点击“重新检查”。',
+      '请从 mobe 桌面应用或启动器打开界面，以连接本机服务。打开后，如果此页面仍未恢复，请点击“重新检查”。',
     );
     expect(main).toContain('重新检查');
     expect(main).toContain('问题编号：');
-    expect(main).toContain('alt="Hyprial"');
+    expect(main).toContain('alt="mobe"');
   });
 
   it('keeps the previous copy and obsolete styling hooks out', () => {
@@ -27,7 +27,7 @@ describe('bootstrap unavailable page copy', () => {
 
   it('keeps the bootstrap decision and DCE/host logic untouched', () => {
     expect(main).toContain("error instanceof BrowserBootstrapError ? error.code : 'BOOTSTRAP_FAILED'");
-    expect(main).toContain('if (__HYPRIAL_DEV_PREVIEW__)');
+    expect(main).toContain('if (__MOBE_DEV_PREVIEW__)');
     expect(main).toContain('await connectBrowserBackend()');
     // 失败页不得引入 fixture / demo 分支
     expect(main).not.toMatch(/import\.meta\.env\.DEV/);

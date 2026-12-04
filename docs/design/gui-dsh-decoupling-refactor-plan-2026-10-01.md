@@ -1,4 +1,4 @@
-# GUI 与 DSH 解耦重构计划：DSH 回归普通 harness，GUI 回归 hyprial 能力壳
+# GUI 与 DSH 解耦重构计划：DSH 回归普通 harness，GUI 回归 mobe 能力壳
 
 - 日期：2026-10-01
 - 状态：方案（未开始实施）
@@ -8,10 +8,10 @@
 
 ## 0. 决策问题
 
-1. 本次重构中，能否把 DSH 从 GUI 中剥离，使 DSH 成为与 claude / codex / pi 平行的普通 harness，GUI 回归 `src/hyprial` 的能力壳？
+1. 本次重构中，能否把 DSH 从 GUI 中剥离，使 DSH 成为与 claude / codex / pi 平行的普通 harness，GUI 回归 `src/mobe` 的能力壳？
 2. 若剥离，GUI 的形态三选一：
    - (a) 继续保持 DSH 耦合（现状）；
-   - (b) 独立 React 应用 + hyprial 自持的 Web 网关；
+   - (b) 独立 React 应用 + mobe 自持的 Web 网关；
    - (c) 独立 React 应用 + 复用部分 DSH 前端依赖库。
 
 **结论先行**：问题 1 答案是**可以，且架构上已经走了一半**；问题 2 推荐 **(b) 分阶段实施**，(c) 仅作战术性借用（设计 token / 样式契约），(a) 只作为迁移期的持有状态而非终态。
@@ -22,7 +22,7 @@
 
 ### 1.1 DSH 已经是普通 harness（worker 侧剥离已完成）
 
-`src/hyprial/harnesses/dsh.py`（1533 行）是与 `claude.py` / `codex.py` / `pi.py` 平行的适配器，其 docstring 自述："DSH already owns the model process, conversation state, and tool runtime. This adapter turns its unary HTTP API into HYPRIAL's small `TurnClient` seam: create or resume one DSH session, queue prompts, observe `turn/end`, and cancel the active turn on interrupt." 即：**headless worker 场景下 hyprial 启动 DSH 进程、经 token 登录的 Web API 建会话、投 prompt、轮询 `turn/start`/`turn/end`、支持中断**。"DSH 变成普通 harness"在 worker 侧已经是事实，无需新建。
+`src/mobe/harnesses/dsh.py`（1533 行）是与 `claude.py` / `codex.py` / `pi.py` 平行的适配器，其 docstring 自述："DSH already owns the model process, conversation state, and tool runtime. This adapter turns its unary HTTP API into MOBE's small `TurnClient` seam: create or resume one DSH session, queue prompts, observe `turn/end`, and cancel the active turn on interrupt." 即：**headless worker 场景下 mobe 启动 DSH 进程、经 token 登录的 Web API 建会话、投 prompt、轮询 `turn/start`/`turn/end`、支持中断**。"DSH 变成普通 harness"在 worker 侧已经是事实，无需新建。
 
 ### 1.2 GUI 对 DSH 的真实依赖只剩"交互式会话前端"
 
@@ -30,27 +30,27 @@
 
 | 档 | 功能 | 权威在哪 | 对 DSH 的依赖 |
 |---|---|---|---|
-| A | H2B 控制台（总览/Agent 网络/Workflow/Routine/投递/日志/集成） | hyprial CLI（Host 只映射具名 query 到固定 `--json` 命令） | 仅渲染壳 |
-| B | 通讯录、直聊/Carrier、飞书远程入口 pin、Workflow 工作台表单、PAC 工具 | hyprial daemon（inbox/session.register/delivery/pac）；GUI 侧仅持有绑定 ledger 索引 | 薄桥接 |
+| A | H2B 控制台（总览/Agent 网络/Workflow/Routine/投递/日志/集成） | mobe CLI（Host 只映射具名 query 到固定 `--json` 命令） | 仅渲染壳 |
+| B | 通讯录、直聊/Carrier、飞书远程入口 pin、Workflow 工作台表单、PAC 工具 | mobe daemon（inbox/session.register/delivery/pac）；GUI 侧仅持有绑定 ledger 索引 | 薄桥接 |
 | C | 工作会话本体：`@Agent` 双发、`h2b_session_*` 模型工具、飞书值守唤醒进对话 | **DSH 会话引擎**（模型上下文、turn 生命周期、工具渲染都在 DSH 进程内） | **真耦合** |
 
 A/B 两档的剥离是纯搬运：GUI 的 Host RPC 今天就是把 daemon IPC/CLI 包成浏览器可调用的形状，换成任何 Web 后端都一样成立。全部难点集中在 C 档。
 
-### 1.3 hyprial 已有 C 档所需的引擎，缺的是"投影给前端的面"
+### 1.3 mobe 已有 C 档所需的引擎，缺的是"投影给前端的面"
 
 已有：
 
 - `harnesses/turn_runtime.py`：harness 中立的串行 turn 泵（"Harness-neutral serial turn pump"），turn 准入、FIFO 所有权、稳定投影；
 - `harnesses/turn_ports.py`：`EnqueueTurnCommand` / `InterruptTurnCommand` / `TurnDeliveryProjection` 等冻结类型——**人类向活会话里发消息、排队、打断的命令面已存在**；
 - `harnesses/streaming.py` + `interactive_carrier_runtime.py`：受管流式运行时与交互 carrier 状态机；
-- `inbox/progress.py`：`hyprial-progress-event/v1` 进度事件契约（route C），golden-tested；
+- `inbox/progress.py`：`mobe-progress-event/v1` 进度事件契约（route C），golden-tested；
 - daemon IPC：unix socket JSON 协议，GUI bridge 今天就在用。
 
 缺口（C 档剥离必须先补的四块）：
 
 1. **内容级流式输出面**。progress 契约明确划界："`seq` is never a reassembly cursor … This is the wall between route C and chunked streaming"、"A progress event is never authoritative output"。现有事件面刻意不支持正文流式——需要新路由（route D：content deltas）或接受"进度摘要 + 终态全文"的较粗渲染。
 2. **会话投影存储**。daemon 持久化的是 delivery 与终态 result；带工具调用明细的完整对话历史目前留在各 harness 进程内（DSH 会话历史即是如此）。GUI 要渲染任意 harness 的会话，需要 daemon 侧的 harness 中立对话投影（消息、工具卡、子 agent 块的统一记录模型）。
-3. **Web 网关**。daemon IPC 是本机 unix socket；浏览器需要 HTTP + WS/SSE 前端。今天这个角色由 DSH 进程内的 Host 插件扮演（`/plugins/h2b-talk/rpc`），剥离后要由 hyprial 自持（归属深模块方案的 `shell` 模块）。
+3. **Web 网关**。daemon IPC 是本机 unix socket；浏览器需要 HTTP + WS/SSE 前端。今天这个角色由 DSH 进程内的 Host 插件扮演（`/plugins/h2b-talk/rpc`），剥离后要由 mobe 自持（归属深模块方案的 `shell` 模块）。
 4. **工具卡 / 子 agent 块的结构化记录**。progress event 只携带摘要字符串；渲染"紫色第三人块"级别的结构化 UI 需要工具调用与子 agent 的 typed 记录进入投影。
 
 ### 1.4 维持现状的耦合税（不重构的成本）
@@ -67,10 +67,10 @@ A/B 两档的剥离是纯搬运：GUI 的 Host RPC 今天就是把 daemon IPC/CL
 浏览器（独立 React 应用，静态资源）
    │  HTTP + WebSocket/SSE（同源，token 鉴权沿用 daemon 本机信任模型）
    ▼
-hyprial shell 模块：GUI Web 网关（Python，随 daemon 或独立受管进程）
+mobe shell 模块：GUI Web 网关（Python，随 daemon 或独立受管进程）
    │  只走 daemon IPC 公共面 + contracts/ 锁定契约
    ▼
-hyprial daemon：交互式会话为一等 daemon 对象
+mobe daemon：交互式会话为一等 daemon 对象
    ├── turn 泵（turn_runtime，已有）
    ├── 会话投影存储（新：消息/工具卡/子 agent 统一记录）
    ├── 内容流式路由（新：route D content deltas）
@@ -78,7 +78,7 @@ hyprial daemon：交互式会话为一等 daemon 对象
 ```
 
 - DSH 的位置：与 claude/codex/pi 完全平行，由 `harnesses/dsh.py` 驱动；DSH 自己的 Web UI 不再承担产品 GUI 职责，降级为"power user 可选前端"。
-- `hyprial gui` 命令面不变（start/stop/status/upgrade），实现从"启动 DSH + 插件"换成"启动 shell 网关 + 静态应用"。
+- `mobe gui` 命令面不变（start/stop/status/upgrade），实现从"启动 DSH + 插件"换成"启动 shell 网关 + 静态应用"。
 - 安全模型平移：今天 Host 的具名 RPC 白名单、262144 字节上限、argv 不进任务内容、写操作显式确认等约束，原样落到网关的端点设计上；浏览器依然不直接触 daemon socket。
 
 ---
@@ -91,7 +91,7 @@ hyprial daemon：交互式会话为一等 daemon 对象
 - 缺点：耦合税持续付息（vendored 补丁 + rc 兼容 + release gate）；权威倒挂与 harness 不对称永续存在；DSH 上游任何 rc 变更都是产品风险。
 - 裁决：**不是终态，但是迁移期的合法持有状态**——下文阶段 0–2 期间 GUI 继续在 DSH 上运行，不允许因此阻塞 daemon 侧建设。
 
-### (b) 独立 React 应用 + hyprial 自持 Web 网关（推荐）
+### (b) 独立 React 应用 + mobe 自持 Web 网关（推荐）
 
 - 优点：权威归位（会话真相在 daemon，浏览器是可弃投影——符合"失联韧性"第一原则）；harness 对称（交互会话可选任意 harness，DSH 只是其一）；耦合税终止；GUI 发布不再随 DSH npm latest 起舞。
 - 缺点：要自建 DSH 今天白给的东西——composer、流式渲染、工具卡/子 agent 块渲染、主题系统；这是 DSH 抵押贷款的**本金**，也是本计划的主要工作量（集中在阶段 3）。
@@ -146,7 +146,7 @@ hyprial daemon：交互式会话为一等 daemon 对象
 
 ### 阶段 4：退役与收尾
 
-- `hyprial gui` 默认指向新栈；DSH GUI 插件进入维护模式（仅安全修复），一个版本周期后停止随产品打包（`gui_product.py` 的 `_gui` bundle 换成新应用）。
+- `mobe gui` 默认指向新栈；DSH GUI 插件进入维护模式（仅安全修复），一个版本周期后停止随产品打包（`gui_product.py` 的 `_gui` bundle 换成新应用）。
 - `vendor/dsh-codex` 保留为 codex harness 的兼容件，与 GUI 脱钩。
 - 文档：`docs/gui-*` 系列修订；本计划转入 `docs/notes/` 存证。
 
@@ -171,6 +171,6 @@ hyprial daemon：交互式会话为一等 daemon 对象
 ## 7. 不做清单（显式排除）
 
 - 不重写 daemon IPC 协议本身；网关是其消费者。
-- 不动 `src/hyprial/harnesses/dsh.py` 的 worker 驱动语义（除阶段 1 第 3 步的流式扩展）。
+- 不动 `src/mobe/harnesses/dsh.py` 的 worker 驱动语义（除阶段 1 第 3 步的流式扩展）。
 - 不追求 DSH 版 GUI 的全部视觉细节像素级复刻；parity 以功能与信息完整性为准。
 - 不在本计划中解决多机 Web 访问（网关仍是本机信任模型；远端访问沿用 SSH 转发纪律）。

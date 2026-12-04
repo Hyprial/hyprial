@@ -41,7 +41,7 @@ class ScopeDenyByDefaultTests(unittest.TestCase):
         "external/anything.py",
     ]
     WRITABLE = [
-        "src/hyprial/cli.py",
+        "src/mobe/cli.py",
         "tests/test_x.py",
         "scripts/ci/step.sh",
         "contract/e2e/run.py",
@@ -70,11 +70,11 @@ class WriterContainmentTests(RepoFixture):
     def test_write_through_symlinked_ancestor_refused(self):
         standard_repo(self.root)
         (self.root / "outside").mkdir()
-        self.write("src/hyprial/real.py", "x = 1\n")
-        (self.root / "src/hyprial/escape").symlink_to(self.root / "outside")
-        ws = Workspace(self.root, ["src/hyprial/real.py"])
+        self.write("src/mobe/real.py", "x = 1\n")
+        (self.root / "src/mobe/escape").symlink_to(self.root / "outside")
+        ws = Workspace(self.root, ["src/mobe/real.py"])
         with self.assertRaises(ToolError):
-            ws.write("src/hyprial/escape/evil.py", b"pwn\n")
+            ws.write("src/mobe/escape/evil.py", b"pwn\n")
 
     def test_write_outside_root_refused(self):
         ws = Workspace(self.root, [])
@@ -87,39 +87,39 @@ class WriterContainmentTests(RepoFixture):
 
 class DynamicImportGateTests(RepoFixture):
     LAYERS = {
-        "roots": ["src/hyprial"],
+        "roots": ["src/mobe"],
         "layer_order": ["kernel", "biz"],
-        "layer_of_module": {"hyprial.kernel": "kernel", "hyprial.biz": "biz"},
+        "layer_of_module": {"mobe.kernel": "kernel", "mobe.biz": "biz"},
     }
 
     def _check(self, code):
-        self.write("src/hyprial/kernel/__init__.py", "")
-        self.write("src/hyprial/biz/__init__.py", "")
-        self.write("src/hyprial/biz/impl/__init__.py", "")
-        self.write("src/hyprial/biz/impl/work.py", "value = 1\n")
-        self.write("src/hyprial/kernel/use.py", code)
+        self.write("src/mobe/kernel/__init__.py", "")
+        self.write("src/mobe/biz/__init__.py", "")
+        self.write("src/mobe/biz/impl/__init__.py", "")
+        self.write("src/mobe/biz/impl/work.py", "value = 1\n")
+        self.write("src/mobe/kernel/use.py", code)
         return verify_module.check_boundary_direction(self.root, self.LAYERS)
 
     def test_aliased_dynamic_reverse_import_fails(self):
         report = self._check(
-            "from importlib import import_module as load\nload('hyprial.biz.impl.work')\n"
+            "from importlib import import_module as load\nload('mobe.biz.impl.work')\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
-            any(v["target"] == "hyprial.biz.impl.work" for v in report["violations"]),
+            any(v["target"] == "mobe.biz.impl.work" for v in report["violations"]),
             report["violations"],
         )
 
     def test_literal_dynamic_reverse_import_fails_not_pending_pass(self):
         report = self._check(
-            "import importlib\nimportlib.import_module('hyprial.biz.impl.work')\n"
+            "import importlib\nimportlib.import_module('mobe.biz.impl.work')\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(any(v.get("import_kind") == "dynamic" for v in report["violations"]))
 
     def test_nonliteral_local_constant_is_propagated(self):
         report = self._check(
-            "import importlib\nname = 'hyprial.biz.impl.work'\nimportlib.import_module(name)\n"
+            "import importlib\nname = 'mobe.biz.impl.work'\nimportlib.import_module(name)\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
 
@@ -138,19 +138,19 @@ class DynamicImportGateTests(RepoFixture):
 
 class ModuleExistenceAndExportsTests(RepoFixture):
     CFG = {
-        "roots": ["src/hyprial"],
+        "roots": ["src/mobe"],
         "layer_order": ["kernel", "biz"],
-        "layer_of_module": {"hyprial.kernel": "kernel", "hyprial.biz": "biz"},
-        "public_faces": ["hyprial.kernel", "hyprial.biz"],
+        "layer_of_module": {"mobe.kernel": "kernel", "mobe.biz": "biz"},
+        "public_faces": ["mobe.kernel", "mobe.biz"],
     }
 
     def setUp(self):
         super().setUp()
-        self.write("src/hyprial/kernel/__init__.py", '__all__ = ["public"]\npublic = 1\nprivate_secret = 2\n')
-        self.write("src/hyprial/biz/__init__.py", "")
+        self.write("src/mobe/kernel/__init__.py", '__all__ = ["public"]\npublic = 1\nprivate_secret = 2\n')
+        self.write("src/mobe/biz/__init__.py", "")
 
     def test_nonexistent_same_layer_module_rejected(self):
-        self.write("src/hyprial/kernel/use.py", "import hyprial.kernel.does_not_exist\n")
+        self.write("src/mobe/kernel/use.py", "import mobe.kernel.does_not_exist\n")
         report = verify_module.check_boundary_direction(self.root, self.CFG)
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
@@ -159,7 +159,7 @@ class ModuleExistenceAndExportsTests(RepoFixture):
         )
 
     def test_private_symbol_across_face_rejected(self):
-        self.write("src/hyprial/biz/use.py", "from hyprial.kernel import private_secret\n")
+        self.write("src/mobe/biz/use.py", "from mobe.kernel import private_secret\n")
         report = verify_module.check_public_face_gate(self.root, self.CFG)
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
@@ -168,19 +168,19 @@ class ModuleExistenceAndExportsTests(RepoFixture):
         )
 
     def test_allowlisted_symbol_across_face_passes(self):
-        self.write("src/hyprial/biz/use.py", "from hyprial.kernel import public\n\nx = public\n")
+        self.write("src/mobe/biz/use.py", "from mobe.kernel import public\n\nx = public\n")
         report = verify_module.check_public_face_gate(self.root, self.CFG)
         self.assertEqual(report["status"], verify_module.PASSED, report["violations"])
 
     def test_star_import_from_face_rejected(self):
-        self.write("src/hyprial/biz/use.py", "from hyprial.kernel import *\n")
+        self.write("src/mobe/biz/use.py", "from mobe.kernel import *\n")
         report = verify_module.check_public_face_gate(self.root, self.CFG)
         self.assertEqual(report["status"], verify_module.FAILED, report)
 
     def test_face_without_all_blocks_symbol_imports(self):
         # no allowlist available: cannot prove symbol legality -> blocked, not pass
-        self.write("src/hyprial/kernel/__init__.py", "public = 1\n")
-        self.write("src/hyprial/biz/use.py", "from hyprial.kernel import public\n")
+        self.write("src/mobe/kernel/__init__.py", "public = 1\n")
+        self.write("src/mobe/biz/use.py", "from mobe.kernel import public\n")
         report = verify_module.check_public_face_gate(self.root, self.CFG)
         self.assertEqual(report["status"], verify_module.BLOCKED, report)
 
@@ -194,7 +194,7 @@ class AuthorityTypeFidelityTests(RepoFixture):
             "schema_version": 1,
             "policy": "deny",
             "entries": [
-                {"path": "src/hyprial/kernel/use.py", "symbol": "X", "reason": "fixed", "extra": 1}
+                {"path": "src/mobe/kernel/use.py", "symbol": "X", "reason": "fixed", "extra": 1}
             ],
         }
 
@@ -240,14 +240,14 @@ class CrossStageTests(RepoFixture):
         super().setUp()
         self._toolchain = Path(__file__).resolve().parents[4]
         standard_repo(self.root)
-        self.write("src/hyprial/kernel/backoff.py", "DEFAULT = 3\n")
+        self.write("src/mobe/kernel/backoff.py", "DEFAULT = 3\n")
         self.write(
-            "src/hyprial/daemon/desired.py",
-            "import hyprial.kernel.backoff as backoff\n\n\nclass LaunchSpec:\n    r = backoff.DEFAULT\n",
+            "src/mobe/daemon/desired.py",
+            "import mobe.kernel.backoff as backoff\n\n\nclass LaunchSpec:\n    r = backoff.DEFAULT\n",
         )
         self.write(
-            "src/hyprial/agents/user.py",
-            "import hyprial.daemon.impl.desired\n\nx = hyprial.daemon.impl.desired.LaunchSpec\n",
+            "src/mobe/agents/user.py",
+            "import mobe.daemon.impl.desired\n\nx = mobe.daemon.impl.desired.LaunchSpec\n",
         )
         self.head = self.commit_all()
 
@@ -262,7 +262,7 @@ class CrossStageTests(RepoFixture):
         )
 
     def _extract_and_rewrite_rules(self):
-        s1_source = (self.root / "src/hyprial/daemon/desired.py").read_bytes()
+        s1_source = (self.root / "src/mobe/daemon/desired.py").read_bytes()
         return [
             {
                 "rule_id": "extract",
@@ -271,12 +271,12 @@ class CrossStageTests(RepoFixture):
                 "status": "approved",
                 "expected_matches": 1,
                 "reason": "extract",
-                "source_path": "src/hyprial/daemon/desired.py",
+                "source_path": "src/mobe/daemon/desired.py",
                 "source_sha256": sha(s1_source),
                 "symbols": ["LaunchSpec"],
-                "target_path": "src/hyprial/kernel/contracts.py",
+                "target_path": "src/mobe/kernel/contracts.py",
                 "dependencies": [
-                    {"name": "backoff", "provision": "import", "module": "hyprial.kernel.backoff"}
+                    {"name": "backoff", "provision": "import", "module": "mobe.kernel.backoff"}
                 ],
             },
             {
@@ -286,8 +286,8 @@ class CrossStageTests(RepoFixture):
                 "status": "approved",
                 "expected_matches": 2,
                 "reason": "rewrite both backoff consumers incl. the S1-generated module",
-                "old_module": "hyprial.kernel.backoff",
-                "new_module": "hyprial.kernel.constants",
+                "old_module": "mobe.kernel.backoff",
+                "new_module": "mobe.kernel.constants",
                 "old_symbol": None,
                 "new_symbol": None,
             },
@@ -319,16 +319,16 @@ class CrossStageTests(RepoFixture):
         self.assertEqual(s2.returncode, 0, s2.stderr)
         # BOTH consumers rewritten: the tracked file AND the S1-generated
         # module that only exists via manifest-owned state
-        self.assertIn("hyprial.kernel.constants", (self.root / "src/hyprial/daemon/desired.py").read_text())
-        self.assertIn("hyprial.kernel.constants", (self.root / "src/hyprial/kernel/contracts.py").read_text())
+        self.assertIn("mobe.kernel.constants", (self.root / "src/mobe/daemon/desired.py").read_text())
+        self.assertIn("mobe.kernel.constants", (self.root / "src/mobe/kernel/contracts.py").read_text())
 
     def test_py05_same_file_chain_replay_is_zero_mod(self):
         # S1 a->b, S2 b->c on the same tracked file; replaying S1 or --all
         # must be an explicit zero-modification success
         for name in ("a", "b", "c"):
-            self.write(f"src/hyprial/kernel/{name}.py", "V = 3\n")
-        self.write("src/hyprial/agents/chain.py", "import hyprial.kernel.a as a\nv = a.V\n")
-        self.git_add("src/hyprial/kernel/a.py", "src/hyprial/kernel/b.py", "src/hyprial/kernel/c.py", "src/hyprial/agents/chain.py")
+            self.write(f"src/mobe/kernel/{name}.py", "V = 3\n")
+        self.write("src/mobe/agents/chain.py", "import mobe.kernel.a as a\nv = a.V\n")
+        self.git_add("src/mobe/kernel/a.py", "src/mobe/kernel/b.py", "src/mobe/kernel/c.py", "src/mobe/agents/chain.py")
         head = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=self.root,
             capture_output=True, text=True, env=GIT_ENV,
@@ -337,7 +337,7 @@ class CrossStageTests(RepoFixture):
             {
                 "rule_id": stage, "kind": "import_module", "stage": stage,
                 "status": "approved", "expected_matches": 1, "reason": "chain",
-                "old_module": f"hyprial.kernel.{old}", "new_module": f"hyprial.kernel.{new}",
+                "old_module": f"mobe.kernel.{old}", "new_module": f"mobe.kernel.{new}",
                 "old_symbol": None, "new_symbol": None,
             }
             for stage, old, new in (("S1", "a", "b"), ("S2", "b", "c"))
@@ -357,7 +357,7 @@ class CrossStageTests(RepoFixture):
         self.assertEqual(replay_all.returncode, 0, replay_all.stderr)
         self.assertEqual(json.loads(replay_all.stdout.strip().splitlines()[-1])["modifications"], 0)
         # tampering after the LAST stage must still fail
-        chain = self.root / "src/hyprial/agents/chain.py"
+        chain = self.root / "src/mobe/agents/chain.py"
         chain.write_text("# tampered\n")
         tampered = self._run("apply", mp, self.root, ("--stage", "S1", "--confirm", token))
         self.assertEqual(tampered.returncode, runner.EXIT_DRIFT, tampered.stderr)
@@ -370,12 +370,12 @@ class CrossStageTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "extract",
-            "source_path": "src/hyprial/daemon/desired.py",
-            "source_sha256": sha((self.root / "src/hyprial/daemon/desired.py").read_bytes()),
+            "source_path": "src/mobe/daemon/desired.py",
+            "source_sha256": sha((self.root / "src/mobe/daemon/desired.py").read_bytes()),
             "symbols": ["LaunchSpec"],
-            "target_path": "src/hyprial/kernel/contracts.py",
+            "target_path": "src/mobe/kernel/contracts.py",
             "dependencies": [
-                {"name": "backoff", "provision": "import", "module": "hyprial.kernel.backoff"}
+                {"name": "backoff", "provision": "import", "module": "mobe.kernel.backoff"}
             ],
         }
         mp = self.write_manifest(
@@ -385,7 +385,7 @@ class CrossStageTests(RepoFixture):
                 "rules": [rule],
                 "verification": {
                     "S1": [
-                        {"check": "resource_present", "paths": ["src/hyprial/kernel/contracts.py"], "required": True}
+                        {"check": "resource_present", "paths": ["src/mobe/kernel/contracts.py"], "required": True}
                     ]
                 },
             }
@@ -396,7 +396,7 @@ class CrossStageTests(RepoFixture):
         applied = self._run("apply", mp, self.root, ("--stage", "S1", "--confirm", token))
         self.assertEqual(applied.returncode, 0, applied.stderr)
         # tamper with the extraction output
-        (self.root / "src/hyprial/kernel/contracts.py").write_text("class LaunchSpec:\n    corrupted = True\n")
+        (self.root / "src/mobe/kernel/contracts.py").write_text("class LaunchSpec:\n    corrupted = True\n")
         vd = self.outside / "verify-out"
         checked = self._run("verify", mp, self.root, ("--stage", "S1", "--output", str(vd)))
         self.assertNotEqual(checked.returncode, 0, checked.stdout)
@@ -411,7 +411,7 @@ class FingerprintAndEvidenceTests(RepoFixture):
         super().setUp()
         self._toolchain = Path(__file__).resolve().parents[4]
         standard_repo(self.root)
-        self.write("src/hyprial/a.py", "class S:\n    pass\n")
+        self.write("src/mobe/a.py", "class S:\n    pass\n")
         self.head = self.commit_all()
 
     def test_py08_fingerprint_excludes_reports_includes_lockfile(self):
@@ -441,8 +441,8 @@ class FingerprintAndEvidenceTests(RepoFixture):
         mp = self.write_manifest(
             {"schema_version": 1, "baseline_commit": self.head, "rules": [
                 {"rule_id": "r", "kind": "import_symbol", "stage": "S1", "status": "approved",
-                 "expected_matches": 1, "reason": "t", "old_module": "hyprial.a",
-                 "new_module": "hyprial.b", "old_symbol": "S", "new_symbol": "S"}
+                 "expected_matches": 1, "reason": "t", "old_module": "mobe.a",
+                 "new_module": "mobe.b", "old_symbol": "S", "new_symbol": "S"}
             ]}
         )
         tmp_tool = self.outside / "toolcopy" / "scripts"
@@ -483,8 +483,8 @@ class FingerprintAndEvidenceTests(RepoFixture):
             "evidence": {"references_path": "docs/evidence/does-not-exist/references.json"},
             "rules": [
                 {"rule_id": "r", "kind": "import_symbol", "stage": "S1", "status": "approved",
-                 "expected_matches": 1, "reason": "t", "old_module": "hyprial.a",
-                 "new_module": "hyprial.b", "old_symbol": "S", "new_symbol": "S"}
+                 "expected_matches": 1, "reason": "t", "old_module": "mobe.a",
+                 "new_module": "mobe.b", "old_symbol": "S", "new_symbol": "S"}
             ],
         }
         mp = self.write_manifest(manifest)

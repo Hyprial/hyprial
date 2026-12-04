@@ -1,7 +1,7 @@
 """Exact Pi SDK model-registration terms for the connection adapter.
 
 Provider here is the external SDK registration/model vendor identifier or the
-existing model-provider launch field. It never names a Hyprial harness. The
+existing model-provider launch field. It never names a mobe harness. The
 term lint applies exact path/line matching and negative mutation tests to each
 entry; this is not an allowance for the directory or future source lines.
 """
@@ -17,7 +17,7 @@ PI_MODEL_CONNECTION_LINES = (
     ('daemon/impl/harnesses/pi/bindings/launch.py', '        model_environment={**environment, **provider_environment},'),
     ('daemon/impl/harnesses/pi/bindings/launch.py', '    payload.update(modelBinding=binding.snapshot(), modelProvider=binding.provider_id,'),
     ('daemon/impl/harnesses/pi/bindings/launch.py', '    if selection not in ((None, None), (binding.provider_id, binding.model)):'),
-    ('daemon/impl/harnesses/pi/resources/pi_model_binding.mjs', '      const provider = "hyprial-connection-" + createHash("sha256").update(JSON.stringify([binding.connectionRef, binding.configRevision])).digest("hex");'),
+    ('daemon/impl/harnesses/pi/resources/pi_model_binding.mjs', '      const provider = "mobe-connection-" + createHash("sha256").update(JSON.stringify([binding.connectionRef, binding.configRevision])).digest("hex");'),
     ('daemon/impl/harnesses/pi/resources/pi_model_binding.mjs', '      if (options.modelProvider !== provider || options.model !== binding.model) refuse();'),
     ('daemon/impl/harnesses/pi/resources/pi_model_binding.mjs', '    if (model.provider !== selected.provider || model.id !== selected.id) refuse();'),
     ('daemon/impl/harnesses/pi/resources/pi_model_binding.mjs', 'export function boundModelRuntime(runtime, provider, modelId, definition) {'),
@@ -25,7 +25,7 @@ PI_MODEL_CONNECTION_LINES = (
     ('daemon/impl/application/actors/agent_start/__init__.py', '                       model=requested_model, model_provider=requested_provider))'),
     ('daemon/impl/application/actors/agent_start/__init__.py', '        if binding is None and requested_provider is not None and harness != "jev":'),
     ('daemon/impl/application/model_binding/admission.py', 'def connection_provider(configuration):'),
-    ('daemon/impl/application/model_binding/admission.py', '    from hyprial.daemon.impl.harnesses.pi.bindings import connection_provider_id'),
+    ('daemon/impl/application/model_binding/admission.py', '    from mobe.daemon.impl.harnesses.pi.bindings import connection_provider_id'),
     ('daemon/impl/application/model_binding/admission.py', '    return connection_provider_id('),
     ('daemon/impl/application/model_binding/admission.py', '    if spec.model not in (None, config.model) or spec.model_provider not in ('),
     ('daemon/impl/application/model_binding/admission.py', '        connection_provider(config),'),

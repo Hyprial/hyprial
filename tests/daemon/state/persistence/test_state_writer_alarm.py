@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.state_persistence.alarm import StateWriterAlarm
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.state_persistence.alarm import StateWriterAlarm
 
 SLOW_KEY = "RecordSessionAgentEffects/ipc"
 FAST_KEY = "ReadDesiredQuery/background"
@@ -250,9 +250,9 @@ def test_the_real_writer_saturated_by_slow_writes_alarms(tmp_path: Path, actor_h
     import threading
     import time as real_time
 
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
-    from hyprial.daemon.impl.state_db import StateDatabase
-    from hyprial.daemon.impl.state_persistence import StatePersistenceAuthority
+    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.daemon.impl.state_db import StateDatabase
+    from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
 
     state_db = StateDatabase(tmp_path / "lifecycle-operations.sqlite3")
     authority = StatePersistenceAuthority(
@@ -292,7 +292,7 @@ def test_the_real_writer_saturated_by_slow_writes_alarms(tmp_path: Path, actor_h
 
 
 class _Daemon:
-    from hyprial.daemon.impl.application.messaging.maintenance import _MaintenanceMixin as _M
+    from mobe.daemon.impl.application.messaging.maintenance import _MaintenanceMixin as _M
 
     _check_state_writer_latency = _M._check_state_writer_latency
 

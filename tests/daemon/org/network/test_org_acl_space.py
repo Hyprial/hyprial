@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 from tests.support.tailnet_membership import confirm_ipc_removal
 
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.daemon.impl.org.network.ipc import (
     ipc_org_create,
     ipc_org_delete,
     ipc_org_invite,
@@ -26,12 +26,12 @@ from hyprial.daemon.impl.org.network.ipc import (
     ipc_org_network,
     ipc_org_remove,
 )
-from hyprial.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.identity import ORG_META_DOC, default_role_grants_document
-from hyprial.identity.impl.device import DeviceRecord, address_path, write_device_record
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.identity import ORG_META_DOC, default_role_grants_document
+from mobe.identity.impl.device import DeviceRecord, address_path, write_device_record
+from mobe.kernel import DaemonRequestError
 
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 
@@ -43,7 +43,7 @@ CAROL = "carol@example"
 class _App:
     def __init__(self, runtime: OrgFsRuntime, home: Path, owner: str = OWNER) -> None:
         self._runtime = runtime
-        self.hyprial_home = home
+        self.mobe_home = home
         self.node_id = "node-a"
         self.owner = owner
         if not hasattr(runtime, "membership_sidecar"):
@@ -188,7 +188,7 @@ def test_permission_decision_comes_from_acl_document_and_fails_closed(apps) -> N
 def test_creator_retry_resumes_after_directory_space_creation_crash(
     apps, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network import service
+    from mobe.daemon.impl.org.network import service
 
     owner, _bob = apps
     facade = owner._runtime.facade
@@ -217,7 +217,7 @@ def test_creator_retry_resumes_after_directory_space_creation_crash(
 def test_creator_retry_reuses_acl_space_when_intent_update_crashes(
     apps, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.create import recovery
+    from mobe.daemon.impl.org.network.create import recovery
 
     owner, _bob = apps
     facade = owner._runtime.facade
@@ -244,7 +244,7 @@ def test_creator_retry_reuses_acl_space_when_intent_update_crashes(
 def test_creator_retry_finishes_directory_entry_after_acl_binding_crash(
     apps, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
+    from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
 
     owner, _bob = apps
     facade = owner._runtime.facade
@@ -267,7 +267,7 @@ def test_creator_retry_finishes_directory_entry_after_acl_binding_crash(
 
 
 def test_repair_recovers_bound_space_missing_grant_and_directory_entry(apps) -> None:
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_repair
+    from mobe.daemon.impl.org.network.ipc import ipc_org_repair
 
     owner, _bob = apps
     facade = owner._runtime.facade
@@ -296,7 +296,7 @@ def test_repair_recovers_bound_space_missing_grant_and_directory_entry(apps) -> 
 
 
 def test_repair_of_missing_directory_entry_preserves_existing_grants(apps) -> None:
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_repair
+    from mobe.daemon.impl.org.network.ipc import ipc_org_repair
 
     owner, _bob = apps
     facade = owner._runtime.facade
@@ -320,7 +320,7 @@ def test_repair_of_missing_directory_entry_preserves_existing_grants(apps) -> No
 def test_timed_out_create_is_visible_as_creating_and_retry_reuses_spaces(
     apps, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_list
+    from mobe.daemon.impl.org.network.ipc import ipc_org_list
 
     owner, _bob = apps
     facade = owner._runtime.facade
@@ -369,7 +369,7 @@ def _bound_legacy_org(owner: _App, org: str) -> tuple[str, str]:
 
 
 def test_unmarked_org_state_distinguishes_partial_from_legacy_active(apps) -> None:
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_list
+    from mobe.daemon.impl.org.network.ipc import ipc_org_list
 
     owner, _bob = apps
     facade = owner._runtime.facade
@@ -399,7 +399,7 @@ def test_unmarked_org_state_distinguishes_partial_from_legacy_active(apps) -> No
 
 
 def test_marker_without_state_uses_bound_legacy_classification(apps) -> None:
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_list
+    from mobe.daemon.impl.org.network.ipc import ipc_org_list
 
     owner, _bob = apps
     directory_id, _acl_id = _bound_legacy_org(owner, "group-legacy")
@@ -456,7 +456,7 @@ def test_lifecycle_data_problem_reasons_match_contract_fixture(apps) -> None:
 def test_corrupt_marker_uses_bound_legacy_classification_and_reports_problem(
     apps,
 ) -> None:
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_list
+    from mobe.daemon.impl.org.network.ipc import ipc_org_list
 
     owner, _bob = apps
     directory_id, _acl_id = _bound_legacy_org(owner, "group-legacy")
@@ -538,8 +538,8 @@ def test_unknown_marker_state_is_refused_and_reports_value(apps) -> None:
 def test_repair_does_not_apply_another_nodes_intent(
     apps, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network import service
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_repair
+    from mobe.daemon.impl.org.network import service
+    from mobe.daemon.impl.org.network.ipc import ipc_org_repair
 
     owner, _bob = apps
     original_update = service.update_org_create
@@ -589,7 +589,7 @@ def test_org_repair_is_dry_run_by_default_and_repairs_when_applied(apps) -> None
     facade = owner._runtime.facade
     directory = facade.create_space("group-acme")
     repair = getattr(__import__(
-        "hyprial.daemon.impl.org.network.ipc", fromlist=["ipc_org_repair"]
+        "mobe.daemon.impl.org.network.ipc", fromlist=["ipc_org_repair"]
     ), "ipc_org_repair")
 
     preview = repair(owner, {})
@@ -615,7 +615,7 @@ def test_org_repair_is_dry_run_by_default_and_repairs_when_applied(apps) -> None
 
 def test_create_binds_acl_by_id_and_ignores_foreign_name_squats(apps) -> None:
     owner, _bob = apps
-    state = owner.hyprial_home / "state"
+    state = owner.mobe_home / "state"
     owner._runtime.close()
 
     foreign_runtime = OrgFsRuntime(
@@ -640,7 +640,7 @@ def test_create_binds_acl_by_id_and_ignores_foreign_name_squats(apps) -> None:
         state, node_id="node-a", author=f"user:{OWNER}"
     )
     try:
-        owner = _App(reopened, owner.hyprial_home)
+        owner = _App(reopened, owner.mobe_home)
         created = ipc_org_create(owner, {"org": "group-acme"})
         assert created["aclSpaceId"] != preexisting.space_id
         assert (
@@ -668,7 +668,7 @@ def test_create_binds_acl_by_id_and_ignores_foreign_name_squats(apps) -> None:
         state, node_id="node-a", author=f"user:{OWNER}"
     )
     try:
-        bob_after_restart = _App(after_restart, owner.hyprial_home, BOB)
+        bob_after_restart = _App(after_restart, owner.mobe_home, BOB)
         with pytest.raises(DaemonRequestError) as denied:
             ipc_org_remove(
                 bob_after_restart,
@@ -699,7 +699,7 @@ def test_member_written_directory_document_binding_is_ignored(state_apps) -> Non
         json.dumps(document, sort_keys=True, separators=(",", ":")),
     )
 
-    state = owner.hyprial_home / "state"
+    state = owner.mobe_home / "state"
     owner._runtime.close()
     member_runtime = OrgFsRuntime(
         state, node_id="node-b", author=f"user:{BOB}"
@@ -727,7 +727,7 @@ def test_member_written_directory_document_binding_is_ignored(state_apps) -> Non
             reopened.facade.space_meta(created["spaceId"])["aclSpaceId"]
             == created["aclSpaceId"]
         )
-        bob = _App(reopened, owner.hyprial_home, BOB)
+        bob = _App(reopened, owner.mobe_home, BOB)
         with pytest.raises(DaemonRequestError) as denied:
             ipc_org_remove(bob, {"org": "group-acme", "user": f"user:{CAROL}"})
         assert denied.value.code == "ORG_ACTION_NOT_AUTHORIZED"
@@ -738,7 +738,7 @@ def test_member_written_directory_document_binding_is_ignored(state_apps) -> Non
 def test_acl_binding_owner_mismatch_denies_through_org_ipc(apps) -> None:
     owner, _bob = apps
     created = ipc_org_create(owner, {"org": "group-acme"})
-    state = owner.hyprial_home / "state"
+    state = owner.mobe_home / "state"
     owner._runtime.close()
 
     foreign_runtime = OrgFsRuntime(
@@ -754,7 +754,7 @@ def test_acl_binding_owner_mismatch_denies_through_org_ipc(apps) -> None:
         reopened.facade.update_space_meta(
             created["spaceId"], {"aclSpaceId": foreign.space_id}
         )
-        app = _App(reopened, owner.hyprial_home)
+        app = _App(reopened, owner.mobe_home)
         with pytest.raises(DaemonRequestError) as denied:
             ipc_org_network(app, {"org": "group-acme"})
         assert denied.value.code == "ORG_ACTION_NOT_AUTHORIZED"

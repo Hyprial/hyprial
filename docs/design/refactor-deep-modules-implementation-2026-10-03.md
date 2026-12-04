@@ -5,7 +5,7 @@
 ## Python
 
 ```text
-src/hyprial/
+src/mobe/
 ├── kernel/       基础类型、契约、平台事实、进程与 actor 基础能力
 ├── identity/     agent/user 身份、home、认证与声明词汇
 ├── daemon/       durable 消息、会话、路由、通信、PAC 与运行生命周期
@@ -15,7 +15,7 @@ src/hyprial/
 
 每域只有 `interface.py` 和包入口承担公共导出，实现与内部子系统在 `impl/`。跨域调用公共面，不直接导入另一域的实现；上层可以依赖下层，顺序为 kernel、identity、daemon、biz、shell。测试对内部观察点的引用不意味着那些点成为产品公共 API。
 
-`hyprial.cli:main` 与 `python -m hyprial.cli` 保留为薄入口，根 `gui_build_hook.py` 也是打包入口而非第二份 GUI 实现。旧 Python 包路径不保留整套兼容 shim。CLI 子树由 shell 按语义装配；DaemonApplication 的方法按职责拥有唯一实现者与显式装配点，不以编号碎片或复制方法绕过文件大小限制。
+`mobe.cli:main` 与 `python -m mobe.cli` 保留为薄入口，根 `gui_build_hook.py` 也是打包入口而非第二份 GUI 实现。旧 Python 包路径不保留整套兼容 shim。CLI 子树由 shell 按语义装配；DaemonApplication 的方法按职责拥有唯一实现者与显式装配点，不以编号碎片或复制方法绕过文件大小限制。
 
 daemon 是 durable inbox、会话与恢复的唯一权威；identity 不通过反向 import 借用 daemon 的策略。需要运行能力时注入明确端口，由上层 composition root 装配。PAC 在 `daemon/impl/pac/`，agent 身份在 `identity/impl/agents/`，harness 运行接入在 `daemon/impl/harnesses/`。
 

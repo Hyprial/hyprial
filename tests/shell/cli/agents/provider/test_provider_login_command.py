@@ -1,4 +1,4 @@
-"""Command-level tests for ``hyprial agent provider login``.
+"""Command-level tests for ``mobe agent provider login``.
 
 The daemon seam is stubbed, so these tests prove exactly what the CLI owns:
 which source files it accepts, what bytes it sends, and that a refused source
@@ -15,11 +15,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 PAYLOAD = b'{"claudeAiOauth": {"accessToken": "test-only"}}\n'
 
@@ -44,7 +44,7 @@ def operator_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("PI_CODING_AGENT_DIR", raising=False)
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
     return home
 
 
@@ -261,7 +261,7 @@ def test_actor_defaults_to_the_shells_own_agent(
 ) -> None:
     _write(operator_home, ".claude/.credentials.json")
     monkeypatch.setenv(
-        "HYPRIAL_WORKER_ACTOR", "agent:owner:node:self"
+        "MOBE_WORKER_ACTOR", "agent:owner:node:self"
     )
 
     result = _invoke("claude", "--json")

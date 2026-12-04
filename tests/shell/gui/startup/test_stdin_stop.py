@@ -29,7 +29,7 @@ import time
 
 import pytest
 
-from hyprial.kernel import probe_process
+from mobe.kernel import probe_process
 
 POSIX = pytest.mark.skipif(
     os.name == "nt", reason="POSIX external SIGTERM and O_NONBLOCK pipe semantics"
@@ -45,10 +45,10 @@ _SCRIPT = textwrap.dedent(
     from types import SimpleNamespace
     import typer
 
-    from hyprial.kernel import spawn_kwargs
-    from hyprial.kernel.impl.manysys.signals import termination as manysys_termination
-    from hyprial.shell.impl.cli.commands.gui import commands
-    from hyprial.shell.impl.gui import launcher
+    from mobe.kernel import spawn_kwargs
+    from mobe.kernel.impl.manysys.signals import termination as manysys_termination
+    from mobe.shell.impl.cli.commands.gui import commands
+    from mobe.shell.impl.gui import launcher
 
     marker = Path(sys.argv[1])
     mode = sys.argv[2]

@@ -19,7 +19,7 @@ describe('shared backend connection', () => {
     const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       schemaVersion: 1, ok: true, method: 'hosts', requestId: 'r-1',
       dispatch: 'dispatched', result: { hosts: [] },
-    }), { headers: { 'content-type': 'application/json', 'x-hyprial-catalog-digest': 'test-catalog' } }));
+    }), { headers: { 'content-type': 'application/json', 'x-mobe-catalog-digest': 'test-catalog' } }));
     // The test supplies a direct transport. No product token or host is used.
     const transport = new HttpTransport({ baseUrl: 'http://127.0.0.1:47831', token: 'synthetic', fetch: fetcher });
     const connection = createBackendConnection(transport, { ...descriptor, driver });

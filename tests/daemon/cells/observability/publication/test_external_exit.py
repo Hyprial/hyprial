@@ -7,9 +7,9 @@ import time
 import pytest
 
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
-from hyprial.daemon.impl.application.actors.sessions.registry import process_birth_identity
-from hyprial.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.daemon.impl.application.actors.sessions.registry import process_birth_identity
+from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 
 
 @pytest.fixture(autouse=True)
@@ -17,10 +17,10 @@ def isolated(tmp_path, monkeypatch):
     home = tmp_path / 'review-home'
     home.mkdir(mode=0o700)
     (home / 'settings.json').write_text(json.dumps({'version': 1, 'owner': 'review'}))
-    monkeypatch.setenv('HYPRIAL_HOME', str(home))
+    monkeypatch.setenv('MOBE_HOME', str(home))
     monkeypatch.setenv('HARNESS_STATE_DIR', str(home / 'state'))
-    monkeypatch.setenv('HYPRIAL_NETWORK_ISOLATED', '1')
-    monkeypatch.setenv('HYPRIAL_OWNER', 'review')
+    monkeypatch.setenv('MOBE_NETWORK_ISOLATED', '1')
+    monkeypatch.setenv('MOBE_OWNER', 'review')
 
 
 @pytest.mark.parametrize("ended", [False, True])
@@ -67,7 +67,7 @@ def test_verified_external_exit_is_not_idle(composed, monkeypatch, ended):
         assert row['state'] == 'not-running', row
         assert row['coverage']['processExit']
         app._record_carrier_turn_started(actor, 'review-exit-session', 'late')
-        from hyprial.daemon.impl.mcp.channel import ownership
+        from mobe.daemon.impl.mcp.channel import ownership
         def forbidden(*args):
             raise AssertionError('status must not run a native process probe')
         monkeypatch.setattr(ownership, '_owner_process_status', forbidden)

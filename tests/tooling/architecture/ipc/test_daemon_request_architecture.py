@@ -33,7 +33,7 @@ def _catalog(root: Path, *methods: str) -> None:
     _write(
         root,
         "contract/daemon-request/openapi.json",
-        json.dumps({"x-hyprial-methods": [{"name": name} for name in names]}),
+        json.dumps({"x-mobe-methods": [{"name": name} for name in names]}),
     )
 
 
@@ -62,7 +62,7 @@ def test_registered_direct_and_wrapper_requests_do_not_raise_method_findings(tmp
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/shell/impl/cli/commands/demo.py",
         '''import typer
 
 app = typer.Typer()
@@ -90,7 +90,7 @@ def test_unknown_dynamic_loop_and_fanout_requests_are_findings(tmp_path: Path) -
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/shell/impl/cli/commands/demo.py",
         '''import typer
 
 app = typer.Typer()
@@ -118,7 +118,7 @@ def test_keyword_method_argument_is_checked(tmp_path: Path) -> None:
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/shell/impl/cli/commands/demo.py",
         '''def lookup(method):
     services.runtime.request(method="agent.list", params={})
     services.runtime.request(method="unknown.method", params={})
@@ -135,11 +135,11 @@ def test_equivalent_import_mutation_and_process_forms_are_findings(tmp_path: Pat
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/shell/impl/cli/commands/demo.py",
         '''import os
 import shutil
 import tempfile
-from hyprial import daemon
+from mobe import daemon
 from subprocess import Popen
 
 
@@ -149,7 +149,7 @@ def mutate():
     tempfile.mkstemp()
     tempfile.TemporaryDirectory()
     os.link("source", "target")
-    __import__("hyprial.identity")
+    __import__("mobe.identity")
     __import__(daemon.__name__)
     return daemon, Popen
 ''',
@@ -166,10 +166,10 @@ def test_backend_authority_file_and_process_sites_are_findings(tmp_path: Path) -
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/gui/live/backend.py",
+        "src/mobe/shell/impl/gui/live/backend.py",
         '''import sqlite3
 import subprocess
-from hyprial.daemon import PacReactor
+from mobe.daemon import PacReactor
 
 
 def mutate(path):
@@ -216,7 +216,7 @@ def test_baseline_is_shrink_only_and_a_new_finding_cannot_be_absorbed(tmp_path: 
     _catalog(tmp_path)
     source = _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/shell/impl/cli/commands/demo.py",
         'services.runtime.request("agent.list", {})\n',
     )
     baseline = tmp_path / GATE.BASELINE_RELATIVE_PATH
@@ -244,7 +244,7 @@ def test_base_comparison_rejects_growth_even_when_the_head_ledger_is_edited(tmp_
     _catalog(tmp_path)
     source = _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/shell/impl/cli/commands/demo.py",
         'services.runtime.request("agent.list", {})\n',
     )
     baseline = tmp_path / GATE.BASELINE_RELATIVE_PATH
@@ -254,7 +254,7 @@ def test_base_comparison_rejects_growth_even_when_the_head_ledger_is_edited(tmp_
     _git(tmp_path, "commit", "-qm", "base")
 
     source.write_text(
-        source.read_text(encoding="utf-8") + "from hyprial.daemon import PacReactor\n",
+        source.read_text(encoding="utf-8") + "from mobe.daemon import PacReactor\n",
         encoding="utf-8",
     )
     baseline.write_text(
@@ -272,7 +272,7 @@ def test_missing_base_ledger_fails_closed_unless_first_seed_is_explicit(tmp_path
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/shell/impl/cli/commands/demo.py",
         'services.runtime.request("agent.list", {})\n',
     )
     _git(tmp_path, "init", "-q")
@@ -332,7 +332,7 @@ def test_real_repository_retired_gui_entries_do_not_reseed_the_ledger() -> None:
     document = json.loads(BASELINE.read_text(encoding="utf-8"))
 
     assert document["version"] == 1
-    assert all(not row["path"].startswith("src/hyprial/shell/impl/gui/live/")
+    assert all(not row["path"].startswith("src/mobe/shell/impl/gui/live/")
                for row in document["findings"])
     assert GATE.REVIEWED_BASELINE_SHA256 == "37a29315ac33988c74e004f00e402256bb71342398d30a5aff3c1e06007ba4eb"
     assert GATE._first_seed_problems(BASELINE, "dev") == [
@@ -344,8 +344,8 @@ def test_legitimate_shrink_passes_existing_base_but_cannot_be_a_new_first_seed(t
     _catalog(tmp_path)
     source = _write(
         tmp_path,
-        "src/hyprial/shell/impl/gui/live/backend.py",
-        "from hyprial.daemon import PacReactor\n",
+        "src/mobe/shell/impl/gui/live/backend.py",
+        "from mobe.daemon import PacReactor\n",
     )
     _git(tmp_path, "init", "-q")
     _git(tmp_path, "add", ".")
@@ -562,23 +562,23 @@ def test_real_native_tree_has_exactly_the_reviewed_process_invocations() -> None
 
 
 def test_reviewed_cli_exceptions_are_exactly_tiers_probe_and_offline_capacity() -> None:
-    tiers = "src/hyprial/shell/impl/cli/commands/agent/runtime/tiers.py"
+    tiers = "src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py"
 
     assert GATE.REVIEWED_CLI_EXCEPTIONS == {
-        ("backend-import", tiers, "hyprial.daemon:probe_capabilities"): 1,
+        ("backend-import", tiers, "mobe.daemon:probe_capabilities"): 1,
         ("command-without-request", tiers, "tiers.py"): 1,
-        ("backend-import", "src/hyprial/shell/impl/cli/commands/config/settings.py",
-         "hyprial.daemon:write_model_binding_operation_limit"): 1,
+        ("backend-import", "src/mobe/shell/impl/cli/commands/config/settings.py",
+         "mobe.daemon:write_model_binding_operation_limit"): 1,
     }
     assert not set(GATE.REVIEWED_CLI_EXCEPTIONS) & set(GATE.REVIEWED_NATIVE_EXCEPTIONS)
     assert all(key[1].startswith("clients/native/") for key in GATE.REVIEWED_NATIVE_EXCEPTIONS)
 
 
 def test_offline_capacity_exception_does_not_admit_extra_or_other_imports() -> None:
-    row = {"kind": "backend-import", "path": "src/hyprial/shell/impl/cli/commands/config/settings.py",
-           "subject": "hyprial.daemon:write_model_binding_operation_limit", "count": 1}
-    for change in ({"count": 2}, {"path": "src/hyprial/shell/impl/cli/commands/agent/model/__init__.py"},
-                   {"subject": "hyprial.daemon:ModelBindingStore"}):
+    row = {"kind": "backend-import", "path": "src/mobe/shell/impl/cli/commands/config/settings.py",
+           "subject": "mobe.daemon:write_model_binding_operation_limit", "count": 1}
+    for change in ({"count": 2}, {"path": "src/mobe/shell/impl/cli/commands/agent/model/__init__.py"},
+                   {"subject": "mobe.daemon:ModelBindingStore"}):
         candidate = {**row, **change}
         kept, _ = GATE._reviewed_rows([candidate])
         assert kept, candidate

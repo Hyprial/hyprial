@@ -29,15 +29,15 @@ not edited through this interface.
 Show the complete stored map and its current policy status:
 
 ```sh
-hyprial agent args show <name>
-hyprial agent args show <name> --json
+mobe agent args show <name>
+mobe agent args show <name> --json
 ```
 
 Validate a proposed group without changing the agent:
 
 ```sh
-hyprial agent args validate claude -- --model sonnet
-hyprial agent args validate codex --json -- -a on-request -s workspace-write
+mobe agent args validate claude -- --model sonnet
+mobe agent args validate codex --json -- -a on-request -s workspace-write
 ```
 
 CLI options such as `--json`, `--reason`, and confirmation flags go before the
@@ -50,8 +50,8 @@ not make otherwise valid arguments invalid.
 `set` replaces the whole selected group. It does not append individual tokens:
 
 ```sh
-hyprial agent args set <name> claude --reason "pin model" -- --model sonnet
-hyprial agent args set <name> pi --json -- --offline
+mobe agent args set <name> claude --reason "pin model" -- --model sonnet
+mobe agent args set <name> pi --json -- --offline
 ```
 
 The CLI first reads the complete current map, validates the proposed group,
@@ -67,7 +67,7 @@ shows token and category and asks for confirmation. Non-interactive and JSON
 callers must use `--yes-dangerous`:
 
 ```sh
-hyprial agent args set <name> claude --yes-dangerous \
+mobe agent args set <name> claude --yes-dangerous \
   --reason "approved exception" -- --settings settings.json
 ```
 
@@ -78,13 +78,13 @@ The flag only supplies confirmation; it does not bypass semantic validation.
 Clear one group:
 
 ```sh
-hyprial agent args clear <name> claude --reason "retire legacy flags"
+mobe agent args clear <name> claude --reason "retire legacy flags"
 ```
 
 Clear every group, including historical or no-longer-supported names:
 
 ```sh
-hyprial agent args clear <name> --all --yes-all --reason "reset launch policy"
+mobe agent args clear <name> --all --yes-all --reason "reset launch policy"
 ```
 
 An interactive terminal may confirm `--all`; non-interactive and JSON callers
@@ -96,8 +96,8 @@ Use the one-shot flag when stored state must be excluded from exactly one
 start or resume attempt:
 
 ```sh
-hyprial agent start claude --name <name> --headless --ignore-stored-args
-hyprial agent start claude --name <name> --resume <session-id> \
+mobe agent start claude --name <name> --headless --ignore-stored-args
+mobe agent start claude --name <name> --resume <session-id> \
   --ignore-stored-args
 ```
 

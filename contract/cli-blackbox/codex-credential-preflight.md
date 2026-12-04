@@ -17,7 +17,7 @@ cannot be replaced by a generic home-access failure. A refusal uses exit status
     "path": "/absolute/effective/auth.json",
     "remediation": {
       "kind": "command",
-      "command": "hyprial agent provider login codex --actor worker"
+      "command": "mobe agent provider login codex --actor worker"
     }
   }
 }
@@ -36,7 +36,7 @@ cannot be replaced by a generic home-access failure. A refusal uses exit status
 
 A command remediation must repair that classified state so the next preflight
 passes, assuming the operator's native Codex login source exists. A manual
-remediation must state that no hyprial CLI command can safely repair the state.
+remediation must state that no mobe CLI command can safely repair the state.
 After a shared target becomes a non-empty 0600 regular file, the designated
 `auth.json` link is accepted by the Codex native inventory and launch advances.
 The diagnostic never reads or emits credential content.

@@ -69,7 +69,7 @@ def _ipc(socket_path: Path, method: str, params: dict[str, Any]) -> dict[str, An
 
 def _cli(env: dict[str, str], *arguments: str) -> dict[str, Any]:
     completed = subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", *arguments, "--json"],
+        [sys.executable, "-m", "mobe.cli", *arguments, "--json"],
         env=env,
         capture_output=True,
         text=True,
@@ -101,12 +101,12 @@ def _wait_for(predicate: Any, *, timeout: float = 20) -> Any:
 
 def test_interactive_codex_cli_workflow_notice_stays_with_agent() -> None:
     temp_base = "/private/tmp" if Path("/private/tmp").is_dir() else "/tmp"
-    with tempfile.TemporaryDirectory(prefix="hyprial-pac-principal-", dir=temp_base) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-pac-principal-", dir=temp_base) as raw:
         root = Path(raw)
         home = root / "home"
-        hyprial_home = root / "hyprial"
+        mobe_home = root / "mobe"
         state = root / "state"
-        for directory in (home, hyprial_home, state):
+        for directory in (home, mobe_home, state):
             directory.mkdir(mode=0o700)
         socket_path = state / "daemon.sock"
         daemon_log = root / "daemon.log"
@@ -114,15 +114,15 @@ def test_interactive_codex_cli_workflow_notice_stays_with_agent() -> None:
         environment.update(
             {
                 "HOME": str(home),
-                "HYPRIAL_HOME": str(hyprial_home),
+                "MOBE_HOME": str(mobe_home),
                 "HARNESS_STATE_DIR": str(state),
                 "HARNESS_SOCKET_PATH": str(socket_path),
-                "HYPRIAL_OWNER": OWNER,
-                "HYPRIAL_NODE_ID": NODE,
-                "HYPRIAL_NETWORK_ISOLATED": "1",
-                "HYPRIAL_ZENOH_LISTEN": "",
-                "HYPRIAL_ZENOH_CONNECT": "",
-                "HYPRIAL_PEER_DISCOVERY": "0",
+                "MOBE_OWNER": OWNER,
+                "MOBE_NODE_ID": NODE,
+                "MOBE_NETWORK_ISOLATED": "1",
+                "MOBE_ZENOH_LISTEN": "",
+                "MOBE_ZENOH_CONNECT": "",
+                "MOBE_PEER_DISCOVERY": "0",
                 "NO_PROXY": "localhost,127.0.0.1",
                 "no_proxy": "localhost,127.0.0.1",
             }
@@ -134,7 +134,7 @@ def test_interactive_codex_cli_workflow_notice_stays_with_agent() -> None:
             _cli(environment, "daemon", "stop")
         with daemon_log.open("w", encoding="utf-8") as log:
             daemon = subprocess.Popen(
-                [sys.executable, "-m", "hyprial.cli", "daemon", "run", "--json"],
+                [sys.executable, "-m", "mobe.cli", "daemon", "run", "--json"],
                 env=environment,
                 stdin=subprocess.DEVNULL,
                 stdout=log,
@@ -169,9 +169,9 @@ def test_interactive_codex_cli_workflow_notice_stays_with_agent() -> None:
             binding_file.chmod(0o600)
             agent_environment = {
                 **environment,
-                "HYPRIAL_AGENT_SESSION": "1",
-                "HYPRIAL_WORKER_ACTOR": address,
-                "HYPRIAL_WORKER_SESSION_REF_FILE": str(binding_file),
+                "MOBE_AGENT_SESSION": "1",
+                "MOBE_WORKER_ACTOR": address,
+                "MOBE_WORKER_SESSION_REF_FILE": str(binding_file),
             }
             workflow = root / "workflow.yaml"
             workflow.write_text(

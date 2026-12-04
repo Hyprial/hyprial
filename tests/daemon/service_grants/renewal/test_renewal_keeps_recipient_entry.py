@@ -15,8 +15,8 @@ from typing import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.service_grants.consumer import entry_id_for_grant
-from hyprial.identity import SecretResolver, read_user_provider_value
+from mobe.daemon.impl.service_grants.consumer import entry_id_for_grant
+from mobe.identity import SecretResolver, read_user_provider_value
 from tests.daemon.service_grants.consumer.support import write_user_provider
 from tests.daemon.service_grants.renewal._world import (
     BOB_NODE,

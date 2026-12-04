@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from hyprial.kernel import daemon_request, ipc_errors
-from hyprial.shell.impl.cli.commands.common.support import CliError
-from hyprial.shell.impl.cli.commands.doctor.checks import names
+from mobe.kernel import daemon_request, ipc_errors
+from mobe.shell.impl.cli.commands.common.support import CliError
+from mobe.shell.impl.cli.commands.doctor.checks import names
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
 )
@@ -60,7 +60,7 @@ def test_online_name_collision_uses_agent_and_adapter_requests(monkeypatch, tmp_
     services = _services(runtime)
     monkeypatch.setattr(names, "get_services", lambda: services)
     monkeypatch.setattr(
-        "hyprial.identity.AgentRegistry.local_names",
+        "mobe.identity.AgentRegistry.local_names",
         lambda _path: (_ for _ in ()).throw(AssertionError("online read must not touch sqlite")),
     )
 
@@ -96,10 +96,10 @@ def test_offline_name_collision_is_b06_only_after_daemon_unavailable(monkeypatch
         }
     )
     services = _services(runtime)
-    services._hyprial_home = lambda: tmp_path
+    services._mobe_home = lambda: tmp_path
     services._state_dir = lambda: tmp_path / "state"
     monkeypatch.setattr(names, "get_services", lambda: services)
-    monkeypatch.setattr("hyprial.identity.AgentRegistry.local_names", lambda _path: {"ops"})
+    monkeypatch.setattr("mobe.identity.AgentRegistry.local_names", lambda _path: {"ops"})
 
     check = names.name_collision_check()
 
@@ -117,10 +117,10 @@ def test_offline_fallback_is_triggered_by_the_real_kernel_error(monkeypatch, tmp
             return daemon_request(method, {}, socket_path=missing_socket, timeout=0.2)
 
     services = _services(RealTransport())
-    services._hyprial_home = lambda: tmp_path
+    services._mobe_home = lambda: tmp_path
     services._state_dir = lambda: tmp_path / "state"
     monkeypatch.setattr(names, "get_services", lambda: services)
-    monkeypatch.setattr("hyprial.identity.AgentRegistry.local_names", lambda _path: set())
+    monkeypatch.setattr("mobe.identity.AgentRegistry.local_names", lambda _path: set())
 
     assert names.name_collision_check() is None
 
@@ -227,14 +227,14 @@ def _both_modes(tmp_path, monkeypatch, *, ordinary: bool):  # type: ignore[no-un
     """The check's answer online (the daemon's agent.list) and offline (the registry file).
 
     PR 2941 second review: the owner's user agent holds the reserved name
-    ``hyprial-user`` on every machine.  It has no harness, no desired-state
+    ``mobe-user`` on every machine.  It has no harness, no desired-state
     row and is never started or stopped by name, so it cannot cause the
     adapter/worker confusion this check reports; both modes leave it out.
     An ORDINARY agent that holds the name (an older home) is reported.
     """
 
-    from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, ensure_user_agent
-    from hyprial.identity.impl.agents import AgentRegistry
+    from mobe.daemon.impl.user_agent import USER_AGENT_NAME, ensure_user_agent
+    from mobe.identity.impl.agents import AgentRegistry
     from tests.identity.agents.registry.entity.support import NODE, OWNER, application
 
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner=OWNER, machine=NODE)
@@ -257,7 +257,7 @@ def _both_modes(tmp_path, monkeypatch, *, ordinary: bool):  # type: ignore[no-un
             "adapter.list": adapters,
         })
         services = _services(runtime)
-        services._hyprial_home = lambda: tmp_path
+        services._mobe_home = lambda: tmp_path
         services._state_dir = lambda: tmp_path
         monkeypatch.setattr(names, "get_services", lambda services=services: services)
         answers[mode] = names.name_collision_check()
@@ -274,11 +274,11 @@ def test_an_ordinary_agent_holding_the_reserved_name_collides_in_both_modes(monk
     answers = _both_modes(tmp_path, monkeypatch, ordinary=True)
 
     assert answers["online"] == answers["offline"]
-    assert answers["online"] is not None and "hyprial-user" in str(answers["online"]["detail"])
+    assert answers["online"] is not None and "mobe-user" in str(answers["online"]["detail"])
 
 
 def test_the_doctor_marker_is_the_daemons_user_agent_marker():
-    from hyprial.daemon.impl.agent_templates import TEMPLATE_CAPABILITY
-    from hyprial.daemon.impl.user_agent.naming import USER_AGENT_TEMPLATE
+    from mobe.daemon.impl.agent_templates import TEMPLATE_CAPABILITY
+    from mobe.daemon.impl.user_agent.naming import USER_AGENT_TEMPLATE
 
     assert names.USER_AGENT_MARKER == (TEMPLATE_CAPABILITY, USER_AGENT_TEMPLATE)

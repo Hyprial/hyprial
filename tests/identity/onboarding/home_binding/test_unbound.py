@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     HOME_ACCOUNT_MIGRATION_GUIDE,
     LEGACY_UNBOUND_REASON,
     home_account_conflict_message,
@@ -31,7 +31,7 @@ def test_unbound_home_with_legacy_data_refuses_zero_writes(
 ) -> None:
     """Legacy data on an unbound home raises ``HOME_ACCOUNT_CONFLICT`` before permit burn."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     write_settings_json(home, {"version": 1})
     populate_legacy_item(home, "state/cells.sqlite3-wal", b"wal-bytes")
@@ -67,7 +67,7 @@ def test_unbound_clean_home_first_login_writes_home_account(
 ) -> None:
     """Fresh home without legacy state succeeds and establishes ``settings.homeAccount``."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
 
     state, normalized = run_oidc_login(

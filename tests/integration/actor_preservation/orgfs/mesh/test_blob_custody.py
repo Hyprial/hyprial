@@ -17,9 +17,9 @@ import hashlib
 import json
 import threading
 import time
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.transport import (
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.transport import (
     KeySpace,
     ZenohConfig,
     ZenohTransport,

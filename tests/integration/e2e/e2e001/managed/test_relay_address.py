@@ -11,12 +11,12 @@ from tests.integration.e2e.e2e001.test_e2e001_container_owner import load_runner
 def topology(runner):
     network = {
         "Id": "owned-network", "Name": runner.NETWORK, "Driver": "bridge", "Internal": True,
-        "Labels": {"hyprial-e2e001": "1"}, "IPAM": {"Config": [{"Subnet": "172.29.0.0/16"}]},
+        "Labels": {"mobe-e2e001": "1"}, "IPAM": {"Config": [{"Subnet": "172.29.0.0/16"}]},
         "Containers": {"owned-relay": {"Name": runner.RELAY, "IPv4Address": "172.29.31.2/16"}},
     }
     container = {
         "Id": "owned-relay", "Name": "/" + runner.RELAY,
-        "Config": {"Labels": {"hyprial-e2e001": "1"}}, "State": {"Running": True},
+        "Config": {"Labels": {"mobe-e2e001": "1"}}, "State": {"Running": True},
         "NetworkSettings": {"Networks": {runner.NETWORK: {"NetworkID": "owned-network", "IPAddress": "172.29.31.2"}}},
     }
     return network, container
@@ -56,7 +56,7 @@ def test_relay_uses_owned_inspected_ipv4_with_its_actual_dynamic_ports(monkeypat
     assert ["network", "inspect", runner.NETWORK] in calls
     assert ["container", "inspect", runner.RELAY] in calls
     assert runner._DERP == {"host": "172.29.31.2", "derpPort": 31001, "stunPort": 31002, "insecureForTests": True}
-    assert json.loads(runner.container_environment(runner.NODES[0])["HYPRIAL_TAILCAT_DERP"])["host"] == "172.29.31.2"
+    assert json.loads(runner.container_environment(runner.NODES[0])["MOBE_TAILCAT_DERP"])["host"] == "172.29.31.2"
 
 
 @pytest.mark.parametrize("change", [
@@ -90,7 +90,7 @@ def test_relay_rejects_unowned_or_mismatched_topology(monkeypatch, change):
         start(monkeypatch, runner, network, container)
 
 
-@pytest.mark.parametrize("host", ["localhost", "hyprial-e2e001-relay", "1.1.1.1", "127.0.0.1", "169.254.1.2", "0.0.0.0", "::1"])
+@pytest.mark.parametrize("host", ["localhost", "mobe-e2e001-relay", "1.1.1.1", "127.0.0.1", "169.254.1.2", "0.0.0.0", "::1"])
 def test_container_configuration_refuses_dns_or_non_private_bridge_ipv4(host):
     runner = load_runner()
     runner._DERP.update({"host": host, "derpPort": 31001, "stunPort": 31002, "insecureForTests": True})

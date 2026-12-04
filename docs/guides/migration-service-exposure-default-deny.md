@@ -12,14 +12,14 @@
 
 ## 1. 这次改动做了什么
 
-- 暴露方 daemon 为本机每个已暴露端口派生一个准入集合，并把它随 `expose` 下发给 sidecar（协议 v7 的 `admission: "keys"`，见 [迁移说明：hyprial-tailcat stdio 协议升级到 v7](migration-sidecar-protocol-v7.md)）。集合是下面两部分的并集，跨该端口的全部 org：
+- 暴露方 daemon 为本机每个已暴露端口派生一个准入集合，并把它随 `expose` 下发给 sidecar（协议 v7 的 `admission: "keys"`，见 [迁移说明：mobe-tailcat stdio 协议升级到 v7](migration-sidecar-protocol-v7.md)）。集合是下面两部分的并集，跨该端口的全部 org：
   - 按设备的**有效**授权：该接收设备的准入公钥；
   - `@members` 授权：写这条授权的 org 的**成员设备**的准入公钥。只算同时满足两条的设备：是该 org 的 tailnet 名册里的活动成员，且属于该 org 本身。子 org 继承父 org 的 tailnet 时，只在父 org 里的设备不算。
 - 没有任何授权时集合为**空**，即拒绝所有连接。daemon 不再对用户暴露端口下发 `admission: "allow"`。
 - 接收方的准入公钥取自 **sidecar 自己的成员名册**（`membership-status`）里该设备那一行，不取自组织目录的设备行。
 - 派生结果**不落盘**：每次都由授权与名册重新算出，所以 daemon 重启后得到同一集合（**实测**：空记忆的新对象派生出相同集合；sidecar 重启后重新收到同一集合）。
 - 派生的时机：授权、撤销、暴露、sidecar 安装之后**立即**一次；此外按**准入派生周期**重算，默认至多每 30 秒一次。
-- `hyprial org service unexpose <PORT>` 成功后，**撤销本机在该端口上的全部服务授权**（**实测**）。撤销失败不会让 unexpose 失败，只记一条日志事件。
+- `mobe org service unexpose <PORT>` 成功后，**撤销本机在该端口上的全部服务授权**（**实测**）。撤销失败不会让 unexpose 失败，只记一条日志事件。
 - 接入方（join）端口 `7447` 与 daemon 自身的 zenoh 入站**不受影响**（见第 6 节）。
 
 ## 2. 升级前要做什么
@@ -27,16 +27,16 @@
 1. **盘点本机已暴露的端口**，以及现在有哪些设备在连它们、各属于哪个 org：
 
    ```sh
-   hyprial org service exposures
+   mobe org service exposures
    ```
 
 2. **准备授权命令**（升级后再执行：授权要求端口已暴露，且由暴露方执行）。`--org` 写完整的目录空间名 `group-<name>`：
 
    ```sh
    # 给一台设备
-   hyprial org service grant <PORT> --org group-<name> --device '<owner>/<deviceId>' --name <服务名>
+   mobe org service grant <PORT> --org group-<name> --device '<owner>/<deviceId>' --name <服务名>
    # 给该 org 的全部成员设备（升级前「同 tailnet 可连」在该 org 内的等价物）
-   hyprial org service grant <PORT> --org group-<name> --device '@members' --name <服务名>
+   mobe org service grant <PORT> --org group-<name> --device '@members' --name <服务名>
    ```
 
    同一端口被几个 org 的成员使用时，每个 org 各写一条 `@members`。`--name` 可省略，但省略后只靠授权的接收方得不到服务条目（见 [接收方指南](service-grants-recipient.md)）；带 `--credential` 时必须带 `--name`。
@@ -50,7 +50,7 @@
 ## 4. 授权一台设备
 
 ```sh
-hyprial org service grant <PORT> --org group-<name> --device '<owner>/<deviceId>' --name <服务名>
+mobe org service grant <PORT> --org group-<name> --device '<owner>/<deviceId>' --name <服务名>
 ```
 
 生效条件**同时**满足：
@@ -63,7 +63,7 @@ hyprial org service grant <PORT> --org group-<name> --device '<owner>/<deviceId>
 
 **续期或换 Key**：对同一端口、同一接收方再执行一次 `grant`。已有有效授权时原地更新那一份：授权 id 不变，接收方的服务条目名也不变。没有有效授权（从未授权、已撤销、已过期）时才新发一个授权 id。
 
-**文档数上限**：本机在一个 org 里名下的授权文档上限 256 份。已撤销或已过期超过 7 天的文档，在本机下一次授权或撤销时自动删除。清理之后仍有 240 份时，新发授权 id 被拒绝，错误码 `SERVICE_UNAVAILABLE`，消息以 `service grant document limit reached in org` 开头（原地更新不受限）。无法解析的文档不会被清理。`hyprial org service grants` 在 `Grant documents:` 一节按读到的每个 org 列出本机名下的 `<份数>/256`（`--json` 里是 `documentCount` 与 `documentLimit`）。清理删掉文档时记 `service.grant.cleaned`（`org`、`grantor`、`grantIds`）；删除失败记 `service.grant.cleanup_failed`（warn），不影响这次授权或撤销本身。
+**文档数上限**：本机在一个 org 里名下的授权文档上限 256 份。已撤销或已过期超过 7 天的文档，在本机下一次授权或撤销时自动删除。清理之后仍有 240 份时，新发授权 id 被拒绝，错误码 `SERVICE_UNAVAILABLE`，消息以 `service grant document limit reached in org` 开头（原地更新不受限）。无法解析的文档不会被清理。`mobe org service grants` 在 `Grant documents:` 一节按读到的每个 org 列出本机名下的 `<份数>/256`（`--json` 里是 `documentCount` 与 `documentLimit`）。清理删掉文档时记 `service.grant.cleaned`（`org`、`grantor`、`grantIds`）；删除失败记 `service.grant.cleanup_failed`（warn），不影响这次授权或撤销本身。
 
 不带 `--name` 授权时，命令输出多一行 `Note: no --name, so the recipient is only admitted and will not get a service entry automatically.`；原地更新时首行是 `Updated:` 而不是 `Granted:`。
 
@@ -72,26 +72,26 @@ hyprial org service grant <PORT> --org group-<name> --device '<owner>/<deviceId>
 两者在端口上表现一样（都连不上），日志里不同。在**暴露方**的 daemon 日志里查 `service` 组件：
 
 ```sh
-hyprial log --component service --json
+mobe log --component service --json
 ```
 
-（`hyprial log` 只能按组件和级别过滤；按 `event` 字段在结果里查找。）
+（`mobe log` 只能按组件和级别过滤；按 `event` 字段在结果里查找。）
 
 | 日志事件 | 含义 | 处置 |
 | --- | --- | --- |
-| （没有 `service.grant.*` 事件，端口连不上），且 `hyprial org service grants --org group-<name>` **正常**列出授权、列表里没有这个端口的授权 | 没有有效授权 | 按第 4 节授权 |
-| `service.grant.directory_unavailable` | **目录读不到**，端口收紧为谁也不放行（即使授权文档还在）。字段：`org`（列不出 org 时为空）、`step`（见下表）。**不带**授权、路径或目录的报错文本（**实测**） | 不要重新授权，授权文档没有丢。按 `step` 修目录；修好后下一次准入派生自动恢复（**实测**）。**同一个 `org` + `step` 只在开始失败时记一条**，之后持续失败不再重复；目录恢复后再次失败才会再记一条（**实测**）。所以「只有一条」不代表问题已过去：以被授权设备在目录修好后的下一次准入派生恢复可连为准（**实测**）；目录修好后 `hyprial org service grants --org group-<name>` 也不再报错（**读代码推断**） |
+| （没有 `service.grant.*` 事件，端口连不上），且 `mobe org service grants --org group-<name>` **正常**列出授权、列表里没有这个端口的授权 | 没有有效授权 | 按第 4 节授权 |
+| `service.grant.directory_unavailable` | **目录读不到**，端口收紧为谁也不放行（即使授权文档还在）。字段：`org`（列不出 org 时为空）、`step`（见下表）。**不带**授权、路径或目录的报错文本（**实测**） | 不要重新授权，授权文档没有丢。按 `step` 修目录；修好后下一次准入派生自动恢复（**实测**）。**同一个 `org` + `step` 只在开始失败时记一条**，之后持续失败不再重复；目录恢复后再次失败才会再记一条（**实测**）。所以「只有一条」不代表问题已过去：以被授权设备在目录修好后的下一次准入派生恢复可连为准（**实测**）；目录修好后 `mobe org service grants --org group-<name>` 也不再报错（**读代码推断**） |
 | `service.grant.key_unavailable` | **已授权**，但暂时取不到该设备的准入公钥。字段：`org`、`port`、`grantId`、`recipient`、`reason`，**不含任何密钥** | 看 `reason`（见下表）。多数情况等 sidecar 名册刷新（约 60 秒）后，下一次准入派生自动补齐，无需操作 |
-| `service.grant.roster_unreadable` | 读不到 sidecar 名册。此时所有依赖名册的授权（含 `@members`）都按取不到处理（端口收紧） | 确认 sidecar 在运行：`hyprial daemon status` |
+| `service.grant.roster_unreadable` | 读不到 sidecar 名册。此时所有依赖名册的授权（含 `@members`）都按取不到处理（端口收紧） | 确认 sidecar 在运行：`mobe daemon status` |
 | `service.grant.admission_limit` | 某端口的准入公钥数超过 sidecar 上限（4096）。**该端口保持上一版集合不变**，没有下发新集合 | 减少该端口的授权。`@members` 也按成员设备逐台计入，换成 `@members` 不会减少计数 |
 | `service.grant.admission_unavailable` | 一次派生在读授权、取名册之外的地方抛了未预期的异常（字段 `errorType`）。该次不下发任何变更，下一次准入派生重试。**目录读不到不属于这一种**，见 `directory_unavailable` 一行 | 看 `errorType` 与同时间的其它日志 |
 | `network.exposure.admission_rejected` | 一次 `expose` 没有得到 sidecar 的确认（字段 `port`、`code`）。`code` 为 sidecar 给出的错误码（如 `INTERNAL`，常见于 sidecar 还没 up）表示它拒绝了这次下发，端口保持原有的集合；`code` 为 `FORWARD_PROTOCOL` 表示没等到应答——命令可能没被执行（端口保持原有的集合），也可能已执行只是应答丢了（端口已是新集合）。三种情况**实测**都会在下一次准入派生重新下发（默认至多每 30 秒一次），无需操作 | 偶发可忽略。持续出现时看 `code`：`INTERNAL` 确认 sidecar 已 up；`FORWARD_PROTOCOL` 确认 sidecar 进程在应答 |
-| `service.grant.unexpose_revoke_failed` | unexpose 之后撤销该端口的授权失败。**unexpose 本身已成功** | 按字段 `port`、`org`、`code` 手动撤销：`hyprial org service grants --port <PORT>` 列出后逐条 `hyprial org service revoke <GRANT_ID> --org group-<name>` |
+| `service.grant.unexpose_revoke_failed` | unexpose 之后撤销该端口的授权失败。**unexpose 本身已成功** | 按字段 `port`、`org`、`code` 手动撤销：`mobe org service grants --port <PORT>` 列出后逐条 `mobe org service revoke <GRANT_ID> --org group-<name>` |
 | `service.grant.admission_trigger_failed` | 一次改动**已经生效**（授权或撤销已写盘、新暴露已登记、sidecar 已启动），但没能在当时安排一次立即重新派生。字段：`method`（`service.grant`、`service.revoke`、`network.expose` 或 `sidecar-installed`）、`reason`（`failed` 表示安排这一步本身抛了异常；`unscheduled` 表示派生队列已满、正在关闭或不存在）；`reason` 为 `failed` 时另有 `errorType`（异常的类名，**不含异常消息**）。不含 org、端口、授权或设备信息 | 无需紧急处理：改动已持久化，准入派生周期（约 30 秒内）会自动重新派生。持续出现说明派生队列长期不可用；`reason` 为 `failed` 时看 `errorType` 与同时间的其它日志 |
 | `service.grant.admission_tick_deferred` | 准入派生周期没能把一次派生交给执行队列（队列满或正在关闭） | 同上，下一个周期重试 |
 
 > [!WARNING]
-> 不带 `--org` 时，`hyprial org service grants` 照常列出其余 org，读不到的 org 打印一行 `Not read: <org> could not be read; its grants are unknown, not absent.`（`--json` 里是 `unreadableOrgs`）。所以判断「没有有效授权」时，先看有没有这一行；带上 `--org group-<name>` 时，同一个故障直接报 `org directory unavailable while attempting to list service grants`；列不出 org 时，不带 `--org` 报 `org directory unavailable while attempting to list orgs`（**实测**）。日志里有没有 `directory_unavailable` 仍是最直接的依据。
+> 不带 `--org` 时，`mobe org service grants` 照常列出其余 org，读不到的 org 打印一行 `Not read: <org> could not be read; its grants are unknown, not absent.`（`--json` 里是 `unreadableOrgs`）。所以判断「没有有效授权」时，先看有没有这一行；带上 `--org group-<name>` 时，同一个故障直接报 `org directory unavailable while attempting to list service grants`；列不出 org 时，不带 `--org` 报 `org directory unavailable while attempting to list orgs`（**实测**）。日志里有没有 `directory_unavailable` 仍是最直接的依据。
 
 `service.grant.directory_unavailable` 的 `step`：
 
@@ -121,7 +121,7 @@ hyprial log --component service --json
 
 ### unexpose 可能要等一会儿，也可能失败
 
-`hyprial org service unexpose <PORT>` 在取下端口之前，会先等**正在下发给这个端口的**那一次 `expose` 结束，这样端口的最后一条命令一定是 unexpose，不会被稍晚到达的下发重新打开。它只等这一个端口的下发，不等名册读取、目录读取或其它端口的下发。
+`mobe org service unexpose <PORT>` 在取下端口之前，会先等**正在下发给这个端口的**那一次 `expose` 结束，这样端口的最后一条命令一定是 unexpose，不会被稍晚到达的下发重新打开。它只等这一个端口的下发，不等名册读取、目录读取或其它端口的下发。
 
 - 最多等 **15 秒**。超过这个时间 unexpose **失败**，返回 `FORWARDING_UNAVAILABLE`，消息以 `is being pushed to the sidecar` 开头。此时**什么都没变**：端口仍然暴露、sidecar 上是原来的集合、授权都还有效。稍后重试即可（**实测**：上界处三者一致）。
 - 同一个端口上一次 unexpose 还没结束时再发一次，第二次**立刻**失败，返回同样的 `FORWARDING_UNAVAILABLE`，消息以 `is already being unexposed` 开头。以第一次的结果为准。
@@ -149,8 +149,8 @@ hyprial log --component service --json
 在暴露方：
 
 ```sh
-hyprial org service exposures                    # 端口仍在列表中
-hyprial org service grants --org group-<name>    # 授权已列出且状态为 effective
+mobe org service exposures                    # 端口仍在列表中
+mobe org service grants --org group-<name>    # 授权已列出且状态为 effective
 ```
 
 在被授权设备上连一次该端口（**实测**范围见下）。

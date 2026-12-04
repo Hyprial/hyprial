@@ -37,7 +37,7 @@ function deviceStep(): HTMLElement {
 
 async function startLogin(user: User): Promise<void> {
   await user.click(
-    await within(accountStep()).findByRole('button', { name: '登录 Hyprial' }),
+    await within(accountStep()).findByRole('button', { name: '登录 mobe' }),
   );
 }
 
@@ -221,7 +221,7 @@ describe('first-run login progress', () => {
     await act(async () => finish({ status: 'authenticated' }));
     expect(screen.queryByLabelText(/^账号：.*账号已登录$/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
   });
 
   it('keeps an unknown event in a safe degraded state and then reports failure', async () => {

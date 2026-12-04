@@ -18,7 +18,7 @@ from .test_native_resident_tripwires import NATIVE_ORIGINS
 
 
 def test_daemon_inventory_matches_live_tree() -> None:
-    root = Path(__file__).resolve().parents[3] / "src" / "hyprial"
+    root = Path(__file__).resolve().parents[3] / "src" / "mobe"
     live = {path.relative_to(root).as_posix() for path in (root / "daemon").rglob("*.py")}
     declared = {path for path in NATIVE_ORIGINS if path.startswith("daemon/")}
     daemon_historical = {path for path in HISTORICAL_ROWS if path.startswith("daemon/")}
@@ -30,7 +30,7 @@ def test_daemon_inventory_matches_live_tree() -> None:
 def test_service_connect_stubs_have_exact_resident_manifest_role() -> None:
     # The P0 stubs are filled by the slices; they keep their exact resident
     # role (so the strict resident scan applies) and must still exist.
-    source_root = Path(__file__).resolve().parents[3] / "src" / "hyprial"
+    source_root = Path(__file__).resolve().parents[3] / "src" / "mobe"
     for path in _SERVICE_CONNECT_RESIDENT_STUBS:
         assert NATIVE_ORIGINS[path] == ("resident", _SERVICE_CONNECT_RESIDENT_ORIGIN)
         assert (source_root / path).is_file()
@@ -42,7 +42,7 @@ def test_service_connect_manifest_stays_fail_closed() -> None:
 
 
 def test_missing_native_resident_file_cannot_reduce_the_tripwire(tmp_path):
-    missing = tmp_path / "hyprial/daemon/impl/ipc/router.py"
+    missing = tmp_path / "mobe/daemon/impl/ipc/router.py"
     assert missing in resident_offenders(tmp_path, _LOGIN_PATTERN)
 
 
@@ -58,12 +58,12 @@ def test_missing_native_resident_file_cannot_reduce_the_tripwire(tmp_path):
 def test_retired_pin_files_are_historical_rows_with_append_only_origins(path):
     assert path in HISTORICAL_ROWS
     assert path in NATIVE_ORIGINS
-    assert not (Path(__file__).resolve().parents[3] / "src" / "hyprial" / path).exists()
+    assert not (Path(__file__).resolve().parents[3] / "src" / "mobe" / path).exists()
 
 
 @pytest.mark.parametrize("cluster", ["kernel/impl/facts", "kernel/impl/processes"])
 def test_physical_new_lower_cluster_files_are_not_hidden_by_known_origin_paths(tmp_path, cluster):
-    path = tmp_path / "hyprial" / cluster / "new_auth.py"
+    path = tmp_path / "mobe" / cluster / "new_auth.py"
     path.parent.mkdir(parents=True)
     path.write_text("VALUE = 1\n")
     assert resident_offenders(tmp_path, _LOGIN_PATTERN)[path] == [1]

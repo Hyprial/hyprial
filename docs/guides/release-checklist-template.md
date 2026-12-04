@@ -1,4 +1,4 @@
-# hyprial release gate template
+# mobe release gate template
 
 Use a candidate-specific copy of this checklist in the release-preparation PR.
 Do not check off this source template in place. Every result must name the exact
@@ -49,7 +49,7 @@ removal. Obtain the approvals in section 7 immediately before those actions.
   release is `0.5.5.4`; supported versions use the repository's PEP 440 format,
   including existing four- and five-component versions. `pyproject.toml` derives
   its dynamic version from this file. Refresh the lock metadata when required,
-  and confirm the built distribution and runtime `hyprial.__version__` agree.
+  and confirm the built distribution and runtime `mobe.__version__` agree.
   The `+g<short7>` local segment is stamped only into built wheels; do not add a
   second handwritten version constant.
 - [ ] The main-push release listener is retired. Record the explicit
@@ -72,9 +72,9 @@ removal. Obtain the approvals in section 7 immediately before those actions.
 
 ## 2. Prove the exact candidate locally
 
-Run from a clean detached checkout of the candidate. Keep `HYPRIAL_HOME`,
+Run from a clean detached checkout of the candidate. Keep `MOBE_HOME`,
 `HARNESS_STATE_DIR`, uv tool directories, sockets, and daemon processes in a
-candidate-owned temporary root. Do not let ambient `HYPRIAL_BIN`, `HYPRIAL_PYTHON`, or
+candidate-owned temporary root. Do not let ambient `MOBE_BIN`, `MOBE_PYTHON`, or
 `VIRTUAL_ENV` select a different installation.
 
 - [ ] `uv lock --check` passes before any command that could update the lock.
@@ -84,7 +84,7 @@ candidate-owned temporary root. Do not let ambient `HYPRIAL_BIN`, `HYPRIAL_PYTHO
   exclusions that differ from `.github/workflows/gate-python.yml`.
 - [ ] The CI-equivalent Linux container command documented in
   `.github/workflows/README.md` passes.
-- [ ] `env -u HYPRIAL_BIN -u HYPRIAL_PYTHON -u VIRTUAL_ENV ./contract/run-all.sh --isolated-only`
+- [ ] `env -u MOBE_BIN -u MOBE_PYTHON -u VIRTUAL_ENV ./contract/run-all.sh --isolated-only`
   passes.
 - [ ] `uv run --locked --python 3.12 python contract/e2e/validate.py` reports
   every documented scenario and standalone runner.
@@ -92,7 +92,7 @@ candidate-owned temporary root. Do not let ambient `HYPRIAL_BIN`, `HYPRIAL_PYTHO
   `git diff --check` pass.
 - [ ] `uv build` produces both the wheel and sdist.
 - [ ] Install the built wheel into a fresh isolated environment. Verify imports,
-  the `hyprial` entry point, installed/sealed CLI contracts, and `hyprial version --json`.
+  the `mobe` entry point, installed/sealed CLI contracts, and `mobe version --json`.
 - [ ] The installed package, runtime `__version__`, requested tag, resolved tag,
   resolved commit, and candidate SHA all identify this release. A correct tag
   with a stale runtime-reported version fails the gate.
@@ -169,7 +169,7 @@ real-environment paths; `BLOCKED` is a disclosed release risk, not `PASS`.
   running PID/version, and recovery instructions remain observable.
 - [ ] Test rollback and a second upgrade from the rollback point on disposable
   state. Record what is restored, retained, archived, or intentionally lost.
-- [ ] `hyprial version --json` on the fresh install and running daemon reports the
+- [ ] `mobe version --json` on the fresh install and running daemon reports the
   intended package/local version, source, tag, and commit with no retired
   update-track behavior affecting selection.
 
@@ -198,7 +198,7 @@ explicit approval for that action:
 - [ ] merge the release-preparation PR;
 - [ ] create the release tag;
 - [ ] create the Forgejo release object;
-- [ ] run `hyprial daemon upgrade` on a shared or production machine (it may automatically
+- [ ] run `mobe daemon upgrade` on a shared or production machine (it may automatically
   restart a running daemon unless `--no-restart` is explicitly selected);
 - [ ] restart a shared daemon, adapter, or harness outside the approved upgrade;
 - [ ] use real credentials or production Apps in an attended gate;
@@ -220,7 +220,7 @@ Approval for one action does not authorize the later actions in this list.
   contain the intended version. Public snapshot commits differ from source
   commits; source track readback alone is not public publication acceptance.
 - [ ] Install from the canonical repository in a fresh environment and confirm
-  `hyprial version --json` resolves the published tag and commit.
+  `mobe version --json` resolves the published tag and commit.
 - [ ] Upgrade the canary, verify the new daemon PID/version, registrations,
   adapters, Agent directory, mesh links, message roundtrip, and logs, then
   continue only if the recorded stop conditions remain clear.

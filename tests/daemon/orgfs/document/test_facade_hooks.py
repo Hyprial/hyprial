@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.daemon.impl.orgfs.composition.directory import RuntimeDirectory
+from mobe.daemon.impl.orgfs.composition.directory import RuntimeDirectory
 
 
 def _announce(**extra: Any) -> dict[str, Any]:

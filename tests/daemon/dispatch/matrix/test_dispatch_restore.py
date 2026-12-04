@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.dispatch import matrix
-from hyprial.daemon.impl.harnesses import probe
+from mobe.daemon.impl.dispatch import matrix
+from mobe.daemon.impl.harnesses import probe
 
 
 @pytest.mark.parametrize(
@@ -39,7 +39,7 @@ def test_diagnose_delegates_to_referee(monkeypatch):
 
 
 def test_tiers_shell_does_not_own_the_store_or_prober():
-    from hyprial.shell.impl.cli.commands.agent.runtime import tiers
+    from mobe.shell.impl.cli.commands.agent.runtime import tiers
 
     source = Path(tiers.__file__).read_text()
     assert "RuntimeCapabilityStore" not in source
@@ -47,7 +47,7 @@ def test_tiers_shell_does_not_own_the_store_or_prober():
 
 
 def test_shared_tier_report_can_diagnose_without_changing_static_selection(monkeypatch):
-    from hyprial.shell.impl.cli.commands.workflow.internal import dispatch
+    from mobe.shell.impl.cli.commands.workflow.internal import dispatch
 
     monkeypatch.setattr(matrix, "recorded_capabilities", lambda: ())
     monkeypatch.setattr(matrix, "workflow_reminders", lambda: [])

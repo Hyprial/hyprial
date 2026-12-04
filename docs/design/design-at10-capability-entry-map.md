@@ -13,7 +13,7 @@
 
 ## 1. 枚举与入口对照
 
-下表由代码单一真相源 `src/hyprial/agents/enforcement.py::CAPABILITY_ENTRY_POINTS` 与 `GRANTABLE_CAPABILITIES` 固定；`tests/test_at10_capability_entry_map_doc.py` 是防漂移守卫（本表与代码对不上会红）。
+下表由代码单一真相源 `src/mobe/agents/enforcement.py::CAPABILITY_ENTRY_POINTS` 与 `GRANTABLE_CAPABILITIES` 固定；`tests/test_at10_capability_entry_map_doc.py` 是防漂移守卫（本表与代码对不上会红）。
 
 | capability | 可授予 | 冻结 scope | 真实执行入口 | 本次状态 |
 |---|---|---|---|---|
@@ -36,11 +36,11 @@
 - 入口先 fence 再判是否 hosted（`_capability_caller`）：**带了 `sessionRef` 的调用者一律先验证**，带伪造/过期 binding 的 native agent 读内容会以 `STALE_SESSION` / `SESSION_SUPERSEDED` 被拒。只有 binding 有效的 native 调用者、以及完全不带 binding 的 host-local（operator/CLI）调用者不需要 grant。⚠️ 这一点与 `targets` 的「native 保持原有视图」**不同**：native 名字豁免只覆盖 targets 的只读列表，不授权拿伪造/过期 `sessionRef` 读组织内容。
 - 每次调用重读台账；撤回下次即判。
 - 拒绝码：`ORG_CONTEXT_NOT_AUTHORIZED`（grow-only）。
-- 代码：`src/hyprial/daemon/application.py::_enforce_org_context`、`src/hyprial/agents/enforcement.py::check_org_context`。
+- 代码：`src/mobe/daemon/application.py::_enforce_org_context`、`src/mobe/agents/enforcement.py::check_org_context`。
 
 ## 4. 没有执行入口的三项：显式豁免
 
-本线**不**为下面三项开工（没有执行接口就不实现，也不让台账冒充执行）；它们保留为台账记录与会话可见性，`hyprial agent grant <ACTOR> check`（输出里的 `entryPoints`）把 `CAPABILITY_ENTRY_POINTS` 原样报给运维：
+本线**不**为下面三项开工（没有执行接口就不实现，也不让台账冒充执行）；它们保留为台账记录与会话可见性，`mobe agent grant <ACTOR> check`（输出里的 `entryPoints`）把 `CAPABILITY_ENTRY_POINTS` 原样报给运维：
 
 - **`tool-surface`**：harness 工具 broker 的 allow-list 属各 harness 自身能力面；本线只记账，不做执行强制。落地需另立规格。
 - **`shared-path`**：当前没有跨出 agent home 的挂载/读写入口被本线接线（容器挂载属 AT08 范围）；本线只记账。

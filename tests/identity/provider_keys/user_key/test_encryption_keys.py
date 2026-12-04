@@ -9,8 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.daemon import export_bundle
+import mobe.identity as identity
+from mobe.daemon import export_bundle
 
 
 def api():

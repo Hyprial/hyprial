@@ -182,7 +182,7 @@ M-01/M-02, and those pull requests declare their own Contract-Impact.
 
 1. Base is `df9d505029b6002560fa732a2d73d8ac15610b74` and the delta is the four
    documentation files listed above.
-2. M constraint set holds: no `src/hyprial/shell/impl/request_http/**`, no
+2. M constraint set holds: no `src/mobe/shell/impl/request_http/**`, no
    private `HttpBinding`, no second durable inbox, no credential material.
 3. The `http_exposed: true` reading is accepted: projection eligibility now,
    live routing only after the shared ABI and HM-01 verification.

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from hyprial.daemon.impl.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
+from mobe.daemon.impl.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
 
 
 def document(**changes):
@@ -18,7 +18,7 @@ def document(**changes):
 
 
 def test_defaults_are_explicit_in_the_plan_and_have_no_effects(tmp_path, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
     spec = load_workflow_text(document())
     plan = spec.to_json()
     assert plan["onFailure"] == "terminate"

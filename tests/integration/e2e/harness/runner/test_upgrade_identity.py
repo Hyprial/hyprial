@@ -110,7 +110,7 @@ def require_current_channel(row, identity):
     return channel_probe.wait_for_channel_current(
         {"ps": lambda _env: {"interactiveSessions": [row]}, "time": ProbeClock(),
          "_channel_diagnostic": lambda _path: "controlled", "actor_identity": identity},
-        Path("/fixture/hyprial"), {}, actor=OLD_ACTOR, session_ref="original-session",
+        Path("/fixture/mobe"), {}, actor=OLD_ACTOR, session_ref="original-session",
         build_version="old", process=SimpleNamespace(pid=71, poll=lambda: None), error_log=None,
         daemon_epoch="new-epoch", stage="old-channel-refreshed-on-new-daemon",
         protocol_version=2, generation="current", require_operational_liveness=True,
@@ -173,7 +173,7 @@ def read_public_registry(state: Path, env):
 
 
 def test_public_registry_snapshot_reads_do_not_rewrite_the_fixture(tmp_path: Path):
-    from hyprial.identity import AgentRegistry
+    from mobe.identity import AgentRegistry
 
     state = tmp_path / "state"
     state.mkdir()

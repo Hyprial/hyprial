@@ -4,7 +4,7 @@ The tiny fake tarball of ``test_stage_runtime`` cannot expose the one
 non-determinism that mattered: ``compileall -j 0`` lets the marshal reference
 flags depend on which worker compiled which file. These tests assert the
 command line structurally and compile a realistic tree (the standard library
-of the running interpreter and the ``hyprial`` package, copied into a temporary directory) twice through
+of the running interpreter and the ``mobe`` package, copied into a temporary directory) twice through
 the very function the staging uses.
 """
 
@@ -67,8 +67,8 @@ def test_compile_command_is_single_process(tmp_path: Path) -> None:
 def test_two_compilations_of_a_realistic_tree_are_byte_identical(tmp_path: Path) -> None:
     stage = load("stage_runtime")
     first, second = tmp_path / "a", tmp_path / "b"
-    modules = _stdlib_copy(first) + _add_package(first, "hyprial")
-    assert _stdlib_copy(second) + _add_package(second, "hyprial") == modules
+    modules = _stdlib_copy(first) + _add_package(first, "mobe")
+    assert _stdlib_copy(second) + _add_package(second, "mobe") == modules
     assert modules > 1000
     stage.compile_bytecode(first)
     stage.compile_bytecode(second)

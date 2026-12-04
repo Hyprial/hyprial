@@ -8,7 +8,7 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.kernel import MethodExample, MethodExampleError, MethodExampleSet, MethodSpecError, export_openapi
+from mobe.kernel import MethodExample, MethodExampleError, MethodExampleSet, MethodSpecError, export_openapi
 from tests.daemon.ipc.contracts.http_params.test_constraints import declaration
 from tests.daemon.ipc.contracts.http_params.test_formats import VALID_UUID, uuid_declaration
 

@@ -44,10 +44,40 @@ def test_tripwire_controls_pytest_exit_status(tmp_path, change):
     assert ("REAL USER SERVICE UNIT CHANGED" in result.stdout) == (change != "unchanged")
 
 
+def test_the_snapshot_still_watches_the_units_of_the_retired_installation(tmp_path):
+    """The rename left every old installation's service units in place (R2).
+
+    A user who follows the uninstall note runs the new version beside units
+    still named after the previous product.  The rename narrowed the snapshot
+    to the new name, which made exactly those files the ones no test session
+    would notice a change to; found 2026-12-03 when this module's own
+    ``com.hyprial.test.plist`` stopped being counted.
+    """
+
+    previous = "hyp" + "rial"
+    retired = [tmp_path / suffix for suffix in (
+        f"Library/LaunchAgents/com.hyprial.{previous}.{previous}.daemon.plist",
+        f".config/systemd/user/{previous}.service",
+    )]
+    for unit in retired:
+        unit.parent.mkdir(parents=True)
+        unit.write_text("not read")
+    before = service_unit_snapshot(tmp_path)
+    changed = retired[0].relative_to(tmp_path).as_posix()
+    os.utime(retired[0], ns=(1, 1))
+    after = service_unit_snapshot(tmp_path)
+
+    assert sorted(before) == sorted(
+        unit.relative_to(tmp_path).as_posix() for unit in retired
+    )
+    assert after[changed] == 1
+    assert {name for name in before if before[name] != after[name]} == {changed}
+
+
 def test_snapshot_covers_both_managers_without_reading_contents(tmp_path, monkeypatch):
     units = [tmp_path / suffix for suffix in (
         "Library/LaunchAgents/com.hyprial.test.plist",
-        ".config/systemd/user/hyprial.service",
+        ".config/systemd/user/mobe.service",
     )]
     for unit in units:
         unit.parent.mkdir(parents=True)
@@ -65,7 +95,7 @@ def test_cleanup_removes_only_exact_isolated_units(tmp_path):
 
     env = isolated_environment(tmp_path)
     home = Path(env["HOME"])
-    for suffix in ("Library/LaunchAgents/com.hyprial.hyprial.daemon.plist", ".config/systemd/user/hyprial.service"):
+    for suffix in ("Library/LaunchAgents/com.hyprial.mobe.daemon.plist", ".config/systemd/user/mobe.service"):
         unit = home / suffix
         unit.parent.mkdir(parents=True, exist_ok=True)
         unit.touch()
@@ -83,7 +113,7 @@ def test_cleanup_rejects_a_symlink_outside_the_isolated_home(tmp_path):
     home = Path(env["HOME"])
     outside = tmp_path / "outside"
     outside.mkdir()
-    sentinel = outside / "com.hyprial.hyprial.daemon.plist"
+    sentinel = outside / "com.hyprial.mobe.daemon.plist"
     sentinel.touch()
     (home / "Library").mkdir()
     (home / "Library/LaunchAgents").symlink_to(outside, target_is_directory=True)

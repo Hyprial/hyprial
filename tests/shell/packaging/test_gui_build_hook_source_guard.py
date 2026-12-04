@@ -21,7 +21,7 @@ from types import SimpleNamespace
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
-HOOK_PATH = REPO / "src/hyprial/gui_build_hook.py"
+HOOK_PATH = REPO / "src/mobe/gui_build_hook.py"
 
 
 def _hook_module():
@@ -41,7 +41,7 @@ def _hook_module():
             setattr(sys.modules[parent], child.split(".")[-1], sys.modules[child])
         sys.modules[names[-1]].BuildHookInterface = type("BuildHookInterface", (), {})
     spec = importlib.util.spec_from_file_location(
-        "hyprial_gui_build_hook_source_guard", HOOK_PATH
+        "mobe_gui_build_hook_source_guard", HOOK_PATH
     )
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
@@ -80,7 +80,7 @@ def _repo(tmp_path: Path, *, lockfile: bool = True) -> Path:
     (gui / "package.json").write_text(
         json.dumps(
             {
-                "name": "@hyprial/gui-app",
+                "name": "@mobe/gui-app",
                 "version": "1.2.3",
                 "scripts": {"build": "vite build"},
             }
@@ -175,15 +175,15 @@ def test_stage_gui_ships_only_clean_tracked_source_and_fresh_dist(
 
     staged = _staged_files(build_data)
     assert sorted(staged) == [
-        "hyprial/_gui/index.html",
-        "hyprial/_gui/release.json",
+        "mobe/_gui/index.html",
+        "mobe/_gui/release.json",
     ]
     assert log.read_text(encoding="utf-8").splitlines() == [
         "ci --ignore-scripts",
         "run build",
     ]
     manifest = json.loads(
-        staged["hyprial/_gui/release.json"].read_text(encoding="utf-8")
+        staged["mobe/_gui/release.json"].read_text(encoding="utf-8")
     )
     assert manifest["sourceCommit"] == _git(root, "rev-parse", "HEAD")
     assert manifest["sourceRemote"] == _git(
@@ -325,7 +325,7 @@ def test_stage_gui_tolerates_only_the_wheel_release_version_stamp(
     hook, build_data = _stage(root)
 
     manifest = json.loads(
-        _staged_files(build_data)["hyprial/_gui/release.json"].read_text(
+        _staged_files(build_data)["mobe/_gui/release.json"].read_text(
             encoding="utf-8"
         )
     )
@@ -346,7 +346,7 @@ def test_stage_gui_tolerates_a_longer_head_prefix_stamp(
 
     hook, build_data = _stage(root)
 
-    assert _staged_files(build_data)["hyprial/_gui/release.json"].is_file()
+    assert _staged_files(build_data)["mobe/_gui/release.json"].is_file()
     hook.finalize("wheel", build_data, "unused")
 
 
@@ -578,7 +578,7 @@ def test_stage_gui_tolerates_a_staged_content_only_stamp(
 
     hook, build_data = _stage(root)
 
-    assert _staged_files(build_data)["hyprial/_gui/release.json"].is_file()
+    assert _staged_files(build_data)["mobe/_gui/release.json"].is_file()
     hook.finalize("wheel", build_data, "unused")
 
 
@@ -672,7 +672,7 @@ def test_stage_gui_tolerates_exec_bit_only_differences_on_windows(
 
     hook, build_data = _stage(root)
 
-    assert _staged_files(build_data)["hyprial/_gui/release.json"].is_file()
+    assert _staged_files(build_data)["mobe/_gui/release.json"].is_file()
     hook.finalize("wheel", build_data, "unused")
 
 

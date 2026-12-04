@@ -9,23 +9,23 @@ PID it started.
 
 ## Preconditions
 
-- The runner can resolve an installed `hyprial` executable.
-- The daemon uses one dedicated temporary `HYPRIAL_HOME` and `HARNESS_STATE_DIR`.
+- The runner can resolve an installed `mobe` executable.
+- The daemon uses one dedicated temporary `MOBE_HOME` and `HARNESS_STATE_DIR`.
 - The harness owns the daemon subprocess PID and can restart it against the
   same temporary state.
 - No production credential, socket, or daemon is needed.
 
 ## Steps
 
-1. Start the isolated daemon with `hyprial init`.
-2. Send two requests with real `hyprial message send` commands and capture their IDs.
+1. Start the isolated daemon with `mobe init`.
+2. Send two requests with real `mobe message send` commands and capture their IDs.
 3. Send `SIGTERM` to the captured test-owned PID and wait for graceful socket
    cleanup, preserving its test-owned state.
-4. Restart it with `hyprial init` and inspect recovered messages through `hyprial daemon status`.
-5. Acknowledge both messages in FIFO order with `hyprial message ack`.
+4. Restart it with `mobe init` and inspect recovered messages through `mobe daemon status`.
+5. Acknowledge both messages in FIFO order with `mobe message ack`.
 6. Restart once more and inspect pending messages again.
 7. Send to a nonexistent actor with a one-second test-only hold TTL, wait for
-   `hyprial message status` to report the durable `expired` verdict, then read the
+   `mobe message status` to report the durable `expired` verdict, then read the
    sender's daemon inbox twice through the public IPC seam. Acknowledge the
    notice, then read once more to prove it is gone.
 

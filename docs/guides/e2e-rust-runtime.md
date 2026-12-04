@@ -6,20 +6,20 @@ macOS run 41797 在这一阶段明确报告没有 Cargo，不能通过跳过 nat
 
 `scripts/ci/ci-ensure-rust.sh` 在该 workflow 的 runtime 准备之后、场景执行之前运行：
 
-- Cargo 和 rustup 配置目录位于本次 `HYPRIAL_E2E_ROOT/toolchain/rust/`，不会使用用户
+- Cargo 和 rustup 配置目录位于本次 `MOBE_E2E_ROOT/toolchain/rust/`，不会使用用户
   默认的 `.cargo` 或 `.rustup` 配置。每条路径先校验物理父目录，拒绝通过 symlink 写入全局目录。
 - Rust 版本固定为 1.93.1，校验 rustc、Cargo 和实际 host。已有 rustup 必须为 1.28.2
   才可作为程序复用，安装仍使用本次私有 homes；不会运行全局默认工具链或修改全局 PATH。
 - 无 rustup 时下载官方 versioned archive 中的 rustup-init 1.28.2，用官方 `.sha256`
   文件公布的固定摘要验证后才执行。代理和 TLS 校验保持正常，下载和校验失败会终止步骤。
-- bootstrap、已验证的 dist archives 与 Cargo registry/git 缓存位于 `HYPRIAL_E2E_RUST_CACHE`；默认选择 CI cache
-  下的 E2E 专属子目录，或用户 `.cache/hyprial-e2e` 下的专属目录。配置 homes 仍按 run 隔离。
+- bootstrap、已验证的 dist archives 与 Cargo registry/git 缓存位于 `MOBE_E2E_RUST_CACHE`；默认选择 CI cache
+  下的 E2E 专属子目录，或用户 `.cache/mobe-e2e` 下的专属目录。配置 homes 仍按 run 隔离。
 - 通过 `GITHUB_ENV` 传递 `CARGO_HOME`、`RUSTUP_HOME`、`RUSTUP_TOOLCHAIN` 和绝对路径
-  `HYPRIAL_CARGO`，通过 `GITHUB_PATH` 传递对应工具链的 bin；E2E-005 更换 HOME 后仍能
+  `MOBE_CARGO`，通过 `GITHUB_PATH` 传递对应工具链的 bin；E2E-005 更换 HOME 后仍能
   使用同一套明确的工具。私有 run 目录由原有 E2E cleanup 生命周期管理。
 
 本地可设置独占的绝对 E2E 根与缓存后运行该脚本。需要复用已信任、已经安装的工具链时，
-显式设置 `HYPRIAL_E2E_RUST_SEED=<toolchain-directory>`；脚本只读验证该目录并在本次 run
+显式设置 `MOBE_E2E_RUST_SEED=<toolchain-directory>`；脚本只读验证该目录并在本次 run
 内引用，不修改 seed。独立进程的环境交接由上述两个输出文件承担，本地后续命令也需使用
 这些值，不能假设脚本改变了调用者的 shell 环境。
 
@@ -47,7 +47,7 @@ manifest 请求使用更短的 60 秒期限和一次重试。日志记录组件�
 总时限和有限重试控制；最终仍必须匹配仓库内四 host 的官方固定摘要。
 
 部分下载只保存在本 run 的私有临时目录。完成且校验成功后，原子发布到
-`HYPRIAL_E2E_RUST_CACHE/dist/1.93.1/<host>/<sha256>`；发布临时文件不作为缓存入口，
+`MOBE_E2E_RUST_CACHE/dist/1.93.1/<host>/<sha256>`；发布临时文件不作为缓存入口，
 不会被其他 run 复用，失败会清除。复用时重新计算整个 archive 摘要，拒绝 symlink、
 非普通文件和坏缓存，不自动覆盖它们。随后复制到本 run 私有的
 `RUSTUP_HOME/downloads/<sha256>`，由 rustup 再次验证并安装。安装目录和 partial 文件

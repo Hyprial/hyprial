@@ -24,7 +24,7 @@ import { openOrgTab, openRail, renderOrgScenario, stubRadixPointerApis } from '.
 beforeAll(stubRadixPointerApis);
 
 const ORG_LIST = {
-  orgs: [{ org: 'group-hyprial-dev', spaceId: 'space-team', role: 'owner', devices: 1, state: 'active' }],
+  orgs: [{ org: 'group-mobe-dev', spaceId: 'space-team', role: 'owner', devices: 1, state: 'active' }],
   leftOrgs: [],
 };
 
@@ -76,7 +76,7 @@ describe('formal organization detail reads follow the served catalog', () => {
 
   it('renders no 机器, 成员 or 文件 tab, and no link into them, when their reads are refused', async () => {
     render(<App capabilities={formalApp([])} initialPage="org" />);
-    await screen.findByRole('heading', { level: 1, name: 'hyprial-dev' });
+    await screen.findByRole('heading', { level: 1, name: 'mobe-dev' });
     expect(tabNames()).toEqual(['概览', '邀请', '设置']);
     expect(screen.queryByRole('button', { name: /^成员：/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^机器：/ })).toBeNull();
@@ -85,20 +85,20 @@ describe('formal organization detail reads follow the served catalog', () => {
 
   it('keeps 成员 through org.network without restoring the removed 机器 tab', async () => {
     render(<App capabilities={formalApp(['org.network'])} initialPage="org" />);
-    await screen.findByRole('heading', { level: 1, name: 'hyprial-dev' });
+    await screen.findByRole('heading', { level: 1, name: 'mobe-dev' });
     expect(tabNames()).toEqual(['概览', '成员', '邀请', '设置']);
   });
 
   it('keeps 成员 through orgfs.members alone and drops 机器', async () => {
     render(<App capabilities={formalApp(['orgfs.members'])} initialPage="org" />);
-    await screen.findByRole('heading', { level: 1, name: 'hyprial-dev' });
+    await screen.findByRole('heading', { level: 1, name: 'mobe-dev' });
     expect(tabNames()).toEqual(['概览', '成员', '邀请', '设置']);
   });
 
   it('keeps a dispatched file-list failure as its text with a refresh control', async () => {
     const user = userEvent.setup();
     render(<App capabilities={formalApp(['org.network', 'orgfs.spaces', 'orgfs.ls', 'orgfs.read'])} initialPage="org" />);
-    await screen.findByRole('heading', { level: 1, name: 'hyprial-dev' });
+    await screen.findByRole('heading', { level: 1, name: 'mobe-dev' });
     expect(tabNames()).toContain('文件');
     await openOrgTab(user, '文件');
     expect((await screen.findAllByText(/文件列表读取失败/)).length).toBeGreaterThan(0);
@@ -107,7 +107,7 @@ describe('formal organization detail reads follow the served catalog', () => {
 
   it('hides 文件 when any one of its three reads is refused', async () => {
     render(<App capabilities={formalApp(['org.network', 'orgfs.spaces', 'orgfs.ls'])} initialPage="org" />);
-    await screen.findByRole('heading', { level: 1, name: 'hyprial-dev' });
+    await screen.findByRole('heading', { level: 1, name: 'mobe-dev' });
     expect(tabNames()).not.toContain('文件');
   });
 });

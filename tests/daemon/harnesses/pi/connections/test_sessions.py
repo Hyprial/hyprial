@@ -7,7 +7,7 @@ import signal
 import pytest
 
 from .support import options, refused, reservation, running
-from hyprial.daemon.impl.harnesses.pi.loader import PiLoaderReceipt
+from mobe.daemon.impl.harnesses.pi.loader import PiLoaderReceipt
 
 
 def test_real_rpc_receipt_and_eof_release(tmp_path):
@@ -96,7 +96,7 @@ def test_new_receipt_cannot_resume_through_legacy(tmp_path):
 
 def test_missing_key_releases_early_claim(tmp_path):
     payload, env = options(tmp_path)
-    del env["HYPRIAL_PI_CONNECTION_KEY"]
+    del env["MOBE_PI_CONNECTION_KEY"]
     refused(payload, env, "MODEL_AUTH_UNAVAILABLE")
     assert not reservation(payload).exists()
     assert not Path(payload["receiptPath"]).exists()

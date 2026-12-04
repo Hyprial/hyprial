@@ -75,7 +75,7 @@ def test_proxy_keeps_static_and_session_requests_on_one_public_origin():
             drain_request_body(self)
             seen.append(("session", self.path, self.headers.get("Origin"), self.headers.get("Cookie")))
             self.send_response(200)
-            self.send_header("Set-Cookie", "hyprial_session=opaque; HttpOnly; SameSite=Strict")
+            self.send_header("Set-Cookie", "mobe_session=opaque; HttpOnly; SameSite=Strict")
             self.end_headers()
             self.wfile.write(b'{"ok":true}')
 
@@ -108,7 +108,7 @@ def test_proxy_keeps_static_and_session_requests_on_one_public_origin():
             body=b"{}",
         )
         assert (status, body) == (200, b'{"ok":true}')
-        assert ("Set-Cookie", "hyprial_session=opaque; HttpOnly; SameSite=Strict") in headers
+        assert ("Set-Cookie", "mobe_session=opaque; HttpOnly; SameSite=Strict") in headers
         assert seen == [
             ("static", "/assets/app.js", None),
             ("session", "/daemon/session", f"http://127.0.0.1:{session.server_port}", "view=opaque"),

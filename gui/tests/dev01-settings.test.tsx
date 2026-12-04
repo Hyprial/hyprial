@@ -36,7 +36,7 @@ describe('settings account and user capabilities', () => {
       .mockResolvedValue({ account: { status: 'authenticated', owner: 'signed-in' }, device: { status: 'not-ready' } });
     const authenticateAccount = vi.fn().mockResolvedValue({ status: 'authenticated' });
     const { user } = await openSettings(actions({ getAccountState, authenticateAccount }));
-    await user.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await user.click(screen.getByRole('button', { name: '登录 mobe' }));
     expect(await screen.findByText('signed-in')).toBeInTheDocument();
     expect(authenticateAccount).toHaveBeenCalledWith({ account: '', token: '' }, 'login');
   });

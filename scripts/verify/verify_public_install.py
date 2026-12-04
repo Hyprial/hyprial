@@ -70,7 +70,7 @@ def _get(url: str) -> tuple[int, bytes]:
     """
     headers = {
         # ⛔ 不用默认 UA:部分前置对 Python-urllib 直接拒。
-        "User-Agent": "hyprial-verify-public-install/1",
+        "User-Agent": "mobe-verify-public-install/1",
         "Accept": "application/vnd.github+json",
     }
     try:
@@ -87,7 +87,7 @@ def _get(url: str) -> tuple[int, bytes]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", required=True, help="镜像仓,如 Hyprial/hyprial")
+    ap.add_argument("--repo", required=True, help="镜像仓,如 Hyprial/mobe")
     ap.add_argument("--commit", required=True,
                     help="刚推上去的 commit sha(⛔ 不要传 main)")
     a = ap.parse_args()

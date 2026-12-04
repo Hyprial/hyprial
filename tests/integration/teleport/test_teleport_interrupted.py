@@ -11,7 +11,7 @@ Decision record:
 - The teleport runs on a background thread through the raw ``teleport.run``
   request while the test watches the staging file, then stops the target.
 - Two arms.  The graceful arm sends SIGTERM, the daemon's own shutdown
-  signal (``hyprial daemon stop`` was tried first and was too slow: the CLI
+  signal (``mobe daemon stop`` was tried first and was too slow: the CLI
   round trip let every chunk and the receive finish before the daemon went
   down).  The crash arm sends SIGKILL, the pure "chunk goes unanswered" case.
 - Per docs/design/agent-teleport-protocol.md §2/§4 silence on a chunk is

@@ -4,7 +4,7 @@
 # before the actor chain (pykka actor -> persistence write -> io pool ->
 # event sink) could publish LifecycleMutationFailed, and close_runtime then
 # raced the still-unwinding actor. The budgets now come from the CI-declared
-# HYPRIAL_TEST_WAIT_SECONDS knob (see ../support.py WAIT_TIMEOUT_SECONDS);
+# MOBE_TEST_WAIT_SECONDS knob (see ../support.py WAIT_TIMEOUT_SECONDS);
 # the loop still waits on the real condition (the failure event) and the
 # content assertions are unchanged: code, detail path, no process launched,
 # cwd never created.
@@ -17,17 +17,17 @@ import threading
 import time
 import inspect
 import pytest
-from hyprial.kernel.impl.actor_runtime import ActorState, AdmissionResult
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.kernel import ActorSpec, HarnessLaunchSpec, LifecycleMutationRequest
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResult
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor import HarnessProjection, HarnessRuntimeActor, HarnessRuntimeClosed, HarnessRuntimeFacade, ProcessIdentity, ProcessIoPort
-from hyprial.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.kernel import ActorSpec, HarnessLaunchSpec, LifecycleMutationRequest
+from mobe.daemon.impl.api import HarnessDelivery, HarnessResult
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.actor import HarnessProjection, HarnessRuntimeActor, HarnessRuntimeClosed, HarnessRuntimeFacade, ProcessIdentity, ProcessIoPort
+from mobe.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
+from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
 
 from ..support import (
     _Launcher,
@@ -338,7 +338,7 @@ def test_async_pi_start_precondition_is_terminal_without_spending_budget(
         assert launcher.attempts == 1
         assert record.failures == 0
         assert supervisor.status()[0]["state"] == "failed"
-        assert "hyprial agent start pi" in supervisor.last_errors["pi:worker"]
+        assert "mobe agent start pi" in supervisor.last_errors["pi:worker"]
         assert supervisor.drain_failed_events() == ("pi:worker",)
         for _ in range(3):
             supervisor.reconcile()
@@ -359,7 +359,7 @@ def test_start_preconditions_never_consume_the_restart_budget() -> None:
 
         def start(self, _spec: HarnessLaunchSpec) -> _Process:
             self.attempts += 1
-            raise _Precondition("run: hyprial start pi --name worker -- --approve")
+            raise _Precondition("run: mobe start pi --name worker -- --approve")
 
     launcher = _RefusingLauncher()
     supervisor = ManagedHarnessRuntime(

@@ -7,25 +7,25 @@ from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common import support as _cli_support
 
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_installed_root_is_only_a_public_shell_main_delegate():
-    source = (ROOT / "src/hyprial/cli.py").read_text()
+    source = (ROOT / "src/mobe/cli.py").read_text()
     imports = [node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.ImportFrom)]
     assert len(source.splitlines()) <= 12
     assert [(node.module, [(alias.name, alias.asname) for alias in node.names]) for node in imports] == [
-        ("hyprial.shell", [("main", "main")])
+        ("mobe.shell", [("main", "main")])
     ]
     assert "sys.modules" not in source
 
 
 def test_installed_and_public_main_are_the_native_shell_object():
-    from hyprial import cli, shell
-    from hyprial.shell.impl.cli.runtime import entry
+    from mobe import cli, shell
+    from mobe.shell.impl.cli.runtime import entry
 
     assert cli.main is shell.main is entry.main
     assert cli.__all__ == ["main"]
@@ -33,7 +33,7 @@ def test_installed_and_public_main_are_the_native_shell_object():
 
 
 def test_command_service_request_port_reads_the_live_runtime_provider(monkeypatch):
-    from hyprial.shell.impl.cli.commands.common.services import get_services
+    from mobe.shell.impl.cli.commands.common.services import get_services
 
     def first(*arguments, **keywords):
         return "first"
@@ -50,8 +50,8 @@ def test_command_service_request_port_reads_the_live_runtime_provider(monkeypatc
 
 
 def test_whole_registered_command_inventory_stays_on_native_app():
-    from hyprial.shell.impl.cli.inventory import registered_top_level
-    from hyprial.shell.impl.cli.runtime import entry
+    from mobe.shell.impl.cli.inventory import registered_top_level
+    from mobe.shell.impl.cli.runtime import entry
 
     names = {command.name for command in registered_top_level(entry.app)}
     # `dispatch` was retired as a top-level command (expected-commands
@@ -76,8 +76,8 @@ def test_whole_registered_command_inventory_stays_on_native_app():
 def test_service_group_and_daemon_status_have_distinct_root_semantics(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.shell.impl.cli.commands.daemon import commands as daemon
-    from hyprial.shell.impl.cli.runtime import entry
+    from mobe.shell.impl.cli.commands.daemon import commands as daemon
+    from mobe.shell.impl.cli.runtime import entry
 
     class Services:
         class CliError(RuntimeError):
@@ -104,7 +104,7 @@ def test_service_group_and_daemon_status_have_distinct_root_semantics(
             }
 
         def _execute(self, operation, *, json_output: bool, **_kwargs) -> None:
-            from hyprial.shell.impl.cli.output import run_command
+            from mobe.shell.impl.cli.output import run_command
 
             run_command(operation, json_output=json_output, require_home=None)
 
@@ -135,7 +135,7 @@ def test_service_group_and_daemon_status_have_distinct_root_semantics(
 def test_agent_runtime_tools_stay_hidden_and_the_old_move_commands_are_gone():
     from typer.main import get_command
 
-    from hyprial.shell.impl.cli.runtime import entry
+    from mobe.shell.impl.cli.runtime import entry
 
     root = get_command(entry.app)
     assert "transfer" not in root.commands

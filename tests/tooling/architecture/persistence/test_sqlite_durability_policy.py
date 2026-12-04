@@ -29,7 +29,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "src" / "hyprial"
+SOURCE = ROOT / "src" / "mobe"
 
 _WAL = re.compile(r"PRAGMA\s+journal_mode\s*=\s*WAL", re.IGNORECASE)
 _SYNC = re.compile(r"PRAGMA\s+synchronous\s*=\s*([A-Za-z0-9]+)", re.IGNORECASE)
@@ -60,7 +60,7 @@ def _modules() -> dict[Path, str]:
 def test_every_wal_store_sets_synchronous_normal() -> None:
     wal_modules = {path: text for path, text in _modules().items() if _WAL.search(text)}
     # Denominator: an empty match would make this test vacuously green.
-    # 8, not 9: #708 retired src/hyprial/workflow/store.py (the v1 workflow
+    # 8, not 9: #708 retired src/mobe/workflow/store.py (the v1 workflow
     # store), which was one of the nine WAL stores when this test was written.
     assert len(wal_modules) >= 8, sorted(str(p.relative_to(ROOT)) for p in wal_modules)
     missing = [

@@ -2,13 +2,13 @@
 
 import sqlite3
 
-from hyprial.daemon.impl.pac.actors.assignments import (
+from mobe.daemon.impl.pac.actors.assignments import (
     ASSIGN_KINDS,
     ASSIGN_PRODUCERS,
     kinds_without_producer,
     reclamation_blocked_reason,
 )
-from hyprial.daemon.impl.pac.storage.assignments import AssignStore
+from mobe.daemon.impl.pac.storage.assignments import AssignStore
 
 
 def test_shared_store_preserves_existing_assignment_rows(tmp_path):

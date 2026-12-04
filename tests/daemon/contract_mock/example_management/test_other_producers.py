@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.messaging.status.views import _StatusViewsMixin
-from hyprial.daemon.impl.org.network.ipc import _translate
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.kernel import DaemonRequestError, example_to_json
+from mobe.daemon.impl.application.messaging.status.views import _StatusViewsMixin
+from mobe.daemon.impl.org.network.ipc import _translate
+from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.kernel import DaemonRequestError, example_to_json
 
 from .test_producer_examples import example
 
@@ -39,7 +39,7 @@ def test_hosts_examples_match_status_producer():
 
 
 def test_top_examples_match_required_snapshot_fields(tmp_path):
-    from hyprial.daemon.impl.operations.top import build_top_snapshot
+    from mobe.daemon.impl.operations.top import build_top_snapshot
 
     result = build_top_snapshot(
         state_dir=tmp_path,
@@ -60,8 +60,8 @@ def test_top_examples_match_required_snapshot_fields(tmp_path):
 
 
 def test_not_ready_examples_use_handler_messages():
-    from hyprial.daemon.impl.request_catalog.org.network_specs import org_publish
-    from hyprial.daemon.impl.request_catalog.org.view_specs import hosts, top_snapshot
+    from mobe.daemon.impl.request_catalog.org.network_specs import org_publish
+    from mobe.daemon.impl.request_catalog.org.view_specs import hosts, top_snapshot
 
     for method, handler in (
         ("hosts", hosts),
@@ -80,7 +80,7 @@ def test_not_ready_examples_use_handler_messages():
 def test_publish_example_matches_real_application_view(tmp_path):
     (tmp_path / "org-context.md").write_text("synthetic accepted context")
     app = SimpleNamespace(
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         _org_endpoint=SimpleNamespace(publish_accepted=lambda: True),
         _require_org_context_bridge=lambda: SimpleNamespace(
             publish_accepted=lambda: True
@@ -102,7 +102,7 @@ def test_delete_error_is_actual_authorized_service_refusal(tmp_path):
     service._home = tmp_path
     service._node_id = "node-authority"
     service._network_isolated = False
-    service._require_space = lambda org: SimpleNamespace(space_id="space-hyprial-dev")
+    service._require_space = lambda org: SimpleNamespace(space_id="space-mobe-dev")
     service._org_state = lambda org: "deleted"
     service._tailnet_raw_call = lambda op, params: {"tailnets": []}
     service._store = SimpleNamespace(orgs=lambda: [])
@@ -117,6 +117,8 @@ def test_delete_error_is_actual_authorized_service_refusal(tmp_path):
 
 
 def test_execute_steps_match_actual_bootstrap_producer(tmp_path):
+    from mobe.identity import parse_bootstrap_yaml
+
     service = object.__new__(OrgNetworkService)
     service._home = tmp_path
     service._log = lambda *args, **kwargs: None
@@ -128,8 +130,7 @@ def test_execute_steps_match_actual_bootstrap_producer(tmp_path):
     service._directory_peers_of = lambda org: service._tailnet_candidates(None)
     service._map_peer = lambda peer, address: 41002
     service._request_redial = None
-    service._oidc_issuer = None
-    service._oidc_roster = None
+    service._validate_join = lambda parsed: parse_bootstrap_yaml(parsed.workflow_yaml)
     service._join_with_retry = lambda space: None
     service._publish_into = lambda org: True
     case = example("org.execute", "bootstrap-complete")
@@ -137,11 +138,11 @@ def test_execute_steps_match_actual_bootstrap_producer(tmp_path):
 
 
 def test_repair_examples_match_real_recovery_and_create(tmp_path):
-    from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
+    from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
     from tests.daemon.org.network.test_org_network_service import FakeFs
 
     fs = FakeFs()
-    org, space, acl = "group-hyprial-dev", "space-hyprial-dev", "space-hyprial-dev-acl"
+    org, space, acl = "group-mobe-dev", "space-mobe-dev", "space-mobe-dev-acl"
     for name, ident in ((org, space), (org + "-acl", acl)):
         fs.space_ids[name] = ident
         fs.metadata[ident] = {

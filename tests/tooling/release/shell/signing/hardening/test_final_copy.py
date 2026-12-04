@@ -25,7 +25,7 @@ from tests.tooling.release.shell.signing.bundle.bundle_fakes import SHA1, VERSIO
 from tests.tooling.release.shell.support import load
 
 sign_bundle = load("sign_bundle")
-DMG = f"HyprialOS_{VERSION}_aarch64-signed.dmg"
+DMG = f"mobe_{VERSION}_aarch64-signed.dmg"
 QUARANTINE = re.compile(r"^0081;[0-9a-f]{8};Safari;[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$")
 
 
@@ -51,14 +51,14 @@ def _sha(path: Path) -> str:
 def test_the_app_is_copied_out_of_the_attached_dmg_quarantined_and_checked(bench: Bench) -> None:
     target = bench.tmp / "final"
     assert _verify(bench, target) == 0, bench.evidence_json()["problems"]
-    copy = target / "app" / "HyprialOS.app"
+    copy = target / "app" / "mobe.app"
     mount = target / "mnt"
     names = bench.names()
     tail = names[names.index("hdiutil-attach"):]
     assert tail == ["hdiutil-attach", "ditto", "hdiutil-detach", "xattr", "codesign-verify", "stapler-validate", "spctl"]
     attach = bench.of("hdiutil-attach")[0]["argv"]
     assert attach == ["attach", "-readonly", "-nobrowse", "-noautoopen", "-mountpoint", str(mount), str(bench.out / DMG)]
-    assert bench.of("ditto")[-1]["argv"] == [str(mount / "HyprialOS.app"), str(copy)]
+    assert bench.of("ditto")[-1]["argv"] == [str(mount / "mobe.app"), str(copy)]
     assert bench.of("hdiutil-detach")[-1]["argv"] == ["detach", str(mount)]
     xattr = bench.of("xattr")[0]["argv"]
     assert xattr[:4] == ["-w", "-r", "com.apple.quarantine", xattr[3]] and xattr[-1] == str(copy)
@@ -66,7 +66,7 @@ def test_the_app_is_copied_out_of_the_attached_dmg_quarantined_and_checked(bench
     assert bench.of("codesign-verify")[-1]["argv"][-1] == str(copy) and "--deep" in bench.of("codesign-verify")[-1]["argv"]
     assert bench.of("stapler-validate")[-1]["argv"] == ["stapler", "validate", str(copy)]
     assert bench.of("spctl")[-1]["argv"][:3] == ["--assess", "--type", "execute"] and bench.of("spctl")[-1]["argv"][-1] == str(copy)
-    assert copy.is_dir() and not (mount / "HyprialOS.app").exists()
+    assert copy.is_dir() and not (mount / "mobe.app").exists()
     evidence = bench.evidence_json()
     final = evidence["finalCopy"]
     assert final["dmgSha256"] == _sha(bench.out / DMG) and final["quarantine"] == xattr[3] and final["dmg"] == DMG
@@ -79,7 +79,7 @@ def test_a_failing_copy_or_check_fails_and_the_image_is_detached(bench: Bench, f
     target = bench.tmp / "final"
     assert _verify(bench, target, FAKE_FAIL=failing) == 1
     assert len(bench.of("hdiutil-attach")) == len(bench.of("hdiutil-detach")) == 1
-    assert not (target / "mnt" / "HyprialOS.app").exists()
+    assert not (target / "mnt" / "mobe.app").exists()
     evidence = bench.evidence_json()
     assert [entry["step"] for entry in evidence["steps"] if entry["status"] == "FAIL"] == ["final-copy"]
     assert "finalCopy" not in evidence

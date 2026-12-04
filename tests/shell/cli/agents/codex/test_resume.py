@@ -9,17 +9,17 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.harnesses import codex
-from hyprial.shell.impl.cli.commands.agent.runtime.sessions import (
+from mobe.daemon.impl.harnesses import codex
+from mobe.shell.impl.cli.commands.agent.runtime.sessions import (
     _codex_resume_tui_args,
 )
 
 from .support import THREAD_ID, candidate
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _thread(cwd: Path, *, ready: bool = True) -> dict[str, object]:
@@ -263,8 +263,8 @@ def test_interactive_codex_resume_uses_guarded_commit_without_plain_fallback(
 
     monkeypatch.setenv("HARNESS_CODEX_BIN", "/test/bin/codex")
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", Server)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveCarrier", Carrier)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", Server)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveCarrier", Carrier)
     monkeypatch.setattr(_cli_subprocess, "Popen", Process)
     result = CliRunner().invoke(
         _cli_root_app,
@@ -353,7 +353,7 @@ def test_start_interactive_codex_uses_portable_temp_root(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     import tempfile as stdlib_tempfile
-    from hyprial.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.daemon.impl.mcp.channel import ownership as mcp_channel
 
     short_tmp = Path(stdlib_tempfile.mkdtemp(prefix="cx-t-"))
     observed_sockets: list[Path] = []
@@ -400,7 +400,7 @@ def test_start_interactive_codex_uses_portable_temp_root(
 
         monkeypatch.setattr(stdlib_tempfile, "gettempdir", lambda: str(short_tmp))
         monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-        monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", FakeServer)
+        monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
         monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
         monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: None)
 

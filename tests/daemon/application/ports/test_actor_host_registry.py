@@ -9,15 +9,15 @@ from typing import cast
 
 import pytest
 
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.daemon.impl.composition.domains import AgentSessionDomains
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel.impl.actor_runtime import (
+from mobe.daemon.impl.composition.actors import ActorHostRegistry
+from mobe.daemon.impl.composition.domains import AgentSessionDomains
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.kernel.impl.actor_runtime import (
     ActorSpec,
     ActorState,
     AdmissionResult,
 )
-from hyprial.kernel.impl.actor_runtime.port import ActorCell, ActorHost, ActorSpawner
+from mobe.kernel.impl.actor_runtime.port import ActorCell, ActorHost, ActorSpawner
 
 
 def _echo(handled: list[object]) -> Callable[[object], object]:
@@ -43,7 +43,7 @@ def _domains(tmp_path, *, actor_hosts: object) -> AgentSessionDomains:
         owner="owner",
         node_id="node",
         daemon_epoch="test-epoch",
-        hyprial_home=home,
+        mobe_home=home,
         worker_running=lambda *_args, **_kwargs: False,
         clock=time.time,
         actor_hosts=cast(ActorHostRegistry, actor_hosts),
