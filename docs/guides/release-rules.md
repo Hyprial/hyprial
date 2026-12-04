@@ -27,11 +27,12 @@ Allen 于 2026-11-08 确认改为 dev-first：所有完成的修改先经 PR 进
 
 1. 运行 `gh workflow run release-tag.yml --ref dev -f tag="$TAG" -f sha="$SHA" -f dry_run=true`。静态门从候选对象读取 VERSION、CHANGELOG，检查 dev 祖先、版本 tag 唯一性和 stable 前进方向。另行记录该 SHA 在 push 事件上的 CI 结果，包括失败、取消及未运行的检查。
 2. 运行 `gh workflow run wheel-release.yml --ref dev -f track=stable -f sha="$SHA" -f dry_run=true`。要求五个平台全部通过，并保存该 run 的聚合产物 ID、run attempt 和 SHA256SUMS。产物过期须重新演练。
-3. 派发 `release-install-scripts.yml`，先用 `dry_run=true` 准备四个对象，再用 `dry_run=false` 上传并匿名检查公网字节。
-4. 将第一步的 `dry_run` 改为 `false`。正式入口找到该 SHA 成功的 stable 演练后，用 release App 在一个带 lease 的 Git push 中创建版本 tag、推进 stable 并为 nightly 保底。已领先的 nightly 保留。版本 Release 提供发布说明，五个 wheel 与清单位于 stable Release。
-5. 从正式入口的摘要读取显式派发的 wheel run ID。它按预演 run 和 attempt 下载同一批字节，校验版本、来源、平台与摘要，依次写 R2 与 GitHub 附件。等该 run 成功再开始 PyPI 演练。
-6. 运行 `gh workflow run pypi-publish.yml --ref dev -f target=release -f tag="$TAG" -f dry_run=true`。它从 stable Release 下载产物、对照 R2，并在五个宿主隔离安装。通过后以 `dry_run=false` 重跑，负责人在 `pypi` environment 审批。上传使用 OIDC，只发布这五个 wheel。批准后继续跟踪公网摘要和安装两个 job。
-7. 任一服务部分写入时记录 FAIL 和已成功的对象。验证同名文件摘要后复用原产物，从失败阶段续跑。PyPI 已发布文件不能替换；修订字节需要新版本。不要重建已存在的版本 tag。
+3. 用 `dry_run=true` 派发 `release-install-scripts.yml`，检查四个待上传对象。再运行 `gh workflow run pypi-publish.yml --ref dev -f target=candidate -f tag="$TAG" -f sha="$SHA" -f staged_run_id="$WHEEL_RUN_ID" -f dry_run=true`，其中 `WHEEL_RUN_ID` 取自第二步。该演练只读同一批五个 wheel，在五台宿主隔离安装。
+4. 确认上述四个工作流的演练均成功后，以 `dry_run=false` 派发 `release-install-scripts.yml`，等上传与公网字节检查成功。
+5. 将第一步的 `dry_run` 改为 `false`。正式入口找到该 SHA 成功的 stable 演练后，用 release App 在一个带 lease 的 Git push 中创建版本 tag、推进 stable 并为 nightly 保底。已领先的 nightly 保留。版本 Release 提供发布说明，五个 wheel 与清单位于 stable Release。
+6. 从正式入口的摘要读取显式派发的 wheel run ID。它按预演 run 和 attempt 下载同一批字节，校验版本、来源、平台与摘要，依次写 R2 与 GitHub 附件。等该 run 成功再开始 PyPI 演练。
+7. 运行 `gh workflow run pypi-publish.yml --ref dev -f target=release -f tag="$TAG" -f dry_run=true`。它从 stable Release 下载产物、对照 R2，并在五个宿主隔离安装。通过后以 `dry_run=false` 重跑，负责人在 `pypi` environment 审批。上传使用 OIDC，只发布这五个 wheel。批准后继续跟踪公网摘要和安装两个 job。
+8. 任一服务部分写入时记录 FAIL 和已成功的对象。验证同名文件摘要后复用原产物，从失败阶段续跑。PyPI 已发布文件不能替换；修订字节需要新版本。不要重建已存在的版本 tag。
 
 `internal` 的自动推进及 `nightly` 的 isolated/credentialed 双 E2E 自动晋升留待后续迁移。手动构建这两个轨道使用 `+g<sha7>`；首发的 nightly 保底只说明 Git 指针状态。
 
