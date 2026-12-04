@@ -209,6 +209,7 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/harnesses/python_worker/_user_proxy_worker.py": ("other-original", ("src/mobe/harnesses/",)),
     "daemon/impl/harnesses/runtime/__init__.py": ("other-original", ("src/mobe/harnesses/",)),
     "daemon/impl/harnesses/runtime/_launch_cleanup.py": ("other-original", ("src/mobe/harnesses/",)),
+    "daemon/impl/harnesses/runtime/interactive_env.py": ("resident", ("new-module: interactive harness environment projection",)),
     "daemon/impl/harnesses/runtime/launcher.py": ("other-original", ("src/mobe/harnesses/",)),
     "daemon/impl/harnesses/runtime/ports.py": ("resident", ("src/mobe/daemon/harness_ports.py",)),
     "daemon/impl/harnesses/runtime/tmux.py": ("other-original", ("src/mobe/harnesses/",)),
