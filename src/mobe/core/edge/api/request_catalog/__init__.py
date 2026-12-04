@@ -21,12 +21,6 @@ from .registry import (
     daemon_catalog,
     daemon_openapi,
 )
-from .org.membership.invites import (
-    ORG_INVITES_ACCEPT_SPEC,
-    ORG_INVITES_LIST_SPEC,
-    org_invites_accept,
-    org_invites_list,
-)
 from .session import (
     SESSION_BINDINGS,
     SESSION_TURN_REFRESH_SPEC,
@@ -45,8 +39,6 @@ __all__ = [
     "PENDING_BATCH_BINDING",
     "PENDING_BATCH_SPEC",
     "METHOD_REGISTRY",
-    "ORG_INVITES_ACCEPT_SPEC",
-    "ORG_INVITES_LIST_SPEC",
     "ORG_BINDINGS",
     "MIGRATED_FAMILIES",
     "MIGRATED_METHODS",
@@ -62,7 +54,5 @@ __all__ = [
     "pending_batch",
     "org_fetch",
     "org_list",
-    "org_invites_accept",
-    "org_invites_list",
     "validate_migration_coverage",
 ]

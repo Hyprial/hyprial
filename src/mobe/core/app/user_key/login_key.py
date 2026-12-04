@@ -66,7 +66,7 @@ def ensure_login_user_key(
         store = UserKey.Store(
             state_dir=Path(state_dir),
             owner=owner,
-            casdoor_sub=subject.user_id,
+            subject=subject.user_id,
             device_uid=device_uid,
             fingerprint=machine_fingerprint(),
         )

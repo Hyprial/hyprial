@@ -16,8 +16,6 @@ if TYPE_CHECKING:
     from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_remove as ipc_org_remove
     from mobe.core.domain.cells.kinds.org.network.ipc import process_leave_requests_for_app as process_leave_requests_for_app
     from mobe.core.domain.cells.kinds.org.network.ipc import publish_self_for_app as publish_self_for_app
-    from mobe.core.domain.cells.kinds.org.network.ipc import start_casdoor_membership_sync as start_casdoor_membership_sync
-    from mobe.core.domain.cells.kinds.org.network.ipc import stop_casdoor_membership_sync as stop_casdoor_membership_sync
     from mobe.core.domain.cells.kinds.org.network.policy import OrgFsDerivedPolicy as OrgFsDerivedPolicy
     from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError as OrgNetworkError
     from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService as OrgNetworkService
@@ -36,8 +34,6 @@ _EXPORTS = {
     'ipc_org_remove': ('mobe.core.domain.cells.kinds.org.network.ipc', 'ipc_org_remove'),
     'process_leave_requests_for_app': ('mobe.core.domain.cells.kinds.org.network.ipc', 'process_leave_requests_for_app'),
     'publish_self_for_app': ('mobe.core.domain.cells.kinds.org.network.ipc', 'publish_self_for_app'),
-    'start_casdoor_membership_sync': ('mobe.core.domain.cells.kinds.org.network.ipc', 'start_casdoor_membership_sync'),
-    'stop_casdoor_membership_sync': ('mobe.core.domain.cells.kinds.org.network.ipc', 'stop_casdoor_membership_sync'),
     'OrgFsDerivedPolicy': ('mobe.core.domain.cells.kinds.org.network.policy', 'OrgFsDerivedPolicy'),
     'OrgNetworkError': ('mobe.core.domain.cells.kinds.org.network.service', 'OrgNetworkError'),
     'OrgNetworkService': ('mobe.core.domain.cells.kinds.org.network.service', 'OrgNetworkService'),
@@ -60,8 +56,6 @@ __all__ = [
     "ipc_org_remove",
     "process_leave_requests_for_app",
     "publish_self_for_app",
-    "start_casdoor_membership_sync",
-    "stop_casdoor_membership_sync",
 ]
 
 

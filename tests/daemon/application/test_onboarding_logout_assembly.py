@@ -35,7 +35,7 @@ KEY = "logout-key-0000001"
 
 _LOGIN_FIELDS = {
     "identityIssuer": ISSUER,
-    "identityMode": "casdoor",
+    "identityMode": "oidc",
     "owner": "alice",
     "userId": "subject-1",
     "username": "alice",

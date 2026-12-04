@@ -25,7 +25,7 @@ def _seed_serving_home(lifecycle) -> None:
             {
                 "version": 1,
                 "owner": OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": ISSUER,
                 "userId": UID,
                 "username": OWNER,

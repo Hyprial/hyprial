@@ -62,7 +62,7 @@ function person(
     displayName,
     account,
     role,
-    source: 'Casdoor',
+    source: 'orgfs',
     sync: 'synced',
     isMe: false,
     machineIds: [],
@@ -148,7 +148,7 @@ function file(
     : { path, name, kind: 'file', modifiedBy, modifiedAt, version, content };
 }
 
-const ONBOARDING = '# 新成员入门\n\n1. 安装 mobe 并登录。\n2. 在“组织 → 邀请”里领取邀请。\n3. 把常用 Agent 加入 mobe-dev。\n';
+const ONBOARDING = '# 新成员入门\n\n1. 安装 mobe 并登录。\n2. 在“组织 → 邀请”里使用邀请链接加入。\n3. 把常用 Agent 加入 mobe-dev。\n';
 
 export const TEAM_CONFIG_V3: OrgConfig = {
   departments: [

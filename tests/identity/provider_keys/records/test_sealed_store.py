@@ -13,7 +13,7 @@ SECRET = b"SYNTHETIC-SEALED-SECRET-NEVER-VALID"
 
 
 def store(tmp_path, device="device-a"):
-    return identity.EncryptionKey.Store(state_dir=tmp_path / "state", kind="user", casdoor_sub=OWNER,
+    return identity.EncryptionKey.Store(state_dir=tmp_path / "state", kind="user", subject=OWNER,
                                         device_uid=device, fingerprint="machine-" + device)
 
 
@@ -181,7 +181,7 @@ def test_host_store_is_never_used_for_sealed_custody(tmp_path, core, signer, own
     keys = store(tmp_path)
     keys.ensure()
     envelope = core.seal(SECRET, header=header(), recipients=[keys.recipient()], signer=signer)
-    host = identity.EncryptionKey.Store(state_dir=tmp_path / "state", kind="host", casdoor_sub=None,
+    host = identity.EncryptionKey.Store(state_dir=tmp_path / "state", kind="host", subject=None,
                                         device_uid="device-a", fingerprint="machine-device-a")
     host.ensure()
     calls = (host.recipient, lambda: host.open_sealed(envelope, owner_key=owner_key),
@@ -199,13 +199,13 @@ def test_owner_key_for_another_sub_is_refused(tmp_path, core, signer, owner_key)
     keys.ensure()
     envelope = core.seal(SECRET, header=header(), recipients=[keys.recipient()], signer=signer)
     foreign = identity.EncryptionKey.Store(state_dir=tmp_path / "state", kind="user",
-                                           casdoor_sub="other-sub", device_uid="device-a",
+                                           subject="other-sub", device_uid="device-a",
                                            fingerprint="machine-device-a")
     foreign.ensure()
     shared = keys.recipient()
     foreign.root.joinpath("key.json").write_text(keys.root.joinpath("key.json").read_text().replace(
-        f'"casdoorSub": "{OWNER}"', '"casdoorSub": "other-sub"').replace(
-        f'"casdoorSub":"{OWNER}"', '"casdoorSub":"other-sub"'))
+        f'"subject": "{OWNER}"', '"subject": "other-sub"').replace(
+        f'"subject":"{OWNER}"', '"subject":"other-sub"'))
     assert foreign.recipient() == shared
     calls = (lambda: foreign.open_sealed(envelope, owner_key=owner_key),
              lambda: foreign.probe_sealed(envelope, owner_key=owner_key),

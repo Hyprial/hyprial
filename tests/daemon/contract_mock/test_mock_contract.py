@@ -220,7 +220,6 @@ def test_the_real_registered_method_projection_loads_and_passes_the_checks(
         "org.invite",
         "org.join",
         "org.list",
-        "org.invites.list",
         "hosts",
         "autoupdate.status",
         "daemon.status",

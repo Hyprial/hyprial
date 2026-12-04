@@ -4,8 +4,7 @@ The daemon's half of the §4.2 wiring: identity owns the permission model
 (:class:`~mobe.core.domain.cells.kinds.org.org_directory.policy.CasbinOrgPolicy`),
 and this module derives *who has which role* from the authoritative
 membership table — the OrgFS space owner is the org owner, ``rw`` members
-are org members. Role assignments beyond that membership-derived mapping are
-authoritative in Casdoor and are not read from OrgFS.
+are org members. The ACL policy document defines the grants for each role.
 
 The derivation is recomputed on every check: roles change when invites
 land and members are removed, and a stale snapshot is exactly the bug a

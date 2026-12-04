@@ -275,7 +275,7 @@ def test_shutdown_fences_real_worker_after_a_blocked_issuer_poll(
     ) as server:
         write_settings_identity(
             OWNER,
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             user_id=real_user_id,
             mobe_home=home,
@@ -286,7 +286,7 @@ def test_shutdown_fences_real_worker_after_a_blocked_issuer_poll(
             operations=operations,
             home=home,
             identity_reader=lambda _home: IdentitySnapshot(
-                OWNER, "casdoor", server.issuer, real_user_id
+                OWNER, "oidc", server.issuer, real_user_id
             ),
             device_reader=lambda _home: state["device"],
             profile_resolver=lambda _home: AuthProfile(server.issuer, "fake-client-id"),

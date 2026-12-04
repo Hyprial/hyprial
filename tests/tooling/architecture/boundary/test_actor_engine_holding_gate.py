@@ -69,7 +69,6 @@ KNOWN_NON_HOLDERS = (
     "daemon/impl/inbox/actor/coordinator.py",
     "daemon/impl/inbox/tracking/fetch_receipts.py",
     "daemon/impl/org/mesh.py",
-    "daemon/impl/org/network/casdoor/sync.py",
     "daemon/impl/pac/held_reminder/core.py",
     "identity/impl/agents/actor/_core.py",
     "identity/impl/provider_auth/actor/_authority.py",

@@ -77,7 +77,7 @@ def make_world(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
         if home_exists:
             home.mkdir(mode=0o700)
             (home / "settings.json").write_text(
-                json.dumps({"owner": "alice", "identityMode": "casdoor"}), encoding="utf-8"
+                json.dumps({"owner": "alice", "identityMode": "oidc"}), encoding="utf-8"
             )
         monkeypatch.delenv("MOBE_OWNER", raising=False)
         monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)

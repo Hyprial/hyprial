@@ -20,7 +20,7 @@ def api():
 
 def store(tmp_path, **overrides):
     args = dict(state_dir=tmp_path / "state", owner="alice@test.invalid",
-                casdoor_sub="synthetic-sub", device_uid="test-device",
+                subject="synthetic-sub", device_uid="test-device",
                 fingerprint="synthetic-machine")
     args.update(overrides)
     return api().Store(**args)
@@ -34,6 +34,9 @@ def test_private_material_is_local_and_status_is_public(tmp_path):
     path = keys.root / "key.json"
     record = json.loads(path.read_text())
     assert record["keyId"] == first["keyId"]
+    assert record["subject"] == "synthetic-sub"
+    assert "casdoorSub" not in record and "casdoorSub" not in first
+    assert "subject" not in first
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     assert stat.S_IMODE(keys.root.stat().st_mode) == 0o700
     assert "privateKey" not in first
@@ -107,6 +110,32 @@ def test_copied_home_quarantines_then_login_rekeys_without_archived_private_key(
     assert record["privateKey"] not in archives[0].read_text()
 
 
+@pytest.mark.parametrize("field", ["subject", "casdoorSub"])
+def test_signing_rejects_tampered_subject_schema(tmp_path, field):
+    keys = store(tmp_path)
+    keys.ensure()
+    path = keys.root / "key.json"
+    record = json.loads(path.read_text())
+    record[field] = "synthetic-sub" if field == "casdoorSub" else "other-sub"
+    if field == "casdoorSub":
+        record.pop("subject", None)
+    path.write_text(json.dumps(record))
+    with pytest.raises(api().Error) as caught:
+        keys.load_for_signing()
+    assert caught.value.code == "USER_KEY_QUARANTINED"
+
+
+def test_signing_rejects_duplicate_subject_fields(tmp_path):
+    keys = store(tmp_path)
+    keys.ensure()
+    path = keys.root / "key.json"
+    original = path.read_text()
+    path.write_text('{"subject":"other-sub",' + original.lstrip()[1:])
+    with pytest.raises(api().Error) as caught:
+        keys.load_for_signing()
+    assert caught.value.code == "USER_KEY_QUARANTINED"
+
+
 def test_slug_collision_is_not_key_adoption(tmp_path):
     store(tmp_path, owner="alice@test.invalid").ensure()
     with pytest.raises(api().Error):
@@ -122,7 +151,7 @@ def test_path_traversal_owner_refused(tmp_path, owner):
 def test_sub_change_cannot_reuse_same_owner_key(tmp_path):
     keys = store(tmp_path)
     old = keys.ensure()
-    changed = store(tmp_path, casdoor_sub="different-sub")
+    changed = store(tmp_path, subject="different-sub")
     assert changed.status()["state"] == "quarantined"
     assert changed.ensure()["keyId"] != old["keyId"]
 

@@ -78,7 +78,7 @@ class Provisioner:
 
 
 class Home:
-    def __init__(self, tmp_path, *, owner=OWNER, mode="casdoor", device=None) -> None:
+    def __init__(self, tmp_path, *, owner=OWNER, mode="oidc", device=None) -> None:
         self.dir = tmp_path / "home"
         self.dir.mkdir()
         self.identity = IdentitySnapshot(owner, mode, ISSUER if owner else None)

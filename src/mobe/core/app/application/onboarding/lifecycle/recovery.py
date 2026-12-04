@@ -53,8 +53,7 @@
 #   operation key so a terminal ``failed``/``unknown`` device receipt from an
 #   earlier start never blocks the next one.
 # - Account identities only.  Recovery acts only when the snapshot is a
-#   login-committed account identity (mode ``casdoor``, the same set the serving
-#   reauthentication accepts); a legacy or local owner is not an account the
+#   login-committed OIDC identity; a legacy or local owner is not an account the
 #   login flow committed, so nothing is provisioned or fabricated for it.
 # - Owner binding.  Only receipts whose ``account_owner`` equals the owner read
 #   from the public identity snapshot are touched.  ``auth.logout`` never removes
@@ -154,6 +153,7 @@ from typing import Any
 from uuid import uuid4
 
 from mobe.identity import (
+    OIDC_IDENTITY_MODE,
     IdentityTransactionBusy,
     IdentityTransactionLock,
     read_device_record,
@@ -177,7 +177,6 @@ _RETRY_SERVING_START = "serving-start"
 _LOG = logging.getLogger("mobe.daemon.onboarding.recovery")
 _CLOSE_JOIN_SECONDS = 2.0
 _KEY_LOCK_SECONDS = 5.0
-_ACCOUNT_MODE = "casdoor"
 _RESUMABLE = frozenset({"promoting", "unknown"})
 _TERMINAL_FAILURES = frozenset({"failed", "cancelled"})
 _MAX_FAILURE_RECEIPTS = 8
@@ -311,7 +310,7 @@ class ServingRecovery:
     def _owner(self) -> str | None:
         identity = self._identity_reader(self._home)
         owner = identity.owner
-        if identity.mode != _ACCOUNT_MODE or not isinstance(owner, str) or not owner:
+        if identity.mode != OIDC_IDENTITY_MODE or not isinstance(owner, str) or not owner:
             return None
         return owner
 

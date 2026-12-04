@@ -123,14 +123,6 @@ CREATE_ERRORS = (
         description="the forwarding tailnet settings are invalid",
     ),
     MethodError(
-        "CASDOOR_GROUP_UNAVAILABLE",
-        description="the organization group cannot be ensured in Casdoor",
-    ),
-    MethodError(
-        "CASDOOR_ORG_QUOTA_EXCEEDED",
-        description="the owner's Casdoor organization quota is exhausted",
-    ),
-    MethodError(
         ipc_errors.ORG_ALREADY_DELETED,
         description="the org name was deleted on this home and cannot be resurrected",
     ),

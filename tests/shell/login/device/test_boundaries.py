@@ -202,7 +202,7 @@ def test_settings_write_boundaries_reject_exact_identity_id_shapes(
     with pytest.raises(ValueError, match="identity id shape"):
         write_settings_identity(
             owner,
-            mode="casdoor",
+            mode="oidc",
             issuer="https://issuer.example",
             mobe_home=home,
         )
@@ -219,7 +219,7 @@ def test_settings_write_boundaries_accept_id_prefix_lookalikes(
     write_settings_owner(owner, mobe_home=first)
     write_settings_identity(
         owner,
-        mode="casdoor",
+        mode="oidc",
         issuer="https://issuer.example",
         mobe_home=second,
     )

@@ -81,7 +81,7 @@ def test_a_missing_home_is_created_by_login(make_world):
     assert world.home.is_dir()
 
 
-@pytest.mark.parametrize("flag", ("--force", "--switch-account", "--dry-run", "--provider"))
+@pytest.mark.parametrize("flag", ("--force", "--switch-account", "--dry-run", "--provider", "--accept-all"))
 def test_the_retired_login_options_are_gone(make_world, flag: str):
     world = make_world(cell="owner")
 

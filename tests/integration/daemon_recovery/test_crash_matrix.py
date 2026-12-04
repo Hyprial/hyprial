@@ -202,7 +202,7 @@ def test_owner_rewritten_after_kill_never_completes_the_previous_owners_receipt(
     lifecycle.login_and_initialize("rewrite1")
     _kill9(lifecycle, child)
     settings = json.loads((lifecycle.home / "settings.json").read_text())
-    settings.update({"owner": OTHER_OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER})
+    settings.update({"owner": OTHER_OWNER, "identityMode": "oidc", "identityIssuer": ISSUER})
     (lifecycle.home / "settings.json").write_text(json.dumps(settings))
 
     restarted = _restart(lifecycle)

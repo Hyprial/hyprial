@@ -18,7 +18,7 @@ OWNER = "z2-owner@example.test"
 
 def test_an_owned_start_returns_to_bootstrap_and_the_host_reattaches(lifecycle):
     (lifecycle.home / "settings.json").write_text(
-        json.dumps({"version": 1, "owner": OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER}),
+        json.dumps({"version": 1, "owner": OWNER, "identityMode": "oidc", "identityIssuer": ISSUER}),
         encoding="utf-8",
     )
     daemon = lifecycle.spawn()

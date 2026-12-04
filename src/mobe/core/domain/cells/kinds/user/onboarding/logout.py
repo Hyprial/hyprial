@@ -43,10 +43,14 @@ from typing import Any
 
 from mobe.kernel import atomic_json_write
 
-from .ports import CREDENTIAL_ARTIFACT_LABEL, IdentityError, login_credential_path
+from .ports import (
+    OIDC_IDENTITY_MODE,
+    CREDENTIAL_ARTIFACT_LABEL,
+    IdentityError,
+    login_credential_path,
+)
 
 SETTINGS_FILENAME = "settings.json"
-CASDOOR_IDENTITY_MODE = "casdoor"
 
 LOGIN_SETTINGS_FIELDS = (
     "identityIssuer",
@@ -115,18 +119,18 @@ class LogoutArtifacts:
     """User-login artifacts currently present in one home.
 
     ``settings_fields`` lists the login-owned settings fields that actually
-    exist, in canonical order, and only when this home carries a Casdoor login
-    identity.  It is empty for a non-Casdoor home even if those keys remain:
-    only login wrote them, and only a Casdoor identity makes them login-owned.
+    exist, in canonical order, and only when this home carries an OIDC login
+    identity. It is empty for a local-usage home even if those keys remain:
+    only an account-backed identity makes them login-owned.
     """
 
     credential_present: bool
-    casdoor_identity_present: bool
+    account_identity_present: bool
     settings_fields: tuple[str, ...] = ()
 
     @property
     def present(self) -> bool:
-        return self.credential_present or self.casdoor_identity_present
+        return self.credential_present or self.account_identity_present
 
     @property
     def labels(self) -> tuple[str, ...]:
@@ -139,7 +143,7 @@ class LogoutArtifacts:
         labels: list[str] = []
         if self.credential_present:
             labels.append(CREDENTIAL_ARTIFACT_LABEL)
-        if self.casdoor_identity_present:
+        if self.account_identity_present:
             labels.extend(f"settings.{field}" for field in self.settings_fields)
         return tuple(labels)
 
@@ -158,22 +162,22 @@ def inspect_logout_artifacts(
     record = (
         settings if settings is not None else _read_settings(home / SETTINGS_FILENAME)
     )
-    casdoor_identity_present = (
-        record is not None and record.get("identityMode") == CASDOOR_IDENTITY_MODE
+    account_identity_present = (
+        record is not None and record.get("identityMode") == OIDC_IDENTITY_MODE
     )
     return LogoutArtifacts(
         credential_present=credential_present,
-        casdoor_identity_present=casdoor_identity_present,
+        account_identity_present=account_identity_present,
         settings_fields=(
             tuple(field for field in LOGIN_SETTINGS_FIELDS if field in record)
-            if casdoor_identity_present and record is not None
+            if account_identity_present and record is not None
             else ()
         ),
     )
 
 
 def remove_logout_artifacts(home: Path) -> tuple[str, ...]:
-    """Remove only this home's user-login credential and Casdoor fields.
+    """Remove only this home's user-login credential and account fields.
 
     Returns the removed labels in canonical order (credential first).  Idempotent:
     a second call on the same home returns ``()``.
@@ -182,7 +186,7 @@ def remove_logout_artifacts(home: Path) -> tuple[str, ...]:
     settings_path = home / SETTINGS_FILENAME
     settings = _read_settings(settings_path)
     removed: list[str] = []
-    if settings is not None and settings.get("identityMode") == CASDOOR_IDENTITY_MODE:
+    if settings is not None and settings.get("identityMode") == OIDC_IDENTITY_MODE:
         identity_fields = [
             field for field in LOGIN_SETTINGS_FIELDS if field in settings
         ]
@@ -260,7 +264,6 @@ def _read_settings(path: Path) -> dict[str, Any] | None:
 
 
 __all__ = [
-    "CASDOOR_IDENTITY_MODE",
     "CREDENTIAL_ARTIFACT_LABEL",
     "LOGIN_ARTIFACT_LABELS",
     "LOGIN_SETTINGS_FIELDS",

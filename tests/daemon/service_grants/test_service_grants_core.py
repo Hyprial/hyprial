@@ -87,7 +87,7 @@ def _make_key_store(state_dir: Path, *, sub: str, device_uid: str) -> Any:
     return EncryptionKey.Store(
         state_dir=state_dir,
         kind="user",
-        casdoor_sub=sub,
+        subject=sub,
         device_uid=device_uid,
         fingerprint=f"fp-{device_uid}",
     )

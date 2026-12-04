@@ -64,8 +64,8 @@ Before commit, validation requires all of the following:
   carrying `KeyUsage` must set `keyCertSign`;
 - certificate CN, serial, and validity timestamps match the projection;
 - the signed binding profile: the leaf carries exactly one URI SAN in the
-  `https://auth.hyprial.com/transport/binding/` namespace, and its full value is
-  `https://auth.hyprial.com/transport/binding/v1/sha256/<digest>` where the
+  `https://auth.hyprial.ai/transport/binding/` namespace, and its full value is
+  `https://auth.hyprial.ai/transport/binding/v1/sha256/<digest>` where the
   digest is the lowercase SHA-256 of the RFC 8785 JCS UTF-8 bytes of the exact
   ten claims (`profile` = `mobe.transport.binding.v1`, `policyIssuer`,
   `bindingId`, `ownerUserId`, `owner`, `deviceUid`, `credentialGeneration`,

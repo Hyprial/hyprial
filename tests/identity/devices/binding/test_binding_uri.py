@@ -164,7 +164,7 @@ def test_unrelated_uri_is_never_fetched(tmp_path: Path, monkeypatch) -> None:
         ),
         pytest.param(
             lambda claims: (
-                "https://auth.hyprial.com/transport/binding/v1/" + "d" * 64,
+                "https://auth.hyprial.ai/transport/binding/v1/" + "d" * 64,
             ),
             id="missing-sha256-segment",
         ),

@@ -27,12 +27,8 @@ def setup_member(runtime, home):
     return service, table
 
 
-@pytest.mark.parametrize('casdoor_discovery', [False, True])
-def test_acl_retry_after_directory_commit(runtime, home, monkeypatch, casdoor_discovery):
+def test_acl_retry_after_directory_commit(runtime, home, monkeypatch):
     service, _table = setup_member(runtime, home)
-    if casdoor_discovery:
-        preview = service.remove_from_casdoor(ORG, USER)
-        assert preview['reason'] == 'casdoor-removal'
     preview = service.remove(ORG, USER)
     binding = {'operation_id': preview['operationId'], 'device_ids': preview['deviceIds']}
     original = service._remove_acl_member

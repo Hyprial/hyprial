@@ -29,17 +29,17 @@
     "workflow"
   ],
   "counts": {
-    "nodes": 262,
-    "rootInclusiveNodes": 263,
-    "leaves": 210,
+    "nodes": 261,
+    "rootInclusiveNodes": 262,
+    "leaves": 209,
     "groups": 52,
     "groupsIncludingRoot": 53,
     "executableGroups": 4,
-    "entries": 214,
+    "entries": 213,
     "hiddenNodes": 6,
     "directHiddenNodes": 3,
     "hiddenEntries": 4,
-    "visibleEntries": 210,
+    "visibleEntries": 209,
     "rootParams": 0
   },
   "commands": [
@@ -51,7 +51,7 @@
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.login.commands",
-      "help": "Log in this home's user identity and provision the device key.\n\nThe daemon owns the login flow end to end. On a home with no account yet,\nlogin starts the bootstrap daemon when none runs, shows the verification\nURL and user code, opens the browser (not with --no-open), and waits for\nthat one daemon operation until it reaches serving. On a home that already\nhas an owner, login starts the serving daemon if needed and runs one\ndaemon-driven reauthentication until serving; logging in with a different\naccount when local business data exists is refused. A device that cannot be\nregistered never rolls the identity back: login still succeeds and reports\n``device.ready: false`` with ``retry: serving-start``.\n\nAfter a new login, confirm organization invitations one at a time on a\nTTY. Non-TTY and --json runs only report pending invitations. To accept\nall invitations explicitly, use org pending --accept-all.",
+      "help": "Log in this home's user identity and provision the device key.\n\nThe daemon owns the login flow end to end. On a home with no account yet,\nlogin starts the bootstrap daemon when none runs, shows the verification\nURL and user code, opens the browser (not with --no-open), and waits for\nthat one daemon operation until it reaches serving. On a home that already\nhas an owner, login starts the serving daemon if needed and runs one\ndaemon-driven reauthentication until serving; logging in with a different\naccount when local business data exists is refused. A device that cannot be\nregistered never rolls the identity back: login still succeeds and reports\n``device.ready: false`` with ``retry: serving-start``.\n\nTo join an organization, use ``mobe org join`` with an invite link.",
       "params": [
         {
           "opts": [
@@ -117,7 +117,7 @@
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.login.commands",
-      "help": "Remove this home's user login without removing machine or agent keys.\n\nLogout is one daemon request: the daemon removes secrets/login.json plus\nthe Casdoor identity fields that login wrote in settings.json. It never\nremoves agent credentials, Tailcat device keys, or unrelated settings. The\ncommand starts the daemon when none runs; a serving daemon then returns to\nthe no-account phase in the same process, and the command does not wait for\nthat. A home with no user login reports not-logged-in.\n\nIt does not revoke already-issued access tokens at the issuer.\nSuch tokens can remain valid until expiry.",
+      "help": "Remove this home's user login without removing machine or agent keys.\n\nLogout is one daemon request: the daemon removes secrets/login.json plus\nthe OIDC identity fields that login wrote in settings.json. It never\nremoves agent credentials, Tailcat device keys, or unrelated settings. The\ncommand starts the daemon when none runs; a serving daemon then returns to\nthe no-account phase in the same process, and the command does not wait for\nthat. A home with no user login reports not-logged-in.\n\nIt does not revoke already-issued access tokens at the issuer.\nSuch tokens can remain valid until expiry.",
       "params": [
         {
           "opts": [
@@ -9643,7 +9643,7 @@
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.org.member.commands",
-      "help": "Remove OrgFS membership, then revoke fixed sidecar devices (owner/admin).\n\nRemoving someone from the org also removes them from the org's Casdoor\ngroup, and with it from anything else that relies on that group.\nUse --device to retain those memberships while removing selected devices.",
+      "help": "Remove OrgFS membership, then revoke fixed sidecar devices (owner/admin).\n\nUse --device to keep membership while revoking selected devices.",
       "params": [
         {
           "opts": [
@@ -9879,54 +9879,6 @@
       "callbackModule": "mobe.cli.commands.org.commands",
       "help": "List organizations with kind, role, current selection, and state.",
       "params": [
-        {
-          "opts": [
-            "--json"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Emit JSON only.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        }
-      ]
-    },
-    {
-      "path": "org pending",
-      "family": "org",
-      "kind": "leaf",
-      "hidden": false,
-      "directHidden": false,
-      "executable": true,
-      "callbackModule": "mobe.cli.commands.org.member.commands",
-      "help": "Pick up invites bound to this account and join them (§5.3).\n\nA TTY without ``--accept-all`` asks per invite; a non-TTY (or\n``--json``) invocation without ``--accept-all`` only lists what is\npending and joins nothing.",
-      "params": [
-        {
-          "opts": [
-            "--accept-all"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Join every pending invite without asking.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
         {
           "opts": [
             "--json"

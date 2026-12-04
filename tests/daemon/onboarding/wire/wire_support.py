@@ -45,7 +45,7 @@ class ControlledIdentity:
     def poll_public(self, operation_id):
         (self.home / "settings.json").write_text(
             json.dumps(
-                {"owner": OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER}
+                {"owner": OWNER, "identityMode": "oidc", "identityIssuer": ISSUER}
             )
         )
         return IdentityPublicState(

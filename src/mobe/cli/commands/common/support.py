@@ -469,24 +469,6 @@ def _probe_reports_running(probe: JsonObject) -> bool:
     return isinstance(daemon, dict) and daemon.get("running") is True
 
 
-def device_sign_in_hint(issuer: str) -> str:
-    """The device-flow hint, including where a person without an account goes.
-
-    The device flow's sign-in page has no sign-up entry of its own, so a new
-    user has nowhere to go and the device code simply expires.  Shown by
-    ``login`` next to the device hint (infra-ops, 2026-10-20).  The signup
-    page shares the login issuer's origin; the caller passes the issuer it
-    already resolved, so the auth domain stays declared exactly once (T9).
-    """
-
-    signup_url = f"{issuer}/signup/app-mobe"
-    return (
-        "on the sign-in page choose \"sign in with Feishu\" "
-        "(使用飞书登录); that sign-in now approves this device. "
-        f"No account yet? Create one first: {signup_url}"
-    )
-
-
 def _overview_duration(milliseconds: int) -> str:
     return tables.duration(milliseconds)
 

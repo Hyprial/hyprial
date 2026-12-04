@@ -105,7 +105,6 @@ _CREATE_RESULT = {
         "aclSpace": _SPACE_JSON,
         "existed": _BOOL,
         "aclExisted": _BOOL,
-        "casdoorGroup": {"type": "string", "enum": ["not-configured", "verified"]},
         "tailnetInitialized": _BOOL,
         "published": _BOOL,
         "devicePublished": _BOOL,
@@ -121,7 +120,6 @@ _CREATE_RESULT = {
         "aclSpace",
         "existed",
         "aclExisted",
-        "casdoorGroup",
         "published",
         "devicePublished",
     ],
@@ -314,19 +312,6 @@ _MAPPED_PEER = {
     "additionalProperties": False,
 }
 
-_CASDOOR_STATUS = {
-    "type": "object",
-    "properties": {
-        "casdoorOnly": {"type": "array", "items": _STRING},
-        "casdoorMissing": {"type": "array", "items": _STRING},
-        "lastSyncAt": {"type": ["string", "null"]},
-        "lastFullSyncAt": {"type": ["string", "null"]},
-        "lastError": {"type": ["object", "null"]},
-        "syncHalted": {"type": ["object", "null"]},
-    },
-    "additionalProperties": False,
-}
-
 _NETWORK_RESULT = {
     "type": "object",
     "properties": {
@@ -381,10 +366,6 @@ _NETWORK_RESULT = {
             },
             "required": ["directory", "mappedPeers", "sidecar"],
             "additionalProperties": False,
-        },
-        "casdoorSync": {
-            "type": ["object", "null"],
-            "additionalProperties": _CASDOOR_STATUS,
         },
     },
     "anyOf": [

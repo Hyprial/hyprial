@@ -8,7 +8,7 @@ the catalog, OpenAPI and contract-mock projections.
 from __future__ import annotations
 from mobe.kernel import ipc_errors
 
-from mobe.identity import CREDENTIAL_ARTIFACT_LABEL
+from mobe.identity import CREDENTIAL_ARTIFACT_LABEL, OIDC_IDENTITY_MODE
 from mobe.kernel import MethodExample, MethodExampleError, MethodExampleSet
 
 from .specs import (
@@ -33,7 +33,7 @@ VERIFICATION = {
 }
 
 IDENTITY = {
-    "mode": "casdoor",
+    "mode": OIDC_IDENTITY_MODE,
     "issuer": "https://auth.example.test",
     "source": "built-in default",
 }

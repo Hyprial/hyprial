@@ -14,7 +14,7 @@ from ..runtime.schema import TRANSPORT_VERSION, decode, exact, operation_id, sha
 from .issuer import LEAF_DAYS, RENEWABLE_DAYS
 
 ROUTE = "/v1/tailnet-credentials/enroll"
-NAMESPACE = "https://auth.hyprial.com/transport/tailnet-association/v1/sha256/"
+NAMESPACE = "https://auth.hyprial.ai/transport/tailnet-association/v1/sha256/"
 
 
 def request(route, raw, tailnet_id):

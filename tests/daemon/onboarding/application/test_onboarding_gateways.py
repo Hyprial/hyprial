@@ -170,7 +170,7 @@ def _write_identity(
 ) -> None:
     record = {
         "owner": owner,
-        "identityMode": "casdoor",
+        "identityMode": "oidc",
         "identityIssuer": ISSUER,
     }
     if user_id is not None:

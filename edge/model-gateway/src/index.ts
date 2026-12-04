@@ -14,9 +14,9 @@ type BindingRun = (
 export interface Env {
   AI: { run: BindingRun; aiGatewayLogId?: string };
   GATEWAY_ID: string;
-  CASDOOR_JWKS_URL: string;
-  CASDOOR_ISSUER: string;
-  CASDOOR_AUDIENCE?: string;
+  OIDC_JWKS_URL: string;
+  OIDC_ISSUER: string;
+  OIDC_AUDIENCE?: string;
   USAGE_SINK?: string; // P2：控制面地址（P1 可空 ⇒ 只打结构化日志）
 }
 
@@ -24,8 +24,7 @@ let jwksCache: { at: number; jwks: Jwks } | null = null;
 async function getJwks(env: Env): Promise<Jwks> {
   const now = Date.now();
   if (jwksCache && now - jwksCache.at < 300_000) return jwksCache.jwks;
-  // ✅ CASDOOR_JWKS_URL 已实测为真实 JWKS 端点（不是发现文档）⇒ 直接拉
-  const jwks = await fetchJwks(env.CASDOOR_JWKS_URL);
+  const jwks = await fetchJwks(env.OIDC_JWKS_URL);
   jwksCache = { at: now, jwks };
   return jwks;
 }
@@ -50,7 +49,6 @@ export default {
     const surface = surfaceForPath(url.pathname);
     if (!surface) return errorResponse("BAD_REQUEST", `unsupported path ${url.pathname}`);
 
-    // ① 凭据：成员只带 Casdoor 身份
     const auth = request.headers.get("authorization") ?? "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
     if (!token) return errorResponse("UNAUTHENTICATED", "missing bearer token");
@@ -60,9 +58,8 @@ export default {
     try {
       const jwks = await getJwks(env);
       const claims = await verifyJwt(token, jwks, {
-        issuer: env.CASDOOR_ISSUER,
-        audience: env.CASDOOR_AUDIENCE,
-        // ⭐ 只认访问令牌；refresh token 不得当 API 凭据（判别字段实测是 tokenType，⛔ 不是 type）
+        issuer: env.OIDC_ISSUER,
+        audience: env.OIDC_AUDIENCE,
         allowedTokenTypes: ["access-token"],
       });
       identity = { ...identityFromClaims(claims), ...contextFromHeaders(request.headers) };

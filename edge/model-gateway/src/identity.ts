@@ -6,7 +6,6 @@ export type Identity = { org: string; user: string; agent?: string; harness?: st
 export function identityFromClaims(claims: Record<string, unknown>): Identity {
   const sub = String(claims.sub ?? "");
   if (!sub) throw new Error("IDENTITY_MISSING_SUB");
-  // Casdoor 的 org 通常落在 owner/affiliation 一类字段；此处保守取法：org 必填，缺失即拒。
   const owner = claims.owner ?? claims.affiliation ?? claims.org;
   const org = typeof owner === "string" ? owner.split("/")[0] : "";
   if (!org) throw new Error("IDENTITY_MISSING_ORG");

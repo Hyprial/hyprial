@@ -90,7 +90,7 @@ reconciling drift; removing it would remove the anti-replay fence.
 
 ## Evidence boundary
 
-Isolated unit/runtime and durable-reopen checks do not establish live Casdoor,
+Isolated unit/runtime and durable-reopen checks do not establish live OIDC issuer,
 real-device staged upgrades or installer continuity. Those remain separate
 UNKNOWN acceptance items. Administrative approval capability remains BLOCKED
 until its separately authorized integration is available.

@@ -66,7 +66,7 @@ def _seed_login(home: Path) -> None:
         json.dumps(
             {
                 "owner": "alice",
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": _ISSUER,
                 "userId": "subject-1",
                 "username": "alice",

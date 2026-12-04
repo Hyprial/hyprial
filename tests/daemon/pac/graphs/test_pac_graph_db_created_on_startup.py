@@ -142,7 +142,6 @@ def test_normal_startup_records_actor_runtime_substeps_in_order(
         DaemonStartupPhase.ACTOR_RUNTIME_AGENTS_STORE,
         DaemonStartupPhase.ACTOR_RUNTIME_TRANSPORT,
         DaemonStartupPhase.ACTOR_RUNTIME_ORGFS_TRANSPORT,
-        DaemonStartupPhase.ACTOR_RUNTIME_CASDOOR_SYNC,
         DaemonStartupPhase.ACTOR_RUNTIME_INBOX_STORE,
         DaemonStartupPhase.ACTOR_RUNTIME_LIFECYCLE_STORE,
     ]

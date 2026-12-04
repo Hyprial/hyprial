@@ -169,6 +169,8 @@
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
+| KP-193 | 账号邀请拾取随 Casdoor 退役 | 已退役，使用显式邀请链接 |
+| KP-194 | 模型网关的新 OIDC issuer 声明待验证 | BLOCKED（等待部署与声明证据） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -1873,7 +1875,7 @@
 
 ## KP-171 接受邀请在一次性 token 消费之后失败，重试只得到 `INVITE_CONSUMED`
 
-- 现象：`org.invites.accept` 或 `org join` 在身份校验通过、一次性 token 已消费之后的某一步失败（例如设备登记失败、持有方在加入后掉线），再用同一链接重试报 `INVITE_CONSUMED`。本机的接受记录停在 `partial`，邀请列表仍显示可重试。
+- 现象：`org join` 在身份校验通过、一次性 token 已消费之后的某一步失败（例如设备登记失败、持有方在加入后掉线），再用同一链接重试报 `INVITE_CONSUMED`。
 - 影响：这次邀请作废，需要邀请方重新发邀请。OrgFS 精简实现里"join 未完成、再接受一次续做"的恢复在身份门开启时因此走不到；已登记但缺常驻同步的空间仍由维护 tick 自行补建。
 - 规避：请邀请方重新邀请。
 - 决定：不在现有邀请流程上单独修（负责人 2026-11-27）。加入方式将改为链接即凭证、兑换时绑定公钥，一次性由组织一侧记账，届时这个问题随旧流程一起消失。校验先于读取接受记录的顺序在 OrgFS 精简之前就有。按本机接受记录放行重试的修法（包 F9）实测可重放已消费的邀请，未合入；正确的修法需要把接受记录与 token、身份绑定，并且不在校验之前写记录。
@@ -1885,7 +1887,7 @@
 - 现象：接受邀请或加入组织时，持有方一直不在线，约 30 秒后线路上返回 `DAEMON_ERROR`（"handler raised an undeclared error code"），不是 `no-holder-online`。同一组织的 actor 被另一条命令占用 20 多秒、而持有方在加入后掉线时也是如此。
 - 影响：调用方拿不到准确的失败原因。加入动作在后台继续跑到自己的超时，本机接受记录随后才落到 `partial`。
 - 规避：确认持有方在线后用新邀请重试。
-- 决定：修，排在 OrgFS 精简合入之后（负责人 2026-11-27）：让加入类命令在组织 actor 上的等待上限与 join 预算对齐，并对齐 `org.invites.accept` 的 IPC 超时。原因是 join 的重试上限与组织 actor 的调用等待上限同为 30 秒，actor 先超时，而 `ORG_ACTOR_TIMEOUT` 不在这些方法声明的错误码里。修它要改 actor 的等待上限或把这个错误码加进冻结的词表。持有方一直不在线的情形在 OrgFS 精简之前就有；actor 被占用的情形在精简之前返回 `no-holder-online`，加入后的正文等待（最多 5 秒）使它越过了上限。
+- 决定：修，排在 OrgFS 精简合入之后（负责人 2026-11-27）：让加入类命令在组织 actor 上的等待上限与 join 预算对齐。原因是 join 的重试上限与组织 actor 的调用等待上限同为 30 秒，actor 先超时，而 `ORG_ACTOR_TIMEOUT` 不在这些方法声明的错误码里。修它要改 actor 的等待上限或把这个错误码加进冻结的词表。持有方一直不在线的情形在 OrgFS 精简之前就有；actor 被占用的情形在精简之前返回 `no-holder-online`，加入后的正文等待（最多 5 秒）使它越过了上限。
 - 依据：包 F10、F10b 及其只读复审的进程内实测。
 - 负责人：org 成员维护者。
 
@@ -1996,3 +1998,17 @@
 - 决定：暂不修，不在改名 PR 里修。修法是让 `_systemd_manager` 像 `test_a_derived_home_addresses_its_own_unit_everywhere` 那样接受 `tmp_path`，但它改变的是 dev 上既有测试的夹具，按线归属应由服务管理（service）线或负责人安排，不并入改名。发现于改名前后的全量对比：这一条在 dev 基线上失败、在改名分支上通过，是三个「失败消失」之一，记录在此以免被误读成改名修好了产品缺陷——产品代码没有变，`unit_path()` 一直按传入的 `service_home` 解析，这是对的。
 - 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/core/app/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录。
 - 负责人：rename 线登记；修复归服务管理线，由负责人指派。
+
+## KP-193 账号邀请拾取随 Casdoor 退役
+
+- 现象与影响：旧授权站记录到账号属性的邀请无法在设备上列出或接受。CLI 与 daemon request 已移除相应入口。
+- 规避：组织 owner 发出邀请链接，收件人显式执行 `mobe org join <链接>`。
+- 决定与依据：Casdoor 退役裁定移除账号属性和专用 API。账号邀请拾取需要另行声明数据源并验证。
+- 负责人：mobe 组织成员链路维护者。
+
+## KP-194 模型网关的新 OIDC issuer 声明待验证
+
+- 现象与影响：模型网关已配置 `https://auth.hyprial.ai`，合成令牌覆盖本地校验；真实 issuer 签发的 token 是否满足 audience、`tokenType` 和组织声明要求仍为 BLOCKED。
+- 规避：部署验收前依据 issuer 提供的脱敏声明证据核对部署配置。
+- 决定与依据：沿用现有签名与声明校验，待新 issuer 部署及声明证据后验证真实网关。
+- 负责人：模型网关与身份 issuer 维护者。

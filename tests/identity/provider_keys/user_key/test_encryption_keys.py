@@ -20,7 +20,7 @@ def api():
 
 
 def store(tmp_path, *, kind="user", **overrides):
-    args = dict(state_dir=tmp_path / "state", casdoor_sub="synthetic-sub" if kind == "user" else None,
+    args = dict(state_dir=tmp_path / "state", subject="synthetic-sub" if kind == "user" else None,
                 device_uid="device-a", fingerprint="machine-a", kind=kind)
     args.update(overrides)
     return api().Store(**args)
@@ -35,11 +35,11 @@ def test_independent_x25519_generation_and_idempotency(tmp_path):
     assert first["state"] == "local"
     second = store(tmp_path, device_uid="device-b", fingerprint="machine-b")
     assert second.ensure()["keyId"] != first["keyId"]
-    other_user = store(tmp_path, casdoor_sub="other-sub")
+    other_user = store(tmp_path, subject="other-sub")
     assert other_user.ensure()["keyId"] != first["keyId"]
     assert len({keys.root, second.root, other_user.root}) == 3
     signing = identity.UserKey.Store(state_dir=tmp_path / "state", owner="alice@test.invalid",
-                                    casdoor_sub="synthetic-sub", device_uid="device-a",
+                                    subject="synthetic-sub", device_uid="device-a",
                                     fingerprint="machine-a")
     signing.ensure()
     signed = json.loads((signing.root / "key.json").read_text())
@@ -51,6 +51,9 @@ def test_independent_x25519_generation_and_idempotency(tmp_path):
 def test_exchange_is_x25519_and_rejects_wrong_key_id(tmp_path):
     a, b = store(tmp_path), store(tmp_path, device_uid="device-b")
     ap, bp = a.ensure(), b.ensure()
+    record = json.loads((a.root / "key.json").read_text())
+    assert ap["subject"] == record["subject"] == "synthetic-sub"
+    assert "casdoorSub" not in ap and "casdoorSub" not in record
     assert a.exchange(bp["publicKey"], key_id=ap["keyId"]) == b.exchange(
         ap["publicKey"], key_id=bp["keyId"])
     with pytest.raises(identity.UserKey.Error):
@@ -63,13 +66,13 @@ def test_exchange_is_x25519_and_rejects_wrong_key_id(tmp_path):
 def test_host_key_has_no_login_owner_and_never_reuses_user_key(tmp_path):
     host = store(tmp_path, kind="host")
     before = host.ensure()
-    store(tmp_path, casdoor_sub="alice-sub").ensure()
-    store(tmp_path, casdoor_sub="bob-sub").ensure()
+    store(tmp_path, subject="alice-sub").ensure()
+    store(tmp_path, subject="bob-sub").ensure()
     assert store(tmp_path, kind="host").ensure() == before
-    assert before["casdoorSub"] is None
+    assert before["subject"] is None
     assert before["keyId"] != store(tmp_path).ensure()["keyId"]
     with pytest.raises(identity.UserKey.Error):
-        store(tmp_path, kind="host", casdoor_sub="spoofed-login-owner").ensure()
+        store(tmp_path, kind="host", subject="spoofed-login-owner").ensure()
 
 
 @pytest.mark.parametrize("kind,signer,accepted", [
@@ -124,7 +127,7 @@ def test_copied_fingerprint_quarantines_without_destructive_rekey(tmp_path, kind
 
 
 @pytest.mark.parametrize("field,value", [("deviceUid", "forged-device"),
-    ("casdoorSub", "forged-sub"), ("keyKind", "host"), ("algorithm", "Ed25519"),
+    ("subject", "forged-sub"), ("keyKind", "host"), ("algorithm", "Ed25519"),
     ("keyId", "x25519:wrong"), ("extra", "unknown")])
 def test_tampered_disk_identity_is_not_adopted(tmp_path, field, value):
     keys = store(tmp_path)
@@ -135,6 +138,19 @@ def test_tampered_disk_identity_is_not_adopted(tmp_path, field, value):
     path.write_text(json.dumps(record))
     with pytest.raises(identity.UserKey.Error) as caught:
         keys.ensure()
+    assert caught.value.code == "USER_KEY_QUARANTINED"
+
+
+def test_exchange_rejects_legacy_subject_field(tmp_path):
+    keys = store(tmp_path)
+    public = keys.ensure()
+    path = keys.root / "key.json"
+    record = json.loads(path.read_text())
+    record.pop("subject", None)
+    record["casdoorSub"] = "synthetic-sub"
+    path.write_text(json.dumps(record))
+    with pytest.raises(identity.UserKey.Error) as caught:
+        keys.exchange(public["publicKey"], key_id=public["keyId"])
     assert caught.value.code == "USER_KEY_QUARANTINED"
 
 
@@ -187,7 +203,7 @@ def test_concurrent_generation_is_single_key(tmp_path):
     assert len(set(results)) == 1
 
 
-@pytest.mark.parametrize("field", ["privateKey", "deviceUid", "state"])
+@pytest.mark.parametrize("field", ["privateKey", "deviceUid", "subject", "state"])
 def test_duplicate_json_fields_are_not_silently_resolved(tmp_path, field):
     keys = store(tmp_path)
     keys.ensure()
@@ -204,7 +220,7 @@ def test_duplicate_json_fields_are_not_silently_resolved(tmp_path, field):
 
 
 def test_hardlinks_and_mismatched_private_key_refused(tmp_path):
-    keys, other = store(tmp_path), store(tmp_path, casdoor_sub="other")
+    keys, other = store(tmp_path), store(tmp_path, subject="other")
     keys.ensure()
     other.ensure()
     path = keys.root / "key.json"

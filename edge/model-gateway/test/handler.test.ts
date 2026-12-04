@@ -7,6 +7,7 @@
 // 行为，也不能用来判它是好的。⇒ 顶层 fetch 路径必须有一层不需要外部依赖的判据。
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import worker from "../src/index.ts";
 import { signForTest, type Jwks } from "../src/jwt.ts";
 
@@ -29,9 +30,9 @@ function harness() {
       aiGatewayLogId: "log-abc",
     },
     GATEWAY_ID: "default",
-    CASDOOR_ISSUER: ISS,
-    CASDOOR_JWKS_URL: JWKS_URL,
-    CASDOOR_AUDIENCE: AUD,
+    OIDC_ISSUER: ISS,
+    OIDC_JWKS_URL: JWKS_URL,
+    OIDC_AUDIENCE: AUD,
   } as any;
   const ctx = { waitUntil: (p: Promise<unknown>) => void waited.push(p), passThroughOnException() {} } as any;
   return { env, ctx, runs, waited };
@@ -120,6 +121,55 @@ test("④ 有 token 但 JWKS 拉不到 ⇒ 401（fail-closed，⛔ 不放行）"
   );
   assert.equal(res.status, 401, "JWKS 不可达必须 fail-closed");
   assert.equal(runs.length, 0);
+});
+
+test("configured OIDC bindings authenticate gateway requests", async () => {
+  const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const vars = config.split(/^\[vars\]$/m)[1]?.split(/^\[/m)[0] ?? "";
+  const configured = (name: string) => {
+    const value = vars.match(new RegExp(`^${name}\\s*=\\s*"([^"]+)"`, "m"))?.[1];
+    assert.ok(value, `wrangler.toml must configure ${name}`);
+    return value;
+  };
+  const { env: { AI, GATEWAY_ID }, ctx, runs } = harness();
+  const env = {
+    AI,
+    GATEWAY_ID,
+    OIDC_ISSUER: configured("OIDC_ISSUER"),
+    OIDC_JWKS_URL: configured("OIDC_JWKS_URL"),
+    OIDC_AUDIENCE: configured("OIDC_AUDIENCE"),
+  };
+  assert.equal(env.OIDC_ISSUER, ISS);
+  assert.equal(env.OIDC_JWKS_URL, JWKS_URL);
+  assert.equal(env.OIDC_AUDIENCE, AUD);
+
+  const { kp, jwks } = await sharedJwks();
+  const calls = stubFetch(async (url) => {
+    assert.equal(url, JWKS_URL);
+    return serveJwks(jwks)();
+  });
+  const request = async (iss: string, aud: string) => {
+    const token = await signForTest({
+      sub: "u1", owner: "mobe/orgA", iss, aud: [aud],
+      exp: Math.floor(Date.now() / 1000) + 60, tokenType: "access-token",
+    }, kp.privateKey, "k1");
+    return worker.fetch(
+      post("/v1/chat/completions", { model: "deepseek/deepseek-chat" }, { authorization: `Bearer ${token}` }),
+      env,
+      ctx,
+    );
+  };
+  assert.equal((await request(ISS, AUD)).status, 200);
+  for (const [iss, aud, message] of [
+    ["https://other.example", AUD, "JWT_ISS_MISMATCH"],
+    [ISS, "other-client", "JWT_AUD_MISMATCH"],
+  ]) {
+    const res = await request(iss, aud);
+    assert.equal(res.status, 401);
+    assert.equal((await res.json()).error.message, message);
+  }
+  assert.deepEqual(calls, [JWKS_URL]);
+  assert.equal(runs.length, 1);
 });
 
 test("⑤ 模型 id 缺厂商前缀 ⇒ 400，且【未触达模型】（拒在花钱之前）", async () => {

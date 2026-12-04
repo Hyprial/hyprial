@@ -285,7 +285,6 @@ def org_list(
 
     services.runtime.execute(operation, json_output=json_output)
 
-org_app.command("pending")(member_commands.org_pending)
 
 @org_app.command("network")
 def org_network(

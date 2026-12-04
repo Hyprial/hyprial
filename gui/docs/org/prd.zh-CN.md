@@ -12,6 +12,8 @@
 
 ### 0.1 本文写什么
 
+Casdoor 退役后，身份认证使用 OIDC；GUI 中的组织邀请仅保留生成邀请链接和用链接加入。账号邀请领取、登录后领取提醒与 Casdoor 组同步不再是正式能力。下文仍保留早期设计与实现快照，涉及领取的条目仅用于历史参考。
+
 本文列出 GUI 中组织模块要支持的功能，以及每个功能的后端现状和 GUI 现状。
 功能只来自三类来源，不做新的发明：
 
@@ -59,19 +61,19 @@
 
 非目标：
 - 不接后端，不实现后端能力。后端未接通的功能在 GUI 中显示“暂不可用”“状态未确认”等真实状态。
-- 不在 GUI 中建立第二份权威：成员、组织文件、通信判定、迁移状态的权威分别在 Casdoor、OrgFS、daemon。
+- 不在 GUI 中建立第二份权威：成员与组织文件以 OrgFS 为准，通信判定与迁移状态以 daemon 为准。
 - 不定义后端协议。GUI 需要的数据与动作写成“GUI 需要的能力”，由后端契约负责人定义。
 
 ## 2. 业务规则
 
 | 编号 | 规则 | 来源 |
 | --- | --- | --- |
-| B1 | 一个组织 = 一个 Casdoor group + OrgFS 空间（目录空间、ACL 空间）+ 一个 tailnet。组织名只用小写字母、数字和连字符，最长 57，不能以 `-acl` 结尾；`foo` 与 `group-foo` 指同一组织 | 〔已实现〕`shell/impl/cli/commands/org/commands.py`、`daemon/impl/org/network/service.py` |
+| B1 | 一个组织使用 OrgFS 空间（目录空间、ACL 空间）与一个 tailnet。组织名只用小写字母、数字和连字符，最长 57，不能以 `-acl` 结尾；`foo` 与 `group-foo` 指同一组织 | `src/mobe/core/domain/cells/kinds/org/network/service.py` |
 | B2 | 用户没有组织是合法状态；Squire 与本地凭据保存在本机受保护状态目录，用户可以同时属于零个或多个工作组织 | OC4（`contract/org-network/membership.md`） |
 | B3 | 一个 home 可以同时属于零个或多个工作组织；“当前组织”是 home 级本地设置，CLI 与 GUI 共用，只决定组织类操作的默认目标与新建 agent 的默认归属，不影响通信判定和运行中的 agent | 多组织存储〔已实现〕；当前组织〔在途〕S2 §3.1、S3 |
 | B4 | agent 可以属于零个或多个工作组织（`orgs: []` 合法）；新建时未指定组织则归当前组织，没有当前组织时不加入任何工作组织；允许移出最后一个组织 | OC4（`contract/org-network/membership.md`）；现状 agent 记录没有组织字段〔已实现〕`identity/impl/agents/registry/_base.py` |
 | B5 | 两方能否通信：工作组织内至少共享一个组织且该组织配置允许；owner 与自己的本地 agent 通信不依赖组织归属，同一 owner 的两个 agent 不因同 owner 互通 | OC4 + 〔在途〕S2 R3–R5；现状由 link 准入与 bypass 决定〔已实现〕 |
-| B6 | Casdoor group 是成员的唯一事实源；邀请与移除先写 Casdoor，再落到 OrgFS | 〔已实现〕`daemon/impl/org/network/casdoor/membership.py`；S2 R6 |
+| B6 | GUI 从 OrgFS 读取成员列表；邀请和移除由 daemon 执行，不再同步外部身份提供方的分组 | `gui/src/features/org/impl/domain/selectors.ts`、`src/mobe/core/domain/cells/kinds/org/network/service.py` |
 | B7 | 组织配置文件描述结构、通信拓扑与权限（S1）。现有承载是 org-context（`meta`、`lines`、`members`、`routing`、`norms`、`residents`），由各节点 owner 采信，候选稿发到 OrgFS `context` 空间。部门没有承载；姚升悦要求部门等配置作为 OrgFS 文件，由组织所有者设置，可从模板导入（S11） | org-context〔已实现〕`daemon/impl/org/document.py`；部门〔缺口〕；S4、S11、S12 |
 | B8 | 通信权限由 link 原语控制：agent 只能向持有 link 的对端发送；link 文件在各组织空间的 `link/` 下；当前 bypass 默认开、窗口为观察模式 | 〔已实现〕`daemon/impl/links/`；WP2〔在途〕S8 |
 | B9 | 组织内的 agent 可以迁移到组织内的机器。现状：`agent teleport` 经 daemon 网络跨机迁移；规划：迁移单 + 双方握手，必须同组织同一获准空间，迁移后 owner 不变 | 〔已实现〕`shell/impl/cli/commands/agent/teleport/`；〔在途〕S5 |
@@ -99,10 +101,10 @@ GUI 按推荐值设计，并标“待确认”。
 | 成员（member） | 空间的 rw 成员；只能写自己的设备行与绑定行 | 〔已实现〕同上 |
 | 管理员（admin） | 只出现在权限词表中，没有代码会分配。本设计只分所有者和成员两级（S11）；S2 推荐由“管理员或所有者”审批，本设计按所有者处理 | 〔已实现〕词表；S11 |
 | agent 主人 | agent 的 owner；发起 agent 迁移；规划中发起 agent 加入组织 | 〔已实现〕迁移；〔在途〕S2 |
-| 受邀人 | 持有邀请链接，或已在网页上接受邀请的用户 | 〔已实现〕 |
+| 受邀人 | 使用发给自己的邀请链接加入组织的用户 | `org.join` |
 | 设备（机器） | 用户的每台机器；第二台电脑登录后加入组织网络 | 〔已实现〕 |
 
-Casdoor 只记录 `mobe/<org>` 组的成员关系，不记录角色（〔已实现〕）。
+历史：退役前的 Casdoor `mobe/<org>` 组曾记录成员关系，不记录角色。
 
 ## 4. 功能清单
 
@@ -115,7 +117,7 @@ Casdoor 只记录 `mobe/<org>` 组的成员关系，不记录角色（〔已实�
 | F03 | 组织概览（人数、agent 数、机器数、我的角色） | 由 `org list`、`org network` 组合得到 | S2 第 7 节的实体与事件 | 没有独立概览 | 部分 |
 | F04 | 邀请成员（生成邀请链接） | `org invite --user` 返回 link、deepLink、command、expiresAt；1 小时过期；只有所有者能邀请 | S7 短链接；S2 改名为 `org member invite` | J5 内联表单 + M-12 邀请状态（未接通） | 已实现 |
 | F05 | 成员列表（人） | 成员表 = OrgFS 空间成员（rw/ro）；`org network` 返回目录成员与设备 | S2 member 实体（user、role、来源） | J5 成员块（空、有数据） | 部分 |
-| F06 | 待处理邀请（领取邀请） | `org pending` 读取网页上已接受的邀请，逐条确认或 `--accept-all`；登录后自动全部接受一次 | S2：登录后逐条确认；邀请状态 pending/accepted/declined/failed | 只有“邀请待领取”状态标签，没有入口 | 已实现（确认方式在途调整） |
+| F06 | 待处理邀请（领取邀请） | 已退役 | — | 仅保留在归档模拟场景；正式入口和常规预览不显示 | 已退役，改用 F07 |
 | F07 | 用邀请链接加入 | `org join <链接>`：四步（连接邀请人、加入组织、注册设备、连接成员），75 秒超时 | — | J5 加入表单（未接通） | 已实现 |
 | F08 | 移除成员 | `org remove --yes`：两段确认（预览 → 确认），带阶段与冲突处理；只能在 authority 节点执行 | S2 改名为 `org member remove` | 没有 | 已实现 |
 | F09 | 组织内 agent 列表 | agent 没有组织字段；org-context 的 members/residents 是描述性记录 | S2：`<org>/agents/<agentId>.json`、`agent org ls` | 组织页没有；Agent 详情显示“所属组织” | 在途 |
@@ -144,7 +146,7 @@ GUI 网关前提：`dev` 上的 GUI 适配层只有 capabilities.get、sessions.
 
 **F02 新建组织**
 - 输入：组织名（规则见 B1）。
-- 结果：spaceId、aclSpaceId、是否已存在、Casdoor group、设备是否已发布。设备发布失败时整体失败，可同名重试。
+- 结果包含 `spaceId`、`aclSpaceId`、`existed`、`tailnetInitialized`、`published` 和 `devicePublished`。隔离创建时两个发布字段为 `null`，表示没有尝试发布；不能显示为已发布。
 - 创建未完成（creating、partial）可由所有者修复；修复默认只预览。
 
 **F04 邀请成员**
@@ -152,7 +154,7 @@ GUI 网关前提：`dev` 上的 GUI 适配层只有 capabilities.get、sessions.
 - 邀请含连接凭据，只能私发；1 小时过期。
 - 短链接（`hyprial.ai/j/<id>`）在途：生成失败时短链接为空，长链接照常可用（S7）。
 
-**F06 待处理邀请**
+**F06 待处理邀请（历史流程，已退役）**
 - 网页上接受邀请后，记录写入 Casdoor 用户属性；设备执行拾取时逐条确认，跳过本机已加入和主动离开的组织。
 - 结果分为 joined、failed、skipped、pending，附 warnings。
 - 规划：登录时逐条确认，不再静默全部接受（S2 第 5 节 D6）；邀请状态 pending/accepted/declined/failed（S2 第 7 节）。
@@ -208,7 +210,7 @@ GUI 网关前提：`dev` 上的 GUI 适配层只有 capabilities.get、sessions.
 | 实体 | 字段 | 来源 |
 | --- | --- | --- |
 | 组织 | 名称、kind（work）、我的角色、状态、是否当前组织、设备数 | `org list`〔已实现〕；kind、current〔在途〕S2 |
-| 成员（人） | 账号、显示名、角色、来源（Casdoor）、同步状态 | OrgFS members〔已实现〕；S2 member 实体〔在途〕 |
+| 成员（人） | 账号、显示名、角色、来源、同步状态 | `orgfs.members` 与组织空间、设备信息的后端投影 |
 | agent 归属 | agent → 组织列表、加入时间、加入人 | 〔在途〕S2 §3.4 |
 | 设备 | 主机名、owner、是否本机、在线状态、首次发布时间、同步中 | `org network`、`host list`〔已实现〕；休眠〔在途〕S2 |
 | 邀请 | 组织、邀请人、时间、过期时间、状态、失败原因 | 〔已实现〕；状态取值〔在途〕S2 |
@@ -242,13 +244,12 @@ GUI 网关前提：`dev` 上的 GUI 适配层只有 capabilities.get、sessions.
 | `INVITE_EXPIRED`、`INVITE_CONSUMED`、`INVITE_INVALID`、`INVITE_MALFORMED`、`INVITE_DIGEST_MISMATCH` | 加入 | 说明原因，提示“请邀请人重新发送” |
 | `INVITE_VERSION_UNSUPPORTED` | 加入 | 说明需要重新签发新版邀请 |
 | `MEMBER_REVOKED` | 加入 | 说明已被移出该组织 |
-| `DEVICE_NOT_READY` | 拾取邀请 | 说明本机设备尚未就绪，提示完成登录 |
+| `DEVICE_RECORD_MISSING` | 邀请 | 说明本机还没有设备密钥，提示先登录 |
 | `ORG_ACTION_NOT_AUTHORIZED` | 邀请、移除、删除 | 说明需要所有者权限 |
 | `REMOVAL_CONFIRMATION_STALE`、`REVISION_CONFLICT` | 移除、离开 | 重新展示最新预览，要求再次确认 |
-| `AUTHORITY_REQUIRED` | 移除 | 说明需要在 authority 设备上执行 |
+| `AUTHORITY_REQUIRED` | 邀请、移除 | 说明需要在管理设备上执行 |
 | `LAST_AUTHORITY_REFUSED` | 移除、离开 | 说明当前不能执行 |
 | `AUTHORITY_REQUIRED`、`OPERATION_CONFLICT` | 删除 | 说明只能在管理设备上删除；有子组织时先删子组织 |
-| `CASDOOR_GROUP_UNAVAILABLE`、`CASDOOR_ORG_QUOTA_EXCEEDED`、`CASDOOR_GROUP_WRITE_FAILED` | 创建、邀请 | 说明账号服务暂不可用或额度已满 |
 | `TRANSFER_OWNER_MISMATCH`、`TRANSFER_CONFIRMATION_REQUIRED` | 迁移 | 说明只能迁移自己的 agent；迁移需要明确确认 |
 | `ORG_CONTEXT_NOT_AUTHORIZED` | agent 读取组织配置 | 说明该 agent 没有组织配置读取权限 |
 | stale-write、not-a-member | OrgFS 写入 | 展示冲突差异或只读原因 |

@@ -66,7 +66,7 @@ def _write_login_owned_settings(lifecycle) -> None:
             {
                 "version": 1,
                 "owner": LOGIN_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": ISSUER,
             }
         ),

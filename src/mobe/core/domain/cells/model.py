@@ -21,7 +21,7 @@ Decision notes (phase A, S3):
   and nothing deletes it.
 - Kinds are indexed by scanning org directory spaces.
 - The authority is ``user:u.<sub>``: ``user:`` plus an exact user-id segment
-  (the Casdoor ``sub``; contract OC0 §1.3, owner ruling 2026-11-21).  The
+  (the OIDC ``sub``; contract OC0 §1.3, owner ruling 2026-11-21).  The
   earlier ``user:<username>`` spelling no longer decodes, and nothing
   rewrites a document that still carries it.  The OrgFS principal that
   writes a cell (its writer, ``user:<username>``) is not part of the cell.

@@ -21,7 +21,7 @@ def _signing_store(tmp_path):
     return identity.UserKey.Store(
         state_dir=tmp_path / "state",
         owner="alice@example",
-        casdoor_sub="subject-alice",
+        subject="subject-alice",
         device_uid="device-a",
         fingerprint="machine-a",
     )

@@ -52,7 +52,7 @@ DEVICE_NOT_READY = {
     "error": {"code": "DEVICE_ENSURE_FAILED", "message": "the device could not be registered during this login"},
     "retry": "serving-start",
 }
-IDENTITY = {"mode": "casdoor", "issuer": "https://id.example.test", "source": "profile.json"}
+IDENTITY = {"mode": "oidc", "issuer": "https://id.example.test", "source": "profile.json"}
 
 
 def begin_result() -> dict[str, Any]:
@@ -108,7 +108,6 @@ class World:
     calls: list[Call] = field(default_factory=list)
     launches: list[dict[str, Any]] = field(default_factory=list)
     opened: list[str] = field(default_factory=list)
-    pickups: list[Path] = field(default_factory=list)
     answers: dict[str, Any] = field(default_factory=dict)
     owned: list[dict[str, Any]] = field(default_factory=list)
     owned_allowed: bool = False
@@ -203,19 +202,12 @@ def install(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(services, "_launch_daemon_process", launch)
     monkeypatch.setattr(services, "resolve_profile", lambda *a, **k: (profile, "profile.json"))
     monkeypatch.setattr(services, "_initialize_org_context", lambda: None)
-    import mobe.cli.commands.login.aftercare as cli_aftercare
     import mobe.core.app.login.flow as login_flow
 
     monkeypatch.setattr(
         login_flow, "open_verification_uri", lambda url: world.opened.append(url) or True, raising=False
     )
 
-    def pickup(home: Path, *, json_output: bool, services: Any = None) -> dict[str, Any]:
-        del services
-        world.pickups.append(home)
-        return {"status": "not-attempted"}
-
-    monkeypatch.setattr(cli_aftercare, "_pickup_org_invites_after_login", pickup)
     monkeypatch.setattr(
         "mobe.cli.commands.login.commands._squire_setup_warning", lambda: None, raising=False
     )

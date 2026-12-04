@@ -183,7 +183,7 @@ def _harness(
     gateway = ServingOnboardingGateway(
         operations=service,
         home=home,
-        identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER, expected_uid),
+        identity_reader=lambda _home: IdentitySnapshot(OWNER, "oidc", ISSUER, expected_uid),
         device_reader=lambda _home: state["device"],
         profile_resolver=lambda _home: AuthProfile(ISSUER, "client-1"),
         identity_factory=factory,

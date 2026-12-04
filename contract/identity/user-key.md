@@ -1,7 +1,7 @@
 # Local user-key core (U1, X1, U2)
 
 This is the local-core contract, not activation of provider credentials.
-Production composition has no active signing purpose, Casdoor issuer, publication
+Production composition has no active signing purpose, OIDC issuer, publication
 path, revocation service, or personal-org naming rule. U2 adds local verification
 against explicitly injected sources, not production activation. Positive signing is tested with
 an injected **test-only** purpose. Provider formats remain deferred to E1/G1
@@ -10,7 +10,7 @@ remain blocked on R1/U2/R6.
 
 ## Storage and lifecycle
 
-A key belongs to `(Casdoor sub, deviceUid)`, under the configured daemon state
+A key belongs to `(OIDC subject, deviceUid)`, under the configured daemon state
 root: `identity/user-keys/<identity_slug(owner)>/key.json`. The actual deviceUid
 comes from device provisioning; login never invents a substitute. Local key
 creation follows identity commit and successful device provisioning. An existing
@@ -52,8 +52,11 @@ Atomic writes use the existing kernel writer. No private material enters agent
 home, bundles, public status, audit, or exception messages.
 
 `key.json` fields: `schemaVersion:1`, `algorithm:"Ed25519"`, `keyId`, `privateKey`,
-`publicKey`, `owner`, `casdoorSub`, `deviceUid`, `machineFingerprint`, `createdAt`,
-`state`. Public/private keys use canonical padded base64; keyId is `ed25519:` plus
+`publicKey`, `owner`, `subject`, `deviceUid`, `machineFingerprint`, `createdAt`,
+`state`. `subject` stores the issuer's exact OIDC `sub`, not the account's
+canonical owner, current username, or the prefixed user ID. The key reader
+rejects legacy field names and duplicate fields. Public/private keys use
+canonical padded base64; keyId is `ed25519:` plus
 the first 32 lowercase hex characters of SHA-256(public key bytes).
 States: `unbound`, `bound`, `quarantined`, `retired`. A bound flag on disk is **not**
 a trust anchor. U1's production signer always remains disabled.
@@ -226,7 +229,7 @@ That input is used only in isolated admission tests, not production naming or
 publication. Production publication remains blocked on #2078 implementation and
 the approved authenticated publication integration.
 
-Actual Casdoor issuance, renewal, revoke, rotation/re-signing and publication are
+Actual OIDC issuance, renewal, revoke, rotation/re-signing and publication are
 not implemented here. CLI/IPC renew/rotate/revoke refuse without mutation. Local
 verification of synthetic fixtures is not UK-CAS acceptance. Provider record
 re-signing also awaits its unapproved R1 format. The binding fixture contains
@@ -237,13 +240,13 @@ only public synthetic issuer material and signed test documents.
 `identity.EncryptionKey.Store` is an in-process daemon custody primitive, not an
 IPC or login API. It generates independent random X25519 keys; it never converts
 Ed25519 keys or reads Tailcat/transfer recipient files. User keys are scoped by
-`(Casdoor sub, deviceUid)`; host keys by `deviceUid` only. A host constructor
+`(OIDC subject, deviceUid)`; host keys by `deviceUid` only. A host constructor
 rejects a non-null sub, so a login-owner change cannot change its key. Callers
 must supply identity from trusted device context; accepting a string here does
 not authenticate a device or a user.
 
 Local storage is `state/identity/encryption-keys/<locator>/key.json`, where locator
-is SHA-256 of the compact JSON array `[keyKind, casdoorSub, deviceUid]` (default
+is SHA-256 of the compact JSON array `[keyKind, subject, deviceUid]` (default
 Python ASCII escaping). Full identity is checked on every read. This is a local
 storage locator, not a directory publication path. Privacy, capability and lock
 checks reuse U1. JSON duplicate/unknown fields, mismatched key pairs, unsafe
@@ -251,10 +254,13 @@ files and stored identity mismatches are refused. Public keys use canonical
 padded base64; local keyId is `x25519:` plus the first 32 SHA-256 hex characters.
 
 The local record adds `schemaVersion:1`, `machineFingerprint`, `createdAt` and
-`privateKey` to the public fields `algorithm`, `keyKind`, `casdoorSub`, `deviceUid`,
+`privateKey` to the public fields `algorithm`, `keyKind`, `subject`, `deviceUid`,
 `keyId`, `publicKey`, `state`. `algorithm` is `X25519`; `keyKind` is `user|host`.
-`local` means only that local generation succeeded, **not** that an anchor or
-recipient is trusted. `absent` status does not generate a key. A changed machine
+`subject` is the exact OIDC `sub` for user keys and `null` for host keys. Neither
+store reads records written with legacy field names; the destructive home
+migration requires newly created records. `local` means local generation
+succeeded, **not** that an anchor or recipient is trusted. `absent` status does
+not generate a key. A changed machine
 fingerprint durably quarantines a local record. Neither `ensure` nor exchange
 can use it or implicitly replace it. Quarantine retains the private bytes for
 explicit recovery; automatic scrubbing/rekeying could destroy encrypted data.

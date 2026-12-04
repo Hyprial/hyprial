@@ -101,11 +101,6 @@ _CLOSE_UNBUDGETED_STEPS = (
     ("inbox-store", "closes that handle"),
     ("usage-cache", "stops a daemon thread"),
     (
-        "org-casdoor-sync",
-        "closes the loopback webhook listener (2s join) and drains the membership "
-        "actor (2s); one in-flight Casdoor read is bounded by its 15s request timeout",
-    ),
-    (
         "org-peer-access",
         "closes its OrgFS watches and drains the peer-access actor (2s default); "
         "an in-flight rebuild is one directory read plus one sidecar allow call",
@@ -721,10 +716,6 @@ class _ShutdownMixin:
             self._usage_cache = None
             if usage_cache.stop(timeout=2.0) is False:
                 errors.append(RuntimeError("usage authority did not drain"))
-        if getattr(self, "_casdoor_membership_sync", None) is not None:
-            from mobe.core.domain.cells.kinds.org.network import stop_casdoor_membership_sync
-
-            attempt(lambda: stop_casdoor_membership_sync(self), "org-casdoor-sync")
         if self._orgfs_runtime is not None:
             orgfs_runtime = self._orgfs_runtime
             self._orgfs_runtime = None

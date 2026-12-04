@@ -12,7 +12,7 @@ def signer_kind_allowed(key_kind: str, signer_kind: str) -> bool:
 @dataclass(frozen=True)
 class Record:
     kind: str
-    casdoor_sub: str | None
+    subject: str | None
     device_uid: str
     fingerprint: str
     key_id: str
@@ -23,7 +23,7 @@ class Record:
 
     def public(self) -> dict:
         return {"algorithm": "X25519", "keyKind": self.kind,
-                "casdoorSub": self.casdoor_sub, "deviceUid": self.device_uid,
+                "subject": self.subject, "deviceUid": self.device_uid,
                 "keyId": self.key_id, "publicKey": self.public_key, "state": self.state}
 
     def disk(self) -> dict:

@@ -8,9 +8,9 @@ routes = [{ pattern = "model.hyprial.ai", custom_domain = true }]
 
 [vars]
 GATEWAY_ID = "default"                                   # 与本 Worker 同账户
-CASDOOR_ISSUER = "https://auth.hyprial.ai"
-CASDOOR_JWKS_URL = "https://auth.hyprial.ai/.well-known/jwks"  # ✅ 2026-10-13 实测：1 把 key, kid=cert-built-in, kty=RSA, alg=RS256
-CASDOOR_AUDIENCE = "2cdd1defc1a0e219fafb"              # ✅ 2026-10-13 实测（app-mobe 的 clientId；infra-ops 从真实 refresh token 的 aud 字段只读解出）
+OIDC_ISSUER = "https://auth.hyprial.ai"
+OIDC_JWKS_URL = "https://auth.hyprial.ai/.well-known/jwks"
+OIDC_AUDIENCE = "2cdd1defc1a0e219fafb"
 
 # ⭐ AI Gateway binding：预认证、不走公网 ⇒ Worker 不需要任何 CF 凭据
 # 依据：CF《Workers Bindings》(2026-10-02)；实测 gateway 详情 byok="default" ⇒ 用我们的 BYOK key

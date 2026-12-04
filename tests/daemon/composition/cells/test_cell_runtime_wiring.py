@@ -735,7 +735,7 @@ def test_the_uid_is_resolved_once_per_serving_generation(
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     first = uid_for("user:alice")
-    settings = {"version": 1, "owner": "alice", "userId": first, "identityMode": "casdoor",
+    settings = {"version": 1, "owner": "alice", "userId": first, "identityMode": "oidc",
                 "identityIssuer": "https://id.example"}
     (home / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
     app = _daemon(tmp_path)

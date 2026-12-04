@@ -26,7 +26,7 @@ def _eventually(label, read, check, *, timeout=30.0):
 
 def test_first_run_http_attempt_requires_its_current_reply(isolation):
     write_settings_identity(
-        OWNER, mode="casdoor", issuer="https://issuer.example.test",
+        OWNER, mode="oidc", issuer="https://issuer.example.test",
         user_id="p3-synthetic-user", mobe_home=isolation.home,
     )
     write_device_record(isolation.home, DeviceRecord(

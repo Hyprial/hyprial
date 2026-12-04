@@ -4,7 +4,7 @@
 #   (_provider_key_service, _provider_key_agent_resolver) stay supported and win.
 # - service_for reads the gate (storage.gate.authority) on every call: anything but
 #   "owner-keys" refuses with PROVIDER_STORE_UNAVAILABLE before any other read.
-# - Owner identity is the Casdoor sub and device uid of the local U1 signer store,
+# - Owner identity is the OIDC subject and device uid of the local U1 signer store,
 #   which user_key.ipc.compose derives from settings.json userId and the device
 #   record (the U1 rule); records, the anchor lookup and the store resolver all use
 #   that sub. Missing identity is PROVIDER_STORE_UNAVAILABLE.
@@ -68,7 +68,7 @@ def owner_context(app: Any) -> OwnerContext:
     from mobe.core.app.user_key.ipc import signer_for
 
     signer = signer_for(app)
-    sub, device_uid = signer.store.casdoor_sub, signer.store.device_uid
+    sub, device_uid = signer.store.subject, signer.store.device_uid
     if not _text(sub) or not _text(device_uid):
         raise _unavailable()
     resolver = getattr(app, "_provider_key_space_resolver", None)
@@ -77,7 +77,7 @@ def owner_context(app: Any) -> OwnerContext:
         resolver = LocalSpaceResolver(Path(home)) if home else UNAVAILABLE_RESOLVER
     store = resolver.store_for(sub)
     try:
-        sealed = EncryptionKey.Store(state_dir=Path(app.state_dir), kind="user", casdoor_sub=sub,
+        sealed = EncryptionKey.Store(state_dir=Path(app.state_dir), kind="user", subject=sub,
                                      device_uid=device_uid, fingerprint=machine_fingerprint())
     except UserKey.Error:
         raise _unavailable() from None

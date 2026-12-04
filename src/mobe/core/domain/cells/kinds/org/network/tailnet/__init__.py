@@ -139,7 +139,7 @@ class TailnetLifecycle:
         except OrgFsError:
             return None
 
-    def _removal(self, org, user, *, confirmed=False, self_leave=False, casdoor=False,
+    def _removal(self, org, user, *, confirmed=False, self_leave=False,
                  operation_id=None, device_ids=None, process_leave=False):
         from ..create.sub_org import effective_tailnet_id, sub_org_binding, sub_org_removal
         space = self._require_space(org)
@@ -158,8 +158,6 @@ class TailnetLifecycle:
                 self._store.remove_device(org, self._node_id, owner=self._owner)
                 self._store.put_leave_request(org, self._owner, request)
             else:
-                if not casdoor:
-                    self._casdoor_remove(org, user)
                 self._remove_orgfs_member(org, space.space_id, user)
         if parent_org is not None:
             if not self_leave:
@@ -176,12 +174,8 @@ class TailnetLifecycle:
         try:
             return journal.remove(space.space_id, user, confirmed=confirmed, upper=upper,
                                   only_device=self._node_id if self_leave else None,
-                                  reason='casdoor-removal' if casdoor else 'operator-removal',
+                                  reason='operator-removal',
                                   operation_id=operation_id, device_ids=device_ids)
         except ForwardingSidecarError as error:
             from ..service import OrgNetworkError
             raise OrgNetworkError(error.code, str(error), error.details) from error
-
-    def remove_from_casdoor(self, org, user):
-        # Discovery is NOT operator confirmation, including previously-known users.
-        return self._removal(org, user, confirmed=False, casdoor=True)

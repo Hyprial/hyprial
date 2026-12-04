@@ -214,7 +214,6 @@ _REMOVAL_RESULT = {
         "org": _ORG,
         "spaceId": _ORG,
         "user": _STRING,
-        "casdoorGroup": _STRING,
         "operationId": _STRING,
         "tailnetId": _STRING,
         "owner": _STRING,
@@ -363,10 +362,6 @@ _REMOVAL_ERRORS = (
     _error(
         "SIDECAR_PROTOCOL_MISMATCH",
         description="the sidecar speaks an unsupported protocol version",
-    ),
-    _error(
-        "CASDOOR_GROUP_WRITE_FAILED",
-        description="removing the member from the Casdoor group failed",
     ),
     _error("not-owner", _SPACE_ONLY_DATA, "the daemon author does not own the space"),
     _error(

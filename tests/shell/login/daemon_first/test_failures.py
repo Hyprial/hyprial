@@ -151,14 +151,14 @@ def test_an_interrupt_while_opening_the_browser_sends_exactly_one_cancel(make_wo
 
 
 def test_an_interrupt_while_showing_the_code_sends_exactly_one_cancel(make_world, monkeypatch):
-    from mobe.cli.commands.common.services import get_services
+    from mobe.cli.commands.login import first_login
 
     world = make_world(cell="ownerless", phase="bootstrap")
 
     def interrupted(*args, **kwargs):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(get_services(), "resolve_profile", interrupted)
+    monkeypatch.setattr(first_login, "_show_device", interrupted)
 
     _one_cancel(world, world.login("--no-open", json_output=False), json_output=False)
 

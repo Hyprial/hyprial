@@ -322,39 +322,6 @@ def test_join_rpc_keeps_baseline_outcome_when_wait_ends_early(
         invitee.close()
 
 
-@pytest.mark.parametrize(("event", "code", "reason"), EARLY_EXITS)
-def test_accept_rpc_reports_declared_code_when_wait_ends_early(
-    tmp_path: Path, owner_org: OwnerOrg, monkeypatch: pytest.MonkeyPatch,
-    event: str, code: str, reason: str | None,
-) -> None:
-    """F10c: accept reports the declared ``no-holder-online`` from its read-back.
-
-    Same as baseline ``8a38c910a8`` with the ACL body held at the event (F10c
-    probe, ``base-gated``).  With the body already there the baseline gives
-    ``unavailable``/``register-device`` on close and success on detach; F10c
-    measures the same in that timing, where the wait has already returned.
-    """
-
-    monkeypatch.setattr(org_binding, "JOIN_BODY_WAIT_SECONDS", 20.0, raising=False)
-    acl_gate = SyncGate(owner_org.acl_id)
-    invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,))
-    try:
-        box, log, elapsed = _ended_during_wait(invitee.accept, event, invitee, owner_org, acl_gate)
-        assert elapsed < 5.0
-        assert [(row["code"], row["reason"]) for row in log.named("org.join.body-wait-ended")] == [
-            (code, reason)
-        ]
-        error = box.get("error")
-        assert isinstance(error, DaemonRequestError), box
-        assert error.code == "no-holder-online"
-        assert error.data is not None
-        assert (error.data["missingStep"], error.data["status"]) == ("acl-applied", "partial")
-        assert invitee.own_device_rows() == []
-    finally:
-        acl_gate.open()
-        invitee.close()
-
-
 def test_a_service_without_orgfs_has_nothing_to_wait_for() -> None:
     """An executor with no OrgFS (contract producer examples) skips the wait."""
 

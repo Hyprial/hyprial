@@ -21,8 +21,8 @@ from mobe.cli.commands.login import first_login
 from .support import DEVICE_NOT_READY, DEVICE_READY, answer, begin_result
 
 SRC = Path(mobe.__file__).resolve().parent
-FIRST_LOGIN = SRC / "shell" / "impl" / "cli" / "commands" / "login" / "first_login.py"
-RELOGIN = SRC / "shell" / "impl" / "cli" / "commands" / "login" / "relogin.py"
+FIRST_LOGIN = SRC / "cli/commands/login/first_login.py"
+RELOGIN = SRC / "cli/commands/login/relogin.py"
 
 
 def test_the_scripted_answers_validate_against_the_declared_schemas():
@@ -54,10 +54,9 @@ def test_the_states_stages_and_cancel_reason_are_the_daemons():
 
 def test_the_refusal_codes_are_the_ones_the_identity_flow_raises():
     codes = {code for code, _message in first_login._FAILED_STATES.values()}
-    runtime = (SRC / "daemon" / "impl" / "onboarding" / "runtime.py").read_text(encoding="utf-8")
-    identity_lifecycle = (
-        SRC / "daemon" / "impl" / "onboarding" / "lifecycle" / "identity.py"
-    ).read_text(encoding="utf-8")
+    onboarding = SRC / "core/app/onboarding"
+    runtime = (onboarding / "runtime.py").read_text(encoding="utf-8")
+    identity_lifecycle = (onboarding / "lifecycle/identity.py").read_text(encoding="utf-8")
     surface = runtime + "\n" + identity_lifecycle
     for code in codes - {"CANCELLED"}:
         assert f'"{code}"' in surface

@@ -73,7 +73,6 @@ def test_native_startup_keeps_actor_checkpoint_order_without_late_forwarding(app
         DaemonStartupPhase.ACTOR_RUNTIME_AGENTS_STORE,
         DaemonStartupPhase.ACTOR_RUNTIME_TRANSPORT,
         DaemonStartupPhase.ACTOR_RUNTIME_ORGFS_TRANSPORT,
-        DaemonStartupPhase.ACTOR_RUNTIME_CASDOOR_SYNC,
         DaemonStartupPhase.ACTOR_RUNTIME_INBOX_STORE,
         DaemonStartupPhase.ACTOR_RUNTIME_LIFECYCLE_STORE,
     ]

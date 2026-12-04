@@ -40,7 +40,7 @@ def _p1_identity_variant(request: pytest.FixtureRequest, tmp_path: Path) -> None
         return
     write_settings_identity(
         "op",
-        mode="casdoor",
+        mode="oidc",
         issuer="https://auth.mobe.test",
         user_id="user-a",
         username="op",

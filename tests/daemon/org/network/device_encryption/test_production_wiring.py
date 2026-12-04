@@ -69,7 +69,7 @@ def _app(
     address_path(tmp_path).write_text("tcp://10.0.0.9:7447#ipc-psk")
     settings = {
         "owner": OWNER,
-        "identityMode": "casdoor",
+        "identityMode": "oidc",
         "identityIssuer": "https://issuer.example.test",
     }
     if user_id is not None:

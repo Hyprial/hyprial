@@ -26,6 +26,7 @@ from typing import Any, Literal, Mapping, Protocol
 
 SECRETS_DIRNAME = "secrets"
 LOGIN_FILENAME = "login.json"
+OIDC_IDENTITY_MODE = "oidc"
 
 #: Public label of the login credential artifact logout may remove.  It lives
 #: in this credential-free port module so declaration-only consumers (the

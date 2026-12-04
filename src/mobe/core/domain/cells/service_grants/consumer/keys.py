@@ -376,7 +376,7 @@ def default_opener(
         store = EncryptionKey.Store(
             state_dir=state_dir,
             kind="user",
-            casdoor_sub=subject.user_id,
+            subject=subject.user_id,
             device_uid=subject.device_uid,
             fingerprint=machine_fingerprint(),
         )

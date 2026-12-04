@@ -72,7 +72,6 @@ _ORG_CREATE_RESULT = {
     "aclSpace": _ACL_SPACE,
     "existed": False,
     "aclExisted": False,
-    "casdoorGroup": "verified",
     "published": True,
     "tailnetInitialized": True,
     "devicePublished": True,
@@ -168,8 +167,6 @@ def test_the_three_lifecycle_methods_are_declared_and_bound_one_to_one() -> None
         "org.execute",
         "org.fetch",
         "org.invite",
-        "org.invites.accept",
-        "org.invites.list",
         "org.join",
         "org.leave",
         "org.list",
@@ -800,7 +797,7 @@ def test_the_openapi_projection_carries_the_lifecycle_examples_and_errors() -> N
         if "result" in case
     )
     invite_codes = {error["code"] for error in methods["org.invite"]["errors"]}
-    assert "CASDOOR_USER_NOT_FOUND" in invite_codes
+    assert not any(code.startswith("CASDOOR_") for code in invite_codes)
     create_codes = {error["code"] for error in methods["org.create"]["errors"]}
     join_codes = {error["code"] for error in methods["org.join"]["errors"]}
     assert "invalid-argument" in create_codes
@@ -814,10 +811,7 @@ def test_the_legacy_router_does_not_shadow_the_lifecycle_methods() -> None:
         Path(__file__).resolve().parents[5]
         / "src"
         / "mobe"
-        / "daemon"
-        / "impl"
-        / "ipc"
-        / "router.py"
+        / "core/edge/api/ipc/router.py"
     ).read_text(encoding="utf-8")
     for name in (
         "org.create",

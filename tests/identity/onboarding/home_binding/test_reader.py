@@ -82,7 +82,7 @@ def test_read_home_binding_falls_back_to_active_login_fields_when_unbound(
         home,
         {
             "owner": PRIMARY_OWNER,
-            "identityMode": "casdoor",
+            "identityMode": "oidc",
             "identityIssuer": f"{PRIMARY_ISSUER}/",
             "userId": PRIMARY_UID,
         },

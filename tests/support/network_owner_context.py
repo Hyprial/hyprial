@@ -116,14 +116,6 @@ DEFAULT_BOUNDARY_POINTS = (
         "mobe.core.domain.messaging.dispatch.remote.wire:RemoteWire.call",
     ),
     FunctionPoint(
-        "casdoor_api",
-        "mobe.core.domain.cells.kinds.org.network.casdoor.client:HttpCasdoorGroups._bearer",
-    ),
-    FunctionPoint(
-        "casdoor_api",
-        "mobe.core.domain.cells.kinds.org.network.casdoor.client:HttpCasdoorGroups._call",
-    ),
-    FunctionPoint(
         "lark_api",
         "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.bot_info",
     ),

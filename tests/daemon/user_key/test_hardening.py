@@ -28,7 +28,7 @@ def test_parallel_login_has_one_key(tmp_path):
     core, _, _, _, _, _, _, _ = setup(tmp_path / "fixture")
     def ensure(_):
         return core.Store(state_dir=tmp_path / "fresh", owner="parallel@test.invalid",
-                          casdoor_sub="test-sub", device_uid="device", fingerprint="machine").ensure()["keyId"]
+                          subject="test-sub", device_uid="device", fingerprint="machine").ensure()["keyId"]
     with ThreadPoolExecutor(max_workers=16) as pool:
         keys = list(pool.map(ensure, range(64)))
     assert len(set(keys)) == 1

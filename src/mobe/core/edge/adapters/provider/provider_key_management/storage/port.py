@@ -69,7 +69,7 @@ class OwnerStore(Protocol):
 
 @runtime_checkable
 class OwnerSpaceResolver(Protocol):
-    """Map an owner (Casdoor sub) to the store of its owner scope."""
+    """Map an owner (OIDC subject) to the store of its owner scope."""
 
     def store_for(self, owner: str) -> OwnerStore:
         """Return the owner's store or raise PROVIDER_STORE_UNAVAILABLE."""

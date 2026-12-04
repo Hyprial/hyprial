@@ -1,12 +1,10 @@
 """Device selection with real OrgFS/journal and an explicit sidecar double.
 
-OC3 keeps membership authority in the org-cell roster. Casdoor is an optional
-read-only compatibility adapter and is never mutated by removal operations.
+OC3 keeps membership authority in the org-cell roster. Selected-device removal
+preserves both OrgFS memberships; last-device removal deletes both of them.
 """
 # ruff: noqa: F811
 import json
-import sqlite3
-from contextlib import closing
 
 import pytest
 
@@ -19,44 +17,16 @@ from tests.support.tailnet_membership import confirmation, member
 __all__ = ['home', 'runtime']
 ORG = 'group-devices'
 USER = 'user:' + BOB
-GROUP = 'mobe/' + ORG
-
-
-class SQLiteGroups:
-    def __init__(self, path):
-        self.path = path
-        self.deletes = []
-        with closing(sqlite3.connect(path)) as connection, connection:
-            connection.execute('CREATE TABLE IF NOT EXISTS members (group_id, user_id, PRIMARY KEY (group_id, user_id))')
-
-    def member_state(self, group, user):
-        with closing(sqlite3.connect(self.path)) as connection, connection:
-            row = connection.execute('SELECT 1 FROM members WHERE group_id=? AND user_id=?', (group, user)).fetchone()
-        return 'member' if row else 'not-member'
-
-    def require_member(self, group, user):
-        assert self.member_state(group, user) == 'member'
-
-    def add_member(self, group, user):
-        with closing(sqlite3.connect(self.path)) as connection, connection:
-            return bool(connection.execute('INSERT OR IGNORE INTO members VALUES (?, ?)', (group, user)).rowcount)
-
-    def remove_member(self, group, user):
-        self.deletes.append(('DELETE', group, user))
-        with closing(sqlite3.connect(self.path)) as connection, connection:
-            return bool(connection.execute('DELETE FROM members WHERE group_id=? AND user_id=?', (group, user)).rowcount)
 
 
 def setup(runtime, home, devices=('b1', 'b2')):
-    groups = SQLiteGroups(home / 'groups.sqlite')
-    groups.add_member(GROUP, 'mobe/' + OWNER)
-    service = _service(runtime, home, casdoor=groups)
+    service = _service(runtime, home)
     created = service.create(ORG)
     service.invite(ORG, USER)
     table = runtime.membership_sidecar.tailnets[created['spaceId']]
     for device in devices:
         table['members'][device] = member(BOB, device)
-    return service, table, groups
+    return service, table
 
 
 def assert_member(runtime, home, present=True):
@@ -65,16 +35,16 @@ def assert_member(runtime, home, present=True):
 
 
 def test_selected_device_preserves_durable_group_directory_and_acl(runtime, home):
-    service, table, _groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     assert preview['deviceIds'] == ['b1']
     assert preview['membershipAction'] == 'preserved'
     assert preview['remainingDeviceIds'] == ['b2']
     assert_member(runtime, home)
-    service = _service(runtime, home, casdoor=SQLiteGroups(home / 'groups.sqlite'))
+    service = _service(runtime, home)
     result = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
     assert result['phase'] == 'complete'
-    assert result['casdoorGroup'] == 'retained in ' + GROUP
+    assert 'casdoorGroup' not in result
     assert result['membershipAction'] == 'preserved'
     assert table['members']['b1']['state'] == 'tombstone'
     assert table['members']['b2']['state'] == 'active'
@@ -95,7 +65,7 @@ def test_selected_device_preserves_durable_group_directory_and_acl(runtime, home
     (('b1', 'b2'), [1], 'INVALID_ARGUMENT'),
 ])
 def test_invalid_selection_has_no_membership_or_journal_mutation(runtime, home, devices, selection, code):
-    service, table, _groups = setup(runtime, home, devices)
+    service, table = setup(runtime, home, devices)
     before = json.dumps(table, sort_keys=True)
     with pytest.raises(OrgNetworkError) as refused:
         service.remove(ORG, USER, device_ids=selection)
@@ -109,7 +79,7 @@ def test_invalid_selection_has_no_membership_or_journal_mutation(runtime, home, 
 
 
 def test_selected_device_must_be_active_and_owned_by_user(runtime, home):
-    service, table, _groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     table['members']['b1']['state'] = 'tombstone'
     for device in ('b1', 'node-a'):
         with pytest.raises(OrgNetworkError) as refused:
@@ -119,7 +89,7 @@ def test_selected_device_must_be_active_and_owned_by_user(runtime, home):
 
 
 def test_last_device_is_rechecked_at_confirmation(runtime, home):
-    service, table, _groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     table['members']['b2']['state'] = 'tombstone'
     table['revision'] += 1
@@ -132,7 +102,7 @@ def test_last_device_is_rechecked_at_confirmation(runtime, home):
 
 
 def test_selection_change_supersedes_confirmation(runtime, home):
-    service, table, _groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     first = service.remove(ORG, USER, device_ids=['b1'])
     second = service.remove(ORG, USER, device_ids=['b2'])
     assert first['operationId'] != second['operationId']
@@ -144,20 +114,20 @@ def test_selection_change_supersedes_confirmation(runtime, home):
 
 
 def test_default_still_removes_all_devices_and_memberships(runtime, home):
-    service, table, _groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     preview = service.remove(ORG, USER)
     assert preview['deviceIds'] == ['b1', 'b2']
     assert 'selectedDeviceIds' not in preview
     assert 'membershipAction' not in preview
     result = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
-    assert result['casdoorGroup'] == 'not-configured'
+    assert 'casdoorGroup' not in result
     assert 'membershipAction' not in result
     assert table['members']['b1']['state'] == table['members']['b2']['state'] == 'tombstone'
     assert_member(runtime, home, False)
 
 
 def test_multiple_devices_are_sorted_and_deduplicated(runtime, home):
-    service, table, _groups = setup(runtime, home, ('b1', 'b2', 'b3'))
+    service, table = setup(runtime, home, ('b1', 'b2', 'b3'))
     preview = service.remove(ORG, USER, device_ids=['b2', 'b1', 'b2'])
     assert preview['deviceIds'] == ['b1', 'b2']
     result = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
@@ -167,7 +137,7 @@ def test_multiple_devices_are_sorted_and_deduplicated(runtime, home):
 
 
 def test_retry_after_unavailable_revoke_preserves_selection(runtime, home):
-    service, table, groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     runtime.membership_sidecar.failures['member-revoke'] = 'AUTHORITY_UNREACHABLE'
     with pytest.raises(OrgNetworkError):
@@ -176,7 +146,7 @@ def test_retry_after_unavailable_revoke_preserves_selection(runtime, home):
         service.remove(ORG, USER)
     assert refused.value.code == 'REMOVAL_CONFIRMATION_STALE'
     del runtime.membership_sidecar.failures['member-revoke']
-    retried = _service(runtime, home, casdoor=groups).remove(
+    retried = _service(runtime, home).remove(
         ORG, USER, confirmed=True, **confirmation(preview))
     assert retried['deviceIds'] == ['b1']
     assert table['members']['b2']['state'] == 'active'
@@ -185,7 +155,7 @@ def test_retry_after_unavailable_revoke_preserves_selection(runtime, home):
 
 def test_preview_recovers_a_committed_revoke_whose_reply_was_lost(runtime, home):
     from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
-    service, table, groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     original = service._membership_request
 
@@ -200,18 +170,17 @@ def test_preview_recovers_a_committed_revoke_whose_reply_was_lost(runtime, home)
         service.remove(ORG, USER, confirmed=True, **confirmation(preview))
     assert lost.value.code == 'AUTHORITY_UNREACHABLE'
     assert table['members']['b1']['state'] == 'tombstone'
-    resumed = _service(runtime, home, casdoor=groups).remove(ORG, USER, device_ids=['b1'])
+    resumed = _service(runtime, home).remove(ORG, USER, device_ids=['b1'])
     assert resumed['phase'] == 'complete'
     assert resumed['operationId'] == preview['operationId']
     assert resumed['deviceIds'] == ['b1']
     assert len(runtime.membership_sidecar.backups) == 1
-    assert groups.deletes == []
     assert table['members']['b2']['state'] == 'active'
     assert_member(runtime, home)
 
 
 def test_revision_conflict_reconfirmation_never_removes_memberships(runtime, home):
-    service, table, _groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     table['revision'] += 1
     with pytest.raises(OrgNetworkError) as refused:
@@ -229,7 +198,7 @@ def test_revision_conflict_reconfirmation_never_removes_memberships(runtime, hom
 def test_cli_selected_removal_requires_yes_and_keeps_memberships(runtime, home, monkeypatch, yes):
     from typer.testing import CliRunner
     from tests.shell.cli.org.test_cli_org import _cli_root_app, _cli_support
-    service, table, _groups = setup(runtime, home)
+    service, table = setup(runtime, home)
     calls = []
 
     def request(method, params, **_kwargs):
@@ -271,7 +240,7 @@ def test_help_explains_selected_and_default_removal():
 
 @pytest.mark.parametrize('selected', [True, False])
 def test_membership_action_trace_positive_and_negative_controls(runtime, home, monkeypatch, selected):
-    service, _table, groups = setup(runtime, home)
+    service, _table = setup(runtime, home)
     writes = []
     original = service._remove_orgfs_member
 
@@ -280,30 +249,23 @@ def test_membership_action_trace_positive_and_negative_controls(runtime, home, m
         return original(org, space_id, user)
 
     monkeypatch.setattr(service, '_remove_orgfs_member', recording_remove)
-    before = groups.member_state(GROUP, 'mobe/' + BOB)
     preview = service.remove(ORG, USER, **({'device_ids': ['b1']} if selected else {}))
-    assert groups.deletes == writes == []
+    assert writes == []
     result = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
-    after = SQLiteGroups(home / 'groups.sqlite').member_state(GROUP, 'mobe/' + BOB)
     if selected:
-        assert groups.deletes == []
         assert writes == []
-        assert before == after == 'not-member'
         assert_member(runtime, home)
     else:
-        assert groups.deletes == []
         assert writes == [(ORG, result['spaceId'], USER)]
-        assert before == after == 'not-member'
         assert_member(runtime, home, False)
     print(json.dumps({'selected': selected, 'targets': result['deviceIds'],
-                      'casdoorDeleteCalls': groups.deletes, 'orgfsRemoveCalls': writes,
-                      'groupBefore': before, 'groupAfter': after}))
+                      'orgfsRemoveCalls': writes}))
 
 
 def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, home):
     from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_remove
     from tests.daemon.org.network.test_org_lifecycle import _IpcApp
-    _service0, table, _groups = setup(runtime, home)
+    _service0, table = setup(runtime, home)
     app = _IpcApp(runtime, home, owner=OWNER)
     preview = ipc_org_remove(app, {'org': ORG, 'user': USER, 'deviceIds': ['b1']})
     assert preview['deviceIds'] == ['b1']
@@ -317,7 +279,7 @@ def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, hom
 
 def test_orgfs_and_journal_reopen_preserve_user_memberships(runtime, home):
     from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
-    service, _table, _groups = setup(runtime, home)
+    service, _table = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     done = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
     sidecar = runtime.membership_sidecar
@@ -326,7 +288,7 @@ def test_orgfs_and_journal_reopen_preserve_user_memberships(runtime, home):
     reopened.membership_sidecar = sidecar
     try:
         assert_member(reopened, home)
-        service = _service(reopened, home, casdoor=SQLiteGroups(home / 'groups.sqlite'))
+        service = _service(reopened, home)
         with pytest.raises(OrgNetworkError) as refused:
             service.remove(ORG, USER, confirmed=True, **confirmation(done))
         assert refused.value.code == 'REMOVAL_CONFIRMATION_STALE'

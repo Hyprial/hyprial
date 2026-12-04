@@ -6832,7 +6832,7 @@
                 "failure": null,
                 "identity": {
                   "issuer": "https://auth.example.test",
-                  "mode": "casdoor",
+                  "mode": "oidc",
                   "source": "built-in default"
                 },
                 "stage": "serving"
@@ -6874,7 +6874,7 @@
                 "failure": null,
                 "identity": {
                   "issuer": "https://auth.example.test",
-                  "mode": "casdoor",
+                  "mode": "oidc",
                   "source": "built-in default"
                 },
                 "stage": "serving"
@@ -10876,7 +10876,6 @@
               "spaceId": "space-mobe-dev-acl"
             },
             "aclSpaceId": "space-mobe-dev-acl",
-            "casdoorGroup": "verified",
             "devicePublished": true,
             "existed": false,
             "org": "group-mobe-dev",
@@ -10907,7 +10906,6 @@
               "spaceId": "space-mobe-dev-acl"
             },
             "aclSpaceId": "space-mobe-dev-acl",
-            "casdoorGroup": "not-configured",
             "devicePublished": true,
             "existed": true,
             "org": "group-mobe-dev",
@@ -11533,93 +11531,6 @@
           "params": {
             "org": "group-mobe-dev",
             "user": "user:bob@example"
-          }
-        }
-      ]
-    },
-    "org.invites.list": {
-      "path": "/daemon/request/org.invites.list",
-      "paramsSchema": {
-        "additionalProperties": false,
-        "examples": [
-          {
-            "invites": []
-          },
-          {
-            "invites": []
-          }
-        ],
-        "properties": {
-          "invites": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "acceptedAt": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "payload": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "payload"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "invites"
-        ],
-        "type": "object"
-      },
-      "selectors": [],
-      "echo": {},
-      "mutates": false,
-      "gaps": {
-        "empty": "The success case already represents an empty invitation list."
-      },
-      "examples": [
-        {
-          "description": "The account has no invitations requiring a decision.",
-          "kind": "success",
-          "name": "no-pending-invites",
-          "params": {
-            "invites": []
-          },
-          "result": {
-            "duplicates": 0,
-            "ok": true,
-            "pending": [],
-            "settled": 0,
-            "warnings": []
-          }
-        },
-        {
-          "description": "The caller must supply its account invitation list.",
-          "error": {
-            "code": "INVALID_ARGUMENT",
-            "message": "invites is required"
-          },
-          "kind": "invalid-params",
-          "name": "invites-required",
-          "params": {}
-        },
-        {
-          "description": "The membership service has not been composed.",
-          "error": {
-            "code": "DAEMON_NOT_READY",
-            "message": "organization membership is not ready"
-          },
-          "kind": "domain-error",
-          "name": "service-not-ready",
-          "params": {
-            "invites": []
           }
         }
       ]
@@ -12383,7 +12294,6 @@
                   "spaceId": "space-mobe-dev-acl"
                 },
                 "aclSpaceId": "space-mobe-dev-acl",
-                "casdoorGroup": "not-configured",
                 "devicePublished": false,
                 "existed": true,
                 "org": "group-mobe-dev",

@@ -151,8 +151,6 @@ def test_the_two_org_read_methods_are_declared_and_bound_one_to_one() -> None:
         "org.execute",
         "org.fetch",
         "org.invite",
-        "org.invites.accept",
-        "org.invites.list",
         "org.join",
         "org.leave",
         "org.list",
@@ -419,10 +417,7 @@ def test_the_legacy_router_does_not_shadow_the_declared_org_methods() -> None:
         Path(__file__).resolve().parents[5]
         / "src"
         / "mobe"
-        / "daemon"
-        / "impl"
-        / "ipc"
-        / "router.py"
+        / "core/edge/api/ipc/router.py"
     ).read_text(encoding="utf-8")
     assert '"org.list": "ipc_org_list"' not in router
     assert 'if method == "org.fetch"' not in router

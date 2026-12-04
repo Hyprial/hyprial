@@ -53,7 +53,7 @@ def _seed_business_tree(home: Path) -> list[Path]:
         populate_legacy_item(
             home,
             f"{LEGACY_USER_KEYS_DIR}/{PRIMARY_OWNER}/key.json",
-            json.dumps({"owner": PRIMARY_OWNER, "casdoorSub": PRIMARY_UID}).encode(),
+            json.dumps({"owner": PRIMARY_OWNER, "subject": PRIMARY_UID}).encode(),
         )
     )
     return seeded
@@ -79,7 +79,7 @@ def test_same_uid_rename_relogin_preserves_owner_updates_username_and_leaves_sto
                 "version": 1,
                 "owner": PRIMARY_OWNER,
                 "username": PRIMARY_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": server.issuer,
                 "userId": PRIMARY_UID,
                 "homeAccount": {
@@ -132,7 +132,7 @@ def test_same_uid_rename_after_logout_preserves_home_account_owner(
                 "version": 1,
                 "owner": PRIMARY_OWNER,
                 "username": PRIMARY_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": server.issuer,
                 "userId": PRIMARY_UID,
                 "homeAccount": expected_home_account(
@@ -187,7 +187,7 @@ def test_same_uid_rename_checks_mobe_owner_against_bound_owner(
         {
             "owner": PRIMARY_OWNER,
             "username": PRIMARY_OWNER,
-            "identityMode": "casdoor",
+            "identityMode": "oidc",
             "identityIssuer": issuer,
             "userId": PRIMARY_UID,
             "homeAccount": expected_home_account(issuer, PRIMARY_UID, PRIMARY_OWNER),
@@ -200,7 +200,7 @@ def test_same_uid_rename_checks_mobe_owner_against_bound_owner(
         home=home,
         issuer=profile.issuer,
         client_id=profile.client_id,
-        expected_identity=IdentitySnapshot(PRIMARY_OWNER, "casdoor", issuer, PRIMARY_UID),
+        expected_identity=IdentitySnapshot(PRIMARY_OWNER, "oidc", issuer, PRIMARY_UID),
         expires_at=int(os.times().elapsed) + 2_000_000_000,
         bootstrap=False,
         home_binding=read_home_binding(home),
@@ -254,7 +254,7 @@ def test_logged_in_pre_l3_home_relogin_writes_home_account_from_live_fields(
             {
                 "version": 1,
                 "owner": PRIMARY_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": server.issuer,
                 "userId": PRIMARY_UID,
             },

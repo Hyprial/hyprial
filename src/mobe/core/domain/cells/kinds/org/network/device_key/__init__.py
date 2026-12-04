@@ -167,7 +167,7 @@ def _ensure_for_subject(
         store = EncryptionKey.Store(
             state_dir=state_dir,
             kind="user",
-            casdoor_sub=user_id,
+            subject=user_id,
             device_uid=device_uid,
             fingerprint=fingerprint,
         )

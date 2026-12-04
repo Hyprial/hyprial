@@ -33,6 +33,7 @@ from mobe.core.edge.api.request_catalog.onboarding.state import (
     OperationRecord,
 )
 from mobe.identity import (
+    OIDC_IDENTITY_MODE,
     AuthProfile,
     CommitPermit,
     DIFFERENT_ACCOUNT_REASON,
@@ -130,7 +131,6 @@ def _cancel_result(outcome: CancelOutcome) -> dict[str, Any]:
         "reason": outcome.reason,
     }
 
-_ACCOUNT_IDENTITY_MODES = frozenset({"casdoor"})
 _CONFLICT_IDENTITY_CODES = frozenset(
     {
         "OWNER_MISMATCH",
@@ -181,7 +181,7 @@ def _close_quietly(resource: Any | None) -> None:
 
 
 def _require_same_identity(expected: IdentitySnapshot, profile: AuthProfile) -> None:
-    if expected.mode is not None and expected.mode not in _ACCOUNT_IDENTITY_MODES:
+    if expected.mode is not None and expected.mode != OIDC_IDENTITY_MODE:
         raise OnboardingGatewayError(
             ipc_errors.IDENTITY_CONFLICT,
             f"the local identity mode is {expected.mode!r}; reauthentication "

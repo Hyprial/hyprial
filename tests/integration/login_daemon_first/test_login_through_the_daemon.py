@@ -22,7 +22,7 @@ from tests.integration.daemon_lifecycle.test_same_pid_lifecycle import OWNER
 
 from .conftest import pytestmark  # noqa: F401
 
-PUBLISHED_KEYS = {"ok", "identity", "device", "daemon", "migration", "pending", "verificationUri", "userCode"}
+PUBLISHED_KEYS = {"ok", "identity", "device", "daemon", "migration", "verificationUri", "userCode"}
 
 
 def _bootstrap(lifecycle, **environment):

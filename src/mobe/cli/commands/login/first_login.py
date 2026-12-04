@@ -47,7 +47,7 @@ import typer
 
 from mobe.error.codes import SUBMIT_OUTCOME_UNKNOWN
 from mobe.cli.commands.common.services import get_services
-from mobe.cli.commands.common.support import JsonObject, device_sign_in_hint
+from mobe.cli.commands.common.support import JsonObject
 from mobe.cli.output import notice, progress, report_error, warn
 
 WAIT_SECONDS = 900
@@ -83,7 +83,7 @@ def run_first_login(*, no_open: bool, json_output: bool, started: bool) -> JsonO
     verification = begun.get("verification")
     try:
         if isinstance(verification, dict):
-            _show_device(services, verification, json_output=json_output)
+            _show_device(verification, json_output=json_output)
             if not no_open:
                 _open(str(verification.get("verificationUri")))
         answer = _wait(services, operation_id)
@@ -148,7 +148,7 @@ def _open(uri: str) -> None:
     login_flow.open_verification_uri(uri)
 
 
-def _show_device(services: Any, verification: dict[str, Any], *, json_output: bool) -> None:
+def _show_device(verification: dict[str, Any], *, json_output: bool) -> None:
     uri = verification.get("verificationUri")
     code = verification.get("userCode")
     interval = verification.get("intervalSeconds")
@@ -164,13 +164,12 @@ def _show_device(services: Any, verification: dict[str, Any], *, json_output: bo
             expiresAt=expires_at,
         )
         return
-    profile, _source = services.resolve_profile()
     notice(
         "device authorization required — open this URL and enter the code:\n"
         f"  {uri}\n"
         f"  code: {code}\n"
         f"  (waiting for authorization; the code expires at {expires_at})\n"
-        f"  {device_sign_in_hint(profile.issuer)}"
+        "  Follow the sign-in instructions on that page to approve this device."
     )
 
 
@@ -294,7 +293,6 @@ def _success(
         "device": _device(completion.get("device"), owner, json_output=json_output),
         "daemon": _daemon(services, started=started),
         "migration": {"status": "not-required"},
-        "pending": {"status": "not-attempted"},
         "verificationUri": verification.get("verificationUri"),
         "userCode": verification.get("userCode"),
     }

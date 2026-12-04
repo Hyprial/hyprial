@@ -63,9 +63,9 @@ session/domain authorization stays in the daemon. Error responses are a typed
 `oneOf` over the method's declared domain codes and their `data` schemas.
 Error declarations accept uppercase underscore codes and the shipped OrgFS
 lower-kebab convention. Migration preserves their wire spelling; mixed-case,
-whitespace and other separators remain invalid. `org.join` and
-`org.invites.accept` share the existing join error vocabulary, including the
-typed legacy OrgFS details map. No undeclared error is accepted.
+whitespace and other separators remain invalid. `org.join` declares the
+join error vocabulary, including the typed legacy OrgFS details map.
+No undeclared error is accepted.
 
 ### Missing Agent runtime executable
 

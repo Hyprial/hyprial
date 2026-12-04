@@ -35,12 +35,21 @@ from .crypto import decode, generate, key_id
 from .models import Error, Record
 
 
+def unique_fields(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError
+        value[key] = item
+    return value
+
+
 class Store:
-    def __init__(self, *, state_dir: Path, owner: str, casdoor_sub: str,
+    def __init__(self, *, state_dir: Path, owner: str, subject: str,
                  device_uid: str, fingerprint: str):
         self.state_dir = Path(state_dir)
         self.owner = owner
-        self.casdoor_sub = casdoor_sub
+        self.subject = subject
         self.device_uid = device_uid
         self.fingerprint = fingerprint
         try:
@@ -124,9 +133,9 @@ class Store:
         self.check_file(path)
         try:
             raw, _ = read_private_file(path, max_bytes=16384)
-            value = json.loads(raw.decode("utf-8"))
+            value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
             fields = {"schemaVersion", "algorithm", "keyId", "publicKey", "privateKey", "owner",
-                      "casdoorSub", "deviceUid", "machineFingerprint", "createdAt", "state"}
+                      "subject", "deviceUid", "machineFingerprint", "createdAt", "state"}
             if (not isinstance(value, dict) or set(value) not in (fields, fields - {"privateKey"})
                     or type(value["schemaVersion"]) is not int or value["schemaVersion"] != 1
                     or value["algorithm"] != "Ed25519"
@@ -143,13 +152,13 @@ class Store:
                     raise ValueError
             elif value["state"] not in {"retired", "quarantined"}:
                 raise ValueError
-            record = Record(value["owner"], value["casdoorSub"], value["deviceUid"],
+            record = Record(value["owner"], value["subject"], value["deviceUid"],
                             value["machineFingerprint"], value["keyId"], value["publicKey"],
                             private, value["createdAt"], value["state"])
         except (OSError, ValueError, TypeError, KeyError, UnicodeError):
             raise Error(ipc_errors.USER_KEY_QUARANTINED) from None
         if (record.machine_fingerprint != self.fingerprint
-                or record.device_uid != self.device_uid or record.casdoor_sub != self.casdoor_sub):
+                or record.device_uid != self.device_uid or record.subject != self.subject):
             if record.state != "quarantined":
                 record = replace(record, state="quarantined")
                 self._write(record)
@@ -183,7 +192,7 @@ class Store:
         """
 
         if any(not isinstance(v, str) or not v or len(v) > 1024
-               for v in (self.owner, self.casdoor_sub, self.device_uid, self.fingerprint)):
+               for v in (self.owner, self.subject, self.device_uid, self.fingerprint)):
             raise Error(ipc_errors.USER_KEY_ABSENT)
         with self.locked(timeout=lock_timeout):
             try:
@@ -208,7 +217,7 @@ class Store:
                 except (OSError, RuntimeError, ValueError):
                     raise Error(ipc_errors.USER_KEY_QUARANTINED) from None
             kid, public, private = generate()
-            record = Record(self.owner, self.casdoor_sub, self.device_uid, self.fingerprint,
+            record = Record(self.owner, self.subject, self.device_uid, self.fingerprint,
                             kid, public, private, datetime.now(UTC).isoformat())
             self._write(record)
             return record.public()

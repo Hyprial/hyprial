@@ -5,7 +5,7 @@
 #   can put back an older owner-signed record, and launch renews an expired grant,
 #   so the marks must survive a daemon restart: memory alone is not enough.
 # - The marks are durable and owner-local: H/state/provider-keys/high-water-<h>.json
-#   with h = sha256(Casdoor sub)[:32], never in OrgFS, bundles or transfer. The file
+#   with h = sha256(OIDC subject)[:32], never in OrgFS, bundles or transfer. The file
 #   names the sub it belongs to; it holds paths, seqs and record digests, no values.
 #   Directory 0700, file 0600, opened through the directory fd with O_NOFOLLOW;
 #   symlinks, non-regular or foreign-owned files refuse instead of being followed.

@@ -31,8 +31,6 @@ _EXPECTED = (
     "org.execute",
     "org.fetch",
     "org.invite",
-    "org.invites.accept",
-    "org.invites.list",
     "org.join",
     "org.leave",
     "org.list",
@@ -186,8 +184,6 @@ def test_batch_two_declarations_keep_the_real_error_codes() -> None:
     } <= network
     repair = {error.code for error in specs["org.repair"].errors}
     assert {
-        "CASDOOR_GROUP_UNAVAILABLE",
-        "CASDOOR_ORG_QUOTA_EXCEEDED",
         "MEMBERSHIP_STORE_INVALID",
         ipc_errors.DAEMON_NOT_READY,
     } <= repair
@@ -200,10 +196,7 @@ def test_the_legacy_router_no_longer_shadows_batch_two() -> None:
         Path(__file__).resolve().parents[5]
         / "src"
         / "mobe"
-        / "daemon"
-        / "impl"
-        / "ipc"
-        / "router.py"
+        / "core/edge/api/ipc/router.py"
     ).read_text(encoding="utf-8")
     assert '"org.network": "ipc_org_network"' not in router
     assert '"org.repair": "ipc_org_repair"' not in router

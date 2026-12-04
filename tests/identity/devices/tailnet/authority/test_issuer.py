@@ -34,7 +34,7 @@ def test_local_execute_really_signs_csr_and_saves_received_without_active_commit
     ca = x509.load_pem_x509_certificate(descriptor.ca_certificate_pem)
     ca.public_key().verify(certificate.signature, certificate.tbs_certificate_bytes, padding.PKCS1v15(), hashes.SHA256())
     assert certificate.extensions.get_extension_for_class(x509.SubjectAlternativeName).value.get_values_for_type(x509.UniformResourceIdentifier) == [
-        "https://auth.hyprial.com/transport/tailnet-association/v1/sha256/" + sha256(canonical_bytes(data["association"])).hexdigest()]
+        "https://auth.hyprial.ai/transport/tailnet-association/v1/sha256/" + sha256(canonical_bytes(data["association"])).hexdigest()]
     assert data["association"]["deviceUidProvenance"] == "member-self-reported"
     assert context.runtime().read() is None
     assert not (state(context.home) / "active.json").exists()

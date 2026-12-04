@@ -42,7 +42,7 @@ export const ORG_DEV_SCENARIOS = [
   { value: 'owner', label: '工作组织所有者（完整数据）' },
   { value: 'member', label: '工作组织成员视角' },
   { value: 'no-orgs', label: '未加入组织（空列表）' },
-  { value: 'invites', label: '收到多条邀请（登录后确认）' },
+  { value: 'invites', label: '已退役的账号邀请领取（仅历史模拟）' },
   { value: 'partial', label: '创建未完成，需要修复' },
   { value: 'template', label: '新组织：从模板导入' },
   { value: 'migration', label: '迁移源端与迁入请求' },
@@ -345,7 +345,10 @@ export function buildOrgDevPreview(
       initial,
       createGateway: (next) => {
         store = next;
-        return createFixtureGateway(next, options);
+        const gateway = createFixtureGateway(next, options);
+        if (scenario === 'invites') return gateway;
+        const { claimInvite: _archivedPickup, ...currentGateway } = gateway;
+        return currentGateway;
       },
     },
     agentSeed: seed,

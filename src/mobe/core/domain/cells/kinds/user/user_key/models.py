@@ -26,7 +26,7 @@ class Error(DaemonRequestError):
 @dataclass(frozen=True)
 class Record:
     owner: str
-    casdoor_sub: str
+    subject: str
     device_uid: str
     machine_fingerprint: str
     key_id: str
@@ -42,7 +42,7 @@ class Record:
     def disk(self, *, include_private: bool = True) -> dict:
         value = {"schemaVersion": 1, "algorithm": "Ed25519", "keyId": self.key_id,
                  "publicKey": self.public_key, "owner": self.owner,
-                 "casdoorSub": self.casdoor_sub, "deviceUid": self.device_uid,
+                 "subject": self.subject, "deviceUid": self.device_uid,
                  "machineFingerprint": self.machine_fingerprint,
                  "createdAt": self.created_at, "state": self.state}
         if include_private and self.private_key is not None:

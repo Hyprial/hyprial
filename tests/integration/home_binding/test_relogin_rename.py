@@ -132,7 +132,7 @@ def _seed_business_tree(home: Path, owner: str = PRIMARY_OWNER) -> list[Path]:
         populate_legacy_item(
             home,
             f"{LEGACY_USER_KEYS_DIR}/{owner}/key.json",
-            json.dumps({"owner": owner, "casdoorSub": PRIMARY_UID}).encode(),
+            json.dumps({"owner": owner, "subject": PRIMARY_UID}).encode(),
         )
     )
     return seeded
@@ -272,7 +272,7 @@ def test_serving_relogin_driven_and_polled_reject_different_uid_zero_writes(
                 "version": 1,
                 "owner": PRIMARY_OWNER,
                 "username": PRIMARY_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": server.issuer,
                 "userId": PRIMARY_UID,
                 "homeAccount": expected_home_account(
@@ -332,7 +332,7 @@ def test_serving_relogin_driven_and_polled_reject_different_uid_zero_writes(
 def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Same-uid rename updates ``onboarding.status.username`` while preserving ``owner``."""
+    """Same-uid rename updates the username and commits OIDC while preserving the owner."""
 
     monkeypatch.delenv("MOBE_OWNER", raising=False)
     serving_home = create_home(tmp_path, "serving-home")
@@ -350,7 +350,7 @@ def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username
                 "version": 1,
                 "owner": PRIMARY_OWNER,
                 "username": PRIMARY_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": server.issuer,
                 "userId": PRIMARY_UID,
                 "homeAccount": expected_home_account(
@@ -375,6 +375,15 @@ def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username
             op = gateway.get(context, operation_id=begun["operationId"])["operation"]
             assert op["state"] == "authenticated"
             assert op["owner"] == PRIMARY_OWNER
+            assert read_identity_snapshot(serving_home).mode == "oidc"
+            assert op["completion"]["identity"] == {
+                "mode": "oidc",
+                "issuer": server.issuer,
+                "source": "profile",
+            }
+            assert read_home_binding(serving_home) == HomeBinding(
+                issuer=server.issuer, user_id=PRIMARY_UID, owner=PRIMARY_OWNER
+            )
             status = gateway.status(context)
             assert status["owner"] == PRIMARY_OWNER
             assert status["username"] == RENAMED_OWNER
@@ -390,7 +399,7 @@ def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username
                 "version": 1,
                 "owner": PRIMARY_OWNER,
                 "username": PRIMARY_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": server.issuer,
                 "userId": PRIMARY_UID,
                 "homeAccount": expected_home_account(
@@ -551,7 +560,7 @@ def test_serving_relogin_binds_a_logged_in_pre_l3_home(
             {
                 "version": 1,
                 "owner": PRIMARY_OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": server.issuer,
                 "userId": PRIMARY_UID,
             },

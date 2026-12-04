@@ -138,8 +138,6 @@ MIGRATED_METHODS = frozenset(
         'org.execute',
         'org.fetch',
         'org.invite',
-        'org.invites.accept',
-        'org.invites.list',
         'org.join',
         'org.leave',
         'org.list',

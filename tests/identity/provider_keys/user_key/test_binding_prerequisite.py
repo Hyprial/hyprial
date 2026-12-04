@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -137,15 +138,19 @@ def test_self_reported_public_key_is_never_a_trust_source(issuer):
     assert DaemonUserKey.OwnerKeyPort().lookup("alice@test.invalid", issuer.binding["keyId"]).state == "unavailable"
 
 
-def test_local_signer_trust_requires_device_and_public_key_match(issuer, tmp_path):
+def test_local_signer_trust_requires_subject_device_and_public_key_match(issuer, tmp_path):
     store = UserKey.Store(state_dir=tmp_path / "state", owner="alice@test.invalid",
-                          casdoor_sub="test-sub", device_uid="test-device", fingerprint="machine")
+                          subject="test-sub", device_uid="test-device", fingerprint="machine")
     status = store.ensure()
     issuer.binding.update(keyId=status["keyId"], publicKey=status["publicKey"])
     verifier = port(issuer)
     record = store.load_for_signing()
     trust = verifier.trust(record)
+    assert record.subject == issuer.binding["sub"]
     assert trust.public_key == status["publicKey"]
+    with pytest.raises(UserKey.Error) as caught:
+        verifier.trust(replace(record, subject="other-sub"))
+    assert caught.value.code == "USER_KEY_UNBOUND"
     issuer.binding["deviceUid"] = "forged-device"
     with pytest.raises(UserKey.Error):
         verifier.trust(record)

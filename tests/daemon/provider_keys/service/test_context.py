@@ -70,7 +70,7 @@ def test_production_resolver_default_uses_local_state_and_absent_home_is_unavail
 
 
 def test_missing_owner_identity_is_unavailable(world):
-    world.signer.store.casdoor_sub = ""
+    world.signer.store.subject = ""
     assert _code(lambda: context.service_for(world.app)) == ipc_errors.PROVIDER_STORE_UNAVAILABLE
 
 
@@ -152,7 +152,7 @@ def test_injected_agent_resolver_is_honored(world):
     assert calls == [("x", {"uri": "u", "createdAtMs": 1})]
 
 
-def test_store_is_resolved_for_the_casdoor_subject(world):
+def test_store_is_resolved_for_the_subjectject(world):
     seen = []
 
     class Recording:

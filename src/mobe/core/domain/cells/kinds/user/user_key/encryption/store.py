@@ -2,7 +2,7 @@
 
 No login/IPC hook activates this core. Identity inputs must eventually come from
 trusted daemon/device context, not an agent request. Local records do not prove
-Casdoor identity or device ownership. Never replace a quarantined/revoked key
+OIDC identity or device ownership. Never replace a quarantined/revoked key
 implicitly: replacement requires the future rewrap/read-back lifecycle.
 """
 from __future__ import annotations
@@ -17,39 +17,31 @@ from mobe.kernel import atomic_json_write, ipc_errors, read_private_file
 from ..crypto import decode
 from ..models import Error
 from ..store import Store as SigningStore
+from ..store import unique_fields
 from .crypto import exchange, generate, validate_pair
 from .models import Record
 
 
-def _unique_fields(pairs):
-    value = {}
-    for key, item in pairs:
-        if key in value:
-            raise ValueError
-        value[key] = item
-    return value
-
-
 class Store:
-    def __init__(self, *, state_dir: Path, kind: str, casdoor_sub: str | None,
+    def __init__(self, *, state_dir: Path, kind: str, subject: str | None,
                  device_uid: str, fingerprint: str):
         def valid(value):
             return (isinstance(value, str) and bool(value) and len(value) <= 1024
                     and not any(ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in value))
 
         if (kind not in ("user", "host") or not valid(device_uid) or not valid(fingerprint)
-                or (kind == "user" and not valid(casdoor_sub))
-                or (kind == "host" and casdoor_sub is not None)):
+                or (kind == "user" and not valid(subject))
+                or (kind == "host" and subject is not None)):
             raise Error(ipc_errors.PAYLOAD_INVALID)
-        self.kind, self.casdoor_sub = kind, casdoor_sub
+        self.kind, self.subject = kind, subject
         self.device_uid, self.fingerprint = device_uid, fingerprint
         # Structured, collision-resistant locator; never interpolate sub/device
         # into a path. Full identity is rechecked when reading each record.
-        locator = json.dumps([kind, casdoor_sub, device_uid], separators=(",", ":")).encode()
+        locator = json.dumps([kind, subject, device_uid], separators=(",", ":")).encode()
         slug = hashlib.sha256(locator).hexdigest()
         # Reuse U1's privacy/locking mechanics, NOT its signing records/lifecycle.
         self._fence = SigningStore(state_dir=state_dir, owner="encryption-local",
-                                  casdoor_sub=casdoor_sub or "host", device_uid=device_uid,
+                                  subject=subject or "host", device_uid=device_uid,
                                   fingerprint=fingerprint)
         self.root = Path(state_dir) / "identity" / "encryption-keys" / slug
         self._fence.root = self.root
@@ -65,23 +57,23 @@ class Store:
         self._fence.check_file(path)
         try:
             raw, _ = read_private_file(path, max_bytes=16384)
-            value = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
-            fields = {"schemaVersion", "algorithm", "keyKind", "casdoorSub", "deviceUid",
+            value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+            fields = {"schemaVersion", "algorithm", "keyKind", "subject", "deviceUid",
                       "machineFingerprint", "keyId", "publicKey", "privateKey", "createdAt", "state"}
             if (not isinstance(value, dict) or set(value) not in (fields, fields - {"privateKey"})
                     or type(value["schemaVersion"]) is not int or value["schemaVersion"] != 1
                     or value["algorithm"] != "X25519" or value["keyKind"] != self.kind
-                    or value["casdoorSub"] != self.casdoor_sub or value["deviceUid"] != self.device_uid
+                    or value["subject"] != self.subject or value["deviceUid"] != self.device_uid
                     or value["state"] not in ("local", "quarantined", "revoked")
                     or any(not isinstance(v, str) or not v for k, v in value.items()
-                           if k not in {"schemaVersion", "casdoorSub"})):
+                           if k not in {"schemaVersion", "subject"})):
                 raise ValueError
             private = value.get("privateKey")
             if (value["state"] != "revoked" and private is None) or (
                     value["state"] == "revoked" and private is not None):
                 raise ValueError
             validate_pair(value["publicKey"], private, value["keyId"])
-            record = Record(self.kind, self.casdoor_sub, self.device_uid,
+            record = Record(self.kind, self.subject, self.device_uid,
                             value["machineFingerprint"], value["keyId"], value["publicKey"],
                             private, value["createdAt"], value["state"])
         except (OSError, ValueError, TypeError, KeyError, UnicodeError):
@@ -107,7 +99,7 @@ class Store:
                 if error.code != ipc_errors.USER_KEY_ABSENT:
                     raise
                 kid, public, private = generate()
-                record = Record(self.kind, self.casdoor_sub, self.device_uid, self.fingerprint,
+                record = Record(self.kind, self.subject, self.device_uid, self.fingerprint,
                                 kid, public, private, datetime.now(UTC).isoformat())
                 self._write(record)
             self._require_local(record)
@@ -121,7 +113,7 @@ class Store:
                 if error.code != ipc_errors.USER_KEY_ABSENT:
                     raise
                 return {"algorithm": "X25519", "keyKind": self.kind,
-                        "casdoorSub": self.casdoor_sub, "deviceUid": self.device_uid,
+                        "subject": self.subject, "deviceUid": self.device_uid,
                         "keyId": None, "publicKey": None, "state": "absent"}
 
     def exchange(self, peer_public_key: str, *, key_id: str) -> bytes:
@@ -135,7 +127,7 @@ class Store:
 
     def _require_custody(self, owner_key=None, *, check_owner: bool = True) -> None:
         """Sealed custody is user-scoped: never a host key, never another sub's envelope."""
-        if self.kind != "user" or (check_owner and getattr(owner_key, "owner", None) != self.casdoor_sub):
+        if self.kind != "user" or (check_owner and getattr(owner_key, "owner", None) != self.subject):
             raise Error(ipc_errors.USER_KEY_UNBOUND)
 
     def recipient(self):

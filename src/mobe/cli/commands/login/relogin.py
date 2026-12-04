@@ -23,7 +23,7 @@ def run_serving_relogin(*, no_open: bool, json_output: bool, started: bool) -> J
     verification = begun.get("verification")
     try:
         if isinstance(verification, dict):
-            first_login._show_device(services, verification, json_output=json_output)
+            first_login._show_device(verification, json_output=json_output)
             if not no_open:
                 first_login._open(str(verification.get("verificationUri")))
         answer = first_login._wait(services, operation_id)

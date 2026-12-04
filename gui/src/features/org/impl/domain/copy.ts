@@ -187,10 +187,6 @@ export const ORG_FAILURE_REASONS: Readonly<Record<string, string>> = {
   AUTHORITY_REQUIRED: '只有组织的管理设备能生成邀请。',
   AUTHORITY_UNREACHABLE: '组织网络地址尚未就绪。',
   BAD_REQUEST: '组织网络设置无效。',
-  CASDOOR_GROUP_UNAVAILABLE: '组织身份服务不可用。',
-  CASDOOR_ORG_QUOTA_EXCEEDED: '组织数量已达上限。',
-  CASDOOR_USER_NOT_FOUND: '身份服务里没有这个账号。',
-  CASDOOR_GROUP_WRITE_FAILED: '组织身份服务写入失败。',
 };
 
 export const ORG_TAB_LABELS: Readonly<Record<OrgTab, string>> = {
