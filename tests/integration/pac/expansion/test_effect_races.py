@@ -24,6 +24,7 @@ from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime.types import close_workflow
 
 from .support import PLANNER, child_document, parent_graph
+from tests.support.pac import TIER_LAUNCHES
 
 
 def test_prepared_worktree_replay_and_cleanup_preserve_branch(tmp_path):
@@ -43,6 +44,7 @@ def test_prepared_worktree_replay_and_cleanup_preserve_branch(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
     plan = dict(context.worktrees[0])
     assert prepare_worktree(plan, timeout_s=10)["state"] == "prepared"
@@ -101,6 +103,7 @@ def test_authority_prepares_worktree_before_runtime_start(tmp_path):
             at=200,
             machine="machine",
             local_owner="test",
+            tier_launches=TIER_LAUNCHES,
         )
         authority.attach_reconciler(runtime, home, "epoch")
         authority.set_flag(
@@ -153,6 +156,7 @@ def test_observe_failure_preserves_prepared_worktree_for_next_start(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
     plan = dict(context.worktrees[0])
     assert prepare_worktree(plan, timeout_s=10)["state"] == "prepared"
@@ -250,6 +254,7 @@ def test_close_during_start_keeps_worktree_cleanup_pending(
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
     authority = PacGraphAuthority(database, NullSender())
     processed = threading.Event()
@@ -350,6 +355,7 @@ def test_preflight_git_budget_finishes_before_caller_timeout(tmp_path, monkeypat
                 at=200,
                 machine="machine",
                 local_owner="test",
+                tier_launches=TIER_LAUNCHES,
             )
         elapsed = time.monotonic() - started
         assert observed and 0 < observed[0] < 0.25

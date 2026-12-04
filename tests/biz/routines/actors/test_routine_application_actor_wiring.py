@@ -9,6 +9,7 @@ from mobe.core.domain.pac.routine.templates import render_template
 from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine
 
 
 class _IdlePac:
@@ -26,6 +27,7 @@ def test_composed_routine_mutations_use_durable_coordinator(tmp_path: Path) -> N
     service = RoutineService(
         pac=_IdlePac(), alarm=object(), state_dir=tmp_path,
         binding_key=app._routine_binding_key,
+        load_authored=load_authored_routine,
     )
     coordinator = RoutineCoordinator(
         state_dir=tmp_path,
@@ -33,6 +35,7 @@ def test_composed_routine_mutations_use_durable_coordinator(tmp_path: Path) -> N
         ensure_coordinator=lambda _routine: None,
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph_id, _actor: None,
+        load_authored=load_authored_routine,
     )
     app._routine_service = RoutineServiceAdapter(service)
     app._routine_coordinator = RoutineCoordinatorAdapter(coordinator)
@@ -50,6 +53,7 @@ def test_composed_routine_mutations_use_durable_coordinator(tmp_path: Path) -> N
     text = render_template(
         "selfdrive", owner="agent:owner:node:coordinator",
         escalate_to="user:owner",
+        tier_launches=TIER_LAUNCHES,
     )
     try:
         added = app.handle(
@@ -66,6 +70,7 @@ def test_composed_routine_mutations_use_durable_coordinator(tmp_path: Path) -> N
             owner=coordinator_agent.uri,
             escalate_to="user:owner",
             name="replacement",
+            tier_launches=TIER_LAUNCHES,
         )
         assert app.handle(
             "routine.add",

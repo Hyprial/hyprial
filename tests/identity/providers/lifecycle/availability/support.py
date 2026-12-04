@@ -71,7 +71,6 @@ _EXPECTED_SELECTION_CALL_SITES = {
     "daemon/impl/application/actors/routines.py:resolve",
     "daemon/impl/application/workflows.py:resolve",
     "daemon/impl/pac/actors/coordinator/types.py:resolve_minimum_tier",
-    "daemon/impl/pac/contracts/workflow.py:resolve",
     # The explicit diagnostic command is the one production caller allowed to
     # touch the probe boundary; it is not a selection reader.
     "shell/impl/cli/commands/workflow/internal/dispatch.py:diagnose",
