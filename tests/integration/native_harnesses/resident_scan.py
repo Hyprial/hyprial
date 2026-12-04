@@ -238,6 +238,7 @@ _FILE_OVERRIDES = {
     "daemon/impl/alias_resolver.py": "core/app/identity/impl/alias_resolver.py",
     "daemon/impl/desired_state_io.py": "core/app/state_persistence/impl/desired_state_io.py",
     "daemon/impl/forwarding_config.py": "core/app/configuration/impl/forwarding_config.py",
+    "daemon/impl/teleport/stream/unpack.py": "core/edge/adapters/storage/bundle_stream/unpack.py",
     "daemon/impl/cells/runtime/cache.py": "core/domain/cells/persistence/cache.py",
     "daemon/impl/cells/runtime/cache_identity.py": "core/domain/cells/persistence/cache_identity.py",
 }

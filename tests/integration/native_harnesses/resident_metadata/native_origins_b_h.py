@@ -358,4 +358,6 @@ NATIVE_ORIGINS_PART = {
     "core/edge/adapters/transport/network/interface.py": ("binding", ("new-module: proxy-aware network adapter facade (#112)",)),
     "core/edge/api/__init__.py": ("resident", ("new-module: registered daemon request invocation (#112)",)),
     "core/runtime/agent/__init__.py": ("resident", ("new-module: lazy Agent runtime provider resolution (#112)",)),
+    "core/edge/adapters/storage/bundle_stream/__init__.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
+    "core/edge/adapters/storage/bundle_stream/interface.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
 }
