@@ -18,7 +18,7 @@ import pytest
 from mobe.core.engine.transfer.archive.bundle import load_manifest, validate_bundle
 
 from ..support import teleport
-from .samples import HOME_FILES, Member, make_bundle, stored_names, stream, write_tar
+from .samples import HOME_FILES, Member, make_bundle, stored_names, stream, unpack_stream, write_tar
 
 
 def _mode(path: Path) -> int:
@@ -38,7 +38,7 @@ def test_round_trip_restores_content_mode_and_validates(tmp_path: Path, umask) -
     bundle = make_bundle(tmp_path)
     packed = stream().pack_bundle(bundle, tmp_path / "out.tar")
     dest = tmp_path / "unpacked"
-    stream().unpack_stream(packed.path, dest, total=packed.total)
+    unpack_stream(packed.path, dest, total=packed.total)
 
     for relative, data, mode in HOME_FILES:
         restored = dest / "payload" / relative
@@ -60,7 +60,7 @@ def test_unpacked_tree_holds_exactly_the_packed_files(tmp_path: Path) -> None:
     bundle = make_bundle(tmp_path)
     packed = stream().pack_bundle(bundle, tmp_path / "out.tar")
     dest = tmp_path / "unpacked"
-    stream().unpack_stream(packed.path, dest, total=packed.total)
+    unpack_stream(packed.path, dest, total=packed.total)
     files = sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file())
     expected = sorted(p.relative_to(bundle).as_posix() for p in bundle.rglob("*") if p.is_file())
     assert files == expected
@@ -75,7 +75,7 @@ def test_hand_built_tar_restores_modes_and_private_dirs(tmp_path: Path, umask) -
         ],
     )
     dest = tmp_path / "unpacked"
-    stream().unpack_stream(source, dest, total=source.stat().st_size)
+    unpack_stream(source, dest, total=source.stat().st_size)
     assert (dest / "a/b/c.txt").read_bytes() == b"abc"
     assert _mode(dest / "a/b/c.txt") == 0o751
     assert _mode(dest / "top.txt") == 0o604
@@ -86,7 +86,7 @@ def test_hand_built_tar_restores_modes_and_private_dirs(tmp_path: Path, umask) -
 def _assert_rejected(source: Path, dest: Path, *, total: int) -> None:
     module = teleport()
     with pytest.raises(module.TeleportError) as caught:
-        stream().unpack_stream(source, dest, total=total)
+        unpack_stream(source, dest, total=total)
     assert caught.value.code == "TELEPORT_DIGEST_MISMATCH"
     assert not dest.exists()
     assert not os.path.lexists(dest)
@@ -150,7 +150,7 @@ def test_total_equal_to_extracted_bytes_is_accepted(tmp_path: Path) -> None:
         [Member("a.txt", data=b"0123456789"), Member("b.txt", data=b"abcdefghij")],
     )
     dest = tmp_path / "unpacked"
-    stream().unpack_stream(source, dest, total=20)
+    unpack_stream(source, dest, total=20)
     assert (dest / "a.txt").read_bytes() == b"0123456789"
     assert (dest / "b.txt").read_bytes() == b"abcdefghij"
 

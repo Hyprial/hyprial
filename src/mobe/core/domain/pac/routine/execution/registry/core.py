@@ -42,11 +42,14 @@ from mobe.core.domain.pac.routine.contracts.ports import (
     RoutinesRecovered,
     SetRoutineCommand,
 )
-from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, RoutineSpec, load_routine_text
+from mobe.core.domain.pac.routine.contracts.schema import RoutineLoader, RoutineSchemaError, RoutineSpec
 from mobe.core.domain.pac.routine.storage.store import RoutineCycleRow, RoutineRow, RoutineStore
 from mobe.core.domain.pac.routine.execution.registry.effects import (
+    ClaimRoutineStart,
     RegistryOutput,
+    RoutinePacEffect,
     RoutineSourceQueryEffect,
+    RoutineStartAdmission,
     _ActiveRoutine,
 )
 
@@ -78,6 +81,7 @@ class _RegistryCore:
         generation: int,
         publish: Callable[[RegistryOutput], None],
         clock_ms: Callable[[], int],
+        load_authored: RoutineLoader,
         migrate_address: Callable[[str], str | None] | None = None,
         graph_state: Callable[[str], str] | None = None,
         graph_absent: Callable[[str], bool] | None = None,
@@ -85,6 +89,7 @@ class _RegistryCore:
         binding_key: Callable[[str], Hashable] | None = None,
     ) -> None:
         self._store = store
+        self._load_authored = load_authored
         self._binding_key = binding_key
         self._generation = generation
         self._publish = publish
@@ -105,12 +110,12 @@ class _RegistryCore:
             spec: RoutineSpec | None = None
             error: RoutineSchemaError | None = None
             try:
-                spec = load_routine_text(row.yaml_text, label=f"stored routine {row.name}")
+                spec = self._load_authored(row.yaml_text, label=f"stored routine {row.name}")
             except RoutineSchemaError as first_error:
                 migrated = self._migrate_stored_addresses(row)
                 if migrated is not None:
                     try:
-                        spec = load_routine_text(migrated, label=f"stored routine {row.name}")
+                        spec = self._load_authored(migrated, label=f"stored routine {row.name}")
                         row = replace(row, yaml_text=migrated)
                     except RoutineSchemaError as second_error:
                         error = second_error
@@ -126,7 +131,7 @@ class _RegistryCore:
                 self._store.set_quarantine(row.name, None)
                 self._log("info", "routine.unquarantined", routine=row.name)
             self._active[row.name] = _ActiveRoutine(spec, row.yaml_text, row.owner)
-            if spec.mode == "scheduled" and row.next_due_ms <= self._clock_ms():
+            if row.enabled and spec.mode == "scheduled" and row.next_due_ms <= self._clock_ms():
                 at = self._clock_ms()
                 interval_ms = int(spec.interval_seconds * 1000)
                 missed = (at - row.next_due_ms) // interval_ms + 1
@@ -151,6 +156,8 @@ class _RegistryCore:
             self._cancel_remove(command)
         elif isinstance(command, PauseRoutineCommand):
             self._pause(command)
+        elif isinstance(command, ClaimRoutineStart):
+            self._claim_start(command)
         elif isinstance(command, ResumeRoutineCommand):
             self._resume(command)
         elif isinstance(command, RecoverRoutinesCommand):
@@ -169,7 +176,7 @@ class _RegistryCore:
             self._reject(command.correlation_id, "ROUTINE_REGISTRATION_INVALID", "registration ID is blank")
             return
         try:
-            spec = load_routine_text(command.yaml_text)
+            spec = self._load_authored(command.yaml_text)
         except RoutineSchemaError as error:
             self._reject(command.correlation_id, ipc_errors.ROUTINE_SCHEMA_ERROR, str(error))
             return
@@ -320,7 +327,7 @@ class _RegistryCore:
         refreshed = self._store.get_routine(command.name)
         row = row if refreshed is None else refreshed
         try:
-            spec = load_routine_text(command.yaml_text)
+            spec = self._load_authored(command.yaml_text)
         except RoutineSchemaError as error:
             self._reject(command.correlation_id, ipc_errors.ROUTINE_SCHEMA_ERROR, str(error))
             return
@@ -429,14 +436,57 @@ class _RegistryCore:
             return None
         return state if state in _SETTLED_GRAPH_STATES else None
 
+    def _claim_start(self, command: ClaimRoutineStart) -> None:
+        """Serialize the decision to call PAC with schedule mutations."""
+        stored = self._store.effect(command.effect_id)
+        admitted = False
+        if stored is not None and stored.generation == command.generation == self._generation:
+            effect = self.decode_effect(stored.payload)
+            if isinstance(effect, RoutinePacEffect) and effect.operation == "pac.start":
+                row, _, _ = self._valid_completion(effect, admitted_start=stored.attempts > 0)
+                if row is not None:
+                    self._store.retry_effect(effect.effect_id, attempts=stored.attempts + 1, available_at_ms=0)
+                    admitted = True
+        self._publish(RoutineStartAdmission(command.correlation_id, admitted))
+
+    def _update_schedule(self, row: RoutineRow, *, reset_outcomes: bool = False) -> RoutineRow:
+        """Discard undispatched work while keeping the original accepted effect and cycle fences."""
+        cycle = self._store.cycle_for_routine(row.name)
+        if cycle is None:
+            self._store.apply(routine=row)
+            return row
+        pending_start = pending_status = 0
+        discard = []
+        for stored in self._store.effects_for_cycle(cycle.correlation_id):
+            operation = stored.payload["operation"]
+            if operation == "pac.status":
+                pending_status += 1
+            elif operation == "pac.start" and stored.attempts:
+                pending_start += 1
+            elif operation in {"source.query", "pac.start"}:
+                discard.append(stored.effect_id)
+        outcomes = "[]" if reset_outcomes else cycle.outcomes_json
+        if pending_start or pending_status:
+            row = replace(row, version=cycle.version)
+            self._store.apply(
+                routine=row,
+                cycle=replace(cycle, tasks_json="[]", outcomes_json=outcomes,
+                              pending_start=pending_start, pending_status=pending_status),
+                delete_effects=tuple(discard),
+            )
+        else:
+            active = self._active.get(row.name)
+            if active is not None:
+                window = active.spec.limits.circuit_breaker.window_runs
+                row = replace(row, outcomes=json.dumps(json.loads(outcomes)[-window:]))
+            self._store.apply(routine=row, remove_cycle=cycle.correlation_id, delete_effects=tuple(discard))
+        return row
+
     def _pause(self, command: PauseRoutineCommand) -> None:
         row = self._require(command.correlation_id, command.name)
         if row is None:
             return
-        updated = replace(row, enabled=False, version=self._next_version())
-        # Accepted external work is fenced and removed from the outbox. A
-        # completion already running outside the actor is harmlessly stale.
-        self._store.apply(routine=updated, clear_work_for=row.name)
+        updated = self._update_schedule(replace(row, enabled=False, version=self._next_version()))
         self._publish_mutation(command.correlation_id, updated, enabled=False)
 
     def _resume(self, command: ResumeRoutineCommand) -> None:
@@ -466,8 +516,9 @@ class _RegistryCore:
             outcomes="[]",
             version=self._next_version(),
             rearm_after_created_at_ms=command.rearm_after_created_at_ms,
+            next_status_check_ms=0,
         )
-        self._store.apply(routine=updated, clear_work_for=row.name)
+        updated = self._update_schedule(updated, reset_outcomes=True)
         self._log("info", "routine.resumed", routine=row.name)
         self._publish_mutation(command.correlation_id, updated, enabled=True)
 
@@ -507,7 +558,8 @@ class _RegistryCore:
             if active is None:
                 continue
             if not row.enabled or command.observed_at_ms < row.next_due_ms:
-                self._poll_in_flight(row, active)
+                if row.enabled or command.observed_at_ms >= row.next_status_check_ms:
+                    self._poll_in_flight(row, active, command.observed_at_ms)
                 continue
             interval_ms = int(active.spec.interval_seconds * 1000)
             slot = row.next_due_ms

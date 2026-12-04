@@ -6,6 +6,8 @@ import threading
 import time
 from pathlib import Path
 
+from mobe.core.edge.adapters.storage.bundle_stream.interface import unpack_stream
+
 from ..support import teleport
 from .support import (
     AGENT,
@@ -143,7 +145,9 @@ def test_restarted_service_knows_no_operation(tmp_path: Path) -> None:
     service, _host, receiver, packed = _received(tmp_path)
     receiver.purge()
     fresh_receiver = teleport().StagingReceiver(receiver.root)
-    fresh = target().TeleportTargetService(host=FakeHost(), receiver=fresh_receiver)
+    fresh = target().TeleportTargetService(
+        host=FakeHost(), receiver=fresh_receiver, unpack_stream=unpack_stream
+    )
     assert error_code(fresh.commit, _commit("op-1")) == "TELEPORT_UNKNOWN_OPERATION"
     first = chunks("op-1", packed)[0]
     assert error_code(fresh.chunk, first) == "TELEPORT_UNKNOWN_OPERATION"

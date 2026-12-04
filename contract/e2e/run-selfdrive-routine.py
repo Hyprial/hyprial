@@ -204,6 +204,19 @@ def main() -> int:
         status = daemon.command("workflow", "inspect", graph, "--json")
         node = status["nodes"][0]
         assert status["state"] == "running" and node["flag"] is False
+        assert node["requestId"] and node["deadlineMs"] > 0, node
+        daemon.command("routine", "pause", ROUTINE, "--json")
+        daemon.stop()
+        daemon.wait_stopped()
+        daemon.start()
+        register(daemon, actor)
+        paused = daemon.command("routine", "status", ROUTINE, "--json")
+        assert paused["enabled"] is False and [run["runId"] for run in paused["inFlight"]] == [graph], paused
+        restored = daemon.command("workflow", "inspect", graph, "--json")
+        assert restored["state"] == "running", restored
+        restored_node = restored["nodes"][0]
+        for field in ("nodeId", "requestId", "deadlineMs"):
+            assert restored_node[field] == node[field], restored_node
         daemon.request(
             "workflow.complete",
             {
@@ -225,18 +238,16 @@ def main() -> int:
             ]
             == "e2e:source-result"
         )
-        daemon.stop()
-        daemon.wait_stopped()
-        daemon.start()
-        register(daemon, actor)
         outcome = daemon.wait(
             lambda: daemon.command("routine", "status", ROUTINE, "--json"),
             lambda value: "done" in value.get("outcomes", []),
             timeout=120,
         )
-        assert outcome["name"] == ROUTINE
+        assert outcome["enabled"] is False and not outcome["inFlight"], outcome
         assert outcome["outcomes"] == ["done"], outcome
         records = runs()
+        assert [run["graphId"] for run in records] == [graph], records
+        daemon.command("routine", "resume", ROUTINE, "--json")
         operation_keys = [run["operationKey"] for run in records]
         assert all(
             key.removeprefix("workflow:").startswith(

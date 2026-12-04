@@ -75,8 +75,8 @@ def _binding_field_error(home: Path, detail: str) -> IdentityRecordError:
     )
 
 
-def read_home_binding(home: Path) -> HomeBinding | None:
-    """Return the immutable binding from ``homeAccount`` or active login fields."""
+def read_home_binding(home: Path, *, pinned_only: bool = False) -> HomeBinding | None:
+    """Read the pinned home account; existing callers may also use active login fields."""
 
     resolved_home = Path(home)
     record = read_strict_settings_record(resolved_home)
@@ -112,6 +112,8 @@ def read_home_binding(home: Path) -> HomeBinding | None:
                 user_id=user_id.strip(),
                 owner=clean_owner,
             )
+    if pinned_only:
+        return None
     issuer = record.get("identityIssuer")
     user_id = record.get("userId")
     owner = record.get("owner")

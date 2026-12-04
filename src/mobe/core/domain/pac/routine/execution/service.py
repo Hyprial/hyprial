@@ -60,7 +60,8 @@ from mobe.core.domain.pac.routine.execution.registry  import (
     RoutineSourceQueryEffect,
     RoutinePacEffect,
 )
-from mobe.core.domain.pac.routine.contracts.schema  import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.execution.registry.effects import ClaimRoutineStart, RoutineStartAdmission
+from mobe.core.domain.pac.routine.contracts.schema  import RoutineLoader, RoutineSchemaError
 from mobe.core.domain.pac.routine.execution.source  import (
     FilePacJournal,
     PacJournalV2,
@@ -145,6 +146,7 @@ class RoutineFacade:
         pac: PacPort,
         alarm: AlarmSink,
         state_dir: Path,
+        load_authored: RoutineLoader,
         clock_ms: Callable[[], int] | None = None,
         source_query: SourceQuery | None = None,
         pac_journal: PacJournalV2 | None = None,
@@ -156,6 +158,7 @@ class RoutineFacade:
         actor_host: ActorHost | None = None,
     ) -> None:
         self._pac = pac
+        self._load_authored = load_authored
         self._binding_key = binding_key
         self._alarm = alarm
         self._migrate_address = migrate_address
@@ -210,6 +213,7 @@ class RoutineFacade:
             registry = RoutineRegistry(
                 store=store,
                 generation=generation,
+                load_authored=self._load_authored,
                 publish=self._publish,
                 clock_ms=self._clock_ms,
                 migrate_address=self._migrate_address,
@@ -312,15 +316,11 @@ class RoutineFacade:
                 raise RoutineServiceError("ROUTINE_NOT_FOUND", f"no such routine: {name}")
         deadline = time.monotonic() + timeout_seconds
         while True:
-            busy = [name for name in ordered if self._has_in_flight(name)]
+            busy = [name for name in ordered if self._projection.has_in_flight(name)]
             remaining = deadline - time.monotonic()
             if not busy or remaining <= 0 or self._closing:
                 return busy
             self._effect_stop.wait(min(0.05, remaining))
-
-    def _has_in_flight(self, name: str) -> bool:
-        snapshot = self._projection.snapshot(name)
-        return snapshot is not None and bool(snapshot.in_flight)
 
     def address_migrations(self) -> list[dict[str, object]]:
         """Ledger of stored-spec address rewrites (doctor/audit visibility)."""
@@ -487,7 +487,7 @@ class RoutineFacade:
         schema_error: str | None = None
         spec = None
         try:
-            spec = load_routine_text(
+            spec = self._load_authored(
                 row.yaml_text, label=f"stored routine {row.name}"
             )
             produces = spec.produces
@@ -574,7 +574,7 @@ class RoutineFacade:
         ):
             self._enqueue_effect(output)
             return
-        if self._event_sink is not None:
+        if self._event_sink is not None and not isinstance(output, RoutineStartAdmission):
             self._event_sink(output)
         with self._condition:
             if output.correlation_id not in self._waiters:
@@ -628,6 +628,18 @@ class RoutineFacade:
         finally:
             self._close_projection()
 
+    def _admit_start(self, effect: RoutinePacEffect) -> bool:
+        correlation = self._correlation()
+        try:
+            result = self._submit_wait(
+                ClaimRoutineStart(correlation, effect.effect_id, effect.generation),
+                correlation,
+                RoutineStartAdmission,
+            )
+        except RoutineServiceError:
+            return False
+        return result.admitted
+
     def _effect_worker_loop(self) -> None:
         while not self._effect_stop.is_set():
             try:
@@ -635,6 +647,10 @@ class RoutineFacade:
             except Empty:
                 continue
             try:
+                if isinstance(effect, RoutinePacEffect) and effect.operation == "pac.start" and not self._admit_start(effect):
+                    with self._effect_ids_lock:
+                        self._effect_ids.discard(effect.effect_id)
+                    continue
                 completion = self._execute_effect(effect)
                 stale_generation = self._submit_completion(effect, completion)
                 if stale_generation:
@@ -676,6 +692,8 @@ class RoutineFacade:
 
     def _submit_completion(self, effect: RoutineEffect, completion: object) -> bool:
         while not self._effect_stop.is_set():
+            if effect.generation != self._generation:
+                return True
             admission = self._handle.tell(completion)
             if admission is AdmissionResult.ACCEPTED:
                 return False

@@ -14,6 +14,7 @@ from mobe.core.domain.pac.actors.coordinator import ActorCoordinator, FileLaunch
 from mobe.core.domain.pac.graphs.reactor import PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 USER = "user:test"
@@ -63,6 +64,7 @@ def _service(tmp_path):
         sender=sender,
         clock_ms=lambda: 1000,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     return service, sender
 
@@ -326,6 +328,7 @@ nodes:
         sender=Sender(),
         clock_ms=lambda: 1000,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         after = reopened.status(run_id=graph_id)

@@ -19,6 +19,7 @@ from mobe.identity import (
     PAC_EXPANSION_POLICY_UNAVAILABLE,
     PacError,
 )
+from tests.support.pac import TIER_LAUNCHES
 
 
 def policy(root: Path, **limits):
@@ -77,7 +78,7 @@ def test_policy_defaults_and_parent_snapshot_are_trusted(tmp_path):
         "cwdUnder": [str(tmp_path.resolve())],
     }
     spec = validate_parent(
-        load_workflow_text(parent_text()),
+        load_workflow_text(parent_text(), tier_launches=TIER_LAUNCHES),
         policy=loaded,
     )
     assert spec.expansion_policy == loaded
@@ -102,7 +103,7 @@ def test_limits_only_tighten_and_empty_lists_mean_none(tmp_path):
 
 
 def test_policy_errors_are_only_relevant_to_expansion(tmp_path):
-    ordinary = load_workflow_text("version: 2\nname: work\nnodes:\n- id: a\n  task: a\n")
+    ordinary = load_workflow_text("version: 2\nname: work\nnodes:\n- id: a\n  task: a\n", tier_launches=TIER_LAUNCHES)
     assert validate_parent(ordinary, policy={}) is ordinary
     (tmp_path / "pac-expansion.json").write_text("{bad", encoding="utf-8")
     with pytest.raises(PacError) as caught:
@@ -144,6 +145,7 @@ def test_child_validation_enforces_count_tier_owner_args_and_deadline(tmp_path):
         at=100,
         name="parent",
         escalate_to="user:alice",
+        tier_launches=TIER_LAUNCHES,
     )
     assert len(spec.nodes) == 1
     assert spec.nodes[0].launch["tier"] == "fast"
@@ -166,8 +168,26 @@ def test_child_validation_enforces_count_tier_owner_args_and_deadline(tmp_path):
                 at=100,
                 name="parent",
                 escalate_to=None,
+                check_explicit_launch=lambda *_selection: None,
+                tier_launches=TIER_LAUNCHES,
             )
         assert caught.value.code == PAC_EXPANSION_INVALID
+
+
+def test_explicit_child_launch_requires_trusted_admission(tmp_path):
+    limits = effective_limits(None, policy=policy(tmp_path))
+    raw = child_text(
+        "  - id: a\n    task: a\n    timeout: 50ms\n"
+        "    launch: {model: gpt-5.6-luna, harness: codex, provider: openai}\n"
+    )
+    with pytest.raises(PacError, match="^trusted expansion launch policy is unavailable$") as caught:
+        validate_expansion(
+            raw, limits=limits, child_graph_id="wf-child", deadline_ms=200,
+            at=100, name="parent", escalate_to=None,
+            tier_launches=TIER_LAUNCHES,
+        )
+    assert caught.value.code == PAC_EXPANSION_POLICY_UNAVAILABLE
+    assert caught.value.data == {"field": "nodes[0].launch", "reason": "unavailable"}
 
 
 def test_child_validation_accepts_immutable_id_in_borrowed_owner(tmp_path):
@@ -187,6 +207,7 @@ def test_child_validation_accepts_immutable_id_in_borrowed_owner(tmp_path):
         at=100,
         name="parent",
         escalate_to=None,
+        tier_launches=TIER_LAUNCHES,
     )
     assert spec.nodes[0].owner == "user:u.alice"
 
@@ -212,6 +233,7 @@ def test_child_cwd_is_canonical_and_authorized(tmp_path):
         at=100,
         name="parent",
         escalate_to=None,
+        tier_launches=TIER_LAUNCHES,
     )
     for cwd in (outside / "x", allowed / ".." / "outside" / "x"):
         with pytest.raises(PacError):
@@ -225,6 +247,7 @@ def test_child_cwd_is_canonical_and_authorized(tmp_path):
                 at=100,
                 name="parent",
                 escalate_to=None,
+                tier_launches=TIER_LAUNCHES,
             )
 
 
@@ -238,7 +261,8 @@ def test_parent_requires_one_planner_binding_without_endpoint_back_edges(tmp_pat
   - {from: join, to: planner, kind: back}
 """,
                     include_end=True,
-                )
+                ),
+                tier_launches=TIER_LAUNCHES,
             ),
             policy=loaded,
         )
@@ -259,6 +283,7 @@ def test_child_node_id_rejects_invalid_git_branch_components(tmp_path, node_id):
             at=1,
             name="child",
             escalate_to=None,
+            tier_launches=TIER_LAUNCHES,
         )
     assert caught.value.code == PAC_EXPANSION_INVALID
     assert caught.value.data == {"field": "nodes[0].id", "reason": "syntax"}
