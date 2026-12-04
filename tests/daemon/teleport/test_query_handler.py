@@ -13,10 +13,9 @@ Decisions pinned here:
   (declarations only cover the local node, so this is defensive).
 - ``bind_staging_receiver(session, receiver, *, local_node, key_space=None)``
   declares the handler(s) and returns an object with ``close()``.
-- Outside the package only the daemon composition layer
-  (``daemon/impl/application``, ``daemon/impl/composition``) and the
-  source-side request catalog entry (``request_catalog/teleport``) import
-  it; the only public method is ``teleport.run`` (slice 5).
+- The Teleport engine package has three external consumers in production:
+  the daemon service wiring and two source-side request catalog modules.
+  Its only public request method is ``teleport.run`` (slice 5).
 """
 
 from __future__ import annotations
@@ -28,7 +27,8 @@ import pytest
 
 from mobe.core.edge.adapters.transport.transport import KeySpace
 
-from .support import chunk_requests, sha256_hex, stream_bytes, teleport
+from .legacy_removal.support import product_modules, raw_imports
+from .support import PACKAGE, chunk_requests, sha256_hex, stream_bytes, teleport
 
 SMALL = 512
 NODE = "node-b"
@@ -170,27 +170,25 @@ def _repo_root() -> Path:
     raise AssertionError("repository root not found")
 
 
-COMPOSITION_LAYERS = (
-    ("src", "mobe", "daemon", "impl", "application"),
-    ("src", "mobe", "daemon", "impl", "composition"),
-)
+def _is_teleport_module(name: str) -> bool:
+    return name == PACKAGE or name.startswith(PACKAGE + ".")
 
 
 def test_only_daemon_composition_imports_the_package() -> None:
     root = _repo_root()
-    package_dir = root / "src" / "mobe" / "daemon" / "impl" / "teleport"
-    assert package_dir.is_dir(), "slice 2 library package is missing"
-    allowed = [root.joinpath(*parts) for parts in COMPOSITION_LAYERS]
-    allowed.append(root / "src" / "mobe" / "daemon" / "impl" / "request_catalog" / "teleport")
-    offenders = [
-        str(path.relative_to(root))
-        for path in (root / "src" / "mobe").rglob("*.py")
-        if package_dir not in path.parents
-        and not any(layer in path.parents for layer in allowed)
-        and ("impl.teleport" in path.read_text(encoding="utf-8")
-             or "impl import teleport" in path.read_text(encoding="utf-8"))
-    ]
-    assert offenders == []
+    modules = product_modules()
+    assert PACKAGE in modules and modules[PACKAGE].is_package, "Teleport engine package is missing"
+    consumers = {
+        module.path.relative_to(root).as_posix()
+        for module in modules.values()
+        if not _is_teleport_module(module.name)
+        and any(_is_teleport_module(target) for target in raw_imports(module))
+    }
+    assert consumers == {
+        "src/mobe/core/app/application/wiring/services.py",
+        "src/mobe/core/edge/api/request_catalog/teleport/__init__.py",
+        "src/mobe/core/edge/api/request_catalog/teleport/errors.py",
+    }
 
 
 def test_the_only_public_teleport_method_is_teleport_run() -> None:
