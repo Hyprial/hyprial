@@ -17,6 +17,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
+
+from mobe.core.runtime.ports.interface import Registration, UserDeliveryPort
 from mobe.core.app.composition.actors import ActorHostRegistry, create_generation_scheduler
 from mobe.core.app.correlation.bounded_cadence  import BoundedCadence
 from mobe.core.edge.services.service_connect  import CatalogEntry
@@ -58,7 +60,6 @@ from mobe.core.domain.cells.kinds.org import OrgContextMesh
 from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
 from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.kernel import PersistentConfigStore
-from mobe.core.domain.messaging.user_delivery import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
 from mobe.kernel import (
     FORWARDING_COMMAND_ENV,
     FORWARDING_UP_ENV,
@@ -468,8 +469,8 @@ class DaemonApplication(
         self._init_adapter_operations()
         self._endpoint: ZenohInboxEndpoint | None = None
         self._status_endpoint: DeliveryStatusEndpoint | None = None
-        self._user_endpoint: ZenohUserDeliveryEndpoint | None = None
-        self._user_delivery: ZenohUserDeliveryTransport | None = None
+        self._user_endpoint: Registration | None = None
+        self._user_delivery: UserDeliveryPort | None = None
         # True only between the runtime assigning ``_user_delivery`` and
         # shutdown clearing it: outside that span a missing transport is
         # "not wired yet / already torn down", not "not configured".

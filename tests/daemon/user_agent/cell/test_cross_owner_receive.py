@@ -26,11 +26,9 @@ import pytest
 
 from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError, LarkSdkError
 from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
-from mobe.core.domain.messaging.user_delivery.receiver import (
-    ReceiverUserDelivery,
-    UserDeliveryLedger,
-    UserDeliveryRequest,
-)
+from mobe.core.edge.adapters.storage.user_delivery.ledger import UserDeliveryLedger
+from mobe.core.runtime.ports.interface import UserDeliveryRequest
+from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 from mobe.kernel import ipc_errors
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent
 from tests.support.golden.app import ADAPTER, golden_daemon as golden_daemon
