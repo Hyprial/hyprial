@@ -2,392 +2,392 @@
   "version": 2,
   "entries": [
     {
-      "path": "src/mobe/daemon/impl/adapters/lark/inbound/inbound_runtime.py",
-      "line": 196,
+      "path": "src/mobe/core/edge/adapters/platform/lark/inbound/inbound_runtime.py",
+      "line": 202,
       "method": "result",
       "call": "done.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/adapters/lark/outbound/reactions.py",
-      "line": 556,
+      "path": "src/mobe/core/edge/adapters/platform/lark/outbound/reactions.py",
+      "line": 557,
       "method": "result",
       "call": "done.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/adapters/lark/runtime/effects.py",
+      "path": "src/mobe/core/edge/adapters/platform/lark/runtime/effects.py",
       "line": 213,
       "method": "result",
       "call": "done.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/adapters/lark/runtime/runtime.py",
-      "line": 125,
+      "path": "src/mobe/core/edge/adapters/platform/lark/runtime/runtime.py",
+      "line": 131,
       "method": "get",
       "call": "self._queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/adapters/lark/runtime/runtime.py",
-      "line": 321,
+      "path": "src/mobe/core/edge/adapters/platform/lark/runtime/runtime.py",
+      "line": 327,
       "method": "result",
       "call": "done.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/application/actors/sessions/routes.py",
-      "line": 377,
+      "path": "src/mobe/core/app/application/actors/sessions/routes.py",
+      "line": 545,
       "method": "acquire",
       "call": "gate.lock.acquire()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/application/netendpoints/services.py",
-      "line": 62,
+      "path": "src/mobe/core/app/application/netendpoints/services.py",
+      "line": 100,
       "method": "wait",
       "call": "self._condition.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/composition/events.py",
-      "line": 159,
+      "path": "src/mobe/core/app/composition/events.py",
+      "line": 160,
       "method": "wait",
       "call": "self._condition.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/forwarding/controller.py",
-      "line": 521,
+      "path": "src/mobe/core/edge/services/forwarding/controller.py",
+      "line": 227,
       "method": "wait",
       "call": "self._process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/forwarding/controller.py",
-      "line": 990,
+      "path": "src/mobe/core/edge/services/forwarding/controller.py",
+      "line": 763,
       "method": "wait",
       "call": "self._process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/actor/io_port.py",
-      "line": 301,
+      "path": "src/mobe/core/runtime/harness/actor/io_port.py",
+      "line": 320,
       "method": "result",
       "call": "future.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/__init__.py",
-      "line": 507,
+      "path": "src/mobe/core/edge/adapters/harness/agent_sdk/__init__.py",
+      "line": 605,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/__init__.py",
-      "line": 514,
-      "method": "wait",
-      "call": "process.wait()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/__init__.py",
-      "line": 517,
-      "method": "wait",
-      "call": "process.wait()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/__init__.py",
-      "line": 632,
-      "method": "wait",
-      "call": "process.wait()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py",
-      "line": 410,
-      "method": "get",
-      "call": "commands.get()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py",
-      "line": 429,
-      "method": "get",
-      "call": "commands.get()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py",
-      "line": 438,
-      "method": "result",
-      "call": "control.result()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/codex/observation/__init__.py",
-      "line": 42,
-      "method": "get",
-      "call": "self._notifications.get()",
-      "reason": "Moved unchanged from codex/client.py:704 by the cell observation slice; the call is wrapped in asyncio.wait_for(timeout=0.5), which this scanner does not recognize."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/codex/process.py",
-      "line": 553,
-      "method": "wait",
-      "call": "process.wait()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/codex/process.py",
-      "line": 591,
-      "method": "wait",
-      "call": "process.wait()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/codex/process.py",
+      "path": "src/mobe/core/edge/adapters/harness/agent_sdk/__init__.py",
       "line": 615,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/codex/process.py",
-      "line": 624,
+      "path": "src/mobe/core/edge/adapters/harness/agent_sdk/__init__.py",
+      "line": 623,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/codex/process.py",
-      "line": 655,
+      "path": "src/mobe/core/edge/adapters/harness/agent_sdk/__init__.py",
+      "line": 735,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/codex/process.py",
-      "line": 664,
+      "path": "src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py",
+      "line": 629,
+      "method": "get",
+      "call": "commands.get()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py",
+      "line": 650,
+      "method": "get",
+      "call": "commands.get()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py",
+      "line": 659,
+      "method": "result",
+      "call": "control.result()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/codex/observation/__init__.py",
+      "line": 42,
+      "method": "get",
+      "call": "self._notifications.get()",
+      "reason": "Moved unchanged from codex/client.py:704 by the cell observation slice; the call is wrapped in asyncio.wait_for(timeout=0.5), which this scanner does not recognize."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/codex/process.py",
+      "line": 498,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/pi/rpc_client.py",
-      "line": 402,
+      "path": "src/mobe/core/edge/adapters/harness/codex/process.py",
+      "line": 532,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/pi/rpc_client.py",
-      "line": 408,
+      "path": "src/mobe/core/edge/adapters/harness/codex/process.py",
+      "line": 554,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/pi/rpc_client.py",
-      "line": 416,
+      "path": "src/mobe/core/edge/adapters/harness/codex/process.py",
+      "line": 563,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/pi/rpc_client.py",
-      "line": 881,
+      "path": "src/mobe/core/edge/adapters/harness/codex/process.py",
+      "line": 594,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/python_worker/_python_worker.py",
-      "line": 582,
+      "path": "src/mobe/core/edge/adapters/harness/codex/process.py",
+      "line": 603,
+      "method": "wait",
+      "call": "process.wait()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/pi/rpc_client.py",
+      "line": 407,
+      "method": "wait",
+      "call": "process.wait()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/pi/rpc_client.py",
+      "line": 413,
+      "method": "wait",
+      "call": "process.wait()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/pi/rpc_client.py",
+      "line": 421,
+      "method": "wait",
+      "call": "process.wait()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/pi/rpc_client.py",
+      "line": 891,
+      "method": "wait",
+      "call": "process.wait()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/edge/adapters/harness/python_worker/_python_worker.py",
+      "line": 634,
       "method": "result",
       "call": "future.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/streaming/failure.py",
+      "path": "src/mobe/core/runtime/harness/streaming/failure.py",
       "line": 53,
       "method": "get",
       "call": "observer_queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/streaming/turn_io.py",
-      "line": 169,
+      "path": "src/mobe/core/runtime/harness/streaming/turn_io.py",
+      "line": 221,
       "method": "result",
       "call": "done.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/harnesses/streaming/turn_io.py",
-      "line": 257,
-      "method": "result",
-      "call": "done.result()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/streaming/turn_io.py",
-      "line": 341,
-      "method": "result",
-      "call": "done.result()",
-      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
-    },
-    {
-      "path": "src/mobe/daemon/impl/harnesses/turn_delivery/turn/turn_runtime.py",
+      "path": "src/mobe/core/runtime/harness/streaming/turn_io.py",
       "line": 309,
+      "method": "result",
+      "call": "done.result()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/runtime/harness/streaming/turn_io.py",
+      "line": 396,
+      "method": "result",
+      "call": "done.result()",
+      "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
+    },
+    {
+      "path": "src/mobe/core/runtime/harness/turn_delivery/turn/turn_runtime.py",
+      "line": 330,
       "method": "get",
       "call": "self._queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/lifecycle/lifecycle_coordinator.py",
-      "line": 697,
+      "path": "src/mobe/core/app/lifecycle/lifecycle_coordinator.py",
+      "line": 773,
       "method": "get",
       "call": "self._effects.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/mcp/channel/session.py",
-      "line": 193,
+      "path": "src/mobe/core/edge/api/mcp/channel/session.py",
+      "line": 182,
       "method": "wait",
       "call": "initialized.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/operations/management.py",
-      "line": 347,
+      "path": "src/mobe/core/app/operations/management.py",
+      "line": 167,
       "method": "acquire",
       "call": "DaemonStateOwnershipFence.acquire(self.state_dir)",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/orgfs/composition/lifecycle.py",
-      "line": 376,
+      "path": "src/mobe/core/edge/adapters/storage/replicated_spaces/composition/lifecycle.py",
+      "line": 425,
       "method": "wait",
       "call": "creation.done.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/orgfs/document/space_state.py",
-      "line": 516,
+      "path": "src/mobe/core/edge/adapters/storage/replicated_spaces/document/space_state.py",
+      "line": 423,
       "method": "wait",
       "call": "waiter.done.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/pac/actors/daemon.py",
-      "line": 855,
+      "path": "src/mobe/core/domain/pac/actors/daemon.py",
+      "line": 830,
       "method": "get",
       "call": "self._actor_queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/pac/actors/clocks.py",
+      "path": "src/mobe/core/domain/pac/actors/clocks.py",
       "line": 31,
       "method": "get",
       "call": "service._clock_queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol. Relocated by #2082: this is the same already-grandfathered drain, now in the clock worker, and a blocking get is correct here because the queue is unwound by the None sentinel that stop() puts in (daemon.py:949 `stop(self._clock_queue, 1)`); clocks.py returns as soon as it reads it."
     },
     {
-      "path": "src/mobe/daemon/impl/pac/actors/daemon.py",
-      "line": 492,
+      "path": "src/mobe/core/domain/pac/actors/daemon.py",
+      "line": 500,
       "method": "get",
       "call": "self._scan_queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/pac/workflows/runtime/core.py",
-      "line": 158,
+      "path": "src/mobe/core/domain/pac/workflows/runtime/core.py",
+      "line": 184,
       "method": "get",
       "call": "self._queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/route_registration/io.py",
+      "path": "src/mobe/core/app/route_registration/io.py",
       "line": 595,
       "method": "get",
       "call": "self._native_queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/state_persistence/authority.py",
-      "line": 274,
+      "path": "src/mobe/core/app/state_persistence/authority.py",
+      "line": 279,
       "method": "wait",
       "call": "pending.event.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/transport/zenoh/dispatchers.py",
+      "path": "src/mobe/core/edge/adapters/transport/transport/zenoh/dispatchers.py",
       "line": 79,
       "method": "get",
       "call": "lane.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/transport/zenoh/dispatchers.py",
+      "path": "src/mobe/core/edge/adapters/transport/transport/zenoh/dispatchers.py",
       "line": 291,
       "method": "get",
       "call": "self._queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/daemon/impl/transport/zenoh/transport.py",
-      "line": 608,
+      "path": "src/mobe/core/edge/adapters/transport/transport/zenoh/transport.py",
+      "line": 621,
       "method": "get",
       "call": "self._diagnostic_events.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/identity/impl/agents/actor/_core.py",
-      "line": 562,
+      "path": "src/mobe/core/domain/cells/kinds/agent/actor/_core.py",
+      "line": 572,
       "method": "result",
       "call": "outcome.result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/identity/impl/agents/actor/_core.py",
-      "line": 533,
+      "path": "src/mobe/core/domain/cells/kinds/agent/actor/_core.py",
+      "line": 545,
       "method": "result",
       "call": "settled[1].result()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/identity/impl/agents/home/effects.py",
-      "line": 234,
+      "path": "src/mobe/core/runtime/agent/home/effects.py",
+      "line": 238,
       "method": "wait",
       "call": "self._condition.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/identity/impl/agents/state/read_port.py",
-      "line": 196,
+      "path": "src/mobe/core/domain/cells/kinds/agent/state/read_port.py",
+      "line": 209,
       "method": "get",
       "call": "self._queue.get()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/identity/impl/provider_auth/actor/_authority.py",
-      "line": 477,
+      "path": "src/mobe/core/edge/adapters/provider/provider_auth/actor/_authority.py",
+      "line": 478,
       "method": "wait",
       "call": "self._retry_condition.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/identity/impl/provider_auth/helper.py",
+      "path": "src/mobe/core/edge/adapters/provider/provider_auth/helper.py",
       "line": 167,
       "method": "wait",
       "call": "process.wait()",
       "reason": "Existing call predates the 2026-10-20 bounded-wait gate; migrate it to a bounded or nonblocking protocol."
     },
     {
-      "path": "src/mobe/identity/impl/provider_auth/helper.py",
+      "path": "src/mobe/core/edge/adapters/provider/provider_auth/helper.py",
       "line": 215,
       "method": "wait",
       "call": "process.wait()",
