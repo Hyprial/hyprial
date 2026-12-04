@@ -471,8 +471,8 @@ class _AgentRegistryOpsMixin:
                             agent,
                         )
                 assert agent is not None
-                if effective_cwd == (
-                    self._agent_session_domains.agent.resolve_workspace_path(agent.actor)
+                if effective_cwd == self._agent_session_domains.agent.resolve_workspace_path(agent.actor) and (
+                    harness_name == "pi" or not Path(effective_cwd).exists()
                 ):
                     self._agent_session_domains.agent.prepare_workspace(agent.actor)
             if (
@@ -698,15 +698,8 @@ class _AgentRegistryOpsMixin:
             return self._interactive_launch_projection(params)
         if method == "agent.runtime-launch.acquire":
             if launch_agent is not None:
-                operation_id = _required_string(params.get("operationId"), "operationId")
                 projection = self._interactive_launch_projection(launch, agent=launch_agent)
-                if projection["mode"] == "legacy":
-                    return {"ok": True, "operationId": operation_id, "projection": projection}
-                lease, _ = self._acquire_agent_runtime_launch(
-                    projection["launchToken"], operation_id=operation_id, resolve_secrets=False,
-                )
-                return {"ok": True, "operationId": operation_id, "leaseToken": lease.lease_token,
-                        "projection": projection}
+                return {"ok": True, "projection": projection}
             launch_token = _required_string(
                 params.get("launchToken"), "launchToken"
             )
@@ -853,8 +846,6 @@ class _AgentRegistryOpsMixin:
             if receipt is not None:
                 result["agentHome"] = str(receipt.path)
             return result
-        if agent is not None and context.entity_token != agent.entity_token:
-            raise DaemonRequestError("AGENT_VERSION_CONFLICT", "agent changed while preparing its launch")
         self._report_agent_runtime_notices(context)
         return {"ok": True, **context.public_projection()}
 
@@ -863,7 +854,6 @@ class _AgentRegistryOpsMixin:
         launch_token: str,
         *,
         operation_id: str | None = None,
-        resolve_secrets: bool = True,
     ) -> Any:
         from mobe.identity import (
             AcquireAgentRuntimeLaunchCommand,
@@ -882,8 +872,6 @@ class _AgentRegistryOpsMixin:
                 "AGENT_RUNTIME_LAUNCH_NOT_ACQUIRED",
                 "Agent runtime launch lease was not acquired",
             )
-        if not resolve_secrets:
-            return event, {}
         from .provider_credential import materialize_agent_secret_environment
 
         try:

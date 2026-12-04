@@ -13,7 +13,7 @@ import os
 import subprocess
 import sys
 
-from mobe.cli.commands.agent.runtime.interactive import _InteractiveLaunch, _foreground_launch, _announce_plugin_skips, _channel_registration_confirmed, _handover_prompt, _interactive_actor, _interactive_actor_name, _interactive_cli_identity, _plugin_skip_warnings, _publish_session_ref, _runtime_launch_custody, _terminate_process, _wait_foreground, _with_plugin_warnings, _write_launch_config
+from mobe.cli.commands.agent.runtime.interactive import _announce_plugin_skips, _channel_registration_confirmed, _handover_prompt, _interactive_actor, _interactive_actor_name, _interactive_cli_identity, _plugin_skip_warnings, _publish_session_ref, _runtime_launch_custody, _terminate_process, _wait_foreground, _with_plugin_warnings, _write_launch_config
 from mobe.cli.commands.common.support import JsonObject
 _CLAUDE_HARNESS_TOOLS = (
     "harness_ack",
@@ -101,10 +101,8 @@ def _legacy_pty_admission(
         _log_credential_source(state_dir, name=name, source=source, runtime_mode="legacy")
 
 
-@_foreground_launch
 def _start_interactive_claude(
     *,
-    launch: _InteractiveLaunch,
     name: str,
     nickname: str | None,
     cwd: Path,
@@ -156,13 +154,17 @@ def _start_interactive_claude(
     if resume is None:
         creation = create_for_start()
     runtime_payload = services._runtime_context_environment(
-        launch=launch,
         name=name,
         harness="claude",
         cwd=cwd,
         json_output=json_output,
         include_projection=True,
+        include_legacy_home=True,
     )
+    legacy_home = None
+    if runtime_payload is not None and runtime_payload.get("mode") == "legacy":
+        legacy_home = runtime_payload.get("agentHome")
+        runtime_payload = None
     runtime_projection = (
         runtime_payload
         if runtime_payload is not None
@@ -450,7 +452,7 @@ def _start_interactive_claude(
         ),
     ]
     process: subprocess.Popen[Any] | None = None
-    with _runtime_launch_custody(runtime_projection, launch) as secret_environment:
+    with _runtime_launch_custody(runtime_projection) as secret_environment:
         profile_base = apply_runtime_environment_profile(
             os.environ, runtime_environment, secret_environment
         )
@@ -501,7 +503,7 @@ def _start_interactive_claude(
                 name=name,
                 state_dir=state_dir,
                 runtime_error=ClaudeRuntimeError,
-                managed_home=launch.legacy_home,
+                managed_home=legacy_home,
             )
         # M2: the attached TUI (and every shell it runs) carries the carrier's
         # daemon-bound identity. Build a child-only map; never mutate os.environ.

@@ -15,7 +15,6 @@ from typing import Any
 from collections.abc import Sequence
 from pathlib import Path
 from contextlib import contextmanager
-from functools import wraps
 from mobe.error import codes
 from mobe.kernel import agent_uri_actor, canonical_agent_uri, resolve_node_id
 import json
@@ -289,70 +288,6 @@ def _handover_prompt(result: JsonObject) -> str | None:
     return notice if isinstance(notice, str) and notice else None
 
 
-class _InteractiveLaunch:
-    """Own a foreground spawn reservation until spawn or preflight failure."""
-
-    def __init__(self) -> None:
-        self.operation_id: str | None = None
-        self.lease_token: str | None = None
-        self.legacy_home: str | None = None
-
-    def reserve(self, descriptor: JsonObject) -> JsonObject:
-        services = get_services()
-        operation = f"cli:runtime-launch:{services.uuid4().hex}"
-        self.operation_id = operation
-        try:
-            result = services.runtime.request(
-                "agent.runtime-launch.acquire", {"launch": descriptor, "operationId": operation}
-            )
-        except BaseException as error:
-            try:
-                custody = services.runtime.request("agent.runtime-launch.custody", {"operationId": operation})
-                for entry in custody["custody"]:
-                    if entry["operationId"] == operation:
-                        self.lease_token = entry["leaseToken"]
-                        self.release()
-            except Exception as recovery_error:
-                error.add_note(f"Check launch custody for {operation}: {type(recovery_error).__name__}")
-            raise
-        if result.get("operationId") != operation:
-            raise services.CliError(codes.INVALID_ARGUMENT, "daemon returned a mismatched launch operation")
-        projection = result.get("projection")
-        self.lease_token = result.get("leaseToken")
-        if not isinstance(projection, dict):
-            raise services.CliError(codes.INVALID_ARGUMENT, "daemon returned an invalid launch projection")
-        if projection.get("mode") == "legacy":
-            self.legacy_home = projection.get("agentHome")
-        elif not isinstance(self.lease_token, str) or not self.lease_token:
-            raise services.CliError(codes.INVALID_ARGUMENT, "daemon did not reserve the foreground launch")
-        return projection
-
-    def release(self) -> None:
-        if self.lease_token:
-            get_services().runtime.request(
-                "agent.runtime-launch.release",
-                {"leaseToken": self.lease_token, "operationId": self.operation_id},
-            )
-            self.lease_token = None
-
-
-def _foreground_launch(function):
-    @wraps(function)
-    def launch(**kwargs):
-        reservation = _InteractiveLaunch()
-        try:
-            result = function(launch=reservation, **kwargs)
-        except BaseException as error:
-            try:
-                reservation.release()
-            except Exception as release_error:
-                error.add_note(f"Check launch custody for {reservation.operation_id}: {type(release_error).__name__}")
-            raise
-        reservation.release()
-        return result
-    return launch
-
-
 def _runtime_context_environment(
     *,
     name: str,
@@ -360,10 +295,11 @@ def _runtime_context_environment(
     cwd: Path,
     json_output: bool,
     include_projection: bool = False,
-    launch: _InteractiveLaunch,
+    include_legacy_home: bool = False,
 ) -> JsonObject | None:
     projection = _runtime_context_projection(
-        name=name, harness=harness, cwd=cwd, json_output=json_output, launch=launch
+        name=name, harness=harness, cwd=cwd, json_output=json_output,
+        include_legacy_home=include_legacy_home,
     )
     if projection is None:
         return None
@@ -382,11 +318,12 @@ def _runtime_context_projection(
     json_output: bool,
     model_provider: str | None = None,
     credential_preflight: bool = False,
-    launch: _InteractiveLaunch,
+    include_legacy_home: bool = False,
 ) -> JsonObject | None:
     """Ask the daemon for one non-secret P2 root/profile projection.
 
-    ``None`` is the explicit legacy mode.  The response is intentionally a
+    Legacy returns ``None`` unless the caller needs its managed home path.
+    The response is intentionally a
     string map: entity tokens, grants, credential values, and receipts do not
     cross in this projection. Credential values cross only in the later
     acquire reply, and only for the one child protected by its spawn lease.
@@ -396,25 +333,14 @@ def _runtime_context_projection(
     """
     services = get_services()
 
-    result = launch.reserve(
-        {
-            "name": name,
-            "harness": harness,
-            "cwd": str(cwd),
-            **(
-                {"modelProvider": model_provider}
-                if model_provider is not None
-                else {}
-            ),
-            **(
-                {"credentialPreflight": True}
-                if credential_preflight
-                else {}
-            ),
-        },
-    )
-    if result.get("mode") == "legacy":
-        return None
+    descriptor: JsonObject = {"name": name, "harness": harness, "cwd": str(cwd)}
+    if model_provider is not None:
+        descriptor["modelProvider"] = model_provider
+    if credential_preflight:
+        descriptor["credentialPreflight"] = True
+    with _runtime_launch_custody(None, descriptor=descriptor) as result:
+        if result.get("mode") == "legacy":
+            return result if include_legacy_home else None
     if result.get("mode") != "agent-home-p2":
         raise services.CliError(
             codes.INVALID_ARGUMENT,
@@ -476,23 +402,30 @@ def _runtime_context_projection(
 
 
 @contextmanager
-def _runtime_launch_custody(projection: JsonObject | None, launch: _InteractiveLaunch | None = None):
-    launch = launch or _InteractiveLaunch()
+def _runtime_launch_custody(projection: JsonObject | None, *, descriptor: JsonObject | None = None):
+    """Prepare a non-secret offer or hold its spawn lease through child creation."""
     services = get_services()
-    if projection is None or projection.get("authorityPrepared") is not True:
+    if descriptor is not None:
+        request: JsonObject = {"launch": descriptor}
+    elif projection is not None and projection.get("authorityPrepared") is True:
+        launch_token = projection.get("launchToken")
+        if not isinstance(launch_token, str) or not launch_token:
+            raise services.CliError(
+                codes.INVALID_ARGUMENT,
+                "authority-prepared runtime context is missing launchToken",
+            )
+        operation_id = f"cli:runtime-launch:{services.uuid4().hex}"
+        request = {"launchToken": launch_token, "operationId": operation_id}
+    else:
         yield {}
         return
-    launch_token = projection.get("launchToken")
-    if not isinstance(launch_token, str) or not launch_token:
-        raise services.CliError(
-            codes.INVALID_ARGUMENT,
-            "authority-prepared runtime context is missing launchToken",
-        )
-    operation_id = launch.operation_id or f"cli:runtime-launch:{services.uuid4().hex}"
-    acquired = services.runtime.request(
-        "agent.runtime-launch.acquire",
-        {"launchToken": launch_token, "operationId": operation_id},
-    )
+    acquired = services.runtime.request("agent.runtime-launch.acquire", request)
+    if descriptor is not None:
+        offer = acquired.get("projection")
+        if not isinstance(offer, dict):
+            raise services.CliError(codes.INVALID_ARGUMENT, "daemon returned an invalid launch projection")
+        yield offer
+        return
     if acquired.get("operationId") != operation_id:
         raise services.CliError(
             codes.INVALID_ARGUMENT,
@@ -504,9 +437,6 @@ def _runtime_launch_custody(projection: JsonObject | None, launch: _InteractiveL
             codes.INVALID_ARGUMENT,
             "daemon returned an invalid Agent runtime launch lease",
         )
-    if launch.lease_token is not None and launch.lease_token != lease_token:
-        raise services.CliError(codes.INVALID_ARGUMENT, "daemon returned a different foreground launch lease")
-    launch.operation_id, launch.lease_token = operation_id, lease_token
     body_failed = False
     try:
         raw_secret_environment = acquired.get("secretEnvironment", {})
@@ -527,7 +457,10 @@ def _runtime_launch_custody(projection: JsonObject | None, launch: _InteractiveL
         raise
     finally:
         try:
-            launch.release()
+            services.runtime.request(
+                "agent.runtime-launch.release",
+                {"leaseToken": lease_token, "operationId": operation_id},
+            )
         except Exception:
             if not body_failed:
                 raise

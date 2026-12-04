@@ -232,7 +232,7 @@ def test_start_codex_interactive_golden(
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
         if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
-            return {"operationId": params["operationId"], "projection": {"ok": True, "mode": "legacy", "environment": {}}}
+            return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
         return {"ok": True}
 
     class FakeServer:
@@ -385,7 +385,7 @@ def test_start_codex_merges_granted_secret_into_server_and_tui_only(
                     "CODEX_HOME": str(tmp_path / "native"),
                 },
             }
-            return {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection}
+            return {"projection": projection}
         if method == "agent.runtime-launch.acquire":
             return {
                 "ok": True,
@@ -484,7 +484,7 @@ def test_start_codex_interactive_preflights_native_credential(
                     "CODEX_HOME": str(native_root),
                 },
             }
-            return {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection}
+            return {"projection": projection}
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
         return {"ok": True}
@@ -511,7 +511,7 @@ def test_start_codex_interactive_preflights_native_credential(
     assert "mobe agent provider login codex --actor codex-tui" in payload["error"]
     assert str(native_root / "auth.json") in payload["error"]
     assert calls.count("agent.runtime-launch.acquire") == 1
-    assert calls.count("agent.runtime-launch.release") == 1
+    assert "agent.runtime-launch.release" not in calls
     assert "ps" not in calls
 
 
@@ -902,7 +902,7 @@ def test_start_codex_interactive_passes_json_output_to_runtime_notices(
                     }
                 ],
             }
-            return {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection}
+            return {"projection": projection}
         if method == "agent.runtime-launch.acquire":
             return {
                 "ok": True,

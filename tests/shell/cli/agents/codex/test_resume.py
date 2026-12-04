@@ -185,7 +185,7 @@ def test_interactive_codex_resume_uses_guarded_commit_without_plain_fallback(
         if method == "agent.start.preflight":
             return {"ok": True, "resumeCommitGuardVersion": 1}
         if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
-            return {"operationId": params["operationId"], "projection": {"ok": True, "mode": "legacy", "environment": {}}}
+            return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
         if method == "session.register_guarded":
@@ -362,7 +362,7 @@ def test_start_interactive_codex_uses_portable_temp_root(
             if method == "ps":
                 return {"daemon": {"owner": "op", "nodeId": "node-1"}}
             if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
-                return {"operationId": params["operationId"], "projection": {"ok": True, "mode": "legacy", "environment": {}}}
+                return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
             return {"ok": True}
 
         class FakeServer:

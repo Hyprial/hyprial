@@ -864,7 +864,7 @@ def test_start_pi_interactive_passes_json_output_to_runtime_notices(
                     }
                 ],
             }
-            return {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection}
+            return {"projection": projection}
         return original_request(method, params, **kwargs)
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)

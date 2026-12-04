@@ -69,7 +69,7 @@ class StatefulResumeDaemon:
                 ),
             }
         if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
-            return {"operationId": params["operationId"], "projection": {"ok": True, "mode": "legacy", "environment": {}}}
+            return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
         if method == "session.register_guarded":

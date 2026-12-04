@@ -86,8 +86,7 @@ native auth: marked roots remain `missing` across retries without an env grant.
 Successful explicit native installation/seed clears the marker; failed install
 does not. Env grants permit launch without clearing it, so revocation fails
 closed again. Pre-existing private roots retain file-less admission. Arbitrary
-config or transcript files do not clear negative provenance. No new CLI/IPC
-fields are introduced. The legacy no_config warning remains a warning.
+config or transcript files do not clear negative provenance. The legacy no_config warning remains a warning.
 Ambient daemon/default/another agent's native root cannot authorize these launches.
 The strict PAC desired-state ownership marker identifies existing workflow
 workers; actor names do not. New records
@@ -99,11 +98,11 @@ in creation metadata on reuse. The complete child launch carries this non-secret
 provenance to the connector. Interactive CLI reuse also consumes the registry
 metadata. On a foreground launch the daemon prepares the named agent's home.
 A marked P1 agent validates its own native selector using that receipt path.
-For P2, the foreground CLI first reserves the spawn lease and receives the
-public projection. Immediately before spawning the child it presents the launch
-token and the same operation ID. The daemon rechecks the incarnation and grants
-and supplies the child environment under that lease. Abandoned preflight and
-completed spawn both release the reservation. No new secret
+For P2, the foreground CLI first obtains the public projection and a fenced
+launch token. Preparing that offer holds no spawn lease. Immediately before spawning the child it presents the launch
+token and an operation ID. The daemon rechecks the incarnation and grants
+and acquires the spawn lease before supplying the child environment.
+The CLI releases the lease after spawning or on failure. No new secret
 transport is added; absent auth in that launch is still refused. Operator
 interactive CLI admission is otherwise not tightened in this round; it remains
 part of the 0.5.5.2 secrets work.

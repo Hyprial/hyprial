@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from mobe.cli.commands.agent.runtime.interactive import _InteractiveLaunch
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
 import json
@@ -49,14 +48,12 @@ def test_cli_runtime_context_environment_preserves_validated_projection_mode(
         "nativeRoot": str(tmp_path / "native"),
         "sessionRoot": str(tmp_path / "sessions"),
     }
-    monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params, **kw: {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection})
+    monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params, **kw: {"projection": projection})
 
     environment = _cli_get_services()._runtime_context_environment(
-        launch=_InteractiveLaunch(),
         name="worker", harness="pi", cwd=tmp_path, json_output=False
     )
     full_projection = _cli_get_services()._runtime_context_environment(
-        launch=_InteractiveLaunch(),
         name="worker",
         harness="pi",
         cwd=tmp_path,
@@ -80,11 +77,10 @@ def test_cli_runtime_context_environment_rejects_relative_projection_roots(
         "nativeRoot": str(tmp_path / "native"),
         "sessionRoot": str(tmp_path / "sessions"),
     }
-    monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params, **kw: {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection})
+    monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params, **kw: {"projection": projection})
 
     with pytest.raises(_cli_get_services().CliError, match="invalid agent runtime projectionRoot"):
         _cli_get_services()._runtime_context_environment(
-            launch=_InteractiveLaunch(),
             name="worker", harness="pi", cwd=tmp_path, json_output=False
         )
 

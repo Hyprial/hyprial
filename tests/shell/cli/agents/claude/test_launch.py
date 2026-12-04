@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from mobe.cli.commands.agent.runtime.interactive import _InteractiveLaunch
 import json
 import os
 import sys
@@ -707,11 +706,10 @@ def test_runtime_context_notice_is_warned_not_crashed(
         ],
     }
     monkeypatch.setattr(
-        _cli_support, "_daemon_request", lambda method, params, **kw: {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection}
+        _cli_support, "_daemon_request", lambda method, params, **kw: {"projection": projection}
     )
 
     environment = _runtime_context_environment(
-        launch=_InteractiveLaunch(),
         name="worker", harness="claude", cwd=tmp_path, json_output=json_output
     )
 
@@ -782,7 +780,7 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
                     }
                 ],
             }
-            return {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection}
+            return {"projection": projection}
         if "session_ref" in observed:
             response["interactiveSessions"] = [
                 {

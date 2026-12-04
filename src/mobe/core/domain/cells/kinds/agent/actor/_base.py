@@ -261,7 +261,6 @@ class _RuntimeContextFence:
     consumed: bool = False
 @dataclass(frozen=True, slots=True)
 class _RuntimeLaunchLease:
-    context_token: str
     operation_id: str
     actor: str
     receipt: HomeReceipt
@@ -320,6 +319,8 @@ class _RuntimeLaunchState:
                 raise AgentRuntimeContextStale("runtime context launch token is stale")
             if fence.receipt.actor in self.destroying:
                 raise AgentRuntimeContextStale("agent destroy is already in progress")
+            if len(self.leases) >= self.lease_capacity:
+                raise AgentHomeAccessError("Agent runtime launch lease capacity is full")
             self.contexts.move_to_end(token)
             return fence
 
@@ -330,21 +331,19 @@ class _RuntimeLaunchState:
         operation_id: str,
     ) -> tuple[str, _RuntimeLaunchLease]:
         lease = _RuntimeLaunchLease(
-            context_token, operation_id, fence.actor, fence.receipt, fence.secret_grants
+            operation_id, fence.actor, fence.receipt, fence.secret_grants
         )
         with self.condition:
             if self.closing:
                 raise AgentHomeAccessError("Agent runtime launch authority is closing")
-            if self.contexts.get(context_token) != fence:
-                raise AgentRuntimeContextStale("runtime context launch token is stale")
-            for token, held in self.leases.items():
-                if held.operation_id == operation_id:
-                    if held != lease:
-                        raise AgentRuntimeContextStale("launch operation already holds another context")
-                    return token, held
             if len(self.leases) >= self.lease_capacity:
                 raise AgentHomeAccessError("Agent runtime launch lease capacity is full")
-            self.contexts[context_token] = replace(fence, consumed=True)
+            current = self.contexts.get(context_token)
+            if current != fence:
+                raise AgentRuntimeContextStale(
+                    "runtime context launch token is stale"
+                )
+            self.contexts[context_token] = replace(current, consumed=True)
             self.contexts.move_to_end(context_token)
             token = uuid4().hex
             self.leases[token] = lease

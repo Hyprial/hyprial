@@ -138,10 +138,8 @@ def _prepare(
             if "launch" in (params or {}):
                 assert CANARY not in repr(result)
                 assert "secretEnvironment" not in result
-                assert app.handle("agent.runtime-launch.custody", {"operationId": result["operationId"]})["custody"] == [
-                    {"actor": app.agents.require(params["launch"]["name"]).uri,
-                     "operationId": result["operationId"], "leaseToken": result["leaseToken"]}
-                ]
+                assert "leaseToken" not in result
+                assert app.handle("agent.runtime-launch.custody", {})["custody"] == []
             if method == "agent.runtime-launch.acquire" and old_daemon:
                 result.pop("secretEnvironment", None)
                 result.pop("secretGrants", None)
@@ -163,29 +161,23 @@ def _prepare(
     return app
 
 
-def test_lost_reservation_reply_releases_only_its_own_lease(
+def test_lost_preparation_reply_does_not_leave_a_spawn_lease(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.cli.commands.agent.runtime.interactive import _InteractiveLaunch
+    from mobe.cli.commands.agent.runtime.interactive import _runtime_context_projection
 
     app = _prepare(monkeypatch, tmp_path, calls=[])
-    descriptor = {"name": "worker", "harness": "claude", "cwd": str(tmp_path / "workspaces" / "worker")}
-    held = app.handle("agent.runtime-launch.acquire", {"operationId": "other", "launch": descriptor})
+    cwd = tmp_path / "workspaces" / "worker"
 
     def request(method: str, params: dict[str, Any]) -> dict[str, Any]:
-        result = app.handle(method, params)
-        if method == "agent.runtime-launch.acquire":
-            raise ConnectionError("reservation reply interrupted")
-        return result
+        response = app.handle(method, params)
+        assert response["projection"]["authorityPrepared"]
+        raise ConnectionError("preparation reply interrupted")
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
-    try:
-        with pytest.raises(ConnectionError, match="reservation reply interrupted"):
-            _InteractiveLaunch().reserve(descriptor)
-        custody = app.handle("agent.runtime-launch.custody", {})["custody"]
-        assert [(item["operationId"], item["leaseToken"]) for item in custody] == [("other", held["leaseToken"])]
-    finally:
-        app.handle("agent.runtime-launch.release", {"operationId": "other", "leaseToken": held["leaseToken"]})
+    with pytest.raises(ConnectionError, match="preparation reply interrupted"):
+        _runtime_context_projection(name="worker", harness="claude", cwd=cwd, json_output=True)
+    assert app.handle("agent.runtime-launch.custody", {})["custody"] == []
 
 
 @pytest.mark.parametrize(
