@@ -12,9 +12,9 @@ User Cell 给同一个人在多台设备上提供稳定身份，并回答两件�
 
 | dev 上已有的实现 | 迁移时要保住的行为 |
 |---|---|
-| 本地 `settings.homeAccount` 绑定规范化 issuer、原始 sub 和 owner；首登 driver 分别记录身份、设备和进入 serving 的进度。 | 同 issuer/sub 改名重登复用原绑定。设备登记失败时，已经提交的身份仍可恢复。[账号绑定](../../../src/mobe/identity/impl/onboarding/home_binding.py) · [首登 driver](../../../src/mobe/daemon/impl/application/onboarding/first_login/driver.py) |
-| serving 启动后在每台 host 后台 ensure 一个隐藏的 `mobe-user`。它的 Cell 仍是 `kind=agent`，没有 harness 或默认 routine。本机发给自己的消息可以进它的队列。 | 人的收件人要脱离本机 Agent；切换时须保留旧队列、推送目标、历史和回执的归属。[创建](../../../src/mobe/daemon/impl/user_agent/ensure.py) · [投递](../../../src/mobe/daemon/impl/application/messaging/inbox_surface/send_targets/user.py) |
-| Cell codec 支持 agent 和 org。现有 runtime 维护本地缓存及副本，整份文档择优无法合并两台设备各自新增的一条登记。 | 保留 ID 派生、作者及空间检查；并发登记须可按设备合并，不能让较高的整份 revision 丢掉另一台设备。[类型](../../../src/mobe/daemon/impl/cells/model.py) · [codec](../../../src/mobe/daemon/impl/cells/codec.py) · [runtime](../../../src/mobe/daemon/impl/cells/runtime/service.py) |
+| 本地 `settings.homeAccount` 绑定规范化 issuer、原始 sub 和 owner；首登 driver 分别记录身份、设备和进入 serving 的进度。 | 同 issuer/sub 改名重登复用原绑定。设备登记失败时，已经提交的身份仍可恢复。[账号绑定](../../../src/mobe/core/domain/cells/kinds/user/onboarding/home_binding.py) · [首登 driver](../../../src/mobe/core/app/application/onboarding/first_login/driver.py) |
+| serving 启动后在每台 host 后台 ensure 一个隐藏的 `mobe-user`。它的 Cell 仍是 `kind=agent`，没有 harness 或默认 routine。本机发给自己的消息可以进它的队列。 | 人的收件人要脱离本机 Agent；切换时须保留旧队列、推送目标、历史和回执的归属。[创建](../../../src/mobe/core/domain/cells/user_agent/ensure.py) · [投递](../../../src/mobe/core/app/application/messaging/inbox_surface/send_targets/user.py) |
+| Cell codec 支持 agent 和 org。现有 runtime 维护本地缓存及副本，整份文档择优无法合并两台设备各自新增的一条登记。 | 保留 ID 派生、作者及空间检查；并发登记须可按设备合并，不能让较高的整份 revision 丢掉另一台设备。[类型](../../../src/mobe/core/domain/cells/model.py) · [codec](../../../src/mobe/core/domain/cells/codec.py) · [runtime](../../../src/mobe/core/domain/cells/runtime/service.py) |
 | 服务 grant 已有签发、续订、撤销、组织受保护段及接收端凭据台账。 | 迁移决定授权的代码时，保留 grantId、子段写者和本机台账，避免撤销时误删其他来源的凭据。[服务授权契约](../../../contract/service-grants/README.md) |
 
 ## 2. 谁拥有哪一份事实
@@ -89,7 +89,7 @@ L4  Ensure User Cell ------> L5 Storage Port ----> L6 Owner Cell / Local State
 L4  Register Device -------> L5 Device Key / Storage Ports -> L6 Device Record
 ```
 
-登录入口沿用 `auth.login.begin`、`auth.operation.get/cancel`、`auth.relogin` 和 `onboarding.device.ensure`，各方法按其 MethodSpec 和 daemon 阶段准入。图中的 ensure 是内部领域操作。`identity.whoami` 是独立的 IPC 会话查询，返回调用方 actor、sessionRef 等信息；首登主体取自认证提交的 issuer/sub。外部认证通过 daemon 侧适配器执行。init 只准备 home。首次运行的选择、确认和分区回执留在本机，无须创建 Agent 或 routine。替换 Casdoor 或引入其他 issuer 时，仍须满足 §3 的身份绑定规则。[方法契约](../../../contract/daemon-request/openapi.json) · [whoami 字段与入口](../../../src/mobe/daemon/impl/request_catalog/identity/binding/specs.py)
+登录入口沿用 `auth.login.begin`、`auth.operation.get/cancel`、`auth.relogin` 和 `onboarding.device.ensure`，各方法按其 MethodSpec 和 daemon 阶段准入。图中的 ensure 是内部领域操作。`identity.whoami` 是独立的 IPC 会话查询，返回调用方 actor、sessionRef 等信息；首登主体取自认证提交的 issuer/sub。外部认证通过 daemon 侧适配器执行。init 只准备 home。首次运行的选择、确认和分区回执留在本机，无须创建 Agent 或 routine。替换 Casdoor 或引入其他 issuer 时，仍须满足 §3 的身份绑定规则。[方法契约](../../../contract/daemon-request/openapi.json) · [whoami 字段与入口](../../../src/mobe/core/edge/api/request_catalog/identity/binding/specs.py)
 
 | 提交或故障时点 | 可观察结果 |
 |---|---|
@@ -104,7 +104,7 @@ L4  Register Device -------> L5 Device Key / Storage Ports -> L6 Device Record
 
 **服务授权与离线撤销。** 现有 `service.grant/revoke/grants` 的文档位置为组织空间的 `directory/service-grants/<owner>/<grantId>.json`。授权方 User Cell 决定授权；Org Cell 提供名册、准入和段根；暴露设备重新求值，接收端按来源台账移除派生凭据。模型网关 Key 的签发、在接收方 Magpie 登记、随授权撤销或到期删除，由 Provider 线按 #97 §1 第 9 项实现。User Cell 只给出授权、有效期和撤销事实；领域代码不接触模型 Key。有效的同一设备、端口、接收者组合原地续订；已撤销授权再次签发使用新 ID。`@members` 禁带凭据。离线端只能按已验证的状态及时效处理已有授权，不能扩大准入；某设备正文待同步时，接收端对符合契约的既有条目可保留最后验证结果。恢复网络、收到有效撤销、执行端撤下权限是三个时点。撤销或到期满七天的文档可在授权方后续 grant/revoke 时清理；长期离线设备在清理后重放旧快照的处理仍需证明。[有效性与受保护段](../../../contract/service-grants/README.md)
 
-**Routine 通知人。** `agent.create` 创建普通托管 Agent 时，默认 routine 注册路径会组合 Cell runtime，并以 `legacy_user_uri(agent.owner)` 生成升级通知的 `escalate_to`。在评审基线上，收件分支调用 `is_own_user_uri(target, app.owner)`。owner 为 `alice` 时，`user:alice` 命中本机，同一人的 `user:u.<sub>` 不命中。UC07 先准备 Messaging 内部的 uid 收件能力。UC10 只交付从可信 uid 生成新目标的逻辑和测试，生产 Routine 继续生成既有目标；在这个独立版本用隔离 daemon 触发一次 Routine 升级，核对正确用户收到通知并可查回执。UC11 在同一版本启用 PAC 的新目标与 Messaging 的 uid 收件入口，实测规范目标送达、旧 wire 拒绝、同一操作重试只投一次且返回原回执。切换前由操作人按指南核对旧目标和未确认回执，结果未知保留原操作待核。首次登录自动建立的隐藏用户 Agent 本来就没有默认 routine；其退役属于本文。普通 Agent 创建时由 daemon 内部准备 home。User Cell 首登和 PAC 通知均不调用拟从公开契约撤下的 `agent.ensure-home`、`agent.runtime-context`。普通 Agent 生命周期按 #127 架构意见（评论 `7378725065`） 交接。[通知生成点](../../../src/mobe/daemon/impl/application/actors/routines.py) · [现状测试](../../../tests/daemon/user_agent/test_user_agent_application.py)
+**Routine 通知人。** `agent.create` 创建普通托管 Agent 时，默认 routine 注册路径会组合 Cell runtime，并以 `legacy_user_uri(agent.owner)` 生成升级通知的 `escalate_to`。在评审基线上，收件分支调用 `is_own_user_uri(target, app.owner)`。owner 为 `alice` 时，`user:alice` 命中本机，同一人的 `user:u.<sub>` 不命中。UC07 先准备 Messaging 内部的 uid 收件能力。UC10 只交付从可信 uid 生成新目标的逻辑和测试，生产 Routine 继续生成既有目标；在这个独立版本用隔离 daemon 触发一次 Routine 升级，核对正确用户收到通知并可查回执。UC11 在同一版本启用 PAC 的新目标与 Messaging 的 uid 收件入口，实测规范目标送达、旧 wire 拒绝、同一操作重试只投一次且返回原回执。切换前由操作人按指南核对旧目标和未确认回执，结果未知保留原操作待核。首次登录自动建立的隐藏用户 Agent 本来就没有默认 routine；其退役属于本文。普通 Agent 创建时由 daemon 内部准备 home。User Cell 首登和 PAC 通知均不调用拟从公开契约撤下的 `agent.ensure-home`、`agent.runtime-context`。普通 Agent 生命周期按 #127 架构意见（评论 `7378725065`） 交接。[通知生成点](../../../src/mobe/core/app/application/actors/routines.py) · [现状测试](../../../tests/daemon/user_agent/test_user_agent_application.py)
 
 ## 6. 实施顺序与验收
 
