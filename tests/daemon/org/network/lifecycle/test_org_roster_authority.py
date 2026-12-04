@@ -10,24 +10,36 @@ operations, and is still safely deletable.
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from mobe.core.app.composition.cells import cell_runtime
-from mobe.core.domain.cells.kinds.org.cell_actor import OrgMemberWrite, org_cell_actors
+from mobe.core.domain.cells.kinds.org.cell_actor import (
+    OrgMemberWrite,
+    lookup_owner_org_cell,
+    org_cell_actors,
+)
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
 from mobe.core.domain.cells.kinds.org.network.ipc import (
     _build_service,
     ipc_org_create,
     ipc_org_delete,
     ipc_org_invite,
+    ipc_org_join,
+    ipc_org_leave,
+    ipc_org_list,
     ipc_org_network,
     ipc_org_remove,
+    process_leave_requests_for_app,
 )
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.kernel import DaemonRequestError, keyed_cell_id
 
+from tests.daemon.org.cell_actor.replica_support import link_replicas
 from tests.daemon.org.cell_actor.test_org_cell_actor import (
     ALICE_DEVICE_UID,
     ALICE_OWNER,
@@ -37,7 +49,7 @@ from tests.daemon.org.cell_actor.test_org_cell_actor import (
     BOB_UID,
     _OrgApp,
 )
-from tests.support.tailnet_membership import confirm_ipc_removal, member
+from tests.support.tailnet_membership import confirm_ipc_removal, key, member
 
 
 def _bob_write() -> OrgMemberWrite:
@@ -88,8 +100,9 @@ def test_roster_writes_follow_the_tailnet_authority(tmp_path: Path) -> None:
         app.close()
 
 
+@pytest.mark.parametrize("remove_last", [False, True])
 def test_ipc_device_removal_preserves_the_member_until_explicit_removal(
-    tmp_path: Path,
+    tmp_path: Path, remove_last: bool, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     app = _OrgApp(
         tmp_path,
@@ -101,26 +114,32 @@ def test_ipc_device_removal_preserves_the_member_until_explicit_removal(
     org = "group-acme"
     user = f"user:{BOB_OWNER}"
     uid_ref = f"u.{BOB_UID}"
+    sidecar = app._forwarding_supervisor
+    bob = _OrgApp(
+        tmp_path, owner=BOB_OWNER, user_id=BOB_UID, node_id="node-b",
+        device_uid=BOB_DEVICE_UID, sidecar=sidecar.for_device(BOB_OWNER, "node-b"),
+    )
     try:
         created = ipc_org_create(app, {"org": org})
-        ipc_org_invite(app, {"org": org, "user": user})
+        invite = ipc_org_invite(app, {"org": org, "user": user})
+        link_replicas(app, bob)
+        ipc_org_join(bob, {"link": invite["link"]})
         fs = app._require_orgfs_runtime().facade
-        sidecar = app._forwarding_supervisor
         tailnet = sidecar.tailnets[created["spaceId"]]
-        removed = member(BOB_OWNER, "node-b")
+        removed = tailnet["members"]["node-b"]
         retained = member(BOB_OWNER, "node-c")
-        tailnet["members"].update({"node-b": removed, "node-c": retained})
-        devices = (
-            {
-                "deviceUid": f"d.{BOB_DEVICE_UID}",
-                "masterPublic": removed["masterPublic"],
-                "serverPublic": removed["serverPublic"],
-            },
-            {
-                "deviceUid": "d." + "c" * 32,
-                "masterPublic": retained["masterPublic"],
-                "serverPublic": retained["serverPublic"],
-            },
+        tailnet["members"]["node-c"] = retained
+        retained_uid = "c" * 12 + "4" + "c" * 3 + "8" + "c" * 15
+        bob_store = OrgFsDirectoryStore(bob._require_orgfs_runtime().facade)
+        bob_device, = (device for device in bob_store.list_devices(org) if device.owner == BOB_OWNER)
+        bob_store.put_device(org, replace(
+            bob_device, device_id="node-c", device_uid=retained_uid,
+            client_public=retained["masterPublic"], server_public=retained["serverPublic"],
+        ))
+        devices = tuple(
+            {"deviceUid": f"d.{device_uid}", "masterPublic": row["masterPublic"],
+             "serverPublic": row["serverPublic"]}
+            for device_uid, row in ((BOB_DEVICE_UID, removed), (retained_uid, retained))
         )
         actor = org_cell_actors(app).for_org(org)
         actor.upsert_member(
@@ -133,7 +152,29 @@ def test_ipc_device_removal_preserves_the_member_until_explicit_removal(
                 devices=devices,
             )
         )
-        roster_before = {entry.uid_ref: entry for entry in actor.roster().members}
+        cell = lookup_owner_org_cell(app, org=org, space_id=created["spaceId"])
+        assert cell is not None
+        runtime = cell_runtime(app)
+        assert runtime is not None
+        initial = cell.param("org.members")[uid_ref]
+        assert initial["username"] == BOB_OWNER
+        assert initial["invitedBy"] == f"u.{ALICE_UID}"
+        assert initial["joinedAtMs"] == 42
+        assert next(member.role for member in cell.members if member.ref == uid_ref) == "admin"
+        roster_before = {entry.username: entry for entry in actor.roster().members}
+        public_member = roster_before[BOB_OWNER]
+        assert (public_member.uid_ref, public_member.role) == (None, "member")
+        assert {device["deviceUid"] for device in public_member.devices} == {
+            f"d.{BOB_DEVICE_UID}", f"d.{retained_uid}",
+        }
+        retained_public_device, = (
+            device for device in public_member.devices if device["deviceUid"] == f"d.{retained_uid}"
+        )
+        with monkeypatch.context() as mismatched:
+            mismatched.setitem(retained, "masterPublic", key("different-node-c-master"))
+            projected = next(entry for entry in actor.roster().members if entry.username == BOB_OWNER)
+            assert [device["deviceUid"] for device in projected.devices] == [f"d.{BOB_DEVICE_UID}"]
+            assert runtime.lookup(cell.cell_id) == cell
         params = {"org": org, "user": user, "deviceIds": ["node-b"]}
         preview = ipc_org_remove(app, params)
         assert preview["phase"] == "pending-confirmation"
@@ -143,7 +184,8 @@ def test_ipc_device_removal_preserves_the_member_until_explicit_removal(
         with pytest.raises(DaemonRequestError) as unavailable:
             ipc_org_remove(app, confirmation)
         assert unavailable.value.code == "AUTHORITY_UNREACHABLE"
-        assert {entry.uid_ref: entry for entry in actor.roster().members} == roster_before
+        assert {entry.username: entry for entry in actor.roster().members} == roster_before
+        assert runtime.lookup(cell.cell_id) == cell
         del sidecar.failures["member-revoke"]
 
         result = ipc_org_remove(app, confirmation)
@@ -154,16 +196,216 @@ def test_ipc_device_removal_preserves_the_member_until_explicit_removal(
         assert tailnet["members"]["node-c"]["state"] == "active"
         for space_id in (created["spaceId"], created["aclSpaceId"]):
             assert user in {entry.user for entry in fs.members(space_id)}
-        roster_after = {entry.uid_ref: entry for entry in actor.roster().members}
-        initial = roster_before[uid_ref]
-        assert roster_after[uid_ref] == replace(initial, devices=initial.devices[1:])
+        current_cell = runtime.lookup(cell.cell_id)
+        assert current_cell.members == cell.members
+        assert current_cell.param("org.members")[uid_ref] == {
+            **initial, "devices": initial["devices"][1:],
+        }
+        roster_after = {entry.username: entry for entry in actor.roster().members}
+        assert roster_after[BOB_OWNER] == replace(public_member, devices=(retained_public_device,))
+
+        if remove_last:
+            last = confirm_ipc_removal(
+                ipc_org_remove, app, {"org": org, "user": user, "deviceIds": ["node-c"]}
+            )
+            assert last["phase"] == "complete"
+            assert last["membershipAction"] == "preserved"
+            assert last["remainingDeviceIds"] == []
+            assert tailnet["members"]["node-c"]["state"] == "tombstone"
+            current_cell = runtime.lookup(cell.cell_id)
+            assert current_cell.members == cell.members
+            assert current_cell.param("org.members")[uid_ref] == {**initial, "devices": []}
+            current = {entry.username: entry for entry in actor.roster().members}
+            assert current[BOB_OWNER] == replace(public_member, devices=())
+            assert {device.device_id for device in bob_store.list_devices(org)
+                    if device.owner == BOB_OWNER} == {"node-b", "node-c"}
+            for space_id in (created["spaceId"], created["aclSpaceId"]):
+                assert user in {entry.user for entry in fs.members(space_id)}
 
         withdrawn = confirm_ipc_removal(ipc_org_remove, app, {"org": org, "user": user})
         assert withdrawn["phase"] == "complete"
-        assert withdrawn["deviceIds"] == ["node-c"]
-        assert uid_ref not in {entry.uid_ref for entry in actor.roster().members}
+        assert withdrawn["deviceIds"] == ([] if remove_last else ["node-c"])
+        assert uid_ref not in runtime.lookup(cell.cell_id).param("org.members")
+        assert BOB_OWNER not in {entry.username for entry in actor.roster().members}
         for space_id in (created["spaceId"], created["aclSpaceId"]):
             assert user not in {entry.user for entry in fs.members(space_id)}
+    finally:
+        bob.close()
+        app.close()
+
+
+def test_ipc_device_removal_preserves_a_cell_device_without_matching_key_evidence(
+    tmp_path: Path,
+) -> None:
+    app = _OrgApp(
+        tmp_path, owner=ALICE_OWNER, user_id=ALICE_UID,
+        node_id="node-a", device_uid=ALICE_DEVICE_UID,
+    )
+    try:
+        org = "group-acme"
+        user = f"user:{BOB_OWNER}"
+        created = ipc_org_create(app, {"org": org})
+        ipc_org_invite(app, {"org": org, "user": user})
+        actor = org_cell_actors(app).for_org(org)
+        unverified = _bob_write()
+        actor.upsert_member(unverified)
+        device_id = f"d.{BOB_DEVICE_UID}"
+        tailnet = app._forwarding_supervisor.tailnets[created["spaceId"]]
+        tailnet["members"][device_id] = member(BOB_OWNER, device_id)
+        before = actor.roster()
+        public_member = next(entry for entry in before.members if entry.username == BOB_OWNER)
+        assert public_member.uid_ref is None
+        assert public_member.devices == ()
+        cell = lookup_owner_org_cell(app, org=org, space_id=created["spaceId"])
+        assert cell is not None
+        stored_device, = cell.param("org.members")[unverified.uid_ref]["devices"]
+        assert stored_device["deviceUid"] == device_id
+        assert "masterPublic" not in stored_device and "serverPublic" not in stored_device
+
+        receipt = confirm_ipc_removal(
+            ipc_org_remove, app, {"org": org, "user": user, "deviceIds": [device_id]}
+        )
+
+        assert receipt["phase"] == "complete"
+        assert receipt["membershipAction"] == "preserved"
+        assert receipt["targetIdentityDigests"][device_id]
+        assert tailnet["members"][device_id]["state"] == "tombstone"
+        assert lookup_owner_org_cell(app, org=org, space_id=created["spaceId"]) == cell
+        assert actor.roster() == before
+    finally:
+        app.close()
+
+
+def test_ipc_zero_device_self_leave_submits_for_authority_confirmation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = _OrgApp(
+        tmp_path, owner=ALICE_OWNER, user_id=ALICE_UID,
+        node_id="node-a", device_uid=ALICE_DEVICE_UID,
+    )
+    bob = _OrgApp(
+        tmp_path, owner=BOB_OWNER, user_id=BOB_UID,
+        node_id="node-b", device_uid=BOB_DEVICE_UID,
+        sidecar=owner._forwarding_supervisor.for_device(BOB_OWNER, "node-b"),
+    )
+    try:
+        org = "group-acme"
+        user = f"user:{BOB_OWNER}"
+        created = ipc_org_create(owner, {"org": org})
+        invite = ipc_org_invite(owner, {"org": org, "user": user})
+        link_replicas(owner, bob)
+        ipc_org_join(bob, {"link": invite["link"]})
+        revoked = confirm_ipc_removal(
+            ipc_org_remove, owner, {"org": org, "user": user, "deviceIds": ["node-b"]}
+        )
+        assert revoked["phase"] == "complete"
+        assert revoked["remainingDeviceIds"] == []
+        fs = owner._require_orgfs_runtime().facade
+        space_id = created["spaceId"]
+        acl_id = created["aclSpaceId"]
+        added_at = next(row.added_at for row in fs.members(space_id) if row.user == user)
+        leave_path = f"directory/leaves/{BOB_OWNER}.json"
+        authority = owner._forwarding_supervisor.tailnets[space_id]["authority"]
+        with monkeypatch.context() as pinned:
+            pinned.setitem(authority, "deviceId", "node-b")
+            with pytest.raises(DaemonRequestError) as refused:
+                ipc_org_leave(bob, {"org": org})
+            assert refused.value.code == "LAST_AUTHORITY_REFUSED"
+        preview = ipc_org_leave(bob, {"org": org})
+        assert preview["phase"] == "pending-confirmation"
+        assert preview["deviceIds"] == []
+        with pytest.raises(OrgFsError) as missing:
+            fs.read_text(space_id, leave_path)
+        assert missing.value.code == "unknown-doc"
+        assert ipc_org_list(bob, {})["leftOrgs"] == []
+
+        submitted = ipc_org_leave(bob, {
+            "org": org, "confirmed": True, "operationId": preview["operationId"],
+            "deviceIds": [],
+        })
+        assert submitted["phase"] == "complete"
+        assert submitted["tailnetUnchanged"] is True
+        assert "result" not in submitted
+        request, _version = fs.read_text(space_id, leave_path)
+        assert json.loads(request)["memberAddedAt"] == added_at
+        assert fs.document_authors(space_id, leave_path) == (user,)
+        assert org in ipc_org_list(bob, {})["leftOrgs"]
+        assert all(user in {row.user for row in fs.members(sid)} for sid in (space_id, acl_id))
+
+        assert process_leave_requests_for_app(owner) == {"processed": [], "skipped": [org]}
+        params = {"org": org, "user": user}
+        pending = ipc_org_remove(owner, params)
+        assert pending["phase"] == "pending-confirmation"
+        assert pending["deviceIds"] == []
+        assert all(user in {row.user for row in fs.members(sid)} for sid in (space_id, acl_id))
+        applied = ipc_org_remove(owner, {
+            **params, "confirmed": True, "operationId": pending["operationId"], "deviceIds": [],
+        })
+        assert applied["phase"] == "complete"
+        assert applied["tailnetUnchanged"] is True
+        assert all(user not in {row.user for row in fs.members(sid)} for sid in (space_id, acl_id))
+        assert sum(op == "member-revoke" for op, _ in owner._forwarding_supervisor.calls) == 1
+        assert all(op != "member-revoke" for op, _ in bob._forwarding_supervisor.calls)
+    finally:
+        bob.close()
+        owner.close()
+
+
+def test_ipc_whole_member_removal_does_not_reuse_receipt_for_a_new_zero_device_seat(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _OrgApp(
+        tmp_path, owner=ALICE_OWNER, user_id=ALICE_UID,
+        node_id="node-a", device_uid=ALICE_DEVICE_UID,
+    )
+    try:
+        org = "group-acme"
+        user = f"user:{BOB_OWNER}"
+        params = {"org": org, "user": user}
+        created = ipc_org_create(app, {"org": org})
+        fs = app._require_orgfs_runtime().facade
+        spaces = (created["spaceId"], created["aclSpaceId"])
+        ipc_org_invite(app, params)
+        _repin(app, created["spaceId"], "other-authority")
+        pending = confirm_ipc_removal(ipc_org_remove, app, params)
+        assert pending["phase"] == "pending-authority"
+        assert pending["deviceIds"] == []
+        assert all(user in {row.user for row in fs.members(sid)} for sid in spaces)
+        _repin(app, created["spaceId"], "node-a")
+        first = confirm_ipc_removal(ipc_org_remove, app, params)
+        assert first["phase"] == "complete"
+        assert first["deviceIds"] == []
+        read_members = fs.members
+
+        def members_with_unavailable_acl(space_id):
+            if space_id == created["aclSpaceId"]:
+                raise OrgFsError("unavailable")
+            return read_members(space_id)
+
+        with monkeypatch.context() as outage:
+            outage.setattr(fs, "members", members_with_unavailable_acl)
+            with pytest.raises(DaemonRequestError) as unavailable:
+                ipc_org_remove(app, params)
+            assert unavailable.value.code == "unavailable"
+        assert ipc_org_remove(app, params)["operationId"] == first["operationId"]
+
+        ipc_org_invite(app, params)
+        assert all(user in {row.user for row in fs.members(sid)} for sid in spaces)
+        fresh = ipc_org_remove(app, params)
+        assert fresh["phase"] == "pending-confirmation"
+        assert fresh["operationId"] != first["operationId"]
+        assert fresh["deviceIds"] == []
+        with pytest.raises(DaemonRequestError) as stale:
+            ipc_org_remove(app, {
+                **params, "confirmed": True, "operationId": first["operationId"], "deviceIds": [],
+            })
+        assert stale.value.code == "REMOVAL_CONFIRMATION_STALE"
+        assert all(user in {row.user for row in fs.members(sid)} for sid in spaces)
+        fresh_done = ipc_org_remove(app, {
+            **params, "confirmed": True, "operationId": fresh["operationId"], "deviceIds": [],
+        })
+        assert fresh_done["phase"] == "complete"
+        assert all(user not in {row.user for row in fs.members(sid)} for sid in spaces)
     finally:
         app.close()
 
