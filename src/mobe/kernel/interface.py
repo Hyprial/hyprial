@@ -196,13 +196,6 @@ from mobe.kernel.impl.facts.lifecycle_vocab import (
     LifecycleMutationRequest,
     MutationProvenance,
 )
-from mobe.kernel.impl.facts.pac_dispatch_vocab import (
-    DEADLINE_NODE,
-    operation_key,
-    STATE_DONE,
-    STATE_ESCALATED,
-    WORK_NODE,
-)
 from mobe.kernel.impl.facts.tier_vocab import (
     _candidate,
     build_probe_command,
@@ -477,7 +470,6 @@ __all__ = [
     "daemon_socket_absent",
     "daemon_socket_path",
     "DangerousArg",
-    "DEADLINE_NODE",
     "DEFAULT_GIT_URL",
     "default_mobe_home",
     "darwin_group_has_live_members",
@@ -628,7 +620,6 @@ __all__ = [
     "MutationProvenance",
     "OFFICIAL_GIT_URL",
     "ObserverHook",
-    "operation_key",
     "ORGFS_CONTENT_PENDING",
     "ORGFS_URI_PREFIX",
     "orgfs_web_url",
@@ -705,8 +696,6 @@ __all__ = [
     "short_actor_name",
     "stamp_std_streams",
     "STATE_AUTHORITY",
-    "STATE_DONE",
-    "STATE_ESCALATED",
     "SupervisionPolicy",
     "SupportLevel",
     "TARGET_KIND_AGENT",
@@ -730,7 +719,6 @@ __all__ = [
     "validate_method_example_set",
     "validate_method_example_sets",
     "windows_process_identity",
-    "WORK_NODE",
     "WorkerBinding",
     "WorkerChannelError",
     "worker_cleanup_complete_event_payload",

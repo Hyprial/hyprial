@@ -19,11 +19,11 @@ from mobe.core.domain.pac.routine.execution.pac_dispatch import (
     STATE_RUNNING,
     PacRoutineDispatch,
     )
-from mobe.kernel import operation_key
-from mobe.kernel import WORK_NODE
-from mobe.kernel import STATE_ESCALATED
-from mobe.kernel import STATE_DONE
-from mobe.kernel import DEADLINE_NODE
+from mobe.core.domain.pac.contracts.dispatch_vocab import operation_key
+from mobe.core.domain.pac.contracts.dispatch_vocab import WORK_NODE
+from mobe.core.domain.pac.contracts.dispatch_vocab import STATE_ESCALATED
+from mobe.core.domain.pac.contracts.dispatch_vocab import STATE_DONE
+from mobe.core.domain.pac.contracts.dispatch_vocab import DEADLINE_NODE
 from mobe.core.domain.pac.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
 from mobe.core.domain.pac.routine.execution.service import RoutineService
 from mobe.core.domain.pac.routine.execution.source import SourceTask
