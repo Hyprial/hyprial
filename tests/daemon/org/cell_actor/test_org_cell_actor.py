@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from pathlib import Path
 from threading import Barrier, Event, RLock
 from types import SimpleNamespace
 from typing import Any
@@ -590,8 +591,8 @@ class _Registry:
     def reconcile(self) -> dict[str, Any]:
         return {}
 
-    def for_org(self, _org: str) -> _Actor:
-        return self.actor
+    def use_org(self, _org: str):
+        return nullcontext(self.actor)
 
     def prune_if_unowned(self, _org: str) -> bool:
         return False

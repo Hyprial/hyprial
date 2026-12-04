@@ -333,7 +333,8 @@ def ipc_org_create(app: Any, params: JsonObject) -> dict:
     parent = None if parent_value is None else _required_string(parent_value, "parent")
     actors = _org_actors(app)
     try:
-        result = actors.for_org(org).org_create(parent=parent)
+        with actors.use_org(org) as actor:
+            result = actor.org_create(parent=parent)
         return _access_changed(app, "org-create", result, org=org)
     except OrgFsError as error:
         raise _translate(error) from error
@@ -350,14 +351,16 @@ def ipc_org_repair(app: Any, params: JsonObject) -> dict:
     actors = _org_actors(app)
     try:
         if org is not None:
-            return actors.for_org(org).org_repair(apply=apply)
+            with actors.use_org(org) as actor:
+                return actor.org_repair(apply=apply)
         service = _request_service(app)
         candidates = service.repair_candidates()
         repaired: list[dict[str, Any]] = []
         if apply:
             for candidate in candidates:
                 if candidate["repairable"]:
-                    result = actors.for_org(str(candidate["org"])).org_repair(apply=True)
+                    with actors.use_org(str(candidate["org"])) as actor:
+                        result = actor.org_repair(apply=True)
                     repaired.extend(result.get("repaired", []))
         return {"apply": apply, "candidates": candidates, "repaired": repaired}
     except OrgFsError as error:
@@ -374,7 +377,8 @@ def ipc_org_invite(app: Any, params: JsonObject) -> dict:
     user = _required_string(params.get("user"), "user")
     actors = _org_actors(app)
     try:
-        result = actors.for_org(org).org_invite(user)
+        with actors.use_org(org) as actor:
+            result = actor.org_invite(user)
         _membership_changed(app, org, user)
         return _access_changed(app, "org-invite", result, org=org, user=user)
     except OrgFsError as error:
@@ -391,7 +395,8 @@ def ipc_org_execute(app: Any, params: JsonObject) -> dict:
     actors = _org_actors(app)
     try:
         if org is not None:
-            result = actors.for_org(org).org_execute(link)
+            with actors.use_org(org) as actor:
+                result = actor.org_execute(link)
         else:
             service = _request_service(app)
             result = service.execute(link)
@@ -412,7 +417,8 @@ def _join_and_settle(app: Any, link: str) -> dict:
     actors = _org_actors(app)
     try:
         if org is not None:
-            result = actors.for_org(org).org_join(link)
+            with actors.use_org(org) as actor:
+                result = actor.org_join(link)
         else:
             service = _request_service(app)
             result = service.join(link)
@@ -439,7 +445,8 @@ def _accept_and_settle(app: Any, link: str) -> dict:
     actors = _org_actors(app)
     try:
         if org is not None:
-            result = actors.for_org(org).org_accept_invite(link)
+            with actors.use_org(org) as actor:
+                result = actor.org_accept_invite(link)
         else:
             service = _request_service(app)
             result = service.accept_invite(link)
@@ -489,11 +496,12 @@ def ipc_org_leave(app: Any, params: JsonObject) -> dict:
     org = _required_string(params.get("org"), "org")
     actors = _org_actors(app)
     try:
-        result = actors.for_org(org).org_leave(
-            confirmed=_optional_boolean(params.get('confirmed'), 'confirmed') or False,
-            operation_id=params.get('operationId'),
-            device_ids=params.get('deviceIds'),
-        )
+        with actors.use_org(org) as actor:
+            result = actor.org_leave(
+                confirmed=_optional_boolean(params.get('confirmed'), 'confirmed') or False,
+                operation_id=params.get('operationId'),
+                device_ids=params.get('deviceIds'),
+            )
         return _access_changed(app, "org-leave", result, org=org)
     except OrgFsError as error:
         raise _translate(error) from error
@@ -508,12 +516,13 @@ def ipc_org_remove(app: Any, params: JsonObject) -> dict:
     user = _required_string(params.get("user"), "user")
     actors = _org_actors(app)
     try:
-        result = actors.for_org(org).org_remove(
-            user,
-            confirmed=_optional_boolean(params.get('confirmed'), 'confirmed') or False,
-            operation_id=params.get('operationId'),
-            device_ids=params.get('deviceIds'),
-        )
+        with actors.use_org(org) as actor:
+            result = actor.org_remove(
+                user,
+                confirmed=_optional_boolean(params.get('confirmed'), 'confirmed') or False,
+                operation_id=params.get('operationId'),
+                device_ids=params.get('deviceIds'),
+            )
         _membership_changed(app, org, user)
         return _access_changed(app, "org-remove", result, org=org, user=user)
     except OrgFsError as error:
@@ -528,10 +537,11 @@ def ipc_org_delete(app: Any, params: JsonObject) -> dict:
     org = _required_string(params.get("org"), "org")
     actors = _org_actors(app)
     try:
-        result = actors.for_org(org).org_delete(
-            confirmed=_optional_boolean(params.get('confirmed'), 'confirmed') or False,
-            operation_id=_optional_string_param(params.get('operationId'), 'operationId'),
-        )
+        with actors.use_org(org) as actor:
+            result = actor.org_delete(
+                confirmed=_optional_boolean(params.get('confirmed'), 'confirmed') or False,
+                operation_id=_optional_string_param(params.get('operationId'), 'operationId'),
+            )
         return _access_changed(app, "org-delete", result, org=org)
     except OrgFsError as error:
         raise _translate(error) from error
@@ -572,7 +582,8 @@ def ipc_org_network(app: Any, params: JsonObject) -> dict:
     actors = _org_actors(app) if org is not None else None
     try:
         if org is not None and actors is not None:
-            result = actors.for_org(org).org_network()
+            with actors.use_org(org) as actor:
+                result = actor.org_network()
         else:
             result = _request_service(app).network(org)
     except OrgFsError as error:
@@ -773,8 +784,9 @@ def publish_self_for_app(app: Any) -> dict:
                 errors: list[dict[str, str]] = []
                 for org in orgs:
                     try:
-                        if actors.for_org(org).org_publish_self():
-                            published.append(org)
+                        with actors.use_org(org) as actor:
+                            if actor.org_publish_self():
+                                published.append(org)
                     except OrgNetworkError as error:
                         skipped.append({"org": org, "reason": error.code})
                     except Exception as error:  # noqa: BLE001 - per-org failure must not mask others
@@ -831,7 +843,8 @@ def process_leave_requests_for_app(app: Any) -> dict:
         processed: list[dict[str, Any]] = []
         skipped: list[str] = []
         for org in service.leave_request_orgs():
-            result = actors.for_org(org).org_process_leave_requests()
+            with actors.use_org(org) as actor:
+                result = actor.org_process_leave_requests()
             processed.extend(result.get("processed", []))
             skipped.extend(result.get("skipped", []))
             for item in result.get("processed", []):
