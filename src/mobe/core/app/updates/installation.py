@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from __future__ import annotations
 from __future__ import annotations
-from mobe.kernel import FORGEJO_GIT_URL, OFFICIAL_GIT_URL
+from mobe.kernel import DEFAULT_GIT_URL as DEFAULT_GIT_URL, FORGEJO_GIT_URL, OFFICIAL_GIT_URL
 import json
 import logging
 import math
@@ -28,9 +28,6 @@ Json = dict[str, Any]
 
 
 _LOG = logging.getLogger(__name__)
-
-
-DEFAULT_GIT_URL = FORGEJO_GIT_URL
 
 
 UPGRADE_SOURCES = {"official": OFFICIAL_GIT_URL, "forgejo": FORGEJO_GIT_URL}
@@ -91,6 +88,7 @@ class Installation:
     commit: str | None
     requested_revision: str | None
     url: str | None
+    from_package_index: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,7 +140,12 @@ def installation_is_local(installation: Installation) -> bool:
 
 
 def read_installation(dist_name: str = "mobe") -> Installation:
-    """Read the installed distribution version and PEP 610 VCS origin."""
+    """Read the installed distribution's version and PEP 610 origin.
+
+    Index requirements have no direct URL. Both track installers pass a local
+    wheel path to uv, which records its file URL. Their per-user install.json
+    can outlive the tool environment and cannot identify the active install.
+    """
 
     try:
         dist = package_distribution(dist_name)
@@ -154,10 +157,11 @@ def read_installation(dist_name: str = "mobe") -> Installation:
     try:
         raw = dist.read_text("direct_url.json")
     except OSError:
-        raw = None
-    if not raw:
+        return Installation(version=version, commit=None, requested_revision=None, url=None)
+    if raw is None:
         return Installation(
-            version=version, commit=None, requested_revision=None, url=None
+            version=version, commit=None, requested_revision=None, url=None,
+            from_package_index=True,
         )
     try:
         record = json.loads(raw)

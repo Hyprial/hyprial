@@ -4,4 +4,4 @@ OFFICIAL_GIT_URL = "https://github.com/Hyprial/mobe.git"
 
 FORGEJO_GIT_URL = "ssh://git@git.internal.hyprial.com/HyprialOS/harness-bridge.git"
 
-DEFAULT_GIT_URL = FORGEJO_GIT_URL
+DEFAULT_GIT_URL = OFFICIAL_GIT_URL

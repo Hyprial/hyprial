@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from urllib.parse import urlsplit
 
-from mobe.core.app.updates import DEFAULT_GIT_URL as _DEFAULT_GIT_URL
+from mobe.core.app.updates import FORGEJO_GIT_URL as _FORGEJO_GIT_URL
 
 from mobe.core.domain.cells.kinds.agent import AgentRegistry
 from mobe.core.runtime.agent.home.environment import (
@@ -33,7 +33,7 @@ from mobe.cli.commands.common.services import get_services as _cli_get_services
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
-_FORGEJO_HOST = urlsplit(_DEFAULT_GIT_URL).hostname
+_FORGEJO_HOST = urlsplit(_FORGEJO_GIT_URL).hostname
 
 
 def test_cli_runtime_context_environment_preserves_validated_projection_mode(

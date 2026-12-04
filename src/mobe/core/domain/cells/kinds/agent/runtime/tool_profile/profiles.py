@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
-from mobe.kernel import DEFAULT_GIT_URL
+from mobe.kernel import FORGEJO_GIT_URL
 
 from .errors import AgentRuntimeError
 
@@ -27,7 +27,7 @@ _PROFILE_ID_PREFIX = "agent-git-v1-"
 
 
 def _default_git_endpoint() -> tuple[str, str]:
-    parsed = urlsplit(DEFAULT_GIT_URL)
+    parsed = urlsplit(FORGEJO_GIT_URL)
     if parsed.hostname is None:
         raise AgentRuntimeError("default Git URL must name a host")
     return parsed.hostname, urlunsplit((parsed.scheme, parsed.netloc, "/", "", ""))

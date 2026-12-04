@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from mobe.cli.commands.common.services import get_services
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+from mobe.cli.output import CliResult
 from mobe.error import codes
 from mobe.kernel import ipc_errors
 import math
@@ -18,6 +19,14 @@ from mobe.cli.commands.common.pending_restart import (
     _write_pending_restart,
 )
 from mobe.cli.commands.common.support import JsonObject, _RESTORE_FOLLOWUP_POLL_INTERVAL_SECONDS, _utc_now
+
+
+if TYPE_CHECKING:
+    from mobe.core.app.updates import Installation
+
+
+def _package_index_upgrade_hint() -> JsonObject:
+    return {"ok": True, "skipped": True, "upgraded": False, "skipReason": "uv tool upgrade mobe"}
 
 
 upgrade_app = group(
@@ -201,6 +210,7 @@ def _perform_upgrade(
     ref: str | None = None,
     restart: bool = True,
     awaiting_confirmation: bool = False,
+    installation: Installation | None = None,
 ) -> JsonObject:
     """Install one exact tag and restart an existing daemon when it changes.
 
@@ -211,9 +221,12 @@ def _perform_upgrade(
 
     from mobe.daemon import updates
 
+    if installation is None:
+        installation = updates.read_installation()
+    if installation.from_package_index:
+        return _package_index_upgrade_hint()
     services.require_initialized_mobe_home()
 
-    installation = updates.read_installation()
     if updates.installation_is_local(installation):
         # Guard 2 (spec autoupdate-isolated-home-2026-09-15): this process
         # was installed from a local path (file://, bare path, git+file,
@@ -649,13 +662,19 @@ def upgrade(
         return
     services = get_services()
 
-    def operation() -> JsonObject:
+    def operation() -> JsonObject | CliResult:
+        from mobe.core.app import updates
+
+        installation = updates.read_installation()
+        if installation.from_package_index:
+            return CliResult(_package_index_upgrade_hint(), render=lambda data: data["skipReason"])
         result = services._perform_upgrade_and_report(
             force,
             tag,
             source=source,
             ref=ref,
             restart=not no_restart,
+            installation=installation,
         )
         if not no_restart:
             result["upgradeSteps"] = _run_upgrade_steps(services)
