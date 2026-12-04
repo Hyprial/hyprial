@@ -109,16 +109,8 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: ${{ env.UV_VERSION }}
-      - name: Structural and boundary gates
-        run: |
-          set -euo pipefail
-          for gate in check_structural_limits \
-              check_network_reachability check_unbounded_waits \
-              check_windows_portability check_node_net_apis \
-              check_node_platform_idioms check_import_ratchet; do
-            echo "== ${gate}"
-            uv run --no-project --python "${PYTHON_VERSION}" python "scripts/ci/${gate}.py"
-          done
+      - name: Structural limits
+        run: uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_structural_limits.py
       - name: Module boundary gate
         env:
           MODULE_BOUNDARY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -134,6 +126,15 @@ jobs:
           fi
           uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_module_boundaries.py \
             --base-ref "${MODULE_BOUNDARY_BASE_SHA}"
+      - name: Additional static gates
+        run: |
+          set -euo pipefail
+          for gate in check_network_reachability check_unbounded_waits \
+              check_windows_portability check_node_net_apis \
+              check_node_platform_idioms check_import_ratchet; do
+            echo "== ${gate}"
+            uv run --no-project --python "${PYTHON_VERSION}" python "scripts/ci/${gate}.py"
+          done
       - name: Old product names outside the whitelist
         env:
           EVENT_NAME: ${{ github.event_name }}
