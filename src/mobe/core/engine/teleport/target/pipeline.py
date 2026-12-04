@@ -33,8 +33,7 @@ from mobe.core.engine.teleport.protocol import (
     RoutineRestore,
 )
 from mobe.core.engine.teleport.staging import StagingReceiver
-from mobe.core.engine.teleport.stream import unpack_stream
-from mobe.core.engine.teleport.target.ports import Landed, TargetHost, TargetRoutines
+from mobe.core.engine.teleport.target.ports import Landed, TargetHost, TargetRoutines, UnpackStream
 from mobe.core.engine.transfer.archive.bundle import BundleError, validate_bundle
 
 BUNDLE_DIRNAME = "bundle"
@@ -47,13 +46,18 @@ def _port_error(error: Exception, fallback: str, what: str) -> TeleportError:
 
 
 def unpack_and_verify(
-    receiver: StagingReceiver, request: ReceiveRequest
+    receiver: StagingReceiver, request: ReceiveRequest, *, unpack_stream: UnpackStream
 ) -> Path:
     operation_id = request.operation_id
     stream = receiver.finalize(operation_id, stream_sha256=request.stream_sha256)
     bundle_dir = Path(receiver.root) / operation_id / BUNDLE_DIRNAME
     try:
-        unpack_stream(stream, bundle_dir, total=receiver.persisted(operation_id))
+        unpack_stream(
+            stream,
+            bundle_dir,
+            total=receiver.persisted(operation_id),
+            invalid_stream=lambda message: TeleportError("TELEPORT_DIGEST_MISMATCH", message),
+        )
         try:
             manifest = validate_bundle(bundle_dir)
         except BundleError as error:

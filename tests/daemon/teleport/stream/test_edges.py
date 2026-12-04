@@ -17,7 +17,7 @@ import pytest
 
 from mobe.core.engine.transfer.archive.bundle import BundleError
 
-from .samples import Member, make_bundle, stream, write_tar
+from .samples import Member, make_bundle, stream, unpack_stream, write_tar
 
 
 def test_pack_refuses_existing_dest(tmp_path: Path) -> None:
@@ -64,14 +64,14 @@ def test_unpack_refuses_existing_dest(tmp_path: Path) -> None:
     dest.mkdir()
     (dest / "keep.txt").write_bytes(b"keep")
     with pytest.raises(FileExistsError):
-        stream().unpack_stream(source, dest, total=1)
+        unpack_stream(source, dest, total=1)
     assert [p.name for p in dest.iterdir()] == ["keep.txt"]
 
 
 def test_unpack_drops_special_mode_bits(tmp_path: Path) -> None:
     source = write_tar(tmp_path / "in.tar", [Member("a.sh", data=b"x", mode=0o6755)])
     dest = tmp_path / "unpacked"
-    stream().unpack_stream(source, dest, total=1)
+    unpack_stream(source, dest, total=1)
     assert stat.S_IMODE((dest / "a.sh").stat().st_mode) == 0o755
 
 
@@ -82,6 +82,6 @@ def test_unpack_rejects_member_path_through_a_file(tmp_path: Path) -> None:
     )
     dest = tmp_path / "unpacked"
     with pytest.raises(Exception) as caught:
-        stream().unpack_stream(source, dest, total=100)
+        unpack_stream(source, dest, total=100)
     assert caught.value.code == "TELEPORT_DIGEST_MISMATCH"
     assert not dest.exists()

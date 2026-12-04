@@ -15,6 +15,7 @@ from mobe.identity import PacError
 from mobe.core.domain.pac.graphs.projection import ProjectionState, fold_event
 from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore
+from tests.support.pac import load_authored_workflow
 
 
 def _strip_v18(db: sqlite3.Connection) -> None:
@@ -152,6 +153,7 @@ def test_v12_workflow_deadline_survives_and_new_graph_waits_for_request(tmp_path
         sender=NullSender(),
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     old_graph = service.start(
         yaml_text="""
@@ -241,6 +243,7 @@ nodes:
         sender=NullSender(),
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         new_graph = service.start(
