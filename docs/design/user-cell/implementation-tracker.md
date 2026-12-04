@@ -65,7 +65,20 @@
 
 在实施卡用 `--artifact` 关联 GitHub PR。记录评审注记时写 `本机复核 PASS <完整 head SHA> <证据>` 或 `cc-user-cell-review PASS <完整 head SHA> <证据>`，结论也可以是 FAIL 或 BLOCKED。网页按当前 40 位 head 匹配，换提交后显示待重审。云上检查完成后登记 `CI PASS <完整 head SHA> <运行链接>` 和「待合并」交接。每次 CI 采集标记时间；跳过、失败和缺失检查分别展示。
 
-| 实施交接 | 固定提交与证据 | 状态 |
+### 产品改名后的复验
+
+[#152](https://github.com/Hyprial/mobe/pull/152) 已于 12 月 4 日 09:54 +08 合入 `dev@084303fc`。按[分支迁移留言](https://github.com/Hyprial/mobe/pull/162#issuecomment-7398018573)，使用合入版 `scripts/rename` 在各分支重测私有清单、执行改名，再合并改名后的 dev。冲突以 dev 为准，按原切片逐文件核对功能差异、重新校验生成物。每张卡在新 head 独审、分支 CI 及提交总判定均绿后再次交接。本次截至 UC03；UC04 暂停在本机 Kanban。
+
+| 顺序 | 改名后的 PR 状态 |
+|---|---|
+| [UC01 #156](https://github.com/Hyprial/mobe/pull/156) | 正在对齐改名后的 dev。 |
+| [UC02 #157](https://github.com/Hyprial/mobe/pull/157) | 等待 UC01 的新基线。 |
+| [UC03a #160](https://github.com/Hyprial/mobe/pull/160) | 等待前片。本片提供 4 个准备文件，包括零成员 JSON、17 组输入、样本核验和 Storage 约定。 |
+| [UC03 #162](https://github.com/Hyprial/mobe/pull/162) | 等待前片。产品在本片启用 user kind 并接入永久身份、writer 与副本校验。 |
+
+### 改名前的实施记录
+
+| 实施交接 | 固定提交与证据 | 当时状态 |
 |---|---|---|
 | [UC01 · #156](https://github.com/Hyprial/mobe/pull/156) | `70f985c5`，[独审 PASS](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385493968)，[CI 第二次 gate](https://github.com/Hyprial/mobe/actions/runs/47153469132/attempts/2) | 本 PR 的 12 项通过；同一 head 上此前失败的[另一运行第 3 次通过](https://github.com/Hyprial/mobe/actions/runs/47156929116/attempts/3)，GitHub 提交总判定为 SUCCESS（26 项上下文），已恢复待合并。 |
 | [UC02 · #157](https://github.com/Hyprial/mobe/pull/157) | `05af6614`，[独审 PASS](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387082197)，[CI](https://github.com/Hyprial/mobe/actions/runs/47164761964)，[macOS 对照复测](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387070575) | 已转正式，当前提交 12/12 通过，待合并。 |
