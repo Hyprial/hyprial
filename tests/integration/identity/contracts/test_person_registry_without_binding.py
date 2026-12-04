@@ -1,7 +1,7 @@
 """The person registry after the IM binding chain is removed (R3, design #2950 8.5).
 
-An IM sender is the person who owns that IM account; hyprial keeps no record of
-whose account is whose.  What stays is the name-only registry: ``hyprial user
+An IM sender is the person who owns that IM account; mobe keeps no record of
+whose account is whose.  What stays is the name-only registry: ``mobe user
 add|show|list`` over ``identity.users.add|list``, and ``identity.whoami``.  The
 resolver, the local override store, the binding publication chain and their
 methods and commands are gone, and a home that still holds their files starts,
@@ -26,15 +26,15 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.identity import UserStore, identity_slug
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.identity import UserStore, identity_slug
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.support.runtime._owned_applications import close_application
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 OWNER = "Carol.jones@example.com"
@@ -100,7 +100,7 @@ def _seed_old_binding_files(home: Path, state: Path) -> dict[Path, str]:
                 "version": 1,
                 "owner": OWNER,
                 "identityMode": "casdoor",
-                "identityIssuer": "https://auth.hyprial.com",
+                "identityIssuer": "https://auth.hyprial.ai",
                 "identityClaims": {"properties": {"oauth_Lark_unionId": "on_owner"}},
                 "identityBinding": {
                     "user": OWNER,
@@ -125,7 +125,7 @@ def _seed_old_binding_files(home: Path, state: Path) -> dict[Path, str]:
     (state / "identity-binding-suppression.json").write_text(
         json.dumps({"all": True}), encoding="utf-8"
     )
-    users = UserStore(state / "users.sqlite3", hyprial_home=home)
+    users = UserStore(state / "users.sqlite3", mobe_home=home)
     try:
         users.add_user(kind="member", owner=OWNER, confirmed_by="operator")
     finally:
@@ -184,7 +184,7 @@ def registry_cli(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id=NODE,
-        hyprial_home=home,
+        mobe_home=home,
         owner=OWNER,
         **daemon_dependencies(),
     )
@@ -201,11 +201,11 @@ def registry_cli(
         return app.handle(method, payload, **kwargs)
 
     monkeypatch.setattr(_cli_support, "_daemon_request", dispatch)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_OWNER", OWNER)
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
-    monkeypatch.delenv("HYPRIAL_NODE_ID", raising=False)
+    monkeypatch.setenv("MOBE_OWNER", OWNER)
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
+    monkeypatch.delenv("MOBE_NODE_ID", raising=False)
     for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
         monkeypatch.delenv(name, raising=False)
     try:
@@ -296,7 +296,7 @@ def test_listing_users_on_a_fresh_home_creates_no_store(tmp_path: Path) -> None:
     home = tmp_path / "home"
     state = home / "state"
     state.mkdir(parents=True)
-    app = SimpleNamespace(state_dir=state, hyprial_home=home, owner=OWNER)
+    app = SimpleNamespace(state_dir=state, mobe_home=home, owner=OWNER)
 
     assert METHOD_REGISTRY.invoke(app, "identity.users.list", {}) == {"users": []}
     assert not (state / "users.sqlite3").exists()

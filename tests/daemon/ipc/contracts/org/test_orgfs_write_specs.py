@@ -16,9 +16,9 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.org import ORG_BINDINGS
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
+from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.kernel import ipc_errors
 
 _WRITE_METHODS = (
     "orgfs.create",
@@ -218,7 +218,7 @@ def test_every_write_accepts_the_cli_from_claim() -> None:
         params = {**_PARAMS[name], "from": "user:owner"}
         errors = list(Draft202012Validator(schema).iter_errors(params))
         assert not errors, (name, errors)
-        assert schema["properties"]["from"]["x-hyprial-http-forbidden"] is True
+        assert schema["properties"]["from"]["x-mobe-http-forbidden"] is True
 
 
 def test_every_write_accepts_the_mcp_session_envelope() -> None:
@@ -233,8 +233,8 @@ def test_every_write_accepts_the_mcp_session_envelope() -> None:
         }
         errors = list(Draft202012Validator(schema).iter_errors(params))
         assert not errors, (name, errors)
-        assert schema["properties"]["actor"]["x-hyprial-http-forbidden"] is True
-        assert schema["properties"]["sessionRef"]["x-hyprial-http-forbidden"] is True
+        assert schema["properties"]["actor"]["x-mobe-http-forbidden"] is True
+        assert schema["properties"]["sessionRef"]["x-mobe-http-forbidden"] is True
 
 
 def test_orgfs_write_exposes_create_only_for_safe_new_files() -> None:

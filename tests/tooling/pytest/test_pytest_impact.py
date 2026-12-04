@@ -11,7 +11,7 @@ GUARDS = (
     "tests/kernel/language/test_exception_handler_bindings.py",
     "tests/daemon/harnesses/actors/test_harness_restore_admission.py",
     "tests/shell/compatibility/test_unreachable_surface_retirement.py",
-    "tests/tooling/architecture/rename/test_hyprial_rename_contract.py",
+    "tests/tooling/architecture/rename/test_mobe_rename_contract.py",
     "tests/tooling/isolation/windows/test_windows_suite_harness.py",
     "tests/tooling/refactor/scanning/test_c0_scan.py",
 )
@@ -90,7 +90,7 @@ def test_pull_request_diff_requires_the_checked_out_two_parent_merge(tmp_path):
 def test_source_changes_run_the_full_suite(tmp_path):
     impact = _impact()
     root, _base, head = merge_fixture(
-        tmp_path, {"src/hyprial/example.py": "VALUE = 1\n"}
+        tmp_path, {"src/mobe/example.py": "VALUE = 1\n"}
     )
     result = impact.plan(root, event(head), "pull_request")
     assert result["mode"] == "full"
@@ -341,7 +341,7 @@ def test_non_code_and_edge_only_changes_skip_pytest(tmp_path, changed_path):
         ("gui/package.json", "tests/tooling/release/test_bundle.py"),
         ("clients/native/src/main.rs", "tests/tooling/release/shell/test_shell.py"),
         ("packaging/clients/build.sh", "tests/tooling/release/shell/test_shell.py"),
-        ("sidecar/hyprial-tailcat/main.go", "tests/tooling/ci/tailcat_wheel/test_verify.py"),
+        ("sidecar/mobe-tailcat/main.go", "tests/tooling/ci/tailcat_wheel/test_verify.py"),
         (".agents/hooks/README.md", "tests/tooling/hooks/test_hooks.py"),
     ],
 )
@@ -367,7 +367,7 @@ def test_subsystem_and_specific_doc_changes_select_targeted_tests(tmp_path, chan
 @pytest.mark.parametrize(
     "changed_path",
     [
-        "crates/hyprial-py/src/lib.rs",
+        "crates/mobe-py/src/lib.rs",
         "docs/gui/org/serve.sh",
         "docs/design/unknown.json",
         "docs/domains/squire/SKILL-template.md",

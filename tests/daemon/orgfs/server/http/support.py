@@ -3,8 +3,8 @@
 Every test talks to the REAL server: a throwaway self-signed certificate in
 tmp, the service's own TLS termination, and a fake daemon speaking the real
 version-1 newline-delimited JSON IPC protocol on a real unix socket.  Nothing
-here touches the production daemon or ``~/.hyprial`` (the suite-wide conftest
-isolates ``HYPRIAL_HOME``/``HARNESS_STATE_DIR`` per test).
+here touches the production daemon or ``~/.mobe`` (the suite-wide conftest
+isolates ``MOBE_HOME``/``HARNESS_STATE_DIR`` per test).
 
 Brief: docs/notes/orgfs-web/brief.md — HTTPS only, fail-closed identity through a
 pluggable ``PeerIdentityResolver``, fail-closed space-membership check through
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.webserver import (
+from mobe.daemon.impl.orgfs.webserver import (
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,
     PROXY_V2_IDENTITY_TLV_TYPE,
@@ -509,7 +509,7 @@ def _raw_connect(server) -> socket.socket:
 
 def _go_sidecar_header(source: str, destination: str, nodekey: str) -> bytes:
     """Byte-for-byte port of the Tailcat sidecar's PROXY v2 header
-    (sidecar/hyprial-tailcat, protocol v3): TLV 0xE0 carries the peer's
+    (sidecar/mobe-tailcat, protocol v3): TLV 0xE0 carries the peer's
     nodekey as UTF-8 text — no JSON identity, no whois."""
 
     import ipaddress as _ip

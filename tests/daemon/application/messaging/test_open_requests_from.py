@@ -17,16 +17,16 @@ from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
 
-from hyprial.daemon.impl import HarnessResult, HarnessResultStatus  # noqa: F401
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl import HarnessResult, HarnessResultStatus  # noqa: F401
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     InboxAuthorityTimeout,
     InboxAuthorityUnavailable,
 )
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.kernel import canonical_agent_uri
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _daemon_dependencies
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.kernel import canonical_agent_uri
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _daemon_dependencies
 
 NODE = "wp7-node"
 OWNER = "wp7-owner"
@@ -285,10 +285,10 @@ def test_d4_optional_lookup_failure_never_blocks_the_send(
 def test_d4_adapter_converts_sqlite_operational_error(tmp_path: Path) -> None:
     """A real unreadable authority read is translated for the reminder adapter."""
 
-    from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
         open_requests_by_sender,
     )
-    from hyprial.daemon.impl.inbox.authority.read import InboxReadProjection
+    from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
 
     projection = InboxReadProjection(tmp_path / "absent.sqlite3")
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.shell.impl.invites.casdoor import (
+from mobe.shell.impl.invites.casdoor import (
     USER_AGENT,
     CasdoorAccountClient,
     InvitePickupError,
@@ -22,14 +22,14 @@ def test_get_account_returns_the_data_object_and_sends_the_bearer() -> None:
     assert server.authorization_headers == ["Bearer token-1"]
 
 
-def test_every_call_sends_the_hyprial_user_agent() -> None:
+def test_every_call_sends_the_mobe_user_agent() -> None:
     # Cloudflare in front of auth.hyprial.com answers urllib's default
     # "Python-urllib/x" agent with 403 / error code 1010.
     with FakeCasdoor() as server:
         CasdoorAccountClient(server.url, "token-1").get_account()
 
     assert server.user_agents == [USER_AGENT]
-    assert USER_AGENT.startswith("hyprial-cli/")
+    assert USER_AGENT.startswith("mobe-cli/")
 
 
 def test_get_invites_defaults_to_empty_when_the_property_is_absent() -> None:

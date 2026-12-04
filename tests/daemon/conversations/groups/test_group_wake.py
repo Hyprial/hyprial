@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.conversations.groups import ReplyTo, wake_members
+from mobe.daemon.impl.conversations.groups import ReplyTo, wake_members
 from tests.daemon.conversations.groups.group_support import (
     OWNER,
     REVIEWER,

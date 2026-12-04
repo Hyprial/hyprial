@@ -8,7 +8,7 @@ Decisions (2026-11-03, infra-ops/release-0.5.5.3.2, brief ``publish-gui``):
   missing ``gui/package.json``; with the tree whitelisted the next failure
   would have been the git checks).  Mirroring the retired ``src/gui``
   ``stamp_snapshot`` mechanism, the snapshot step writes
-  ``gui/gui-source.json``: schema ``hyprial.gui-snapshot/v1``, the pinned
+  ``gui/gui-source.json``: schema ``mobe.gui-snapshot/v1``, the pinned
   40-hex internal commit, the publish target remote, and a sha256 for every
   file shipped under ``gui/``.
 * The stamp is written into the snapshot BEFORE the intranet and gitleaks
@@ -22,8 +22,8 @@ Decisions (2026-11-03, infra-ops/release-0.5.5.3.2, brief ``publish-gui``):
   which would trip the intranet-identifier
   gate in the snapshot and leak infrastructure naming into the wheel's
   ``release.json``, which no publish gate scans.
-* The retired ``src/gui`` stamp (``hyprial.gui-source/v1`` at
-  ``src/hyprial/gui-source.json``) also recorded the commit timestamp and
+* The retired ``src/gui`` stamp (``mobe.gui-source/v1`` at
+  ``src/mobe/gui-source.json``) also recorded the commit timestamp and
   executable bits; no current consumer reads either, so this schema keeps
   only what ``gui_build_hook`` validates and uses.
 * The wheel build re-verifies every stamped hash against the on-disk tree
@@ -42,7 +42,7 @@ import json
 from pathlib import Path
 import re
 
-STAMP_SCHEMA = "hyprial.gui-snapshot/v1"
+STAMP_SCHEMA = "mobe.gui-snapshot/v1"
 STAMP_RELATIVE_PATH = "gui/gui-source.json"
 STAMP_FILE_NAME = "gui-source.json"
 GUI_DIR_NAME = "gui"

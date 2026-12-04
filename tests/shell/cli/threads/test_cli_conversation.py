@@ -1,4 +1,4 @@
-"""Phase B CLI: ``hyprial message conversation list`` over ``conversations.list``.
+"""Phase B CLI: ``mobe message conversation list`` over ``conversations.list``.
 
 ``--limit`` and ``--cursor`` page the daemon's keyset list unchanged; ``--thread``
 is removed.
@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from hyprial.identity import WorkerSessionBinding
+from mobe.identity import WorkerSessionBinding
 from tests.shell.cli.threads.support import (
     ALICE,
     BOB,
@@ -100,7 +100,7 @@ def test_an_empty_list_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_a_daemon_refusal_keeps_its_code(monkeypatch: pytest.MonkeyPatch) -> None:
-    from hyprial.shell.impl.cli.commands.common.support import CliError
+    from mobe.shell.impl.cli.commands.common.support import CliError
 
     def refuse(_params: dict) -> dict:
         raise CliError("SENDER_NOT_AUTHENTICATED", "no session", {"claimedIdentity": ALICE})

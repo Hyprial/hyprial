@@ -82,10 +82,10 @@ async function runCreateUnknownBrowser(handoffPath, launchUrl, origin, proxy, un
 
 test('actual CLI real-daemon G6 drops one IPC response without retry', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli g6', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli g6', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-cli-g6-', async (root) => {
+  await withRoot('mobe-gui-cli-g6-', async (root) => {
     let daemon = null;
     let gui = null;
     try {

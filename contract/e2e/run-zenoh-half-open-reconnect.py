@@ -28,17 +28,17 @@ import sys
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, short_temp_root
+from _daemon_runner import IsolatedDaemon, mobe_executable, short_temp_root
 
 LEASE_MS = 6_000
 DISCONNECT_DEADLINE_SECONDS = LEASE_MS / 1_000 + 4
 RECONNECT_DEADLINE_SECONDS = 25.0
 TUNING_ENVIRONMENT = (
-    "HYPRIAL_ZENOH_LEASE_MS",
-    "HYPRIAL_ZENOH_KEEP_ALIVE",
-    "HYPRIAL_ZENOH_CONNECT_RETRY_INITIAL_MS",
-    "HYPRIAL_ZENOH_CONNECT_RETRY_MAX_MS",
-    "HYPRIAL_ZENOH_CONNECT_RETRY_MULTIPLIER",
+    "MOBE_ZENOH_LEASE_MS",
+    "MOBE_ZENOH_KEEP_ALIVE",
+    "MOBE_ZENOH_CONNECT_RETRY_INITIAL_MS",
+    "MOBE_ZENOH_CONNECT_RETRY_MAX_MS",
+    "MOBE_ZENOH_CONNECT_RETRY_MULTIPLIER",
 )
 
 
@@ -236,7 +236,7 @@ def _cleanup_daemon(daemon: IsolatedDaemon) -> None:
 
 
 def main() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     # Keep the future upstream port reserved while the proxy binds its own
     # ephemeral port.  Otherwise macOS can immediately reuse the just-closed
     # upstream port for the proxy and make the listener fail at startup.

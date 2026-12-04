@@ -94,8 +94,8 @@ class Rig:
     """A local bare `origin` + a work clone, so `git fetch origin` works offline."""
 
     def __init__(self, root: Path):
-        # named harness-bridge.git: devcheck asserts origin matches the repo NAME
-        self.origin = root / "harness-bridge.git"
+        # named mobe.git: devcheck asserts origin matches the repo NAME
+        self.origin = root / "mobe.git"
         self.work = root / "work"
         self.origin.mkdir()
         git("init", "--bare", "-q", ".", cwd=self.origin)
@@ -162,7 +162,7 @@ esac
 
 DOCKER_STUB = """set -u
 case "$1" in
-  ps) printf '%s\\n' 'hyprial-forgejo-forgejo-1' 'hyprial-forgejo-postgres-1';;
+  ps) printf '%s\\n' 'mobe-forgejo-forgejo-1' 'mobe-forgejo-postgres-1';;
   inspect)
     if [ "${2:-}" = "-f" ]; then printf '2026-09-19T00:00:00Z\\n'; else exit 0; fi;;
   exec)
@@ -317,7 +317,7 @@ def test_devcheck_container_missing_is_loud(rig, tmp_path):
     env = {"DOCKER": str(bin_dir / "docker"), "PATH": f"{bin_dir}:{os.environ['PATH']}"}
     r = run_script("devcheck.sh", "1", env=env, cwd=rig.work)
     assert r.returncode == 3
-    assert "FORGEJO_CONTAINER" in r.stderr or "hyprial-forgejo-forgejo-1" in r.stderr
+    assert "FORGEJO_CONTAINER" in r.stderr or "mobe-forgejo-forgejo-1" in r.stderr
 
 
 # ── devcheck end-to-end on stubs: READY path, ⑤ outdir, red path, ③ at use ──

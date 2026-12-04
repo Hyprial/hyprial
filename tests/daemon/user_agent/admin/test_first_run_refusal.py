@@ -16,24 +16,24 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.first_run.selection import (
+from mobe.daemon.impl.application.onboarding.first_run.selection import (
     agent_selection_reader,
 )
-from hyprial.daemon.impl.application.onboarding.first_run.service import (
+from mobe.daemon.impl.application.onboarding.first_run.service import (
     FirstRunAttemptService,
     FirstRunAuthorityError,
 )
-from hyprial.daemon.impl.onboarding.first_run import (
+from mobe.daemon.impl.onboarding.first_run import (
     FIRST_RUN_CONFIGURATION_CHANGED,
     FirstRunStore,
 )
-from hyprial.daemon.impl.onboarding.first_run_attempt import FILENAME, FirstRunAttemptStore
-from hyprial.daemon.impl.user_agent import (
+from mobe.daemon.impl.onboarding.first_run_attempt import FILENAME, FirstRunAttemptStore
+from mobe.daemon.impl.user_agent import (
     USER_AGENT_NAME,
     local_user_agent,
     run_user_agent_ensure,
 )
-from hyprial.identity import OnboardingSubject, SecretResolver, SecretSource
+from mobe.identity import OnboardingSubject, SecretResolver, SecretSource
 from tests.identity.agents.registry.entity.support import (
     NODE,
     OWNER,
@@ -57,7 +57,7 @@ def _service(tmp_path: Path):  # type: ignore[no-untyped-def]
     assert agent is not None and not registry.get(agent.uri).preferred_harness
     root = tmp_path / "onboarding"
     service = FirstRunAttemptService(
-        home=app.hyprial_home,
+        home=app.mobe_home,
         onboarding_root=root,
         attempts=FirstRunAttemptStore(root),
         receipts=FirstRunStore(root),
@@ -100,7 +100,7 @@ def test_an_ordinary_agent_with_a_harness_and_one_key_begins(tmp_path: Path) -> 
     plain = registry.create(
         "first-run", preferred_harness="pi", provider="deepseek", model="deepseek-flash"
     )
-    SecretResolver(app.hyprial_home, registry).write_user_provider("deepseek", {"apiKey": "k"})
+    SecretResolver(app.mobe_home, registry).write_user_provider("deepseek", {"apiKey": "k"})
     registry.grant_secret(
         plain.actor,
         grant_id="model-deepseek",

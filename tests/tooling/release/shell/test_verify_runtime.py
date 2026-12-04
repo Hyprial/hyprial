@@ -35,7 +35,7 @@ from pathlib import Path
 here = Path(sys.argv[0]).resolve().parent
 mode = (here / "mode").read_text().strip() if (here / "mode").exists() else "ok"
 args = sys.argv[1:]
-assert args[:3] == ["-I", "-m", "hyprial.cli"], args
+assert args[:3] == ["-I", "-m", "mobe.cli"], args
 command = args[3:]
 if command == ["version", "--json"]:
     if mode == "hang-version":
@@ -43,8 +43,8 @@ if command == ["version", "--json"]:
     print(json.dumps({"ok": True, "packageVersion": "VERSION"}))
     raise SystemExit(0)
 assert command == ["gui", "--no-open", "--json", "--port", "0", "--stdin-stop"], command
-assert os.environ["HYPRIAL_NETWORK_ISOLATED"] == "1"
-assert os.environ["HYPRIAL_HOME"].startswith(os.environ["VERIFY_ROOT_HINT"])
+assert os.environ["MOBE_NETWORK_ISOLATED"] == "1"
+assert os.environ["MOBE_HOME"].startswith(os.environ["VERIFY_ROOT_HINT"])
 if mode == "stray-version2":
     import subprocess
     stray = subprocess.Popen(["/bin/sleep", "60"], start_new_session=True)
@@ -85,7 +85,7 @@ def _runtime(tmp_path: Path, mode: str = "ok") -> Path:
     interpreter.chmod(0o755)
     (runtime / "bin" / "mode").write_text(mode, encoding="utf-8")
     lock = stage.load_lock(LOCK)
-    facts = {"file": f"hyprial-{VERSION}-py3-none-any.whl", "version": VERSION, "sha256": "0" * 64, "sourceCommit": "c" * 40}
+    facts = {"file": f"mobe-{VERSION}-py3-none-any.whl", "version": VERSION, "sha256": "0" * 64, "sourceCommit": "c" * 40}
     manifest = stage.build_manifest(runtime, lock, "aarch64-apple-darwin", facts)
     (runtime / "runtime-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return runtime
@@ -145,21 +145,21 @@ def test_tampered_or_linked_runtime_fails_before_running(tmp_path: Path, parent:
     assert code == 1 and line.startswith("FAIL manifest") and "symlink" in line, line
 
 
-def test_isolated_environment_drops_the_callers_hyprial_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_isolated_environment_drops_the_callers_mobe_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     verify = load("verify_runtime")
-    monkeypatch.setenv("HYPRIAL_HOME", "/real/home")
+    monkeypatch.setenv("MOBE_HOME", "/real/home")
     monkeypatch.setenv("HARNESS_STATE_DIR", "/real/state")
     monkeypatch.setenv("PYTHONPATH", "/somewhere")
     env = verify.isolated_environment(tmp_path)
-    assert env["HYPRIAL_HOME"] == str(tmp_path / "h")
+    assert env["MOBE_HOME"] == str(tmp_path / "h")
     assert env["HARNESS_STATE_DIR"] == str(tmp_path / "s")
     assert env["HOME"] == str(tmp_path / "u")
     for key, value in {
-        "HYPRIAL_NETWORK_ISOLATED": "1", "HYPRIAL_USAGE_DISABLE": "1", "HYPRIAL_PEER_DISCOVERY": "0",
-        "HYPRIAL_ZENOH_LISTEN": "", "HYPRIAL_ZENOH_CONNECT": "",
+        "MOBE_NETWORK_ISOLATED": "1", "MOBE_USAGE_DISABLE": "1", "MOBE_PEER_DISCOVERY": "0",
+        "MOBE_ZENOH_LISTEN": "", "MOBE_ZENOH_CONNECT": "",
     }.items():
         assert env[key] == value, key
-    assert env["HYPRIAL_NODE_ID"].startswith("verify-runtime-")
+    assert env["MOBE_NODE_ID"].startswith("verify-runtime-")
     assert "PYTHONPATH" not in env
     assert "127.0.0.1" in env["NO_PROXY"]
     assert stat.S_IMODE((tmp_path / "h").stat().st_mode) == 0o700
@@ -177,7 +177,7 @@ def test_carriers_finds_a_process_on_the_root(tmp_path: Path) -> None:
     verify = load("verify_runtime")
     root = tmp_path / "root"
     (root / "u").mkdir(parents=True)
-    child = subprocess.Popen(["/bin/sleep", "30"], cwd=root / "u", env={"PATH": "/usr/bin:/bin", "HYPRIAL_HOME": str(root / "h")})
+    child = subprocess.Popen(["/bin/sleep", "30"], cwd=root / "u", env={"PATH": "/usr/bin:/bin", "MOBE_HOME": str(root / "h")})
     try:
         deadline = time.monotonic() + 5
         while child.pid not in verify.carriers(root) and time.monotonic() < deadline:

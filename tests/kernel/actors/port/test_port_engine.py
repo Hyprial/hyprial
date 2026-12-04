@@ -20,8 +20,8 @@ from collections.abc import Callable
 
 import pytest
 
-import hyprial.kernel.impl.actor_runtime.port.host as port_host
-from hyprial.kernel.impl.actor_runtime import (
+import mobe.kernel.impl.actor_runtime.port.host as port_host
+from mobe.kernel.impl.actor_runtime import (
     ActorAdmissionError,
     ActorEvent,
     ActorEventKind,
@@ -34,8 +34,8 @@ from hyprial.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted, EffectRequest
-from hyprial.kernel.impl.actor_runtime.port import (
+from mobe.kernel.impl.actor_runtime.effects import EffectCompleted, EffectRequest
+from mobe.kernel.impl.actor_runtime.port import (
     ActorCell,
     ActorEngine,
     ActorEngineConfig,
@@ -192,7 +192,7 @@ def test_actor_spec_event_sink_routes_spec_then_engine() -> None:
 def test_command_completed_logging_gate_toggles_without_leaking_from_spec_sink(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    logger = logging.getLogger("hyprial.actor_runtime")
+    logger = logging.getLogger("mobe.actor_runtime")
     previous_level = logger.level
     logger.setLevel(logging.WARNING)
     caplog.handler.setLevel(logging.NOTSET)
@@ -275,7 +275,7 @@ def test_restart_orders_publication_before_generation_completion() -> None:
 def test_nonsteady_events_reach_custom_sink_when_info_is_disabled(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    logger = logging.getLogger("hyprial.actor_runtime")
+    logger = logging.getLogger("mobe.actor_runtime")
     previous_level = logger.level
     logger.setLevel(logging.WARNING)
     events: list[ActorEvent] = []
@@ -548,7 +548,7 @@ def test_ask_returns_identity_timeout_admission_expected_and_failure() -> None:
 
 
 def test_actor_cell_ask_on_a_worker_pool_is_closed() -> None:
-    from hyprial.kernel.impl.actor_runtime.port import ActorPoolSpec
+    from mobe.kernel.impl.actor_runtime.port import ActorPoolSpec
 
     host = create_actor_host(_config())
     pool = host.spawn_pool(

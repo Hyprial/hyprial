@@ -8,12 +8,12 @@ export function isStaticFavicon(request, origin) {
 
 /** Explicit CI override, installed system Chrome, then Playwright's Chromium. */
 export function browserExecutable() {
-  const configured = process.env.HYPRIAL_BROWSER_EXECUTABLE;
+  const configured = process.env.MOBE_BROWSER_EXECUTABLE;
   const candidates = configured ? [configured] : [
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     chromium.executablePath(),
   ];
   const found = candidates.find(path => existsSync(path));
-  if (!found) throw new Error('Install Chromium or set HYPRIAL_BROWSER_EXECUTABLE to an installed browser');
+  if (!found) throw new Error('Install Chromium or set MOBE_BROWSER_EXECUTABLE to an installed browser');
   return found;
 }

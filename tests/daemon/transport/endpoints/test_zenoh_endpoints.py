@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import _zenoh_endpoints
-from hyprial.daemon.impl.desired_state import DesiredStateStore, ZenohEndpoints
+from mobe.daemon.impl.application import _zenoh_endpoints
+from mobe.daemon.impl.desired_state import DesiredStateStore, ZenohEndpoints
 
 
 def test_merge_prefers_environment_overrides_per_side() -> None:

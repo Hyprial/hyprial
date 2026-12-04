@@ -9,31 +9,31 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import ActorState, AdmissionResult
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.composition import (
+from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.composition import (
     CorrelatedDomainEvents,
     DomainCommandError,
     HarnessPortClient,
 )
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from hyprial.daemon.impl.processes.process_owner import ProcessOwner
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
+from mobe.daemon.impl.processes.process_owner import ProcessOwner
+from mobe.daemon.impl.harnesses.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessSessionRefsReconciled,
     RefreshHarnessProjectionsCommand,
     RemoveHarnessCommand,
 )
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
 from tests.support.gates.session_ref_authority_gate import session_ref_store_writers
 
 
-SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/hyprial'
+SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/mobe'
 ACTOR_SOURCE = SOURCE_ROOT / "daemon/impl/harnesses/actor/behaviors/reconcile.py"
 STATE_SOURCE = SOURCE_ROOT / "daemon/impl/state_persistence/ports.py"
 EXPECTED_WRITER = (

@@ -20,7 +20,7 @@ import pytest
 
 PROVIDER = Path(__file__).resolve().parents[4] / "contract/e2e/_fake_provider.py"
 MESSAGE_ID = "54f581f7-a131-5b3b-bf02-1139753f950c"
-REPLY_TOOL = "mcp__harness-bridge__harness_reply"
+REPLY_TOOL = "mcp__mobe__harness_reply"
 
 
 @pytest.fixture

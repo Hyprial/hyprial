@@ -428,10 +428,10 @@ async function runOrgCreateBrowser(
 
 test('isolated daemon local organization creation preserves nullable publication and lists its member', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('local-org-members', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('local-org-members', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-local-org-members-', async (root) => {
+  await withRoot('mobe-gui-local-org-members-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;
@@ -504,15 +504,15 @@ test('isolated daemon local organization creation preserves nullable publication
 
 test('actual CLI org.create reaches the shared client for both drivers without a fake success', { timeout: 420_000 }, async () => {
   const evidence = [];
-  const requestedDrivers = process.env.HYPRIAL_ORG_CREATE_DRIVERS?.split(',').filter(Boolean);
+  const requestedDrivers = process.env.MOBE_ORG_CREATE_DRIVERS?.split(',').filter(Boolean);
   const drivers = [];
   for (const driver of ['contract-mock', 'daemon']) {
     if (!driverEnabled(driver)) {
-      recordNotRun(`org-create ${driver}`, 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+      recordNotRun(`org-create ${driver}`, 'filtered by MOBE_ACCEPTANCE_DRIVERS');
       continue;
     }
     if (requestedDrivers !== undefined && !requestedDrivers.includes(driver)) {
-      recordNotRun(`org-create ${driver}`, 'filtered by HYPRIAL_ORG_CREATE_DRIVERS');
+      recordNotRun(`org-create ${driver}`, 'filtered by MOBE_ORG_CREATE_DRIVERS');
       continue;
     }
     if (driver === 'contract-mock') {
@@ -526,7 +526,7 @@ test('actual CLI org.create reaches the shared client for both drivers without a
   }
   if (drivers.length === 0) return;
   for (const driver of drivers) {
-    await withRoot(`hyprial-gui-org-create-${driver}-`, async (root) => {
+    await withRoot(`mobe-gui-org-create-${driver}-`, async (root) => {
       let daemon = null;
       let gui = null;
       try {
@@ -535,7 +535,7 @@ test('actual CLI org.create reaches the shared client for both drivers without a
         if (driver === 'daemon') {
           daemon = await startRealDaemon(root);
         }
-        const mode = process.env.HYPRIAL_ORG_CREATE_MODE === 'normal' ? 'normal' : 'dev';
+        const mode = process.env.MOBE_ORG_CREATE_MODE === 'normal' ? 'normal' : 'dev';
         gui = await startActualGui({ root, driver, scenario: 'empty', mode });
         const result = await runOrgCreateBrowser(
           gui.handoffPath, gui.launchUrl, gui.origin, gui.secrets, driver, expectSuccess,

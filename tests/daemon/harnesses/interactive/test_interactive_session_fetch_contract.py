@@ -16,20 +16,20 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
-from hyprial.kernel import SESSION_CARRIER_SOURCES, session_fetch_params
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.kernel import SESSION_CARRIER_SOURCES, session_fetch_params
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
     RetryPolicy,
 )
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 
@@ -210,7 +210,7 @@ def test_ack_retires_sender_outbox_for_every_carrier(
 
 @pytest.mark.anyio
 @pytest.mark.parametrize("source", sorted(SESSION_CARRIER_SOURCES))
-@pytest.mark.parametrize("consume_via", ("harness_reply", "harness_ack", "hyprial_ack"))
+@pytest.mark.parametrize("consume_via", ("harness_reply", "harness_ack", "mobe_ack"))
 async def test_completion_mode_never_changes_sender_outbox_retirement(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

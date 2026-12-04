@@ -59,7 +59,7 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(decision["reason"], "gui-tree-python-rules-only")
 
     def test_product_and_tests_are_writable(self):
-        for rel in ("src/hyprial/cli.py", 'tests/shell/gui/lifecycle/test_gui_apps.py', "scripts/ci/step.sh"):
+        for rel in ("src/mobe/cli.py", 'tests/shell/gui/lifecycle/test_gui_apps.py', "scripts/ci/step.sh"):
             decision = classify_path(rel, default_policy())
             self.assertTrue(decision["writable"], rel)
 
@@ -68,11 +68,11 @@ class ClassifyTests(unittest.TestCase):
         # writable scopes (e.g. un-freeze one file); WORM/GUI floors and
         # read_only_extra denies are absolute
         policy = ScopePolicy(
-            writable_extra=("src/hyprial/gated.py",),
-            read_only_extra=("src/hyprial/frozen.py",),
+            writable_extra=("src/mobe/gated.py",),
+            read_only_extra=("src/mobe/frozen.py",),
         )
-        self.assertFalse(classify_path("src/hyprial/frozen.py", policy)["writable"])
-        self.assertTrue(classify_path("src/hyprial/gated.py", policy)["writable"])
+        self.assertFalse(classify_path("src/mobe/frozen.py", policy)["writable"])
+        self.assertTrue(classify_path("src/mobe/gated.py", policy)["writable"])
         self.assertFalse(classify_path("docs/notes/generated/interop.py", policy)["writable"])
 
     def test_vendored_and_unknown_trees_denied_and_reported(self):
@@ -90,16 +90,16 @@ class ImportEngineScopeTests(RepoFixture):
 
     def test_worm_python_file_never_rewritten(self):
         # first-fail: the default engine walk rewrote WORM content
-        self.write("src/hyprial/daemon/core.py", "class Pump:\n    pass\n")
-        self.write("docs/notes/example.py", "from hyprial.daemon.impl.core import Pump\n\nx = Pump\n")
-        self.write("src/hyprial/agents/w.py", "from hyprial.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("src/mobe/daemon/core.py", "class Pump:\n    pass\n")
+        self.write("docs/notes/example.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
         before = (self.root / "docs/notes/example.py").read_bytes()
         ws, ctx = self.build_workspace()
         outcome = imports.apply_rule(
             symbol_rule(
-                old_module="hyprial.daemon.impl.core",
+                old_module="mobe.daemon.impl.core",
                 old_symbol="Pump",
-                new_module="hyprial.kernel.contracts",
+                new_module="mobe.kernel.contracts",
                 new_symbol="Pump",
             ),
             ctx,
@@ -111,16 +111,16 @@ class ImportEngineScopeTests(RepoFixture):
         self.assertIn("docs/notes/example.py", excluded)
 
     def test_gui_python_never_rewritten(self):
-        self.write("src/hyprial/daemon/core.py", "class Pump:\n    pass\n")
-        self.write("src/gui/integration/pac-service.py", "from hyprial.daemon.impl.core import Pump\n\nx = Pump\n")
-        self.write("src/hyprial/agents/w.py", "from hyprial.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("src/mobe/daemon/core.py", "class Pump:\n    pass\n")
+        self.write("src/gui/integration/pac-service.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
         before = (self.root / "src/gui/integration/pac-service.py").read_bytes()
         ws, ctx = self.build_workspace()
         outcome = imports.apply_rule(
             symbol_rule(
-                old_module="hyprial.daemon.impl.core",
+                old_module="mobe.daemon.impl.core",
                 old_symbol="Pump",
-                new_module="hyprial.kernel.contracts",
+                new_module="mobe.kernel.contracts",
                 new_symbol="Pump",
             ),
             ctx,
@@ -133,15 +133,15 @@ class ImportEngineScopeTests(RepoFixture):
     def test_expected_matches_counts_only_in_scope_sites(self):
         # a WORM copy of the import does not satisfy expected_matches and does
         # not inflate the count: in-scope sites are the honest basis
-        self.write("src/hyprial/agents/w.py", "from hyprial.daemon.impl.core import Pump\n\nx = Pump\n")
-        self.write("docs/notes/copy.py", "from hyprial.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("src/mobe/agents/w.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("docs/notes/copy.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
         ws, ctx = self.build_workspace()
         outcome = imports.apply_rule(
             symbol_rule(
                 expected_matches=1,
-                old_module="hyprial.daemon.impl.core",
+                old_module="mobe.daemon.impl.core",
                 old_symbol="Pump",
-                new_module="hyprial.kernel.contracts",
+                new_module="mobe.kernel.contracts",
                 new_symbol="Pump",
             ),
             ctx,
@@ -153,9 +153,9 @@ class ImportEngineScopeTests(RepoFixture):
         ws, ctx = self.build_workspace()
         outcome = imports.apply_rule(
             symbol_rule(
-                old_module="hyprial.kernel",
+                old_module="mobe.kernel",
                 old_symbol="X",
-                new_module="hyprial.daemon.impl.core",
+                new_module="mobe.daemon.impl.core",
                 new_symbol="X",
             ),
             ctx,
@@ -168,12 +168,12 @@ class ImportEngineScopeTests(RepoFixture):
         from scripts.refactor.transforms.scope_policy import scope_report
 
         report = scope_report(default_policy(), [
-            "src/hyprial/cli.py",
+            "src/mobe/cli.py",
             "docs/notes/example.py",
             "src/gui/integration/pac-service.py",
             "vendor/x.py",
         ])
-        self.assertEqual(report["writable"], ["src/hyprial/cli.py"])
+        self.assertEqual(report["writable"], ["src/mobe/cli.py"])
         self.assertEqual(
             [row["path"] for row in report["read_only"]],
             ["docs/notes/example.py", "src/gui/integration/pac-service.py", "vendor/x.py"],

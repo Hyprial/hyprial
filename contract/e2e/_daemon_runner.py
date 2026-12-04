@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 from uuid import uuid4
 
-from hyprial.kernel import ipc_errors
-from hyprial.kernel import TEARDOWN_BUDGETED_SECONDS
+from mobe.kernel import ipc_errors
+from mobe.kernel import TEARDOWN_BUDGETED_SECONDS
 
 ROOT = Path(__file__).resolve().parents[2]
 _TEST_HELPERS = str(ROOT)
@@ -49,12 +49,12 @@ from contract.e2e._runner_shared.probe_support import (  # noqa: E402
     teardown_guard as teardown_guard,
 )
 
-from contract.e2e._hyprial_resolution import (  # noqa: E402 - ROOT bootstrap above; see that module.
-    HYPRIALResolution as HYPRIALResolution,
+from contract.e2e._mobe_resolution import (  # noqa: E402 - ROOT bootstrap above; see that module.
+    MOBEResolution as MOBEResolution,
     assert_tree_matches_declared_sha as assert_tree_matches_declared_sha,
-    hyprial_executable as hyprial_executable,
+    mobe_executable as mobe_executable,
     record_resolution as record_resolution,
-    resolve_hyprial as resolve_hyprial,
+    resolve_mobe as resolve_mobe,
 )
 
 # PR #332 F4②: the transient judgment lives in the shared registry
@@ -69,10 +69,10 @@ from contract.e2e._hyprial_resolution import (  # noqa: E402 - ROOT bootstrap ab
 
 
 def launch_result_is_ready(result: dict[str, Any]) -> bool:
-    """Does an ``hyprial init`` answer report a running daemon?
+    """Does an ``mobe init`` answer report a running daemon?
 
     The third reader of ``DaemonLaunchResult``
-    (src/hyprial/contracts/daemon_launch.py, PR #332 F2): init's ``--json``
+    (src/mobe/contracts/daemon_launch.py, PR #332 F2): init's ``--json``
     output is that type's ``to_payload()`` — the daemon's ping payload
     spread flat (``running``/``pid``/``phase`` at the top level), not the
     nested ps-shaped ``daemon`` object.  The nested read stays for one
@@ -115,19 +115,19 @@ def transient_cli_error(
 # --------------------------------------------------------------------------- #
 # Ambient worker-environment stripping (shared convention, 2026-08-19)
 # --------------------------------------------------------------------------- #
-# Any probe that spawns isolated daemons or harness TUIs from INSIDE a hyprial
-# worker process inherits that worker's own identity: HYPRIAL_WORKER_* signs the
-# probe's daemon IPC as the worker, HYPRIAL_HOME / HARNESS_STATE_DIR /
+# Any probe that spawns isolated daemons or harness TUIs from INSIDE a mobe
+# worker process inherits that worker's own identity: MOBE_WORKER_* signs the
+# probe's daemon IPC as the worker, MOBE_HOME / HARNESS_STATE_DIR /
 # HARNESS_SOCKET_PATH pin the PRODUCTION daemon's socket, and PI_* session
 # variables leak a parent pi session into a child pi.  Every disposable
 # daemon environment and every TUI env line must strip these keys before
 # adding its own roots -- the pi attach leg hit this for real.
 STRIP_ENV_KEYS = (
-    "HYPRIAL_WORKER_ACTOR",
-    "HYPRIAL_WORKER_SESSION_REF",
-    "HYPRIAL_WORKER_SESSION_REF_FILE",
-    "HYPRIAL_MANAGED_WORKER",
-    "HYPRIAL_AGENT_SESSION",
+    "MOBE_WORKER_ACTOR",
+    "MOBE_WORKER_SESSION_REF",
+    "MOBE_WORKER_SESSION_REF_FILE",
+    "MOBE_MANAGED_WORKER",
+    "MOBE_AGENT_SESSION",
     "HARNESS_SOCKET_PATH",
     "PI_SESSION_ID",
     "PI_SESSION_FILE",
@@ -172,7 +172,7 @@ def desired_state_document(root: Path) -> dict[str, Any]:
     renders the same document shape on both, so the assertions stay exactly
     as written and no runner learns a storage's file name.
     """
-    from hyprial.daemon import DesiredStateStore
+    from mobe.daemon import DesiredStateStore
 
     return DesiredStateStore(root / "state" / "desired-state.json").load().to_json()
 
@@ -187,16 +187,16 @@ def desired_state_document(root: Path) -> dict[str, Any]:
 
 
 
-ALLOW_UNISOLATED_ENV = "HYPRIAL_E2E_ALLOW_UNISOLATED_DAEMON"
+ALLOW_UNISOLATED_ENV = "MOBE_E2E_ALLOW_UNISOLATED_DAEMON"
 #: Every variable that lets a scenario bypass an isolation refusal.  The gate
 #: strips all of them from what it passes to scenarios, and a test fails if a
-#: scenario reads an HYPRIAL_E2E_ALLOW_* name that is not registered here --
+#: scenario reads an MOBE_E2E_ALLOW_* name that is not registered here --
 #: so adding a bypass without closing it on the gate path turns red.
 BYPASS_ENVIRONMENT = frozenset({ALLOW_UNISOLATED_ENV})
 
 #: Production Feishu bots.  A gateway or credential under one of these names
 #: refuses start() in every case: declared scenario, fake worker, or neither.
-PRODUCTION_FEISHU_APPS = ("hq-adjutant-feishu", "hyprial-kanban", "mac-studio-feishu")
+PRODUCTION_FEISHU_APPS = ("hq-adjutant-feishu", "mobe-kanban", "mac-studio-feishu")
 
 #: The ONLY scenarios that load Feishu gateways at boot on purpose, each with
 #: the named test Apps (by appId) it may load.  This is the single source:
@@ -221,7 +221,7 @@ def production_daemon_alive(home: Path | None = None) -> bool:
     """Whether a live production daemon answers on this machine.
 
     The login user's real home (from the password database, not $HOME, which
-    scenarios redirect) + ``.hyprial/state/daemon.sock``: a connectable socket
+    scenarios redirect) + ``.mobe/state/daemon.sock``: a connectable socket
     means this machine is a production node on the mesh.
     """
 
@@ -229,7 +229,7 @@ def production_daemon_alive(home: Path | None = None) -> bool:
     import socket as _socket
 
     base = home if home is not None else Path(pwd.getpwuid(os.getuid()).pw_dir)
-    path = base / ".hyprial" / "state" / "daemon.sock"
+    path = base / ".mobe" / "state" / "daemon.sock"
     if not path.exists():
         return False
     probe = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
@@ -255,20 +255,20 @@ def e2e_test_node_problems(environment: dict[str, str]) -> list[str]:
 
     A test node is identified by what the daemon will actually run as, read
     from the launch dict itself -- never by a switch variable:
-    HYPRIAL_NODE_ID full-matches E2E_TEST_NODE_ID, HYPRIAL_OWNER is exactly
+    MOBE_NODE_ID full-matches E2E_TEST_NODE_ID, MOBE_OWNER is exactly
     "e2e" (a daemon under the real user's identity is not a test node, only a
-    renamed one), and HYPRIAL_ZENOH_LISTEN is a loopback endpoint so it never
+    renamed one), and MOBE_ZENOH_LISTEN is a loopback endpoint so it never
     binds the production daemon's tailnet address on the same machine.
     """
 
     problems = []
-    node_id = environment.get("HYPRIAL_NODE_ID", "")
+    node_id = environment.get("MOBE_NODE_ID", "")
     if not E2E_TEST_NODE_ID.fullmatch(node_id):
-        problems.append(f"HYPRIAL_NODE_ID {node_id!r} is not e2e-<name>")
-    if environment.get("HYPRIAL_OWNER") != E2E_TEST_OWNER:
-        problems.append(f"HYPRIAL_OWNER is not exactly {E2E_TEST_OWNER!r}")
-    if not _LOOPBACK_LISTEN.fullmatch(environment.get("HYPRIAL_ZENOH_LISTEN", "")):
-        problems.append("HYPRIAL_ZENOH_LISTEN is not tcp/127.0.0.1:<port>")
+        problems.append(f"MOBE_NODE_ID {node_id!r} is not e2e-<name>")
+    if environment.get("MOBE_OWNER") != E2E_TEST_OWNER:
+        problems.append(f"MOBE_OWNER is not exactly {E2E_TEST_OWNER!r}")
+    if not _LOOPBACK_LISTEN.fullmatch(environment.get("MOBE_ZENOH_LISTEN", "")):
+        problems.append("MOBE_ZENOH_LISTEN is not tcp/127.0.0.1:<port>")
     return problems
 
 
@@ -278,7 +278,7 @@ def refuse_unisolatable_daemon(
     """Exit code 3 when a scenario that cannot isolate its daemon must not run.
 
     E2E-005/E2E-010 start released builds that predate
-    HYPRIAL_NETWORK_ISOLATED.  A daemon launched from ``environment`` as an
+    MOBE_NETWORK_ISOLATED.  A daemon launched from ``environment`` as an
     e2e test node (e2e_test_node_problems) runs, on any machine.  Otherwise it
     runs only with the explicit override AND on a machine with no live
     production daemon -- a condition no environment variable can satisfy.
@@ -287,7 +287,7 @@ def refuse_unisolatable_daemon(
     if not e2e_test_node_problems(environment):
         print(
             f"RESULT NOTE {name}: unisolated test node "
-            f"{environment['HYPRIAL_NODE_ID']} (owner {E2E_TEST_OWNER}, loopback listen)",
+            f"{environment['MOBE_NODE_ID']} (owner {E2E_TEST_OWNER}, loopback listen)",
             file=sys.stderr,
         )
         return None
@@ -299,7 +299,7 @@ def refuse_unisolatable_daemon(
         return None
     print(
         f"RESULT REFUSED {name}: starts a released build that predates "
-        f"HYPRIAL_NETWORK_ISOLATED, so its daemon cannot be isolated ({reason}). "
+        f"MOBE_NETWORK_ISOLATED, so its daemon cannot be isolated ({reason}). "
         "It runs only on a machine with no production mesh, with "
         f"{ALLOW_UNISOLATED_ENV}=1 (docs/guides/network-isolation.md).",
         file=sys.stderr,
@@ -307,21 +307,21 @@ def refuse_unisolatable_daemon(
     return 3
 
 
-#: The product's own readiness wait for ``hyprial init`` when the
+#: The product's own readiness wait for ``mobe init`` when the
 #: environment does not override it (``--ready-timeout`` default in cli.py).
 PRODUCT_INIT_READY_DEFAULT_SECONDS = 15.0
 #: How long the harness keeps waiting past the product's readiness wait, so
 #: that init always fails with its own JSON verdict (DAEMON_START_TIMEOUT and
 #: the child's state) instead of being killed by subprocess.TimeoutExpired.
 INIT_HARNESS_MARGIN_SECONDS = 45.0
-#: Floor for the harness-side wait on ``hyprial init``.
+#: Floor for the harness-side wait on ``mobe init``.
 INIT_HARNESS_MIN_SECONDS = 90.0
 
 
 def product_init_ready_seconds(environment: Mapping[str, str]) -> float:
-    """The readiness wait ``hyprial init`` will use under ``environment``."""
+    """The readiness wait ``mobe init`` will use under ``environment``."""
 
-    raw = environment.get("HYPRIAL_INIT_READY_TIMEOUT", "")
+    raw = environment.get("MOBE_INIT_READY_TIMEOUT", "")
     try:
         value = float(raw)
     except ValueError:
@@ -330,12 +330,12 @@ def product_init_ready_seconds(environment: Mapping[str, str]) -> float:
 
 
 #: How long the harness keeps waiting past the product's own teardown budget
-#: for ``hyprial daemon stop``.
+#: for ``mobe daemon stop``.
 STOP_HARNESS_MARGIN_SECONDS = 15.0
 
 
 def stop_harness_timeout() -> float:
-    """Harness-side subprocess timeout for ``hyprial daemon stop``.
+    """Harness-side subprocess timeout for ``mobe daemon stop``.
 
     Always greater than the product's budgeted teardown (the close-step
     budgets plus the exit backstop, contracts/daemon_teardown.py), and so
@@ -350,10 +350,10 @@ def stop_harness_timeout() -> float:
 
 
 def init_harness_timeout(environment: Mapping[str, str]) -> float:
-    """Harness-side subprocess timeout for ``hyprial init``.
+    """Harness-side subprocess timeout for ``mobe init``.
 
     Always strictly greater than the product's own readiness wait.  On
-    2026-09-27 the E2E gates raised HYPRIAL_INIT_READY_TIMEOUT to 45 s (#907)
+    2026-09-27 the E2E gates raised MOBE_INIT_READY_TIMEOUT to 45 s (#907)
     while this runner still killed init at a flat 30 s, so a slow start
     surfaced as TimeoutExpired with no product verdict (task 36275, E2E-002
     and E2E-003).  Deriving the harness wait from the product wait keeps the
@@ -373,18 +373,18 @@ def paired_user_id(owner: str) -> str:
 
 
 def with_paired_user_id(env: Mapping[str, str]) -> dict[str, str]:
-    """*env* with ``HYPRIAL_USER_ID`` derived from ``HYPRIAL_OWNER`` unless set.
+    """*env* with ``MOBE_USER_ID`` derived from ``MOBE_OWNER`` unless set.
 
     The cell runtime composes only with a uid authority (OC1a): an owner
     override alone gives no cell runtime and so no headless delivery.  The
     uid follows the owner a runner assigned after construction; a runner
-    that needs a specific uid sets ``env["HYPRIAL_USER_ID"]`` itself.
+    that needs a specific uid sets ``env["MOBE_USER_ID"]`` itself.
     """
 
     paired = dict(env)
-    owner = paired.get("HYPRIAL_OWNER", "").strip()
-    if owner and not paired.get("HYPRIAL_USER_ID", "").strip():
-        paired["HYPRIAL_USER_ID"] = paired_user_id(owner)
+    owner = paired.get("MOBE_OWNER", "").strip()
+    if owner and not paired.get("MOBE_USER_ID", "").strip():
+        paired["MOBE_USER_ID"] = paired_user_id(owner)
     return paired
 
 
@@ -410,44 +410,44 @@ class IsolatedDaemon:
         self.tailcat_forwarding = tailcat_forwarding  # E2E-025 opt-in; see _tailcat_isolation
         self.gossip = gossip  # S1/v12 opt-in; the guard asserts this value is what runs
         self.env = sanitized_env(os.environ)
-        self.env.pop("HYPRIAL_USER_ID", None)
+        self.env.pop("MOBE_USER_ID", None)
         self.env.update(
             {
-                # #361 made the node's owner mandatory (HYPRIAL_OWNER, else
+                # #361 made the node's owner mandatory (MOBE_OWNER, else
                 # settings.json "owner", else the daemon refuses to start).
                 # An isolated home has no settings.json, and inheriting the
-                # host shell's HYPRIAL_OWNER would stamp the developer's real
+                # host shell's MOBE_OWNER would stamp the developer's real
                 # identity on a throwaway node (or nothing at all on the CI
                 # runner -- E2E-002 on 2026-09-05, intg a9673b02).  The
                 # isolation defines the identity; runners that need a
-                # specific owner assign env["HYPRIAL_OWNER"] after construction.
-                "HYPRIAL_OWNER": "e2e",
-                "HYPRIAL_HOME": str(root / "home"),
+                # specific owner assign env["MOBE_OWNER"] after construction.
+                "MOBE_OWNER": "e2e",
+                "MOBE_HOME": str(root / "home"),
                 "HARNESS_STATE_DIR": str(root / "state"),
-                "HYPRIAL_NODE_ID": node_id,
+                "MOBE_NODE_ID": node_id,
                 # An isolated daemon must never discover the host's production
                 # mesh. Runners that intentionally exercise discovery must opt
                 # back in after construction.
-                "HYPRIAL_PEER_DISCOVERY": "0",
+                "MOBE_PEER_DISCOVERY": "0",
                 # The switch that actually keeps it here: loopback endpoints
                 # only, no discovery/derivation/forwarding/gossip/usage fetch
-                # (HYPRIAL_PEER_DISCOVERY alone left forwarding and zenoh's
+                # (MOBE_PEER_DISCOVERY alone left forwarding and zenoh's
                 # default listener open -- 2026-09-16 ban).  start() refuses
                 # a daemon that does not REPORT itself isolated.
-                "HYPRIAL_NETWORK_ISOLATED": "1",
+                "MOBE_NETWORK_ISOLATED": "1",
             }
         )
         if tailcat_forwarding:  # lazy: this module is also loaded by path, off sys.path
             from _tailcat_isolation import tailcat_forwarding_env
             self.env.update(tailcat_forwarding_env(gossip=gossip))
         if listen:
-            self.env["HYPRIAL_ZENOH_LISTEN"] = listen
+            self.env["MOBE_ZENOH_LISTEN"] = listen
         else:
-            self.env.pop("HYPRIAL_ZENOH_LISTEN", None)
+            self.env.pop("MOBE_ZENOH_LISTEN", None)
         if connect:
-            self.env["HYPRIAL_ZENOH_CONNECT"] = connect
+            self.env["MOBE_ZENOH_CONNECT"] = connect
         else:
-            self.env.pop("HYPRIAL_ZENOH_CONNECT", None)
+            self.env.pop("MOBE_ZENOH_CONNECT", None)
         # The FEISHU_EXEMPT_SCENARIOS key this daemon declared, if any.
         self.feishu_scenario: str | None = None
 
@@ -476,7 +476,7 @@ class IsolatedDaemon:
         transient_timeout: float = 0.0,
         stdin: str | None = None,
     ) -> dict[str, Any]:
-        """Run one hyprial command and return its JSON object.
+        """Run one mobe command and return its JSON object.
 
         Transient daemon-IPC failures (the shared registry in
         contracts/ipc_errors.py) raise the registered TransientDaemonError
@@ -506,7 +506,7 @@ class IsolatedDaemon:
             # The message is composed first so the raised transient error
             # still carries the stdout/stderr evidence (failure forensics).
             message = (
-                f"hyprial {' '.join(args)} exited {completed.returncode}; "
+                f"mobe {' '.join(args)} exited {completed.returncode}; "
                 f"stdout={completed.stdout[-2000:]!r} stderr={completed.stderr[-2000:]!r}"
             )
             transient = transient_cli_error(completed.stdout, message)
@@ -520,10 +520,10 @@ class IsolatedDaemon:
             value = json.loads(completed.stdout)
         except json.JSONDecodeError as error:
             raise AssertionError(
-                f"hyprial {' '.join(args)} did not emit one JSON object: {completed.stdout!r}"
+                f"mobe {' '.join(args)} did not emit one JSON object: {completed.stdout!r}"
             ) from error
         if not isinstance(value, dict):
-            raise AssertionError(f"hyprial {' '.join(args)} returned a non-object")
+            raise AssertionError(f"mobe {' '.join(args)} returned a non-object")
         return value
 
     def ps(self, *, transient_timeout: float = 0.0) -> dict[str, Any]:
@@ -563,7 +563,7 @@ class IsolatedDaemon:
         return result
 
     def start(self, init_args: tuple[str, ...] = ()) -> dict[str, Any]:
-        """Run `hyprial init` (plus optional extra init flags) and await readiness."""
+        """Run `mobe init` (plus optional extra init flags) and await readiness."""
 
         # Before init launches the daemon: a pre-seeded home would trigger the
         # conditional paths the switch does not cover at the first tick.
@@ -580,14 +580,14 @@ class IsolatedDaemon:
         return result
 
     def require_no_external_triggers(self) -> None:
-        """Refuse a home that would take a path HYPRIAL_NETWORK_ISOLATED does not close.
+        """Refuse a home that would take a path MOBE_NETWORK_ISOLATED does not close.
 
         docs/guides/network-isolation.md lists three conditional paths the switch does
         not cover; each has a trigger in the home or environment, asserted
         absent here so "usually not triggered" becomes "cannot start":
         Feishu adapters (gateways in channels.json or secrets/lark-*.json),
         autoupdate (settings.json autoUpgrade), and `tailscale whoami` owner
-        identity (no HYPRIAL_OWNER).  Feishu gateways are allowed in exactly
+        identity (no MOBE_OWNER).  Feishu gateways are allowed in exactly
         two cases (see _feishu_problems); production bots never are.
         """
 
@@ -597,19 +597,19 @@ class IsolatedDaemon:
         if settings.exists():
             if json.loads(settings.read_text(encoding="utf-8")).get("autoUpgrade") is True:
                 problems.append("settings.json enables autoUpgrade")
-        if not self.env.get("HYPRIAL_OWNER", "").strip():
-            problems.append("HYPRIAL_OWNER is unset (identity would ask `tailscale whoami`)")
+        if not self.env.get("MOBE_OWNER", "").strip():
+            problems.append("MOBE_OWNER is unset (identity would ask `tailscale whoami`)")
         if problems:
             raise AssertionError(
                 "isolated test home would reach the network through a path "
-                "HYPRIAL_NETWORK_ISOLATED does not close: " + "; ".join(problems)
+                "MOBE_NETWORK_ISOLATED does not close: " + "; ".join(problems)
             )
 
     def _feishu_problems(self, home: Path) -> list[str]:
         """Feishu gateways/credentials in the home that this daemon may not load.
 
         Allowed only when (a) the Lark worker is replaced
-        (HYPRIAL_LARK_WORKER_COMMAND set, E2E-007's fake worker), or (b) the
+        (MOBE_LARK_WORKER_COMMAND set, E2E-007's fake worker), or (b) the
         scenario declared itself via allow_feishu_test_apps and every gateway
         is one of its listed test Apps.  A production bot is refused in all
         cases.  Residual, see the doc: a route send the scenario itself
@@ -635,7 +635,7 @@ class IsolatedDaemon:
         )
         if production:
             return [f"production Feishu bot(s) in the home: {', '.join(production)}"]
-        if self.env.get("HYPRIAL_LARK_WORKER_COMMAND", "").strip():
+        if self.env.get("MOBE_LARK_WORKER_COMMAND", "").strip():
             return []
         if self.feishu_scenario is None:
             problems = []
@@ -695,7 +695,7 @@ class IsolatedDaemon:
     def wait_stopped(self, timeout: float = 10.0) -> None:
         """Wait for the isolated daemon's complete teardown boundary.
 
-        ``hyprial daemon stop`` returns after the public socket disappears, while
+        ``mobe daemon stop`` returns after the public socket disappears, while
         the daemon deliberately releases ``daemon.lock`` only after adapter
         workers and log drainers have stopped.  Scenarios that immediately
         delete their temporary root must wait for that later boundary or a

@@ -76,7 +76,7 @@ group `BLOCKED` and is only meaningful for checkouts predating #110.
 
 This release deliberately keeps `harness_reply` text-only: its MCP schema has
 no attachment field. An agent that needs to send an attachment uses an
-independent configured route (`hyprial message send --image` or `hyprial message send --file`) during
+independent configured route (`mobe message send --image` or `mobe message send --file`) during
 the turn, then calls `harness_reply` with text after both sends succeed. A
 crafted `message.reply` carrying non-empty `resourcePaths` must fail loudly
 with `MESSAGE_REPLY_RESOURCES_UNSUPPORTED` before pending-message lookup or
@@ -88,18 +88,18 @@ sending only text is forbidden.
 
 - [REAL ENV] `claude`, `pi`, and `codex` executables on `PATH`, plus one
   DeepSeek API key. Every leg selects `deepseek/deepseek-flash` through
-  the public Hyprial options. The same-harness model-id switch uses a Claude
+  the public mobe options. The same-harness model-id switch uses a Claude
   sonnet alias that DeepSeek's Anthropic endpoint maps back to
   `deepseek-flash`, so it exercises configuration replacement without
   consuming Anthropic quota.
 - [REAL ENV] Lark leg only: `lark-cli` at `/opt/homebrew/bin/lark-cli` with a
-  verified *user* identity, and the dedicated test App `allenwoods-hyprial-e2e`
+  verified *user* identity, and the dedicated test App `allenwoods-mobe-e2e`
   (`cli_aaf9ea19d4b8dbe4`) with its local credential file
-  `~/.hyprial/secrets/lark-allenwoods-hyprial-e2e.json` readable. The runner copies
+  `~/.mobe/secrets/lark-allenwoods-mobe-e2e.json` readable. The runner copies
   only this test-App credential into its disposable home and never prints a
   secret byte. The caller must have an existing p2p DM with the App's bot
   (resolved live by name; DM chat ids are never committed). **The production
-  Apps — `hq-adjutant-feishu`, `hyprial-kanban`, `mac-studio-feishu`,
+  Apps — `hq-adjutant-feishu`, `mobe-kanban`, `mac-studio-feishu`,
   `allen-squire` — are a red line and are never touched.** No other consumer
   of the test App's event stream may be online during the run (the
   production daemon does not run this adapter; a second connected E2E-004
@@ -108,7 +108,7 @@ sending only text is forbidden.
   `~/.pi/agent/sessions`. The runner only reads this directory
   (content-matched by nonce) to prove the pinned worker received the DM; it
   never writes into the real pi home.
-- The runner owns disposable `HYPRIAL_HOME` and `HARNESS_STATE_DIR` roots under a
+- The runner owns disposable `MOBE_HOME` and `HARNESS_STATE_DIR` roots under a
   short temp path, strips inherited Zenoh endpoints via the shared
   isolated-daemon helper, and never uses the production daemon socket. A
   probe Lark gateway with fabricated credentials is written into the
@@ -117,9 +117,9 @@ sending only text is forbidden.
 ## Steps
 
 1. Preflight: verify the three harness binaries (and Codex auth), then start
-   a real Python daemon in a temporary state root. Before `hyprial init`, write
+   a real Python daemon in a temporary state root. Before `mobe init`, write
    the disposable `channels.json`: the never-started `e2e013-pin-probe`
-   gateway, plus (when the Lark prerequisites hold) the `allenwoods-hyprial-e2e`
+   gateway, plus (when the Lark prerequisites hold) the `allenwoods-mobe-e2e`
    gateway with the copied test-App credential and one direct outbound route
    whose `nativeId` is the caller's p2p DM resolved live during preflight (the
    private chat id is never committed or printed raw). Also generate the disposable
@@ -127,15 +127,15 @@ sending only text is forbidden.
    the runner's temporary root — it must exist before the pi worker launches
    with `--skill` pointing at it.
 2. Per harness (claude, pi, codex):
-   1. `hyprial agent create --name e2e013-<h> --provider <vendor> --model
+   1. `mobe agent create --name e2e013-<h> --provider <vendor> --model
       <model> --preferred-harness <h>` — the durable identity exists before
       any connector.
-   2. `hyprial agent start <h> --name e2e013-<h> --nickname <nick> --cwd <temp>
+   2. `mobe agent start <h> --name e2e013-<h> --nickname <nick> --cwd <temp>
       --headless --json -- <model args>` — starting the *same* name is a
       rebinding, not a conflict (A5 reuse path). The pi args additionally
       carry `--skill <generated dir>` for step 3.
    3. Assert the connector reports `running=true`, the agent's canonical URI
-      is `online` in `hyprial message targets`, and schema-v1 desired state records the
+      is `online` in `mobe message targets`, and schema-v1 desired state records the
       spec exactly (provider, name, nickname, cwd, headless, ownership,
       args).
    4. Assert the worker's OS-level cwd: locate the single worker process
@@ -143,7 +143,7 @@ sending only text is forbidden.
       `claude` CLI child; pi: the `pi` RPC child; codex: the `codex
       app-server` child) and assert `lsof -a -p <pid> -d cwd -Fn` reports
       exactly the agent's configured cwd.
-   5. [REAL ENV] Send a nonce probe through `hyprial message send`, await the correlated
+   5. [REAL ENV] Send a nonce probe through `mobe message send`, await the correlated
       reply in the same conversation, verify the reply text carries the
       demanded marker, and acknowledge it.
 3. [REAL ENV] Skill-load probe (pi only; see "Config-load assertions" for
@@ -165,7 +165,7 @@ sending only text is forbidden.
       loss).
 5. Mid-life harness switch (A9) on a dedicated agent `e2e013-morph`:
    1. Create the agent, bind the never-started probe adapter to its cell
-      (`hyprial agent cell show e2e013-morph` then `hyprial agent cell apply
+      (`mobe agent cell show e2e013-morph` then `mobe agent cell apply
       e2e013-morph --expected-revision N --file CELL.json` adding the adapter
       member), and start it on
       claude. The first start must carry **no** `harnessHandover`.
@@ -175,7 +175,7 @@ sending only text is forbidden.
       `lastHarness == "claude"`, `lastSessionId` (the managed headless path
       records no session id today, so this clue may be null; an interactive
       leg would record one — the assertion pins whatever was recorded).
-   4. `hyprial agent stop claude e2e013-morph`, then `hyprial agent start pi --name e2e013-morph
+   4. `mobe agent stop claude e2e013-morph`, then `mobe agent start pi --name e2e013-morph
       --headless -- --provider <vendor> --model <model>` — same name, new
       harness.
    5. Assert the start response carries `harnessHandover` with
@@ -190,9 +190,9 @@ sending only text is forbidden.
       the pi-embodied agent to reveal the `CTX` token if it knows it, else
       reply a fixed marker. The correlated reply must arrive (roundtrip
       works) and must NOT contain the token (context does not carry).
-   9. `hyprial agent stop pi e2e013-morph` (leaves exactly one pi worker for step 7).
+   9. `mobe agent stop pi e2e013-morph` (leaves exactly one pi worker for step 7).
 6. Same-harness model switch on `e2e013-claude`:
-   1. `hyprial agent stop claude e2e013-claude`, then restart the same name and
+   1. `mobe agent stop claude e2e013-claude`, then restart the same name and
       harness with `--model <alt>`.
    2. Assert the response carries **no** `harnessHandover` (same harness is
       not a handover), desired-state `args` reflect the new model verbatim,
@@ -210,11 +210,11 @@ sending only text is forbidden.
       window with a **fresh** child PID.
    4. [REAL ENV] Assert the recovered worker completes a correlated
       roundtrip.
-8. [REAL ENV] Lark leg (test App `allenwoods-hyprial-e2e`):
-   1. `hyprial adapter start allenwoods-hyprial-e2e` — the real worker connects the
+8. [REAL ENV] Lark leg (test App `allenwoods-mobe-e2e`):
+   1. `mobe adapter start allenwoods-mobe-e2e` — the real worker connects the
       WebSocket event stream and reports `online`.
-   2. Bind `allenwoods-hyprial-e2e` to the pi-embodied agent's cell
-      (`hyprial agent cell apply e2e013-pi …`) — inbound DMs route to
+   2. Bind `allenwoods-mobe-e2e` to the pi-embodied agent's cell
+      (`mobe agent cell apply e2e013-pi …`) — inbound DMs route to
       the pi-embodied agent.
    3. Resolve the caller's p2p DM with the bot live by App name. Create a
       nonce-bearing PNG and text file under the disposable root, then assert
@@ -223,7 +223,7 @@ sending only text is forbidden.
       queues no reply (`lark.harness-reply-attachment-rejected`).
    4. Send a user DM carrying the nonce, the two exact shell commands, and a
       demanded final reply marker via `lark-cli`. The pinned agent must, in
-      this same turn and in order, run `hyprial message send --image <png>` and `hyprial message send
+      this same turn and in order, run `mobe message send --image <png>` and `mobe message send
       --file <file>` to the configured test-App route, require both commands
       to exit zero, and only then call text-only `harness_reply` once.
    5. Assert custody: the user's message gains the `OnIt` reaction.
@@ -246,14 +246,14 @@ sending only text is forbidden.
       `lark-cli`; when the listing exposes a parent id, it must equal the
       original inbound `messageId`), and the sender-side terminal record
       for the reply reads `fetched` with reason `ACK_RECEIVED`, held
-      by the sender daemon (`hyprial message status --from <pinned agent
+      by the sender daemon (`mobe message status --from <pinned agent
       URI>`). With
       `--skip-reply-bridge` (pre-#110 checkouts only) this group reports
       `BLOCKED`, not `FAIL`.
-9. Teardown persistence on `e2e013-codex` (reclamation semantics: `hyprial agent stop`
+9. Teardown persistence on `e2e013-codex` (reclamation semantics: `mobe agent stop`
    = stop the process + remove from desired state; a **manual** trigger —
    there is no automatic reclamation):
-   1. `hyprial agent stop codex e2e013-codex` and assert the worker process
+   1. `mobe agent stop codex e2e013-codex` and assert the worker process
       terminates (no `codex app-server` descendant of the daemon remains),
       the entry is removed from schema-v1 desired state, the connector
       disappears from `ps`, and the agent's URI is no longer `online` in
@@ -268,13 +268,13 @@ sending only text is forbidden.
       downed worker MUST NOT (the gap behind the 2026-08-15 production
       incident where four unreclaimed historical workers revived on every
       daemon restart).
-10. Teardown: `hyprial agent stop --all` (also stops the Lark adapter), daemon stop,
+10. Teardown: `mobe agent stop --all` (also stops the Lark adapter), daemon stop,
     disposable roots removed. Assert no App secret byte appeared in any
     report line.
 
 ## Assertions
 
-- `hyprial agent create` persists provider, model, preferred harness, the
+- `mobe agent create` persists provider, model, preferred harness, the
   default minimal home config, and the default home workspace on the durable
   record before any connector exists, and echoes them back.
 - Each of claude, pi, and codex: managed headless launch succeeds, the
@@ -299,7 +299,7 @@ sending only text is forbidden.
   exactly once, in delivery order per the arrival-ordered pending list,
   with no extra reply after acknowledgement (no loss, no duplication, no
   reorder).
-- Mid-life harness switch (A9): `hyprial agent stop` + `hyprial agent start <other> --name
+- Mid-life harness switch (A9): `mobe agent stop` + `mobe agent start <other> --name
   <same>` rebinds the *same* agent entity — canonical URI and `createdAtMs`
   unchanged, exactly one record throughout.
 - The switch emits `harnessHandover` exactly once (absent on first start and
@@ -330,10 +330,10 @@ sending only text is forbidden.
   demonstrably receives it (the probe nonce appears in the pinned worker's
   own session transcript).
 - [REAL ENV] `lark.agent-image-outbound`: in the pinned agent's Lark turn,
-  its `hyprial message send --image` produces a user-visible native `image`; downloading
+  its `mobe message send --image` produces a user-visible native `image`; downloading
   that message as the user yields bytes identical to the disposable PNG, and
   the agent transcript carries matching route-delivery evidence.
-- [REAL ENV] `lark.agent-file-outbound`: in the same turn, its `hyprial message send
+- [REAL ENV] `lark.agent-file-outbound`: in the same turn, its `mobe message send
   --file` produces a user-visible native `file` with the nonce-bearing name;
   the user download is byte-identical to the disposable source and the agent
   transcript carries matching route-delivery evidence.
@@ -349,7 +349,7 @@ sending only text is forbidden.
 - [REAL ENV] The bridged reply's sender-side terminal record reads
   `fetched` with reason `ACK_RECEIVED`, held by the sender daemon (the adapter worker is a supervised local
   transport endpoint, not a second inbox).
-- Teardown persistence: `hyprial agent stop` terminates the worker process, removes
+- Teardown persistence: `mobe agent stop` terminates the worker process, removes
   the entry from desired state, withdraws the registration (`ps` and
   `message targets`), and leaves the agent record intact offline (down is not
   destroy).

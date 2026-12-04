@@ -7,15 +7,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-from contract.e2e._daemon_runner import hyprial_executable
+from contract.e2e._daemon_runner import mobe_executable
 
 
 def test_public_cli_consumer_snapshot_suffix_and_follow(tmp_path):
     root = Path(__file__).resolve().parents[4]
-    executable = hyprial_executable()
+    executable = mobe_executable()
     assert executable.is_file(), "run tests in the installed project environment"
     log = tmp_path / "e2e020c.log"
-    env = {**os.environ, "HYPRIAL_BIN": str(executable)}
+    env = {**os.environ, "MOBE_BIN": str(executable)}
     with log.open("w") as output:
         result = subprocess.run(
             [sys.executable, str(root / "contract/e2e/run-pac-public-events.py")],
@@ -33,12 +33,12 @@ def test_public_cli_consumer_snapshot_suffix_and_follow(tmp_path):
 
 def test_first_wave_b1_b2_absent_c_finish_in_one_runner(tmp_path):
     root = Path(__file__).resolve().parents[4]
-    executable = hyprial_executable()
+    executable = mobe_executable()
     log = tmp_path / "e2e020-first-wave.log"
     with log.open("w") as output:
         result = subprocess.run(
             [sys.executable, str(root / "contract/e2e/run-pac-slice-2.py")],
-            env={**os.environ, "HYPRIAL_BIN": str(executable)}, stdout=output,
+            env={**os.environ, "MOBE_BIN": str(executable)}, stdout=output,
             stderr=subprocess.STDOUT, timeout=240,
         )
     evidence = log.read_text()

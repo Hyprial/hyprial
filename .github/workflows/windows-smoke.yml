@@ -119,7 +119,7 @@ jobs:
       - name: Install the editable test environment
         timeout-minutes: 20
         env:
-          HYPRIAL_BUILD_NATIVE: "1"
+          MOBE_BUILD_NATIVE: "1"
         run: |
           uv sync --locked --python $env:PYTHON_VERSION --extra test
           $code = $LASTEXITCODE

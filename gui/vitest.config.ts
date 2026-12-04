@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   define: {
-    __HYPRIAL_DEV_MODULE_LABELS__: false,
-    __HYPRIAL_DEV_PREVIEW__: false,
+    __MOBE_DEV_MODULE_LABELS__: false,
+    __MOBE_DEV_PREVIEW__: false,
   },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {

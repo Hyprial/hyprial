@@ -1,6 +1,6 @@
 """Git subprocess environment authority tests."""
 
-from hyprial.kernel import git_subprocess_environment
+from mobe.kernel import git_subprocess_environment
 
 
 def test_git_subprocess_environment_removes_every_git_setting() -> None:

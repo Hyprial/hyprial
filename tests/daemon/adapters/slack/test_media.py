@@ -7,14 +7,14 @@ from pathlib import Path
 import httpx
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.daemon.impl.adapters.common.transport import (
     HttpEffectState,
     NativeMediaDenied,
     NativeMediaScope,
     SealedNativeMediaAuthority,
 )
-from hyprial.daemon.impl.adapters.slack import SlackMedia
-from hyprial.daemon.impl.adapters.slack.errors import SlackProtocolError
+from mobe.daemon.impl.adapters.slack import SlackMedia
+from mobe.daemon.impl.adapters.slack.errors import SlackProtocolError
 
 from .support import (
     BOT_TOKEN,

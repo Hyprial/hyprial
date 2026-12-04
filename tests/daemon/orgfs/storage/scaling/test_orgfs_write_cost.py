@@ -1,7 +1,7 @@
 # Decisions (phase D, package T3, 2026-11-25):
 # - The scale-invariance, no-op-rewrite and lock-hold tests build the new
 #   ``OrgFsRuntime`` / ``LocalOrgFs`` directly (independent of
-#   ``HYPRIAL_ORGFS_IMPL``).  The new store has no state-file checkpoint and no
+#   ``MOBE_ORGFS_IMPL``).  The new store has no state-file checkpoint and no
 #   per-version snapshot layer, so the write cost is the fsync count and the
 #   bytes ``os.write`` puts on disk for one overwrite and one create, compared
 #   between a small and a large space.
@@ -33,8 +33,8 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.document.coordinator import MemoryStores, LocalOrgFs
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs.document.coordinator import MemoryStores, LocalOrgFs
 
 
 def _state_space_with_files(path: Path, count: int) -> tuple[OrgFsRuntime, str]:

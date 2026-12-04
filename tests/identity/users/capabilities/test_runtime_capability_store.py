@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     RuntimeCapability,
     RuntimeCapabilityError,
     RuntimeCapabilityStore,
@@ -245,7 +245,7 @@ def test_corrupt_file_fails_loud_on_every_operation(
 
 
 def test_importable_from_the_identity_facade() -> None:
-    import hyprial.identity as identity
+    import mobe.identity as identity
 
     for name in ("RuntimeCapability", "RuntimeCapabilityError", "RuntimeCapabilityStore"):
         assert hasattr(identity, name), name

@@ -44,7 +44,7 @@
 | --- | --- |
 | workflow.yaml 的 targets + task 正文 | 图文件的节点(owner)+ brief_ref;正文不在 PAC |
 | run / target 状态机(dispatched/awaiting/done/timed_out) | 节点 flag + flag_events;没有 done——只有「flag 置了」 |
-| await: reply 前缀匹配 ⇒ done(D1) | 消失:回复不是 flag;owner 显式置 flag(agent 用 `hyprial workflow complete`,人用看板/CLI) |
+| await: reply 前缀匹配 ⇒ done(D1) | 消失:回复不是 flag;owner 显式置 flag(agent 用 `mobe workflow complete`,人用看板/CLI) |
 | 观察者 ack 共享 pending(D2) | 消失:PAC 不读 inbox |
 | report(散文、单收件人、重复投递,D4–D6) | 消失:report = 订阅 flag_events 的投影,谁要谁读 |
 | on_timeout / escalate | 反应器的一个时钟节点:到期未置 flag ⇒ 发「逾期」通知给 owner 与上游;仍不替人置 flag |
@@ -53,7 +53,7 @@
 
 ## 5. 第一条竖切
 
-以 Allen 的例子(feat-collector → pm-helper → pm 确认 → dev-help → dev 确认 → 实施 → demo → pm 确认 → deploy-help → deploy 确认 → 上线,含两条回边)建一张图,跑通:①编辑图(CLI 建图、加节点/边、改版本)②置 flag 触发通知(经 hyprial message send)③reset 触发撤回通知④一条回边触发第 2 次「轮到你」⑤kanban 订阅 flag_events 做投影(H1 的第一个消费者)。验收:全部由 flag_events 表能复述整个流程;PAC 从不读任何回复正文(扫描判据)。
+以 Allen 的例子(feat-collector → pm-helper → pm 确认 → dev-help → dev 确认 → 实施 → demo → pm 确认 → deploy-help → deploy 确认 → 上线,含两条回边)建一张图,跑通:①编辑图(CLI 建图、加节点/边、改版本)②置 flag 触发通知(经 mobe message send)③reset 触发撤回通知④一条回边触发第 2 次「轮到你」⑤kanban 订阅 flag_events 做投影(H1 的第一个消费者)。验收:全部由 flag_events 表能复述整个流程;PAC 从不读任何回复正文(扫描判据)。
 
 ## 6. 不做
 

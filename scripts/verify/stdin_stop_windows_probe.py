@@ -6,7 +6,7 @@
 #   never write, signal or kill anything. run starts only the command it is
 #   given and closes only the stdin pipe or pseudo console it created itself.
 # - Output is one JSON object on stdout so results can be pasted into the KP.
-"""Collect the Windows facts KP-136 needs about ``hyprial gui --stdin-stop``.
+"""Collect the Windows facts KP-136 needs about ``mobe gui --stdin-stop``.
 
 Subcommands::
 
@@ -64,7 +64,7 @@ EXTENDED_STARTUPINFO_PRESENT = 0x00080000
 CREATE_UNICODE_ENVIRONMENT = 0x00000400
 STARTF_USESTDHANDLES = 0x00000100
 PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE = 0x00020016
-WATCH_NAMES = ("python.exe", "pythonw.exe", "hyprial.exe", "node.exe", "uv.exe")
+WATCH_NAMES = ("python.exe", "pythonw.exe", "mobe.exe", "node.exe", "uv.exe")
 FIELD_NOTES = {
     "root_exited": "true only when the root's exit code was observed",
     "root_open_error": "OpenProcess failed for the root PID; not an exit",

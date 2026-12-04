@@ -13,8 +13,8 @@ from tests.support.runtime._owned_applications import close_application, owned_a
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     DeliveryStatus,
@@ -26,7 +26,7 @@ from hyprial.daemon.impl.inbox import (
     conflicting_message_ids,
     merge_delivery_status,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 TTL_MS = DEFAULT_HOLD_TTL_MS
@@ -216,7 +216,7 @@ def test_hold_ttl_expiry_is_recorded_not_silent(tmp_path: Path) -> None:
     assert notices[0].intent == "system"
     assert notices[0].message_id != message.message_id
     assert notices[0].conversation_id == message.conversation_id
-    assert notices[0].sender == "system:hyprial:mac"
+    assert notices[0].sender == "system:mobe:mac"
     assert notices[0].recipient == message.sender
     assert notices[0].payload == (
         b'{"message":"System notice: message msg-1 reached its TTL before an '
@@ -350,12 +350,12 @@ def test_default_hold_policy_is_twelve_hours_and_one_hundred_items() -> None:
 def test_invalid_hold_ttl_environment_falls_back_to_product_default() -> None:
     assert HoldPolicy.from_environment({}).ttl_ms == DEFAULT_HOLD_TTL_MS
     for raw in ("", "0", "-1", "not-a-number"):
-        assert HoldPolicy.from_environment({"HYPRIAL_HOLD_TTL_MS": raw}).ttl_ms == DEFAULT_HOLD_TTL_MS
+        assert HoldPolicy.from_environment({"MOBE_HOLD_TTL_MS": raw}).ttl_ms == DEFAULT_HOLD_TTL_MS
 
 
 def test_hold_policy_is_configurable_per_daemon(tmp_path: Path) -> None:
     policy = HoldPolicy.from_environment(
-        {"HYPRIAL_HOLD_TTL_MS": "60000", "HYPRIAL_HOLD_MAX_ITEMS": "7"}
+        {"MOBE_HOLD_TTL_MS": "60000", "MOBE_HOLD_MAX_ITEMS": "7"}
     )
     assert policy.ttl_ms == 60_000
     assert policy.max_items == 7
@@ -878,7 +878,7 @@ def test_the_production_facade_answers_the_recipient_too(tmp_path: Path) -> None
     """The daemon's real inbox is DeliveryCustodyFacade over a coordinator
     (application.py), whose reads run their own SQL -- pin that path too."""
 
-    from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+    from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
 
     class _Events:
         def publish(self, _event: object) -> None:

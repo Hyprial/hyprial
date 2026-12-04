@@ -17,23 +17,23 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.transfer.archive.bundle import export_bundle
+from mobe.daemon.impl.transfer.archive.envelope import (
     CredentialPolicy,
     CredentialRecord,
     generate_keypair,
     seal_envelope)
-from hyprial.daemon.impl.transfer.landing.credentials import CredentialHostKeyRefused
-from hyprial.daemon.impl.transfer.landing.registry import (
+from mobe.daemon.impl.transfer.landing.credentials import CredentialHostKeyRefused
+from mobe.daemon.impl.transfer.landing.registry import (
     CUSTODY_RECEIPT,
     LandingActorMismatch,
     LandingFailed,
     LandingNameTaken,
     LandingOwnerMismatch,
     land_bundle_into_registry)
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.transfer.daemon_land import (
     LANDING_REFUSALS,
     land_in_daemon,
@@ -103,7 +103,7 @@ def _sealed(
 
 def _registry(tmp_path: Path) -> AgentRegistry:
     return AgentRegistry(
-        tmp_path / "agents.sqlite3", owner=OWNER, machine=MACHINE, hyprial_home=tmp_path
+        tmp_path / "agents.sqlite3", owner=OWNER, machine=MACHINE, mobe_home=tmp_path
     )
 
 
@@ -525,7 +525,7 @@ def test_landing_create_race_preserves_the_other_creator(tmp_path, monkeypatch, 
 
 @pytest.mark.parametrize("mode", ["replacement", "restore-owned", "restore-replacement"])
 def test_landing_rollback_fences_incarnation_after_replacement_or_restore(tmp_path, monkeypatch, mode):
-    from hyprial.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
+    from mobe.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
 
     home = _source_home(tmp_path)
     bundle_dir = _bundle(tmp_path, home)
@@ -577,9 +577,9 @@ def test_daemon_landing_materialises_private_grants_via_agent_owner(tmp_path):
 
 @pytest.mark.parametrize("production", [False, True])
 def test_landing_grant_undo_cannot_touch_replacement_incarnation(tmp_path, production):
-    from hyprial.identity.impl.agents.registry._base import AgentEntityConflict
-    from hyprial.daemon.impl.composition import DomainCommandError
-    from hyprial.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
+    from mobe.identity.impl.agents.registry._base import AgentEntityConflict
+    from mobe.daemon.impl.composition import DomainCommandError
+    from mobe.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
 
     app = _daemon(tmp_path) if production else None
     registry = app.agents if app is not None else _registry(tmp_path)
@@ -615,7 +615,7 @@ def test_landing_grant_undo_cannot_touch_replacement_incarnation(tmp_path, produ
 
 @pytest.mark.parametrize("production", [False, True])
 def test_landing_payload_never_enters_a_replacement_home(tmp_path, monkeypatch, production):
-    from hyprial.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
+    from mobe.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
 
     home = _source_home(tmp_path)
     bundle_dir = _bundle(tmp_path, home)
@@ -645,7 +645,7 @@ def test_landing_payload_never_enters_a_replacement_home(tmp_path, monkeypatch, 
 
 
 def test_home_owner_serializes_payload_against_destroy_and_recreate(tmp_path, monkeypatch):
-    from hyprial.identity.impl.agents.home.provisioner import AgentHomeProvisioner
+    from mobe.identity.impl.agents.home.provisioner import AgentHomeProvisioner
 
     home = _source_home(tmp_path)
     bundle_dir = _bundle(tmp_path, home)
@@ -711,7 +711,7 @@ def test_home_owner_serializes_payload_against_destroy_and_recreate(tmp_path, mo
 
 
 def test_final_landing_confirmation_refuses_a_replacement(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
+    from mobe.daemon.impl.transfer.landing.registry import RegistryLandingAuthority
 
     home = _source_home(tmp_path)
     bundle_dir = _bundle(tmp_path, home)
@@ -733,7 +733,7 @@ def test_final_landing_confirmation_refuses_a_replacement(tmp_path, monkeypatch)
 
 
 def test_landing_checks_incarnation_after_staging_cleanup(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.transfer.landing import registry as registry_landing
+    from mobe.daemon.impl.transfer.landing import registry as registry_landing
 
     home = _source_home(tmp_path)
     bundle_dir = _bundle(tmp_path, home)
@@ -756,7 +756,7 @@ def test_landing_checks_incarnation_after_staging_cleanup(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize("change", ["content", "extra", "missing", "symlink", "mode"])
 def test_admitted_landing_rechecks_frozen_manifest_payload(tmp_path, monkeypatch, change):
-    from hyprial.identity.impl.agents.home.provisioner import AgentHomeProvisioner
+    from mobe.identity.impl.agents.home.provisioner import AgentHomeProvisioner
 
     bundle_dir = _bundle(tmp_path, _source_home(tmp_path))
     app = _daemon(tmp_path)
@@ -789,8 +789,8 @@ def test_admitted_landing_rechecks_frozen_manifest_payload(tmp_path, monkeypatch
 
 def test_timed_out_landing_retains_stage_and_owner_until_io_settles(tmp_path, monkeypatch):
     import inspect
-    from hyprial.identity.impl.agents.actor._base import _MaterialiseLandingHomeCommand
-    from hyprial.identity.impl.agents.home.provisioner import AgentHomeProvisioner
+    from mobe.identity.impl.agents.actor._base import _MaterialiseLandingHomeCommand
+    from mobe.identity.impl.agents.home.provisioner import AgentHomeProvisioner
 
     bundle_dir = _bundle(tmp_path, _source_home(tmp_path))
     app = _daemon(tmp_path)
@@ -843,10 +843,10 @@ def test_timed_out_landing_retains_stage_and_owner_until_io_settles(tmp_path, mo
 
 def test_landing_rejects_completion_from_retired_generation(tmp_path, monkeypatch):
     import time
-    from hyprial.identity.impl.agents.actor._core import _AgentGeneration
-    from hyprial.identity.impl.agents.home.provisioner import AgentHomeProvisioner
-    from hyprial.identity.impl.agents.actor.ports import ClearRestoreDispositionCommand
-    from hyprial.kernel.impl.contracts.ports import PortAdmission
+    from mobe.identity.impl.agents.actor._core import _AgentGeneration
+    from mobe.identity.impl.agents.home.provisioner import AgentHomeProvisioner
+    from mobe.identity.impl.agents.actor.ports import ClearRestoreDispositionCommand
+    from mobe.kernel.impl.contracts.ports import PortAdmission
 
     bundle_dir = _bundle(tmp_path, _source_home(tmp_path))
     app = _daemon(tmp_path)
@@ -899,7 +899,7 @@ def test_landing_rejects_completion_from_retired_generation(tmp_path, monkeypatc
 
 
 def test_landing_rechecks_bytes_after_payload_copy(tmp_path, monkeypatch):
-    from hyprial.identity.impl.agents.home import provisioner as home_module
+    from mobe.identity.impl.agents.home import provisioner as home_module
 
     bundle_dir = _bundle(tmp_path, _source_home(tmp_path))
     app = _daemon(tmp_path)
@@ -920,7 +920,7 @@ def test_landing_rechecks_bytes_after_payload_copy(tmp_path, monkeypatch):
 @pytest.mark.parametrize("phase", ["before_open", "after_open"])
 def test_landing_cannot_move_files_through_a_replaced_stage_parent(tmp_path, monkeypatch, production, phase):
     import shutil
-    from hyprial.identity.impl.agents.home import provisioner as home_module
+    from mobe.identity.impl.agents.home import provisioner as home_module
 
     bundle_dir = _bundle(tmp_path, _source_home(tmp_path))
     app = _daemon(tmp_path) if production else None

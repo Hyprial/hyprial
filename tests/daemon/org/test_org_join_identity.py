@@ -17,20 +17,20 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
-from hyprial.daemon.impl.forwarding import slots
-from hyprial.daemon.impl.org.network import ipc
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.daemon.impl.forwarding import slots
+from mobe.daemon.impl.org.network import ipc
+from mobe.daemon.impl.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.identity import DeviceRecord, read_device_record, write_device_record
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.identity import DeviceRecord, read_device_record, write_device_record
+from mobe.kernel import DaemonRequestError
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from tests.support.tailnet_daemon import bind_runtime
 
@@ -48,9 +48,9 @@ NOW = datetime.now(UTC).replace(microsecond=0)
 
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _home(root: Path, owner: str, device_id: str) -> Path:
@@ -200,7 +200,7 @@ def test_first_join_through_two_daemon_applications(
         ipc.address_path(home).write_text(sidecar.local["address"], encoding="utf-8")
         app = own_daemon_application(DaemonApplication(
             state_dir=home / "state", socket_path=home / "daemon.sock",
-            hyprial_home=home, node_id=node_id, owner=owner, **daemon_dependencies(),
+            mobe_home=home, node_id=node_id, owner=owner, **daemon_dependencies(),
         ))
         monkeypatch.setattr(app, "_forwarding_supervisor", SimpleNamespace(
             membership_request=sidecar.membership_request, endpoints=lambda: None,
@@ -228,16 +228,16 @@ def test_first_join_through_two_daemon_applications(
         METHOD_REGISTRY.invoke(inviter, "org.join", params)
     assert (wrong_recipient.value.code, wrong_recipient.value.data) == ("INVITE_INVALID", None)
 
-    device = read_device_record(invitee.hyprial_home)
+    device = read_device_record(invitee.mobe_home)
     assert device is not None
     marker = "synthetic-device-identity-marker"
     for mismatch in (replace(device, owner=marker), replace(device, device_id=marker)):
-        write_device_record(invitee.hyprial_home, mismatch)
+        write_device_record(invitee.mobe_home, mismatch)
         with pytest.raises(DaemonRequestError) as conflict:
             METHOD_REGISTRY.invoke(invitee, "org.join", params)
         assert (conflict.value.code, conflict.value.data) == ("IDENTITY_CONFLICT", None)
         assert str(conflict.value) == "local device does not match the signed-in identity"
-    write_device_record(invitee.hyprial_home, device)
+    write_device_record(invitee.mobe_home, device)
     assert [op for op, _params in member.calls if op == "invite-redeem"] == []
     assert not invitee_fs.spaces()
 

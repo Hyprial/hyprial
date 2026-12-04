@@ -1,11 +1,11 @@
 """Regression tests for the agent: display-prefix delivery failure.
 
-`hyprial targets` used to advertise node targets as `agent:<node>` while
+`mobe targets` used to advertise node targets as `agent:<node>` while
 liveliness and the persisted outbox used the bare node name; sending to the
 advertised URI queued forever with `ok: true`.  Normalization keeps the two
 spellings as one address, and the send-time admission gate now rejects that
 address outright (Allen: a node is announced on the network but is not a
-delivery target; node visibility lives in `hyprial host list`).
+delivery target; node visibility lives in `mobe host list`).
 """
 
 from __future__ import annotations
@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication,DaemonRequestError
-from hyprial.daemon.impl.configuration.identity import normalize_agent_recipient
-from hyprial.daemon.impl.inbox import InboxMessage, InboxService, MemoryDeliveryTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication,DaemonRequestError
+from mobe.daemon.impl.configuration.identity import normalize_agent_recipient
+from mobe.daemon.impl.inbox import InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class _AutoConfirmTransport(MemoryDeliveryTransport):
@@ -103,7 +103,7 @@ def test_a_node_is_not_a_target_and_sending_to_one_is_rejected(
     """Allen's rule: a node is announced on the network but is not a target.
 
     targets lists delivery promises only, so the bare node_id presence token
-    no longer appears there at all (node visibility lives in `hyprial host list`),
+    no longer appears there at all (node visibility lives in `mobe host list`),
     and a send to either node spelling fails loudly with facts instead of
     landing receipted-but-never-consumed in the node inbox.
     """

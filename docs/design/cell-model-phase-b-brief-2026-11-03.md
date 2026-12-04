@@ -12,7 +12,7 @@
 
 ## Scope and order
 
-1. S8 attach: `hyprial agent attach` / `detach`, an agent cell with one `custody=external` harness member. It depends only on S3.
+1. S8 attach: `mobe agent attach` / `detach`, an agent cell with one `custody=external` harness member. It depends only on S3.
 2. After S4 (threads) and S6 (conversations write side) are on the intg branch:
    - **S6 read side:** new `threads.*` and `conversations.*` daemon methods. The old methods (`sessions.*` and so on) stay as aliases with unchanged names, params, results and error codes.
    - **S10, squire becomes an ordinary agent** (Allen, 2026-11-03):
@@ -27,7 +27,7 @@
    - **S9 wrap-up:** rename `route_registration`; a GLOSSARY anchor CI gate; module-boundary rules (network and delivery must not import orgfs, cells or conversations).
 3. **Wire protocol, option B** (Allen, 2026-11-03):
    - The sender authoritatively writes `threadId`, `conversationId` (cell id) and `class` into the payload's inner schema.
-   - Nothing is added to the `hyprial-delivery-frame/v1` frame (proto.md §2.4).
+   - Nothing is added to the `mobe-delivery-frame/v1` frame (proto.md §2.4).
    - Receivers prefer the sender's values and fall back to the phase A local inference when they are absent.
    - Two-way compatibility with 0.5.5.3.3 nodes must be verified.
 4. **Out of scope:**

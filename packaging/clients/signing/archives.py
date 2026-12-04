@@ -33,7 +33,7 @@
 #   options are to measure whether notarization accepts it as it is (then
 #   accept it and record it here) or to drop the file at staging; neither is
 #   implemented.
-"""Find archives (and Mach-O inside them) under a HyprialOS.app; exit 1 when any would stop signing."""
+"""Find archives (and Mach-O inside them) under a mobe.app; exit 1 when any would stop signing."""
 
 from __future__ import annotations
 
@@ -135,7 +135,7 @@ def summary(report: dict[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app", type=Path, required=True, help="the built HyprialOS.app (read only)")
+    parser.add_argument("--app", type=Path, required=True, help="the built mobe.app (read only)")
     args = parser.parse_args(argv)
     if not (args.app / "Contents").is_dir():
         print(f"not an app bundle: {args.app}")

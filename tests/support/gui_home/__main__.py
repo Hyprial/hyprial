@@ -3,8 +3,8 @@
 Decision record (S2, 2026-11-21):
 - Exposes ``python -m tests.support.gui_home prepare --home <dir> --owner <name> --json``.
 - ``--home`` is strictly required with no default and never consults
-  ``HYPRIAL_HOME``.
-- Lives under ``tests/support/`` rather than ``src/hyprial/`` so the helper is
+  ``MOBE_HOME``.
+- Lives under ``tests/support/`` rather than ``src/mobe/`` so the helper is
   never packaged into wheels or exposed as a product CLI command.
 """
 
@@ -26,12 +26,12 @@ from .prepare import (
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tests.support.gui_home",
-        description="Prepare an isolated, device-ready hyprial home for acceptance tests.",
+        description="Prepare an isolated, device-ready mobe home for acceptance tests.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     prepare_parser = subparsers.add_parser(
         "prepare",
-        help="Prepare a new isolated device-ready hyprial home.",
+        help="Prepare a new isolated device-ready mobe home.",
     )
     prepare_parser.add_argument(
         "--home",

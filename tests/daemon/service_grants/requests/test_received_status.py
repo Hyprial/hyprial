@@ -9,13 +9,13 @@ from typing import Any, Iterator
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer
-from hyprial.daemon.impl.service_grants.consumer.keys import entry_id_for_grant, entry_path
-from hyprial.daemon.impl.service_grants.ipc import build_service
-from hyprial.identity import DeviceRecord, write_device_record
-from hyprial.shell.impl.cli.commands.service import commands, grants as cli_grants
+from mobe.daemon.impl.desired_state import ServiceGrantOrigin
+from mobe.daemon.impl.service_grants import ServiceGrantService
+from mobe.daemon.impl.service_grants.consumer import GrantConsumer
+from mobe.daemon.impl.service_grants.consumer.keys import entry_id_for_grant, entry_path
+from mobe.daemon.impl.service_grants.ipc import build_service
+from mobe.identity import DeviceRecord, write_device_record
+from mobe.shell.impl.cli.commands.service import commands, grants as cli_grants
 from tests.daemon.service_connect.support import FakeController, FakeStatePort
 from tests.daemon.service_grants.consumer.support import (
     ORG,
@@ -170,7 +170,7 @@ def test_ipc_status_reads_only_an_existing_manager(tmp_path: Path) -> None:
         ),
     )
     app = SimpleNamespace(
-        hyprial_home=home,
+        mobe_home=home,
         owner="bob",
         _service_manager=None,
         _orgfs_runtime=SimpleNamespace(facade=object()),

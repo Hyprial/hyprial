@@ -27,17 +27,17 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
     EnqueueTurnCommand,
     TurnDeliveryProjection,
     TurnResultProjection,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
-from hyprial.daemon.impl.inbox import AckResult, DeliveryLifecycle, InboxMessage, SubmissionResult
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.daemon.impl.inbox import AckResult, DeliveryLifecycle, InboxMessage, SubmissionResult
 
 WORKER = "agent:owner:node:worker"
 SENDER = "agent:owner:node:sender"

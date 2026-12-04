@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.identity import SecretResolutionError, SecretResolver, delete_user_provider
+import mobe.identity as identity
+from mobe.identity import SecretResolutionError, SecretResolver, delete_user_provider
 
 NEW = "SYNTHETIC-GRANTED-KEY-0123456789ABCDEF"
 OWNED = "SYNTHETIC-USER-OWNED"

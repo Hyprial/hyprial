@@ -43,7 +43,7 @@ PUBLIC_HOST = "code.hyprial.com"
 # exception that must argue for itself.
 USER_VISIBLE_LINK_WHITELIST: tuple[tuple[str, str], ...] = ()
 
-_SCHEME_URL_TO_PUBLIC_HOST = re.compile(r"https?://[^\s\"']*code\.hyprial\.com")
+_SCHEME_URL_TO_PUBLIC_HOST = re.compile(r"https?://[^\s\"']*code\.mobe\.com")
 # URL userinfo, e.g. https://x-access-token:TOKEN@host/... -- the askpass
 # scripts legitimately PRINT the bare word as the username answer, so the
 # token-in-URL shape is what must be absent, not the string itself.
@@ -171,7 +171,7 @@ def test_every_authenticated_git_step_carries_its_own_token_env() -> None:
     )
 
 # A git command, not the substring: the askpass file is legitimately named
-# ``hyprial-git-askpass-<run>`` ("git" between dashes).  HEURISTIC, not a proof:
+# ``mobe-git-askpass-<run>`` ("git" between dashes).  HEURISTIC, not a proof:
 # the widened leading class covers quotes, backticks and ``$(`` so the common
 # wrappers (`sh -c 'git fetch …'`, `eval "git fetch"`, `$(git fetch …)`) are
 # caught, but a constructed command can still slip through -- so the exemption
@@ -208,7 +208,7 @@ def test_git_command_heuristic_catches_the_common_wrappers() -> None:
     ):
         assert GIT_COMMAND.search(script), script
     # The askpass filename must NOT be read as a command.
-    assert not GIT_COMMAND.search("cat hyprial-git-askpass-1")
+    assert not GIT_COMMAND.search("cat mobe-git-askpass-1")
 
 
 def test_container_jobs_with_a_proxy_bypass_the_internal_origin() -> None:

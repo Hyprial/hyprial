@@ -8,15 +8,15 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.conversations.groups import (
+from mobe.daemon.impl.conversations.groups import (
     GROUP_RECORD_FORMAT,
     GroupEntry,
     ReplyTo,
     fold_group,
     member_id_for,
 )
-from hyprial.daemon.impl.user_agent.naming import USER_AGENT_NAME
-from hyprial.kernel import is_group_id_segment
+from mobe.daemon.impl.user_agent.naming import USER_AGENT_NAME
+from mobe.kernel import is_group_id_segment
 from tests.daemon.conversations.groups.group_support import (
     GROUP,
     OWNER,
@@ -49,7 +49,7 @@ def test_a_message_line_round_trips_with_every_optional_field() -> None:
         reply_to=ReplyTo(message_id="m0", sender=OWNER, excerpt="please cut"),
     )
     document = _line(entry)
-    assert document["format"] == GROUP_RECORD_FORMAT == "hyprial-group-record/v1"
+    assert document["format"] == GROUP_RECORD_FORMAT == "mobe-group-record/v1"
     assert document["entryId"] == "m1"
     assert document["from"] == WORKER
     assert document["kind"] == "message"
@@ -89,8 +89,8 @@ def test_a_message_line_missing_a_required_field_is_rejected(field: str) -> None
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("format", "hyprial-group-record/v2"),
-        ("format", "hyprial-conversation-record/v1"),
+        ("format", "mobe-group-record/v2"),
+        ("format", "mobe-conversation-record/v1"),
         ("conversationId", "c.aaaaaaaaaaaaaaaaaaaaaaaaaa"),
         ("kind", "event"),
         ("messageClass", "noise"),

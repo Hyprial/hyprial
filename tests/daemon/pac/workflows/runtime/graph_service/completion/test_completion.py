@@ -1,9 +1,9 @@
 import pytest
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.pac.workflows.outputs import MAX_WORKFLOW_OUTPUT_TEXT_BYTES
+from mobe.identity import PacError
+from mobe.daemon.impl.pac.graphs.reactor import PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.workflows.outputs import MAX_WORKFLOW_OUTPUT_TEXT_BYTES
 
 from ..support import (
     AGENT,
@@ -18,7 +18,7 @@ from ..support import (
 def test_failure_inline_output_survives_reopen_and_reaches_graph_sender(service):
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.dispatch.workflow_observation import observe_node
+    from mobe.daemon.impl.dispatch.workflow_observation import observe_node
 
     svc, sender, _ = service
     graph = start(
@@ -334,8 +334,8 @@ def test_node_observation_reads_only_correlated_progress_and_never_completes_wor
     service,
 ):
     from types import SimpleNamespace
-    from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent, encode_progress_event
-    from hyprial.daemon.impl.dispatch.workflow_observation import observe_node
+    from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent, encode_progress_event
+    from mobe.daemon.impl.dispatch.workflow_observation import observe_node
 
     svc, _, _ = service
     graph_id = start(svc, [{"id": "work", "owner": AGENT, "task": "work"}])

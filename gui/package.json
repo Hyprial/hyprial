@@ -1,9 +1,9 @@
 {
-  "name": "@hyprial/gui-app",
+  "name": "@mobe/gui-app",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared Hyprial GUI for web, desktop and mobile (ADR-GUI-003/004/005)",
+  "description": "Shared mobe GUI for web, desktop and mobile (ADR-GUI-003/004/005)",
   "engines": {
     "node": ">=24"
   },
@@ -26,7 +26,7 @@
     "verify:production-copy": "npm run build && node scripts/verify-production-copy.mjs dist",
     "verify:dev-product-parity": "node scripts/verify-dev-product-parity.mjs",
     "verify:dev-browser-parity": "node tests/dev-product-parity-browser.mjs",
-    "build:dist-parity": "HYPRIAL_GUI_PARITY=1 vite build --outDir dist-parity",
+    "build:dist-parity": "MOBE_GUI_PARITY=1 vite build --outDir dist-parity",
     "serve:dist-parity": "node scripts/serve.mjs --mode dist-parity",
     "verify:safe-r1-build": "node tests/safe-r1-build-contract.mjs",
     "verify:safe-r1-browser": "node tests/safe-r1-browser-contract.mjs",

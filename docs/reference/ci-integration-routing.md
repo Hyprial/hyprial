@@ -50,7 +50,7 @@ history without a provable independent boundary refuses the integration push;
 it never emits an unverified empty plan. Ordinary dev landing and main/tag/manual
 policies are unchanged.
 
-Ownership includes `src/gui/`, `src/hyprial/gui*.py`, Python GUI tests and the
+Ownership includes `src/gui/`, `src/mobe/gui*.py`, Python GUI tests and the
 GUI release builder; sidecar ownership includes `sidecar/`, `tsnet*.py`,
 sidecar/tsnet/forwarding-sidecar tests, `tests/test_ci_go_modules.py` and their
 named fake-sidecar fixture.

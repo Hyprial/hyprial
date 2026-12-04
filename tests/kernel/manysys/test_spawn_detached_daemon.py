@@ -22,8 +22,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import spawn_detached_daemon
-from hyprial.kernel.impl.manysys.process import spawn as spawn_mod
+from mobe.kernel import spawn_detached_daemon
+from mobe.kernel.impl.manysys.process import spawn as spawn_mod
 
 _DETACHED_FLAGS = 0x00000200 | 0x00000008 | 0x08000000
 _BREAKAWAY_DETACHED_FLAGS = _DETACHED_FLAGS | 0x01000000
@@ -43,11 +43,11 @@ def test_posix_spawn_detached_daemon_sets_new_session_and_close_fds(
         ),
     )
 
-    result = spawn_detached_daemon(["hyprial", "daemon", "run"])
+    result = spawn_detached_daemon(["mobe", "daemon", "run"])
     assert result is fake_proc
     assert recorded == [
         (
-            ["hyprial", "daemon", "run"],
+            ["mobe", "daemon", "run"],
             {"close_fds": True, "start_new_session": True},
         )
     ]
@@ -128,7 +128,7 @@ def test_windows_spawn_not_in_job_spawns_once_without_breakaway(
     )
 
     result = spawn_detached_daemon(
-        ["hyprial.exe", "daemon", "run"],
+        ["mobe.exe", "daemon", "run"],
         stdin=subprocess.DEVNULL,
         start_new_session=True,
     )
@@ -158,7 +158,7 @@ def test_windows_spawn_in_breakaway_allowed_job_attaches_breakaway_flag(
     )
 
     result = spawn_detached_daemon(
-        ["hyprial.exe", "daemon", "run"],
+        ["mobe.exe", "daemon", "run"],
         stdin=subprocess.DEVNULL,
         start_new_session=True,
     )
@@ -190,7 +190,7 @@ def test_windows_spawn_in_breakaway_forbidden_job_spawns_once_without_breakaway(
         ),
     )
 
-    result = spawn_detached_daemon(["hyprial.exe", "daemon", "run"])
+    result = spawn_detached_daemon(["mobe.exe", "daemon", "run"])
     assert result is fake_proc
     assert calls == [_DETACHED_FLAGS]
 
@@ -215,7 +215,7 @@ def test_windows_spawn_nested_job_winerror_5_falls_back_once(
     )
     monkeypatch.setattr(spawn_mod, "subprocess", SimpleNamespace(Popen=fake_popen))
 
-    result = spawn_detached_daemon(["hyprial.exe", "daemon", "run"])
+    result = spawn_detached_daemon(["mobe.exe", "daemon", "run"])
     assert result is fake_proc
     assert calls == [_BREAKAWAY_DETACHED_FLAGS, _DETACHED_FLAGS]
 

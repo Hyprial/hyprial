@@ -18,16 +18,16 @@ import { checkDirectory, generateToDirectory } from './generate-client.mjs';
 const source = new URL('../../contract/daemon-request/openapi.json', import.meta.url);
 const document = JSON.parse(await readFile(source, 'utf8'));
 const projection = { openapi: document.openapi, info: document.info, paths: {} };
-const httpMethods = document['x-hyprial-methods'].filter(entry => entry.httpExposed === true);
+const httpMethods = document['x-mobe-methods'].filter(entry => entry.httpExposed === true);
 for (const entry of httpMethods) {
   const path = document.paths?.[`/daemon/request/${entry.name}`]?.post;
   const httpParams = path?.requestBody?.content?.['application/json']?.schema;
   projection.paths[`/daemon/request/${entry.name}`] = { post: {
     operationId: entry.name,
-    'x-hyprial-mutates': entry.mutates,
-    'x-hyprial-retry': entry.retry,
-    'x-hyprial-http-binding': entry.httpBinding,
-    'x-hyprial-errors': entry.errors,
+    'x-mobe-mutates': entry.mutates,
+    'x-mobe-retry': entry.retry,
+    'x-mobe-http-binding': entry.httpBinding,
+    'x-mobe-errors': entry.errors,
     // HTTP-exposed methods use the listener projection (host-injected fields
     // removed); IPC-only methods keep their full declaration.
     requestBody: { content: { 'application/json': { schema: httpParams ?? entry.paramsSchema } } },

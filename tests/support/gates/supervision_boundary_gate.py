@@ -1,6 +1,6 @@
 """Static supervision-boundary checks: who still builds their own start logic.
 
-Six capabilities belong to ``hyprial.actor_runtime`` and nowhere else (see
+Six capabilities belong to ``mobe.actor_runtime`` and nowhere else (see
 ``docs/notes/supervision-consolidation-standard-2026-08-29.md`` §1): non-blocking
 start, ready reporting, start timeout, retry/backoff, quarantine, and child
 lifetime binding.  The same shape has now been written three times, each after
@@ -188,7 +188,7 @@ class Finding:
 
 
 def _label(path: Path, src_root: Path) -> str:
-    return str(Path("src/hyprial") / path.relative_to(src_root))
+    return str(Path("src/mobe") / path.relative_to(src_root))
 
 
 def _is_core(path: Path, src_root: Path) -> bool:

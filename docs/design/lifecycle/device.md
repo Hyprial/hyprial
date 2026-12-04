@@ -41,9 +41,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 用户 | 完成账号登录 | 设备准备开始或返回明确阻断 | `hyprial login` | —（账号/设备引导在 CLI） | 仅 CLI | dev@4d676ec37 `src/hyprial/shell/impl/cli/commands/login/flow.py:24-39,812-849`：登录编排和设备准备非 daemon 登录方法；不把 `ping`/`ps` 当登录接口 |
-| 2.a | 系统 | 注册或核对本机设备身份 | 后端确认后才允许依赖设备的加入操作 | `hyprial login`（设备准备阶段） | —（CLI 调 `ensure_device_key`） | 仅 CLI | dev@4d676ec37 `src/hyprial/shell/impl/cli/commands/login/flow.py:812-849`：返回 ready/error，非独立 daemon 设备注册方法 |
-| 2.b | 系统 | 注册或核对本机设备身份 | 后端确认后才允许依赖设备的加入操作 | `hyprial doctor`（本机诊断） | `org.join` 仅在执行时校验；无独立设备就绪查询契约 | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:757-765`：`DEVICE_RECORD_MISSING`；`src/hyprial/shell/impl/cli/commands/login/flow.py:776-806` 可重验设备阶段，但 GUI 的 `DEVICE_NOT_READY` 不是统一现行返回 |
+| 1 | 用户 | 完成账号登录 | 设备准备开始或返回明确阻断 | `mobe login` | —（账号/设备引导在 CLI） | 仅 CLI | dev@4d676ec37 `src/mobe/shell/impl/cli/commands/login/flow.py:24-39,812-849`：登录编排和设备准备非 daemon 登录方法；不把 `ping`/`ps` 当登录接口 |
+| 2.a | 系统 | 注册或核对本机设备身份 | 后端确认后才允许依赖设备的加入操作 | `mobe login`（设备准备阶段） | —（CLI 调 `ensure_device_key`） | 仅 CLI | dev@4d676ec37 `src/mobe/shell/impl/cli/commands/login/flow.py:812-849`：返回 ready/error，非独立 daemon 设备注册方法 |
+| 2.b | 系统 | 注册或核对本机设备身份 | 后端确认后才允许依赖设备的加入操作 | `mobe doctor`（本机诊断） | `org.join` 仅在执行时校验；无独立设备就绪查询契约 | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/service.py:757-765`：`DEVICE_RECORD_MISSING`；`src/mobe/shell/impl/cli/commands/login/flow.py:776-806` 可重验设备阶段，但 GUI 的 `DEVICE_NOT_READY` 不是统一现行返回 |
 
 异常：设备未就绪时，待处理邀请应提示先完成登录。身份状态未知时不把后续组织加入标为完成。
 
@@ -55,9 +55,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 用户 | 确认加入组织 | 加入流程包含注册设备与连接成员 | `hyprial org join -`；`hyprial org pending`（PR #2221 逐条确认） | `org.join` / `org.invites.accept`（PR #2221；HTTP 未开放） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:540-565`：直接 join 可跳过设备发布；PR #2221@92cede5c8 `src/hyprial/daemon/impl/org/membership/invites/service.py:116-142` 才在拾取路径回读完整性 |
-| 2 | 系统 | 同步组织机器目录 | 目录到达后显示该设备；同步前不伪造记录 | —（加入与后台发布自动执行；`hyprial org network <org>` 仅观察） | `org.join` 触发发布；后台 `publish_self`（非独立 RPC） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:515-534,585-664`；接口覆盖：后台 publish_self 非公开 RPC，未提供目录同步完成查询。行为/字段：异步发布/重试，非请求完成即目录到达 |
-| 3 | 用户 | 查看组织机器列表 | 显示主机名、系统、加入时间、连接状态 | `hyprial org network <org>`；`hyprial host list` | `org.network` / `hosts` | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/status/view.py:30-36,55-68`；`src/hyprial/daemon/impl/application/messaging/status/views.py:860-905`；契约（两方法）：有差异：无契约（MethodSpec 未声明）。行为/字段：目录 presence=unknown，hosts 为 online/unknown，不是统一含系统/加入时间/离线状态的设备列表 |
+| 1 | 用户 | 确认加入组织 | 加入流程包含注册设备与连接成员 | `mobe org join -`；`mobe org pending`（PR #2221 逐条确认） | `org.join` / `org.invites.accept`（PR #2221；HTTP 未开放） | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/service.py:540-565`：直接 join 可跳过设备发布；PR #2221@92cede5c8 `src/mobe/daemon/impl/org/membership/invites/service.py:116-142` 才在拾取路径回读完整性 |
+| 2 | 系统 | 同步组织机器目录 | 目录到达后显示该设备；同步前不伪造记录 | —（加入与后台发布自动执行；`mobe org network <org>` 仅观察） | `org.join` 触发发布；后台 `publish_self`（非独立 RPC） | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/service.py:515-534,585-664`；接口覆盖：后台 publish_self 非公开 RPC，未提供目录同步完成查询。行为/字段：异步发布/重试，非请求完成即目录到达 |
+| 3 | 用户 | 查看组织机器列表 | 显示主机名、系统、加入时间、连接状态 | `mobe org network <org>`；`mobe host list` | `org.network` / `hosts` | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/org/network/status/view.py:30-36,55-68`；`src/mobe/daemon/impl/application/messaging/status/views.py:860-905`；契约（两方法）：有差异：无契约（MethodSpec 未声明）。行为/字段：目录 presence=unknown，hosts 为 online/unknown，不是统一含系统/加入时间/离线状态的设备列表 |
 
 异常：加入失败时机器区不额外显示一条假失败状态；由加入流程给原因和重试。第二台电脑如何加入“用户已是成员”的组织仍属 PRD Q11，不能直接复用一次性邀请作为已确认方案。
 

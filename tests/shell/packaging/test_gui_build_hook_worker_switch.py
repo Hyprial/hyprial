@@ -1,11 +1,11 @@
 """The worker-wheel switch: thin builds for the containerized-transfer image.
 
-With ``HYPRIAL_BUILD_WORKER_WHEEL=1`` the custom build hook skips the tailcat
+With ``MOBE_BUILD_WORKER_WHEEL=1`` the custom build hook skips the tailcat
 sidecar and the GUI -- the worker image's builder stage compiles the sidecar
-once and COPY --from=builder's it into /opt/hyprial/_bin, so the wheel build
+once and COPY --from=builder's it into /opt/mobe/_bin, so the wheel build
 needs neither a .git context nor a Go toolchain.  The worker wheel keeps the
 native engine stage; these sidecar/GUI-focused tests set the explicit
-``HYPRIAL_BUILD_SKIP_NATIVE=1`` opt-out (as the worker Dockerfile does until
+``MOBE_BUILD_SKIP_NATIVE=1`` opt-out (as the worker Dockerfile does until
 its image carries Rust), and ``test_native_engine_stage.py`` covers the
 worker wheel's native stage itself.
 """
@@ -21,7 +21,7 @@ from types import SimpleNamespace
 
 
 def _import_build_hook():
-    """Import ``hyprial.gui_build_hook`` without a hatchling install.
+    """Import ``mobe.gui_build_hook`` without a hatchling install.
 
     The project venv carries no build backend -- ``uv sync`` builds the wheel
     in an isolated environment, so ``hatchling`` is a build requirement, not
@@ -44,7 +44,7 @@ def _import_build_hook():
         for parent, child in zip(names, names[1:]):
             setattr(sys.modules[parent], child.rsplit(".", 1)[-1], sys.modules[child])
         sys.modules[names[-1]].BuildHookInterface = type("BuildHookInterface", (), {})
-    return importlib.import_module("hyprial.gui_build_hook")
+    return importlib.import_module("mobe.gui_build_hook")
 
 
 _build_hook = _import_build_hook()
@@ -105,14 +105,14 @@ def test_worker_switch_wheel_contents_are_thin(tmp_path: Path) -> None:
         # nothing force-included, pure-python tag untouched.
         wheel = tmp_path / "probe.whl"
         with zipfile.ZipFile(wheel, "w") as zf:
-            zf.writestr("hyprial/__init__.py", "")
+            zf.writestr("mobe/__init__.py", "")
         names = zipfile.ZipFile(wheel).namelist()
     finally:
         os.environ.pop(WORKER_WHEEL_ENV, None)
         os.environ.pop(SKIP_NATIVE_ENV, None)
     assert not any(
-        name.startswith("hyprial/_bin/")
-        or name.startswith("hyprial/_gui/")
-        or name == "hyprial/gui-source.json"
+        name.startswith("mobe/_bin/")
+        or name.startswith("mobe/_gui/")
+        or name == "mobe/gui-source.json"
         for name in names
     ), names

@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import webserver
-from hyprial.daemon.impl.forwarding.membership.projection import owner_for_key
-from hyprial.daemon.impl.orgfs.webserver import (
+from mobe.daemon.impl.orgfs import webserver
+from mobe.daemon.impl.forwarding.membership.projection import owner_for_key
+from mobe.daemon.impl.orgfs.webserver import (
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,
     PROXY_V2_IDENTITY_TLV_TYPE,
@@ -23,7 +23,7 @@ from hyprial.daemon.impl.orgfs.webserver import (
     check_config,
     parse_listen,
 )
-from hyprial.daemon.impl.orgfs.webserver import identity as identity_owner
+from mobe.daemon.impl.orgfs.webserver import identity as identity_owner
 
 from ..support import (
     BLOB_BYTES,
@@ -201,7 +201,7 @@ def test_method_not_allowed_is_405(serve_web, fake_daemon, cert_paths):
 
 def test_path_uri_round_trip(serve_web, fake_daemon, cert_paths):
     owner, space_id, node_id = "carol@org-c.example", "space-9", "node-7"
-    from hyprial.kernel.impl.primitives.uri import canonical_orgfs_uri, parse_orgfs_uri
+    from mobe.kernel.impl.primitives.uri import canonical_orgfs_uri, parse_orgfs_uri
 
     uri = canonical_orgfs_uri(owner, space_id, node_id)
     assert parse_orgfs_uri(uri) == (owner, space_id, node_id)
@@ -774,9 +774,9 @@ def test_fs_web_check_cli(tmp_path: Path):
     # command families register as import side effects of runtime.entry.
     # Importing only the empty root module makes this test pass or fail based
     # on whether an earlier test happened to import the entry.
-    import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+    import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
-    from hyprial.shell.impl.cli.commands.common.root import app
+    from mobe.shell.impl.cli.commands.common.root import app
 
     cert_path, key_path = _write_self_signed_cert(tmp_path / "ok")
     runner = CliRunner()

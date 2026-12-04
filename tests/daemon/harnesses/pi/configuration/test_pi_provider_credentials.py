@@ -25,14 +25,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import compose_worker_child_launch
-from hyprial.identity.impl.agents.runtime import (
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
+from mobe.identity.impl.agents.runtime import (
     resolve_agent_runtime_context,
 )
-from hyprial.identity import AgentSecretStore
-from hyprial.identity.impl.agents.runtime.secrets import SecretSource
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.identity import AgentSecretStore
+from mobe.identity.impl.agents.runtime.secrets import SecretSource
+from mobe.kernel import HarnessLaunchSpec
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 SENTINEL_KEY = "sk-resident-pi-provider-sentinel"
@@ -68,13 +68,13 @@ def _p2_pi_context(tmp_path: Path):
     (personality / "native" / "pi" / "AGENTS.md").write_text(
         "PI-CRED\n", encoding="utf-8"
     )
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir()
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="pi-cred-owner",
         machine="pi-cred-node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     registry.create(
         "worker",
@@ -93,10 +93,10 @@ def _p2_pi_context(tmp_path: Path):
         tool_profile=TEST_TOOL_PROFILE,
     )
     assert context is not None
-    return registry, hyprial_home, repository, cwd, context
+    return registry, mobe_home, repository, cwd, context
 
 
-def _grant_deepseek(registry: AgentRegistry, hyprial_home: Path) -> None:
+def _grant_deepseek(registry: AgentRegistry, mobe_home: Path) -> None:
     store = AgentSecretStore(Path(registry.home_receipt("worker").path))
     store.set(
         service="deepseek.json", field="DEEPSEEK_API_KEY", value=SENTINEL_KEY,
@@ -113,21 +113,21 @@ def _grant_deepseek(registry: AgentRegistry, hyprial_home: Path) -> None:
     )
 
 
-def _complete_launch(registry, hyprial_home, context, tmp_path):
-    from hyprial.daemon.impl.harnesses.turn_delivery.channel.worker_channel import (
+def _complete_launch(registry, mobe_home, context, tmp_path):
+    from mobe.daemon.impl.harnesses.turn_delivery.channel.worker_channel import (
         build_worker_channel,
     )
 
     channel = build_worker_channel(
         actor=context.actor,
         session_ref="pi-cred-channel",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
         state_dir=tmp_path / "daemon-state",
         runtime_context=context,
     )
     return channel, compose_worker_child_launch(
         registry=registry,
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
         channel=channel,
         environ={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/ambient"},
         agent_name="worker",
@@ -155,7 +155,7 @@ def _deepseek_config_context(
     re-resolved, so the native projection carries the new settings default.
     """
 
-    registry, hyprial_home, repository, cwd, _stale = _p2_pi_context(tmp_path)
+    registry, mobe_home, repository, cwd, _stale = _p2_pi_context(tmp_path)
     settings = tmp_path / "personality" / "native" / "pi" / "settings.json"
     settings.write_text(
         json.dumps({"defaultProvider": provider, "defaultModel": model}) + "\n",
@@ -169,7 +169,7 @@ def _deepseek_config_context(
         tool_profile=TEST_TOOL_PROFILE,
     )
     assert context is not None
-    return registry, hyprial_home, repository, cwd, context
+    return registry, mobe_home, repository, cwd, context
 
 
 def test_pi_provider_environment_refuses_a_secretless_config_default_launch(
@@ -185,17 +185,17 @@ def test_pi_provider_environment_refuses_a_secretless_config_default_launch(
     ``--provider deepseek`` path does.
     """
 
-    from hyprial.daemon import pi_provider_environment
-    from hyprial.daemon.impl.harnesses.model_provider import (
+    from mobe.daemon import pi_provider_environment
+    from mobe.daemon.impl.harnesses.model_provider import (
         AgentProviderCredentialMissing,
     )
 
-    registry, hyprial_home, _repository, cwd, context = _deepseek_config_context(
+    registry, mobe_home, _repository, cwd, context = _deepseek_config_context(
         tmp_path
     )
     try:
         _channel, complete = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         environment = complete.environment.for_exec()
         assert "DEEPSEEK_API_KEY" not in environment
@@ -218,15 +218,15 @@ def test_pi_provider_environment_honors_a_granted_config_default(
 ) -> None:
     """R1: the config-default path still launches once the grant exists."""
 
-    from hyprial.daemon import pi_provider_environment
+    from mobe.daemon import pi_provider_environment
 
-    registry, hyprial_home, _repository, cwd, context = _deepseek_config_context(
+    registry, mobe_home, _repository, cwd, context = _deepseek_config_context(
         tmp_path
     )
     try:
-        _grant_deepseek(registry, hyprial_home)
+        _grant_deepseek(registry, mobe_home)
         _channel, complete = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         resolved = pi_provider_environment(
             replace(_deepseek_spec(cwd), model_provider=None, model=None),
@@ -243,17 +243,17 @@ def test_pi_provider_environment_honors_a_granted_config_default(
 def test_pi_provider_environment_leaves_a_builtin_config_default_alone(
     tmp_path: Path,
 ) -> None:
-    """R1 negative: a built-in vendor default needs no hyprial credential."""
+    """R1 negative: a built-in vendor default needs no mobe credential."""
 
-    from hyprial.daemon import pi_provider_environment
+    from mobe.daemon import pi_provider_environment
 
     # ``_p2_pi_context`` writes defaultProvider=openai, defaultModel=gpt-4o-mini.
-    registry, hyprial_home, _repository, cwd, context = _deepseek_config_context(
+    registry, mobe_home, _repository, cwd, context = _deepseek_config_context(
         tmp_path, provider="openai", model="gpt-4o-mini"
     )
     try:
         _channel, complete = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         assert (
             pi_provider_environment(
@@ -279,17 +279,17 @@ def test_pi_rpc_process_refuses_a_config_default_launch_without_a_credential(
     effective provider (C default here) and refuses at composition time.
     """
 
-    from hyprial.daemon.impl.harnesses.model_provider import (
+    from mobe.daemon.impl.harnesses.model_provider import (
         AgentProviderCredentialMissing,
     )
-    from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+    from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
 
-    registry, hyprial_home, _repository, cwd, context = _deepseek_config_context(
+    registry, mobe_home, _repository, cwd, context = _deepseek_config_context(
         tmp_path
     )
     try:
         channel, complete = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         with pytest.raises(AgentProviderCredentialMissing):
             PiRpcProcess(
@@ -304,12 +304,12 @@ def test_pi_rpc_process_refuses_a_config_default_launch_without_a_credential(
 def test_pi_rpc_process_carries_the_local_provider_endpoint_into_p2_loader(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+    from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
 
-    registry, hyprial_home, _repository, cwd, context = _p2_pi_context(tmp_path)
+    registry, mobe_home, _repository, cwd, context = _p2_pi_context(tmp_path)
     process = None
     try:
-        _grant_deepseek(registry, hyprial_home)
+        _grant_deepseek(registry, mobe_home)
         context = resolve_agent_runtime_context(
             registry=registry,
             agent_name="worker",
@@ -319,7 +319,7 @@ def test_pi_rpc_process_carries_the_local_provider_endpoint_into_p2_loader(
         )
         assert context is not None
         channel, complete = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         complete = replace(
             complete,
@@ -327,7 +327,7 @@ def test_pi_rpc_process_carries_the_local_provider_endpoint_into_p2_loader(
                 tuple(
                     {
                         **complete.environment.for_exec(),
-                        "HYPRIAL_OPENAI_BASE_URL": "http://127.0.0.1:54321/v1",
+                        "MOBE_OPENAI_BASE_URL": "http://127.0.0.1:54321/v1",
                     }.items()
                 )
             ),
@@ -338,7 +338,7 @@ def test_pi_rpc_process_carries_the_local_provider_endpoint_into_p2_loader(
             complete_launch=complete,
         )
 
-        assert process._provider_environment["HYPRIAL_OPENAI_BASE_URL"] == (
+        assert process._provider_environment["MOBE_OPENAI_BASE_URL"] == (
             "http://127.0.0.1:54321/v1"
         )
     finally:
@@ -350,7 +350,7 @@ def test_pi_rpc_process_carries_the_local_provider_endpoint_into_p2_loader(
 def test_pi_provider_environment_prefers_the_granted_launch_key(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon import pi_provider_environment
+    from mobe.daemon import pi_provider_environment
 
     spec = _deepseek_spec(tmp_path)
     environment = pi_provider_environment(
@@ -364,7 +364,7 @@ def test_pi_provider_environment_prefers_the_granted_launch_key(
 def test_pi_provider_environment_allows_the_legacy_home_fallback_only_on_legacy(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon import pi_provider_environment
+    from mobe.daemon import pi_provider_environment
 
     operator_home = _operator_home(tmp_path)
     spec = _deepseek_spec(tmp_path)
@@ -388,7 +388,7 @@ def test_pi_provider_environment_leaves_an_agent_owned_credential_in_place(
 ) -> None:
     """A shared-link/native credential wins; pi's loader reads it directly."""
 
-    from hyprial.daemon import pi_provider_environment
+    from mobe.daemon import pi_provider_environment
 
     native_root = tmp_path / "native"
     native_root.mkdir()
@@ -410,8 +410,8 @@ def test_pi_provider_environment_leaves_an_agent_owned_credential_in_place(
 def test_pi_provider_environment_refuses_a_secretless_p2_launch(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon import pi_provider_environment
-    from hyprial.daemon.impl.harnesses.model_provider import (
+    from mobe.daemon import pi_provider_environment
+    from mobe.daemon.impl.harnesses.model_provider import (
         AgentProviderCredentialMissing,
     )
 
@@ -438,12 +438,12 @@ def test_credential_invalid_block_persists_until_explicit_unblock(
     the block is explicit state, not a derived view of the grants.
     """
 
-    registry, hyprial_home, _repository, _cwd, _context = _p2_pi_context(tmp_path)
+    registry, mobe_home, _repository, _cwd, _context = _p2_pi_context(tmp_path)
     try:
         block, changed = registry.block_agent("worker", reason="credential-invalid")
         assert changed is True and block is not None
         assert registry.is_blocked("worker") is True
-        _grant_deepseek(registry, hyprial_home)
+        _grant_deepseek(registry, mobe_home)
         assert registry.is_blocked("worker") is True
         assert registry.unblock_agent("worker") is True
         assert registry.is_blocked("worker") is False
@@ -460,18 +460,18 @@ def test_p2_pi_complete_environment_carries_a_granted_credential(
 ) -> None:
     """The daemon composition plus the resolver yield pi's credential env."""
 
-    from hyprial.daemon import pi_provider_environment
+    from mobe.daemon import pi_provider_environment
 
-    registry, hyprial_home, _repository, cwd, context = _p2_pi_context(tmp_path)
+    registry, mobe_home, _repository, cwd, context = _p2_pi_context(tmp_path)
     try:
         # Before the grant: the complete environment has no provider key.
         _channel, unsupplied = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         assert "DEEPSEEK_API_KEY" not in unsupplied.environment.for_exec()
-        _grant_deepseek(registry, hyprial_home)
+        _grant_deepseek(registry, mobe_home)
         channel, complete = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         assert complete.environment.for_exec()["DEEPSEEK_API_KEY"] == SENTINEL_KEY
         resolved = pi_provider_environment(
@@ -495,12 +495,12 @@ def test_pi_spawn_environment_merges_the_provider_credential(
 ) -> None:
     """The carrier hands the resolved key to the pi process, keeping the rest."""
 
-    from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
 
-    registry, hyprial_home, _repository, cwd, context = _p2_pi_context(tmp_path)
+    registry, mobe_home, _repository, cwd, context = _p2_pi_context(tmp_path)
     try:
         channel, complete = _complete_launch(
-            registry, hyprial_home, context, tmp_path
+            registry, mobe_home, context, tmp_path
         )
         client = PiRpcClient(
             _deepseek_spec(cwd),

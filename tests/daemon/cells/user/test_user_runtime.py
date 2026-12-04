@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.codec import decode
-from hyprial.daemon.impl.cells.model import CellBinding, CellError, CellMember
-from hyprial.daemon.impl.cells.ports import CellSpec, SpaceRef
-from hyprial.daemon.impl.cells.runtime import CellCache
-from hyprial.daemon.impl.cells.runtime.layout import cell_path
-from hyprial.daemon.impl.cells.runtime.mirror import CellMirror
-from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
-from hyprial.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.cells.codec import decode
+from mobe.daemon.impl.cells.model import CellBinding, CellError, CellMember
+from mobe.daemon.impl.cells.ports import CellSpec, SpaceRef
+from mobe.daemon.impl.cells.runtime import CellCache
+from mobe.daemon.impl.cells.runtime.layout import cell_path
+from mobe.daemon.impl.cells.runtime.mirror import CellMirror
+from mobe.daemon.impl.composition.cells.spaces import CellSpaces
+from mobe.daemon.impl.orgfs import LocalOrgFs
 
 from tests.daemon.cells.runtime.cell_runtime_support import identity_for, runtime
 

@@ -3,7 +3,7 @@
 Why this exists
 ---------------
 ``_fake_provider`` answers every request with streamed text. That proves a
-harness reached a model, but not that the model could reach Hyprial: a wake
+harness reached a model, but not that the model could reach mobe: a wake
 turn acceptance check has to show the wake turn calling ``harness_read`` and
 ``harness_reply`` through the launch-scoped MCP server. Without a provider
 that emits ``tool_use`` that step could only ever be BLOCKED, and a real key
@@ -48,7 +48,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-HARNESS_SERVER = "harness-bridge"
+HARNESS_SERVER = "mobe"
 HARNESS_TOOL_PREFIX = f"mcp__{HARNESS_SERVER}__"
 HARNESS_READ = f"{HARNESS_TOOL_PREFIX}harness_read"
 HARNESS_REPLY = f"{HARNESS_TOOL_PREFIX}harness_reply"

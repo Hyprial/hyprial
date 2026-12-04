@@ -9,7 +9,7 @@ under plain ``node`` (>= 22.6 strips types natively):
 * non-win32 platforms return the path untouched without reading anything;
 * ``pi_daemon_ipc.callDaemon`` with ``process.platform`` forced to ``win32``
   connects to the pipe NAME the endpoint file carries, not to the endpoint
-  file path itself.  On POSIX a ``\\\\.\\pipe\\hyprial-<hex>`` argument is one
+  file path itself.  On POSIX a ``\\\\.\\pipe\\mobe-<hex>`` argument is one
   cwd-relative path component, so the test binds a real unix socket under
   that literal name and a successful whoami round trip proves the target.
 
@@ -29,10 +29,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PI_HARNESS_BRIDGE_EXTENSION
+from mobe.daemon.impl.harnesses.pi.rpc_client import PI_MOBE_EXTENSION
 
-PI_LOCAL_IPC = PI_HARNESS_BRIDGE_EXTENSION.with_name("pi_local_ipc.ts")
-PI_DAEMON_IPC = PI_HARNESS_BRIDGE_EXTENSION.with_name("pi_daemon_ipc.ts")
+PI_LOCAL_IPC = PI_MOBE_EXTENSION.with_name("pi_local_ipc.ts")
+PI_DAEMON_IPC = PI_MOBE_EXTENSION.with_name("pi_daemon_ipc.ts")
 CONTRACT = (
     Path(__file__).resolve().parents[6] / "contract" / "wire"
 )
@@ -47,7 +47,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="node is required")
 ACTOR = "agent:op:node-1:pi-worker"
 SESSION_REF = "sess-local-ipc-1"
 PIPE_SUFFIX = "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
-PIPE_NAME = "\\\\.\\pipe\\hyprial-" + PIPE_SUFFIX
+PIPE_NAME = "\\\\.\\pipe\\mobe-" + PIPE_SUFFIX
 
 RESOLVE_DRIVER = """
 import { resolveLocalIpcEndpoint } from "./pi_local_ipc.ts";
@@ -68,7 +68,7 @@ const { callDaemon } = await import("./pi_daemon_ipc.ts");
 try {
   const result = await callDaemon(
     "identity.whoami",
-    { actor: process.env.HYPRIAL_WORKER_ACTOR, sessionRef: process.env.HYPRIAL_WORKER_SESSION_REF },
+    { actor: process.env.MOBE_WORKER_ACTOR, sessionRef: process.env.MOBE_WORKER_SESSION_REF },
     false,
   );
   process.stdout.write(JSON.stringify({ ok: true, result }) + "\\n");
@@ -203,8 +203,8 @@ def test_win32_call_daemon_connects_to_the_pipe_name() -> None:
             workdir,
             "call_driver.ts",
             env={
-                "HYPRIAL_WORKER_ACTOR": ACTOR,
-                "HYPRIAL_WORKER_SESSION_REF": SESSION_REF,
+                "MOBE_WORKER_ACTOR": ACTOR,
+                "MOBE_WORKER_SESSION_REF": SESSION_REF,
                 "HARNESS_STATE_DIR": str(workdir / "state"),
             },
         )
@@ -230,8 +230,8 @@ def test_win32_call_daemon_rejects_an_invalid_endpoint_file() -> None:
             workdir,
             "call_driver.ts",
             env={
-                "HYPRIAL_WORKER_ACTOR": ACTOR,
-                "HYPRIAL_WORKER_SESSION_REF": SESSION_REF,
+                "MOBE_WORKER_ACTOR": ACTOR,
+                "MOBE_WORKER_SESSION_REF": SESSION_REF,
                 "HARNESS_STATE_DIR": str(workdir / "state"),
             },
         )

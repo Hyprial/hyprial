@@ -21,7 +21,7 @@
   with any value), so the pin is what makes the answer the default
   conversation and the test's own check that the request omitted the id is
   the proof of the GUI's half.
-- The Contract Mock echoes the method's `x-hyprial-mock-echo` identity key
+- The Contract Mock echoes the method's `x-mobe-mock-echo` identity key
   (`idempotencyKey` -> `operationId`), so the GUI send adapter settles accepted
   sends as `success` and the controller adopts the answered `conversationId`
   (`dc.example-default-conversation` on a first send without id) and loads its

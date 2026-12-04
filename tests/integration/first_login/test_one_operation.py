@@ -1,4 +1,4 @@
-"""A first login is ONE daemon operation, on the unmodified ``hyprial daemon run``.
+"""A first login is ONE daemon operation, on the unmodified ``mobe daemon run``.
 
 Decision: daemon-first-z5-first-login-process-20261118.  The client begins with
 ``until: serving`` and then makes exactly one ``auth.operation.get`` with

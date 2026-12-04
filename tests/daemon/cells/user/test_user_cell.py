@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.codec import decode, encode
-from hyprial.daemon.impl.cells.model import CellError
-from hyprial.daemon.impl.cells.ports import CellIdentity, SpaceRef
-from hyprial.daemon.impl.cells.runtime.layout import cell_path
-from hyprial.daemon.impl.cells.runtime.mirror import CellMirror, Rejection, RemoteCopy
-from hyprial.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.cells.codec import decode, encode
+from mobe.daemon.impl.cells.model import CellError
+from mobe.daemon.impl.cells.ports import CellIdentity, SpaceRef
+from mobe.daemon.impl.cells.runtime.layout import cell_path
+from mobe.daemon.impl.cells.runtime.mirror import CellMirror, Rejection, RemoteCopy
+from mobe.daemon.impl.orgfs import LocalOrgFs
 
 FIXTURES = Path(__file__).with_name("fixtures")
 ZERO_MEMBER = json.loads((FIXTURES / "zero-member.json").read_text(encoding="utf-8"))

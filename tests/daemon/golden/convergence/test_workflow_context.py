@@ -1,6 +1,6 @@
 """Real PAC store snapshot through the declared workflow context request."""
 
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
 from tests.support.golden.app import golden_daemon as golden_daemon
 from tests.support.pac.builders import build_allen_graph, principal_uri
 

@@ -2,7 +2,7 @@
 # - The cases that the contract suite now covers were deleted rather than
 #   rewritten (C4 report §5); the T3 report lists each one with its contract.
 # - The two rewritten cases build ``LocalOrgFs`` directly, so they run the new
-#   facade whether or not ``HYPRIAL_ORGFS_IMPL`` is set.
+#   facade whether or not ``MOBE_ORGFS_IMPL`` is set.
 # - Serialization of a remote apply with a local write is observed through the
 #   facade's ``store_factory`` seam (a test store that parks one commit) and the
 #   remote edit arrives through ``sync_host(space_id).apply_remote`` as a C2
@@ -18,10 +18,10 @@ from __future__ import annotations
 import inspect
 import threading
 
-from hyprial.daemon.impl.orgfs import LocalOrgFs, OrgFs
-from hyprial.daemon.impl.orgfs.composition.vocabulary import _SpaceMetaWatcher
-from hyprial.daemon.impl.orgfs.document.coordinator import MemoryStores
-from hyprial.daemon.impl.orgfs.membership import Accepted
+from mobe.daemon.impl.orgfs import LocalOrgFs, OrgFs
+from mobe.daemon.impl.orgfs.composition.vocabulary import _SpaceMetaWatcher
+from mobe.daemon.impl.orgfs.document.coordinator import MemoryStores
+from mobe.daemon.impl.orgfs.membership import Accepted
 
 from tests.daemon.orgfs.membership.support import forge_content
 
@@ -154,8 +154,8 @@ def test_a_reinvite_keeps_added_at_and_the_owner_keeps_the_space_birth() -> None
 def test_structured_documents_are_not_part_of_the_orgfs_surface() -> None:
     """Q6 (owner 2026-11-25): open_doc and its handle types were removed."""
 
-    import hyprial.daemon.impl.orgfs as orgfs_package
-    from hyprial.daemon.impl.orgfs import api
+    import mobe.daemon.impl.orgfs as orgfs_package
+    from mobe.daemon.impl.orgfs import api
 
     assert not hasattr(OrgFs, "open_doc")
     assert not hasattr(LocalOrgFs, "open_doc")
@@ -185,7 +185,7 @@ def test_restore_command_carries_no_version() -> None:
 
     from dataclasses import fields
 
-    from hyprial.daemon.impl.orgfs.document.model import _Restore
+    from mobe.daemon.impl.orgfs.document.model import _Restore
 
     assert tuple(field.name for field in fields(_Restore)) == ("space_id", "node", "recursive")
 
@@ -195,9 +195,9 @@ def test_space_status_is_the_one_status_type() -> None:
 
     from dataclasses import fields
 
-    import hyprial.daemon.impl.orgfs.document.coordinator as coordinator
-    from hyprial.daemon.impl.orgfs import SpaceStatus
-    from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+    import mobe.daemon.impl.orgfs.document.coordinator as coordinator
+    from mobe.daemon.impl.orgfs import SpaceStatus
+    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
 
     assert tuple(field.name for field in fields(SpaceStatus)) == (
         "space_id",
@@ -222,7 +222,7 @@ def test_space_status_is_the_one_status_type() -> None:
 def test_codes_without_a_producer_are_not_registered() -> None:
     """D4b: the journal-only codes have no producer left in the package."""
 
-    from hyprial.daemon.impl.orgfs.api import ORGFS_ERROR_CODES
+    from mobe.daemon.impl.orgfs.api import ORGFS_ERROR_CODES
 
     retired = {
         "log-key-conflict",

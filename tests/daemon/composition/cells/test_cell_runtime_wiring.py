@@ -19,25 +19,25 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.actor.contracts import (
+from mobe.daemon.impl.cells.actor.contracts import (
     CellActorWakeup,
 )
-from hyprial.daemon.impl.cells.model import CellBinding, CellError
-from hyprial.daemon.impl.cells.ports import CellIndex, CellRuntimeHealth, CellRuntimePort, CellSpec
-from hyprial.daemon.impl.composition.cells import (
+from mobe.daemon.impl.cells.model import CellBinding, CellError
+from mobe.daemon.impl.cells.ports import CellIndex, CellRuntimeHealth, CellRuntimePort, CellSpec
+from mobe.daemon.impl.composition.cells import (
     CELL_RUNTIME_CLOSE_TIMEOUT_S,
     cell_runtime,
     close_cell_runtime,
 )
-from hyprial.daemon.impl.composition.cells.wiring import attach_cell_actors
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.identity import org_space_name
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.kernel import ActorState, AdmissionResult
-from hyprial.identity.impl.agents import Agent
+from mobe.daemon.impl.composition.cells.wiring import attach_cell_actors
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.identity import org_space_name
+from mobe.daemon.impl.composition.actors import ActorHostRegistry
+from mobe.kernel import ActorState, AdmissionResult
+from mobe.identity.impl.agents import Agent
 from tests.daemon.cells.actor.actor_support import agent_cell
-from hyprial.daemon.impl.cells.runtime import create_cell_cache
-from hyprial.daemon.impl.composition.cells.wiring import local_cell_authority
+from mobe.daemon.impl.cells.runtime import create_cell_cache
+from mobe.daemon.impl.composition.cells.wiring import local_cell_authority
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, uid_for
 
 CELL_GROUP = "cell"
@@ -56,7 +56,7 @@ def _app(tmp_path: Path) -> Any:
 
     app = SimpleNamespace(
         state_dir=tmp_path / "state",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="alice",
         user_id=uid_for("user:alice"),
         user_issuer="",
@@ -202,7 +202,7 @@ def test_closing_before_first_use_blocks_composition(tmp_path: Path) -> None:
 def test_a_composition_failure_returns_none_closes_the_cache_and_backs_off(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
-    from hyprial.daemon.impl.cells.runtime import CellRuntime
+    from mobe.daemon.impl.cells.runtime import CellRuntime
 
     def broken_start(_self: Any) -> None:
         raise RuntimeError("no thread")
@@ -280,7 +280,7 @@ def test_a_cell_created_after_composition_gets_its_actor_through_on_index(
         registry = app._cell_actor_registry
         assert registry is not None
         app.agents.items.append(late)
-        from hyprial.daemon.impl.cells.runtime.agents import agent_cell_spec
+        from mobe.daemon.impl.cells.runtime.agents import agent_cell_spec
 
         runtime.ensure(agent_cell_spec(late))
         runtime.run_once()
@@ -398,7 +398,7 @@ def test_actor_hook_attachment_replays_stale_health_before_return() -> None:
 def test_close_waits_for_runtime_publication_and_actor_attachment(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
-    import hyprial.daemon.impl.composition.cells.wiring as wiring
+    import mobe.daemon.impl.composition.cells.wiring as wiring
 
     app = _app(tmp_path)
     entered = threading.Event()
@@ -450,7 +450,7 @@ def test_a_failed_composition_heals_on_its_own_retry_timer(
     """
     import time as _time
 
-    from hyprial.daemon.impl.composition.cells import wiring
+    from mobe.daemon.impl.composition.cells import wiring
 
     attempts = {"count": 0}
     composed = SimpleNamespace(
@@ -495,7 +495,7 @@ def test_a_close_during_the_retry_window_never_recomposes(
     """
     import time as _time
 
-    from hyprial.daemon.impl.composition.cells import wiring
+    from mobe.daemon.impl.composition.cells import wiring
 
     attempts = {"count": 0}
 
@@ -529,7 +529,7 @@ def test_repeated_failures_never_arm_two_timers(
     """
     import time as _time
 
-    from hyprial.daemon.impl.composition.cells import wiring
+    from mobe.daemon.impl.composition.cells import wiring
 
     attempts = {"count": 0}
 
@@ -674,7 +674,7 @@ def test_a_leftover_staging_file_refuses_composition_and_is_kept(tmp_path: Path)
 def test_a_refused_composition_retries_read_only_and_composes_once_fixed(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
-    import hyprial.daemon.impl.composition.cells.wiring as wiring
+    import mobe.daemon.impl.composition.cells.wiring as wiring
 
     monkeypatch.setattr(wiring, "COMPOSE_RETRY_S", 0.0)
     app = _logging_app(tmp_path, user_id=None)
@@ -692,8 +692,8 @@ def test_a_refused_composition_retries_read_only_and_composes_once_fixed(
 
 
 def _daemon(tmp_path: Path, **kwargs: Any) -> Any:
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
     home = tmp_path / "home"
     home.mkdir(mode=0o700, exist_ok=True)
@@ -702,7 +702,7 @@ def _daemon(tmp_path: Path, **kwargs: Any) -> Any:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="mac",
-        hyprial_home=home,
+        mobe_home=home,
         **kwargs,
         **daemon_dependencies(),
     )
@@ -731,8 +731,8 @@ def test_the_uid_is_resolved_once_per_serving_generation(
 ) -> None:
     import json
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
-    monkeypatch.delenv("HYPRIAL_USER_ID", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_USER_ID", raising=False)
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     first = uid_for("user:alice")
@@ -753,7 +753,7 @@ def test_the_uid_is_resolved_once_per_serving_generation(
 def test_close_cell_runtime_names_and_joins_compose_retry_timer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hyprial.daemon.impl.composition.cells.wiring as wiring
+    import mobe.daemon.impl.composition.cells.wiring as wiring
 
     exited_wait = threading.Event()
     release = threading.Event()
@@ -803,8 +803,8 @@ def test_user_ensure_uses_only_matching_immutable_home_binding(tmp_path: Path, p
         binding["owner"] = "other"
     if pinned != "missing":
         active["homeAccount"] = binding if pinned != "invalid" else {}
-    app.hyprial_home.mkdir()
-    (app.hyprial_home / "settings.json").write_text(json.dumps(active))
+    app.mobe_home.mkdir()
+    (app.mobe_home / "settings.json").write_text(json.dumps(active))
     try:
         cells = cell_runtime(app)
         assert cells is not None

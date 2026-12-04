@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import legacy
-from hyprial.identity import AgentError, ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import legacy
+from mobe.identity import AgentError, ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 FIRST_RUN = {
     "actor": "alpha", "grantId": "gui-first-run-pi-deepseek", "source": "user-provider",
@@ -215,7 +215,7 @@ def test_legacy_param_messages_are_preserved(app, service, registry, changes, me
     {"revision": True}, {"revision": 0}, {"revision": "1"},
     {"grantId": "../escape"}, {"entryId": "-lead"}, {"fieldName": "a/b"},
     {"environmentNames": ["lower"]}, {"environmentNames": ["PATH"]},
-    {"environmentNames": ["HYPRIAL_TOKEN"]}, {"environmentNames": ["ANTHROPIC_OAUTH_TOKEN"]},
+    {"environmentNames": ["MOBE_TOKEN"]}, {"environmentNames": ["ANTHROPIC_OAUTH_TOKEN"]},
     {"environmentNames": ["A", "A"]}, {"environmentNames": [f"N{index}" for index in range(9)]},
     {"ownerActor": "beta"},
 ])

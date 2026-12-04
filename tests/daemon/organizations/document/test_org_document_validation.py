@@ -12,14 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.document import (
+from mobe.daemon.impl.org.document import (
     OrgDocument,
     OrgDocumentError,
     OrgMeta,
     parse_document,
     validate_document,
 )
-from hyprial.daemon.impl.org.store import OrgContextStore, OrgStoreError
+from mobe.daemon.impl.org.store import OrgContextStore, OrgStoreError
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 ESCAPED_BRACE = FIXTURES / "org-context-corrupt-escaped-brace.md"

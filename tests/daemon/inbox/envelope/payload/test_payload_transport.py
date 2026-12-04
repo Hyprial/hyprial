@@ -14,18 +14,18 @@ import ast
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
     ZenohDeliveryTransport,
     stamped_network_transport,
 )
-from hyprial.daemon.impl.inbox.envelope import EnvelopeStampingTransport, stamp_payload
-from hyprial.kernel import mint_thread_id
+from mobe.daemon.impl.inbox.envelope import EnvelopeStampingTransport, stamp_payload
+from mobe.kernel import mint_thread_id
 
 THREAD = mint_thread_id(b"payload-transport-thread")
-SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "hyprial"
+SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 NETWORK_TRANSPORT = "ZenohDeliveryTransport"
 DECORATOR = "EnvelopeStampingTransport"
 FACTORY = "stamped_network_transport"
@@ -79,7 +79,7 @@ def test_direct_delivery_and_custody_transfer_carry_the_envelope() -> None:
 def test_notices_and_progress_events_pass_through_untouched() -> None:
     inner = _Recording()
     transport = EnvelopeStampingTransport(inner)
-    notice = _message(sender="system:hyprial:node-1", intent="system")
+    notice = _message(sender="system:mobe:node-1", intent="system")
     progress = _message(intent="progress")
     assert transport.deliver_notice("node-2", notice)
     assert transport.deliver_progress("node-2", progress)

@@ -6,7 +6,7 @@ from typing import get_args
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import (
+from mobe.daemon.impl.cells.model import (
     CELL_KINDS,
     EAGER_KINDS,
     Cell,
@@ -17,9 +17,9 @@ from hyprial.daemon.impl.cells.model import (
     CellScope,
     default_scope,
 )
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.permissions import CellPermissions
-from hyprial.kernel import keyed_cell_id, mint_cell_id, subject_cell_id
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.cells.permissions import CellPermissions
+from mobe.kernel import keyed_cell_id, mint_cell_id, subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, authority_for
 
 BOB = authority_for("user:bob")
@@ -169,7 +169,7 @@ def test_only_a_user_id_authority_is_accepted(authority: str) -> None:
 
 
 def test_a_document_in_the_old_username_spelling_no_longer_decodes() -> None:
-    from hyprial.daemon.impl.cells.codec import decode, encode
+    from mobe.daemon.impl.cells.codec import decode, encode
 
     text = encode(_cell(cell_id=mint_cell_id(), binding=CellBinding.minted()))
     old = text.replace(ALICE, "user:alice")

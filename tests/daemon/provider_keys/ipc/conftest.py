@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon import DaemonApplication
-from hyprial.daemon.impl.provider_keys.api import AgentRef
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon import DaemonApplication
+from mobe.daemon.impl.provider_keys.api import AgentRef
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SECRET = "sk-synthetic-sentinel-0123456789"
 KEY_ID = "pk." + "a" * 26
@@ -127,7 +127,7 @@ def make_app(tmp_path) -> Any:
     app._ipc_peer = threading.local()
     app.owner = "alice"
     app.state_dir = tmp_path / "state"
-    app.hyprial_home = tmp_path / "home"
+    app.mobe_home = tmp_path / "home"
     return app
 
 

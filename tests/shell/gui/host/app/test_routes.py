@@ -7,7 +7,7 @@ import json
 import httpx
 import pytest
 
-from hyprial.shell.impl.gui.host.envelope import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
+from mobe.shell.impl.gui.host.envelope import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
 from tests.shell.gui.host.support import (
     FakeClock,
     DIGEST,
@@ -36,7 +36,7 @@ def test_the_session_response_carries_the_published_shape_and_the_pinned_catalog
             "expiresAt", "principal", "catalog",
         }
         assert body["requestId"].startswith("gui-")
-        assert opened.reply.headers["x-hyprial-request-id"] == body["requestId"]
+        assert opened.reply.headers["x-mobe-request-id"] == body["requestId"]
         assert body["principal"] == {
             "kind": "serving", "owner": "owner", "node": "node", "actor": "user:owner",
         }
@@ -90,11 +90,11 @@ def test_session_status_reports_whether_this_cookie_pair_is_the_live_one() -> No
         current = await gateway.call("/daemon/session/status", method="POST", body={}, headers=headers)
         assert current.status == 200 and current.json["current"] is True
         stale = await gateway.call(
-            "/daemon/session/status", method="POST", body={}, headers={**headers, "x-hyprial-generation": "old"}
+            "/daemon/session/status", method="POST", body={}, headers={**headers, "x-mobe-generation": "old"}
         )
         assert stale.json["current"] is False
         spoof = await gateway.call(
-            "/daemon/session/status", method="POST", body={}, headers={**headers, "x-hyprial-view": "wrong"}
+            "/daemon/session/status", method="POST", body={}, headers={**headers, "x-mobe-view": "wrong"}
         )
         assert (spoof.status, spoof.json["code"]) == (401, "SESSION_REQUIRED")
         filled = await gateway.call("/daemon/session/status", method="POST", body={"x": 1}, headers=headers)
@@ -117,7 +117,7 @@ def test_daemon_readyz_and_catalog_are_session_gated_relays_that_keep_the_query(
         opened = await gateway.open()
         ready = await gateway.call("/daemon/readyz", headers=opened.headers())
         assert ready.status == 200 and ready.json["ready"] is True
-        assert ready.headers["x-hyprial-catalog-digest"] == DIGEST
+        assert ready.headers["x-mobe-catalog-digest"] == DIGEST
         catalog = await gateway.call("/daemon/request?view=inbox", headers=opened.headers())
         assert catalog.status == 200 and catalog.json["generatedFrom"] == "daemon.catalog"
         post = await gateway.call("/daemon/readyz", method="POST", body={}, headers=opened.headers())
@@ -167,7 +167,7 @@ def test_the_contract_mock_catalog_is_synthesised_from_the_session_pin() -> None
         by_name = {m["name"]: m for m in catalog.json["methods"]}
         assert by_name["agent.list"]["mutates"] is False and by_name["agent.create"]["mutates"] is True
         assert by_name["agent.list"]["path"] == "/daemon/request/agent.list"
-        assert catalog.headers["x-hyprial-catalog-digest"] == "sha256:mock-contract"
+        assert catalog.headers["x-mobe-catalog-digest"] == "sha256:mock-contract"
 
         ready = await gateway.call("/daemon/readyz", headers=opened.headers())
         assert ready.json["driver"] == "contract-mock"
@@ -175,7 +175,7 @@ def test_the_contract_mock_catalog_is_synthesised_from_the_session_pin() -> None
         assert ready.json["catalog"]["fresh"] is True
 
         headers = opened.headers()
-        del headers["x-hyprial-csrf"]
+        del headers["x-mobe-csrf"]
         read = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers=headers)
         assert read.status == 200 and "agent.list" in methods
         write = await gateway.call("/daemon/request/agent.create", method="POST", body={"name": "x"}, headers=headers)
@@ -213,10 +213,10 @@ def test_only_callable_catalog_methods_with_the_pinned_digest_are_admitted() -> 
         assert observed == []
 
         pinned = opened.headers()
-        del pinned["x-hyprial-catalog-digest"]
+        del pinned["x-mobe-catalog-digest"]
         ok = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers=pinned)
         assert ok.status == 200
-        assert observed[0].headers["x-hyprial-catalog-digest"] == DIGEST
+        assert observed[0].headers["x-mobe-catalog-digest"] == DIGEST
 
     run_gateway(scenario, upstream=upstream)
 
@@ -239,30 +239,30 @@ def test_the_relay_preserves_query_request_id_pin_bearer_custody_and_upstream_re
         return json_response(
             202,
             method_success("agent.list", "upstream-request-42"),
-            {"x-hyprial-request-id": "header-request", "x-hyprial-catalog-digest": DIGEST, "x-hyprial-dispatch": "dispatched"},
+            {"x-mobe-request-id": "header-request", "x-mobe-catalog-digest": DIGEST, "x-mobe-dispatch": "dispatched"},
         )
 
     async def scenario(gateway) -> None:
         opened = await gateway.open()
         headers = opened.headers()
-        headers["x-hyprial-request-id"] = "browser-request-id"
+        headers["x-mobe-request-id"] = "browser-request-id"
         headers["cookie"] = f"{opened.cookies}; hostile=value"
         reply = await gateway.call(
             "/daemon/request/agent.list?view=inbox&size=2", method="POST", body={"query": "ignored"}, headers=headers
         )
         assert reply.status == 202
-        assert reply.headers["x-hyprial-request-id"] == "upstream-request-42"
-        assert reply.headers["x-hyprial-catalog-digest"] == DIGEST
-        assert reply.headers["x-hyprial-dispatch"] == "dispatched"
+        assert reply.headers["x-mobe-request-id"] == "upstream-request-42"
+        assert reply.headers["x-mobe-catalog-digest"] == DIGEST
+        assert reply.headers["x-mobe-dispatch"] == "dispatched"
 
     run_gateway(scenario, upstream=FakeUpstream(method=method))
     request, body = observed[0]
     assert request.url.raw_path == b"/daemon/request/agent.list?view=inbox&size=2"
     assert json.loads(body) == {"query": "ignored"}
     assert request.headers["authorization"] == f"Bearer {UPSTREAM_TOKEN}"
-    assert request.headers["x-hyprial-request-id"] == "browser-request-id"
+    assert request.headers["x-mobe-request-id"] == "browser-request-id"
     assert "cookie" not in request.headers
-    assert "hyprial_gui" not in str(dict(request.headers))
+    assert "mobe_gui" not in str(dict(request.headers))
 
 
 def test_malformed_method_bodies_are_refused_before_dispatch_and_a_host_id_is_forwarded() -> None:
@@ -290,10 +290,10 @@ def test_malformed_method_bodies_are_refused_before_dispatch_and_a_host_id_is_fo
         assert seen == []
         accepted = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers=headers)
         assert accepted.status == 200
-        assert accepted.headers["x-hyprial-request-id"] == "upstream-request"
+        assert accepted.headers["x-mobe-request-id"] == "upstream-request"
 
     run_gateway(scenario, upstream=FakeUpstream(method=method))
-    assert seen[0].headers["x-hyprial-request-id"].startswith("gui-")
+    assert seen[0].headers["x-mobe-request-id"].startswith("gui-")
 
 
 def test_a_session_body_over_its_limit_is_a_413() -> None:
@@ -314,7 +314,7 @@ def test_a_missing_contract_mock_scenario_is_relayed_as_a_truthful_409_receipt()
         opened = await gateway.open()
         reply = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers=opened.headers())
         assert reply.status == 409 and reply.json == missing
-        assert reply.headers["x-hyprial-request-id"] == "mock-request"
+        assert reply.headers["x-mobe-request-id"] == "mock-request"
 
     run_gateway(scenario, upstream=FakeUpstream(method=lambda request, body: json_response(409, missing)))
 
@@ -396,7 +396,7 @@ def test_an_unexpected_fault_is_a_500_host_envelope_without_dispatch() -> None:
         assert (opened.reply.status, opened.reply.json["code"]) == (500, "HOST_INTERNAL_ERROR")
         assert opened.reply.json["dispatch"] == "not-dispatched"
         assert "synthetic" not in opened.reply.raw
-        method = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers={"x-hyprial-view": "v"})
+        method = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers={"x-mobe-view": "v"})
         assert method.status == 401
 
     run_gateway(scenario)
@@ -404,14 +404,14 @@ def test_an_unexpected_fault_is_a_500_host_envelope_without_dispatch() -> None:
 
 def test_the_session_response_declares_the_contract_version_it_serves() -> None:
     async def scenario(gateway) -> None:
-        opened = await gateway.open(headers={"x-hyprial-session-contract": "1"})
+        opened = await gateway.open(headers={"x-mobe-session-contract": "1"})
         assert opened.session["sessionContract"] == {"version": 1, "min": 1, "max": 1}
-        control = next(p for p in opened.cookies.split("; ") if p.startswith("hyprial_gui_control="))
+        control = next(p for p in opened.cookies.split("; ") if p.startswith("mobe_gui_control="))
         refreshed = await gateway.call(
             "/daemon/session",
             method="POST",
             body={},
-            headers={"cookie": control, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": control, "x-mobe-view": str(opened.session["view"])},
         )
         assert refreshed.json["sessionContract"] == {"version": 1, "min": 1, "max": 1}
 
@@ -421,7 +421,7 @@ def test_the_session_response_declares_the_contract_version_it_serves() -> None:
 @pytest.mark.parametrize("value", ["2", "0", "01", "+1", "1.0", "-1", "abc", "1.5", "99999999999999999999"])
 def test_an_unsupported_session_contract_is_refused_before_the_grant_is_spent(value: str) -> None:
     async def scenario(gateway) -> None:
-        refused = await gateway.open(headers={"x-hyprial-session-contract": value})
+        refused = await gateway.open(headers={"x-mobe-session-contract": value})
         assert refused.reply.status == 409
         assert refused.reply.json["code"] == "SESSION_CONTRACT_UNSUPPORTED"
         assert refused.reply.json["dispatch"] == "not-dispatched"

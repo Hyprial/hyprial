@@ -3,7 +3,7 @@
 Interface contract pinned by the tests in this package (decisions on the
 details docs/design/agent-teleport-protocol.md leaves open are marked D):
 
-- Public surface: ``hyprial.daemon.impl.teleport.source`` exports
+- Public surface: ``mobe.daemon.impl.teleport.source`` exports
   ``AgentTeleportService``, ``TeleportLink``, ``TeleportRunError``,
   ``SourceHost``, ``SourceRoutines``, ``SourceAgent``, ``ExportedStream``,
   ``RoutineRef`` and ``RoutineExport``.  Tests import it lazily through
@@ -51,14 +51,14 @@ details docs/design/agent-teleport-protocol.md leaves open are marked D):
   ``http_exposed=False`` for now: the GUI backend is still an HTTP 501
   placeholder, so HTTP exposure, examples and the generated GUI client are
   added when the GUI is wired.  The spec, its handler ``teleport_run`` and
-  ``TELEPORT_BINDINGS`` live in ``hyprial.daemon.impl.request_catalog.teleport``
+  ``TELEPORT_BINDINGS`` live in ``mobe.daemon.impl.request_catalog.teleport``
   (that directory is full); the handler obtains the service through the
   module-level name ``source_service(app)`` imported from
-  ``hyprial.daemon.impl.teleport.wiring.source``.  ``teleport.run`` is
+  ``mobe.daemon.impl.teleport.wiring.source``.  ``teleport.run`` is
   recorded in ``MIGRATED_METHODS``.
 - Declared errors are exactly the 20 frozen ``TELEPORT_*`` codes plus
   ``INVALID_ARGUMENT`` and ``AGENT_NOT_FOUND``.
-- CLI ``hyprial agent teleport AGENT --to HOST [--dry-run | --yes] [--json]``
+- CLI ``mobe agent teleport AGENT --to HOST [--dry-run | --yes] [--json]``
   sends ``teleport.run`` with ``{"agent", "to", "dryRun"}`` (``dryRun``
   always present) and a request timeout of at least 335 s (D: the §2 fixed
   budgets 10 + 3*15 + (60+60) + 2*15 + 10 plus the 120 s routine drain).
@@ -66,10 +66,10 @@ details docs/design/agent-teleport-protocol.md leaves open are marked D):
   non-terminal stdin it fails ``CONFIRMATION_REQUIRED`` without a request;
   interactively it asks on stderr and a refusal is ``CANCELLED`` (D, mirrors
   ``agent destroy``).  ``--dry-run`` with ``--yes`` is ``INVALID_ARGUMENT``.
-  The command module is ``hyprial.shell.impl.cli.commands.agent.teleport``
+  The command module is ``mobe.shell.impl.cli.commands.agent.teleport``
   (D: the ``agent`` command directory already holds seven files).
-- Outside ``hyprial.daemon.impl.teleport`` only
-  ``hyprial/daemon/impl/request_catalog/teleport/`` may import the package
+- Outside ``mobe.daemon.impl.teleport`` only
+  ``mobe/daemon/impl/request_catalog/teleport/`` may import the package
   (source side); shell and GUI code never do.
 """
 
@@ -83,8 +83,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from hyprial.daemon.impl.teleport import SendResult, TeleportError
-from hyprial.daemon.impl.teleport.protocol import (
+from mobe.daemon.impl.teleport import SendResult, TeleportError
+from mobe.daemon.impl.teleport.protocol import (
     AbortRequest,
     CommitReply,
     CommitRequest,
@@ -94,7 +94,7 @@ from hyprial.daemon.impl.teleport.protocol import (
     ReceiveRequest,
 )
 
-SOURCE = "hyprial.daemon.impl.teleport.source"
+SOURCE = "mobe.daemon.impl.teleport.source"
 SOURCE_NODE = "node-a"
 TARGET_NODE = "node-b"
 OWNER = "owner-1"

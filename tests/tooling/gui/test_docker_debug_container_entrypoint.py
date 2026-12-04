@@ -1,4 +1,4 @@
-"""The disposable container owns its GUI, ingress, and handoff; ``hyprial gui`` ensures the daemon.
+"""The disposable container owns its GUI, ingress, and handoff; ``mobe gui`` ensures the daemon.
 
 The runtime root is a short TMPDIR-backed directory, never ``tmp_path``: the
 entrypoint appends ``/state/daemon.sock``, and the impact-sharded CI basetemp
@@ -8,7 +8,7 @@ path too long``, the entrypoint exited before readiness, and the failure read
 as an empty line. An early exit now reports the captured stderr instead.
 
 Decision record (Z-7 A3): the entrypoint no longer runs ``daemon run`` or waits
-for the socket itself; ``hyprial gui`` ensures the daemon, so the fake launcher
+for the socket itself; ``mobe gui`` ensures the daemon, so the fake launcher
 binds the socket from ``gui`` and any ``daemon`` invocation by the script fails.
 """
 
@@ -27,7 +27,7 @@ import tempfile
 import urllib.request
 import pytest
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.support.windows_suite.host import pid_alive
 
 
@@ -38,7 +38,7 @@ DOCKER_FILES = Path(__file__).resolve().parents[3] / "scripts/build/docker"
 def runtime_root() -> Iterator[Path]:
     """A short AF_UNIX root (pytest's basetemp can exceed the path limit)."""
 
-    path = Path(tempfile.mkdtemp(prefix="hyprial-gui-", dir=hyprial_test_tmp_root()))
+    path = Path(tempfile.mkdtemp(prefix="mobe-gui-", dir=mobe_test_tmp_root()))
     yield path
     shutil.rmtree(path, ignore_errors=True)
 
@@ -66,17 +66,17 @@ def test_container_entrypoint_starts_gui_which_ensures_the_daemon_and_reclaims_i
     scripts = source / "scripts/build/docker"
     scripts.mkdir(parents=True)
     shutil.copy2(DOCKER_FILES / "gui-debug-proxy.py", scripts / "gui-debug-proxy.py")
-    cli = bin_dir / "hyprial"
+    cli = bin_dir / "mobe"
     cli.write_text(
         f"#!{sys.executable}\n"
         "import json, os, signal, socket, sys, time\n"
         "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n"
         "from pathlib import Path\n"
-        "runtime = Path(os.environ['HYPRIAL_GUI_RUNTIME_ROOT'])\n"
+        "runtime = Path(os.environ['MOBE_GUI_RUNTIME_ROOT'])\n"
         "if sys.argv[1] == 'daemon':\n"
         "  sys.exit(97)\n"
         "if sys.argv[1] == 'gui':\n"
-        "  assert os.environ['HYPRIAL_GUI_BACKEND_DRIVER'] == 'daemon'\n"
+        "  assert os.environ['MOBE_GUI_BACKEND_DRIVER'] == 'daemon'\n"
         "  sock = socket.socket(socket.AF_UNIX)\n"
         "  sock.bind(os.environ['HARNESS_STATE_DIR'] + '/daemon.sock')\n"
         "  sock.listen()\n"
@@ -99,11 +99,11 @@ def test_container_entrypoint_starts_gui_which_ensures_the_daemon_and_reclaims_i
     app_port = free_port()
     env = dict(os.environ)
     env.update(
-        HYPRIAL_GUI_SOURCE_ROOT=str(source),
-        HYPRIAL_GUI_RUNTIME_ROOT=str(runtime),
-        HYPRIAL_GUI_INGRESS_PORT=str(ingress_port),
-        HYPRIAL_GUI_APP_PORT=str(app_port),
-        HYPRIAL_GUI_PUBLIC_PORT="4382",
+        MOBE_GUI_SOURCE_ROOT=str(source),
+        MOBE_GUI_RUNTIME_ROOT=str(runtime),
+        MOBE_GUI_INGRESS_PORT=str(ingress_port),
+        MOBE_GUI_APP_PORT=str(app_port),
+        MOBE_GUI_PUBLIC_PORT="4382",
     )
     process = subprocess.Popen(
         ("bash", str(DOCKER_FILES / "gui-debug-container-entrypoint.sh"), mode),

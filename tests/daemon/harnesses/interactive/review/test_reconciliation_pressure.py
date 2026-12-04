@@ -1,7 +1,7 @@
 """Independent review probes for deadline reconciliation under actor pressure."""
 
-from hyprial.kernel import PortAdmission
-from hyprial.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+from mobe.kernel import PortAdmission
+from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
     CarrierReconcileError,
 )
 from tests.daemon.harnesses.interactive.test_codex_carrier_replay import (

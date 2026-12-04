@@ -5,7 +5,7 @@ Three locks, in the spirit of the E2E-010 frozen fixture:
 1. Registry membership is frozen to the exact historical strings.  Removing
    or renaming a code turns this red on purpose -- old nodes keep sending
    the old strings, so the registry may only grow.
-2. No file under ``src/hyprial`` spells a registered code as a string literal
+2. No file under ``src/mobe`` spells a registered code as a string literal
    outside the registry module.  Writing ``DaemonRequestError("SOME_CODE")``
    (or comparing ``error.code == "SOME_CODE"``) instead of importing the
    constant is exactly the drift §3.7 documents; the AST guard catches it
@@ -31,9 +31,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
-SRC = Path(__file__).resolve().parents[4] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[4] / 'src/mobe'
 REGISTRY_FILE = SRC / "error" / "codes.py"
 
 # The complete proto-facing code set. New codes normally append here with the
@@ -131,8 +131,8 @@ FROZEN_CODES = frozenset(
         "HARNESS_START_FAILED",
         "HARNESS_BINARY_MISSING",
         "HARNESS_START_TIMEOUT",
-        "HYPRIAL_HOME_IN_USE",
-        "HYPRIAL_HOME_MIGRATION_FAILED",
+        "MOBE_HOME_IN_USE",
+        "MOBE_HOME_MIGRATION_FAILED",
         "INVALID_AGENT_NAME",
         "IDENTITY_CONFLICT",
         "IDENTITY_OVERRIDE_FORBIDDEN",
@@ -296,7 +296,7 @@ def test_registry_membership_is_frozen() -> None:
 
 
 def test_retired_squire_codes_are_gone_from_the_registry() -> None:
-    from hyprial.error import codes
+    from mobe.error import codes
 
     for name in ("TARGET_SQUIRE_UNCONFIGURED", "TARGET_SQUIRE_ADAPTER_UNAVAILABLE"):
         assert not hasattr(codes, name)
@@ -305,7 +305,7 @@ def test_retired_squire_codes_are_gone_from_the_registry() -> None:
 
 
 def test_harness_named_credential_codes_are_retired() -> None:
-    from hyprial.error import codes
+    from mobe.error import codes
 
     name = "CODEX_CREDENTIAL_MISSING"
     assert not hasattr(codes, name)
@@ -327,8 +327,8 @@ KEPT_ROUTE_CODES = (
 
 
 def test_the_route_send_codes_are_gone_from_the_registry() -> None:
-    from hyprial.error import codes
-    from hyprial.kernel.impl.contracts.daemon import ipc_errors as kernel_ipc_errors
+    from mobe.error import codes
+    from mobe.kernel.impl.contracts.daemon import ipc_errors as kernel_ipc_errors
 
     for name in RETIRED_ROUTE_CODES:
         assert not hasattr(codes, name)
@@ -345,8 +345,8 @@ def test_the_route_lease_codes_stay_registered() -> None:
 
 
 def test_the_channel_capability_code_is_gone_from_the_registry() -> None:
-    from hyprial.error import codes
-    from hyprial.kernel.impl.contracts.daemon import ipc_errors as kernel_ipc_errors
+    from mobe.error import codes
+    from mobe.kernel.impl.contracts.daemon import ipc_errors as kernel_ipc_errors
 
     name = "CHANNEL_NOT_AUTHORIZED"
     assert not hasattr(codes, name)
@@ -373,7 +373,7 @@ def test_no_literal_proto_code_outside_the_registry() -> None:
                     f'"{node.value}" must be ipc_errors.{node.value}'
                 )
     assert not offenders, (
-        "proto-facing error codes must come from hyprial.error.codes, "
+        "proto-facing error codes must come from mobe.error.codes, "
         "never a string literal:\n" + "\n".join(offenders)
     )
 
@@ -383,7 +383,7 @@ def test_codes_from_old_peers_are_recognised() -> None:
     # payload against the imported constant and must match byte-for-byte.
     old_payload = {"code": "SESSION_SUPERSEDED", "message": "superseded"}
     assert old_payload["code"] == ipc_errors.SESSION_SUPERSEDED
-    from hyprial.daemon.impl.mcp.api import SESSION_SUPERSEDED_CODE
+    from mobe.daemon.impl.mcp.api import SESSION_SUPERSEDED_CODE
 
     assert old_payload["code"] == SESSION_SUPERSEDED_CODE
     for code in FROZEN_CODES:
@@ -392,10 +392,10 @@ def test_codes_from_old_peers_are_recognised() -> None:
 
 
 def test_every_code_is_defined_in_the_shared_vocabulary() -> None:
-    from hyprial.error import codes
+    from mobe.error import codes
 
     hint = (
-        "add new wire error codes to src/hyprial/error/codes.py and re-export them "
+        "add new wire error codes to src/mobe/error/codes.py and re-export them "
         "from ipc_errors.py; a constant defined only in ipc_errors.py is not registered"
     )
     exported = {
@@ -412,7 +412,7 @@ def test_every_code_is_defined_in_the_shared_vocabulary() -> None:
 def _imports_kernel_ipc_errors(tree: ast.AST) -> bool:
     return any(
         isinstance(node, ast.ImportFrom)
-        and node.module == "hyprial.kernel"
+        and node.module == "mobe.kernel"
         and any(alias.name == "ipc_errors" and alias.asname is None for alias in node.names)
         for node in ast.walk(tree)
     )

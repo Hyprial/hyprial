@@ -25,7 +25,7 @@ UC03a 固定一份零设备的目标文档和 17 个输入。UC03 接入 user ki
 | 本地提交与复制 | 本地持久化须能一起恢复 revision 和待复制写。断网或复制失败保留原提交；核对同一 Cell、版本与提交意图后重试。只在取得对应复制证据后登记远端已复制。变更游标丢失由重读快照恢复。UC04 分别验收写后崩溃、重新打开和副本追平。 |
 | 访问范围 | 未加入组织也可使用 owner-home。其他 owner 加入对话时由 Messaging 另选该参与者集合的 chat space。服务授权在组织空间由授权方负责的段，段根及组织准入归 Org Cell。存储只实施已验证的访问描述。 |
 
-现有实现以 `CellSpacesPort.read_spaces` / `write_spaces` 和 `CellMirror` 为核对点。现有 `SpaceRef` 带角色和 owner，UC04 还要证明单 owner ACL，并与 Storage 核定证明格式和失效时机。上表是领域对端口的输入输出约定，实际存储实现及跨机复制验收由后续 PR 登记。[现有空间选择](../../../src/hyprial/daemon/impl/composition/cells/spaces.py) · [副本读取与验证](../../../src/hyprial/daemon/impl/cells/runtime/mirror.py) · [#144 Storage Port 语义](https://github.com/Hyprial/mobe/blob/dc0b63f13c0b24fe150a6db85012cd5f1c84c210/docs/design/org-cell-2026-12-03.md)
+现有实现以 `CellSpacesPort.read_spaces` / `write_spaces` 和 `CellMirror` 为核对点。现有 `SpaceRef` 带角色和 owner，UC04 还要证明单 owner ACL，并与 Storage 核定证明格式和失效时机。上表是领域对端口的输入输出约定，实际存储实现及跨机复制验收由后续 PR 登记。[现有空间选择](../../../src/mobe/daemon/impl/composition/cells/spaces.py) · [副本读取与验证](../../../src/mobe/daemon/impl/cells/runtime/mirror.py) · [#144 Storage Port 语义](https://github.com/Hyprial/mobe/blob/dc0b63f13c0b24fe150a6db85012cd5f1c84c210/docs/design/org-cell-2026-12-03.md)
 
 在仓库根目录运行准备片和已有的空间、持久化、writer 回归。
 

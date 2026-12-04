@@ -17,14 +17,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.home.native_credential import (
+from mobe.identity.impl.agents.home.native_credential import (
     NativeCredentialError,
     install_native_credential_set,
     native_secrets_root,
     remove_native_credentials,
 )
-from hyprial.identity.impl.agents.runtime.context import _ensure_private_directory
-from hyprial.kernel import ipc_errors
+from mobe.identity.impl.agents.runtime.context import _ensure_private_directory
+from mobe.kernel import ipc_errors
 
 SECRET = b'{"k":"never-echo-sk-ant-oat-0123456789"}'
 PI_SET = [("auth.json", b'{"auth": "pi-secret"}'), ("models-store.json", b'{"s": 1}')]

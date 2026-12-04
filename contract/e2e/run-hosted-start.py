@@ -154,7 +154,7 @@ class HostedPiScenario(base.Scenario):
         version = subprocess.run([pi, "--version"], cwd=self.root, env=self.env,
                                  capture_output=True, text=True, check=True)
         provider_url = f"http://127.0.0.1:{server.server_port}/v1"
-        self.env.update({"HYPRIAL_OPENAI_BASE_URL": provider_url, "DEEPSEEK_API_KEY": LOOPBACK_KEY})
+        self.env.update({"MOBE_OPENAI_BASE_URL": provider_url, "DEEPSEEK_API_KEY": LOOPBACK_KEY})
         workspace = self.root / "worker-cwd"
         subprocess.run(["git", "init", "-q", str(workspace)], env=self.env,
                        stdin=subprocess.DEVNULL, capture_output=True, check=True)

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
-from hyprial.daemon.impl.composition.cells import CELL_RUNTIME_CLOSE_TIMEOUT_S, cell_runtime
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
+from mobe.daemon.impl.composition.cells import CELL_RUNTIME_CLOSE_TIMEOUT_S, cell_runtime
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 
@@ -17,7 +17,7 @@ def _app(tmp_path: Path) -> DaemonApplication:
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state" / "daemon.sock",
         node_id="cell-runtime-close-test",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="owner", user_id=UNIT_USER_ID,
         **daemon_dependencies(),
     )

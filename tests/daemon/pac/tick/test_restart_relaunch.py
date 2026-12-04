@@ -12,11 +12,11 @@ from pathlib import Path
 import time
 from typing import Any
 
-from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from hyprial.daemon.impl.pac.actors.daemon import PacActorService
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
+from mobe.daemon.impl.pac.actors.daemon import PacActorService
+from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
 # The graph fixture is defined in the lifecycle module; importing it here keeps
 # one definition (pytest reads fixtures from the module namespace).

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state.documents import SUPPORTED_SCHEMA_VERSIONS
-from hyprial.daemon.impl import  (
+from mobe.daemon.impl.desired_state.documents import SUPPORTED_SCHEMA_VERSIONS
+from mobe.daemon.impl import  (
     DesiredState,
     DesiredStateError,
     DesiredStateStore,
@@ -55,9 +55,9 @@ def test_desired_state_json_is_never_read_by_the_store(tmp_path: Path) -> None:
 
 def _rollback_guard_entry() -> dict[str, object]:
     return {
-        "provider": "__hyprial_desired_state_schema_v1__",
+        "provider": "__mobe_desired_state_schema_v1__",
         "name": "rollback-blocked",
-        "note": "desired state uses schema v1; upgrade hyprial before starting the daemon",
+        "note": "desired state uses schema v1; upgrade mobe before starting the daemon",
     }
 
 
@@ -111,7 +111,7 @@ def test_harness_key_supports_cc_alias_like_provider_key() -> None:
 
 def test_rollback_guard_entry_is_an_invalid_provider_for_legacy_parsers() -> None:
     # The guard occupies the legacy desired-state.json as a provider-array entry
-    # after migration. An older hyprial build parses that file as a provider array,
+    # after migration. An older mobe build parses that file as a provider array,
     # so the entry must be rejected as an invalid harness rather than silently
     # accepted (which would restore an empty provider set). ``from_json`` is that
     # provider-array parser; this is the in-repo proxy for "an old daemon fails
@@ -278,7 +278,7 @@ def test_legacy_channel_pins_key_is_not_read_or_written_back(tmp_path: Path) -> 
     """F1b: the retired ``channelPins`` key is inert, whatever it holds."""
 
     path = tmp_path / "desired-state.json"
-    _write_legacy_document(path, {"#hyprial-contract": "agent:alice:mac:worker"})
+    _write_legacy_document(path, {"#mobe-contract": "agent:alice:mac:worker"})
 
     state = DesiredStateStore(path).load()
 
@@ -377,7 +377,7 @@ def test_kp116_legacy_channel_pin_never_binds_a_new_same_name_agent(
 
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+    from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
     from tests.identity.agents.registry.entity.support import (
         _TEST_APPLICATIONS,
         application,
@@ -413,7 +413,7 @@ def test_kp116_legacy_channel_pin_never_binds_a_new_same_name_agent(
             assert connection.execute(
                 "SELECT channel, agent FROM channel_pins"
             ).fetchall() == [("lark-a", "worker")]
-        from hyprial.daemon.impl.composition.cells import (
+        from mobe.daemon.impl.composition.cells import (
             agent_adapter_bindings_or_unknown,
         )
         from tests.support.identity.cell_runtime import registry_cell_runtime

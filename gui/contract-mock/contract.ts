@@ -19,7 +19,7 @@
  *   missing, never answered with another object. Caller-minted identity keys
  *   are never selectors.
  * - Decision update (2026-11-21): instead of keeping fixed published identity
- *   keys in success replies, methods declare `x-hyprial-mock-echo`
+ *   keys in success replies, methods declare `x-mobe-mock-echo`
  *   (`paramKey -> resultKey`) on MethodSpec, projected into `MethodEntry.echo`.
  *   Keys listed in `echo` are never selectors. `respond.ts` copies caller-supplied
  *   values into a copy of success-kind results when both keys exist.
@@ -213,7 +213,7 @@ function selectorParams(paramsSchema: Obj, resultSchema: unknown, echo: Readonly
 }
 
 export function checkExamples(name: string, examples: unknown): ExampleCase[] {
-  ensure(Array.isArray(examples) && examples.length > 0, `${name}: x-hyprial-examples is missing`);
+  ensure(Array.isArray(examples) && examples.length > 0, `${name}: x-mobe-examples is missing`);
   const seen = new Set<string>();
   for (const entry of examples) {
     ensure(isObject(entry), `${name}: example is not an object`);
@@ -237,23 +237,23 @@ export function checkExamples(name: string, examples: unknown): ExampleCase[] {
 }
 
 function checkGaps(name: string, gaps: unknown): Record<string, string> {
-  ensure(isObject(gaps), `${name}: x-hyprial-example-gaps is not an object`);
+  ensure(isObject(gaps), `${name}: x-mobe-example-gaps is not an object`);
   return gaps as Record<string, string>;
 }
 
 function checkEcho(name: string, echo: unknown, paramsSchema: Obj, resultSchema: Obj): Record<string, string> {
   if (echo === undefined) return {};
-  ensure(isObject(echo), `${name}: x-hyprial-mock-echo is not an object`);
-  ensure(Object.keys(echo).length > 0, `${name}: x-hyprial-mock-echo must not be empty`);
+  ensure(isObject(echo), `${name}: x-mobe-mock-echo is not an object`);
+  ensure(Object.keys(echo).length > 0, `${name}: x-mobe-mock-echo must not be empty`);
   const paramProps = isObject(paramsSchema.properties) ? paramsSchema.properties : {};
   const resultProps = isObject(resultSchema.properties) ? resultSchema.properties : {};
   const checked: Record<string, string> = {};
   for (const paramKey of Object.keys(echo).sort()) {
     const resultKey = echo[paramKey];
-    ensure(paramKey !== '' && Object.hasOwn(paramProps, paramKey), `${name}: x-hyprial-mock-echo param "${paramKey}" is not declared`);
+    ensure(paramKey !== '' && Object.hasOwn(paramProps, paramKey), `${name}: x-mobe-mock-echo param "${paramKey}" is not declared`);
     ensure(
       typeof resultKey === 'string' && resultKey !== '' && Object.hasOwn(resultProps, resultKey),
-      `${name}: x-hyprial-mock-echo result "${String(resultKey)}" is not declared`,
+      `${name}: x-mobe-mock-echo result "${String(resultKey)}" is not declared`,
     );
     checked[paramKey] = resultKey;
   }
@@ -309,9 +309,9 @@ export function projectContract(openapi: unknown, envelope: unknown): ContractPr
     const name = operation.operationId;
     ensure(typeof name === 'string' && name !== '', `${path}: operationId is missing`);
     ensure(path === `/daemon/request/${name}`, `${path}: operationId/path mismatch`);
-    const examples = operation['x-hyprial-examples'];
+    const examples = operation['x-mobe-examples'];
     if (!Array.isArray(examples) || examples.length === 0) {
-      skipped[name] = 'no x-hyprial-examples';
+      skipped[name] = 'no x-mobe-examples';
       continue;
     }
     const responses = isObject(operation.responses) ? operation.responses : {};
@@ -322,17 +322,17 @@ export function projectContract(openapi: unknown, envelope: unknown): ContractPr
       readSchema(isObject(operation.requestBody) ? operation.requestBody.content : undefined),
       readSchema(ok.content),
       examples,
-      operation['x-hyprial-example-gaps'] ?? {},
-      operation['x-hyprial-mutates'],
-      operation['x-hyprial-mock-echo'],
+      operation['x-mobe-example-gaps'] ?? {},
+      operation['x-mobe-mutates'],
+      operation['x-mobe-mock-echo'],
     );
   }
-  const declarations = openapi['x-hyprial-methods'];
+  const declarations = openapi['x-mobe-methods'];
   if (Array.isArray(declarations)) {
     for (const entry of declarations) {
       if (!isObject(entry)) continue;
       const name = entry.name;
-      const examples = entry['x-hyprial-examples'];
+      const examples = entry['x-mobe-examples'];
       if (
         typeof name !== 'string' ||
         Object.hasOwn(methods, name) ||
@@ -344,18 +344,18 @@ export function projectContract(openapi: unknown, envelope: unknown): ContractPr
       const resultSchema = entry.resultSchema;
       ensure(isObject(paramsSchema), `${name}: params schema is missing`);
       ensure(isObject(resultSchema), `${name}: result schema is missing`);
-      checkEcho(name, entry['x-hyprial-mock-echo'], paramsSchema, resultSchema);
+      checkEcho(name, entry['x-mobe-mock-echo'], paramsSchema, resultSchema);
     }
   }
-  ensure(Object.keys(methods).length > 0, 'business OpenAPI has no mockable methods; no path has x-hyprial-examples');
+  ensure(Object.keys(methods).length > 0, 'business OpenAPI has no mockable methods; no path has x-mobe-examples');
   const sorted: Record<string, MethodEntry> = {};
   for (const name of Object.keys(methods).sort()) sorted[name] = methods[name];
   const sortedSkipped: Record<string, string> = {};
   for (const name of Object.keys(skipped).sort()) sortedSkipped[name] = skipped[name];
-  const statuses = isObject(envelope['x-hyprial-status-by-code']) ? envelope['x-hyprial-status-by-code'] : {};
+  const statuses = isObject(envelope['x-mobe-status-by-code']) ? envelope['x-mobe-status-by-code'] : {};
   const statusByCode: Record<string, number> = {};
   for (const [code, value] of Object.entries(statuses)) if (Number.isInteger(value)) statusByCode[code] = value as number;
-  const fallback = envelope['x-hyprial-status-default'];
+  const fallback = envelope['x-mobe-status-default'];
   return {
     version: 1,
     openapiVersion: openapi.openapi,
@@ -363,7 +363,7 @@ export function projectContract(openapi: unknown, envelope: unknown): ContractPr
     envelope: {
       statusByCode,
       statusDefault: Number.isInteger(fallback) ? (fallback as number) : 500,
-      source: isObject(envelope['x-hyprial-source']) ? envelope['x-hyprial-source'] : {},
+      source: isObject(envelope['x-mobe-source']) ? envelope['x-mobe-source'] : {},
     },
     methods: sorted,
     skipped: sortedSkipped,

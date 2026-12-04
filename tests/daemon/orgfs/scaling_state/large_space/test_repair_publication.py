@@ -21,7 +21,7 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.sync import covers
+from mobe.daemon.impl.orgfs.sync import covers
 
 from ...runtime_state.support import Peers, eventually
 from ..synthetic import AUTHOR
@@ -30,9 +30,9 @@ from .test_runtime_open import _build
 
 @pytest.fixture(autouse=True)
 def _isolated_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _tree(peer, space_id: str) -> bytes:

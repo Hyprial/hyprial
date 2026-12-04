@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     DaemonRequestError,
     IdempotencySpec,
     MethodError,
@@ -15,7 +15,7 @@ from hyprial.kernel import (
     ipc_errors,
     validate_method_specs,
 )
-from hyprial.daemon.impl.request_catalog.preview import PreviewRegistry, params_digest
+from mobe.daemon.impl.request_catalog.preview import PreviewRegistry, params_digest
 
 MOVE_ID = "move-7f3a9c"
 

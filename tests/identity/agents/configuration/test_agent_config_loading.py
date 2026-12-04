@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity.impl.agents.home.config as config_module
-from hyprial.identity.impl.agents import (
+import mobe.identity.impl.agents.home.config as config_module
+from mobe.identity.impl.agents import (
     NATIVE_CONFIG_MAPPING_VERSION,
     AgentConfig,
     AgentConfigError,
@@ -22,7 +22,7 @@ from hyprial.identity.impl.agents import (
     materialize_native_projection,
     verify_native_projection,
 )
-from hyprial.identity.impl.agents.actor.ports import AgentProjection
+from mobe.identity.impl.agents.actor.ports import AgentProjection
 
 
 def _config(source: Path, *, required: bool = True) -> AgentConfig:

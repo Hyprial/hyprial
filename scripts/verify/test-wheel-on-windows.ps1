@@ -7,11 +7,11 @@
 
   THIS IS NOT AN INSTALLER, AND IT DOES NOT TOUCH YOUR EXISTING INSTALL.
 
-  The machine running this may already have a working hyprial. So every write is
+  The machine running this may already have a working mobe. So every write is
   redirected into a temporary directory:
 
-  A plain venv under %TEMP%\hyprial-wheel-test-<stamp>\venv, and the entry point
-  is invoked by explicit path from %TEMP%\...\venv\Scripts. The bare `hyprial`
+  A plain venv under %TEMP%\mobe-wheel-test-<stamp>\venv, and the entry point
+  is invoked by explicit path from %TEMP%\...\venv\Scripts. The bare `mobe`
   command is never used for the wheel under test, uv's tool directory is never
   redirected, and nothing that was already installed is replaced or removed.
 
@@ -24,8 +24,8 @@
   It also records the existing install's fingerprint before and after, so that
   "nothing was disturbed" is a measurement rather than a promise.
 
-  `hyprial ps` is a read against whatever daemon already runs. The GUI steps
-  (skip them with -SkipGui) start `hyprial gui` on a separate isolated home under
+  `mobe ps` is a read against whatever daemon already runs. The GUI steps
+  (skip them with -SkipGui) start `mobe gui` on a separate isolated home under
   the same temporary root; that launch starts a bootstrap daemon for the isolated
   home only, and the script stops exactly that daemon with `daemon stop --json`.
 
@@ -43,7 +43,7 @@
   The GUI acceptance steps cover the portable runtime. The single-instance lock
   uses the kernel ProcessFileLock and --stdin-stop does not require
   signal.pthread_kill. They mirror packaging/clients/verify_runtime.py with a
-  scrubbed environment whose HOME, USERPROFILE, HYPRIAL_HOME,
+  scrubbed environment whose HOME, USERPROFILE, MOBE_HOME,
   HARNESS_STATE_DIR and TEMP live under the isolated root, network isolation,
   and a throwaway node id. The isolated home starts a bootstrap daemon, which
   is stopped with daemon stop --json after the GUI closes. -SkipGui omits these
@@ -84,7 +84,7 @@ function Say([string]$kind, [string]$what, [string]$detail) {
   if ($kind -eq "NOT-EVALUABLE") { $script:unevaluable++ }
 }
 
-$root = Join-Path $env:TEMP ("hyprial-wheel-test-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+$root = Join-Path $env:TEMP ("mobe-wheel-test-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 $script:root = $root
 
 function Finish {
@@ -118,13 +118,13 @@ Say "INFO" "os_arch_env" "$($env:PROCESSOR_ARCHITECTURE) (wow64: $($env:PROCESSO
 # anything, so the after-state can be compared instead of trusted.
 $preVersion = "absent"
 $preTools = "absent"
-if (Get-Command hyprial -ErrorAction SilentlyContinue) {
-  $preVersion = ((Invoke-Native "hyprial" @("version")) -split "`r?`n" | Select-Object -First 1)
+if (Get-Command mobe -ErrorAction SilentlyContinue) {
+  $preVersion = ((Invoke-Native "mobe" @("version")) -split "`r?`n" | Select-Object -First 1)
   if ($script:NativeExit -ne 0) { $preVersion = "exit=$($script:NativeExit)" }
-  $prePath = (Get-Command hyprial).Source
-  Say "INFO" "existing_hyprial" "$prePath :: $preVersion"
+  $prePath = (Get-Command mobe).Source
+  Say "INFO" "existing_mobe" "$prePath :: $preVersion"
 } else {
-  Say "INFO" "existing_hyprial" "not on PATH (the test does not need it)"
+  Say "INFO" "existing_mobe" "not on PATH (the test does not need it)"
 }
 function Get-ToolList {
   # "No tools installed" goes to stderr with a non-zero exit. That is the empty
@@ -177,7 +177,7 @@ if (-not $pyPlat) {
 }
 
 # -------------------------------------------------------------------- selection
-$sumsUrl = "https://github.com/Hyprial/hyprial/releases/download/$Tag/SHA256SUMS"
+$sumsUrl = "https://github.com/Hyprial/mobe/releases/download/$Tag/SHA256SUMS"
 $sumsFile = Join-Path $work "SHA256SUMS"
 try {
   Invoke-WebRequest -Uri $sumsUrl -OutFile $sumsFile -UseBasicParsing
@@ -212,7 +212,7 @@ Say "PASS" "candidate" "$fileName expected_sha256=$expectedSha"
 
 # The literal '+' in the local version segment must be percent-encoded in the URL.
 $encoded = $fileName.Replace('+', '%2B')
-$wheelUrl = "https://github.com/Hyprial/hyprial/releases/download/$Tag/$encoded"
+$wheelUrl = "https://github.com/Hyprial/mobe/releases/download/$Tag/$encoded"
 $wheelFile = Join-Path $work $fileName
 try {
   Invoke-WebRequest -Uri $wheelUrl -OutFile $wheelFile -UseBasicParsing
@@ -231,7 +231,7 @@ Say "PASS" "wheel_hash" "sha256=$actualSha bytes=$size"
 # ------------------------------------------------- ISOLATED install (no prod)
 # A plain venv under %TEMP%, not uv's tool layer. Two measured reasons:
 #   1. With UV_TOOL_DIR redirected, uv 0.11.2 on Windows 11 produced a tool env
-#      with no Scripts\python.exe, and the generated hyprial.exe failed with
+#      with no Scripts\python.exe, and the generated mobe.exe failed with
 #      "uv trampoline failed to canonicalize script path". The wheel was fine
 #      (hash PASS, dist-info version 0.5.4+g029f56d); the launcher was not.
 #   2. Redirecting the tool dir also changed what `uv tool list` reports, so my
@@ -258,30 +258,30 @@ if ($LASTEXITCODE -ne 0) {
 }
 Say "PASS" "wheel_install" "exit=0 (into the isolated venv)"
 
-$exe = Join-Path $venv "Scripts\hyprial.exe"
-if (-not (Test-Path $exe)) { $exe = Join-Path $venv "Scripts\hyprial-script.py" }
+$exe = Join-Path $venv "Scripts\mobe.exe"
+if (-not (Test-Path $exe)) { $exe = Join-Path $venv "Scripts\mobe-script.py" }
 if (-not (Test-Path $exe)) {
-  Say "FAIL" "binary_present" "no hyprial entry point under $venv\Scripts"
+  Say "FAIL" "binary_present" "no mobe entry point under $venv\Scripts"
   Finish 1
 }
 Say "PASS" "binary_present" $exe
 
 # ----------------------------------------------------------------- three readings
-$distInfo = Get-ChildItem -Path $venv -Recurse -Filter "hyprial-*.dist-info" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+$distInfo = Get-ChildItem -Path $venv -Recurse -Filter "mobe-*.dist-info" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($distInfo) {
-  $installedVersion = $distInfo.Name -replace '^hyprial-', '' -replace '\.dist-info$', ''
+  $installedVersion = $distInfo.Name -replace '^mobe-', '' -replace '\.dist-info$', ''
   Say "PASS" "installed_version" "$installedVersion (from dist-info, not from the URL)"
 } else {
   Say "NOT-EVALUABLE" "installed_version" "no dist-info under $venv"
 }
 
-# `hyprial --version` does not exist and still exits 0 with empty stdout.
+# `mobe --version` does not exist and still exits 0 with empty stdout.
 $versionOut = (Invoke-Native $exe @("version"))
 if ($script:NativeExit -eq 0 -and $versionOut.Length -gt 0) {
-  Say "PASS" "hyprial_version" "exit=0 non-empty"
+  Say "PASS" "mobe_version" "exit=0 non-empty"
   Write-Output ($versionOut -split "`r?`n" | Select-Object -First 8)
 } else {
-  Say "FAIL" "hyprial_version" "exit=$($script:NativeExit) length=$($versionOut.Length)"
+  Say "FAIL" "mobe_version" "exit=$($script:NativeExit) length=$($versionOut.Length)"
 }
 
 # Read-only. This talks to whatever daemon is already there; it starts nothing.
@@ -367,16 +367,16 @@ if ($SkipGui) {
   $guiEnv["PATH"] = (Join-Path $venv "Scripts") + ";" + [Environment]::GetEnvironmentVariable("SystemRoot") + "\System32"
   $guiEnv["HOME"] = (Join-Path $guiRoot "u")
   $guiEnv["USERPROFILE"] = (Join-Path $guiRoot "u")
-  $guiEnv["HYPRIAL_HOME"] = (Join-Path $guiRoot "h")
+  $guiEnv["MOBE_HOME"] = (Join-Path $guiRoot "h")
   $guiEnv["HARNESS_STATE_DIR"] = (Join-Path $guiRoot "s")
   $guiEnv["TEMP"] = (Join-Path $guiRoot "t")
   $guiEnv["TMP"] = (Join-Path $guiRoot "t")
-  $guiEnv["HYPRIAL_NETWORK_ISOLATED"] = "1"
-  $guiEnv["HYPRIAL_USAGE_DISABLE"] = "1"
-  $guiEnv["HYPRIAL_PEER_DISCOVERY"] = "0"
-  $guiEnv["HYPRIAL_ZENOH_LISTEN"] = ""
-  $guiEnv["HYPRIAL_ZENOH_CONNECT"] = ""
-  $guiEnv["HYPRIAL_NODE_ID"] = "verify-windows-" + ([guid]::NewGuid().ToString("N").Substring(0, 12))
+  $guiEnv["MOBE_NETWORK_ISOLATED"] = "1"
+  $guiEnv["MOBE_USAGE_DISABLE"] = "1"
+  $guiEnv["MOBE_PEER_DISCOVERY"] = "0"
+  $guiEnv["MOBE_ZENOH_LISTEN"] = ""
+  $guiEnv["MOBE_ZENOH_CONNECT"] = ""
+  $guiEnv["MOBE_NODE_ID"] = "verify-windows-" + ([guid]::NewGuid().ToString("N").Substring(0, 12))
   $guiEnv["NO_PROXY"] = "127.0.0.1,localhost,::1"
   $guiCwd = Join-Path $guiRoot "u"
   $stateDir = Join-Path $guiRoot "s"
@@ -488,11 +488,11 @@ if ($postTools -eq $preTools) {
 } else {
   Say "FAIL" "prod_untouched" "before=[$preTools] after=[$postTools]"
 }
-$postVersion = if (Get-Command hyprial -ErrorAction SilentlyContinue) {
-  ((Invoke-Native "hyprial" @("version")) -split "`r?`n" | Select-Object -First 1)
+$postVersion = if (Get-Command mobe -ErrorAction SilentlyContinue) {
+  ((Invoke-Native "mobe" @("version")) -split "`r?`n" | Select-Object -First 1)
 } else { "absent" }
 if ($postVersion -eq $preVersion) {
-  Say "PASS" "prod_version" "existing hyprial version unchanged ($postVersion)"
+  Say "PASS" "prod_version" "existing mobe version unchanged ($postVersion)"
 } else {
   Say "FAIL" "prod_version" "before=[$preVersion] after=[$postVersion]"
 }

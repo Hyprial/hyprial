@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog as local_catalog
-from hyprial.shell.impl.request_http.catalog import Route, build_view
-from hyprial.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe import __version__
+from mobe.daemon import daemon_catalog as local_catalog
+from mobe.shell.impl.request_http.catalog import Route, build_view
+from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
+from mobe.shell.impl.request_http.server import RequestHttpServer
 from pathlib import Path
 
 OWNER = "h01-owner"
@@ -449,7 +449,7 @@ def test_write_foreign_selector_is_refused_before_dispatch() -> None:
 
 
 def test_write_timeout_is_dispatched_unknown_and_never_retried() -> None:
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     calls: list[dict[str, Any]] = []
     server = _server(calls, route_override=_write_route())
@@ -510,11 +510,11 @@ def test_identity_reads_are_strictly_admitted_before_dispatch(name, params) -> N
 
 
 def test_identity_reads_dispatch_through_production_registry(tmp_path) -> None:
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
 
     state = tmp_path / "state"
     state.mkdir()
-    app = SimpleNamespace(state_dir=state, hyprial_home=tmp_path)
+    app = SimpleNamespace(state_dir=state, mobe_home=tmp_path)
     calls: list[dict[str, Any]] = []
     server = _server(calls)
 

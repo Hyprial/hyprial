@@ -1,8 +1,8 @@
 """D2 (launchd acceptance, 2026-11-16): stop follows who supervises the daemon.
 
-``hyprial daemon stop`` used to route through the manager whenever a unit file
+``mobe daemon stop`` used to route through the manager whenever a unit file
 was installed, so an installed-but-not-loaded unit beside a detached daemon
-(reachable through ``HYPRIAL_DAEMON_AUTOSTART=0`` ``daemon start``) neither
+(reachable through ``MOBE_DAEMON_AUTOSTART=0`` ``daemon start``) neither
 booted anything out nor sent an IPC shutdown: ~102 s later it failed with
 ``DAEMON_STOP_TIMEOUT`` claiming a socket closed that never did. The real
 ``ServiceManager`` over a recording runner proves the four combinations.
@@ -16,12 +16,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from hyprial.shell.impl.cli.commands.common import daemon_stop
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.commands.daemon import service as service_module
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
+from mobe.shell.impl.cli.commands.common import daemon_stop
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.daemon import service as service_module
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 DAEMON_PID = 77
 OTHER_JOB_PID = 88
@@ -88,7 +88,7 @@ def stop_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[n
     state = tmp_path / "state"
     state.mkdir()
     (state / "daemon.lock").touch()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: tmp_path / "home")
+    monkeypatch.setattr(services, "_mobe_home", lambda: tmp_path / "home")
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     monkeypatch.setattr(
         services, "_daemon_probe", lambda **_k: {"pid": DAEMON_PID, "epoch": "e-1"}
@@ -96,9 +96,9 @@ def stop_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[n
     monkeypatch.setattr(
         services, "_stopped_process", lambda pid, identity: pid == DAEMON_PID
     )
-    import hyprial.daemon
+    import mobe.daemon
 
-    monkeypatch.setattr(hyprial.daemon, "read_process_identity", lambda _pid: None)
+    monkeypatch.setattr(mobe.daemon, "read_process_identity", lambda _pid: None)
     ipc: list[tuple[Any, ...]] = []
 
     def request(method: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -116,9 +116,9 @@ def stop_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[n
 
     def build(platform: str, *, installed: bool, loaded: bool, job_pid: int):  # type: ignore[no-untyped-def]
         config = ServiceConfig(
-            executable=tmp_path / "bin" / "hyprial",
+            executable=tmp_path / "bin" / "mobe",
             home=tmp_path / "account",
-            hyprial_home=tmp_path / "home",
+            mobe_home=tmp_path / "home",
             state_dir=state,
         )
         probe = ServiceManager(config, platform=platform, uid=501, username="user")

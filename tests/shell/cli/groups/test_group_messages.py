@@ -16,11 +16,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.conversations.group_examples import (
+from mobe.daemon.impl.request_catalog.conversations.group_examples import (
     GROUP_HISTORY_CASES,
 )
-from hyprial.daemon.impl.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
-from hyprial.shell.impl.cli.commands.common.support import CliError
+from mobe.daemon.impl.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
+from mobe.shell.impl.cli.commands.common.support import CliError
 from tests.shell.cli.groups.support import (
     GROUP_ID,
     OPERATOR,

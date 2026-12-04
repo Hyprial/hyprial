@@ -36,7 +36,7 @@ def test_readiness_timeout_captures_blocked_import_stacks(
     runner = _load_runner()
     monkeypatch.setattr(runner.os, "nice", lambda _increment: None)
     blocked_source = tmp_path / "blocked-source"
-    package = blocked_source / "src" / "hyprial"
+    package = blocked_source / "src" / "mobe"
     package.mkdir(parents=True)
     (package / "__init__.py").write_text("")
     (package / "cli.py").write_text(

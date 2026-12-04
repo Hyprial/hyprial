@@ -1,6 +1,6 @@
 """Local authority network facts; actual files/crypto, never self-dial."""
 
-from hyprial.identity import TailnetAuthorityPin, TailnetCredentials, TailnetMember, TailnetMembership
+from mobe.identity import TailnetAuthorityPin, TailnetCredentials, TailnetMember, TailnetMembership
 from tests.identity.devices.tailnet.runtime.support import Context, state, secret, prepare, inventory, child
 import base64
 import json
@@ -42,7 +42,7 @@ def body(context, *, identifier=None, csr=None):
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         csr = (x509.CertificateSigningRequestBuilder().subject_name(x509.Name([]))
                .sign(key, hashes.SHA256()).public_bytes(serialization.Encoding.PEM).decode())
-    return json.dumps({"version": "hyprial.tailnet.transport.v1", "tailnetId": "tailnet-A",
+    return json.dumps({"version": "mobe.tailnet.transport.v1", "tailnetId": "tailnet-A",
                        "operationId": identifier or str(uuid4()), "deviceUid": context.record.device_uid,
                        "expectedCredentialGeneration": 0, "csrPem": csr}, separators=(",", ":")).encode()
 
@@ -52,7 +52,7 @@ def call(context, raw):
 
     Not a remote adapter or caller-supplied trusted identity.
     """
-    from hyprial.identity.impl.device.tailnet.authority.service import local
+    from mobe.identity.impl.device.tailnet.authority.service import local
     descriptor = context.provision()
     runtime = context.runtime()
     with runtime._slot.locked():

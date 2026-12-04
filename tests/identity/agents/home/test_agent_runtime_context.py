@@ -6,34 +6,34 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.identity.impl.agents import (
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.identity.impl.agents import (
     AgentConfig,
     AgentConfigError,
     AgentRegistry,
     AgentRuntimeMigrationBindings,
     build_native_projection,
 )
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.identity.impl.agents.home.environment import (
     apply_runtime_environment_profile,
     compose_worker_child_launch,
 )
-from hyprial.identity.impl.agents.home.native_credential import (
+from mobe.identity.impl.agents.home.native_credential import (
     install_native_credential_set,
 )
-from hyprial.identity.impl.agents.migration._base import MigrationEntry
-from hyprial.identity.impl.agents.runtime.context import (
+from mobe.identity.impl.agents.migration._base import MigrationEntry
+from mobe.identity.impl.agents.runtime.context import (
     agent_home_mode,
     resolve_agent_runtime_context,
 )
-from hyprial.identity.impl.agents.state.worker_proxy import model_vendor_family
-from hyprial.identity.impl.users.runtime_capabilities import RUNTIME_HARNESSES, RuntimeCapability
+from mobe.identity.impl.agents.state.worker_proxy import model_vendor_family
+from mobe.identity.impl.users.runtime_capabilities import RUNTIME_HARNESSES, RuntimeCapability
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
 def _create_agy_registry(tmp_path: Path) -> tuple[AgentRegistry, Path]:
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir(parents=True)
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir(parents=True)
     config_source = tmp_path / "personality"
     native_cfg = config_source / "native" / "agy" / "config.json"
     native_cfg.parent.mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,7 @@ def _create_agy_registry(tmp_path: Path) -> tuple[AgentRegistry, Path]:
         tmp_path / "state" / "agents.sqlite3",
         owner="agy-owner",
         machine="agy-node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     registry.create(
         "agy-worker",
@@ -57,7 +57,7 @@ def _create_agy_registry(tmp_path: Path) -> tuple[AgentRegistry, Path]:
         },
     )
     registry.ensure_home("agy-worker")
-    return registry, hyprial_home
+    return registry, mobe_home
 
 
 def test_agy_projection_rejects_credential_path(tmp_path: Path) -> None:
@@ -73,7 +73,7 @@ def test_agy_projection_rejects_credential_path(tmp_path: Path) -> None:
 def test_agy_p2_runtime_context_omits_native_root_env_and_captures_launch(
     tmp_path: Path,
 ) -> None:
-    registry, hyprial_home = _create_agy_registry(tmp_path)
+    registry, mobe_home = _create_agy_registry(tmp_path)
     try:
         agent = registry.require("agy-worker")
         assert agent_home_mode(agent, "agy") == ("p2", None)
@@ -118,7 +118,7 @@ def test_agy_p2_runtime_context_omits_native_root_env_and_captures_launch(
         channel = build_worker_channel(
             actor=agent.uri,
             session_ref="agy-session",
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             state_dir=tmp_path / "daemon-state",
             node_id="agy-node",
             owner="agy-owner",
@@ -126,7 +126,7 @@ def test_agy_p2_runtime_context_omits_native_root_env_and_captures_launch(
         )
         launch = compose_worker_child_launch(
             registry=registry,
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             channel=channel,
             environ={"PATH": "/usr/bin:/bin"},
             agent_name="agy-worker",

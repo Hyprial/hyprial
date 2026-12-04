@@ -1,5 +1,5 @@
 # Decision record (test_process_and_host_primitives, W2B-1 2026-11-21):
-# - Covers the 7 W2B-1 cross-platform primitives added to hyprial.kernel.manysys
+# - Covers the 7 W2B-1 cross-platform primitives added to mobe.kernel.manysys
 #   with real host subprocess/filesystem execution and deterministic Linux,
 #   Darwin, and Windows mock branches (including Windows parent-PID reuse
 #   rejection and handle-fenced TerminateProcess without calling os.kill).
@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     GUEST_WORKER_STATE,
     ProcessLivenessState,
     executable_filename,
@@ -32,9 +32,9 @@ from hyprial.kernel import (
     scoped_process_birth_marker,
     terminate_fenced_process,
 )
-import hyprial.kernel.impl.manysys.fs.account as account_module
-import hyprial.kernel.impl.manysys.process.owned_process as owned_process_module
-import hyprial.kernel.impl.manysys.process.windows_process as windows_process
+import mobe.kernel.impl.manysys.fs.account as account_module
+import mobe.kernel.impl.manysys.process.owned_process as owned_process_module
+import mobe.kernel.impl.manysys.process.windows_process as windows_process
 
 
 def _fill_filetime(target: wintypes.FILETIME, ticks: int) -> None:
@@ -433,7 +433,7 @@ def test_scoped_birth_marker_darwin_confirmation_and_legacy_scheme_fencing(
 def test_executable_filename_fd_count_bus_dir_and_guest_worker_constant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    assert GUEST_WORKER_STATE == "/run/hyprial-worker"
+    assert GUEST_WORKER_STATE == "/run/mobe-worker"
     if sys.platform != "win32":
         fd_count = open_descriptor_count()
         assert fd_count is None or fd_count > 0
@@ -442,14 +442,14 @@ def test_executable_filename_fd_count_bus_dir_and_guest_worker_constant(
 
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(os, "name", "nt")
-    assert executable_filename("hyprial-tailcat") == "hyprial-tailcat.exe"
+    assert executable_filename("mobe-tailcat") == "mobe-tailcat.exe"
     assert open_descriptor_count() is None
     assert posix_runtime_bus_dir(1000) is None
     assert file_modes_are_significant() is False
 
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(os, "name", "posix")
-    assert executable_filename("hyprial-tailcat") == "hyprial-tailcat"
+    assert executable_filename("mobe-tailcat") == "mobe-tailcat"
     assert owned_process_module._parse_ps_cputime("2-01:02:03.5") == 176523.5
 
 

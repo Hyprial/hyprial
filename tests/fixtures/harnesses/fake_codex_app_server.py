@@ -38,7 +38,7 @@ def record(message: dict[str, object]) -> None:
     if MODE == "pac-complete":
         # Keep test identity/turn evidence, never native session credentials.
         safe = {key: message[key] for key in ("id", "method", "pacCompletion") if key in message}
-        safe["fixtureActor"] = os.environ.get("HYPRIAL_WORKER_ACTOR")
+        safe["fixtureActor"] = os.environ.get("MOBE_WORKER_ACTOR")
         safe["pid"] = os.getpid()
         if message.get("method") == "turn/start":
             safe["input"] = message.get("params", {}).get("input", [])
@@ -58,10 +58,10 @@ def complete(turn_id: str, prompt: str) -> None:
         return
     if MODE == "pac-complete" and "fixture:no-flag" not in prompt:
         import re
-        match = re.search(r"hyprial workflow complete (wf-[a-f0-9]+) ([A-Za-z][A-Za-z0-9_.-]*) --request-id (workflow-request:[a-f0-9]+)", prompt)
+        match = re.search(r"mobe workflow complete (wf-[a-f0-9]+) ([A-Za-z][A-Za-z0-9_.-]*) --request-id (workflow-request:[a-f0-9]+)", prompt)
         if match:
             result = subprocess.run(
-                [sys.executable, "-m", "hyprial.cli", "workflow", "complete",
+                [sys.executable, "-m", "mobe.cli", "workflow", "complete",
                  match[1], match[2], "--request-id", match[3],
                  "--reason-ref", "fixture:pac-completed", "--json"],
                 text=True, capture_output=True, timeout=15,

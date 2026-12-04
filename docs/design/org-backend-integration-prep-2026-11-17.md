@@ -9,7 +9,7 @@
 | 场景 | 已核实结果 | 下一步及验收 |
 | --- | --- | --- |
 | 邀请链接加入 | 双账号隔离实测中，账号二提交后 GUI 显示“结果未知”；随后两端 `org.list` 和重开 GUI 均确认账号二已经加入。不能将首次 GUI 回执判为通过。 | 查写入成功后响应校验、超时与刷新路径；未知结果只读核对，不自动重复加入。用两账号真实后端复验首次回执和重新打开后的状态。 |
-| 成员离开 | 双账号隔离实测中，GUI 确认收到 daemon 拒绝；随后 CLI 读取新预览并 `org leave --yes` 成功。持久化移除操作记录显示 revision 从 3 刷新为 4；daemon 将 `REVISION_CONFLICT` 留作待再次确认阶段。 | 本地 GUI 适配已将 `REVISION_CONFLICT` 视为预览失效，提示重新预览后由用户再次确认，禁止自动重试；焦点测试 84/84、GUI build 通过。该改动仍未提交，双账号 GUI 复验为 **UNKNOWN**。见 `gui/src/features/org/impl/api/org-request-api.ts` 与 `src/hyprial/daemon/impl/forwarding/membership/removal.py`。 |
+| 成员离开 | 双账号隔离实测中，GUI 确认收到 daemon 拒绝；随后 CLI 读取新预览并 `org leave --yes` 成功。持久化移除操作记录显示 revision 从 3 刷新为 4；daemon 将 `REVISION_CONFLICT` 留作待再次确认阶段。 | 本地 GUI 适配已将 `REVISION_CONFLICT` 视为预览失效，提示重新预览后由用户再次确认，禁止自动重试；焦点测试 84/84、GUI build 通过。该改动仍未提交，双账号 GUI 复验为 **UNKNOWN**。见 `gui/src/features/org/impl/api/org-request-api.ts` 与 `src/mobe/daemon/impl/forwarding/membership/removal.py`。 |
 | 删除组织 | GUI 确认后 daemon 拒绝，组织未删。`OrgNetworkService.delete()` 通过权限检查后固定返回 `LAST_AUTHORITY_REFUSED`，不存在成功删除路径。 | GUI 禁用删除入口并说明原因。真正删除按 [#2883 Draft §5.3](https://code.hyprial.com/HyprialOS/hyprial/pulls/2883) 定义的组织生命周期、OrgFS tombstone、Tailnet authority 关停及持久化恢复设计与验收；保留历史，不直接 purge。当前方案没有 Casdoor group 删除步骤。 |
 
 删除的前置工作按 #2883 Draft §5.3 核对 OrgFS 权威记录、Tailnet 最后 authority 的关停维护责任和失败恢复。删除保持 **BLOCKED**，不能仅移除拒绝代码。早期 D1 文档中的 Casdoor group 删除和 infra delete-group 端口不再是前置条件。

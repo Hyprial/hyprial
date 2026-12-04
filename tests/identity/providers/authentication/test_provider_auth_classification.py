@@ -7,7 +7,7 @@ matcher would swallow — mutation ② widens the tables and these go red.
 
 from __future__ import annotations
 
-from hyprial.identity.impl.provider_auth import ProviderFailureClass, classify_provider_failure
+from mobe.identity.impl.provider_auth import ProviderFailureClass, classify_provider_failure
 
 #: Verbatim from production worker logs / pi sources, 2026-09-14.
 KIMI_REFRESH_DEAD = (

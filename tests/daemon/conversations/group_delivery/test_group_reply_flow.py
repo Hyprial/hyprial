@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 
-from hyprial.kernel import reply_message_id
+from mobe.kernel import reply_message_id
 from tests.daemon.conversations.group_delivery.delivery_support import (
     OWNER,
     batch,

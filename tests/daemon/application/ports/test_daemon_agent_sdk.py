@@ -13,7 +13,7 @@ from tests.daemon.harnesses.agent_sdk.driver.support import (
     wait_for_results as wait_for_streaming_results,
 )
 
-from hyprial.daemon.impl import (
+from mobe.daemon.impl import (
     DaemonEventBridge,
     DesiredStateStore,
     HarnessDelivery,
@@ -21,16 +21,16 @@ from hyprial.daemon.impl import (
     HarnessResultStatus,
     ManagedHarnessRuntime,
 )
-from hyprial.daemon.impl.api import delivery_prompt
-from hyprial.kernel import canonical_agent_uri
+from mobe.daemon.impl.api import delivery_prompt
+from mobe.kernel import canonical_agent_uri
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from hyprial.daemon.impl.inbox.batch import (
+from mobe.daemon.impl.inbox.batch import (
     BatchBounds,
     BatchRow,
     BatchSelection,
@@ -47,10 +47,10 @@ def _isolated_environment(tmp_path: Path, monkeypatch) -> None:  # type: ignore[
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home / ".hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(home / ".mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "isolated.sock"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
 
 
 @dataclass(frozen=True)
@@ -327,9 +327,9 @@ def test_real_streaming_client_query_preserves_hook_text_protocol() -> None:
     expected = (
         f"[Harness Network message from mechanism to {WORKER_URI}]\n"
         '{"request":"raw hook protocol"}\n\n'
-        "<<<HYPRIAL-HOOK>>>\n"
+        "<<<MOBE-HOOK>>>\n"
         "HOOK-TEXT-SENTINEL\n"
-        "<<<END-HYPRIAL-HOOK>>>"
+        "<<<END-MOBE-HOOK>>>"
     )
     try:
         assert process.enqueue(hook)

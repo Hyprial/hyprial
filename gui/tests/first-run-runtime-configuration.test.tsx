@@ -52,7 +52,7 @@ async function walkToRuntime(
   actions: FirstRunActions,
 ): Promise<void> {
   render(<FirstRunOnboarding actions={actions} />);
-  await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+  await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
   await user.click(await screen.findByRole('button', { name: '继续到设备' }));
   await user.click(await screen.findByRole('button', { name: '初始化当前设备' }));
   await user.click(await screen.findByRole('button', { name: '继续到运行配置' }));
@@ -406,7 +406,7 @@ it('does not copy an old unknown result into a new actions context', async () =>
   const user = userEvent.setup();
   const view = render(<FirstRunOnboarding actions={oldActions} />);
   async function enterRuntime(): Promise<void> {
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     await user.click(await screen.findByRole('button', { name: '继续到设备' }));
     await user.click(await screen.findByRole('button', { name: '初始化当前设备' }));
     await user.click(await screen.findByRole('button', { name: '继续到运行配置' }));
@@ -420,7 +420,7 @@ it('does not copy an old unknown result into a new actions context', async () =>
     ...oldActions,
     configureAgent: async () => configured(),
   }} />);
-  await screen.findByRole('button', { name: '登录 Hyprial' });
+  await screen.findByRole('button', { name: '登录 mobe' });
   await act(async () => resolveOld({ status: 'unknown', message: '旧上下文的未知结果' }));
   await enterRuntime();
   await waitForKey(user);

@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "src" / "hyprial"
+SOURCE = ROOT / "src" / "mobe"
 URI_MODULE = SOURCE / "kernel" / "impl" / "primitives" / "uri.py"
 PREDICATES = {
     "is_user_id_segment",
@@ -58,10 +58,10 @@ def test_no_other_source_module_hard_codes_the_old_prefix_tuple() -> None:
 def _imports_uri_predicates(tree: ast.AST) -> bool:
     names = PREDICATES | {AGGREGATE_PREDICATE, "uri"}
     modules = {
-        "hyprial.kernel",
-        "hyprial.kernel.interface",
-        "hyprial.kernel.impl.primitives",
-        "hyprial.kernel.impl.primitives.uri",
+        "mobe.kernel",
+        "mobe.kernel.interface",
+        "mobe.kernel.impl.primitives",
+        "mobe.kernel.impl.primitives.uri",
     }
     return any(
         isinstance(node, ast.ImportFrom)

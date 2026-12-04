@@ -2,7 +2,7 @@
 
 A machine that cannot get its user agent (name held by an ordinary agent,
 every create attempt failed) reports it through the ``ps``
-``userAgent`` block, and ``hyprial doctor`` turns that block into one row.
+``userAgent`` block, and ``mobe doctor`` turns that block into one row.
 """
 
 from __future__ import annotations
@@ -12,14 +12,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.user_agent import (
+from mobe.daemon.impl.user_agent import (
     USER_AGENT_NAME,
     run_user_agent_ensure,
     user_agent_status,
 )
-from hyprial.daemon.impl.user_agent import runtime
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.shell.impl.cli.commands.doctor.checks.user_agent import user_agent_doctor_check
+from mobe.daemon.impl.user_agent import runtime
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.shell.impl.cli.commands.doctor.checks.user_agent import user_agent_doctor_check
 from tests.identity.agents.registry.entity.support import (
     OWNER,
     _close_test_applications as _close_test_applications,
@@ -61,7 +61,7 @@ def test_a_name_held_by_an_ordinary_agent_is_reported(tmp_path: Path) -> None:
 
 
 def test_no_name_frozen_state_is_left(tmp_path: Path) -> None:
-    from hyprial.daemon.impl import user_agent
+    from mobe.daemon.impl import user_agent
 
     assert not hasattr(user_agent, "NAME_FROZEN")
     assert "name-frozen" not in runtime._REASONS
@@ -91,13 +91,13 @@ def test_a_marked_record_is_present_whatever_its_id(tmp_path: Path, token: str |
 
     import hashlib
 
-    from hyprial.identity.impl.agents import Agent
+    from mobe.identity.impl.agents import Agent
 
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner=OWNER, machine="node-1")
     if token is None:
         registry.create(USER_AGENT_NAME, capabilities={"template": "user"})
     else:
-        derived = hashlib.sha256(b"hyprial-user-agent-token-v1\0" + OWNER.encode()).digest()
+        derived = hashlib.sha256(b"mobe-user-agent-token-v1\0" + OWNER.encode()).digest()
         registry._create_record(Agent.minted(
             actor=USER_AGENT_NAME, owner=OWNER, machine="node-1",
             entity_token=derived[:16].hex(), capabilities={"template": "user"},

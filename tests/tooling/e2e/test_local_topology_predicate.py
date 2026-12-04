@@ -2,7 +2,7 @@
 
 WHY THIS FILE EXISTS.  On 2026-10-13 the v12 six-cell run was refused by a guard in
 ``contract/e2e/_tailcat_isolation.py`` whose predicate was "every zenoh endpoint is loopback TCP".
-Under ``HYPRIAL_ZENOH_GOSSIP=1`` the daemon listens on ``unixsock-stream`` slots inside the round
+Under ``MOBE_ZENOH_GOSSIP=1`` the daemon listens on ``unixsock-stream`` slots inside the round
 directory, which cannot satisfy that predicate, so the guard fired by construction and could not
 measure the configuration at all.  hq ruled path A: the guard's PURPOSE is "no ROUTABLE endpoint",
 not "only TCP", because a unix socket lives in the filesystem domain and is therefore MORE local

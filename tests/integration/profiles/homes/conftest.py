@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.runtime.launcher as launcher_module
+import mobe.daemon.impl.harnesses.runtime.launcher as launcher_module
 
 from .config_rebind_support import (
     StubPiProcess,

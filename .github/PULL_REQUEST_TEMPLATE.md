@@ -41,6 +41,6 @@ its PASS/FAIL/BLOCKED/NOT_RUN result, and exact pass/skip counts. -->
       platform-refusal `raise` outside `kernel/impl/manysys/**` (`scripts/ci/check_windows_portability.py`
       W015/W019/W021, AST); no handwritten local IPC (`AF_UNIX` in any spelling, asyncio/socketserver unix
       endpoints, `connect_named_pipe`/`listen_named_pipe`, `win32pipe`) outside the seam — use
-      `hyprial.kernel.listen_local_ipc` / `connect_local_ipc` (W020, AST, no baseline); no file deleted
+      `mobe.kernel.listen_local_ipc` / `connect_local_ipc` (W020, AST, no baseline); no file deleted
       or replaced (`unlink`/`os.replace`) while a child process may still have it open (W017, checklist);
       a spawned process is identified by a launch nonce, never by `Popen.pid` (W018, checklist).

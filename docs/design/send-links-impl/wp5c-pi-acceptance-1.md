@@ -12,7 +12,7 @@
 4. 结算 PASS。轮末对每个注入 id 恰一次 settle_hint；ack→message.ack（MESSAGE_ACK_UNAVAILABLE 视为已结算）；keep→无帧并入 kept；任一调用失败保留 outstanding，由 poll 道（settled 标志 + completing 单飞）重试；kept 阻止 applyChange 再入队；rewakeReason 非空时清 kept（P7、P10 同 epoch 10 次 poll 注入 0 次）。说明：rewakeReason 除 epoch 变化外还来自 STALE_SESSION 后的重注册（"start"），这本身就是 daemon 重启自愈，视同换纪元，接受。
 5. 提示文字 PASS。sessions.py pi 追加提示与 §2.5 逐字一致；文件 702 行。
 6. 测试 FAIL（一项）。P1–P10、G3p、G4p、G5 共 13 条齐全；在 ba6ae30dc 的临时 worktree 中检出 48c4e7694 的 tests，13 条全红，失败原因与 §6.1 表一致（注入含正文、存在 reply 帧、无 turn 帧、源码含 "message.reply"/record.message 等）；临时 worktree 已移除。新文件连跑：前 3 次中 1 次失败，再 6 次全过，单跑 P9 20 次失败 2 次（失败点均为 P9(c) 清错误后 10s 内等不到 ended）。旧测试删除核查：test_pi_reply_settlement.py 的 8 条全部针对 message.reply 回执语义，删除正确；test_pi_harness_attach_extension.py 中 6 条回复类测试删除正确；但 test_injection_names_user_store_candidates_when_ambiguous 被删除而非改写，它守的 describeSender 的 candidateUsers 分支（TS 125–132 行）仍在，属丢失的守护。另外旧 test_one_settled_run_sends_exactly_one_reply_even_when_a_poll_overlaps 守的「agent_end 与 agent_settled 之间 poll 不得提前结算」与旧 negative-receipt 测试守的「结算瞬时失败只重试、不重注入」在新套件中无对应测试（本人探针三条均通过，行为仍正确，只是缺守护）。
-7. 运行 PASS（除第 6 项的偶发）。tests/daemon/harnesses/pi + carrier（HYPRIAL_REQUIRE_PI_SDK=1）：217 passed、2 xfailed、1 failed（已知 controlled_loader t04-06）。tests/daemon 全量：6654 passed、2 failed（均为已知：pi controlled_loader t04-06、ipc heartbeat ratio），5 skipped、7 xfailed、1 xpassed。structural limits violations 为空；module boundaries violations 0；ruff 通过；git diff --check（除 evidence）干净；pi_harness_attach.ts 800 行；§7.4 计数 settle_hint 1、turn 方法 2；G5 grep 为空；禁区 diff 为空。注释删减核查：删去的注释全部描述已删除的回复/失败文本行为，deliverAs、message_start 消费证明、单飞、rewake 绕过去重等协议说明保留。小瑕疵：第 84 行 REPORT_RETRY_CAP_MS 尾注释「settle_hint "keep" is held until the epoch changes」与该常量无关，属误放。
+7. 运行 PASS（除第 6 项的偶发）。tests/daemon/harnesses/pi + carrier（MOBE_REQUIRE_PI_SDK=1）：217 passed、2 xfailed、1 failed（已知 controlled_loader t04-06）。tests/daemon 全量：6654 passed、2 failed（均为已知：pi controlled_loader t04-06、ipc heartbeat ratio），5 skipped、7 xfailed、1 xpassed。structural limits violations 为空；module boundaries violations 0；ruff 通过；git diff --check（除 evidence）干净；pi_harness_attach.ts 800 行；§7.4 计数 settle_hint 1、turn 方法 2；G5 grep 为空；禁区 diff 为空。注释删减核查：删去的注释全部描述已删除的回复/失败文本行为，deliverAs、message_start 消费证明、单飞、rewake 绕过去重等协议说明保留。小瑕疵：第 84 行 REPORT_RETRY_CAP_MS 尾注释「settle_hint "keep" is held until the epoch changes」与该常量无关，属误放。
 8. 合并就绪 PASS。merge-tree 对 refactor/org-structure-constrain（现为 abc83dd1c，4c2ff4c59 是其祖先，之后只有一条 run log 文档提交）、wp5c-codex/send-links（cd4397fea）、wp5c-claude/send-links（34b193ded）均无冲突；合并树上 G5 grep 为空。
 9. Contract-Impact（交 WP8）见下文。
 10. 证据 FAIL（小）。wp5c §7 要求的 pi-frames.json（P3、P4、P9 帧序列）缺失；red/green/gates/blocked 齐全。
@@ -45,7 +45,7 @@
 
 - 合入前确认返工后的 P9 稳定（建议单跑 ≥30 次）。
 - 合入次序与 codex/claude 两条无关，merge-tree 均无冲突。
-- PR 正文写 Contract-Impact 上述四点与 Skill-Impact（hyprial-ops：pi interactive 不再轮末自动回复）。
+- PR 正文写 Contract-Impact 上述四点与 Skill-Impact（mobe-ops：pi interactive 不再轮末自动回复）。
 
 ## 返工清单
 

@@ -4,8 +4,8 @@ import asyncio
 import hashlib
 import threading
 
-from hyprial.daemon.impl.adapters.contracts import AdapterInstanceRef
-from hyprial.daemon.impl.adapters.mail import (
+from mobe.daemon.impl.adapters.contracts import AdapterInstanceRef
+from mobe.daemon.impl.adapters.mail import (
     MailConnectionConfig,
     MailCredentials,
     MailStateStore,

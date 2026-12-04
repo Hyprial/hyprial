@@ -23,7 +23,7 @@ Two sentences are pinned because the rule would be wrong without them:
 
   - the import reads ONLY the .v1 file -- ``desired-state.json`` is never
     looked at, because on every real upgraded machine it holds the
-    migration.py poison pill (provider ``__hyprial_desired_state_schema_v1__``)
+    migration.py poison pill (provider ``__mobe_desired_state_schema_v1__``)
     and importing it would create a harness named "rollback-blocked"
   - an empty document still writes the root_state row, so "no rows" means
     "never stored", never "user removed everything"
@@ -39,14 +39,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import (
+from mobe.daemon.impl.desired_state import (
     DesiredState,
     DesiredStateStore,
     )
 
-from hyprial.kernel import DesiredStateError
-from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-from hyprial.daemon.impl.state_db import StateDatabase
+from mobe.kernel import DesiredStateError
+from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+from mobe.daemon.impl.state_db import StateDatabase
 
 _V1_DOCUMENT: dict[str, Any] = {
     "schemaVersion": 1,
@@ -68,9 +68,9 @@ _V1_DOCUMENT: dict[str, Any] = {
 
 _POISON_PILL = [
     {
-        "provider": "__hyprial_desired_state_schema_v1__",
+        "provider": "__mobe_desired_state_schema_v1__",
         "name": "rollback-blocked",
-        "note": "desired state uses schema v1; upgrade hyprial before starting the daemon",
+        "note": "desired state uses schema v1; upgrade mobe before starting the daemon",
     }
 ]
 

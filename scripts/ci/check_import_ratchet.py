@@ -29,12 +29,12 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
-CLI_ROOT = "src/hyprial/shell/impl/cli"
+CLI_ROOT = "src/mobe/shell/impl/cli"
 BACKEND_ROOTS = (
-    "src/hyprial/kernel",
-    "src/hyprial/identity",
-    "src/hyprial/daemon",
-    "src/hyprial/biz",
+    "src/mobe/kernel",
+    "src/mobe/identity",
+    "src/mobe/daemon",
+    "src/mobe/biz",
 )
 BACKEND_DOMAINS = frozenset({"kernel", "identity", "daemon", "biz"})
 BASELINE_RELATIVE_PATH = "scripts/ci/import-ratchet-baseline.json"
@@ -54,9 +54,9 @@ ENTRY_FIELDS = frozenset({"path", "module", "symbol", "count"})
 #: every other unresolved dynamic import is a hard violation.
 REVIEWED_DYNAMIC_IMPORT_PATHS = frozenset(
     {
-        "src/hyprial/biz/interface.py",
-        "src/hyprial/daemon/interface.py",
-        "src/hyprial/identity/interface.py",
+        "src/mobe/biz/interface.py",
+        "src/mobe/daemon/interface.py",
+        "src/mobe/identity/interface.py",
     }
 )
 
@@ -88,10 +88,10 @@ def _resolve(relative: str, module: str | None, level: int) -> str | None:
 def _backend_target(module: str | None, symbol: str | None) -> tuple[str, str | None] | None:
     if not module:
         return None
-    if module == "hyprial" and symbol in BACKEND_DOMAINS:
-        return f"hyprial.{symbol}", None
+    if module == "mobe" and symbol in BACKEND_DOMAINS:
+        return f"mobe.{symbol}", None
     parts = module.split(".")
-    if len(parts) >= 2 and parts[0] == "hyprial" and parts[1] in BACKEND_DOMAINS:
+    if len(parts) >= 2 and parts[0] == "mobe" and parts[1] in BACKEND_DOMAINS:
         # Internal ``*.impl`` penetration is a backend dependency even when the
         # module-boundary gate already rejects the direct import.
         return module, symbol
@@ -187,7 +187,7 @@ def _build_reexports(root: Path) -> dict[str, dict[str, tuple[str, str | None]]]
     """
 
     raw: dict[str, dict[str, tuple[str, str | None]]] = {}
-    for path in sorted((root / "src/hyprial/shell").rglob("*.py")):
+    for path in sorted((root / "src/mobe/shell").rglob("*.py")):
         relative = path.relative_to(root).as_posix()
         package = _package(relative)
         module_name = package if path.name == "__init__.py" else f"{package}.{path.stem}"
@@ -291,17 +291,17 @@ def scan(
                     )
             for module, symbol in imports:
                 target = _resolve(relative, module, 0) if module else None
-                if target == "hyprial" and symbol in {"shell", "cli"}:
+                if target == "mobe" and symbol in {"shell", "cli"}:
                     reverse.append(
                         {
                             "kind": "reverse-backend-import",
                             "path": relative,
-                            "module": f"hyprial.{symbol}",
+                            "module": f"mobe.{symbol}",
                             "symbol": None,
                         }
                     )
                     continue
-                if target and (target == "hyprial.shell" or target.startswith("hyprial.shell.")):
+                if target and (target == "mobe.shell" or target.startswith("mobe.shell.")):
                     reverse.append(
                         {
                             "kind": "reverse-backend-import",
@@ -310,7 +310,7 @@ def scan(
                             "symbol": symbol,
                         }
                     )
-                if target and target in {"hyprial.cli"}:
+                if target and target in {"mobe.cli"}:
                     reverse.append(
                         {
                             "kind": "reverse-backend-import",

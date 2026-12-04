@@ -8,7 +8,7 @@
 | 假设 | 证据 |
 |---|---|
 | GUI 永远从打包线自己的 checkout 构建 | `packaging/clients/scripts/build-shared-ui.cjs` 硬编码 `WT/gui` 与 `gui/dist`；`tauri-bundle.cjs` 无条件调用 `prepareSharedUi()`，把 `gui/` 构建进 `clients/native/src-tauri/ui/gui/` |
-| wheel 从同一 checkout 构建 | `scripts/build/build-wheel.sh` 用 `git rev-parse --show-toplevel`，版本 `+g<short HEAD>`；`src/hyprial/gui_build_hook.py` 还会重建 `root/gui` 并在 `hyprial/_gui/release.json` 记录 `sourceCommit=HEAD` |
+| wheel 从同一 checkout 构建 | `scripts/build/build-wheel.sh` 用 `git rev-parse --show-toplevel`，版本 `+g<short HEAD>`；`src/mobe/gui_build_hook.py` 还会重建 `root/gui` 并在 `mobe/_gui/release.json` 记录 `sourceCommit=HEAD` |
 | 单坐标 provenance | `stage-wheel-runtime.cjs` 接受 `--source-commit`，但不校验 wheel 的 `+g<sha>` 与它一致；`build-release.cjs` 只写宿主侧的 `productProvenance.sourceCommit` |
 | 接线门以宿主为基线 | `check-dmg-wiring.cjs` 读 `packaging/clients/release/build-source.json` 与 `WT/gui`，目标 SHA 会被拒 |
 | 外部流水线单 HEAD | Mac `pipeline.sh` / Windows `scripts` 用单一 `COMMIT/TREE`/`expectedHead`（仓库外，具体检查 UNKNOWN） |
@@ -53,17 +53,17 @@ node packaging/clients/scripts/build-release.cjs \
 
 **后端来源**
 
-- wheel 必须从目标 worktree 的 `src/hyprial` 构建；`--wheel` 只允许显式提供，且必须校验
-  `Version: ...+g<targetCommit 短 sha>`、`hyprial/_gui/release.json.sourceCommit` 等于
+- wheel 必须从目标 worktree 的 `src/mobe` 构建；`--wheel` 只允许显式提供，且必须校验
+  `Version: ...+g<targetCommit 短 sha>`、`mobe/_gui/release.json.sourceCommit` 等于
   `targetCommit`、`uv.lock` blob 等于 `git show <targetCommit>:uv.lock`。
-- 禁止使用宿主 checkout 的 `src/hyprial`/`uv.lock`；宿主只提供 native 壳和打包脚本。
+- 禁止使用宿主 checkout 的 `src/mobe`/`uv.lock`；宿主只提供 native 壳和打包脚本。
 
 **目标预检**
 
 - 目标 `uv.lock` 必须通过 `uv lock --check`；锁与 `pyproject.toml` 不一致时返回
   `TARGET_LOCK_MISMATCH`，不得先构建 wheel。
 - 用钉定 uv 在隔离 HOME/runtime 中启动目标
-  `python -m hyprial.shell.impl.request_http serve --launch-nonce-stdin`，经 stdin 送 nonce，
+  `python -m mobe.shell.impl.request_http serve --launch-nonce-stdin`，经 stdin 送 nonce，
   读 `server.json` 与 `/daemon/request`，断言 `launchNonce`、`httpContractVersion`、
   `hostContractVersion`、`hostContract.launch`、`requiredPhases` 与 `requiredMethods` 可调用
   （`NATIVE-HOST-CONTRACT.md` §3）；失败返回 `CONTRACT_MISMATCH`。不触碰真实 daemon/home。
@@ -134,7 +134,7 @@ node packaging/clients/scripts/build-release.cjs \
 - 目标 HEAD clean 且等于记录 SHA；
 - wheel `+g<short>` 与目标 SHA 一致；
 - `uv.lock` blob 等于 `git show <target>:uv.lock`；
-- `hyprial/_gui/release.json.sourceCommit` 等于目标；
+- `mobe/_gui/release.json.sourceCommit` 等于目标；
 - host shell tools 未被目标覆盖。
 
 **双坐标是附加信息，不放松宿主自身的 HEAD/tree/clean 检查。**

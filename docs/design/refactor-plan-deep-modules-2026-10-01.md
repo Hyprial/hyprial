@@ -12,7 +12,7 @@
 
 | # | 问题 | 裁决 |
 |---|---|---|
-| 1 | import 路径兼容策略 | **一次性破坏，不留 shim**；仅保留 `hyprial.cli:main` 入口与 `python -m hyprial.cli` 两个对外契约 |
+| 1 | import 路径兼容策略 | **一次性破坏，不留 shim**；仅保留 `mobe.cli:main` 入口与 `python -m mobe.cli` 两个对外契约 |
 | 2 | 模块划分轴心 | 不按现有目录名，按业务语义；一级模块个数压到 5 |
 | 3 | 消息脊柱归属 | inbox/transport/mcp 属 daemon（design.md：daemon 是消息与恢复的权威边界） |
 | 4 | biz 判据 | 删除测试：删掉后平台核心承诺（消息连续、派单、agent 存活、组织文档）仍成立 → biz |
@@ -43,7 +43,7 @@
 ## 2. 目标结构
 
 ```text
-src/hyprial/
+src/mobe/
 ├── __init__.py            # 版本（不动）
 ├── cli.py                 # 对外契约入口：app 装配 + main()（瘦身后保留）
 ├── kernel/
@@ -71,7 +71,7 @@ src/hyprial/
 **依赖规则**（gate 机械执法， exemptions 从空开始）：
 
 - 方向：`kernel ← identity ← daemon ← biz ← shell`，不可逆；⚠ C0 修订：允许跨层向下引用（如 shell 直接用 kernel），不要求相邻层；daemon 核心运行时不直接 import biz/shell，上层装配负责注入；
-- 跨模块只允许 `import hyprial.<mod>` / `from hyprial.<mod> import …`（即公共面）；
+- 跨模块只允许 `import mobe.<mod>` / `from mobe.<mod> import …`（即公共面）；
 - import 路径含 `.<mod>.impl` 的跨模块引用 = 违规；
 - interface.py 不 import impl（facade 用 lazy `__getattr__`，沿用 `contracts/__init__.py` 现成模式）。
 
@@ -108,9 +108,9 @@ src/hyprial/
 
 1. `cli.py` 的 `_prime_post_install_restart_imports()`：autoupdate / daemon.desired_state / daemon.readiness_budget / uri / mcp.channel 五个字符串模块名 → 新路径；
 2. 7 处 `importlib.resources.files`：dispatch/matrix、routine/templates、autoupdate、squire/setup、daemon/service、agents/migration_entry、pac/overview——随包移动后验证资源相对路径仍解析；
-3. `pyproject.toml`：`gui_build_hook.py` 路径（若移动）；入口 `hyprial.cli:main` 不动；
+3. `pyproject.toml`：`gui_build_hook.py` 路径（若移动）；入口 `mobe.cli:main` 不动；
 4. `adapters/lark/sdk.py` 的 `importlib.import_module(self._module)`：配置驱动的 SDK 模块名，确认不受迁移影响；
-5. docker/contract/README 中 `python -m hyprial.cli`：不动（cli.py 保留）。
+5. docker/contract/README 中 `python -m mobe.cli`：不动（cli.py 保留）。
 
 ### 3.4 验证
 
@@ -196,7 +196,7 @@ src/hyprial/
 |---|---|---|
 | CI 存活 | ci/、ci-conditions.sh、ci-ensure-*.sh、ci-plan.mjs(+test)、ci-scope.mjs(+test)、ci-step.sh、pytest_impact.py、pytest-impact-map.json、github_publish.py | `scripts/ci/` |
 | 构建存活 | build-wheel.sh、build_gui_release.py | `scripts/build/` |
-| 验证存活 | check_cli_help_inventory、check_contract_impact、check_hyprial_merge_residuals、verify_gui_*、verify_public_install | `scripts/verify/` |
+| 验证存活 | check_cli_help_inventory、check_contract_impact、check_mobe_merge_residuals、verify_gui_*、verify_public_install | `scripts/verify/` |
 | 一次性 | rehearse_login_switch、pac-slice1-mutations、timeout_candidate_measurement ×2、cleanup_resolved_retry_dlq、count_cli_alias_references | `scripts/archived/` |
 | 探针 | spikes/zenoh（P1 能力闸门，**存活**） | `scripts/verify/zenoh-capability/` |
 | tools/ | probe_agent_home_p20 → `scripts/archived/`；tools/verify → 并入 `scripts/verify/`（若被 CI 引用） | — |
@@ -224,11 +224,11 @@ src/hyprial/
 |---|---|---|
 | `src/gui/` | 357 文件 / 7.7M | **不动**（README 明文：独立 Node 工程，CI 独立）——**生产的 GUI 产品源码**，经 build_gui_release 确定性打包、hash 校验安装 |
 | `desktop/` | 176 文件 / 3.5M | 主体不动，进布局 gate 白名单；顶层 8 个过程文档（PACKAGING-\*、PRETEST、DISTRIBUTION 等，CI 无引用）收进 `desktop/docs/`——**Electron 消费端桌面宿主**（内测/预生产：有专属 desktop-check.yml / desktop-release.yml、r5 内测发行版、完整分发规划），GUI 仅为其六个 staging 组件之一。**不移入 scripts/**（它是应用子项目而非打包脚本）；若日后转正为正式桌面产品，仿 src/gui 先例晋升为 `src/desktop/`，属独立决策 |
-| `sidecar/` | 45 文件 | **不动**（hyprial-tsnet Go 子项目） |
+| `sidecar/` | 45 文件 | **不动**（mobe-tsnet Go 子项目） |
 | `docker/` | 3 文件 | **不动** |
 | `contract/` | 152 文件 | **不动**，仅同步 import 路径 |
 | `notes/` | 845 文件 / 7.3M | **移入 `docs/notes/`**（见 §5.3；WORM 内部结构保留，链接 codemod 改写） |
-| `review-input/` | 1 文件 | 撤目录：`hyprial-help-target-state.md` 是一次性评审输入 → `docs/notes/review-input/` |
+| `review-input/` | 1 文件 | 撤目录：`mobe-help-target-state.md` 是一次性评审输入 → `docs/notes/review-input/` |
 | `tools/` | 10 文件 | 撤目录：见 §5.2 |
 | `spikes/` | — | 撤目录：见 §5.2 |
 | `.agents/`、`.claude/`、`.forgejo/`、`.github/` | — | **不动**（agent/CI 配置） |
@@ -240,7 +240,7 @@ src/hyprial/
 
 1. **顶层条目白名单，fail-closed**：任何不在表内的新顶层文件/目录 = CI 红，报错信息要求"把新条目写进白名单并附理由"（与 ci_workflow_policy 的豁免表同一哲学：不进表不等于不需要，进表必须带理由）；
 2. **根级 md 白名单**：README、ROADMAP、CHANGELOG、CONTRIBUTING、LICENSE、AGENTS.md、CLAUDE.md、GLOSSARY.md（agent 配置唯一事实源 + Claude 导入行 + 词汇表）；新根级 md 一律红，提示"文档归 docs/ 五桶之一，证据归 docs/notes/"；
-3. **专项禁令**：禁止重新出现顶层 `notes/`（已并入 docs/notes/）；禁止在 `src/hyprial/` 下新增顶层散文件（新代码必须落五模块之一的 impl/）——与 boundary_gate 互补，一个管 import、一个管物理位置；
+3. **专项禁令**：禁止重新出现顶层 `notes/`（已并入 docs/notes/）；禁止在 `src/mobe/` 下新增顶层散文件（新代码必须落五模块之一的 impl/）——与 boundary_gate 互补，一个管 import、一个管物理位置；
 4. **ci-scope 联动**：新增顶层目录必须同步在 `scripts/ci/ci-scope.mjs` 登记变更范围映射（ci-scope.test.mjs 已有夹具测试模式，登记缺失会在该测试中立即暴露）。
 
 ### 5.6 不动

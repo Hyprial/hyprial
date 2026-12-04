@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.daemon.impl.ipc import router
+from mobe.daemon.impl.ipc import router
 from tests.daemon.workers.test_worker_relay import frame, isolated as isolated, request
 
 
@@ -64,16 +64,16 @@ def test_cli_space_output_and_error_match_across_prefix_retirement(isolated, mon
     import re
 
     from typer.testing import CliRunner
-    from hyprial.daemon.impl.orgfs.document.coordinator import spaces
-    from hyprial.kernel import daemon_request
-    from hyprial.shell.impl.cli.commands.common import support
-    from hyprial.shell.impl.cli.commands.common.root import app as cli_app
-    from hyprial.shell.impl.cli.commands.common.services import get_services
-    import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+    from mobe.daemon.impl.orgfs.document.coordinator import spaces
+    from mobe.kernel import daemon_request
+    from mobe.shell.impl.cli.commands.common import support
+    from mobe.shell.impl.cli.commands.common.root import app as cli_app
+    from mobe.shell.impl.cli.commands.common.services import get_services
+    import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
     _, app, _, _ = isolated
     monkeypatch.setattr(spaces, "timestamp", lambda: "2027-01-15T08:00:00Z")
-    monkeypatch.setattr(get_services(), "require_initialized_hyprial_home", lambda: app.hyprial_home)
+    monkeypatch.setattr(get_services(), "require_initialized_mobe_home", lambda: app.mobe_home)
     monkeypatch.setattr(support, "_daemon_request", lambda method, params=None, **kwargs:
                         daemon_request(method, params, socket_path=app.socket_path, timeout=10))
     runner = CliRunner()
@@ -105,10 +105,10 @@ def test_cli_offline_and_restore_errors_match_across_prefix_retirement(isolated,
     import json
 
     from typer.testing import CliRunner
-    from hyprial.kernel import daemon_request
-    from hyprial.shell.impl.cli.commands.common import support
-    from hyprial.shell.impl.cli.commands.common.root import app as cli_app
-    import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+    from mobe.kernel import daemon_request
+    from mobe.shell.impl.cli.commands.common import support
+    from mobe.shell.impl.cli.commands.common.root import app as cli_app
+    import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
     _, app, _, _ = isolated
     socket = [app.socket_path]

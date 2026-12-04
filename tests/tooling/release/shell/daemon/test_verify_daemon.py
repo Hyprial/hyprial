@@ -1,6 +1,6 @@
 """``verify_runtime.py`` treats the daemon of its own isolated home as expected, and nothing else.
 
-Daemon-first (KP-083): ``hyprial gui`` leaves the home's daemon running. The
+Daemon-first (KP-083): ``mobe gui`` leaves the home's daemon running. The
 verifier identifies it by the pid in the home's own record together with that
 pid holding the isolated root, stops it with ``daemon stop`` for that home
 through the bundled runtime, confirms it exited, and keeps the leftover check
@@ -78,7 +78,7 @@ def test_a_record_that_names_a_live_process_outside_the_home_fails_and_that_proc
 def test_the_foreign_process_is_stopped_even_when_the_run_raises_before_its_pid_is_known(tmp_path: Path, parent: Path) -> None:
     fake = fakes.runtime(tmp_path, "foreign")
     environment = {"HOME": str(tmp_path), "PATH": "/usr/bin:/bin"}
-    command = [str(fake / "bin" / "python3.12"), "-I", "-m", "hyprial.cli", "gui", "--no-open", "--json", "--port", "0", "--stdin-stop"]
+    command = [str(fake / "bin" / "python3.12"), "-I", "-m", "mobe.cli", "gui", "--no-open", "--json", "--port", "0", "--stdin-stop"]
     gui = subprocess.Popen(command, env=environment, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=str(tmp_path))
     pids: list[int] = []
     try:

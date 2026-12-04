@@ -25,12 +25,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.daemon.impl.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     HoldPolicy,
@@ -38,7 +38,7 @@ from hyprial.daemon.impl.inbox import (
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.tracking.progress import PHASE_TOOL_CALL, ProgressEvent
+from mobe.daemon.impl.inbox.tracking.progress import PHASE_TOOL_CALL, ProgressEvent
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 OWNER = "op"

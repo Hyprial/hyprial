@@ -79,7 +79,7 @@ describe('saved secret → exact Agent grant', () => {
 
   it('does not write reserved member credentials or unsafe entry names', async () => {
     const { keys, calls } = setup();
-    expect((await keys.addKey('hyprial', 'member-key', 'synthetic')).status).toBe('failed');
+    expect((await keys.addKey('mobe', 'member-key', 'synthetic')).status).toBe('failed');
     expect((await keys.addKey('deepseek', '../outside', 'synthetic')).status).toBe('failed');
     expect(calls).toEqual([]);
   });

@@ -128,7 +128,7 @@ describe('WP3 scope carries no build-mode product branches', () => {
 
   it.each(scopedFiles)('%s has no build-mode product branch', (relative) => {
     const source = readFileSync(new URL(relative, import.meta.url), 'utf8');
-    expect(source).not.toMatch(/import\.meta\.env\.DEV|__HYPRIAL_DEV_/);
+    expect(source).not.toMatch(/import\.meta\.env\.DEV|__MOBE_DEV_/);
   });
 
   it('org dev composition renders the product tree without dev navigation labels', () => {

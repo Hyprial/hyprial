@@ -12,11 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from hyprial.daemon import DesiredStateStore  # noqa: E402
-from hyprial.kernel import create_actor_host  # noqa: E402
-from hyprial.daemon.impl.runtime import DaemonEventBridge  # noqa: E402
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime  # noqa: E402
-from hyprial.daemon.impl.application.messaging.status.refresh import (  # noqa: E402
+from mobe.daemon import DesiredStateStore  # noqa: E402
+from mobe.kernel import create_actor_host  # noqa: E402
+from mobe.daemon.impl.runtime import DaemonEventBridge  # noqa: E402
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime  # noqa: E402
+from mobe.daemon.impl.application.messaging.status.refresh import (  # noqa: E402
     CoalescedRefreshAuthority,
 )
 
@@ -201,7 +201,7 @@ def exercise_status_projection() -> None:
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix="hyprial-daemon-contract-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-daemon-contract-") as directory:
         root = Path(directory)
         exercise(root / "normal", crash_marker=False)
         exercise(root / "crash", crash_marker=True)

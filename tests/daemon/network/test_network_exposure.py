@@ -9,17 +9,17 @@ import pytest
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.forwarding import (
+from mobe.daemon.impl.forwarding import (
     ExposureStore,
     ForwardingSidecarController,
     ForwardingSidecarError,
     ForwardingSidecarSupervisor,
     validate_unix_exposure_target,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 FIXTURE = Path(__file__).resolve().parents[3] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 
@@ -127,7 +127,7 @@ def test_controller_round_trips_expose_unexpose_and_peer_key(
         environ={"FAKE_FORWARD_RECEIPT": str(receipt)},
     )
     if own_io:
-        from hyprial.daemon.impl.forwarding import ForwardingControllerAuthority
+        from mobe.daemon.impl.forwarding import ForwardingControllerAuthority
 
         controller = ForwardingControllerAuthority(controller, actor_host=actor_host)
     try:
@@ -184,9 +184,9 @@ def test_network_peer_key_ipc_round_trip(
 ) -> None:
     """The v3 rename: network.whois is gone; network.peerKey answers."""
 
-    import hyprial.daemon.impl.application.netendpoints.forwarding as application_module
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.kernel import DaemonRequestError
+    import mobe.daemon.impl.application.netendpoints.forwarding as application_module
+    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.kernel import DaemonRequestError
 
     state = tmp_path / "state"
     state.mkdir()
@@ -194,7 +194,7 @@ def test_network_peer_key_ipc_round_trip(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="peer-key-ipc-test",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
     **_deep_module_daemon_dependencies())
     app._inbox = object()  # type: ignore[assignment]
     app._harnesses = object()  # type: ignore[assignment]
@@ -215,7 +215,7 @@ def test_network_peer_key_ipc_round_trip(
     monkeypatch.setattr(
         application_module, "ForwardingSidecarSupervisor", _Supervisor
     )
-    app._forwarding_environment = {"HYPRIAL_FORWARDING_TEST": "1"}
+    app._forwarding_environment = {"MOBE_FORWARDING_TEST": "1"}
     try:
         result = app.handle("network.peerKey", {"addr": "100.64.20.8:54321"})
         assert result == {
@@ -255,7 +255,7 @@ def test_service_cli_help_inventory() -> None:
 def test_proxy_v2_requires_a_unix_target() -> None:
     """A loopback TCP backend can't tell the sidecar from a local forger."""
 
-    from hyprial.daemon.impl.forwarding import _normalize_exposure
+    from mobe.daemon.impl.forwarding import _normalize_exposure
 
     with pytest.raises(ForwardingSidecarError, match="requires a unix: target"):
         _normalize_exposure(
@@ -343,8 +343,8 @@ def test_skipped_exposures_are_visible_to_the_operator(
 ) -> None:
     """A persisted entry that no longer validates is reported, not dropped."""
 
-    from hyprial.daemon.impl import application as application_module
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl import application as application_module
+    from mobe.daemon.impl.application import DaemonApplication
 
     state = tmp_path / "state"
     state.mkdir()
@@ -357,7 +357,7 @@ def test_skipped_exposures_are_visible_to_the_operator(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="exposure-visibility-test",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
     **_deep_module_daemon_dependencies())
     # handle() only asserts these exist; network.exposures never uses them.
     app._inbox = object()  # type: ignore[assignment]
@@ -389,7 +389,7 @@ def test_skipped_exposures_are_visible_to_the_operator(
         monkeypatch.setattr(
             application_module, "ForwardingSidecarSupervisor", _Supervisor
         )
-        app._forwarding_environment = {"HYPRIAL_FORWARDING_TEST": "1"}
+        app._forwarding_environment = {"MOBE_FORWARDING_TEST": "1"}
         app._start_forwarding_supervisor()
         assert [
             (level, fields["port"])

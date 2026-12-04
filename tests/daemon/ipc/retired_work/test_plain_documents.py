@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.org_membership.context.support import org_daemon as _org_daemon  # noqa: F401
 
 

@@ -21,7 +21,7 @@ from the agent's display name. The image compiles the current-source Linux
 sidecar and labrelay with the pinned Go toolchain and verifies the sidecar
 protocol/engine pin. It never copies the macOS host's executable.
 
-On a runner with TLS interception, set `HYPRIAL_E2E_DOCKER_CA_BUNDLE` to a
+On a runner with TLS interception, set `MOBE_E2E_DOCKER_CA_BUNDLE` to a
 readable public CA bundle outside the checkout. Docker mounts it as a BuildKit
 secret for package and Go dependency installation, with TLS verification enabled. The bundle
 is not copied into the image or included in the source-input identity; it only
@@ -79,23 +79,23 @@ Every recovery phase asserts the same floor: no loss (the receiver's inbox
 persists the message), no duplication (dedup holds and no copy resurfaces
 after ack), and the sender's outbox drains (the receipt path completes).
 The offline-phase diagnostic uses the public read-only command
-`hyprial message outbox list --json`; it does not prune or resend a queued message.
+`mobe message outbox list --json`; it does not prune or resend a queued message.
 
 ## Phase 6: durable delivery terminal state
 
 The delivery-semantics rework replaced "`message.send` returned `accepted`"
 with a persisted verdict the sender can pull long afterwards, over
-`hyprial message status --from <actor> --message-id <id> --json` (daemon method
+`mobe message status --from <actor> --message-id <id> --json` (daemon method
 `message.status`). The method is now catalog-bound for IPC validation; its
 projection and Phase 6 exercise remain unchanged. Phase 6 is the only place
 that contract is exercised
 between separate network namespaces; everything else about it was verified in
 a single process over loopback Zenoh.
 
-A third daemon `hyprial-e2e001-c` joins the same bridge and org through the
+A third daemon `mobe-e2e001-c` joins the same bridge and org through the
 normal managed invite/join for this phase only. Its roster supplies sidecar
 slots to both existing peers, and it is the only daemon given a short hold TTL
-(`HYPRIAL_HOLD_TTL_MS=25000`), so a TTL eviction is observable in seconds while A
+(`MOBE_HOLD_TTL_MS=25000`), so a TTL eviction is observable in seconds while A
 and B keep the product's default hold TTL for their outbox phases. It runs last,
 after phase 5, so it cannot perturb anything above it.
 
@@ -181,7 +181,7 @@ fixes: the role declared a liveliness token and nothing else, so senders saw
 a mailbox and published custody to it while no node subscribed to
 `custody/<node>`. The custody receipt never came back, transfer reported
 failure, and the sender silently kept the message. A fourth container, D,
-now runs with `HYPRIAL_AS_MAILBOX=1` and a short hold TTL. Phase 7 runs last,
+now runs with `MOBE_AS_MAILBOX=1` and a short hold TTL. Phase 7 runs last,
 because once a mailbox exists every send to an offline recipient takes the
 custody path rather than the sender-holds-it path the earlier phases assert.
 
@@ -258,16 +258,16 @@ names or state directories.
 ## Preconditions
 
 - Docker available on the runner host (OrbStack/Desktop/daemon; Linux, arm64
-  or amd64). First run pulls `python:3.12-slim` and builds `hyprial-e2e001:local`;
-  later runs reuse the image. All runner resources use the fixed `hyprial-e2e001-*`
+  or amd64). First run pulls `python:3.12-slim` and builds `mobe-e2e001:local`;
+  later runs reuse the image. All runner resources use the fixed `mobe-e2e001-*`
   prefix; cleanup is guaranteed (pre-clean + try/finally + SIGINT/SIGTERM
   handlers + post-run self-check), and failure keeps only evidence files, never
   containers. Manual fallback:
-  `docker rm -f $(docker ps -aq --filter name=hyprial-e2e001)`.
+  `docker rm -f $(docker ps -aq --filter name=mobe-e2e001)`.
 - `[REAL ENV]` Host A and Host B can discover each other through the
   configured Harness transport (explicit `listen`/`connect`; multicast and
   gossip are off).
-- `[REAL ENV]` Both hosts use dedicated test `HYPRIAL_HOME` and
+- `[REAL ENV]` Both hosts use dedicated test `MOBE_HOME` and
   `HARNESS_STATE_DIR` values and test-owned daemon processes.
 - Host A owns `agent:contract-a:host-a:sender`; Host B owns
   `agent:contract-b:host-b:receiver`.
@@ -278,7 +278,7 @@ names or state directories.
 
 1. Start both daemons with explicit endpoints and register the two test
    actors.
-2. From Host A, query `hyprial message targets --json` and resolve Host B by
+2. From Host A, query `mobe message targets --json` and resolve Host B by
    its canonical actor URI.
 3. Send `CONTRACT_E2E_REQUEST_<nonce>` from A to B and retain the
    receipt's `operationId`, `messageId`, and `conversationId`.
@@ -306,7 +306,7 @@ names or state directories.
 
 ## Assertions
 
-- `hyprial daemon status --json` reports the configured `zenoh.listen`/`zenoh.connect`.
+- `mobe daemon status --json` reports the configured `zenoh.listen`/`zenoh.connect`.
 - Target discovery returns the canonical Host B actor and no guessed route.
 - Initial send is durably accepted before provider completion.
 - B sees the exact request once; the reply preserves `conversationId` and sets

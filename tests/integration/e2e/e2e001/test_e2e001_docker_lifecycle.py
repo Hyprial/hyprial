@@ -1,6 +1,6 @@
 """Guard test: the E2E-001 runner's Docker lifecycle actually reaps resources.
 
-The runner promises "no `hyprial-e2e001-*` resource survives a run" (prefix +
+The runner promises "no `mobe-e2e001-*` resource survives a run" (prefix +
 label discovery, `remove_resources()` in a finally, `self_check()` failing
 loudly).  This test locks that promise in against the real Docker daemon:
 
@@ -106,7 +106,7 @@ def _create_runner_shaped_resources(module, created: list[str]) -> None:  # type
             "--network",
             f"{module.PREFIX}-guardtest-net",
             "--label",
-            "hyprial-e2e001=1",
+            "mobe-e2e001=1",
             GUARD_IMAGE,
             "sleep",
             "300",
@@ -123,7 +123,7 @@ def _create_runner_shaped_resources(module, created: list[str]) -> None:  # type
             "--name",
             f"{module.PREFIX}-guardtest-paused",
             "--label",
-            "hyprial-e2e001=1",
+            "mobe-e2e001=1",
             GUARD_IMAGE,
             "sleep",
             "300",
@@ -136,7 +136,7 @@ def _create_runner_shaped_resources(module, created: list[str]) -> None:  # type
             "volume",
             "create",
             "--label",
-            "hyprial-e2e001=1",
+            "mobe-e2e001=1",
             f"{module.PREFIX}-guardtest-vol",
         ]
     )
@@ -165,7 +165,7 @@ def test_self_check_detects_and_remove_resources_reaps_everything(runner) -> Non
     for args in (
         ["ps", "-aq", "--filter", f"name={module.PREFIX}"],
         ["network", "ls", "-q", "--filter", f"name={module.PREFIX}"],
-        ["volume", "ls", "-q", "--filter", "label=hyprial-e2e001=1"],
+        ["volume", "ls", "-q", "--filter", "label=mobe-e2e001=1"],
     ):
         probe = subprocess.run(
             ["docker", *args],

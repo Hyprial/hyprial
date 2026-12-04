@@ -27,24 +27,24 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.first_run.selection import (
+from mobe.daemon.impl.application.onboarding.first_run.selection import (
     reply_reader,
     send_binding_reader,
 )
-from hyprial.daemon.impl.application.onboarding.first_run.service import (
+from mobe.daemon.impl.application.onboarding.first_run.service import (
     AgentSelection,
     FirstRunAttemptService,
 )
-from hyprial.daemon.impl.onboarding.first_run import (
+from mobe.daemon.impl.onboarding.first_run import (
     FIRST_RUN_REPLY_UNVERIFIED,
     FirstRunStore,
     FirstRunVerificationError,
 )
-from hyprial.daemon.impl.onboarding.first_run_attempt import (
+from mobe.daemon.impl.onboarding.first_run_attempt import (
     FirstRunAttemptStore,
     FirstRunCredentialBinding,
 )
-from hyprial.identity import OnboardingSubject
+from mobe.identity import OnboardingSubject
 from tests.daemon.acceptance.acceptance_support import session
 from tests.daemon.conversations.bypass.bypass_support import settle
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent

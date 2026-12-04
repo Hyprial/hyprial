@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellError, CellMember
-from hyprial.daemon.impl.cells.runtime.agents import (
+from mobe.daemon.impl.cells.model import CellError, CellMember
+from mobe.daemon.impl.cells.runtime.agents import (
     CUSTODY_PARAM,
     agent_cell_spec,
     agent_custody,
@@ -25,7 +25,7 @@ from hyprial.daemon.impl.cells.runtime.agents import (
     registration_key,
     register_agents,
 )
-from hyprial.identity.impl.agents import Agent
+from mobe.identity.impl.agents import Agent
 from tests.daemon.cells.runtime.cell_runtime_support import org_fs, runtime
 
 

@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "control",
  "scenario": "routines",
  "steps": [
@@ -235,7 +235,7 @@
    },
    "error": {
     "code": "ROUTINE_LAST_BINDING",
-    "message": "routine 'golden-duty' is the last unreserved routine bound to agent:op:node-1:alpha; bind a new one first with `hyprial routine add`, or modify this one with `hyprial routine set`. If `routine set` answers ROUTINE_BUSY, add a short-lived placeholder routine first: that unbinds \"last\", so this `routine remove` goes through (M-hq-adjutant-0012)",
+    "message": "routine 'golden-duty' is the last unreserved routine bound to agent:op:node-1:alpha; bind a new one first with `mobe routine add`, or modify this one with `mobe routine set`. If `routine set` answers ROUTINE_BUSY, add a short-lived placeholder routine first: that unbinds \"last\", so this `routine remove` goes through (M-hq-adjutant-0012)",
     "data": {
      "routine": "golden-duty",
      "actor": "agent:op:node-1:alpha"
@@ -519,7 +519,7 @@
    },
    "error": {
     "code": "AGENT_EXISTS",
-    "message": "the name 'delta' is already taken on this node (op@node-1) — agent:op:node-1:delta exists. One name is one agent, whether or not anything is currently running under it. To reuse the name, destroy that agent first ('hyprial agent destroy delta', which is irreversible); to run this agent on a different harness, just start it there — that is a rebinding of the same agent, not a new one.",
+    "message": "the name 'delta' is already taken on this node (op@node-1) — agent:op:node-1:delta exists. One name is one agent, whether or not anything is currently running under it. To reuse the name, destroy that agent first ('mobe agent destroy delta', which is irreversible); to run this agent on a different harness, just start it there — that is a rebinding of the same agent, not a new one.",
     "data": {
      "actor": "agent:op:node-1:delta",
      "agent": "delta"

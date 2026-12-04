@@ -22,14 +22,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial import kernel
-from hyprial.daemon.impl.onboarding.lifecycle import admission as admission_module
-from hyprial.daemon.impl.onboarding.lifecycle.admission import BootstrapAdmission
-from hyprial.kernel.impl.manysys.fs import private_access
-from hyprial.shell.impl import daemon_spawn
-from hyprial.shell.impl.cli.commands.common import daemon_start
-from hyprial.shell.impl.cli.commands.common.services import get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe import kernel
+from mobe.daemon.impl.onboarding.lifecycle import admission as admission_module
+from mobe.daemon.impl.onboarding.lifecycle.admission import BootstrapAdmission
+from mobe.kernel.impl.manysys.fs import private_access
+from mobe.shell.impl import daemon_spawn
+from mobe.shell.impl.cli.commands.common import daemon_start
+from mobe.shell.impl.cli.commands.common.services import get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
 _CURRENT = "S-1-5-21-1000-1001"
 _SYSTEM = "S-1-5-18"

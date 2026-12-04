@@ -4,8 +4,8 @@ from datetime import datetime
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership.migration import initialize_once, receipt_path
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.daemon.impl.forwarding.membership.migration import initialize_once, receipt_path
+from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
 
 PARAMS = {'operationId': 'init', 'tailnetId': 'space', 'authority': {},
           'migration': {'source': 'directory-0.5.5', 'sourceDigest': 'digest', 'completed': True},

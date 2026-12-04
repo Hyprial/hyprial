@@ -77,7 +77,7 @@ def test_csr_import_twice_and_check_with_a_placeholder_identity(work: tuple[Path
     created.append((other, separate))
 
     private = root / "private"
-    made = _script(account, "csr", "--dir", str(private), "--email", "dev@example.invalid", "--common-name", "Hyprial Placeholder Test")
+    made = _script(account, "csr", "--dir", str(private), "--email", "dev@example.invalid", "--common-name", "mobe Placeholder Test")
     assert made.returncode == 0, made.stdout + made.stderr
     assert oct((private / "devid.key").stat().st_mode & 0o777) == "0o600"
 

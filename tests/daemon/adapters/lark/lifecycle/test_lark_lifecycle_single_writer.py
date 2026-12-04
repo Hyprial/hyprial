@@ -18,12 +18,12 @@ import inspect
 from pathlib import Path
 import textwrap
 
-from hyprial.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
+from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.daemon.impl.application import DaemonApplication
 
 
-SOURCE_ROOT = Path(__file__).resolve().parents[5] / 'src/hyprial'
+SOURCE_ROOT = Path(__file__).resolve().parents[5] / 'src/mobe'
 APPLICATION = SOURCE_ROOT / 'daemon/impl/application'
 
 

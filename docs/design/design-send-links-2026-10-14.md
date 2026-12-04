@@ -1,4 +1,4 @@
-# link：hyprial 发送通道的授权、窗口与摘要（设计）
+# link：mobe 发送通道的授权、窗口与摘要（设计）
 
 - 日期：2026-10-14
 - 作者：emergent-org-structure-refactor（Allen 直接授权的独立 agent）
@@ -23,7 +23,7 @@ agent 只能向持有 link 的对端发送；每个 agent 的 agent 间 link 数
 | R6 | 「owner link可以不计入，只计算agent和agent的链接」 | §3.2 |
 | R7 | 「link表是不是直接写在orgfs/link上即可……没有加载orgfs的daemon节点会被直接拒绝」 | §6 |
 | R8 | 「link的铸造应该是自动的」 | §4.2 |
-| R9 | 「我不建议link依赖org-context，我们应该设计的是直接作用在hyprial 网络上的一套机制，这套机制的产物进入org-context」 | §10 |
+| R9 | 「我不建议link依赖org-context，我们应该设计的是直接作用在mobe 网络上的一套机制，这套机制的产物进入org-context」 | §10 |
 | R10 | 「这个机制理论上应该很简单，只是一个类似gossip的算法 + 一系列约束」 | §2 |
 | R11 | 回收后的残余请求：「实际上不应该授权，因为实际的情况是通道已经回收，只是在排干pipeline中残余消息」 | §4.4 |
 | R12 | 「k和w我建议同时动态调节……我们是一个去中心化的网络，理论上这些数值各方自己的daemon都可以算出来，不需要在网络中进行广播」；「我不建议你用compact作为指标……最好是从瞬间的信息就能推算出来，比如一个消息从收到到最终回复的时长（或者可以考虑二阶，时长的变化等等）」 | §5 |
@@ -164,7 +164,7 @@ link 表在 org 空间的 `link/` 目录下，每个 agent 一份文件 `link/<c
 - summary 必填，上限 512 字节，由发送方在 send 时提供；缺则 `SUMMARY_REQUIRED`。
 - body 为原文，走现有 durable 投递，落接收方 inbox 库。
 - 注入 context 的内容只有：发送者、意图、messageId、summary、body 字节数。
-- body 按 messageId 读取：CLI `hyprial message read <messageId>`，MCP `harness_read_body`。读取是消费动作，记录 fetched。
+- body 按 messageId 读取：CLI `mobe message read <messageId>`，MCP `harness_read_body`。读取是消费动作，记录 fetched。
 - 载体不再自动回复，见 §4.5。
 - 信封增加 `summary` 字段，属已发布字段变更，同步 `contract/wire`。
 
@@ -185,32 +185,32 @@ link 表在 org 空间的 `link/` 目录下，每个 agent 一份文件 `link/<c
 
 ### 8.2 提醒而不是代做（R17）
 
-- 发送时提醒：`hyprial message send` 与 `harness_send` 在目标是一个有待回复请求的发送者时，返回字段 `openRequestsFrom: [messageId…]`，CLI 在 stderr 打一行「你有来自 X 的待回复请求 <id>；若这是回复请用 reply」。消息照常发出。
+- 发送时提醒：`mobe message send` 与 `harness_send` 在目标是一个有待回复请求的发送者时，返回字段 `openRequestsFrom: [messageId…]`，CLI 在 stderr 打一行「你有来自 X 的待回复请求 <id>；若这是回复请用 reply」。消息照常发出。
 - 轮末提醒：一个 biz 层的 hook 消费者监听 `turn.completed`，查该 actor 本 turn 注入过、至今仍 pending 的请求，写一条 system notice 到它的 inbox：「N 条请求未回复：<id…>；回复用 reply，无需回复用 ack」。下一 turn 注入。
 - 惩罚：未闭合请求占 W，见 §4.5。不另设扣分。
 
 ### 8.3 CLI 与 MCP（R2）
 
-- CLI 保留，`hyprial message send` 与 `hyprial message reply` 增加必填 `--summary`。CLI 路径的发送者身份核实方式沿用 managed worker 从环境携带的凭据；其核实强度是本设计的开放项，见 §12。
+- CLI 保留，`mobe message send` 与 `mobe message reply` 增加必填 `--summary`。CLI 路径的发送者身份核实方式沿用 managed worker 从环境携带的凭据；其核实强度是本设计的开放项，见 §12。
 - MCP 补齐 `harness_send` 的多目标与 `summary` 参数，新增 `harness_read_body`。hq-adjutant 查证表明 agent 选 CLI 的三个真实原因是多目标、正文来自文件、显式 from；补齐前两项后 CLI 与 MCP 等价。
 
 ## 9. CLI 表现
 
 见本次讨论的逐场景示例，摘要如下。
-- `hyprial link list --from <actor>`：owner link、各 link 状态、cwnd、在途、k、W。
-- `hyprial link stats --from <actor>`：N_active、k、W 与其分量、T_min、T_bar、diff、grad、各 link 的 RTT。
-- `hyprial link drop <peer>`、`hyprial link add <peer>`：运维用显式操作。
-- `hyprial message send --summary … --to <peer> <body>`：无 link 时就地铸造并告知；被 hold 时当场给原因。
-- `hyprial outbox list`：等待中的消息及原因与等待时长。
-- `hyprial message read <messageId> --from <actor>`：拉 body。
-- `hyprial agent top` 增加 W、在途出站、入站等待注入三列。
+- `mobe link list --from <actor>`：owner link、各 link 状态、cwnd、在途、k、W。
+- `mobe link stats --from <actor>`：N_active、k、W 与其分量、T_min、T_bar、diff、grad、各 link 的 RTT。
+- `mobe link drop <peer>`、`mobe link add <peer>`：运维用显式操作。
+- `mobe message send --summary … --to <peer> <body>`：无 link 时就地铸造并告知；被 hold 时当场给原因。
+- `mobe outbox list`：等待中的消息及原因与等待时长。
+- `mobe message read <messageId> --from <actor>`：拉 body。
+- `mobe agent top` 增加 W、在途出站、入站等待注入三列。
 - `--json`：hold 为 `ok: true, queued: true, holdReason`；拒绝为 `ok: false, code`，退出码 1。
 
 错误码：`SUMMARY_REQUIRED`、`LINK_MINTING`、`LINK_PEER_FULL`、`LINK_SELF_FULL`、`LINK_WINDOW_FULL`、`LINK_UNKNOWN`、`LINK_RECLAIMED`。`LINK_MINTING`（已写单边引用、等对端写回）与后三个 LINK_*_FULL 是 hold 原因，不是失败；hold 码放在 `holdReason` 键，不复用已承载自由字串的 `reason` 键。`SUMMARY_REQUIRED` 超长时 `data` 为 `{summaryBytes, maxBytes}`。
 
 ## 10. 产物（R9）
 
-`hyprial org export` 从 link 图投影出 org-context：lines 与 coordinator 来自度与连通分量，routing 来自 link 图本身。`message.send` 不读 org-context。org-context 的 routing 表中「不知归谁问 hq-adjutant」与「defect 归 hq-adjutant」两条随之失效，由投影取代。
+`mobe org export` 从 link 图投影出 org-context：lines 与 coordinator 来自度与连通分量，routing 来自 link 图本身。`message.send` 不读 org-context。org-context 的 routing 表中「不知归谁问 hq-adjutant」与「defect 归 hq-adjutant」两条随之失效，由投影取代。
 
 ## 11. 上线（R14）
 
@@ -218,14 +218,14 @@ link 表在 org 空间的 `link/` 目录下，每个 agent 一份文件 `link/<c
 - 基线：问题报告的 7 天查询。上线后同一查询复测，追加到证据目录。
 - 切换瞬间：所有 agent 只剩 owner 通道，第一次发送就地铸造。预期第一小时 outbox 等待量上升，随后随 link 成立回落。
 - 翻转前通知：按 2026-10-11 分层，C 层群公告冻结与恢复窗口。
-- Skill-Impact: updated。改 hyprial-ops skill 的发送章节、MCP 工具说明。
+- Skill-Impact: updated。改 mobe-ops skill 的发送章节、MCP 工具说明。
 - Contract-Impact：信封 `summary` 字段、新错误码、新 IPC 方法、`message.send` 返回字段，同步 `contract/`。
 
-### 11.1 紧急旁路 `HYPRIAL_LINKS_BYPASS`(2026-10-19,Allen 授权)
+### 11.1 紧急旁路 `MOBE_LINKS_BYPASS`(2026-10-19,Allen 授权)
 
-> 原话:「允许实现并部署 send-links 紧急旁路开关 HYPRIAL_LINKS_BYPASS:只放开 link 准入门(LINK_UNKNOWN/LINK_MINTING/k/org 不可写),保留身份认证与组织成员授权」
+> 原话:「允许实现并部署 send-links 紧急旁路开关 MOBE_LINKS_BYPASS:只放开 link 准入门(LINK_UNKNOWN/LINK_MINTING/k/org 不可写),保留身份认证与组织成员授权」
 
-- 开关:默认开。环境变量 `HYPRIAL_LINKS_BYPASS`(`1/true/yes` 开,`0/false/no` 关;未设置或空值继续读取 settings),或 `$HYPRIAL_HOME/settings.json` 的 `{"links": {"bypass": true|false}}`;环境变量优先,settings 缺失/`null` 仍默认开;非法值令 link 服务组装失败(槽位不绑定,发送一律 hold,与 `windowMode` 同样 fail closed)。daemon 启动时读一次,改值要重启。
+- 开关:默认开。环境变量 `MOBE_LINKS_BYPASS`(`1/true/yes` 开,`0/false/no` 关;未设置或空值继续读取 settings),或 `$MOBE_HOME/settings.json` 的 `{"links": {"bypass": true|false}}`;环境变量优先,settings 缺失/`null` 仍默认开;非法值令 link 服务组装失败(槽位不绑定,发送一律 hold,与 `windowMode` 同样 fail closed)。daemon 启动时读一次,改值要重启。
 - 放开的:只因 link 状态而 hold/拒绝的判定一律放行——发送表(铸造中、对端满、本方满、churn、k、org 不可写、窗口)、队首 hold、`user:` 目标的 W 拒绝、接收方 dispatch 检查、入口 `LINK_UNKNOWN`。已 hold 的 outbox 行在下一轮(含启动那一轮)全部放行。
 - 保留的:发送方身份(非本节点 agent 冒名仍 `CALLER_NOT_AUTHORIZED`)、回复校验(`MESSAGE_REPLY_UNAVAILABLE`、`INVALID_ARGUMENT`)、`LINK_RECLAIMED`、bare sender 拒收、inbox 容量、adapter 路由与附件规则。
 - 入口授权的替代:今天远端 agent 发送方的唯一授权是「它在共享 org 空间里有 link 文件」。旁路下改为组织成员授权:发送方 URI 的 owner 必须是本节点所读 link 空间(即 org 目录空间)的 owner 或成员(orgfs `members`,由 link 服务线程每轮刷新,读不到即视为无人,fail closed)。非成员仍 `LINK_UNKNOWN`。与今天同强度:两者都按 URI 判,不额外核验来源节点。
@@ -238,7 +238,7 @@ link 表在 org 空间的 `link/` 目录下，每个 agent 一份文件 `link/<c
 - CLI `--from` 的身份核实强度（managed worker 从环境携带，未核验证方式）。
 - 公告板：共享存储加 pull，System One 模型在读取端排序；不是带 inbox 的 agent。另开卡。
 - 静默与打断的机械化：freeze 时 hold 不拒。另开卡。
-- 第二积压点 hyprial-cli-developer 是 PAC 扇出，不在本设计内，W 的准入会间接约束它。
+- 第二积压点 mobe-cli-developer 是 PAC 扇出，不在本设计内，W 的准入会间接约束它。
 - steer 对 interactive 的支持不在本 PR。
 
 ## 13. 分片

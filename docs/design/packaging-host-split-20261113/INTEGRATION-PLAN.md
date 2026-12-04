@@ -36,7 +36,7 @@
 | `core/pages.rs` | W1 新增 setup 谓词 vs A `main_page()` 断言 | 不改 `main_page()`/`SHARED_PAGE` |
 | `setup/mod.rs`/`product_consent.rs` | W1 sender fence vs A 边界 | sender fence 加 `is_setup_page`，不放宽 account |
 | `upstream.rs` | A `host_contract` 校验 vs W1/W3 | W1/W3 不碰 upstream；C1a 提供契约块 |
-| `src/hyprial/**` | C1 后端 | 只在 C1 工作树；A/W1/W3 不碰 |
+| `src/mobe/**` | C1 后端 | 只在 C1 工作树；A/W1/W3 不碰 |
 
 ## 4. 验证门
 

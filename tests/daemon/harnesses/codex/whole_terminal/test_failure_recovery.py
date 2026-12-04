@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex.carrier import CodexInteractiveCarrier
-from hyprial.daemon.impl.harnesses.codex.observation.whole_session import WholeTerminalTurns
+from mobe.daemon.impl.harnesses.codex.carrier import CodexInteractiveCarrier
+from mobe.daemon.impl.harnesses.codex.observation.whole_session import WholeTerminalTurns
 
 from .support import THREAD_ID, FakeAppServer, carrier_app_server
 
@@ -180,7 +180,7 @@ def test_loss_during_adoption_cannot_restore_stale_coverage():
         thread_id=THREAD_ID,
         subscribe=lambda: {"turns": [{"id": "typed", "status": "inProgress"}]},
         read_thread=lambda: {"turns": []},
-        record=lambda *_: observer.notify({"method": "_hyprial/connection-lost"}),
+        record=lambda *_: observer.notify({"method": "_mobe/connection-lost"}),
     )
     observer._subscribe_once()
     assert not observer.subscribed

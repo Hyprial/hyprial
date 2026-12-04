@@ -1,4 +1,4 @@
-"""Controlled ``hyprial daemon run --json`` entry for serving relogin integration tests."""
+"""Controlled ``mobe daemon run --json`` entry for serving relogin integration tests."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ ROOT = os.environ.get("Z2_REPO_ROOT")
 if ROOT:
     sys.path.insert(0, ROOT)
 
-from hyprial.daemon.impl.application.onboarding import account_lifecycle  # noqa: E402
-from hyprial.daemon.impl.application.onboarding.provisioning import (  # noqa: E402
+from mobe.daemon.impl.application.onboarding import account_lifecycle  # noqa: E402
+from mobe.daemon.impl.application.onboarding.provisioning import (  # noqa: E402
     DeviceProvisioningError,
 )
-from hyprial.identity import (  # noqa: E402
+from mobe.identity import (  # noqa: E402
     AuthProfile,
     DeviceRecord,
     IdentityBegin,
@@ -88,5 +88,5 @@ def _patched_init(self, **kwargs):
 
 if __name__ == "__main__":
     account_lifecycle.ServingOnboardingGateway.__init__ = _patched_init
-    sys.argv = ["hyprial", "daemon", "run", "--json"]
-    runpy.run_module("hyprial.cli", run_name="__main__")
+    sys.argv = ["mobe", "daemon", "run", "--json"]
+    runpy.run_module("mobe.cli", run_name="__main__")

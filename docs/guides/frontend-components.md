@@ -24,7 +24,7 @@ TSX 编译与组件测试。阶段 0 编写时 package 尚未声明 Tailwind 或
 | --- | --- | --- |
 | `gui/src/components/primitives` | Button、Card、Dialog、Field、Notice、PageHeader、Progress、States、Stepper 等 | 保持公共接口，按消费者逐项适配 |
 | `gui/src/components` | Badge、AgentAvatar、Rail、AccountMenu 等共享组合 | 复用统一基础组件，避免复制同名实现 |
-| `gui/src/styles/themes/hyprial-v5.css`、`gui/src/styles/tokens.css` | 主题变量（颜色/阴影/字体族字面量的唯一来源）与 `--ui-*` 语义别名及刻度 | 组件只消费 `--ui-*`；旧变量层已退役，见 `gui/docs/theming.zh-CN.md` |
+| `gui/src/styles/themes/mobe-v5.css`、`gui/src/styles/tokens.css` | 主题变量（颜色/阴影/字体族字面量的唯一来源）与 `--ui-*` 语义别名及刻度 | 组件只消费 `--ui-*`；旧变量层已退役，见 `gui/docs/theming.zh-CN.md` |
 | `gui/src/styles/primitives.css` | 现有 `.ui-*` 控件样式 | 逐组件交接样式归属，避免双重覆盖 |
 | `gui/src/pages`、`app`、`state`、`adapters` | 页面、外壳、应用状态和占位接口 | 组件替换不改变业务状态与接口边界 |
 
@@ -84,7 +84,7 @@ gui/
 
 ## 4. 主题与样式规则
 
-主题文件 `themes/hyprial-v5.css` 以 shadcn 标准变量名定义颜色、阴影、字体族；`tokens.css`
+主题文件 `themes/mobe-v5.css` 以 shadcn 标准变量名定义颜色、阴影、字体族；`tokens.css`
 把它们别名为组件消费的 `--ui-*`，`shadcn.css` 的 `@theme inline` 把 `--color-*` 映射到同一批变量。
 初始化工具的默认配色不能覆盖全局主题。`gui/tests/theme-contract.test.ts` 强制主题文件之外零字面量。
 
@@ -131,7 +131,7 @@ gui/
   仅代表加载中，组件不能把失败、未接入或未知状态渲染为成功。
 - 普通源码入口是 M1 同源宿主：同一组件经 `/daemon/*`、同一 generated client 和
   已注册 adapter 消费所选 daemon 或 Contract Mock。fixture 只在
-  `HYPRIAL_GUI_DEV_PREVIEW=1` 或显式测试组合中保留 `FIXTURE · 演示数据`；它不能
+  `MOBE_GUI_DEV_PREVIEW=1` 或显式测试组合中保留 `FIXTURE · 演示数据`；它不能
   成为普通入口的回退。配置 driver/endpoint 不等于 login、online 或 backend ready。
 - 未注册方法显示明确的 unavailable/unknown；登录、首次初始化和 chat send 在 M2
   与对应契约完成前不可用。组件替换不得伪造登录/设备状态、请求成功或新的 Agent

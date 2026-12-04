@@ -9,11 +9,11 @@ import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
-import hyprial.daemon.impl.pac.graphs.subscription as subscription
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.projection import Projection
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+import mobe.daemon.impl.pac.graphs.subscription as subscription
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_node, create_graph
+from mobe.daemon.impl.pac.graphs.projection import Projection
+from mobe.daemon.impl.pac.graphs.reactor import PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
 
 def _load_runner():
@@ -32,7 +32,7 @@ def test_consumer_finally_converges_when_clock_event_lands_between_reads(
 ):
     runner_dir = Path(__file__).resolve().parents[4] / 'contract/e2e'
     monkeypatch.syspath_prepend(str(runner_dir))
-    monkeypatch.setenv("HYPRIAL_OWNER", "owner")
+    monkeypatch.setenv("MOBE_OWNER", "owner")
     runner = _load_runner()
 
     store = PacGraphStore(tmp_path / "pac-graph.sqlite3")

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Accept an installed hyprial wheel outside every source checkout.
+"""Accept an installed mobe wheel outside every source checkout.
 
 This is the A-05 reproduction gate for the public baseline B/C consume.  It
-never imports ``hyprial`` in this process: the artifact under test is a
+never imports ``mobe`` in this process: the artifact under test is a
 non-editable wheel installed into a separate interpreter, and every product
 import runs there with ``python -I`` (no cwd, no ``PYTHONPATH``, no user site).
 
 What is checked, in order:
 
 1. wheel bytes and SHA-256, version stamped with the expected commit, console
-   entry point, the standard ``hyprial/_bin`` sidecar payload, and absence of
+   entry point, the standard ``mobe/_bin`` sidecar payload, and absence of
    retired GUI payload names;
 2. the installed distribution's import path, public kernel client/declaration
    surface, daemon catalogue/OpenAPI projection, and the sidecar package
    resource;
-3. the installed ``hyprial`` console script (help/version) and a fresh
+3. the installed ``mobe`` console script (help/version) and a fresh
    isolated short-path daemon driven through the real public client;
 
 The JSON summary on stdout is the machine-readable result.  A non-zero exit
@@ -25,10 +25,10 @@ Usage example (run outside the checkout):
 
     uv run --no-project --python 3.12 python \
       scripts/verify/verify_installed_baseline.py \
-      --wheel /tmp/a05-dist/hyprial-*.whl \
+      --wheel /tmp/a05-dist/mobe-*.whl \
       --expected-commit <full sha> \
       --python /tmp/a05-installed-venv/bin/python \
-      --hyprial /tmp/a05-installed-venv/bin/hyprial \
+      --mobe /tmp/a05-installed-venv/bin/mobe \
       --contract contract/daemon-request/openapi.json \
       --artifacts-dir /tmp/a05-artifacts --json-out /tmp/a05-artifacts/result.json
 """
@@ -68,8 +68,8 @@ import os
 import sys
 from pathlib import Path
 
-import hyprial
-from hyprial.kernel import (
+import mobe
+from mobe.kernel import (
     DaemonRequestError,
     IdempotencySpec,
     MethodError,
@@ -84,15 +84,15 @@ from hyprial.kernel import (
     ipc_errors,
     validate_method_specs,
 )
-from hyprial.daemon import daemon_catalog, daemon_openapi
+from mobe.daemon import daemon_catalog, daemon_openapi
 
 sidecar = sys.argv[1]
-module = Path(hyprial.__file__).resolve()
+module = Path(mobe.__file__).resolve()
 prefix = Path(sys.prefix).resolve()
 module_ok = module.is_relative_to(prefix) and "site-packages" in module.parts
 cwd = Path(os.getcwd()).resolve()
 direct = {}
-dist = importlib.metadata.distribution("hyprial")
+dist = importlib.metadata.distribution("mobe")
 try:
     direct = json.loads(dist.read_text("direct_url.json") or "{}")
 except (FileNotFoundError, json.JSONDecodeError):
@@ -108,7 +108,7 @@ catalog_canonical = json.dumps(
     catalog, sort_keys=True, separators=(",", ":"), ensure_ascii=False
 ).encode("utf-8")
 
-resource = importlib.resources.files("hyprial").joinpath("_bin", sidecar)
+resource = importlib.resources.files("mobe").joinpath("_bin", sidecar)
 data = resource.read_bytes()
 if sys.platform == "darwin":
     magic = data[:4] in {
@@ -134,7 +134,7 @@ print(json.dumps({
     "entryPoint": [
         (point.name, point.value)
         for point in dist.entry_points
-        if point.group == "console_scripts" and point.name == "hyprial"
+        if point.group == "console_scripts" and point.name == "mobe"
     ],
     "methods": methods,
     "catalogCanonicalSha256": hashlib.sha256(catalog_canonical).hexdigest(),
@@ -161,7 +161,7 @@ import sys
 import time
 from pathlib import Path
 
-from hyprial.kernel import daemon_request, ipc_errors
+from mobe.kernel import daemon_request, ipc_errors
 
 socket_path = Path(sys.argv[1])
 deadline = time.monotonic() + float(sys.argv[2])
@@ -204,7 +204,7 @@ def canonical_sha256(value: Any) -> str:
 
 def sidecar_name(platform: str | None = None) -> str:
     active = sys.platform if platform is None else platform
-    return "hyprial-tailcat.exe" if active.startswith("win") else "hyprial-tailcat"
+    return "mobe-tailcat.exe" if active.startswith("win") else "mobe-tailcat"
 
 
 def default_console(python: str | Path) -> Path:
@@ -214,14 +214,14 @@ def default_console(python: str | Path) -> Path:
     interpreter.  ``Path(...).resolve()`` would therefore look in the shared
     interpreter's ``bin`` directory, where the venv's console script does not
     exist.  Keep the caller-visible interpreter path (making it absolute is
-    fine) and select its sibling ``hyprial``.
+    fine) and select its sibling ``mobe``.
     """
     interpreter = Path(python)
     if interpreter.parent == Path("."):
         located = shutil.which(str(python))
         if located is not None:
             interpreter = Path(located)
-    return interpreter.absolute().parent / "hyprial"
+    return interpreter.absolute().parent / "mobe"
 
 
 def forbidden_payload(names: list[str]) -> list[str]:
@@ -233,9 +233,9 @@ def forbidden_payload(names: list[str]) -> list[str]:
     return sorted(
         name
         for name in names
-        if name.startswith("hyprial/_bin/")
-        or name.startswith("hyprial/_gui/")
-        or name == "hyprial/gui-source.json"
+        if name.startswith("mobe/_bin/")
+        or name.startswith("mobe/_gui/")
+        or name == "mobe/gui-source.json"
     )
 
 
@@ -245,7 +245,7 @@ def inspect_wheel(wheel: Path, expected_commit: str) -> tuple[dict[str, Any], li
         return {}, [f"wheel is not a file: {wheel}"]
     expected_short = expected_commit[:7]
     expected_version = f"+g{expected_short}"
-    expected_sidecar = f"hyprial/_bin/{sidecar_name()}"
+    expected_sidecar = f"mobe/_bin/{sidecar_name()}"
     summary: dict[str, Any] = {
         "path": str(wheel),
         "sha256": sha256_file(wheel),
@@ -263,7 +263,7 @@ def inspect_wheel(wheel: Path, expected_commit: str) -> tuple[dict[str, Any], li
         retired_payload = sorted(
             name
             for name in names
-            if name.startswith("hyprial/_gui/") or name == "hyprial/gui-source.json"
+            if name.startswith("mobe/_gui/") or name == "mobe/gui-source.json"
         )
         summary["retiredPayload"] = retired_payload
         if retired_payload:
@@ -293,11 +293,11 @@ def inspect_wheel(wheel: Path, expected_commit: str) -> tuple[dict[str, Any], li
         else:
             entry_text = archive.read(entry_names[0]).decode("utf-8", "replace")
             summary["entryPoints"] = entry_text.strip()
-            if "hyprial = hyprial.cli:main" not in entry_text.splitlines():
-                problems.append("console script hyprial=hyprial.cli:main is absent")
+            if "mobe = mobe.cli:main" not in entry_text.splitlines():
+                problems.append("console script mobe=mobe.cli:main is absent")
 
         sidecar_members = sorted(
-            name for name in names if name.startswith("hyprial/_bin/")
+            name for name in names if name.startswith("mobe/_bin/")
         )
         summary["sidecarMembers"] = sidecar_members
         if sidecar_members != [expected_sidecar]:
@@ -334,7 +334,7 @@ def clean_environment() -> dict[str, str]:
     env = {
         key: value
         for key, value in os.environ.items()
-        if not key.startswith(("HYPRIAL_", "HARNESS_", "GIT_"))
+        if not key.startswith(("MOBE_", "HARNESS_", "GIT_"))
     }
     for key in (
         "PYTHONPATH",
@@ -350,7 +350,7 @@ def clean_environment() -> dict[str, str]:
 
 
 def task_environment(workdir: Path) -> dict[str, str]:
-    """Task-owned HOME/XDG/HYPRIAL roots; never the user's real state."""
+    """Task-owned HOME/XDG/MOBE roots; never the user's real state."""
     roots = {
         "user": workdir / "user",
         "config": workdir / "config",
@@ -370,7 +370,7 @@ def task_environment(workdir: Path) -> dict[str, str]:
             "XDG_CACHE_HOME": str(roots["cache"]),
             "XDG_DATA_HOME": str(roots["data"]),
             "XDG_STATE_HOME": str(roots["xdg-state"]),
-            "HYPRIAL_HOME": str(roots["home"]),
+            "MOBE_HOME": str(roots["home"]),
             "HARNESS_STATE_DIR": str(roots["state"]),
         }
     )
@@ -439,10 +439,10 @@ def probe_payload_problems(payload: dict[str, Any], source_root: Path) -> list[s
     probe_cwd = Path(str(payload.get("cwd", ""))).resolve()
     if payload.get("moduleInsidePrefix") is not True:
         problems.append(
-            f"hyprial imported outside the isolated prefix: {payload.get('module')}"
+            f"mobe imported outside the isolated prefix: {payload.get('module')}"
         )
     if module.is_relative_to(source_root):
-        problems.append(f"hyprial imported from the source checkout: {module}")
+        problems.append(f"mobe imported from the source checkout: {module}")
     if probe_cwd.is_relative_to(source_root):
         problems.append(f"probe cwd is inside the source checkout: {probe_cwd}")
     public_imports = set(payload.get("publicImports", []))
@@ -460,7 +460,7 @@ def probe_payload_problems(payload: dict[str, Any], source_root: Path) -> list[s
     if payload.get("resourceExecutable") is not True:
         problems.append(f"sidecar resource is not executable: {payload.get('resource')}")
     if not payload.get("entryPoint"):
-        problems.append("installed distribution has no hyprial console entry point")
+        problems.append("installed distribution has no mobe console entry point")
     return problems
 
 
@@ -483,13 +483,13 @@ def check_contract(payload: dict[str, Any], contract: Path) -> tuple[int | str, 
 def compare_installed_bytes(
     wheel: Path, site_packages: Path
 ) -> tuple[int, list[str]]:
-    """Bind every installed ``hyprial/`` file to the supplied wheel bytes."""
+    """Bind every installed ``mobe/`` file to the supplied wheel bytes."""
     problems: list[str] = []
     checked = 0
     with zipfile.ZipFile(wheel) as archive:
         for info in archive.infolist():
             name = info.filename
-            if not name.startswith("hyprial/") or name.endswith("/"):
+            if not name.startswith("mobe/") or name.endswith("/"):
                 continue
             installed = site_packages / name
             if not installed.is_file():
@@ -506,12 +506,12 @@ def compare_installed_bytes(
                 continue
             checked += 1
     if checked == 0:
-        problems.append("no installed hyprial files were compared to the wheel")
+        problems.append("no installed mobe files were compared to the wheel")
     return checked, problems
 
 
 def provenance_problems(
-    payload: dict[str, Any], wheel: Path, hyprial: str
+    payload: dict[str, Any], wheel: Path, mobe: str
 ) -> list[str]:
     problems: list[str] = []
     prefix_value = payload.get("prefix")
@@ -532,7 +532,7 @@ def provenance_problems(
             problems.append(
                 f"installed wheel {direct_path} is not the supplied wheel {wheel.resolve()}"
             )
-    console = Path(hyprial).resolve()
+    console = Path(mobe).resolve()
     if not console.is_file():
         problems.append(f"console script is missing: {console}")
     elif not console.is_relative_to(prefix):
@@ -575,14 +575,14 @@ def _environment(root: Path) -> dict[str, str]:
     env.update(
         {
             "HOME": str(root / "user"),
-            "HYPRIAL_HOME": str(root / "home"),
+            "MOBE_HOME": str(root / "home"),
             "HARNESS_STATE_DIR": str(root / "state"),
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_OWNER": OWNER,
-            "HYPRIAL_NODE_ID": NODE,
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_OWNER": OWNER,
+            "MOBE_NODE_ID": NODE,
         }
     )
     env.pop("HARNESS_SOCKET_PATH", None)
@@ -590,7 +590,7 @@ def _environment(root: Path) -> dict[str, str]:
 
 
 def start_daemon(
-    hyprial: str,
+    mobe: str,
     python: str,
     root: Path,
     env: dict[str, str],
@@ -600,7 +600,7 @@ def start_daemon(
     log = log_path.open("wb")
     try:
         process = subprocess.Popen(
-            [hyprial, "daemon", "run"],
+            [mobe, "daemon", "run"],
             cwd=root,
             env=env,
             stdin=subprocess.DEVNULL,
@@ -685,9 +685,9 @@ def stop_daemon(process: subprocess.Popen[bytes]) -> int:
 
 
 def run_cli(
-    hyprial: str, argv: list[str], *, cwd: Path, env: dict[str, str]
+    mobe: str, argv: list[str], *, cwd: Path, env: dict[str, str]
 ) -> dict[str, Any]:
-    completed = run([hyprial, *argv], cwd=cwd, env=env, timeout=120)
+    completed = run([mobe, *argv], cwd=cwd, env=env, timeout=120)
     return {
         "argv": argv,
         "exitCode": completed.returncode,
@@ -703,7 +703,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--wheel", required=True, type=Path)
     parser.add_argument("--expected-commit", required=True)
     parser.add_argument("--python", default=sys.executable)
-    parser.add_argument("--hyprial", default=None)
+    parser.add_argument("--mobe", default=None)
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--work-dir", type=Path, default=None)
     parser.add_argument("--artifacts-dir", type=Path, default=None)
@@ -715,9 +715,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--expected-commit must be 7-40 lowercase hex characters")
     if not args.contract.is_file():
         parser.error(f"--contract is not a file: {args.contract}")
-    hyprial = args.hyprial or str(default_console(args.python))
-    if not Path(hyprial).is_file():
-        parser.error(f"hyprial console script is missing: {hyprial}")
+    mobe = args.mobe or str(default_console(args.python))
+    if not Path(mobe).is_file():
+        parser.error(f"mobe console script is missing: {mobe}")
 
     problems: list[str] = []
     summary: dict[str, Any] = {
@@ -763,7 +763,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             summary["provenance"] = {"checkedMembers": checked}
             problems.extend(byte_problems)
-        problems.extend(provenance_problems(payload, args.wheel, hyprial))
+        problems.extend(provenance_problems(payload, args.wheel, mobe))
         contract_sha, contract_problems = check_contract(payload, args.contract)
         summary["contract"] = {
             "path": str(args.contract),
@@ -771,7 +771,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         problems.extend(contract_problems)
 
-        help_run = run_cli(hyprial, ["help", "--json"], cwd=workdir, env=env)
+        help_run = run_cli(mobe, ["help", "--json"], cwd=workdir, env=env)
         summary["console"] = {
             "helpExitCode": help_run["exitCode"],
             "helpStdoutSha256": sha256_bytes(help_run["stdoutBytes"]),
@@ -788,7 +788,7 @@ def main(argv: list[str] | None = None) -> int:
                 if help_payload.get("ok") is not True:
                     problems.append("console help --json did not report ok:true")
 
-        version_run = run_cli(hyprial, ["version"], cwd=workdir, env=env)
+        version_run = run_cli(mobe, ["version"], cwd=workdir, env=env)
         expected_version = re.compile(
             r"^packageVersion:\s*" + re.escape(str(wheel_summary.get("version"))) + r"\s*$",
             re.MULTILINE,
@@ -805,7 +805,7 @@ def main(argv: list[str] | None = None) -> int:
         root.mkdir()
         env = _environment(root)
         daemon_process, daemon_log, ready_problems = start_daemon(
-            hyprial, args.python, root, env
+            mobe, args.python, root, env
         )
         problems.extend(ready_problems)
         summary["daemon"] = {

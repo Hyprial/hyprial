@@ -2,7 +2,7 @@
 
 Decision: L1 (owner 2026-11-21).  Split out of ``run.py`` (1000-line budget)
 when logout became one daemon request.  The check now needs a daemon, so it
-writes a node-id sentinel, runs logout without ``HYPRIAL_OWNER`` (as a
+writes a node-id sentinel, runs logout without ``MOBE_OWNER`` (as a
 logged-in home runs; KP-120 records the env-owner case), then stops the
 isolated daemon and removes the sentinel so later checks still see a
 non-running daemon.  Before the repeated logout it waits for the daemon that
@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-OWNER_ENV = ("HYPRIAL_OWNER",)
+OWNER_ENV = ("MOBE_OWNER",)
 RETURN_SECONDS = 60.0
 
 
@@ -36,7 +36,7 @@ def _wait_for_daemon(runner: Any, require: Callable[[bool, str], None]) -> None:
 
 def logout_contract(runner: Any, require: Callable[[bool, str], None]) -> None:
     usage = runner.invoke("help", "--json", isolated=True).get("usage", "")
-    if "hyprial logout" not in usage:
+    if "mobe logout" not in usage:
         return
 
     home = runner.isolated_home

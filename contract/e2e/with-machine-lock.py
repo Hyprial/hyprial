@@ -43,21 +43,21 @@ from pathlib import Path
 #: nothing is running, so a manual run may legitimately take the machine
 #: there -- and the next CI step then records MACHINE-BUSY, which is exactly
 #: the signal the header promised and never delivered.
-LOCK_PATH_ENV = "HYPRIAL_E2E_LOCK_PATH"
+LOCK_PATH_ENV = "MOBE_E2E_LOCK_PATH"
 MACHINE_BUSY = 5
 
 
 def lock_path() -> Path:
     """Where the machine lock lives (overridable so tests need no real host).
 
-    Outside ``~/.hyprial`` on purpose: that tree is hyprial's own state and gets reset
+    Outside ``~/.mobe`` on purpose: that tree is mobe's own state and gets reset
     by scenarios, and a lock must not be removable by the thing it guards.
     """
 
     configured = os.environ.get(LOCK_PATH_ENV, "").strip()
     if configured:
         return Path(configured)
-    return Path.home() / ".hyprial-ops" / "locks" / "e2e-machine.lock"
+    return Path.home() / ".mobe-ops" / "locks" / "e2e-machine.lock"
 
 
 def _holder_record(label: str) -> str:

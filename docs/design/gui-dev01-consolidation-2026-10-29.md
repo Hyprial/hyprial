@@ -1,6 +1,6 @@
 # GUI 入口与公共能力收拢
 
-本批是 dev-01 UI/应用组装调整，不定义新的 daemon/HTTP 权威契约，不修改 src/hyprial、原生壳或打包。最终业务目标 intg/gui-init，公共组装由 work-developer 统一集成；当前增量随 #2068 叠加至 #2065。
+本批是 dev-01 UI/应用组装调整，不定义新的 daemon/HTTP 权威契约，不修改 src/mobe、原生壳或打包。最终业务目标 intg/gui-init，公共组装由 work-developer 统一集成；当前增量随 #2068 叠加至 #2065。
 
 ## 目录及责任
 
@@ -30,7 +30,7 @@ dev03尚未挂载真实收发，不在本批伪造接线；dev04组织加入仍�
 
 ## 研发与验证
 
-日常预览使用hyprial gui dev --gui-home <任务工作树>/gui；正式入口为根页面，专用步骤预览为/src/features/onboarding/preview.html，auth=local使用相同Web能力组装；无参数预览是显式隔离demo。
+日常预览使用mobe gui dev --gui-home <任务工作树>/gui；正式入口为根页面，专用步骤预览为/src/features/onboarding/preview.html，auth=local使用相同Web能力组装；无参数预览是显式隔离demo。
 
 测试覆盖共享session/错误重试、恢复不重复登录/启动、Key不写浏览器存储、页面统一组装、草稿保留和回复关联。auth-browser.mjs使用隔离合成host及合成Key，覆盖预览到正式设置/首次设置共享状态；不证明真实授权或模型回复。真实聊天与Windows/macOS原生客户端验收另列，不以本批UI测试替代。
 

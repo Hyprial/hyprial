@@ -9,23 +9,23 @@ import pytest
 from typer.testing import CliRunner
 
 
-from hyprial.identity.impl.agents.state.worker_state import (
+from mobe.identity.impl.agents.state.worker_state import (
     RESTORE_THRESHOLD_MS,
     RestorePolicyAuthority,
     RestorePolicyError,
     desired_generation,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.lifecycle_manager import LifecycleState
-from hyprial.daemon.impl.correlation.bounded_cadence import BoundedCadence
-from hyprial.daemon.impl.pac.contracts.restore import PacRestoreFacts
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.lifecycle_manager import LifecycleState
+from mobe.daemon.impl.correlation.bounded_cadence import BoundedCadence
+from mobe.daemon.impl.pac.contracts.restore import PacRestoreFacts
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
 from tests.support.runtime.environment import UNIT_USER_ID
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 HOUR_MS = 60 * 60 * 1_000

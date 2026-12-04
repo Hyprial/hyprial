@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import uuid
 
-from hyprial.daemon.impl.adapters.lark.runtime.commands import _IoResult
-from hyprial.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
+from mobe.daemon.impl.adapters.lark.runtime.commands import _IoResult
+from mobe.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
 
 
 class _StubbornProcess:

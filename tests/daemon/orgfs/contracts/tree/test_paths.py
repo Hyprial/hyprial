@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs import OrgFsError
 
 
 def test_mkdir_creates_nested_directories(orgfs_impl) -> None:

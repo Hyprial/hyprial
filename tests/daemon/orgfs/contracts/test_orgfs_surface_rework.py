@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application import DaemonApplication
 
 
 def test_daemon_wraps_checkout_results_as_orgfs_json() -> None:

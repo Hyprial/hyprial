@@ -17,12 +17,12 @@
     ]
   },
   "headers": {
-    "requestId": "X-Hyprial-Request-Id",
-    "catalogDigest": "X-Hyprial-Catalog-Digest",
+    "requestId": "X-Mobe-Request-Id",
+    "catalogDigest": "X-Mobe-Catalog-Digest",
     "authentication": "Authorization: Bearer <server.json token>",
     "corsAllowMethods": "GET, POST, OPTIONS",
-    "corsAllowHeaders": "Authorization, Content-Type, X-Hyprial-Catalog-Digest",
-    "corsExposeHeaders": "X-Hyprial-Request-Id, X-Hyprial-Catalog-Digest",
+    "corsAllowHeaders": "Authorization, Content-Type, X-Mobe-Catalog-Digest",
+    "corsExposeHeaders": "X-Mobe-Request-Id, X-Mobe-Catalog-Digest",
     "caseInsensitive": true
   },
   "endpoints": {

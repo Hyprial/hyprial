@@ -9,15 +9,15 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "contract/e2e"))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, short_temp_root  # noqa: E402
+from _daemon_runner import IsolatedDaemon, mobe_executable, short_temp_root  # noqa: E402
 
 
 def test_org_create_succeeds_on_an_isolated_daemon() -> None:
     with tempfile.TemporaryDirectory(
-        prefix="hyprial-org-create-", dir=short_temp_root()
+        prefix="mobe-org-create-", dir=short_temp_root()
     ) as raw:
-        daemon = IsolatedDaemon(hyprial_executable(), Path(raw) / "node", "org-create-isolated")
-        assert daemon.env["HYPRIAL_NETWORK_ISOLATED"] == "1"
+        daemon = IsolatedDaemon(mobe_executable(), Path(raw) / "node", "org-create-isolated")
+        assert daemon.env["MOBE_NETWORK_ISOLATED"] == "1"
         daemon.start()
         try:
             created = daemon.command(

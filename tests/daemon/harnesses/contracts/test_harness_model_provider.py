@@ -8,11 +8,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection
-from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from hyprial.daemon.impl.harnesses.codex import CodexAppServerClient
-from hyprial.daemon.impl.harnesses.model_provider import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection
+from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+from mobe.daemon.impl.harnesses.codex import CodexAppServerClient
+from mobe.daemon.impl.harnesses.model_provider import (
     DEEPSEEK_MODEL,
     ModelProviderError,
     claude_provider_environment,
@@ -20,10 +20,10 @@ from hyprial.daemon.impl.harnesses.model_provider import (
     require_deepseek_key,
     validate_model_selection,
 )
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 KEY = "test-deepseek-key-never-log"
 
@@ -91,7 +91,7 @@ def test_codex_deepseek_uses_responses_env_key_without_secret_in_argv() -> None:
 def test_containerized_deepseek_secret_never_enters_docker_argv(
     harness: str, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+    from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
 
     selected = HarnessLaunchSpec(
         harness=harness,
@@ -105,7 +105,7 @@ def test_containerized_deepseek_secret_never_enters_docker_argv(
     channel = build_worker_channel(
         actor="agent:owner:node:worker",
         session_ref="session-1",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
     )
     if harness == "codex":
@@ -279,9 +279,9 @@ def test_the_refusal_repeats_who_asked_when_the_caller_knows() -> None:
 
     with pytest.raises(ModelProviderError) as refusal:
         validate_model_selection(
-            "pi", "deepseek", "deepseek-v4-flash", context="hyprial agent start --name squire"
+            "pi", "deepseek", "deepseek-v4-flash", context="mobe agent start --name squire"
         )
-    assert "hyprial agent start --name squire" in str(refusal.value)
+    assert "mobe agent start --name squire" in str(refusal.value)
 
     with pytest.raises(ModelProviderError) as anonymous:
         validate_model_selection("pi", "deepseek", "deepseek-v4-flash")
@@ -372,7 +372,7 @@ def test_start_rejects_duplicate_public_and_passthrough_selection(
 def test_pi_model_definitions_define_exactly_the_canonical_deepseek_model() -> None:
     """One source: pi's definition is derived from model_provider's names."""
 
-    from hyprial.daemon.impl.harnesses.model_provider import (
+    from mobe.daemon.impl.harnesses.model_provider import (
         DEEPSEEK_MODEL,
         DEEPSEEK_PROVIDER,
         RETIRED_MODEL_NAMES,
@@ -385,15 +385,15 @@ def test_pi_model_definitions_define_exactly_the_canonical_deepseek_model() -> N
     assert ids == [DEEPSEEK_MODEL]
     assert not set(ids) & set(RETIRED_MODEL_NAMES)
     # The endpoint seam applies to pi like every other harness.
-    local = pi_model_definitions({"HYPRIAL_OPENAI_BASE_URL": "http://127.0.0.1:9/v1/"})
+    local = pi_model_definitions({"MOBE_OPENAI_BASE_URL": "http://127.0.0.1:9/v1/"})
     assert local[DEEPSEEK_PROVIDER]["baseUrl"] == "http://127.0.0.1:9/v1"
 
 
 def test_every_p2_pi_launch_carries_the_model_provider_definitions(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.harnesses.model_provider import pi_model_definitions
-    from hyprial.daemon.impl.harnesses.pi.loader import (
+    from mobe.daemon.impl.harnesses.model_provider import pi_model_definitions
+    from mobe.daemon.impl.harnesses.pi.loader import (
         PiProjectTrustReceipt,
         pi_sdk_launch_from_public_projection,
     )
@@ -423,7 +423,7 @@ def test_every_p2_pi_launch_carries_the_model_provider_definitions(
 
 
 def test_agy_model_selection_and_provider_environment() -> None:
-    from hyprial.daemon.impl.harnesses.model_provider import (
+    from mobe.daemon.impl.harnesses.model_provider import (
         AgentProviderCredentialMissing,
         agy_provider_environment,
     )
@@ -460,8 +460,8 @@ def test_agy_model_selection_and_provider_environment() -> None:
 def test_make_agy_process_enforces_canonical_provider_and_effort_authority(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.harnesses.model_provider import AgentProviderCredentialMissing
-    from hyprial.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
+    from mobe.daemon.impl.harnesses.model_provider import AgentProviderCredentialMissing
+    from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
 
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     launcher = HarnessLauncher(env={})

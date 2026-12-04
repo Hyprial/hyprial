@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.daemon.impl.mcp import WakeAttempt, WakeCoordinator, WakeStatus
-from hyprial.kernel.impl.log import Logger
+from mobe.daemon.impl import DesiredState, InteractiveSession
+from mobe.daemon.impl.mcp import WakeAttempt, WakeCoordinator, WakeStatus
+from mobe.kernel.impl.log import Logger
 
 
 @pytest.fixture(autouse=True)
@@ -18,10 +18,10 @@ def _isolated_daemon_environment(tmp_path: Path, monkeypatch) -> None:  # type: 
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home / ".hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(home / ".mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "isolated.sock"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
 
 
 @dataclass

@@ -204,7 +204,7 @@ Repeated migration never replaces that backup. Older binaries reject schema 3
 with `unsupported desired-state schema version 3`; they cannot silently load
 only workers and lose adapters.
 
-`hyprial adapter downgrade-state --json` is offline and takes the daemon ownership
+`mobe adapter downgrade-state --json` is offline and takes the daemon ownership
 fence. It verifies the backup digest and refuses if desired intent has changed
 since migration. Success restores schema 2 and returns `ok`, `schemaVersion: 2`,
 `backupSha256`, adapter count and `nextStep`. Expected refusals return

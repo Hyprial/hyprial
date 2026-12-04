@@ -2,7 +2,7 @@
 
 ## Incident boundary
 
-Production reached 64 live `hyprial-daemon-ipc-client` threads, equal to the
+Production reached 64 live `mobe-daemon-ipc-client` threads, equal to the
 fixed IPC client limit. All new local CLI connections were closed until daemon
 restart. The existing 15-second idle timeout only covers `recv()` before a full
 request. Once `_response()` entered a handler, the same transport thread could

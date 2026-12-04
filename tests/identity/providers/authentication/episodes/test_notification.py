@@ -3,8 +3,8 @@
 import threading
 import time
 from types import SimpleNamespace
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.identity.impl.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.identity.impl.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
 
 from .support import (
     ACCOUNT_FAILURE,

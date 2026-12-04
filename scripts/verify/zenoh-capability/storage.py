@@ -32,9 +32,9 @@ def render_config(
     template = (ROOT / "zenohd-filesystem.json5").read_text(encoding="utf-8")
     return (
         template
-        .replace("__HYPRIAL_LISTEN_ENDPOINT__", json.dumps(listen_endpoint))
-        .replace("__HYPRIAL_STORAGE_MANAGER_PLUGIN__", json.dumps(str(storage_manager_plugin)))
-        .replace("__HYPRIAL_BACKEND_SEARCH_DIR__", json.dumps(str(backend_search_dir)))
+        .replace("__MOBE_LISTEN_ENDPOINT__", json.dumps(listen_endpoint))
+        .replace("__MOBE_STORAGE_MANAGER_PLUGIN__", json.dumps(str(storage_manager_plugin)))
+        .replace("__MOBE_BACKEND_SEARCH_DIR__", json.dumps(str(backend_search_dir)))
     )
 
 
@@ -102,7 +102,7 @@ def verify_persistence(
     storage_manager_plugin: Path,
     backend: Path,
 ) -> None:
-    with tempfile.TemporaryDirectory(prefix="hyprial-zenoh-storage-runtime-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="mobe-zenoh-storage-runtime-") as temporary:
         root = Path(temporary)
         storage_root = root / "data"
         port = reserve_loopback_port()
@@ -112,7 +112,7 @@ def verify_persistence(
             render_config(endpoint, storage_manager_plugin, backend.parent),
             encoding="utf-8",
         )
-        key = "hyprial/v1/inbox/agent-spike/message-1"
+        key = "mobe/v1/inbox/agent-spike/message-1"
         expected = b"filesystem-persistence-spike"
 
         first = start_router(zenohd, config_path, storage_root, port)
@@ -158,7 +158,7 @@ def main() -> int:
         zenohd.parent / "libzenoh_plugin_storage_manager.dylib"
         if zenohd is not None else None
     )
-    with tempfile.TemporaryDirectory(prefix="hyprial-zenoh-storage-spike-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="mobe-zenoh-storage-spike-") as temporary:
         temporary_root = Path(temporary)
         rendered = render_config(
             "tcp/127.0.0.1:0",

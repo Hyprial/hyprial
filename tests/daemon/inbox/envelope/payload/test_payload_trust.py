@@ -25,24 +25,24 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.envelope import (
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.envelope import (
     adopt_payload_envelope,
     inherit_envelope,
     stamp_payload,
 )
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.daemon.impl.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.daemon.impl.conversations.keys import direct_key
+from mobe.daemon.impl.conversations.keys import direct_key
 
 PEER = "agent:op:node-x:mallory"
 VICTIM = "agent:op:node-y:victim"
 RECEIVER = "agent:op:node-z:reader"
 FORGED = direct_key(VICTIM, RECEIVER).id  # type: ignore[union-attr]
 HONEST = direct_key(PEER, RECEIVER).id  # type: ignore[union-attr]
-SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "hyprial"
+SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 REPLY_SITES = {
     "daemon/impl/application/messaging/inbox_surface/reply/__init__.py",
     "daemon/impl/runtime/forwards.py",
@@ -124,14 +124,14 @@ def test_an_unknown_envelope_version_is_stripped_ignored_and_logged(
     body = b'{"message":"hello"}'
     future = body[:-1] + b',"envelope":{"class":"system","threadId":"' + FORGED.encode()
     future += b'","v":2}}'
-    with caplog.at_level(logging.INFO, logger="hyprial.daemon.impl.inbox.envelope.payload"):
+    with caplog.at_level(logging.INFO, logger="mobe.daemon.impl.inbox.envelope.payload"):
         received = adopt_payload_envelope(_request(payload=future))
     assert received.payload == body
     assert (received.thread_id, received.message_class) == (None, None)
     (record,) = [
         record
         for record in caplog.records
-        if record.name == "hyprial.daemon.impl.inbox.envelope.payload"
+        if record.name == "mobe.daemon.impl.inbox.envelope.payload"
     ]
     assert record.levelno == logging.INFO
     assert "m-trust-1" in record.getMessage()

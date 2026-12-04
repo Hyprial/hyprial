@@ -90,7 +90,7 @@ Status fields are exactly `keyId`, `publicKey`, `state`, `bindingExp`,
 `unavailable`. The two binding metadata fields are null in U1. Self-reported
 `bound` is projected as `unbound` until U2 verifies trust.
 
-CLI: `hyprial user key status|rotate|renew|revoke --device <uid> [--json]` (the device
+CLI: `mobe user key status|rotate|renew|revoke --device <uid> [--json]` (the device
 option applies only to revoke). CLI calls IPC only; it never reads key files.
 Worker shells are refused before contacting the daemon. Standard centralized CLI
 output applies: one JSON object, `ok:false` exits 1. U2 registers `renew` as an
@@ -106,7 +106,7 @@ exception is enabled before #2078 supplies a trusted resolver.
 ## Purpose, trust and encoding boundary
 
 `contract/fixtures/user-key/purposes.json` is the closed reservation list. User domains are
-`hyprial-orgfs-decl-v1` and `hyprial-user-op-v1`; neither overlaps the transfer or
+`mobe-orgfs-decl-v1` and `mobe-user-op-v1`; neither overlaps the transfer or
 device signing domains. Each eventual production schema must determine its kind
 and exact allowed fields. U1 deliberately leaves production kinds/schemas inactive
 rather than guessing the absent OrgFS mapping contract or provider R1 format.
@@ -166,8 +166,8 @@ is accepted. JWT segments use canonical unpadded base64url. Duplicate JSON keys,
 unknown/missing fields, invalid types and oversized tokens (>64 KiB) are refused.
 Errors contain no token, parser exception or supplied key bytes.
 
-Binding typ is `hyprial-user-key-binding+jwt`. Exact claims are `iss`,
-`aud:"hyprial-user-key"`, `sub`, `name`, `owner:"hyprial"`, `keyId`, `publicKey`,
+Binding typ is `mobe-user-key-binding+jwt`. Exact claims are `iss`,
+`aud:"mobe-user-key"`, `sub`, `name`, `owner:"mobe"`, `keyId`, `publicKey`,
 `keyAlg:"Ed25519"`, `deviceUid`, `iat`, `nbf`, `exp`, `jti`. Public keys use
 canonical padded base64 and must match the Ed25519 keyId hash. Date values are
 nonnegative JSON-safe integers; `iat <= nbf <= now < exp <= iat + 30 days`.
@@ -176,8 +176,8 @@ cryptographic verification. No key-binding token is a Lark identity assertion:
 the legacy verifier explicitly rejects both reserved user-key token types,
 even if other legacy claims are otherwise valid.
 
-Revocation typ is `hyprial-user-key-revocations+jwt`. Exact claims are `iss`,
-`aud:"hyprial-user-key"`, `sub`, `seq`, `revokedKeyIds`, `iat`, `exp`. Sequence is
+Revocation typ is `mobe-user-key-revocations+jwt`. Exact claims are `iss`,
+`aud:"mobe-user-key"`, `sub`, `seq`, `revokedKeyIds`, `iat`, `exp`. Sequence is
 a nonnegative JSON-safe integer; keyIds must be valid and unique (at most 4096).
 `iat <= now < exp <= iat + USER_KEY_REVOCATION_MAX_AGE`, where the exported kernel
 budget is 86400 seconds. There is no signature-time exemption for revoked keys.
@@ -281,5 +281,5 @@ Contract-Impact: additive, inactive U1 IPC/CLI and local storage contract;
 X1 adds an in-process local core only, with draft declaration fixtures. U2 adds
 local verification, an unavailable renew command/method and a deny-all reserved
 key partition. OpenAPI and CLI surface are updated for renew.
-Skill-Impact: new user-key CLI; installed hyprial-ops skill must be synchronized by
+Skill-Impact: new user-key CLI; installed mobe-ops skill must be synchronized by
 its owner before release. This slice does not write user-level skill/config files.

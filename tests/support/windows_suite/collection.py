@@ -38,7 +38,7 @@ import pytest
 from tests.support.windows_suite import host
 
 SUMMARY_LIMIT = 500
-PLUGIN_NAME = "hyprial-windows-posix-only"
+PLUGIN_NAME = "mobe-windows-posix-only"
 ROOT = Path(__file__).resolve().parents[3]
 REGISTRY_PATH = ROOT / "scripts/ci/windows/posix-only.json"
 

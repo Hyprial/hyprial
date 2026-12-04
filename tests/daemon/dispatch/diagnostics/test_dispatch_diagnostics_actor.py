@@ -3,9 +3,9 @@ from __future__ import annotations
 import threading
 import time
 
-from hyprial.kernel import ActorCell
+from mobe.kernel import ActorCell
 
-from hyprial.daemon.impl.dispatch.runtime.diagnostics import DispatchDiagnostics
+from mobe.daemon.impl.dispatch.runtime.diagnostics import DispatchDiagnostics
 
 
 def _wait(predicate, timeout: float = 3.0) -> None:

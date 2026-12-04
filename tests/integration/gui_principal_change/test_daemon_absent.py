@@ -1,15 +1,15 @@
 """Z-6c: a host whose daemon is gone stays up, answers DAEMON_UNAVAILABLE and recovers.
 
 Real processes on the native engine.  A serving host and a host attached in
-bootstrap lose their daemon (``hyprial daemon stop``); the host process, its
+bootstrap lose their daemon (``mobe daemon stop``); the host process, its
 origin and its session survive; every request answers 503 ``DAEMON_UNAVAILABLE``
 (not dispatched), ``/daemon/readyz`` too; when a daemon returns the same host
 serves again without being restarted: the same generation after a restart under
 the same account, a new generation when the daemon returns in another phase.
-The daemon of these tests is started by the test harness, not by ``hyprial gui``,
+The daemon of these tests is started by the test harness, not by ``mobe gui``,
 so the harness plays the long-lived spawner and reaps it; that the real launcher
 reaps its own daemon is ``test_launcher_reaps_daemon.py``.
-Decision: L1 (owner 2026-11-21).  ``hyprial logout`` with the GUI open no longer
+Decision: L1 (owner 2026-11-21).  ``mobe logout`` with the GUI open no longer
 makes the daemon absent: it is one daemon ``auth.logout``, the same daemon
 process returns to bootstrap and the host follows in place, as the GUI's own
 logout does in ``test_initialize_in_place.py``: same host pid and birth, the same
@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import time
 
-from hyprial.kernel import process_birth_identity
+from mobe.kernel import process_birth_identity
 from tests.integration.gui_daemon_first.support import HostGui, HostSession, assert_unavailable, reach_serving
 
 from .conftest import pytestmark  # noqa: F401

@@ -18,14 +18,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from hyprial.kernel import DaemonLaunchResult, ipc_errors
-from hyprial.shell.impl.cli.commands.common import daemon_stop
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.commands.daemon import service as service_module
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
+from mobe.kernel import DaemonLaunchResult, ipc_errors
+from mobe.shell.impl.cli.commands.common import daemon_stop
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.daemon import service as service_module
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class FakeRunner:
@@ -64,9 +64,9 @@ def _manager(
     tmp_path: Path, *, installed: bool = True, main_pid: int = 0
 ) -> tuple[ServiceManager, FakeRunner]:
     config = ServiceConfig(
-        executable=tmp_path / "bin" / "hyprial",
+        executable=tmp_path / "bin" / "mobe",
         home=tmp_path / "account",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
     )
     probe = ServiceManager(config, platform="systemd", uid=1000, username="user")
@@ -83,7 +83,7 @@ def _manager(
 @pytest.fixture
 def services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
     services = _cli_get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: tmp_path / "home")
+    monkeypatch.setattr(services, "_mobe_home", lambda: tmp_path / "home")
     monkeypatch.setattr(services, "_state_dir", lambda: tmp_path / "state")
     return services
 
@@ -100,7 +100,7 @@ def test_start_with_installed_service_asks_the_supervisor(
 ) -> None:
     manager, runner = _manager(tmp_path)
     monkeypatch.setattr(service_module, "_service_manager", lambda: manager)
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "1")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "1")
     _no_spawn(monkeypatch)
     monkeypatch.setattr(
         services,
@@ -156,7 +156,7 @@ def test_endpoint_overrides_cannot_reach_a_supervised_launch(
 ) -> None:
     manager, runner = _manager(tmp_path)
     monkeypatch.setattr(service_module, "_service_manager", lambda: manager)
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "1")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "1")
     _no_spawn(monkeypatch)
     monkeypatch.setattr(
         services,
@@ -183,9 +183,9 @@ def test_daemon_stop_with_installed_service_stops_the_supervisor(
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     monkeypatch.setattr(services, "_stopped_process", lambda pid, identity: pid == 77)
-    import hyprial.daemon
+    import mobe.daemon
 
-    monkeypatch.setattr(hyprial.daemon, "read_process_identity", lambda _pid: None)
+    monkeypatch.setattr(mobe.daemon, "read_process_identity", lambda _pid: None)
     (tmp_path / "state").mkdir()
     (tmp_path / "state" / "daemon.lock").touch()  # released by the stopped daemon
 
@@ -216,8 +216,8 @@ def test_daemon_stop_with_installed_service_stops_the_supervisor(
         ),
         (
             True,
-            ("launchctl", "kickstart", "gui/501/com.hyprial.hyprial.daemon"),
-            ("launchctl", "bootout", "gui/501/com.hyprial.hyprial.daemon"),
+            ("launchctl", "kickstart", "gui/501/com.hyprial.mobe.daemon"),
+            ("launchctl", "bootout", "gui/501/com.hyprial.mobe.daemon"),
         ),
     ],
 )
@@ -228,7 +228,7 @@ def test_launchd_routes_bootstrap_kickstart_and_bootout(
     manager = SimpleNamespace(platform="launchd", uid=501, runner=runner)
     status = SimpleNamespace(
         platform="launchd",
-        unit="com.hyprial.hyprial.daemon",
+        unit="com.hyprial.mobe.daemon",
         unit_path=Path("/LaunchAgents/x.plist"),
         loaded=loaded,
     )
@@ -250,7 +250,7 @@ def test_a_failing_supervisor_command_is_a_named_error(
         return subprocess.CompletedProcess(command, 5, "", "Input/output error")
 
     manager = SimpleNamespace(platform="systemd", uid=1000, runner=runner)
-    status = SimpleNamespace(platform="systemd", unit="hyprial.service", loaded=True)
+    status = SimpleNamespace(platform="systemd", unit="mobe.service", loaded=True)
     monkeypatch.setattr(services, "_daemon_probe", lambda **_k: None)
     with pytest.raises(services.CliError) as raised:
         service_module.stop_supervised_daemon((manager, status))
@@ -270,7 +270,7 @@ def _unsupported(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_windows_init_reports_default_service_registration_as_skipped(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     _unsupported(monkeypatch)
 
@@ -288,14 +288,14 @@ def test_windows_init_reports_default_service_registration_as_skipped(
     assert service["skipped"] is True
     assert service["reason"] == "service-platform-unsupported"
     assert service["platform"] == "win32"
-    assert "hyprial daemon start" in service["hint"]
+    assert "mobe daemon start" in service["hint"]
 
 
 def test_windows_init_with_explicit_service_errors_before_touching_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     home = tmp_path / "home"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     _unsupported(monkeypatch)
 
@@ -315,8 +315,8 @@ def test_an_unsupervised_daemon_does_not_wait_forever_behind_a_healthy_owner(
     healthy; a CLI-spawned/manual loser exits after the bounded first attempt
     instead of lingering as a second process."""
 
-    from hyprial.daemon import DaemonStateOwnershipFence
-    from hyprial.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.daemon import DaemonStateOwnershipFence
+    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
 
     services = SimpleNamespace(
         _daemon_probe=lambda timeout=0.5: {"daemon": {"pid": 4242}},

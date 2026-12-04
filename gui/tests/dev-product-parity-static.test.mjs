@@ -34,7 +34,7 @@ async function treeWith(files) {
 }
 
 const ENTRY = "import { createRoot } from 'react-dom/client';\nvoid createRoot;\n";
-const DEV_TOOL = "export const DevTool = () => null;\nexport const devLabel = __HYPRIAL_DEV_PREVIEW__;\n";
+const DEV_TOOL = "export const DevTool = () => null;\nexport const devLabel = __MOBE_DEV_PREVIEW__;\n";
 const NO_EXCEPTIONS = {};
 
 function rulesOf(violations) {
@@ -138,14 +138,14 @@ describe('dev/product parity static gate', () => {
     expect(violations.find(v => v.rule === 'env-branch')?.detail).toContain(`import.meta.env.${member}`);
   });
 
-  it('rejects __HYPRIAL_DEV_* identifiers outside the composition root', async () => {
+  it('rejects __MOBE_DEV_* identifiers outside the composition root', async () => {
     const root = await treeWith({
       'src/main.tsx': ENTRY,
-      'src/components/Rail.tsx': 'export const flag = __HYPRIAL_DEV_MODULE_LABELS__;\n',
+      'src/components/Rail.tsx': 'export const flag = __MOBE_DEV_MODULE_LABELS__;\n',
     });
     const { violations } = await analyzeTree(join(root, 'src'), { exceptions: NO_EXCEPTIONS });
     expect(rulesOf(violations)).toContain('dev-token');
-    expect(violations.find(v => v.rule === 'dev-token')?.detail).toContain('__HYPRIAL_DEV_MODULE_LABELS__');
+    expect(violations.find(v => v.rule === 'dev-token')?.detail).toContain('__MOBE_DEV_MODULE_LABELS__');
   });
 
   it('allows dev tokens and dev material inside dev-only directories', async () => {
@@ -255,8 +255,8 @@ describe('dev/product parity static gate', () => {
       'src/dev/parity-composition.tsx',
     ]);
     expect(COMPOSITION_ROOT_EXCEPTIONS['src/main.tsx'].allowTokens).toEqual([
-      '__HYPRIAL_DEV_PREVIEW__',
-      '__HYPRIAL_PARITY__',
+      '__MOBE_DEV_PREVIEW__',
+      '__MOBE_PARITY__',
     ]);
     expect(COMPOSITION_ROOT_EXCEPTIONS['src/main.tsx'].allowDevImportSpecifiers).toEqual([
       './dev/parity-composition',
@@ -270,15 +270,15 @@ describe('dev/product parity static gate', () => {
   it('exercises the composition root exceptions for the parity architecture', async () => {
     const root = await treeWith({
       'src/main.tsx': [
-        "declare const __HYPRIAL_PARITY__: boolean;",
+        "declare const __MOBE_PARITY__: boolean;",
         '',
         "async function renderApp(): Promise<void> {",
-        "  if (__HYPRIAL_DEV_PREVIEW__) {",
+        "  if (__MOBE_DEV_PREVIEW__) {",
         "    const { renderDevEntry } = await import('./dev/parity-composition');",
         '    void renderDevEntry;',
         '    return;',
         '  }',
-        '  if (__HYPRIAL_PARITY__) {',
+        '  if (__MOBE_PARITY__) {',
         "    const { renderParityEntry } = await import('./dev/parity-composition');",
         '    void renderParityEntry;',
         '    return;',
@@ -319,7 +319,7 @@ describe('dev/product parity static gate', () => {
     const root = await treeWith({
       'src/main.tsx': [
         "async function renderApp(): Promise<void> {",
-        "  if (__HYPRIAL_DEV_PREVIEW__) {",
+        "  if (__MOBE_DEV_PREVIEW__) {",
         "    const { DevPreviewApp } = await import('./dev-mode/DevPreviewApp');",
         '    void DevPreviewApp;',
         '    return;',
@@ -337,7 +337,7 @@ describe('dev/product parity static gate', () => {
 
   it('fails closed when the registered parity composition root is missing', async () => {
     const root = await treeWith({
-      'src/main.tsx': "declare const __HYPRIAL_PARITY__: boolean;\nexport const boot = __HYPRIAL_PARITY__;\n",
+      'src/main.tsx': "declare const __MOBE_PARITY__: boolean;\nexport const boot = __MOBE_PARITY__;\n",
     });
     const { violations } = await analyzeTree(join(root, 'src'));
     const missing = violations.filter(v => v.rule === 'stale-exception' && v.file === 'src/dev/parity-composition.tsx');
@@ -348,11 +348,11 @@ describe('dev/product parity static gate', () => {
   it('rejects the parity token in product components outside the composition root', async () => {
     const root = await treeWith({
       'src/main.tsx': ENTRY,
-      'src/components/Rail.tsx': 'export const parity = __HYPRIAL_PARITY__;\n',
+      'src/components/Rail.tsx': 'export const parity = __MOBE_PARITY__;\n',
     });
     const { violations } = await analyzeTree(join(root, 'src'), { exceptions: NO_EXCEPTIONS });
     expect(rulesOf(violations)).toContain('dev-token');
-    expect(formatViolations(violations)).toContain('__HYPRIAL_PARITY__');
+    expect(formatViolations(violations)).toContain('__MOBE_PARITY__');
   });
 
   it('allows ambient dev and parity declarations in d.ts files', async () => {
@@ -360,8 +360,8 @@ describe('dev/product parity static gate', () => {
       'src/main.tsx': ENTRY,
       'src/vite-env.d.ts': [
         'declare global {',
-        '  const __HYPRIAL_DEV_PREVIEW__: boolean;',
-        '  const __HYPRIAL_PARITY__: boolean;',
+        '  const __MOBE_DEV_PREVIEW__: boolean;',
+        '  const __MOBE_PARITY__: boolean;',
         '}',
         'export {};',
         '',
@@ -373,28 +373,28 @@ describe('dev/product parity static gate', () => {
 
   it('rejects the legacy dev token inside the composition root exception', async () => {
     const root = await treeWith({
-      'src/main.tsx': "export const preview = __HYPRIAL_DEV_PREVIEW__;\n",
+      'src/main.tsx': "export const preview = __MOBE_DEV_PREVIEW__;\n",
     });
     const { violations } = await analyzeTree(join(root, 'src'), { exceptions: NO_EXCEPTIONS });
     expect(rulesOf(violations)).toContain('dev-token');
-    expect(formatViolations(violations)).toContain('__HYPRIAL_DEV_PREVIEW__');
+    expect(formatViolations(violations)).toContain('__MOBE_DEV_PREVIEW__');
   });
 
   it('fails when a registered exception token is no longer used', async () => {
     const root = await treeWith({ 'src/main.tsx': ENTRY });
     const { violations } = await analyzeTree(join(root, 'src'));
     expect(rulesOf(violations)).toContain('stale-exception');
-    expect(formatViolations(violations)).toContain('__HYPRIAL_PARITY__');
+    expect(formatViolations(violations)).toContain('__MOBE_PARITY__');
   });
 
   it('fails when a registered exception path is missing', async () => {
     const root = await treeWith({
-      'src/main.tsx': "export const boot = __HYPRIAL_DEV_PREVIEW__;\n",
+      'src/main.tsx': "export const boot = __MOBE_DEV_PREVIEW__;\n",
       'src/legacy.tsx': 'export const legacy = 1;\n',
     });
     const exceptions = {
       ...COMPOSITION_ROOT_EXCEPTIONS,
-      'src/legacy.tsx': { allowTokens: ['__HYPRIAL_DEV_PREVIEW__'], allowDevImports: false },
+      'src/legacy.tsx': { allowTokens: ['__MOBE_DEV_PREVIEW__'], allowDevImports: false },
     };
     const { violations } = await analyzeTree(join(root, 'src'), { exceptions });
     expect(formatViolations(violations)).toContain('src/legacy.tsx');
@@ -403,7 +403,7 @@ describe('dev/product parity static gate', () => {
   it('rejects dev tokens in files that have no registered exception', async () => {
     const root = await treeWith({
       'src/main.tsx': ENTRY,
-      'src/AppShell.tsx': 'export const preview = __HYPRIAL_DEV_PREVIEW__;\n',
+      'src/AppShell.tsx': 'export const preview = __MOBE_DEV_PREVIEW__;\n',
     });
     const { violations } = await analyzeTree(join(root, 'src'), { exceptions: NO_EXCEPTIONS });
     expect(rulesOf(violations)).toContain('dev-token');

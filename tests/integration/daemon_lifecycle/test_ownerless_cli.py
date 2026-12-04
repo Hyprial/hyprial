@@ -15,7 +15,7 @@ import signal
 
 import pytest
 
-from hyprial.daemon import DaemonStateOwnershipFence
+from mobe.daemon import DaemonStateOwnershipFence
 
 from .conftest import pytestmark  # noqa: F401
 
@@ -50,7 +50,7 @@ def test_ownerless_start_status_doctor_stop(lifecycle):
     code, refused = lifecycle.cli_json("agent", "list", "--json")
     assert code == 1 and refused["code"] == "ACCOUNT_REQUIRED", refused
     assert refused["error"] == "this daemon has no account yet; sign in first"
-    assert refused["data"]["nextSteps"] == ["hyprial login"]
+    assert refused["data"]["nextSteps"] == ["mobe login"]
 
     for argv in (
         ("agent", "grants", "--json"),

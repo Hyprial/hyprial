@@ -13,7 +13,7 @@ from uuid import uuid4
 
 import yaml
 
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 
 import sys
 
@@ -22,7 +22,7 @@ import sys
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, short_temp_root
+from _daemon_runner import IsolatedDaemon, mobe_executable, short_temp_root
 
 ROUTINE = "e2e-selfdrive"
 ACTOR_NAME = "duty-driver"
@@ -72,9 +72,9 @@ def body_text(
 
 def main() -> int:
     root = Path(
-        tempfile.mkdtemp(prefix="hyprial-e2e-016-", dir=short_temp_root())
+        tempfile.mkdtemp(prefix="mobe-e2e-016-", dir=short_temp_root())
     ).resolve()
-    daemon = IsolatedDaemon(hyprial_executable(), root, "sd-e2e016-node")
+    daemon = IsolatedDaemon(mobe_executable(), root, "sd-e2e016-node")
     data = root / "taskdata"
     data.mkdir()
     taskrc = root / "taskrc"

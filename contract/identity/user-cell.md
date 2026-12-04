@@ -1,6 +1,6 @@
 # User Cell document
 
-A User Cell uses the existing `hyprial-cell/v1` envelope with `kind: "user"`.
+A User Cell uses the existing `mobe-cell/v1` envelope with `kind: "user"`.
 The current single-issuer design derives `uid = "u." + sub` from the committed
 home binding. The binding is `{"type":"subject","value":uid}`, the authority is
 `"user:" + uid`, and the document ID must equal `subject_cell_id("user", uid)`.

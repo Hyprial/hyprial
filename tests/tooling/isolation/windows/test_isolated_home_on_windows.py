@@ -63,8 +63,8 @@ def _run_isolated_home(monkeypatch: pytest.MonkeyPatch, events: list[tuple[str, 
     )
     inner = pytest.MonkeyPatch()
     try:
-        with root_conftest.isolated_hyprial_home(inner):
-            roots.append(Path(os.environ["HYPRIAL_HOME"]).parent)
+        with root_conftest.isolated_mobe_home(inner):
+            roots.append(Path(os.environ["MOBE_HOME"]).parent)
             seen = {key: os.environ.get(key, "") for key in (*environment.WINDOWS_PROFILE_KEYS, "HOME")}
         assert not roots[0].exists()
     finally:

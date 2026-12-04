@@ -57,7 +57,7 @@ def _load_gate_driver():  # type: ignore[no-untyped-def]
 
 
 def _assert_e2e015_home_guard(source: str) -> None:
-    refusal = source.index('refused.get("code") == "HYPRIAL_HOME_NOT_INITIALIZED"')
+    refusal = source.index('refused.get("code") == "MOBE_HOME_NOT_INITIALIZED"')
     untouched = source.index('assert not (root / "home").exists()')
     initialise = source.index('result = daemon.command("init"')
     successful_plan = source.index('plan = daemon.command("workflow", "plan"')
@@ -94,16 +94,16 @@ def test_e2e015_runner_refuses_then_prepares_disposable_home() -> None:
 
 def test_e2e015_home_guard_mutation_is_rejected() -> None:
     source = RUN_015.read_text(encoding="utf-8")
-    mutated = source.replace("HYPRIAL_HOME_NOT_INITIALIZED", "WRONG_CODE", 1)
+    mutated = source.replace("MOBE_HOME_NOT_INITIALIZED", "WRONG_CODE", 1)
     with pytest.raises(ValueError):
         _assert_e2e015_home_guard(mutated)
 
 
-def test_gate_precompiles_the_tree_and_the_hyprial_venv_before_any_scenario(
+def test_gate_precompiles_the_tree_and_the_mobe_venv_before_any_scenario(
     tmp_path, monkeypatch
 ) -> None:
     """E2E-002 (2026-09-27, task 35833) was the first daemon start from a CI
-    venv built without bytecode, so it compiled everything inside `hyprial
+    venv built without bytecode, so it compiled everything inside `mobe
     init`'s 15 s readiness wait.  The gate compiles once up front instead."""
 
     gate = _load_gate_driver()
@@ -112,7 +112,7 @@ def test_gate_precompiles_the_tree_and_the_hyprial_venv_before_any_scenario(
     site.mkdir(parents=True)
     (site / "sample_dep.py").write_text("VALUE = 1\n")
     (venv / "bin").mkdir()
-    monkeypatch.setenv("HYPRIAL_BIN", str(venv / "bin" / "hyprial"))
+    monkeypatch.setenv("MOBE_BIN", str(venv / "bin" / "mobe"))
 
     targets = gate.precompile_bytecode_targets()
     assert site.resolve() in [target.resolve() for target in targets]

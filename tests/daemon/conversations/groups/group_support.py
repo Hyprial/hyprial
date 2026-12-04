@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 
-from hyprial.daemon.impl.conversations.groups import (
+from mobe.daemon.impl.conversations.groups import (
     EVENT_CREATED,
     EVENT_MEMBER_ADDED,
     EVENT_MEMBER_LEFT,

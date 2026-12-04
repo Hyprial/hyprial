@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
 
 NAME = "codex-terminal"

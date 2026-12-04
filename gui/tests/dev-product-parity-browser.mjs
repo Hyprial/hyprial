@@ -34,7 +34,7 @@ import {
 } from './support/dev-parity-browser.mjs';
 
 const VIEWPORT_WIDTHS = [375, 760, 1440];
-const WIZARD_ENTRY_BUTTON = '登录 Hyprial';
+const WIZARD_ENTRY_BUTTON = '登录 mobe';
 const ACCOUNT_TRIGGER = '我的账号与 Agent 设置菜单';
 const PRODUCT_SCENARIO = 'j1=account-ready;j2=m04;j5=m11';
 
@@ -197,7 +197,7 @@ const WIZARD_STEPS = [
     marker: '设备',
     act: (page) => page.getByRole('button', { name: '继续到设备', exact: true }).click({ timeout: 8_000 }),
     prepare: async (page) => {
-      await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click({ timeout: 8_000 });
+      await page.getByRole('button', { name: '登录 mobe', exact: true }).click({ timeout: 8_000 });
     },
   },
   {
@@ -404,7 +404,7 @@ test('archived tools open the same mock input separately and preserve the active
     await scenarioSelect.selectOption('m11');
     const archiveLink = dev.page.getByRole('link', { name: '打开归档场景 ↗', exact: true });
     const archiveUrl = new URL(await archiveLink.getAttribute('href'), originalUrl);
-    assert.equal(archiveUrl.searchParams.get('hyprialScenario'), 'j1=account-ready;j5=m11');
+    assert.equal(archiveUrl.searchParams.get('mobeScenario'), 'j1=account-ready;j5=m11');
     const opened = dev.context.waitForEvent('page');
     await archiveLink.click();
     const archived = await opened;
@@ -440,7 +440,7 @@ test('archived tools open the same mock input separately and preserve the active
   }
 });
 
-test('production parity entry honors the canonical hyprialScenario and hyprialFirstRun parameters', async () => {
+test('production parity entry honors the canonical mobeScenario and mobeFirstRun parameters', async () => {
   const viewport = { width: 1440, height: 900 };
   const production = await openParityPage(browser, {
     url: parityUrl(servers.production.url, { scenario: 'j1=account-ready;j5=m11', firstRun: false }),
@@ -451,18 +451,18 @@ test('production parity entry honors the canonical hyprialScenario and hyprialFi
       production.page,
       production.page.locator('.nav-item[data-nav="org"]'),
       8_000,
-      'hyprialScenario/hyprialFirstRun must drive the parity composition on the dist-parity entry; gui/src/main.tsx (WP1) must read hyprialScenario and gate the mock entry behind __HYPRIAL_PARITY__',
+      'mobeScenario/mobeFirstRun must drive the parity composition on the dist-parity entry; gui/src/main.tsx (WP1) must read mobeScenario and gate the mock entry behind __MOBE_PARITY__',
     );
     await navigateAndSettle(production.page, 'org', '组织');
     const orgModel = await production.page.evaluate(() => document.querySelector('.org-workspace')?.textContent?.includes('演示组织') ?? false);
     assert.equal(
       orgModel,
       true,
-      'hyprialScenario=j5=m11 must select the seeded org model on the parity entry (WP1 scenario derivation)',
+      'mobeScenario=j5=m11 must select the seeded org model on the parity entry (WP1 scenario derivation)',
     );
     const wizardVisible = [];
     await collectWizardHidden(production.page, 'canonical param firstRun=false', wizardVisible);
-    assert.deepEqual(wizardVisible, [], 'hyprialFirstRun=false must hide the wizard on the parity entry');
+    assert.deepEqual(wizardVisible, [], 'mobeFirstRun=false must hide the wizard on the parity entry');
     const bootstrapVisible = await production.page.locator('.bootstrap-page').isVisible().catch(() => false);
     assert.equal(bootstrapVisible, false, 'the parity entry must not render the bootstrap failure page');
   } finally {

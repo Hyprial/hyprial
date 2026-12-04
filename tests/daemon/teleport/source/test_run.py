@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.teleport.protocol import (
+from mobe.daemon.impl.teleport.protocol import (
     CommitRequest,
     PrepareRequest,
     ReceiveRequest,

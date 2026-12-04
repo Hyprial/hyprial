@@ -33,15 +33,15 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.daemon.impl.harnesses.runtime.ports import (
     HarnessLaunchProjection,
     HarnessRestoreCompleted,
     RestoreHarnessesCommand,
 )
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
 
 
 class _FakeProcess:
@@ -342,7 +342,7 @@ def test_lost_settlement_times_out_within_the_derived_budget(
     real_emit = managed._actor._emit_completion
 
     def drop_start_timers(command: object) -> None:
-        from hyprial.daemon.impl.harnesses.runtime.ports import HarnessStartTimerElapsedCommand
+        from mobe.daemon.impl.harnesses.runtime.ports import HarnessStartTimerElapsedCommand
 
         if isinstance(command, HarnessStartTimerElapsedCommand):
             return  # the settlement signal is lost

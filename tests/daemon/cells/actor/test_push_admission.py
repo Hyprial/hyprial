@@ -9,19 +9,19 @@ restart republishes an equivalent entry.  Nothing here drives delivery.
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.cells.actor import (
+from mobe.daemon.impl.cells.actor import (
     CellActorRegistry,
     CellActorSnapshot,
     CellActorState,
     headless_admission,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     ActorEngineConfig,
     ActorState,
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from hyprial.kernel.impl.actor_runtime.contracts import ActorFailedError
+from mobe.kernel.impl.actor_runtime.contracts import ActorFailedError
 from tests.daemon.cells.actor.actor_support import (
     Log,
     PoisonExtension,

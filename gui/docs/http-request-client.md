@@ -31,8 +31,8 @@ document or `/openapi.json` wrapped in a transport envelope.
 ```bash
 # Bearer comes from the local capability file; never paste it into a command
 # that is logged, committed or sent to another agent.
-curl -sS -H "Authorization: Bearer $HYPRIAL_HTTP_TOKEN" \
-  "$HYPRIAL_HTTP_ENDPOINT/openapi.json" > /tmp/http-openapi.json
+curl -sS -H "Authorization: Bearer $MOBE_HTTP_TOKEN" \
+  "$MOBE_HTTP_ENDPOINT/openapi.json" > /tmp/http-openapi.json
 
 node gui/scripts/generate-client.mjs \
   --input /tmp/http-openapi.json \
@@ -49,14 +49,14 @@ node gui/scripts/generate-client.mjs \
 Rules enforced by the generator:
 
 - Methods come from `POST /daemon/request/<method>` paths (or their
-  `x-hyprial-method`), sorted deterministically. There is no five-method
+  `x-mobe-method`), sorted deterministically. There is no five-method
   whitelist: a new path becomes `client.<namespace>.<method>` automatically.
 - A method mounted elsewhere, a path/method mismatch, duplicate methods, a
   namespace that is also a method, a generated-identifier collision across
   namespaces, a non-identifier segment, a dangerous property name
   (`__proto__`, `prototype`, `constructor`), or a contract with no methods is
   rejected.
-- `x-hyprial-mutates: true` plus `x-hyprial-retry: safe` is rejected; writes
+- `x-mobe-mutates: true` plus `x-mobe-retry: safe` is rejected; writes
   default to `retry: never`.
 - Object schemas preserve `additionalProperties`: absent/`true` is open
   (`[key: string]: unknown`), a schema becomes a typed index, and `false` stays
@@ -66,8 +66,8 @@ Rules enforced by the generator:
   reason to tighten the business schema.
 - Business types come from the 200 envelope's `result` schema; transport types
   stay owned by `gui/src/client/types.ts` and are not re-generated.
-- Identity metadata is read from `x-hyprial-identity`, falling back to
-  `x-hyprial-http-binding.identity` for projections that carry the binding
+- Identity metadata is read from `x-mobe-identity`, falling back to
+  `x-mobe-http-binding.identity` for projections that carry the binding
   object instead of the flat extension.
 - Output is byte-stable for any JSON key order and is guarded by `--check`.
 
@@ -104,7 +104,7 @@ await client.agent.provider.logout({ actor: 'agent:alpha', provider: 'claude' })
   `dispatched` when the server says the handler ran, `unknown` after a
   post-send failure. A timeout or disconnect after dispatch therefore reports
   `unknown`; the client never claims rollback or "definitely not sent".
-- A pinned `X-Hyprial-Catalog-Digest` that differs from the response header, or
+- A pinned `X-Mobe-Catalog-Digest` that differs from the response header, or
   a `409 CATALOG_MISMATCH`, raises `CatalogDriftError`; the browser cannot
   self-report a different catalog version.
 

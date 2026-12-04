@@ -26,7 +26,7 @@ the stubs share the wire shape instead of inventing one.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import socket
@@ -35,17 +35,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     ActorTarget,
     HarnessReceipt,
     LarkAdapter,
     LarkInboundMessage,
     LarkStateStore,
 )
-from hyprial.daemon.impl.adapters.lark.worker.daemon_link import _ipc
-from hyprial.kernel import ipc_errors
-from hyprial.kernel import DaemonRequestError
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError
+from mobe.daemon.impl.adapters.lark.worker.daemon_link import _ipc
+from mobe.kernel import ipc_errors
+from mobe.kernel import DaemonRequestError
+from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError
 
 RESTORING_MESSAGE = (
     "daemon is restoring its connectors; only the light methods "
@@ -329,7 +329,7 @@ def test_transient_retry_exhaustion_dead_letters_and_notifies(
 
 
 # ---------------------------------------------------------------------------
-# Test 5: the /hyprial ask routing lookup is inside the restore window too.
+# Test 5: the /mobe ask routing lookup is inside the restore window too.
 # ---------------------------------------------------------------------------
 
 
@@ -342,7 +342,7 @@ def test_ask_target_resolution_survives_the_restore_window(
     adapter, lark = _make_adapter(tmp_path, harness, routes)
     try:
         outcome = adapter.handle_inbound(
-            _dm("om_ask_restore", text=f"/hyprial ask {actor.actor_id} please deploy")
+            _dm("om_ask_restore", text=f"/mobe ask {actor.actor_id} please deploy")
         )
     finally:
         adapter.close(0.0)
@@ -437,7 +437,7 @@ def test_worker_ipc_raises_the_envelope_code() -> None:
     import shutil
     import tempfile
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-ipc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-ipc-", dir=mobe_test_tmp_root()))
     server = _EnvelopeIpcServer(root / "daemon.sock")
     try:
         with pytest.raises(DaemonRequestError) as caught:
@@ -457,7 +457,7 @@ def test_envelope_ipc_server_releases_its_listener_without_a_client() -> None:
     import shutil
     import tempfile
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-ipc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-ipc-", dir=mobe_test_tmp_root()))
     server = _EnvelopeIpcServer(root / "daemon.sock")
     try:
         assert server._server.fileno() != -1

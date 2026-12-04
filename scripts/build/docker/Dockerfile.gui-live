@@ -7,11 +7,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=uv /uv /uvx /usr/local/bin/
-RUN useradd --uid 10001 --create-home hyprial \
-    && mkdir -p /opt/hyprial/source \
-    && chown 10001:10001 /opt/hyprial/source
-WORKDIR /opt/hyprial/source
-COPY --chown=10001:10001 . /opt/hyprial/source/
+RUN useradd --uid 10001 --create-home mobe \
+    && mkdir -p /opt/mobe/source \
+    && chown 10001:10001 /opt/mobe/source
+WORKDIR /opt/mobe/source
+COPY --chown=10001:10001 . /opt/mobe/source/
 USER 10001
 
 RUN git init -q \
@@ -19,8 +19,8 @@ RUN git init -q \
     && git config user.name 'GUI debug' \
     && git add . \
     && git commit -qm 'isolated GUI debug source'
-RUN HYPRIAL_BUILD_SKIP_NATIVE=1 uv sync --frozen --no-dev --python 3.12
+RUN MOBE_BUILD_SKIP_NATIVE=1 uv sync --frozen --no-dev --python 3.12
 RUN npm --prefix gui ci --ignore-scripts
 
 EXPOSE 4174
-ENTRYPOINT ["/opt/hyprial/source/scripts/build/docker/gui-debug-container-entrypoint.sh"]
+ENTRYPOINT ["/opt/mobe/source/scripts/build/docker/gui-debug-container-entrypoint.sh"]

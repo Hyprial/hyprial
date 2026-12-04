@@ -11,9 +11,9 @@
 - **Owner 裁定（Allen 2026-11-07）**：GUI 里凡是指称某个 agent 的标签，一律用**目标 agent 的 `displayName`**。
 - **已有规则**（chat 目标已经在用）：`displayName`（非空）优先，否则显示**完整 agent URI**。不从 actor 或 URI 段推导名字，也不拿占位文字顶替。唯一实现是 `gui/src/features/agent-chat/api/target-display-name.ts:14` 的 `agentTargetDisplayName`，测试在 `gui/tests/features/agent-chat/target-display-name.test.ts`。
 - **原因**：UUID 寻址之后，agent URI 是 id 形态（`agent:<owner>:<node>:a.<id>`），名字可以 rename。squire 降为普通 agent（2026-11-06 裁定），前端靠自己存的 `agentId` 认出它，不靠名字。所以写死的 `'Squire'`、拿 actor 当标签、拿 URI 当作者名，在 rename 之后都会显示错，或显示成没有意义的 id。
-- **范围**：`gui/src/**` 和 `src/hyprial/shell/impl/gui/**`。Python 侧只透传标签字段，不生成标签：
-  - `src/hyprial/shell/impl/gui/adapter/chat.py:176-180`、`:281-285`：`actor`、`agentId`、`displayName` 原样透传。
-  - `src/hyprial/shell/impl/gui/live/personal.py:1-21`：按存下的 `agentId` 选出 `preferredTargetUri`；还没存 agentId 时走 legacy fallback（agent.list 里 actor 为 `squire` 的唯一本地行，`:12-19`）。两条路径都只选键，不生成标签。
+- **范围**：`gui/src/**` 和 `src/mobe/shell/impl/gui/**`。Python 侧只透传标签字段，不生成标签：
+  - `src/mobe/shell/impl/gui/adapter/chat.py:176-180`、`:281-285`：`actor`、`agentId`、`displayName` 原样透传。
+  - `src/mobe/shell/impl/gui/live/personal.py:1-21`：按存下的 `agentId` 选出 `preferredTargetUri`；还没存 agentId 时走 legacy fallback（agent.list 里 actor 为 `squire` 的唯一本地行，`:12-19`）。两条路径都只选键，不生成标签。
   - 普查结论：Python 侧**无需改动**。
 - **不在范围内**：
   - 用户一侧的标签（见并行 handoff）。
@@ -25,14 +25,14 @@
 ## 1. 交接 prompt（直接转发给接手的 session）
 
 ```
-你接手 hyprial GUI 的「agent 标签统一用目标 displayName」，向 Allen 汇报。
+你接手 mobe GUI 的「agent 标签统一用目标 displayName」，向 Allen 汇报。
 
 0. 仓库与身份
 - 仓库 https://code.hyprial.com/HyprialOS/harness-bridge ，先读 AGENTS.md。
 - 基线：release/v0.5.5.4 @ baf3f86b1（UUID 寻址 #1886 + #2546 已合入）；交接文档里的 file:line 都以它为准。
 - 交接文档：feat/gui-agent-display-name-labels 上的
   docs/design/gui-agent-display-name-labels-handoff-2026-11-07.md（WIP PR → release/v0.5.5.4）。
-- CI 规定：带 GUI 路径（gui/**、src/hyprial/shell/impl/gui/** 等）的 PR 和非 dev 分支 push，
+- CI 规定：带 GUI 路径（gui/**、src/mobe/shell/impl/gui/** 等）的 PR 和非 dev 分支 push，
   head（或非 dev 的 base）必须是 intg/gui*，否则 CI_ROUTE 报错（scripts/ci/ci-plan.mjs:12、:210-217）。
   所以从 feat 分支切出 intg/gui-agent-display-name-labels 来实施，新开 PR → release/v0.5.5.4，
   合入后 close 那个只含文档的 WIP PR（或经 Allen 同意，换掉 WIP PR 的 head）。
@@ -189,7 +189,7 @@ e. dev-only C 类：不必改，最多顺手改成走 displayName 的数据。
 - **单元**：§6 全绿；`git grep -nw Squire -- gui/src ':!gui/src/dev-mode' ':!gui/src/features/org/dev' ':!gui/src/fixtures'` 只剩注释和 Q2 允许保留的 B 类文案。用 `-w` 而不是只搜 `'Squire'`：A2 的 `targetName="Squire"`、A4 的 aria-label 和 A5 的正文都不是单引号字面量；`-w` 也不会匹配 `SquireStep` 这类标识符。
 - **dev 预览**（不需要 daemon）：在 dev-mode 的首跑场景里，把 fixture 的 displayName 改成别的名字，看对话步骤中作者、log 和 composer 是否跟着变。
 - **真实环境**（属于 release 上的动作，不是 merge 前提）：
-  1. `hyprial agent rename` 一个 squire。
+  1. `mobe agent rename` 一个 squire。
   2. 刷新 GUI，确认首跑对话、Agent 列表和详情、provider 选择器、发送会话选择、只读历史、组织页 link 都显示新名字。
   3. 把 displayName 清空，确认这些地方都显示完整 id 形态 URI。
 

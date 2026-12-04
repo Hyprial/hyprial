@@ -33,13 +33,13 @@
 #   go1.27.1.darwin-arm64.tar.gz ee215d57e0ec269c60cc9ceca68e6bda321ba9ee5afe24f4b0988703c2d87d12
 # Do NOT derive a pin by hashing your own download.
 #
-# Env: GO_VERSION (default below), GO_ROOT_DIR (default /tmp/hyprial-go-$GITHUB_RUN_ID),
+# Env: GO_VERSION (default below), GO_ROOT_DIR (default /tmp/mobe-go-$GITHUB_RUN_ID),
 #      GO_DOWNLOAD_BASES (space-separated mirror bases, default the two
 #      official mirrors) and GO_ARCHIVE_SHA256 (override, for tests).
 set -euo pipefail
 
 GO_VERSION="${GO_VERSION:-1.26.8}"
-GO_ROOT_DIR="${GO_ROOT_DIR:-/tmp/hyprial-go-${GITHUB_RUN_ID:-local}}"
+GO_ROOT_DIR="${GO_ROOT_DIR:-/tmp/mobe-go-${GITHUB_RUN_ID:-local}}"
 
 sha256_of() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1

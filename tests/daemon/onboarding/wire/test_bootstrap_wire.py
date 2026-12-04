@@ -24,22 +24,22 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon import (
+from mobe import __version__
+from mobe.daemon import (
     BootstrapWireHost,
     DaemonOwnershipBusy,
     DaemonStateOwnershipFence,
 )
-from hyprial.identity import IdentityTransactionBusy, IdentityTransactionLock
-from hyprial.daemon.impl.application.onboarding.bootstrap import wire as wire_module
-from hyprial.kernel import (
+from mobe.identity import IdentityTransactionBusy, IdentityTransactionLock
+from mobe.daemon.impl.application.onboarding.bootstrap import wire as wire_module
+from mobe.kernel import (
     DaemonLaunchResult,
     DaemonRequestError,
     RequestPortError,
     daemon_request_once,
     ipc_errors,
 )
-from hyprial.kernel.impl.manysys.ipc import local_ipc_backend
+from mobe.kernel.impl.manysys.ipc import local_ipc_backend
 from tests.kernel.ipc.local_ipc.memory_backend import MemoryPipeBackend
 
 from wire_support import BUSY, ServedWire, assert_home_released

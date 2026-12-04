@@ -31,7 +31,7 @@ from typing import Iterable
 
 from pycrdt import Doc, merge_updates
 
-from hyprial.daemon.impl.orgfs.state import Batch
+from mobe.daemon.impl.orgfs.state import Batch
 
 
 STATE_MAGIC = b"ORGFSST3"

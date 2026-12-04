@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     AdapterInstanceRef,
     AuthorizedChatTarget,
     AudienceSnapshot,
@@ -65,7 +65,7 @@ def native_event(
     from_me: bool = False,
 ) -> dict[str, object]:
     return {
-        "schema": "hyprial.whatsapp.native-event/v1",
+        "schema": "mobe.whatsapp.native-event/v1",
         "accountJid": "15550001@s.whatsapp.net",
         "chatJid": "120363000000@g.us",
         "participantJid": "15550002@s.whatsapp.net",
