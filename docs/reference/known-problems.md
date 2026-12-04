@@ -290,7 +290,7 @@
 
 ## KP-018 受限 macOS 全量验证的基线失败与超时
 
-- 2026-12-04，[RD02](https://github.com/Hyprial/mobe/pull/159) 与前置基线 `57d0ce0f` 在 macOS 隔离目录分别运行 `uv run pytest tests/daemon/onboarding/first_login/test_first_login_wait.py`，结果均为 10 passed、3 failed。三项均在夹具 `leftovers()` 枚举 `/proc/self/fd` 时收到 `FileNotFoundError`。macOS 的这三项保留 FAIL，首次登录的文件描述符验收交给具备 procfs 的 Linux 环境。RD02 执行者负责关联该提交的 CI 结果。
+- 2026-12-04，RD02（PR #159） 与前置基线 `57d0ce0f` 在 macOS 隔离目录分别运行 `uv run pytest tests/daemon/onboarding/first_login/test_first_login_wait.py`，结果均为 10 passed、3 failed。三项均在夹具 `leftovers()` 枚举 `/proc/self/fd` 时收到 `FileNotFoundError`。macOS 的这三项保留 FAIL，首次登录的文件描述符验收交给具备 procfs 的 Linux 环境。RD02 执行者负责关联该提交的 CI 结果。
 - 同一轮在两侧复跑，`tests/tooling/ci/acquisition/test_ci_ensure_uv.py` 各 1 passed、6 failed，`tests/tooling/ci/uv_resilience/test_download_retries.py::test_uv_archive_download_is_retried_and_the_digest_check_is_not` 均为 FAIL。这些缓存、重试和摘要断言使用 Linux 归档，安装脚本在 Darwin 按平台拒绝该缓存路径。对应验收交给 Linux CI。
 - 现象：在冻结基线 `89de5d013fbcd28e0521ff25dd7589c5ae36703f` 与 Claude resume 候选上回放同一 78 个失败/错误 ID，基线 41 failed / 37 passed / 1 teardown error；修正本轮九项新增失败后的候选为 42 failed / 36 passed / 1 teardown error。额外的 Lark authorization cleanup 用例单独重复后两侧均报 `authorization worker cleanup is unconfirmed`。
 - 影响：候选完整运行在收集 18500 项后按时限中断，留下部分 66 failed / 18315 passed / 39 skipped / 7 xfailed / 2 xpassed / 14 errors；不是完整全量结论。共同失败还包含 Codex 子进程提前退出、ps 与 /var/tmp 权限拒绝、hosted preexec 失败、CLI org remove --device 快照漂移、membership removal 的 IPC 字符串常量、CI/build context 清单等。会话注册超时的顺序/负载原因未定。
