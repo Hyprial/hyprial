@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
-from mobe.core.domain.cells.runtime.cache import CACHE_FILENAME, IDENTITY_KEYS, NEW_SUFFIX
+from mobe.core.domain.cells.persistence.cache import CACHE_FILENAME, IDENTITY_KEYS, NEW_SUFFIX
 
 UNREADABLE: Literal["cache-unreadable"] = "cache-unreadable"
 MISMATCH: Literal["cache-identity-mismatch"] = "cache-identity-mismatch"

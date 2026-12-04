@@ -8,6 +8,7 @@ from mobe.core.domain.pac.routine.execution.source import SourceTask
 from tests.biz.routines.actors.test_routine_actor_registry import (
     Alarm, Clock, IdempotentPac, SCHEDULED, VALID, wait_for,
 )
+from tests.support.pac import load_authored_routine
 
 
 @pytest.mark.parametrize("resume_before_receipt", [False, True])
@@ -17,6 +18,7 @@ def test_pause_keeps_accepted_start_but_discards_queued_dispatch(tmp_path, resum
     pac.block_after_accept = True
     service = RoutineService(
         pac=pac, alarm=Alarm(), state_dir=tmp_path, clock_ms=lambda: clock.now_ms,
+        load_authored=load_authored_routine,
         source_query=lambda _: tasks,
     )
     try:
@@ -60,6 +62,7 @@ def test_paused_running_graph_reconciles_at_bounded_intervals_across_restart(tmp
     def open_service():
         return RoutineService(
             pac=pac, alarm=Alarm(), state_dir=tmp_path, clock_ms=lambda: clock.now_ms,
+            load_authored=load_authored_routine,
             event_sink=lambda event: ticks.append(event) if isinstance(event, RoutineTimerCompleted) else None,
         )
 

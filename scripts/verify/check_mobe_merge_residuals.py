@@ -94,6 +94,9 @@ OLD_EARLIER = _EARLIER + "-bridge"
 OLD_NAME = re.compile(
     "(?i)" + re.escape(_STEM) + "|" + re.escape(_EARLIER) + r"[-_ ]bridge"
 )
+_ORGANIZATION_SHARED_SECRET = re.compile(
+    rf"(?<!\w){re.escape(_STEM.upper())}_DEEPSEEK_API_KEY(?!\w)"
+)
 OLD_SPELLINGS: tuple[str, ...] = (
     OLD_PRODUCT,
     OLD_PRODUCT.capitalize(),
@@ -341,6 +344,12 @@ def _base_allowlist(base_ref: str) -> dict | None:
     return base if mapping is None else _relocated_base_allowlist(base, mapping)
 
 
+def is_organization_shared_secret_at(text: str, start: int) -> bool:
+    """Recognize the GitHub organization's shared secret as a complete identifier."""
+
+    return _ORGANIZATION_SHARED_SECRET.match(text, start) is not None
+
+
 def scan(
     tree: str | None, allowlist: dict
 ) -> tuple[list[Finding], dict[str, object]]:
@@ -395,6 +404,8 @@ def scan(
                             "in a released section the allowlist does not record",
                         )
                     )
+                continue
+            if not exempt and is_organization_shared_secret_at(text, match.start()):
                 continue
             key = (relative, spelling)
             seen[key] += 1

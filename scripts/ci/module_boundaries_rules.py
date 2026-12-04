@@ -68,7 +68,7 @@ NEW_SUBMODULES = {
         "matrix", "qq", "registry", "slack", "telegram", "wecom", "weixin", "whatsapp", "worker",
     ),
     "edge.adapters.provider": ("magpie", "provider_auth", "provider_key_management", "provider_keys"),
-    "edge.adapters.storage": ("replicated_spaces", "user_delivery"),
+    "edge.adapters.storage": ("bundle_stream", "replicated_spaces", "user_delivery"),
     "edge.adapters.transport": ("network", "transport", "user_delivery"),
 }
 CLOSED_OWNERS = frozenset({
@@ -85,8 +85,11 @@ CLIENT_ROOTS = ("mobe.cli", "mobe.gui")
 DECLARED_CORE_FACES = frozenset({
     *(f"mobe.core.domain.cells.{name}" for name in ("model", "permissions", "codec", "ports")),
     "mobe.core.engine.port",
+    "mobe.core.edge.adapters.storage.bundle_stream.interface",
     "mobe.core.edge.api.http_contract",
     "mobe.core.edge.api.request_http",
+    "mobe.core.edge.services.orgfs_web.web",
+    "mobe.core.edge.services.orgfs_web.webserver.interface",
 })
 OUTER_ENTRIES = ("mobe.gui_build_hook", "mobe")
 

@@ -1,0 +1,98 @@
+# mobe 0.5.5.5 发布阶段记录
+
+## 开工 · 2026-12-05
+
+开发基线为 `dev@c2af5a98a226529bdfafb184cce8ca4c98dc31ea`。候选 SHA 待各实现合入后锁定。开工时 GitHub 的 `stable` 和 `nightly` 均指向 `7f72c08f50b2bf2b0b0973a8c95b652d263d1978`，查询未返回 `v0.5.5.5`。负责人接受本版本候选 CI 红，失败项目和运行链接随候选记录。五平台构建、摘要、公开来源校验、轨道约束和 PyPI 审批按原门禁执行。
+
+| 阶段 | 分支或入口 | 交付与验收 | 开工状态 |
+|---|---|---|---|
+| 版本与设计 | #151、#217、`feat/0555-version` | 关闭 O4/Q3，注册 bot 规则，记录破坏性改名和全新安装步骤 | 准备 |
+| wheel 与安装器 | `fix/0555-wheel-assets` | stable 无本地版本段，其他轨道保留 SHA 戳；Actions 产物直接进入附件与 R2 | 已分派 |
+| 五平台原生构建 | `ci/0555-wheel-matrix` | 各自的原生宿主、两种 manylinux2014、实测原生载荷和五份摘要 | 已分派 |
+| tag 与安装脚本 | `ci/0555-release-entry` | 静态门、受保护 tag、单 writer、派发回读，R2 安装脚本漂移检查 | 准备 |
+| PyPI 与升级 | `ci/0555-pypi-publish`、`fix/0555-pypi-upgrade` | stable Release 下载校验、OIDC 环境审批、手动与自动升级提示 | 客户端已分派 |
+| 首发与公网验收 | `v0.5.5.5` | 记录候选 CI、run ID、三方五份文件摘要、公网实装结果 | NOT_RUN |
+
+推送版本 tag 前先完成固定 SHA 的五平台演练；PyPI 的 Release 下载演练在 stable 附件就位后执行。任何部分失败都记录到对应阶段。公共安装测试使用独立 home 和工具环境。
+
+依据：交接 PR #217、设计 PR #151、[静态发布规则](release-rules.md)。
+
+### 开工基线实测
+
+- `check_structural_limits.py` 和 `check_module_boundaries.py` 均退出 0。模块门报告 PASS，含原有诊断。
+- `scripts/verify/check_mobe_merge_residuals.py --base-ref origin/dev` 退出 1，四处命中同一既有组织 Secret 名（架构审查 workflow、指南、脚本和测试）。需按 PR 要求恢复门禁后合入；各工作包记录其相对基线的变化。
+- 本次使用本机会话的三个 worker，在独立 worktree 开发；本机会话没有绑定 PAC。Git SSH 可读取仓库，GitHub CLI 待本机登录。
+
+### 开发与初审 · 2026-12-05
+
+| 项目 | 检查过的提交 | 实测 |
+|---|---|---|
+| 设计、版本 | #151 `d1672f91`、版本分支 `d0eda579` | #151 的两处合并冲突已解决，原 PR 已更新；版本与 CHANGELOG 焦点测试 37 PASS。 |
+| 构建与附件 | `eb3103af` | D1 焦点测试 7 FAIL 后修复，扩展运行 267 PASS、2 个 Windows 运行用例在 macOS 上 skip。两处结构门 PASS。 |
+| 五平台工作流 | `41441fa2` | 来源与工作流用例先有 13 FAIL，修复后焦点测试 41 PASS；actionlint PASS，CI scope/plan 172 PASS。Actions 五宿主 NOT_RUN。 |
+| tag 与安装器 | `020d635a`、重试修复 `74d7ff9f` | 首次候选测试 1 FAIL；实现后 tag/安装器/CI 策略共 126 PASS。Git 实仓重试与倒退保护 2 PASS。 |
+| PyPI | `fc29ecff` | 摘要用例先因缺实现失败，随后 PyPI、构建来源策略与权限焦点测试 90 PASS。匿名读取改用发行端已验证的 HTTP 请求头。真实上传 NOT_RUN。 |
+| 客户端 D3 | `f8f09a53` | 定向测试 7 FAIL 后 9 PASS，Ruff PASS。uv 对按索引安装与直接 wheel 路径安装留下的不同来源记录已实际验证。全量和 E2E 正在执行。 |
+| 本地原生预演 | `a2ee1600321c614f241e530e10ead6f594c9c335` | 临时整合分支已开始 macOS arm64 原生构建；此 SHA 仅供预演。 |
+
+GitHub 读回确认 #151 仍为 Draft，尚未合入；stable Release 当前可更新。tag 与分发写入、正式候选 SHA、线上 run ID 和公网安装证据仍待产生。独立整改分支 `fix/organization-review-secret` 正在修复四处上游残留，保留现有组织凭据的查找方式与事件限制。
+
+### 本地 arm64 实装 · 2026-12-05
+
+`a2ee1600321c614f241e530e10ead6f594c9c335` 是本机合并预演提交。Go 1.27.1、Rust 1.93.1 和 CPython 3.12 在 Darwin arm64 上实际构建并安装。首次构建因宿主无法加载 Rust 的 proc-macro 失败（E0463）；切换 linker 的一次尝试也失败。保留 macOS 宿主构建依赖的调试信息后成功；对应工作流修订为 `08248fa366726b5c116ff2f0af41ca93ad754ac2`。
+
+| 本机预演产物 | 字节 | SHA-256 |
+|---|---:|---|
+| `mobe-0.5.5.5-cp312-abi3-macosx_13_0_arm64.whl` | 26,726,438 | `6e1a0cb355f51fcf6ec3b891310e1b26d8749f1f490576a6455602c2f8eefa59` |
+
+读回内置 sourceCommit 等于预演提交，sourceRemote 匹配公开仓库。独立工具环境执行 `mobe version --json` 得到完整 packageVersion `0.5.5.5`，原生 actor ABI 为 1。用本地 simple index 按包名安装同一 wheel，确认无 direct_url.json，执行 `mobe daemon upgrade --json` 得到 `ok=true, skipped=true, upgraded=false, skipReason="uv tool upgrade mobe"`。此行摘要归本机预演；正式五行摘要由受保护 dev 候选的 Actions run 另行填写。
+
+前置分支 `fix/organization-review-secret@35c81866` 对基线组织 Secret 查找做了兼容修复。4 处残留归零，13 项焦点测试与 172 项 CI 路由测试通过，结构和模块门通过。客户端 D3 扩展回归 253 PASS；初次缺失原生扩展造成的 16 项失败/错误在准备真实引擎后消除。
+
+### 合入预演与线上基线 · 2026-12-05
+
+从更新后的 `origin/dev@c8c0079be7f86539c15c102f8c344cf8470f7377` 建独立工作树，按下表顺序逐项合并。每一行都在该行实际合并树上运行了结构、模块边界和 `--base-ref origin/dev` 残留门。表内提交属于本地合入预演，正式 PR 更新 head 后需读取对应的线上检查。
+
+| 工作包 | 已推送分支 head | 本地累积合并 SHA | 三门 |
+|---|---|---|---|
+| 上游组织凭据名称修复 | `35c81866` | `6f764d73` | PASS |
+| #151 D1–D3 与 O4 | `d1672f91` | `eeab384d` | PASS |
+| 版本、迁移、两份 ruleset | `7ab10a2c` | `b6f61f5b` | PASS |
+| D1 构建、附件与重试 | `32c0cc07` | `f965982c` | PASS |
+| 五平台 wheel 矩阵 | `08248fa3` | `5be5cfcf` | PASS |
+| tag 和 R2 安装脚本 | `072ea709` | `6f73a6d1` | PASS |
+| D3 手动及自动升级 | `f8f09a53` | `39b3baf4` | PASS |
+| PyPI 正式入口与公网实装 | `352c20dd` | `035a7fde` | PASS |
+| 阶段记录与指南初稿 | `164285f0`、`f4fc0d45` | `5f3131d6`、`d13ae2ec` | 均 PASS |
+
+另一独立集成树 `29b0380b2fb2d374c929605c8873dbb9a4d66d4a` 的残留扫描覆盖 7,849 个文件，残留 0、失败 0。相同功能组合的较早预演中，分发与 CI 回归 640 PASS、2 项 Windows 用例在 macOS 上 skip。在更新后的 dev 上复测 358 PASS、2 skip，工作流策略 141 PASS。D3 的 E2E-005 在隔离工具目录完成安装、升级和卸载，结果 PASS。使用本地 simple index 还实测了定时升级入口；从开发机回环地址走 `install.sh` 安装同一 macOS arm64 wheel，安装器校验摘要并写出回执。
+
+匿名检查 `publish_installers.py --check` 退出 1，报告生产 R2 的 `install.sh` 与源码不一致。待安装脚本正式同步后重跑留证。公开 Git 与 PyPI 均未找到 0.5.5.5。本地 Git SSH 能推送开发分支，GitHub API 写权限等待本机登录。#151 已推送更新，仍为 Draft，#217 保留原 WIP。正式候选 SHA、四个 Actions 演练、PyPI 环境审批、五平台公网实装及三方五行摘要均待执行。
+
+### 四工作流演练顺序与补测 · 2026-12-05
+
+PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 `target=candidate`、版本 tag、完整 SHA 和五平台 wheel 演练 run ID 派发 PyPI 的只读演练，五种宿主各装一份。该入口收到 `dry_run=false` 会失败。正式 stable 附件与 R2 就位后，另以 `target=release,dry_run=true` 重验实际公开文件，随后才派发受环境审批的上传。完整命令见[发布规则](release-rules.md)。
+
+候选路径新增测试 5 项先红后绿。公网比对用例覆盖五种文件、三个下载来源和任一来源字节不同，实装流程同时验证手动升级与定时升级。公网冒烟定向用例初测 1 FAIL、5 PASS，修复后 6 PASS。最终 PyPI 分支 153 项焦点测试及三项门禁 PASS。最新组合 `9a69a290073a2b3a8385ba29d9878400e2b5a408` 三门 PASS，残留扫描 7,851 个文件、零残留，分发与工作流策略 176 PASS；指南与文档分类另测 63 PASS。
+
+公开记录中，开发基线 `c8c0079b` 的 dev gate（run `47395034647`） 和 Windows smoke（run `47395034729`） 均成功。这两次运行早于本次功能合入，正式发布候选的 CI 状态待其 SHA 确定后采集。
+
+### D3 全量发现与修复 · 2026-12-05
+
+在 Darwin arm64 对 `f8f09a530f16ce08fda62c912d9d311889527258` 收集 33,625 个用例。首轮全量运行中，四个 pytest worker 分别达到本机每进程 4,096 线程上限。在采样确认四者均等待 Tokio runtime 后终止这四个隔离子进程，xdist 记录 worker crash，随后 scheduler 以 INTERNALERROR 退出。该次运行结果为 28,493 passed、217 failed、35 errors、39 skipped、1 xfailed 和 1 xpassed，JUnit 与收集清单逐项对照后有 4,848 项未被首轮覆盖。
+
+独立短路径对照揭示了真实代码回归。升级 post-install 检查和导入边界的 21 项在未改基线 `c2af5a98` 全过、D3 初版全败；另两项 daemon request 架构门也出现相同差异。修复将按索引安装的判断移入既有升级调用路径，旧夹具使用真实的 Installation，保留导入边界和定时调用。修订 `5ef172f65843dc07b0e2a1a68a01dc90f5257548` 已推送。首批 21 项加 6 项升级入口复测共 27 PASS，两项架构门独立复测 2 PASS，仓库 Ruff PASS。
+
+修复头正用短私有测试目录和独立进程分批执行全量，结果将补录。完整集成树已更新至 `129e5ce3e91605aa5bb6f13a25cb3270f5c36ae1`。本节结果均来自开发工作树。
+
+修复头扩展验证为 527 PASS，E2E-005 在同一头重新实装、升级、卸载成功。集成树 `129e5ce3e91605aa5bb6f13a25cb3270f5c36ae1` 三门 PASS，且重新构建了下列本机 wheel。其 sourceCommit 精确匹配，sourceRemote 为公网仓库，原生 ABI 为 1；隔离索引按包名安装后无 `direct_url.json`、无安装回执，手动与定时入口均返回 `uv tool upgrade mobe`；发行验收脚本的直接 wheel 实装也通过。
+
+| 修复后本机预演产物 | 字节 | SHA-256 |
+|---|---:|---|
+| `mobe-0.5.5.5-cp312-abi3-macosx_13_0_arm64.whl` | 26,729,417 | `d5185c79f4af4767af4b8db52bfd6f20585f9c08849764a8742d4ccd8793f5ae` |
+
+### 设计 PR 的线上检查 · 2026-12-05
+
+#151 的 `d1672f91` 已完成 CI。PR 格式 run `47392708669` 成功，gate run `47392708711` 失败。失败项包括 static job 的旧产品名检查、pytest 分片 1/2/4 和聚合 gate。更新前置分支至 `8112e0939ac222142aea345aa74401be62d1c0f2`，将其与最新 dev 合入 #151，所得 head 为 `f7cf1c4fa631c3d261567443be5f56e01fad970b`。两个提交各自通过三门，前置修复 13 项回归 PASS，设计与文档 63 项 PASS。新 head 的 gate 和 PR 格式 run ID 为 `47402973208` 和 `47402973213`。可在仓库中执行 `gh run view <ID>` 回读状态。
+
+本机 actionlint 1.7.12 对新版 GitHub concurrency 的 `queue` 键报未知字段；仅忽略此条诊断后工作流 lint 通过。正式 workflow 语法与五台托管宿主仍由 Actions 演练确认。

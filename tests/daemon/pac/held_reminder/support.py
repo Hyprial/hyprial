@@ -10,6 +10,7 @@ import yaml
 
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 USER = "user:test"
 AGENT = "agent:test:machine:worker"
@@ -55,6 +56,7 @@ def service(tmp_path, sender: Sender, clock: Clock) -> GraphWorkflowService:
         sender=sender,
         clock_ms=clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
 
 

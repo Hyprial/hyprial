@@ -15,6 +15,7 @@ from tests.daemon.pac.expansion.engine.test_transactions import _prepared_parent
 from tests.support.pac.migrations import strip_held_v20, strip_tick_v19
 
 from .support import USER, Sender, build_scale, measured_tick
+from tests.support.pac import load_authored_workflow
 
 
 def _facts(db):
@@ -140,7 +141,7 @@ def test_child_close_reawakens_its_previously_stable_parent(tmp_path):
     finally:
         store.close()
     service = GraphWorkflowService(state_dir=state, owner='test', machine='machine',
-                                   sender=Sender(), start_thread=False)
+                                   sender=Sender(), start_thread=False, load_authored=load_authored_workflow)
     try:
         for at in (300, 301, 302):
             service._tick(at)
@@ -179,7 +180,7 @@ def test_delivery_audit_alone_is_not_a_projection_input(tmp_path, monkeypatch):
 @pytest.mark.parametrize('kind', ['actor_lost', 'actor_unowned', 'launch_failed'])
 def test_actor_lost_journal_reawakens_an_idle_workflow(tmp_path, kind):
     service = GraphWorkflowService(state_dir=tmp_path / 'lost', owner='tick-test', machine='machine',
-                                   sender=Sender(), clock_ms=lambda: 1000, start_thread=False)
+                                   sender=Sender(), clock_ms=lambda: 1000, start_thread=False, load_authored=load_authored_workflow)
     try:
         graph = service.start(yaml_text='version: 2\nname: lost\nnodes:\n  - id: work\n    task: work\n',
                               sender=USER, operation_key='lost')['graphId']
