@@ -186,7 +186,7 @@ def test_workflow_legacy_cli_checks_own_source_before_spawn(monkeypatch, tmp_pat
     monkeypatch.setattr(_cli_get_services(), "_create_agent_for_start", lambda **kw: {
         "agent": {"capabilities": {"creationOrigin": "managed-launch"}}})
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, *a, **kw: (
-        {"operationId": a[0]["operationId"], "projection": {"mode": "legacy", "agentHome": str(home)}}
+        {"projection": {"mode": "legacy", "agentHome": str(home)}}
         if method == "agent.runtime-launch.acquire"
         else {"daemon": {"nodeId": "node", "owner": "owner"}}))
     spawned = []
