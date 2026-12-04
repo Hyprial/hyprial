@@ -492,11 +492,10 @@ def test_roster_surfaces_member_table_read_failure(
     assert isinstance(raised.value.__cause__, OrgFsError)
     assert raised.value.__cause__.code == "unavailable"
 
-    listing = ipc_org_list(app, {})
-    row = next(row for row in listing["orgs"] if row["spaceId"] == space_id)
-    assert (row["role"], row["state"], listing["leftOrgs"]) == (
-        "owner" if side == "owner" else None, "active", [],
-    )
+    with pytest.raises(DaemonRequestError) as listing_error:
+        ipc_org_list(app, {})
+    assert listing_error.value.code == "unavailable"
+    assert listing_error.value.data == {"spaceId": space_id}
 
 
 def test_roster_device_normalization_preserves_empty_list() -> None:
