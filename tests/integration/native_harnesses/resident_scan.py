@@ -2,7 +2,7 @@
 
 The frozen ledger keeps pre-relocation identities. This module owns the single
 live projection used by every current-path consumer: ``live_path`` translates a
-frozen identity with ``scripts/rename/core_layout.json`` plus three exact file
+frozen identity with ``scripts/rename/core_layout.json`` plus exact file
 overrides verified against the live tree, and ``live_origins`` classifies both
 the frozen identity and the projected current path to the same original
 attribution, so the frozen union, parts and historical rows stay byte-identical.
@@ -238,6 +238,8 @@ _FILE_OVERRIDES = {
     "daemon/impl/alias_resolver.py": "core/app/identity/impl/alias_resolver.py",
     "daemon/impl/desired_state_io.py": "core/app/state_persistence/impl/desired_state_io.py",
     "daemon/impl/forwarding_config.py": "core/app/configuration/impl/forwarding_config.py",
+    "daemon/impl/cells/runtime/cache.py": "core/domain/cells/persistence/cache.py",
+    "daemon/impl/cells/runtime/cache_identity.py": "core/domain/cells/persistence/cache_identity.py",
 }
 _LEGACY_OVERRIDES = {new: old for old, new in _FILE_OVERRIDES.items()}
 
