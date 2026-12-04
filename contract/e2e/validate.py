@@ -36,6 +36,7 @@ REQUIRED_IDS = {
     "E2E-030",
     "E2E-031",
     "E2E-032",
+    "E2E-033",
 }
 
 
@@ -47,7 +48,7 @@ def main() -> int:
     ids = {scenario.get("id") for scenario in scenarios if isinstance(scenario, dict)}
     if ids != REQUIRED_IDS:
         raise AssertionError(
-            "scenario IDs must be exactly E2E-001 through E2E-013, E2E-015 through E2E-018, E2E-020, E2E-021, and E2E-024 through E2E-032 (E2E-023 is reserved for the routine-binding scenario); "
+            "scenario IDs must match the registered release set; "
             f"missing {sorted(REQUIRED_IDS - ids)}; "
             f"unexpected {sorted(ids - REQUIRED_IDS)}"
         )

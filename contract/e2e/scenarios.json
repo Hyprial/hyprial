@@ -776,6 +776,50 @@
         "contract/e2e/_gui_browser/**",
         "contract/e2e/_org_switch/**"
       ]
+    },
+    {
+      "id": "E2E-033",
+      "title": "service grants, credentials, renewal, revocation, and restart over real sidecars",
+      "document": "33-service-grant.md",
+      "runner": "run-service-grant.py",
+      "executable": true,
+      "real_environment_required": true,
+      "assertions": [
+        "three distinct committed staging users and devices share a real OrgFS org and publish device encryption public-key pairs",
+        "an ungranted exposure denies Bob and Carol before the real TCP echo backend",
+        "Bob sees the exact effective grant and its guide before connecting, with no live mapping and keyStored and entryId identifying the matching KEY",
+        "the PROXY v2 observed peer key equals Bob's persisted roster clientPublicByServer value for Alice",
+        "renewal preserves the grant ID, entry ID and established mapping while updating the KEY value",
+        "revocation closes held and fresh connections and withdraws Bob's provider and service with event evidence",
+        "members grants admit and then deny Carol through her manual protected service route",
+        "unexpose revokes every grant for the port and restarting only Bob preserves the received entry and provider records",
+        "bounded phases record PASS, FAIL, or BLOCKED with structured diagnostics and verified daemon teardown"
+      ],
+      "covers": [
+        "src/mobe/daemon/impl/service_grants/**",
+        "src/mobe/daemon/impl/service_connect/**",
+        "src/mobe/daemon/impl/org/network/**",
+        "src/mobe/daemon/impl/application/onboarding/lifecycle/recovery.py",
+        "src/mobe/daemon/impl/configuration/network_profile.py",
+        "src/mobe/daemon/impl/forwarding/**",
+        "src/mobe/daemon/impl/user_key/**",
+        "src/mobe/identity/impl/onboarding/**",
+        "src/mobe/identity/impl/user_key/**",
+        "src/mobe/identity/impl/agents/runtime/secrets.py",
+        "src/mobe/shell/impl/cli/commands/service/**",
+        "sidecar/mobe-tailcat/internal/membership/**",
+        "sidecar/mobe-tailcat/internal/engine/services.go",
+        "contract/e2e/_service_grant_*.py",
+        "contract/e2e/run-tailcat-org-invite-join.py",
+        "contract/e2e/_daemon_runner.py",
+        "contract/e2e/_runner_shared/artifacts.py",
+        "contract/e2e/_tailcat_isolation.py",
+        "src/mobe/daemon/impl/org/membership/invites/**",
+        "src/mobe/shell/impl/cli/commands/login/**",
+        "src/mobe/shell/impl/cli/commands/org/member/**",
+        "sidecar/mobe-tailcat/internal/labrelay/**",
+        "tests/tooling/ci/runner/test_service_grant_e2e.py"
+      ]
     }
   ],
   "coverage_schema": "mobe-e2e-coverage/v1"
