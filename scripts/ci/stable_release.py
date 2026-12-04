@@ -29,7 +29,7 @@ def verify_manifest(manifest: Path, wheels: list[Path]) -> None:
 
 
 def resolve(tag: str) -> str:
-    if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+){2,3}", tag):
+    if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+){2,}", tag):
         raise ValueError("expected a stable release tag")
     tracks = Tracks()
     sha = tracks.tag(tag)[1]
