@@ -156,3 +156,42 @@ def test_a_claimed_run_with_the_device_not_ready_never_completes_initialize(open
 
     assert completed == []
     assert [r.state for r in _receipts(running, "initialize")] == ["promoting"]
+
+
+@pytest.mark.parametrize("until", ["authenticated", "serving"])
+def test_committed_login_has_a_zero_member_cell_before_device_readiness(open_driven, until):
+    from dataclasses import replace
+    import json
+
+    from mobe.core.domain.cells.runtime import CACHE_FILENAME, read_cached_cell
+    from mobe.kernel import subject_cell_id
+    from tests.daemon.onboarding.wire.wire_support import ControlledIdentity, ISSUER
+
+    uid = "12345678-1234-4321-8123-123456789abc"
+
+    class BoundIdentity(ControlledIdentity):
+        def poll_public(self, operation_id):
+            state = super().poll_public(operation_id)
+            path = self.home / "settings.json"
+            record = json.loads(path.read_text())
+            record.update(userId=uid, homeAccount={"issuer": ISSUER, "userId": uid, "owner": OWNER})
+            path.write_text(json.dumps(record))
+            return replace(state, user_id=uid)
+
+    running = open_driven(identity=BoundIdentity(), provisioner=FailingDevice())
+    runtime = running.host.dispatcher.runtime
+    operation = ask(running, "auth.login.begin", {
+        "intent": "login", "operationKey": "opkey-uc05-first", "until": until,
+    })
+    if until == "authenticated":
+        result = ask(running, "auth.operation.get", {"operationId": operation["operationId"]})
+        assert result["operation"]["state"] == "authenticated"
+    else:
+        assert running.wait() == "promote"
+        assert running.host.dispatcher.first_login.latest().completion()["device"]["ready"] is False
+    cell_id = subject_cell_id("user", "u." + uid)
+    cell = read_cached_cell(runtime.state_dir / CACHE_FILENAME, cell_id)
+    assert cell is not None and cell.cell_id == cell_id
+    assert cell.kind == "user" and cell.members == ()
+    assert cell.authority == "user:u." + uid
+    assert cell.params == {"user.issuer": ISSUER}
