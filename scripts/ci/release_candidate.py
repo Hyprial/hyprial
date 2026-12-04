@@ -11,7 +11,7 @@ from release_tracks import TrackError, Tracks
 
 
 def prepare(tag: str, sha: str, *, create: bool, notes: Path | None, resume: bool = False) -> None:
-    if not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2,3}", tag):
+    if not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2,}", tag):
         raise TrackError("expected v followed by a stable release version")
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise TrackError("expected the complete candidate commit SHA")

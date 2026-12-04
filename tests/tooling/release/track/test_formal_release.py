@@ -37,3 +37,8 @@ def test_static_checks_read_candidate_objects(repo):
     assert run(repo, "release_candidate.py", "v1.2.3", sha[:7]).returncode != 0
     repo[1]("push", "--force", "origin", f"{repo[2][2]}:refs/heads/dev")
     assert run(repo, "release_candidate.py", "v1.2.3", sha).returncode != 0
+
+def test_release_tag_accepts_existing_five_component_version_format(repo):
+    sha = candidate(repo, version="0.5.5.3.5")
+    checked = run(repo, "release_candidate.py", "v0.5.5.3.5", sha)
+    assert checked.returncode == 0, checked.stderr
