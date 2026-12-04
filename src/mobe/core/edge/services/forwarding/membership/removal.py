@@ -148,16 +148,10 @@ class RemovalJournal:
         if missing:
             raise ForwardingSidecarError(
                 f'Device IDs are not active devices of {owner}: {missing}', code='DEVICE_NOT_FOUND')
-        self._remaining(table, owner, selected)
         return selected
 
     def _remaining(self, table, owner, selected):
-        remaining = sorted(set(self._targets(table, owner, None)) - set(selected))
-        if not remaining:
-            raise ForwardingSidecarError(
-                'Cannot remove the last active device with deviceIds; omit the device selection '
-                'to remove the user and their memberships.', code='LAST_DEVICE_REFUSED')
-        return remaining
+        return sorted(set(self._targets(table, owner, None)) - set(selected))
 
     def _same_targets(self, operation, table, only_device):
         return (operation['authorityDeviceId'] == table['authorityDeviceId']
