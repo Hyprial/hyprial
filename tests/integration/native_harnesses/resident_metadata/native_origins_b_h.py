@@ -332,4 +332,11 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/harnesses/agent_sdk/authority_model.py": ("resident", ("new-module: stdlib-only launch policy digest the isolated worker exec-loads (cell model I6-5a)",)),
     "daemon/impl/harnesses/model_routes/connection.py": ("resident", ("new-module: local model binding runtime admission",)),
     "daemon/impl/harnesses/model_routes/errors.py": ("resident", ("new-module: local model binding runtime admission",)),
+    "core/edge/adapters/provider/magpie/__init__.py": ("binding", ("new-module: Magpie provider adapter public face (fc85db7a16, #165)",)),
+    "core/edge/adapters/provider/magpie/admin.py": ("resident", ("new-module: Magpie provider adapter management (fc85db7a16, #165)",)),
+    "core/edge/adapters/provider/magpie/gateway.py": ("resident", ("new-module: Magpie provider adapter gateway client (fc85db7a16, #165)",)),
+    "core/edge/adapters/provider/magpie/interface.py": ("binding", ("new-module: Magpie construction interface (b153c3d651, #165)",)),
+    "core/edge/adapters/provider/magpie/service.py": ("resident", ("new-module: Magpie provider adapter service (fc85db7a16, #165)",)),
+    "core/runtime/ports/__init__.py": ("binding", ("new-module: model provider runtime port public face (fc85db7a16)",)),
+    "core/runtime/ports/interface.py": ("resident", ("new-module: model provider runtime port protocol (fc85db7a16)",)),
 }
