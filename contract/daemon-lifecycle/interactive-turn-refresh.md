@@ -12,7 +12,13 @@ lifecycle runner): 12 open-set/producer-fence cases and 4 contact-gap acknowledg
 Owner-path regressions, including real application reconstruction, are in
 `tests/daemon/harnesses/carrier/turns/test_fence_resets.py`.
 
-## Declaration
+## Daemon-managed Claude members
+
+Each managed member sends `agent.member.carrier.hello` through the private local relay for its launch. The relay checks the connecting process's parent against the terminal process and its birth identity, and checks the current launch binding before accepting a report. The handshake carries `actor`, `member`, `sessionRef`, `producerEpoch`, build and protocol versions, and capabilities. Its response supplies `daemonEpoch`, `ready`, and `refreshRequired`.
+
+`agent.member.turn.started`, `agent.member.turn.ended`, and `agent.member.turn.refresh` use that confirmed epoch. A surviving carrier repeats the handshake after daemon replacement and publishes its current `openRuns` with its next sequence. Repeated sequences return `stale_sequence`. A superseded producer cannot change the member's ledger. The four declarations are IPC-only, and their closed schemas exclude `channelLeaseToken`. The generated schemas are in `contract/daemon-request/openapi.json`.
+
+## Legacy session declaration
 
 The method is declared once as a `MethodSpec` and bound to its handler in
 `src/mobe/core/edge/api/request_catalog/session.py`. The registry validates the

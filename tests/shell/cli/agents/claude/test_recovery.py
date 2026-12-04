@@ -6,6 +6,7 @@ import json
 import signal
 from pathlib import Path
 from typing import Any
+from .support import run_legacy_launcher
 import pytest
 from typer.testing import CliRunner
 
@@ -45,10 +46,7 @@ def test_start_claude_interactive_fails_if_channel_never_registers(
     )
     monkeypatch.setattr(_cli_subprocess, "Popen", Process)
 
-    result = CliRunner().invoke(
-        _cli_root_app,
-        ["agent", "start", "claude", "--name", "worker", "--cwd", str(tmp_path), "--json"],
-    )
+    result = run_legacy_launcher("worker", tmp_path)
 
     assert result.exit_code == 1
     assert json.loads(result.stdout)["code"] == "CHANNEL_REGISTRATION_FAILED"
@@ -70,10 +68,7 @@ def test_start_claude_interactive_preserves_spawn_failure(
 
     monkeypatch.setattr(_cli_subprocess, "Popen", missing)
 
-    result = CliRunner().invoke(
-        _cli_root_app,
-        ["agent", "start", "claude", "--name", "worker", "--cwd", str(tmp_path), "--json"],
-    )
+    result = run_legacy_launcher("worker", tmp_path)
 
     assert result.exit_code == 1
     assert json.loads(result.stdout)["error"] == "claude executable missing"
@@ -140,24 +135,7 @@ def test_start_claude_interactive_resume_reuses_target_session(
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
     monkeypatch.setattr(_cli_subprocess, "Popen", Process)
 
-    result = CliRunner().invoke(
-        _cli_root_app,
-        [
-            "agent",
-            "start",
-            "claude",
-            "--name",
-            "worker-node",
-            "--cwd",
-            str(tmp_path),
-            "--resume",
-            resume_id,
-            "--json",
-            "--",
-            "--model",
-            "sonnet",
-        ],
-    )
+    result = run_legacy_launcher("worker-node", tmp_path, resume=resume_id, runtime_args=("--model", "sonnet",))
 
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
@@ -188,21 +166,7 @@ def test_start_claude_missing_resume_does_not_write_agent(
 
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    result = CliRunner().invoke(
-        _cli_root_app,
-        [
-            "agent",
-            "start",
-            "claude",
-            "--name",
-            "worker-node",
-            "--cwd",
-            str(tmp_path),
-            "--resume",
-            "missing-native-session",
-            "--json",
-        ],
-    )
+    result = run_legacy_launcher("worker-node", tmp_path, resume="missing-native-session")
 
     assert result.exit_code == 1
     assert json.loads(result.stdout)["code"] == "RESUME_SESSION_NOT_FOUND"
@@ -339,10 +303,7 @@ def test_start_claude_interactive_leaves_sigint_to_the_tui(
     monkeypatch.setattr(_cli_subprocess, "Popen", Process)
 
     previous = signal.getsignal(signal.SIGINT)
-    result = CliRunner().invoke(
-        _cli_root_app,
-        ["agent", "start", "claude", "--name", "worker", "--cwd", str(tmp_path), "--json"],
-    )
+    result = run_legacy_launcher("worker", tmp_path)
 
     assert result.exit_code == 0, result.output
     assert observed["sigint_during_tui"] == signal.SIG_IGN

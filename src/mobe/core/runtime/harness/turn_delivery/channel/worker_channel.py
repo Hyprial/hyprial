@@ -36,6 +36,7 @@ class WorkerAuthorityPolicy:
 
     launch_options: Mapping[str, object]
     version: int
+    digest: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.launch_options, Mapping):

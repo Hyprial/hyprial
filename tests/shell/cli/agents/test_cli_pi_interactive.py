@@ -13,7 +13,6 @@ not interrupting work, reply round-trip) are layers 2/3 and run manually.
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -195,12 +194,19 @@ def test_start_pi_interactive_golden(launch_rig: dict[str, Any], tmp_path: Path)
     }
 
 
+def isolated_pi_command(tmp_path: Path) -> str:
+    package = tmp_path / "pi-sdk"
+    package.mkdir()
+    (package / "package.json").write_text(json.dumps({"name": "@earendil-works/pi-coding-agent"}))
+    command = package / "pi"
+    command.touch(mode=0o700)
+    return str(command)
+
+
 def test_start_pi_p2_uses_controlled_sdk_tui_and_runtime_profile(
     launch_rig: dict[str, Any], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    pi = shutil.which("pi")
-    if pi is None:
-        pytest.skip("pi not installed")
+    pi = isolated_pi_command(tmp_path)
     repository = tmp_path / "repo"
     repository.mkdir()
     (repository / ".git").mkdir()
@@ -286,9 +292,7 @@ def test_start_pi_p2_refuses_when_no_provider_secret_is_granted(
     refuse instead of running without a credential.
     """
 
-    pi = shutil.which("pi")
-    if pi is None:
-        pytest.skip("pi not installed")
+    pi = isolated_pi_command(tmp_path)
     # An operator key exists; it must not be used for this P2 agent.
     operator_home = tmp_path / "operator-home"
     (operator_home / ".pi" / "agent").mkdir(parents=True)
@@ -370,9 +374,7 @@ def test_start_pi_p2_refuses_when_no_provider_secret_is_granted(
 def test_start_pi_p2_resume_requires_existing_native_session(
     launch_rig: dict[str, Any], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    pi = shutil.which("pi")
-    if pi is None:
-        pytest.skip("pi not installed")
+    pi = isolated_pi_command(tmp_path)
     repository = tmp_path / "repo"
     repository.mkdir()
     (repository / ".git").mkdir()
@@ -696,33 +698,16 @@ def test_pi_session_id_translation_is_deterministic_and_lossless() -> None:
     assert _pi_session_id is pi_session_id
 
 
-def test_start_claude_interactive_still_routes_to_the_channel_launcher(
-    launch_rig: dict[str, Any], tmp_path: Path
-) -> None:
-    """The pi gate must not swallow the claude channel path."""
-
-    called: list[str] = []
-    monkeypatch = pytest.MonkeyPatch()
-    monkeypatch.setattr(
-        _cli_get_services(),
-        "_start_interactive_claude",
-        lambda **kwargs: called.append("claude") or {"ok": True},
+def test_start_claude_interactive_routes_to_daemon(launch_rig: dict[str, Any], tmp_path: Path) -> None:
+    result = CliRunner().invoke(
+        _cli_root_app,
+        ["agent", "start", "claude", "--name", "cc-tui", "--cwd", str(tmp_path), "--json"],
     )
-    monkeypatch.setattr(
-        _cli_get_services(),
-        "_start_interactive_pi",
-        lambda **kwargs: called.append("pi") or {"ok": True},
-    )
-    try:
-        result = CliRunner().invoke(
-            _cli_root_app,
-            ["agent", "start", "claude", "--name", "cc-tui", "--cwd", str(tmp_path), "--json"],
-        )
-    finally:
-        monkeypatch.undo()
-
     assert result.exit_code == 0, result.output
-    assert called == ["claude"]
+    assert launch_rig["daemon_calls"] == [("agent.start", {
+        "name": "cc-tui", "cwd": str(tmp_path), "harness": "claude", "mode": "interactive",
+    })]
+    assert not launch_rig["observed"]
 
 def test_a_stolen_global_clock_tick_cannot_hang_the_registration_wait(
     launch_rig: dict[str, Any], monkeypatch: pytest.MonkeyPatch, tmp_path: Path

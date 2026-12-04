@@ -117,6 +117,10 @@ def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude
         if updated is error:
             raise
         raise updated from error
+    if spec.harness == "claude" and not spec.headless:
+        from mobe.core.app.terminals.members import started_member_refs
+
+        started = {**started, **started_member_refs(app, spec)}
     warnings = [
         item for item in started.get("warnings", ()) if isinstance(item, str) and item
     ]

@@ -688,7 +688,7 @@ class _DesiredBehavior:
                     else _launch_spec(request.payload.spec)
                 )
                 if (
-                    confirmed_spec.harness == "claude" and confirmed_spec.headless
+                    confirmed_spec.harness == "claude"
                     and record is not None and record.process is not None
                 ):
                     native_ref = getattr(record.process, "session_ref", None)

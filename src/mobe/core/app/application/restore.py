@@ -670,6 +670,8 @@ class _RestoreMixin:
 
         from mobe.core.app.application.model_binding.cleanup import recover_destroyed
 
+        from mobe.core.app.terminals.members import restore_member
+
         recover_destroyed(self)
         if self._harnesses is None:
             return
@@ -686,7 +688,7 @@ class _RestoreMixin:
         candidates = tuple(
             spec
             for spec in state.harnesses
-            if spec.status == "running"
+            if spec.status == "running" and restore_member(self, state, spec)
         )
         self._restore_classifying = True
         try:
