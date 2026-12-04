@@ -75,12 +75,13 @@ def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(mo
         assert path == 'statuses/' + SHA
         posted.append(kwargs['data'])
 
-    def report(_):
+    def report(_, __):
         if status == 'unavailable':
             raise ValueError('unavailable')
         return {'status': status, 'summary': 'example', 'findings': [] if status == 'aligned' else ['src/a.py:1 example']}
 
     monkeypatch.setattr(review, 'api', api)
+    monkeypatch.setattr(review, 'changed_files', lambda _: [{'filename': 'src/mobe/core/app/a.py'}])
     monkeypatch.setattr(review, 'report_for', report)
     if status == 'unavailable':
         with pytest.raises(ValueError):
@@ -89,3 +90,41 @@ def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(mo
         assert review.main() == int(status != 'aligned')
     assert [p['state'] for p in posted] == ['pending', expected]
     assert posted[-1]['description'].endswith('explanation requested') == (status == 'new-decision')
+
+
+@pytest.mark.parametrize(('paths', 'expected'), [
+    (['docs/x.md', 'tests/a/test_b.py', '.github/workflows/gate.yml'], False),
+    (['scripts/ci/x.py', 'src/mobe/core/app/a.py'], True),
+    ([('src/mobe/old.py', 'src/elsewhere.py')], True),
+])
+def test_only_product_source_changes_need_review(paths, expected):
+    files = [{'filename': p} if isinstance(p, str) else {'previous_filename': p[0], 'filename': p[1]} for p in paths]
+    assert review.touches_product(files) is expected
+
+
+def test_pr_without_product_change_passes_without_calling_the_model(monkeypatch, tmp_path):
+    import json
+
+    pull = {'state': 'open', 'base': {'ref': 'dev', 'sha': 'b' * 40}, 'head': {'sha': SHA}, 'number': 1}
+    event = tmp_path / 'event'
+    event.write_text(json.dumps({'inputs': {'pr': '1'}}))
+    for key, value in {'GITHUB_EVENT_PATH': str(event), 'GITHUB_STEP_SUMMARY': str(tmp_path / 'summary'),
+                       'GITHUB_REPOSITORY': 'example/demo', 'GITHUB_RUN_ID': '123'}.items():
+        monkeypatch.setenv(key, value)
+    posted = []
+
+    def api(path, **kwargs):
+        if path == 'pulls/1':
+            return pull
+        assert path == 'statuses/' + SHA
+        posted.append(kwargs['data'])
+
+    def no_model(*_):
+        raise AssertionError('model must not be called')
+
+    monkeypatch.setattr(review, 'api', api)
+    monkeypatch.setattr(review, 'changed_files', lambda _: [{'filename': 'tests/a/test_b.py'}])
+    monkeypatch.setattr(review, 'report_for', no_model)
+    assert review.main() == 0
+    assert [p['state'] for p in posted] == ['success']
+    assert 'review not needed' in posted[0]['description']

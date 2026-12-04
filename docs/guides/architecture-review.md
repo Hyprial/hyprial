@@ -2,6 +2,8 @@
 
 `architecture-review` 是发在目标为 `dev` 的 PR **head commit** 上的状态。它不替代 `gate`、代码评审或 reviewer 批准。查看状态的 Details → run summary，可看到改动意图、证据和作者需要回答的问题。
 
+只有改动（含重命名的原路径）涉及 `src/mobe/` 的 PR 才调用模型评审；只改文档、测试、脚本或 workflow 的 PR 直接发 `success`（「no change under src/mobe/; review not needed」），不调用模型、不产生费用。
+
 ## 启用顺序
 
 1. 在 GitHub 组织 Settings → Secrets and variables → Actions 配置 **Actions secret** `HYPRIAL_DEEPSEEK_API_KEY`。Repository access 选择 Selected repositories 并包含本仓库（公开仓库不能使用仅限 private repositories 的组织 secret）。用独立、有余额和消费告警的 DeepSeek API key，不把 key 放到变量、评论、命令行或日志里。

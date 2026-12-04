@@ -16,6 +16,7 @@ CONTEXT = 'architecture-review'
 DOCS = ('docs/design/architecture-boundaries-2026-12-03.md',
         'docs/design/module-structure-target-2026-12-03.md', 'GLOSSARY.md')
 WAIVABLE = {'needs-context', 'new-decision', 'misaligned'}
+PRODUCT_ROOT = 'src/mobe/'
 LIMIT = 110_000
 PROMPT = '''Review this PR in Chinese against the trusted base-branch policy, in order:
 1. What problem is solved? Is a new mechanism necessary? Could existing capability be reused?
@@ -136,10 +137,19 @@ def publish(pull, state, description, url):
         'description': description, 'target_url': url})
 
 
-def report_for(pull):
+def changed_files(pull):
     files = api(f'pulls/{pull["number"]}/files?per_page=100', pages=True)
     if not files or len(files) != pull['changed_files']:
         raise ValueError('Changed-file list incomplete')
+    return files
+
+
+def touches_product(files):
+    return any(path.startswith(PRODUCT_ROOT) for f in files
+               for path in (f['filename'], f.get('previous_filename') or ''))
+
+
+def report_for(pull, files):
     content = json.dumps({'title': pull['title'], 'body': pull['body'], 'changes': [checked_patch(f) for f in files]}, ensure_ascii=False)
     if len(content) > LIMIT:
         raise ValueError(f'Full diff exceeds the single-review budget ({LIMIT} characters); split the PR')
@@ -167,9 +177,17 @@ def main():
                     (latest.get('creator') or {}).get('login') == 'github-actions[bot]')
         publish(pull, 'success', f'PR {number}: author explained this decision (this commit only)', comment['html_url'])
         return 0
+    try:
+        files = changed_files(pull)
+    except Exception:
+        publish(pull, 'error', 'Architecture review incomplete; see run and retry', run_url)
+        raise
+    if not touches_product(files):
+        publish(pull, 'success', f'PR {number}: no change under {PRODUCT_ROOT}; review not needed', run_url)
+        return 0
     publish(pull, 'pending', f'PR {number}: reading architecture and PR diff', run_url)
     try:
-        report = report_for(pull)
+        report = report_for(pull, files)
         rendered = json.dumps(report, ensure_ascii=False, indent=2)
         with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
             summary.write(f'### PR #{number} · `{sha}`\n\n' + '\n'.join('    ' + line for line in rendered.splitlines()) + '\n')
