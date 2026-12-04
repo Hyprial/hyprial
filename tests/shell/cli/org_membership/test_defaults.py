@@ -4,14 +4,14 @@ import json
 
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.commands.common.root import app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.shell.impl.cli.commands.common import support
+from mobe.shell.impl.cli.commands.common.root import app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
 
 def test_work_thin_default_and_explicit(monkeypatch, tmp_path):
     (tmp_path / "settings.json").write_text(json.dumps({"version": 1, "owner": "alice"}))
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
     calls = []
 
     def request(method, params=None, **kwargs):
@@ -34,7 +34,7 @@ def test_work_thin_default_and_explicit(monkeypatch, tmp_path):
 
 def test_org_use_is_daemon_owned(monkeypatch, tmp_path):
     (tmp_path / "settings.json").write_text(json.dumps({"version": 1, "owner": "alice"}))
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
     calls = []
 
     def request(method, params=None, **kwargs):
@@ -49,10 +49,10 @@ def test_org_use_is_daemon_owned(monkeypatch, tmp_path):
 
 
 def test_stale_current_notice_and_error_survive_lazy_org_resolution(monkeypatch, tmp_path):
-    from hyprial.shell.impl.cli.commands.common.services import get_services
+    from mobe.shell.impl.cli.commands.common.services import get_services
 
     (tmp_path / "settings.json").write_text(json.dumps({"version": 1, "owner": "alice"}))
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
     calls = []
     message = "Cleared unavailable current org group-stale."
 

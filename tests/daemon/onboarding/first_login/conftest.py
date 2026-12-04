@@ -20,9 +20,9 @@ from tests.daemon.onboarding.wire.wire_support import (
 
 @pytest.fixture
 def ownerless(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     fixture = OwnerlessHome()
-    monkeypatch.setenv("HYPRIAL_HOME", str(fixture.home))
+    monkeypatch.setenv("MOBE_HOME", str(fixture.home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(fixture.state))
     try:
         yield fixture
@@ -32,7 +32,7 @@ def ownerless(monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture
 def open_driven(ownerless):
-    from hyprial.daemon import BootstrapWireHost
+    from mobe.daemon import BootstrapWireHost
 
     served: list[ServedWire] = []
 

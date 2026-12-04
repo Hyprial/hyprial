@@ -2,13 +2,13 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
 
 
 @pytest.mark.parametrize("legacy_constraint", [False, True])
 def test_stopped_interactive_launch_survives_sqlite_reopen(tmp_path, monkeypatch, legacy_constraint):
-    from hyprial.daemon.impl.desired_state import sqlite
+    from mobe.daemon.impl.desired_state import sqlite
 
     path = tmp_path / "desired-state.json"
     running = HarnessLaunchSpec("claude", "agent", False, member="second", session_ref="retained")

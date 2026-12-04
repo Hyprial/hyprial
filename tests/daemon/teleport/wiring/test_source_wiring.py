@@ -15,25 +15,25 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredState
-from hyprial.daemon.impl.lifecycle_manager import LifecycleKind
-from hyprial.daemon.impl.org.network.member_agents.exclusions import (
+from mobe.daemon.impl.desired_state import DesiredState
+from mobe.daemon.impl.lifecycle_manager import LifecycleKind
+from mobe.daemon.impl.org.network.member_agents.exclusions import (
     TRANSFER_EXCLUSIONS_RELPATH,
     OrgAgentExclusionStore,
 )
-from hyprial.daemon.impl.teleport import TeleportError
-from hyprial.daemon.impl.teleport.source import SourceAgent, TeleportRunError
-from hyprial.daemon.impl.teleport.stream import unpack_stream
-from hyprial.daemon.impl.teleport.wiring import source as wiring
-from hyprial.daemon.impl.teleport.wiring.source_export import export_agent_stream
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.daemon.impl.teleport import TeleportError
+from mobe.daemon.impl.teleport.source import SourceAgent, TeleportRunError
+from mobe.daemon.impl.teleport.stream import unpack_stream
+from mobe.daemon.impl.teleport.wiring import source as wiring
+from mobe.daemon.impl.teleport.wiring.source_export import export_agent_stream
+from mobe.daemon.impl.transfer.archive.bundle import export_bundle
+from mobe.daemon.impl.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
-from hyprial.daemon.impl.transfer.landing.registry import land_bundle_into_registry
-from hyprial.identity import AgentHomeError, AgentRegistry
-from hyprial.kernel import HarnessLaunchSpec, canonical_user_uri
+from mobe.daemon.impl.transfer.landing.registry import land_bundle_into_registry
+from mobe.identity import AgentHomeError, AgentRegistry
+from mobe.kernel import HarnessLaunchSpec, canonical_user_uri
 
 NAME = "w1"
 URI = "agent://owner-1/node-a/w1"
@@ -362,25 +362,25 @@ def test_export_agent_stream_reexports_after_preserved_carried_exclusions(
         mid_home_a / "agents.sqlite3",
         owner="owner-1",
         machine="node-mid",
-        hyprial_home=mid_home_a,
+        mobe_home=mid_home_a,
     )
     dst_reg_a = AgentRegistry(
         dst_home_a / "agents.sqlite3",
         owner="owner-1",
         machine="node-dst",
-        hyprial_home=dst_home_a,
+        mobe_home=dst_home_a,
     )
     mid_reg_b = AgentRegistry(
         mid_home_b / "agents.sqlite3",
         owner="owner-1",
         machine="node-mid",
-        hyprial_home=mid_home_b,
+        mobe_home=mid_home_b,
     )
     dst_reg_b = AgentRegistry(
         dst_home_b / "agents.sqlite3",
         owner="owner-1",
         machine="node-dst",
-        hyprial_home=dst_home_b,
+        mobe_home=dst_home_b,
     )
     try:
         landed_mid_a = land_bundle_into_registry(
@@ -403,7 +403,7 @@ def test_export_agent_stream_reexports_after_preserved_carried_exclusions(
         mid_app_a = SimpleNamespace(
             owner="owner-1",
             node_id="node-mid",
-            hyprial_home=mid_home_a,
+            mobe_home=mid_home_a,
             agents=mid_reg_a,
             _agent_registry=mid_reg_a,
         )
@@ -469,7 +469,7 @@ def test_export_agent_stream_reexports_after_preserved_carried_exclusions(
         mid_app_b = SimpleNamespace(
             owner="owner-1",
             node_id="node-mid",
-            hyprial_home=mid_home_b,
+            mobe_home=mid_home_b,
             agents=mid_reg_b,
             _agent_registry=mid_reg_b,
         )

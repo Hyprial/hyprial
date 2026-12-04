@@ -2,19 +2,19 @@ from unittest.mock import Mock
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.model_routes.connection import BoundChildEnvironmentLaunch
-from hyprial.daemon.impl.harnesses.pi.bindings import PiModelBinding
-from hyprial.daemon.impl.harnesses.protocol.common import HarnessStartError
-from hyprial.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
-from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel
-from hyprial.error import codes
-from hyprial.identity import ChildEnvironmentLaunch, ModelConnection
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.daemon.impl.harnesses.model_routes.connection import BoundChildEnvironmentLaunch
+from mobe.daemon.impl.harnesses.pi.bindings import PiModelBinding
+from mobe.daemon.impl.harnesses.protocol.common import HarnessStartError
+from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
+from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel
+from mobe.error import codes
+from mobe.identity import ChildEnvironmentLaunch, ModelConnection
+from mobe.identity.impl.agents.home.environment import (
     CompleteChildEnvironment,
     build_complete_child_environment,
 )
-from hyprial.identity.impl.agents.home.native_imports.launch import NativeAuthLaunch
-from hyprial.kernel import HarnessLaunchSpec, ipc_errors
+from mobe.identity.impl.agents.home.native_imports.launch import NativeAuthLaunch
+from mobe.kernel import HarnessLaunchSpec, ipc_errors
 
 
 @pytest.fixture
@@ -50,12 +50,12 @@ def test_interactive_dispatch_passes_gateway_environment(harness, with_resolutio
     gateway = {
         "ANTHROPIC_BASE_URL": "http://localhost:3425",
         "OPENAI_BASE_URL": "http://localhost:3425/v1",
-        "HYPRIAL_OPENAI_BASE_URL": "http://localhost:3425/v1",
+        "MOBE_OPENAI_BASE_URL": "http://localhost:3425/v1",
         "NO_PROXY": "127.0.0.1,localhost,::1",
         "no_proxy": "127.0.0.1,localhost,::1",
     }
-    native_auth = NativeAuthLaunch(channel.hyprial_home, harness, None, ("import", "manifest"))
-    runtime = {"HOME": str(channel.hyprial_home), "PATH": "/fixture/bin", "TERM": "xterm"}
+    native_auth = NativeAuthLaunch(channel.mobe_home, harness, None, ("import", "manifest"))
+    runtime = {"HOME": str(channel.mobe_home), "PATH": "/fixture/bin", "TERM": "xterm"}
     excluded = {
         "HTTPS_PROXY": "http://user:synthetic-proxy@localhost:8080",
         "GIT_CONFIG_COUNT": "1",
@@ -63,11 +63,11 @@ def test_interactive_dispatch_passes_gateway_environment(harness, with_resolutio
         "GIT_CONFIG_VALUE_0": "https://example.invalid/",
         "SSH_AUTH_SOCK": "/fixture/socket",
     }
-    runtime["HYPRIAL_WORKER_ACTOR"] = channel.actor
+    runtime["MOBE_WORKER_ACTOR"] = channel.actor
     composed = build_complete_child_environment(
         base={key: value for key, value in {**runtime, **gateway, **excluded}.items()
-              if key not in {"ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "HYPRIAL_WORKER_ACTOR"}},
-        generated={"HYPRIAL_WORKER_ACTOR": channel.actor},
+              if key not in {"ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "MOBE_WORKER_ACTOR"}},
+        generated={"MOBE_WORKER_ACTOR": channel.actor},
     )
     complete = CompleteChildEnvironment(tuple({
         **composed.for_exec(), **gateway, "CUSTOM_PAYLOAD": "synthetic-custom-value",
@@ -136,7 +136,7 @@ def test_interactive_key_material_is_refused_before_connector(source, channel):
         injected = {
             "complete-env": env,
             "oauth-env": {"CLAUDE_CODE_OAUTH_TOKEN": credential},
-            "gateway-url": {"HYPRIAL_OPENAI_BASE_URL": f"http://localhost/v1?key={credential}"},
+            "gateway-url": {"MOBE_OPENAI_BASE_URL": f"http://localhost/v1?key={credential}"},
         }[source]
         launch = ChildEnvironmentLaunch(CompleteChildEnvironment(tuple(injected.items())), channel.actor)
     connector = Mock()
@@ -161,7 +161,7 @@ def test_interactive_key_material_is_refused_before_connector(source, channel):
     [
         {"OPENAI_BASE_URL": "https://example.invalid/v1"},
         {"ANTHROPIC_BASE_URL": "http://localhost:invalid/v1"},
-        {"HYPRIAL_OPENAI_BASE_URL": "http://127.0.0.1/v1?key=synthetic"},
+        {"MOBE_OPENAI_BASE_URL": "http://127.0.0.1/v1?key=synthetic"},
         {"OPENAI_BASE_URL": "http://localhost/v1/synthetic-secret"},
         {"ANTHROPIC_BASE_URL": "http://localhost:/"},
         {"NO_PROXY": "localhost,*"},

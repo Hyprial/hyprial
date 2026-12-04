@@ -4,7 +4,7 @@
   "note": "标准 docs/notes/supervision-consolidation-standard-2026-08-29.md §1 的六项受管能力。只许缩不许长;删条目前必须读代码确认站点真的没了(门看不见的站点与迁移完成长得一样)。2026-09-02:harness quarantine 政策整体删除(retrying/failed 两态,failed 终结、无 cooldown 自愈),其符号随之移除或改名为 failure_budget/failed 系列;留下的 quarantined 仅是 ps wire 兼容别名。",
   "exemptions": [
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/credentials/authorization/service.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/credentials/authorization/service.py",
       "symbol": "startup_timeout",
       "kind": "parameter",
       "owner": "gui-dev-03",
@@ -12,7 +12,7 @@
       "reason": "Scanner false-positive classification for a request-response budget; the shrinking-only allowance for legacy supervision is unchanged. LarkAuthorizationService._monitor bounds one register_app init/begin exchange until the SDK returns a browser verification URL; worker.run publishes no process-ready signal. The operation then uses platform URL expiry and an independent scope-query bound. Source audit 2026-10-29: public ActorRuntime exposes start/tell/snapshot/stop/reset/drain; ActorSpec has no request deadline; SupervisionPolicy controls actor restarts; EffectLane owns capacity/completion and GenerationScheduler schedules callbacks but neither defines this SDK response/expiry protocol. Unknown authorization is never restarted. Explicit child termination/reaping composes kernel.create_owned_process_group; parent-loss detection composes kernel.bind_current_process_to_parent. Contract: contract/lark-authorization/README.md cites the unchanged original classification rule. Evidence: authorization/test_service.py::test_inventory_and_startup_deadlines_close_hung_effects proves timeout closes its effect before service.close and reuses the same unknown ID without a second authorization; authorization/test_process.py proves SDK loopback, cancellation/reaping and host-crash custody, with a disabled-binding control that leaves the orphan alive. Keep this exact symbol visible; do not rename it to evade the gate."
     },
     {
-      "path": "src/hyprial/daemon/impl/composition/events.py",
+      "path": "src/mobe/daemon/impl/composition/events.py",
       "symbol": "wait_settled",
       "kind": "function",
       "owner": "alicesmith",
@@ -20,7 +20,7 @@
       "reason": "Caller-side CorrelatedDomainEvents join for one reserved and accepted Agent correlation. The Condition releases its lock while waiting; no native start/readiness or restart policy runs here. The reservation preserves exact runtime-launch/destroy completion until settlement."
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/process_owner.py",
+      "path": "src/mobe/daemon/impl/processes/process_owner.py",
       "symbol": "WaitReady",
       "kind": "class",
       "owner": "alicesmith",
@@ -28,7 +28,7 @@
       "reason": "Frozen per-process I/O command for one driver readiness observation. The ProcessOwner mailbox submits it to process-native-io; the EffectLane executes the native wait. It carries the caller method budget and defines no restart, backoff or quarantine policy."
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/process_owner.py",
+      "path": "src/mobe/daemon/impl/processes/process_owner.py",
       "symbol": "wait_ready",
       "kind": "function",
       "owner": "alicesmith",
@@ -36,23 +36,23 @@
       "reason": "ProcessOwner facade submits exactly one WaitReady command. A reply timeout leaves the pending operation owned until late EffectCompleted updates facts, and detach remains incomplete while pending. This port observes readiness without launching or retrying a process."
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/python_worker/__init__.py",
+      "path": "src/mobe/daemon/impl/harnesses/python_worker/__init__.py",
       "symbol": "startup_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "python-harness-kind",
       "reason": "Packaged Jev ready-frame startup budget; parent validates the child ready contract before accepting turns."
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/python_worker/__init__.py",
+      "path": "src/mobe/daemon/impl/harnesses/python_worker/__init__.py",
       "symbol": "wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "python-harness-kind",
       "reason": "Launcher readiness seam for the packaged worker; no second daemon lifecycle is introduced."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/runtime/handler.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/runtime/handler.py",
       "symbol": "start_deadline",
       "kind": "parameter",
       "owner": "alicesmith",
@@ -60,7 +60,7 @@
       "reason": "G2 STARTING 时限:从 2026-09-04 15:19 实测取(单个 adapter 就绪通常<60s,全舰队 2.3-10min;N=900s=最慢 10min×1.5)。依据写在本模块 lifecycle.py docstring。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/runtime/runtime.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/runtime/runtime.py",
       "symbol": "start_deadline_seconds",
       "kind": "parameter",
       "owner": "alicesmith",
@@ -68,7 +68,7 @@
       "reason": "G2 STARTING 时限的 AdapterRuntime 参数(默认 lifecycle.START_DEADLINE_SECONDS);同上。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/contracts/lifecycle.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/contracts/lifecycle.py",
       "symbol": "START_DEADLINE_SECONDS",
       "kind": "module constant",
       "owner": "alicesmith",
@@ -76,399 +76,399 @@
       "reason": "G2 一次 transition 写入到 pop 的 age 上限;取自 2026-09-04 15:19 实测单 episode 分布(单 adapter 就绪通常<60s,效果侧界~10-15s,4-6x 余量);舰队 2.3-10min 是多 episode 路径不适用,docstring 在本文件。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/runtime/runtime.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/runtime/runtime.py",
       "symbol": "start_confirm_timeout",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "lark actor 域自建 startup_timeout 与 start_confirm_timeout。hq-adjutant 手工清单未覆盖。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/runtime/commands.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/runtime/commands.py",
       "symbol": "startup_timeout",
       "kind": "field",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "lark actor 域自建 startup_timeout 与 start_confirm_timeout。hq-adjutant 手工清单未覆盖。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/runtime/commands.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/runtime/commands.py",
       "symbol": "wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "lark actor 域自建 startup_timeout 与 start_confirm_timeout。hq-adjutant 手工清单未覆盖。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/runtime/health.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/runtime/health.py",
       "symbol": "RECOVERY_RESTART_MARGIN_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "RECOVERY_RESTART_MARGIN_SECONDS:自建重启节流边界。hq-adjutant 手工清单未覆盖。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/worker/process.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/worker/process.py",
       "symbol": "_ReadyTimeout",
       "kind": "class",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "launcher 自建 worker ready 信号与 startup_timeout(_wait_readable/_read_ready)。应改为 core 的 ready 汇报契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/worker/process.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/worker/process.py",
       "symbol": "_wait_readable",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "launcher 自建 worker ready 信号与 startup_timeout(_wait_readable/_read_ready)。应改为 core 的 ready 汇报契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/worker/process.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/worker/process.py",
       "symbol": "startup_timeout",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "launcher 自建 worker ready 信号与 startup_timeout(_wait_readable/_read_ready)。应改为 core 的 ready 汇报契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/worker/process.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/worker/process.py",
       "symbol": "wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "launcher 自建 worker ready 信号与 startup_timeout(_wait_readable/_read_ready)。应改为 core 的 ready 汇报契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/lark/credentials/scopes.py",
+      "path": "src/mobe/daemon/impl/adapters/lark/credentials/scopes.py",
       "symbol": "_quarantine",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "⚠️ 已知误报:_quarantine 是把损坏文件改名隔离,与监管无关。保留词表广度换召回,此条不需迁移,只需在词表收窄时一并删除。"
     },
     {
-      "path": "src/hyprial/biz/impl/routine/contracts/ports.py",
+      "path": "src/mobe/biz/impl/routine/contracts/ports.py",
       "symbol": "quarantine_reason",
       "kind": "field",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5a7a4fdc5cb8",
       "reason": "⚠️ 已知误报(非监管):routine 数据面的隔离标记——存量 spec 含裸名地址加载失败时停止调度、拒 resume。与 actor_runtime 的子 actor 启动隔离是两回事,不迁移。"
     },
     {
-      "path": "src/hyprial/biz/impl/routine/storage/store.py",
+      "path": "src/mobe/biz/impl/routine/storage/store.py",
       "symbol": "quarantine_reason",
       "kind": "field",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5a7a4fdc5cb8",
       "reason": "⚠️ 已知误报(非监管):routines 表隔离列,同 ports.py 的 quarantine_reason,数据面隔离而非监督能力。"
     },
     {
-      "path": "src/hyprial/biz/impl/routine/execution/registry/events.py",
+      "path": "src/mobe/biz/impl/routine/execution/registry/events.py",
       "symbol": "_quarantine",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5a7a4fdc5cb8",
       "reason": "⚠️ 已知误报(非监管):把 schema 失效的存储 routine 隔离(停调度、拒 resume),非子 actor 启动隔离。"
     },
     {
-      "path": "src/hyprial/biz/impl/routine/storage/store.py",
+      "path": "src/mobe/biz/impl/routine/storage/store.py",
       "symbol": "set_quarantine",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5a7a4fdc5cb8",
       "reason": "⚠️ 已知误报(非监管):设置/清除 routine 隔离标记,数据面操作,非监督能力。"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
       "symbol": "DAEMON_START_HARD_CAP_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "AZ-progress-based-daemon-ready-wait",
       "reason": "Daemon launch absolute ceiling: 120s is 8x the measured 14.2s CI startup path. Progress never resets this cap."
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/common/support.py",
+      "path": "src/mobe/shell/impl/cli/commands/common/support.py",
       "symbol": "DAEMON_START_IDLE_BUDGET_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "AZ-progress-based-daemon-ready-wait",
       "reason": "Daemon launch no-progress budget: 30s is more than 2x the measured 14.2s CI startup path and resets only on named phase progress."
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/common/daemon_start.py",
+      "path": "src/mobe/shell/impl/cli/commands/common/daemon_start.py",
       "symbol": "ready_timeout",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "_launch_daemon_process 的 ready_timeout,标准 §3.2 点名的三个散落值之一。2026-09-02 起取值降为 15s(① serving 边界,不含 restore),init 与 upgrade 重启同一面值。"
     },
     {
-      "path": "src/hyprial/daemon/impl/composition/harness_ports.py",
+      "path": "src/mobe/daemon/impl/composition/harness_ports.py",
       "symbol": "wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "装配处透传 wait_ready;迁移后应随 core 契约消失,不单独实现。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/behaviors/process_events.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/behaviors/process_events.py",
       "symbol": "_cancel_start_timer",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/behaviors/delivery/__init__.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/behaviors/delivery/__init__.py",
       "symbol": "_on_start_timeout",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/behaviors/reconcile.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/behaviors/reconcile.py",
       "symbol": "_on_wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/behaviors/lifecycle.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/behaviors/lifecycle.py",
       "symbol": "_starts_in_flight",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/actor.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/actor.py",
       "symbol": "restart_backoff_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/actor.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/actor.py",
       "symbol": "start_backoff_max_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/actor.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/actor.py",
       "symbol": "start_max_workers",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/actor.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/actor.py",
       "symbol": "start_timeout",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/actor.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/actor.py",
       "symbol": "start_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/actor/facade.py",
+      "path": "src/mobe/daemon/impl/harnesses/actor/facade.py",
       "symbol": "wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness actor 自建第二套 start timer 与失败预算(与 supervisor 并存)。迁移时须保住 test_daemon_reconcile_watchdog.py 的既有变异契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/runtime/ports.py",
+      "path": "src/mobe/daemon/impl/harnesses/runtime/ports.py",
       "symbol": "HarnessStartTimerElapsedCommand",
       "kind": "class",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "HarnessStartTimerElapsedCommand 等 start 端口类型的定义处。hq-adjutant 把它记在 harness_actor.py 名下,实际定义在这里。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/runtime/ports.py",
+      "path": "src/mobe/daemon/impl/harnesses/runtime/ports.py",
       "symbol": "WaitHarnessReadyCommand",
       "kind": "class",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "HarnessStartTimerElapsedCommand 等 start 端口类型的定义处。hq-adjutant 把它记在 harness_actor.py 名下,实际定义在这里。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/runtime/ports.py",
+      "path": "src/mobe/daemon/impl/harnesses/runtime/ports.py",
       "symbol": "quarantined",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "HarnessStatusProjection.quarantined:deprecated wire 兼容别名,等价于 state == \"failed\",为 ps connectors[] 既有消费者保留一个版本,下个大版本删。"
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/supervisor.py",
+      "path": "src/mobe/daemon/impl/processes/supervisor.py",
       "symbol": "_start_backoff_max_seconds",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "止血前就存在的主监管器:自建 start timeout / backoff / 失败预算全套。迁移到 actor_runtime 的 start+ready 契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/supervisor.py",
+      "path": "src/mobe/daemon/impl/processes/supervisor.py",
       "symbol": "_start_timeout_seconds",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "止血前就存在的主监管器:自建 start timeout / backoff / 失败预算全套。迁移到 actor_runtime 的 start+ready 契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/supervisor.py",
+      "path": "src/mobe/daemon/impl/processes/supervisor.py",
       "symbol": "restart_backoff_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "止血前就存在的主监管器:自建 start timeout / backoff / 失败预算全套。迁移到 actor_runtime 的 start+ready 契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/supervisor.py",
+      "path": "src/mobe/daemon/impl/processes/supervisor.py",
       "symbol": "start_backoff_max_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "止血前就存在的主监管器:自建 start timeout / backoff / 失败预算全套。迁移到 actor_runtime 的 start+ready 契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/supervisor.py",
+      "path": "src/mobe/daemon/impl/processes/supervisor.py",
       "symbol": "start_max_workers",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "止血前就存在的主监管器:自建 start timeout / backoff / 失败预算全套。迁移到 actor_runtime 的 start+ready 契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/supervisor.py",
+      "path": "src/mobe/daemon/impl/processes/supervisor.py",
       "symbol": "start_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "止血前就存在的主监管器:自建 start timeout / backoff / 失败预算全套。迁移到 actor_runtime 的 start+ready 契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/processes/supervisor.py",
+      "path": "src/mobe/daemon/impl/processes/supervisor.py",
       "symbol": "wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "止血前就存在的主监管器:自建 start timeout / backoff / 失败预算全套。迁移到 actor_runtime 的 start+ready 契约。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/agent_sdk/__init__.py",
+      "path": "src/mobe/daemon/impl/harnesses/agent_sdk/__init__.py",
       "symbol": "startup_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness 家族自建 startup_timeout_seconds。整个 harnesses/ 家族是 hq-adjutant 手工清单完全未覆盖的第六簇。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/codex/app_server.py",
+      "path": "src/mobe/daemon/impl/harnesses/codex/app_server.py",
       "symbol": "startup_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "harness 家族自建 startup_timeout_seconds。同上。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/runtime/launcher.py",
+      "path": "src/mobe/daemon/impl/harnesses/runtime/launcher.py",
       "symbol": "codex_startup_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "startup_probe_seconds + codex_startup_timeout_seconds:两个并存的启动预算。同上。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/pi/rpc_client.py",
+      "path": "src/mobe/daemon/impl/harnesses/pi/rpc_client.py",
       "symbol": "settle_grace_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "startup_timeout_seconds + settle_grace_seconds。同上。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/pi/rpc_client.py",
+      "path": "src/mobe/daemon/impl/harnesses/pi/rpc_client.py",
       "symbol": "startup_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "startup_timeout_seconds + settle_grace_seconds。同上。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/pi/rpc_process.py",
+      "path": "src/mobe/daemon/impl/harnesses/pi/rpc_process.py",
       "symbol": "PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT",
       "kind": "module constant",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "pi-p2-launch-trust",
       "reason": "P2 pi launcher 的声明式启动预算:与 codex app_server/python-worker 同构,launcher 等 ready 再返回,否则 actor 在 pump spawn 之前捕获身份(pid 恒 null),且 trust 之外的异步启动失败会被当成成功。取 30s 覆盖 SDK bridge 的 get_state ready 往返与冷启动;actor_runtime 只有 stop/drain/shutdown timeout 与重启预算,没有请求级 deadline/ready 原语,组合不出来。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/streaming/process.py",
+      "path": "src/mobe/daemon/impl/harnesses/streaming/process.py",
       "symbol": "wait_ready",
       "kind": "function",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "5c8743093ff5",
       "reason": "wait_ready:自建 ready 等待循环(标准 §2 明确点名的形状)。同上。"
     },
     {
-      "path": "src/hyprial/shell/impl/cli/commands/upgrade/commands.py",
+      "path": "src/mobe/shell/impl/cli/commands/upgrade/commands.py",
       "symbol": "start_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "3c116ad2",
       "reason": "卡 3c116ad2:F1 派生公式的共享纯模块(harness_actor 与 CLI 共调)——不是自建 start timer,只做 ceil(rows/width) 轮次算术,取值即 actor 构造器默认常量本身;迁移归宿是 #332 监督合并线(F1 把 actor 的预算也迁入 actor_runtime 时一并消失)。"
     },
     {
-      "path": "src/hyprial/daemon/impl/correlation/readiness_budget.py",
+      "path": "src/mobe/daemon/impl/correlation/readiness_budget.py",
       "symbol": "START_TIMEOUT_SECONDS_DEFAULT",
       "kind": "module constant",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "3c116ad2",
       "reason": "卡 3c116ad2:F1 派生公式的共享纯模块(harness_actor 与 CLI 共调)——不是自建 start timer,只做 ceil(rows/width) 轮次算术,取值即 actor 构造器默认常量本身;迁移归宿是 #332 监督合并线(F1 把 actor 的预算也迁入 actor_runtime 时一并消失)。"
     },
     {
-      "path": "src/hyprial/daemon/impl/correlation/readiness_budget.py",
+      "path": "src/mobe/daemon/impl/correlation/readiness_budget.py",
       "symbol": "start_timeout_seconds",
       "kind": "parameter",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "3c116ad2",
       "reason": "卡 3c116ad2:F1 派生公式的共享纯模块(harness_actor 与 CLI 共调)——不是自建 start timer,只做 ceil(rows/width) 轮次算术,取值即 actor 构造器默认常量本身;迁移归宿是 #332 监督合并线(F1 把 actor 的预算也迁入 actor_runtime 时一并消失)。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/codex/app_server.py",
+      "path": "src/mobe/daemon/impl/harnesses/codex/app_server.py",
       "symbol": "THREAD_START_TIMEOUT_SECONDS_DEFAULT",
       "kind": "module constant",
       "owner": "alicesmith",
       "card": "54158b16",
-      "reason": "thread/start、thread/resume 是 codex app-server 的 session start,hq 实测 9–43s(2026-09-05/06 每轮三样本,卡 54158b16),而同一客户端里的普通 RPC 仍该 15s 兜住 ⇒ 需要「同一客户端内按方法不同的请求上限」。为何组合不了(2026-09-06 读 src/hyprial/actor_runtime):它的超时面只有 stop/drain/shutdown 的 timeout 与 SupervisionPolicy 的重启预算(max_restarts/restart_window/backoff),没有请求级 deadline 原语,表达不了一次 RPC 的上限。"
+      "reason": "thread/start、thread/resume 是 codex app-server 的 session start,hq 实测 9–43s(2026-09-05/06 每轮三样本,卡 54158b16),而同一客户端里的普通 RPC 仍该 15s 兜住 ⇒ 需要「同一客户端内按方法不同的请求上限」。为何组合不了(2026-09-06 读 src/mobe/actor_runtime):它的超时面只有 stop/drain/shutdown 的 timeout 与 SupervisionPolicy 的重启预算(max_restarts/restart_window/backoff),没有请求级 deadline 原语,表达不了一次 RPC 的上限。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/codex/client.py",
+      "path": "src/mobe/daemon/impl/harnesses/codex/client.py",
       "symbol": "thread_start_timeout_seconds",
       "kind": "parameter",
       "owner": "alicesmith",
       "card": "54158b16",
-      "reason": "thread/start、thread/resume 是 codex app-server 的 session start,hq 实测 9–43s(2026-09-05/06 每轮三样本,卡 54158b16),而同一客户端里的普通 RPC 仍该 15s 兜住 ⇒ 需要「同一客户端内按方法不同的请求上限」。为何组合不了(2026-09-06 读 src/hyprial/actor_runtime):它的超时面只有 stop/drain/shutdown 的 timeout 与 SupervisionPolicy 的重启预算(max_restarts/restart_window/backoff),没有请求级 deadline 原语,表达不了一次 RPC 的上限。"
+      "reason": "thread/start、thread/resume 是 codex app-server 的 session start,hq 实测 9–43s(2026-09-05/06 每轮三样本,卡 54158b16),而同一客户端里的普通 RPC 仍该 15s 兜住 ⇒ 需要「同一客户端内按方法不同的请求上限」。为何组合不了(2026-09-06 读 src/mobe/actor_runtime):它的超时面只有 stop/drain/shutdown 的 timeout 与 SupervisionPolicy 的重启预算(max_restarts/restart_window/backoff),没有请求级 deadline 原语,表达不了一次 RPC 的上限。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/codex/app_server.py",
+      "path": "src/mobe/daemon/impl/harnesses/codex/app_server.py",
       "symbol": "APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT",
       "kind": "module constant",
       "owner": "alicesmith",
@@ -476,7 +476,7 @@
       "reason": "headless codex restore 的外层启动预算,由内层【两段顺序 stdio 等待】组合而成:initialize 请求(REQUEST_TIMEOUT_SECONDS_DEFAULT=15)+ thread/start·resume(THREAD_START_TIMEOUT_SECONDS_DEFAULT=60)+ 余量15 = 90;headless 路径无 unix-socket 等待(那 30s 属交互式 CodexAppServer)。为何 actor_runtime 组合不了:它只有 stop/drain/shutdown 的 timeout 与 SupervisionPolicy 的重启预算,没有请求级 deadline 原语,更没有「把若干请求 deadline 相加成一个启动窗口」的表达;而独立拍一个 20s 外层(< 实测 thread/start 9–43s)正是 5091 codex.restart-restore 真红的根,所以外层必须【由内层组合】而不是自选一个数。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/codex/app_server.py",
+      "path": "src/mobe/daemon/impl/harnesses/codex/app_server.py",
       "symbol": "APP_SERVER_STARTUP_MARGIN_SECONDS",
       "kind": "module constant",
       "owner": "alicesmith",
@@ -484,141 +484,141 @@
       "reason": "外层启动预算的余量项(见 APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT):覆盖两段内层等待【之外】的非超时开销 —— 进程 spawn、birth-identity 探测(本身被 _process_birth_identity 的 ps 1.0s 超时钉住)、initialized notify、asyncio 调度;实测量级几秒,15s 为保守 slack。为何 actor_runtime 给不了:同上,无请求级 deadline 原语。"
     },
     {
-      "path": "src/hyprial/daemon/impl/harnesses/python_worker/__init__.py",
+      "path": "src/mobe/daemon/impl/harnesses/python_worker/__init__.py",
       "symbol": "PYTHON_WORKER_STARTUP_TIMEOUT_SECONDS_DEFAULT",
       "kind": "module constant",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "NO-CARD (2026-09-26 jev/user-proxy start failures on production)",
       "reason": "Packaged python worker (jev, user-proxy) ready-frame startup budget; was a hard 10 s that production starts exceeded under load. Generous until re-sized from the logged spawn->emit / emit->processed split; the lifecycle deadline still bounds a start."
     },
     {
-      "path": "src/hyprial/daemon/impl/network/peer_reachability.py",
+      "path": "src/mobe/daemon/impl/network/peer_reachability.py",
       "symbol": "PEER_CONNECT_START_TIMEOUT_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "peer-reachability-pr1",
       "reason": "On-demand doctor raw TCP connect bound. It classifies one questioned peer as open, refused, or timeout and starts no lifecycle, retry loop, or background work."
     },
     {
-      "path": "src/hyprial/shell/impl/gui/backend/config.py",
+      "path": "src/mobe/shell/impl/gui/backend/config.py",
       "symbol": "BACKEND_READY_TIMEOUT_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "GUI-M1-SOURCE-ENTRY-20261105 cli-dev-entry",
       "reason": "Foreground launcher bound on the launcher-owned session host printing its readiness line when it serves the daemon driver in process (daemon attach and catalog build included), or on the launcher-owned Contract Mock publishing its endpoint/token and answering its health probe. It starts no borrowed daemon lifecycle, retry policy, restart loop, or background supervision; a timeout stops only this invocation's owned child process group."
     },
     {
-      "path": "src/hyprial/shell/impl/gui/backend/config.py",
+      "path": "src/mobe/shell/impl/gui/backend/config.py",
       "symbol": "FRONTEND_READY_TIMEOUT_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "GUI-M1-SOURCE-ENTRY-20261105 cli-dev-entry",
-      "reason": "Foreground source-mode launcher bound on the launcher-owned host child (the Python session host, installed or source; for the daemon driver only its health probe after the ready line, its readiness line itself having the BACKEND_READY_TIMEOUT_SECONDS budget) and, for hyprial gui dev, on the Vite dev server child emitting its readiness line; the host must emit its exact driver-ready line and serve /__gui/healthz. Each child gets one readiness observation for the user-visible command, not a daemon/agent start policy, restart loop, or borrowed-process supervisor."
+      "reason": "Foreground source-mode launcher bound on the launcher-owned host child (the Python session host, installed or source; for the daemon driver only its health probe after the ready line, its readiness line itself having the BACKEND_READY_TIMEOUT_SECONDS budget) and, for mobe gui dev, on the Vite dev server child emitting its readiness line; the host must emit its exact driver-ready line and serve /__gui/healthz. Each child gets one readiness observation for the user-visible command, not a daemon/agent start policy, restart loop, or borrowed-process supervisor."
     },
     {
-      "path": "src/hyprial/shell/impl/gui/backend/config.py",
+      "path": "src/mobe/shell/impl/gui/backend/config.py",
       "symbol": "READY_POLL_INTERVAL_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "GUI-M1-SOURCE-ENTRY-20261105 cli-dev-entry",
-      "reason": "Bounded queue-read interval while consuming the one launch-scoped Contract Mock endpoint/token publication or the one HYPRIAL_GUI_READY record of a host or dev-server child. The owning launch timeout is the only deadline; this is not a retry/backoff policy and does not launch or restart anything."
+      "reason": "Bounded queue-read interval while consuming the one launch-scoped Contract Mock endpoint/token publication or the one MOBE_GUI_READY record of a host or dev-server child. The owning launch timeout is the only deadline; this is not a retry/backoff policy and does not launch or restart anything."
     },
     {
-      "path": "src/hyprial/shell/impl/gui/backend/lifecycle/process.py",
+      "path": "src/mobe/shell/impl/gui/backend/lifecycle/process.py",
       "symbol": "_wait_for_host_ready",
       "kind": "function",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "GUI-M1-SOURCE-ENTRY-20261105 cli-dev-entry",
-      "reason": "Reads the one launch-scoped HYPRIAL_GUI_READY line of the Python session host (or, for hyprial gui dev, of the Vite dev server) from this invocation's captured pipe and hands it to the caller's parser, which validates service, mode, driver, loopback origin and launch-required session. The function owns only the one deadline; there is no retry, restart, quarantine, borrowed-daemon supervision, or background work."
+      "reason": "Reads the one launch-scoped MOBE_GUI_READY line of the Python session host (or, for mobe gui dev, of the Vite dev server) from this invocation's captured pipe and hands it to the caller's parser, which validates service, mode, driver, loopback origin and launch-required session. The function owns only the one deadline; there is no retry, restart, quarantine, borrowed-daemon supervision, or background work."
     },
     {
-      "path": "src/hyprial/shell/impl/gui/host/__main__.py",
+      "path": "src/mobe/shell/impl/gui/host/__main__.py",
       "symbol": "_start_timer",
       "kind": "function",
-      "owner": "hyprial-cli-developer",
+      "owner": "mobe-cli-developer",
       "card": "GUI-2b python-session-host (feat/gui-python-session-host)",
       "reason": "Scanner false-positive classification: 'start' names arming a timer, not starting a lifecycle. BoundedHttpProtocol._start_timer arms the per-connection read-idle (10 s, refreshed by received bytes) and whole-request (15 s from the first byte) deadlines of the GUI session host's HTTP stack, and closes only that one browser connection when it fires, deferring while an earlier response is still in flight. It starts, restarts, retries or supervises no process or actor and has no backoff; the host is a single child process owned by the launcher. Source audit 2026-11-15: ActorRuntime/EffectLane/GenerationScheduler model daemon actors and effects, not an HTTP connection's receive deadline inside the uvicorn protocol callbacks; the timers are asyncio loop.call_later handles that connection_lost cancels. Pinned by tests/shell/gui/host/relay/test_http_protocol.py."
     },
     {
-      "path": "src/hyprial/daemon/impl/application/actors/lifecycle_ops.py",
+      "path": "src/mobe/daemon/impl/application/actors/lifecycle_ops.py",
       "symbol": "START_FAILURE_OBSERVATION_SECONDS",
       "kind": "module constant",
-      "owner": "hyprial-developer",
+      "owner": "mobe-developer",
       "card": "PR #2048 agent start rc",
       "reason": "Upper bound (1s) for the single post-start readiness/error observation after lifecycle.start. It is not a retry, restart, backoff or quarantine policy; the caller waits once for the already-recorded outcome and returns readiness=unconfirmed when neither settles."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/channel/store.py",
+      "path": "src/mobe/daemon/impl/adapters/channel/store.py",
       "symbol": "QuarantineResolution",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "Adapter channel persistence quarantines malformed or unresolved delivery records. These are durable message rows, not actor restart or process supervision policy."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/channel/store.py",
+      "path": "src/mobe/daemon/impl/adapters/channel/store.py",
       "symbol": "quarantine_id",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "Adapter channel persistence quarantines malformed or unresolved delivery records. These are durable message rows, not actor restart or process supervision policy."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/channel/store.py",
+      "path": "src/mobe/daemon/impl/adapters/channel/store.py",
       "symbol": "resolve_quarantine",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "Adapter channel persistence quarantines malformed or unresolved delivery records. These are durable message rows, not actor restart or process supervision policy."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/contracts/receipts.py",
+      "path": "src/mobe/daemon/impl/adapters/contracts/receipts.py",
       "symbol": "quarantine_count",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "Receipt quarantine_count reports the count of durable adapter message records. It owns no actor restart, retry or process lifecycle."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/mail/state.py",
+      "path": "src/mobe/daemon/impl/adapters/mail/state.py",
       "symbol": "quarantine",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "Adapter mail quarantine stores and resolves malformed or unprocessable mail rows. It owns message evidence, not actor restart or process supervision."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/mail/state.py",
+      "path": "src/mobe/daemon/impl/adapters/mail/state.py",
       "symbol": "quarantine_row",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "Adapter mail quarantine stores and resolves malformed or unprocessable mail rows. It owns message evidence, not actor restart or process supervision."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/mail/state.py",
+      "path": "src/mobe/daemon/impl/adapters/mail/state.py",
       "symbol": "resolve_quarantine",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "Adapter mail quarantine stores and resolves malformed or unprocessable mail rows. It owns message evidence, not actor restart or process supervision."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/worker/process.py",
+      "path": "src/mobe/daemon/impl/adapters/worker/process.py",
       "symbol": "startup_timeout",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "The bounded startup_timeout and wait_ready observe one authenticated child process startup. Child launch and termination belong to AdapterWorkerProcess; no actor restart or backoff policy is defined here."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/worker/process.py",
+      "path": "src/mobe/daemon/impl/adapters/worker/process.py",
       "symbol": "wait_ready",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "The bounded startup_timeout and wait_ready observe one authenticated child process startup. Child launch and termination belong to AdapterWorkerProcess; no actor restart or backoff policy is defined here."
     },
     {
-      "path": "src/hyprial/daemon/impl/adapters/worker/wire.py",
+      "path": "src/mobe/daemon/impl/adapters/worker/wire.py",
       "symbol": "_wait_readable",
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "The bounded _wait_readable call waits for one authenticated IPC frame on a child socket. It owns a socket read deadline, not actor lifecycle or restart policy."
     },
     {
-      "path": "src/hyprial/daemon/impl/terminals/supervisor/supervisor.py",
+      "path": "src/mobe/daemon/impl/terminals/supervisor/supervisor.py",
       "symbol": "startup_timeout",
       "kind": "parameter",
       "owner": "hc-intg",

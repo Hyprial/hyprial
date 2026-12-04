@@ -61,9 +61,9 @@ def record(value: dict[str, object]) -> None:
 
 
 def options() -> dict[str, object]:
-    """The daemon's ``HYPRIAL_AGENT_SDK_OPTIONS`` payload, or an empty object."""
+    """The daemon's ``MOBE_AGENT_SDK_OPTIONS`` payload, or an empty object."""
 
-    raw = os.environ.get("HYPRIAL_AGENT_SDK_OPTIONS", "{}")
+    raw = os.environ.get("MOBE_AGENT_SDK_OPTIONS", "{}")
     value = json.loads(raw)
     return value if isinstance(value, dict) else {}
 

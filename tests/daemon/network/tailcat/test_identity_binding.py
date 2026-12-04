@@ -6,20 +6,20 @@ import json
 import shutil
 from pathlib import Path
 
-import hyprial.daemon.impl.network.tailcat.keys as keys_module
-from hyprial.daemon.impl.network.tailcat import (
+import mobe.daemon.impl.network.tailcat.keys as keys_module
+from mobe.daemon.impl.network.tailcat import (
     BINARY_ENV,
     ensure_device_key,
     reissue_device_key,
 )
-from hyprial.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
-from hyprial.identity import machine_binding_path, read_device_record
+from mobe.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
+from mobe.identity import machine_binding_path, read_device_record
 
 
 def _rotating_genkey(tmp_path: Path) -> Path:
     """Fake genkey: ``--force`` returns distinct public halves, never secrets."""
 
-    script = tmp_path / "hyprial-tailcat"
+    script = tmp_path / "mobe-tailcat"
     script.write_text(
         "#!/bin/sh\n"
         "FORCE=0\n"

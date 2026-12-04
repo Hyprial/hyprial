@@ -23,8 +23,8 @@ from .enumeration import _wire_af_unix
 @pytest.fixture
 def lifecycle_host(app):
     from types import SimpleNamespace
-    from hyprial.daemon.impl.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
-    from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+    from mobe.daemon.impl.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
+    from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
 
     actors = []
 
@@ -57,7 +57,7 @@ def lifecycle_host(app):
 ])
 def test_interactive_launcher_failure_survives_real_io_and_wire(app, pinned_binary, error, expected, tmp_path, lifecycle_host):
     from subprocess import CalledProcessError
-    from hyprial.daemon.impl.terminals import HcAcquisitionError, HcGenerationIncompatibleError, HcRpcError, HcSocketPathTooLongError, HcTransportError
+    from mobe.daemon.impl.terminals import HcAcquisitionError, HcGenerationIncompatibleError, HcRpcError, HcSocketPathTooLongError, HcTransportError
 
     class TypedRefusal(RuntimeError):
         code = "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED"
@@ -93,7 +93,7 @@ def test_headless_start_persists_launch_selection(
 ):
     import shutil
 
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
     from tests.daemon.harnesses.actors.authority.support import _Process
 
     binary = str(tmp_path / harness)
@@ -132,7 +132,7 @@ def test_headless_start_persists_launch_selection(
 
 @pytest.mark.parametrize("target", ["worker", "editor"])
 def test_stopped_member_is_confirmed_running_then_explicitly_stopped(app, lifecycle_host, tmp_path, target):
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
     from tests.daemon.harnesses.actors.authority.support import _Process
 
     attempts = []
@@ -165,10 +165,10 @@ def test_stopped_pi_approval_is_bound_to_its_directory(
     import subprocess
     from time import monotonic_ns
 
-    from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-    from hyprial.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
-    from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+    from mobe.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
+    from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand
+    from mobe.kernel import HarnessLaunchSpec
     from tests.daemon.harnesses.actors.authority.support import _Process
     from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
 
@@ -259,8 +259,8 @@ def test_strict_resume_failure_preserves_stopped_member_intent(
 ):
     from dataclasses import replace
 
-    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
-    from hyprial.kernel import HarnessLaunchSpec, ipc_errors
+    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.kernel import HarnessLaunchSpec, ipc_errors
     from tests.daemon.harnesses.actors.authority.support import _Process
     from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
 
@@ -349,9 +349,9 @@ def test_route_failure_undoes_resume_of_stopped_member_without_session_ref(
     from dataclasses import replace
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.lifecycle_manager.process import LifecycleProcessManager
-    from hyprial.daemon.impl.lifecycle_manager.vocabulary import LifecycleStepFailed
-    from hyprial.kernel import HarnessLaunchSpec, ipc_errors
+    from mobe.daemon.impl.lifecycle_manager.process import LifecycleProcessManager
+    from mobe.daemon.impl.lifecycle_manager.vocabulary import LifecycleStepFailed
+    from mobe.kernel import HarnessLaunchSpec, ipc_errors
     from tests.daemon.harnesses.actors.authority.support import _Process
 
     agent = app.agents.create("worker", model="before")
@@ -462,8 +462,8 @@ def test_interactive_binding_mode_without_session(app, pinned_binary, lifecycle_
 def test_member_slot_rejects_another_agent(
     app, pinned_binary, lifecycle_host, tmp_path, collision,
 ):
-    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
-    from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec
+    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
     from tests.daemon.harnesses.actors.authority.support import _Process
 
     owner = app.agents.create("first")
@@ -528,14 +528,14 @@ def test_member_slot_has_one_owner_during_start_and_after_delayed_release(
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    from hyprial.daemon.impl.application.actors import agent_start
-    from hyprial.daemon.impl.composition.events import DomainCommandError
-    from hyprial.daemon.impl.desired_state.documents import HarnessMemberOwnerConflict
-    from hyprial.daemon.impl.harnesses.runtime.ports import (
+    from mobe.daemon.impl.application.actors import agent_start
+    from mobe.daemon.impl.composition.events import DomainCommandError
+    from mobe.daemon.impl.desired_state.documents import HarnessMemberOwnerConflict
+    from mobe.daemon.impl.harnesses.runtime.ports import (
         EnsureHarnessCommand, HarnessLaunchProjection, RemoveHarnessCommand,
     )
-    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
-    from hyprial.kernel import LifecycleMutationCompleted, LifecycleMutationRequest
+    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.kernel import LifecycleMutationCompleted, LifecycleMutationRequest
     from tests.daemon.harnesses.actors.authority.support import _Process
 
     owner = app.agents.create("first")
@@ -634,9 +634,9 @@ def test_two_active_members_survive_selective_release_and_generation_replay(
 ):
     from dataclasses import replace
 
-    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
-    from hyprial.identity import BindAgentCommand, ReleaseAgentCommand
-    from hyprial.kernel import HarnessLaunchSpec, LifecycleMutationCompleted, LifecycleMutationRequest
+    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.identity import BindAgentCommand, ReleaseAgentCommand
+    from mobe.kernel import HarnessLaunchSpec, LifecycleMutationCompleted, LifecycleMutationRequest
     from tests.daemon.harnesses.actors.authority.support import _Process
     from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
 

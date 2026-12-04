@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 from tests.support.pac.migrations import strip_tick_v19
 
-import hyprial.daemon.impl.pac.storage.migrations as migrations
-from hyprial.daemon.impl.pac.storage.journal import EVENT_TYPES, EventEnvelope, append_event
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.projection import ProjectionState, fold_event
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+import mobe.daemon.impl.pac.storage.migrations as migrations
+from mobe.daemon.impl.pac.storage.journal import EVENT_TYPES, EventEnvelope, append_event
+from mobe.identity import PacError
+from mobe.daemon.impl.pac.graphs.projection import ProjectionState, fold_event
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
 
 def _strip_v18(db: sqlite3.Connection) -> None:
@@ -141,7 +141,7 @@ def test_agent_task_projection_tables_are_added_empty_on_upgrade(legacy):
 
 
 def test_v12_workflow_deadline_survives_and_new_graph_waits_for_request(tmp_path):
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
     state_dir = tmp_path / "state"
     clock = [1000]
@@ -449,9 +449,9 @@ def test_v2_to_public_schema_interruption_is_atomic(legacy, monkeypatch):
 def test_database_produced_by_real_slice1_code_upgrades_without_rebuilding_facts(tmp_path):
     import hashlib
 
-    from hyprial.daemon.impl.pac.views.context import node_context
-    from hyprial.daemon.impl.pac.graphs.edits import close_graph
-    from hyprial.daemon.impl.pac.graphs.subscription import events_since, snapshot
+    from mobe.daemon.impl.pac.views.context import node_context
+    from mobe.daemon.impl.pac.graphs.edits import close_graph
+    from mobe.daemon.impl.pac.graphs.subscription import events_since, snapshot
 
     fixture = Path(__file__).resolve().parents[4] / 'tests/fixtures/pac'
     manifest = json.loads((fixture / "slice-1-real.json").read_text())

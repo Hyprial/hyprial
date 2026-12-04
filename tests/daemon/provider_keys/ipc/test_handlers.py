@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import api
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.identity import ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from .conftest import AGENT_REF, KEY_ID, RESULTS, SECRET
 

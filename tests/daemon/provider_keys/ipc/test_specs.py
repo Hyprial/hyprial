@@ -5,9 +5,9 @@ from collections.abc import Mapping
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MIGRATED_FAMILIES
-from hyprial.kernel import ipc_errors, validate_method_spec
+from mobe.daemon.impl.provider_keys import api
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.kernel import ipc_errors, validate_method_spec
 
 READS = {api.USER_PROVIDER_LIST, api.AGENT_PROVIDER_STATUS}
 AGENT_METHODS = {api.AGENT_PROVIDER_ALLOW, api.AGENT_PROVIDER_REVOKE, api.AGENT_PROVIDER_STATUS}

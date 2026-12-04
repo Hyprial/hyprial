@@ -25,8 +25,8 @@ def main(_entry: dict[str, Any], /):
         return report.exit_code()
 
     with _entry['tempfile'].TemporaryDirectory(
-        prefix="hyprial-upgcont-",
-        dir=_entry['os'].environ.get("HYPRIAL_E2E_ROOT") or _entry['short_temp_root'](),
+        prefix="mobe-upgcont-",
+        dir=_entry['os'].environ.get("MOBE_E2E_ROOT") or _entry['short_temp_root'](),
     ) as raw:
         root = _entry['Path'](raw)
         home = root / "h"
@@ -59,26 +59,26 @@ def main(_entry: dict[str, Any], /):
             "GIT_CONFIG_GLOBAL": str(root / "gitconfig"),
             "GIT_CONFIG_NOSYSTEM": "1",
             "PATH": f"{bin_dir}{_entry['os'].pathsep}{env.get('PATH', '')}",
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
             # An e2e test node (refuse_unisolatable_daemon): owner "e2e", an
             # e2e- node id, and a loopback listen so the old build never
             # binds the production daemon's tailnet address on this machine.
-            "HYPRIAL_OWNER": "e2e",
-            "HYPRIAL_NODE_ID": _entry['NODE_ID'],
-            "HYPRIAL_ZENOH_LISTEN": _entry['free_tcp_endpoint'](),
+            "MOBE_OWNER": "e2e",
+            "MOBE_NODE_ID": _entry['NODE_ID'],
+            "MOBE_ZENOH_LISTEN": _entry['free_tcp_endpoint'](),
             # Discovery defaults ON in every version this scenario installs;
             # without this the throwaway daemon joined the host's production
             # mesh -- and the macos-host runner IS a production host.
-            "HYPRIAL_PEER_DISCOVERY": "0",
+            "MOBE_PEER_DISCOVERY": "0",
             # Honoured by builds that know it; the older build this scenario
             # starts from predates it (listed as uncovered in the inventory).
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_LARK_WORKER_COMMAND": _entry['json'].dumps(
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_LARK_WORKER_COMMAND": _entry['json'].dumps(
                 [_entry['sys'].executable, str(_entry['Path'](_entry['__file__']).resolve()), "--fake-worker"]
             ),
         })
-        case = _entry['os'].environ.get("HYPRIAL_E2E_UPGRADE_CASE", "same-interpreter")
+        case = _entry['os'].environ.get("MOBE_E2E_UPGRADE_CASE", "same-interpreter")
         if case == "same-interpreter":
             env["UV_PYTHON"] = _entry['sys'].executable
         elif case in {"known-limitation-pre051", "known-limitation-cross-minor"}:
@@ -93,17 +93,17 @@ def main(_entry: dict[str, Any], /):
         # PYTHONPATH too: it outranks site-packages, so an inherited one makes
         # the INSTALLED old daemon import the candidate's source and the run
         # tests the candidate against itself (it happened, silently).
-        for leak in ("HYPRIAL_ZENOH_CONNECT", "HARNESS_SOCKET_PATH", "PYTHONPATH"):
+        for leak in ("MOBE_ZENOH_CONNECT", "HARNESS_SOCKET_PATH", "PYTHONPATH"):
             env.pop(leak, None)
-        # The old build predates HYPRIAL_NETWORK_ISOLATED: judged on the exact
+        # The old build predates MOBE_NETWORK_ISOLATED: judged on the exact
         # dict its daemon is launched from.
         refused = _entry['refuse_unisolatable_daemon']("upgrade-continuity", env)
         if refused is not None:
             return refused
 
-        executable = bin_dir / "hyprial"
+        executable = bin_dir / "mobe"
         # uv's tool layout: the installed package's own interpreter.
-        installed_python = tool_dir / "hyprial" / "bin" / "python"
+        installed_python = tool_dir / "mobe" / "bin" / "python"
         installed = False
         daemon_up = False
         old_channel: subprocess.Popen[bytes] | None = None
@@ -153,10 +153,10 @@ def main(_entry: dict[str, Any], /):
             )
             installed = True
             if not executable.is_file() or not _entry['os'].access(executable, _entry['os'].X_OK):
-                raise AssertionError("uv install did not create an executable hyprial")
-            initial_version = _entry['hyprial'](executable, ["version", "--json"], env)
+                raise AssertionError("uv install did not create an executable mobe")
+            initial_version = _entry['mobe'](executable, ["version", "--json"], env)
             old_version = str(initial_version["packageVersion"])
-            init = _entry['hyprial'](executable, _entry['init_command'](executable, env), env)
+            init = _entry['mobe'](executable, _entry['init_command'](executable, env), env)
             daemon_up = True
             daemon = _entry['init_daemon_identity'](init)
             if daemon.get("running") is not True:
@@ -173,7 +173,7 @@ def main(_entry: dict[str, Any], /):
 
             # --- connectors online ----------------------------------------- #
             for name in _entry['ADAPTER_NAMES']:
-                started = _entry['hyprial'](executable, ["adapter", "start", name, "--json"], env)
+                started = _entry['mobe'](executable, ["adapter", "start", name, "--json"], env)
                 if started.get("adapter", {}).get("status") != "online":  # type: ignore[union-attr]
                     raise AssertionError(f"{name} did not become online: {started}")
             before_adapters = _entry['wait_for_adapters'](executable, env)
@@ -313,12 +313,12 @@ def main(_entry: dict[str, Any], /):
             send_command = _entry['message_send_command'](executable, env)
             summary_a = _entry['message_summary_args'](executable, env, "before-upgrade")
             summary_b = _entry['message_summary_args'](executable, env, "also-before-upgrade")
-            send_a = _entry['hyprial'](executable, [
+            send_a = _entry['mobe'](executable, [
                 *send_command, "--from", driver_uri, "--to", driver_uri,
                 *summary_a, "before-upgrade", "--json",
             ], env)
             msg_a = str(send_a["messageId"])
-            send_b = _entry['hyprial'](executable, [
+            send_b = _entry['mobe'](executable, [
                 *send_command, "--from", driver_uri, "--to", driver_uri,
                 *summary_b, "also-before-upgrade", "--json",
             ], env)
@@ -358,11 +358,11 @@ def main(_entry: dict[str, Any], /):
             # The executable is still the promoted old tree here. Its own
             # top-level upgrade command performs the transition; only calls
             # after this point use the candidate's grouped command surface.
-            upgrade = _entry['hyprial'](
+            upgrade = _entry['mobe'](
                 executable, _entry['upgrade_command'](executable, env), env
             )
             if upgrade.get("ok") is not True or upgrade.get("upgraded") is not True:
-                raise AssertionError(f"hyprial upgrade did not report success: {upgrade}")
+                raise AssertionError(f"mobe upgrade did not report success: {upgrade}")
             if upgrade.get("resolvedTag") != f"v{new_version}":
                 raise AssertionError(f"upgrade did not report resolved tag: {upgrade}")
             if upgrade.get("resolvedCommit") != upgraded_commit:
@@ -385,7 +385,7 @@ def main(_entry: dict[str, Any], /):
             )
             new_pid = after_restart["pid"]
             epoch_source = "cli-and-daemon" if "epoch" in after_restart else "independent-daemon"
-            observed = str(_entry['hyprial'](executable, ["version", "--json"], env)["packageVersion"])
+            observed = str(_entry['mobe'](executable, ["version", "--json"], env)["packageVersion"])
             if observed != new_version or observed == old_version:
                 raise AssertionError(
                     f"upgrade did not change version: old={old_version} new={new_version} got={observed}")
@@ -447,7 +447,7 @@ def main(_entry: dict[str, Any], /):
             settings.write_text(
                 '{"version":1,"updateTrack":"stable"}\n', encoding="utf-8"
             )
-            track_noop = _entry['hyprial'](
+            track_noop = _entry['mobe'](
                 executable, ["daemon", "upgrade", "--json"], env
             )
             if (
@@ -470,7 +470,7 @@ def main(_entry: dict[str, Any], /):
             settings.write_text(
                 '{"version":1,"updateTrack":"nightly"}\n', encoding="utf-8"
             )
-            antifallback = _entry['hyprial'](
+            antifallback = _entry['mobe'](
                 executable,
                 ["daemon", "upgrade", "--json"],
                 env,
@@ -621,7 +621,7 @@ def main(_entry: dict[str, Any], /):
             facts_path = root / "generated-channel-facts.json"
             probe_workspace = root / "config-probe-workspace"
             probe_workspace.mkdir(mode=0o700)
-            _entry['hyprial'](
+            _entry['mobe'](
                 executable,
                 ["agent", "create", "--name", _entry['CHANNEL_NAME'],
                  "--cwd", str(probe_workspace), "--json"], env,
@@ -641,11 +641,11 @@ def main(_entry: dict[str, Any], /):
             launch_env = {
                 **env,
                 "HARNESS_CLAUDE_BIN": str(fake_claude),
-                "HYPRIAL_E2E_CHANNEL_FACTS": str(facts_path),
-                "HYPRIAL_E2E_CHANNEL_PHASE": str(root / "fake-claude.phase"),
+                "MOBE_E2E_CHANNEL_FACTS": str(facts_path),
+                "MOBE_E2E_CHANNEL_PHASE": str(root / "fake-claude.phase"),
             }
-            _entry['_set_phase'](_entry['Path'](launch_env["HYPRIAL_E2E_CHANNEL_PHASE"]), "generated-config")
-            launched = _entry['hyprial'](
+            _entry['_set_phase'](_entry['Path'](launch_env["MOBE_E2E_CHANNEL_PHASE"]), "generated-config")
+            launched = _entry['mobe'](
                 executable,
                 [
                     "agent", "start", "claude", "--name", _entry['CHANNEL_NAME'],
@@ -672,9 +672,9 @@ def main(_entry: dict[str, Any], /):
                 "upgraded launcher generated logical actor selector and PID-birth owner fence",
             )
 
-            _entry['hyprial'](executable, ["daemon", "stop", "--json"], env)
+            _entry['mobe'](executable, ["daemon", "stop", "--json"], env)
             daemon_up = False
-            final_reinit = _entry['hyprial'](executable, _entry['init_command'](executable, env), env)
+            final_reinit = _entry['mobe'](executable, _entry['init_command'](executable, env), env)
             daemon_up = True
             final_daemon = _entry['init_daemon_identity'](final_reinit)
             final_epoch = str(final_daemon.get("epoch") or "")
@@ -733,18 +733,18 @@ def main(_entry: dict[str, Any], /):
                 "legacy-rows-readable",
                 "pre-upgrade rows keep exact summaries (legacy=null), exact bodyBytes, readable body",
             )
-            ack_a = _entry['hyprial'](executable, ["message", "ack", "--from", _entry['DRIVER'], msg_a, "--json"], env)
+            ack_a = _entry['mobe'](executable, ["message", "ack", "--from", _entry['DRIVER'], msg_a, "--json"], env)
             if ack_a.get("acknowledged") is not True:
                 raise AssertionError(f"ack of message A failed: {ack_a}")
             mid = _entry['pending_ids'](_entry['ps'](env))
             if mid != [msg_b]:
                 raise AssertionError(f"FIFO recovery order changed after ack: {mid}")
-            ack_b = _entry['hyprial'](executable, ["message", "ack", "--from", _entry['DRIVER'], msg_b, "--json"], env)
+            ack_b = _entry['mobe'](executable, ["message", "ack", "--from", _entry['DRIVER'], msg_b, "--json"], env)
             if ack_b.get("acknowledged") is not True:
                 raise AssertionError(f"ack of message B failed: {ack_b}")
-            _entry['hyprial'](executable, ["daemon", "stop", "--json"], env)
+            _entry['mobe'](executable, ["daemon", "stop", "--json"], env)
             daemon_up = False
-            replay_init = _entry['hyprial'](executable, _entry['init_command'](executable, env), env)
+            replay_init = _entry['mobe'](executable, _entry['init_command'](executable, env), env)
             daemon_up = True
             replay_epoch = str(_entry['init_daemon_identity'](replay_init).get("epoch") or "")
             if not replay_epoch or replay_epoch == final_epoch:
@@ -823,7 +823,7 @@ def main(_entry: dict[str, Any], /):
                         f"{driver2_sessions}"
                     )
                 _entry['time'].sleep(0.2)
-            send_c = _entry['hyprial'](executable, [
+            send_c = _entry['mobe'](executable, [
                 "message", "send", "--from", current_driver_uri, "--to", current_driver_uri,
                 "--summary", "after-upgrade", "after-upgrade", "--json",
             ], env)
@@ -843,7 +843,7 @@ def main(_entry: dict[str, Any], /):
                         f"{post_pending} receipt: {send_c.get('deliveries')}"
                     )
                 _entry['time'].sleep(0.2)
-            ack_c = _entry['hyprial'](executable, ["message", "ack", "--from", _entry['DRIVER'], msg_c, "--json"], env)
+            ack_c = _entry['mobe'](executable, ["message", "ack", "--from", _entry['DRIVER'], msg_c, "--json"], env)
             if ack_c.get("acknowledged") is not True:
                 raise AssertionError(f"ack of post-upgrade message C failed: {ack_c}")
             report.add(
@@ -875,12 +875,12 @@ def main(_entry: dict[str, Any], /):
                         report.add("BLOCKED", "cleanup-channel", str(error))
             if daemon_up:
                 try:
-                    _entry['hyprial'](executable, ["daemon", "stop", "--json"], env, exits=(0, 1))
+                    _entry['mobe'](executable, ["daemon", "stop", "--json"], env, exits=(0, 1))
                 except Exception as error:  # noqa: BLE001
                     report.add("BLOCKED", "cleanup-daemon", str(error))
             if installed:
                 try:
-                    _entry['run'](uv, "tool", "uninstall", "hyprial", env=env)
+                    _entry['run'](uv, "tool", "uninstall", "mobe", env=env)
                 except AssertionError as error:
                     report.add("BLOCKED", "cleanup-uninstall", str(error))
     return report.exit_code()

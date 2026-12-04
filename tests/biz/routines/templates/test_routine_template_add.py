@@ -11,14 +11,14 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from hyprial.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
-from hyprial.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from hyprial.biz.impl.routine.storage.store import RoutineStore
-from hyprial.biz.impl.routine.templates import render_template
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
+from mobe.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.biz.impl.routine.storage.store import RoutineStore
+from mobe.biz.impl.routine.templates import render_template
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER = "agent:test:isolated:coordinator"
 
@@ -34,9 +34,9 @@ def registration(monkeypatch, tmp_path):
         if method == "routine.plan":
             from types import SimpleNamespace
 
-            from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-            from hyprial.kernel import DaemonRequestError, RequestPortError
-            from hyprial.shell.impl.daemon_wiring.routines import routine_text_loader
+            from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+            from mobe.kernel import DaemonRequestError, RequestPortError
+            from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
 
             try:
                 return METHOD_REGISTRY.invoke(
@@ -75,7 +75,7 @@ def test_template_add_matches_handwritten_yaml_plan(registration, tmp_path, sour
     result = CliRunner().invoke(_cli_root_app, add_args(*extra))
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["enabled"] is True
-    assert service.status(name="watch")["owner"] == "user:hyprial-unit-owner"
+    assert service.status(name="watch")["owner"] == "user:mobe-unit-owner"
     text = calls[0][1]["yaml"]
     expected = '''version: 2
 mode: source
@@ -92,8 +92,8 @@ policy:
     你被 routine 唤醒:{{reason}}
     【自驱任务】{{task.description}}
     (task {{task.uuid}},标签:{{task.tags}})
-    完成以下方给出的 `hyprial workflow complete` 为准;⛔ 回复文字不算完成。
-    做不了使用下方的 `hyprial workflow fail` 明确报告失败;回复文字不改变任务状态。
+    完成以下方给出的 `mobe workflow complete` 为准;⛔ 回复文字不算完成。
+    做不了使用下方的 `mobe workflow fail` 明确报告失败;回复文字不改变任务状态。
 limits:
   max_in_flight: 3
   circuit_breaker: {window_runs: 5, escalate_ratio: 1.0, action: "pause+alarm"}

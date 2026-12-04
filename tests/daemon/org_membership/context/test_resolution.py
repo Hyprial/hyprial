@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.network import ipc
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.org.network import ipc
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError
 
 A = "group-a"
 B = "group-b"
@@ -19,7 +19,7 @@ def context_app(tmp_path, monkeypatch):
         for name in (A, B)
     ]
     events = []
-    app = SimpleNamespace(hyprial_home=tmp_path, _log=lambda *args, **kw: events.append((args, kw)))
+    app = SimpleNamespace(mobe_home=tmp_path, _log=lambda *args, **kw: events.append((args, kw)))
     monkeypatch.setattr(ipc, "_request_service", lambda app: SimpleNamespace(list=lambda: {"orgs": rows, "leftOrgs": []}))
     return app, rows, events
 
@@ -59,7 +59,7 @@ def test_inactive_current_clears_and_reports(context_app, state):
 def test_home_isolation_and_work_org_listing(context_app, tmp_path):
     app, rows, events = context_app
     call(app, "org.use", org=B)
-    other = SimpleNamespace(hyprial_home=tmp_path / "other", _log=app._log)
+    other = SimpleNamespace(mobe_home=tmp_path / "other", _log=app._log)
     with pytest.raises(DaemonRequestError) as error:
         call(other, "org.resolve")
     assert error.value.code == "ORG_REQUIRED"

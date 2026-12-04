@@ -6,15 +6,15 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.netendpoints import services as services_module
-from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from hyprial.kernel import DAEMON_CLOSE_STEP_BUDGETS
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.netendpoints import services as services_module
+from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
+from mobe.kernel import DAEMON_CLOSE_STEP_BUDGETS
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _daemon_dependencies,
 )
 from tests.daemon.service_connect.support import FakeController, write_access
-from hyprial.daemon.impl.service_connect import ServiceConnectError
+from mobe.daemon.impl.service_connect import ServiceConnectError
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
@@ -41,7 +41,7 @@ def _application(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="service-connect-lifecycle",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
         forwarding_discovery=ForwardingEndpoints(controller, slots=lambda: ()),
         **_daemon_dependencies(),

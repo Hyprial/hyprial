@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.startup import _StartupMixin
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application.startup import _StartupMixin
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
@@ -39,7 +39,7 @@ def _new_facade(tmp_path: Path, *, db_path: Path | None = None, session_current=
 
 
 def test_origin_claims_survive_inbox_generation_restart(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     facade, coordinator, host = _new_facade(tmp_path)
     recipient = "agent:op:node-1:worker"
@@ -75,7 +75,7 @@ def test_origin_claims_survive_inbox_generation_restart(tmp_path: Path) -> None:
 
 
 def test_unfetched_origin_claim_expires_at_daemon_restart(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     db = tmp_path / "restart.sqlite3"
     recipient = "agent:op:node-1:worker"
@@ -105,7 +105,7 @@ def test_unfetched_origin_claim_expires_at_daemon_restart(tmp_path: Path) -> Non
 
 
 def test_fetched_request_row_after_restart_has_one_interactive_owner(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     db = tmp_path / "restart-fetched.sqlite3"
     recipient = "agent:op:node-1:worker"
@@ -140,7 +140,7 @@ def test_fetched_request_row_after_restart_has_one_interactive_owner(tmp_path: P
 
 
 def test_failure_retry_row_after_restart_has_one_holder(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     db = tmp_path / "restart-retry.sqlite3"
     recipient = "agent:op:node-1:worker"
@@ -202,7 +202,7 @@ def test_failure_retry_row_after_restart_has_one_holder(tmp_path: Path) -> None:
 def test_stranded_sweep_settles_independently_of_origin_claims(
     tmp_path: Path, claim_first: bool
 ) -> None:
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     facade, _c, host = _new_facade(
         tmp_path,
@@ -264,7 +264,7 @@ def test_stranded_sweep_runs_before_ipc_accept() -> None:
 
 
 def test_headless_offer_refusal_releases_origin_claim(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     facade, _c, host = _new_facade(
         tmp_path,
@@ -311,10 +311,10 @@ def test_headless_offer_refusal_releases_origin_claim(tmp_path: Path) -> None:
 
 
 def test_headless_claim_survives_batch_fetch_stamp_timeout(tmp_path: Path, monkeypatch) -> None:
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
-    from hyprial.daemon.impl.inbox.actor.errors import InboxAuthorityTimeout
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.daemon.impl.inbox.actor.errors import InboxAuthorityTimeout
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.kernel import HarnessLaunchSpec
 
     facade, _c, host = _new_facade(tmp_path)
     recipient = "agent:op:node-1:worker"
@@ -370,7 +370,7 @@ def test_headless_claim_survives_batch_fetch_stamp_timeout(tmp_path: Path, monke
 
 
 def test_origin_release_and_ack_race_is_single_winner(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     facade, _c, host = _new_facade(tmp_path)
     recipient = "agent:op:node-1:worker"
@@ -396,8 +396,8 @@ def test_origin_release_and_ack_race_is_single_winner(tmp_path: Path) -> None:
 
 
 def test_headless_keep_releases_origin_claim_after_turn_end(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     facade, _c, host = _new_facade(
         tmp_path,
@@ -444,9 +444,9 @@ def test_headless_keep_releases_origin_claim_after_turn_end(tmp_path: Path) -> N
 
 
 def test_headless_spill_unavailable_releases_origin_claim(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.inbox.batch.service import capture_batch
-    from hyprial.daemon.impl.inbox.batch.spill import SpillUnavailable
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.daemon.impl.inbox.batch.service import capture_batch
+    from mobe.daemon.impl.inbox.batch.spill import SpillUnavailable
+    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
 
     facade, _c, host = _new_facade(tmp_path)
     recipient = "agent:op:node-1:worker"

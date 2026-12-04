@@ -1,7 +1,7 @@
-"""hyprial's own worker proxy (``workerProxy``) and the all_proxy fallback.
+"""mobe's own worker proxy (``workerProxy``) and the all_proxy fallback.
 
 Incident 2026-09-25: a daemon restarted from a shell with only ``all_proxy``
-handed codex/pi workers no usable proxy.  Allen's ruling: a hyprial setting
+handed codex/pi workers no usable proxy.  Allen's ruling: a mobe setting
 of its own, applied per model vendor -- only OpenAI/Anthropic workers get
 the proxy, every other vendor's worker gets NO proxy variable, and with no
 setting the ambient behaviour stays plus the ``all_proxy`` derivation.
@@ -18,15 +18,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents.home.environment import (
     NO_PROXY_ENVIRONMENT_NAMES,
     PROXY_ENVIRONMENT_NAMES,
     compose_worker_child_launch,
     derived_proxy_environment,
     whitelist_replacement_environment,
 )
-from hyprial.identity.impl.agents.state.worker_proxy import (
+from mobe.identity.impl.agents.state.worker_proxy import (
     DEFAULT_WORKER_PROXY_VENDORS,
     WORKER_PROXY_SETTINGS_INVALID,
     WORKER_PROXY_URL_INVALID,
@@ -37,13 +37,13 @@ from hyprial.identity.impl.agents.state.worker_proxy import (
     read_worker_proxy,
     write_worker_proxy_field,
 )
-from hyprial.daemon.impl.application import (
+from mobe.daemon.impl.application import (
     DaemonApplication,
     compose_daemon_worker_launch,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.kernel import TIERS
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.kernel import HarnessLaunchSpec
+from mobe.kernel import TIERS
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
 
 SETTING_PROXY = "http://127.0.0.1:7896"
 AMBIENT_PROXY = "http://10.9.9.9:3128"
@@ -78,7 +78,7 @@ def _registry(tmp_path: Path) -> AgentRegistry:
             tmp_path / "state" / "agents.sqlite3",
             owner="new-owner",
             machine="proxy-node",
-            hyprial_home=_home(tmp_path),
+            mobe_home=_home(tmp_path),
         )
         registry.create("worker")
         _OPEN_REGISTRIES[tmp_path] = registry
@@ -98,7 +98,7 @@ def _channel(tmp_path: Path):
     return build_worker_channel(
         actor="agent:proxy:node:worker",
         session_ref="sess-1",
-        hyprial_home=_home(tmp_path),
+        mobe_home=_home(tmp_path),
         state_dir=state,
         node_id="proxy-node",
         owner="new-owner",
@@ -119,7 +119,7 @@ def _daemon_env(tmp_path: Path, spec: HarnessLaunchSpec, environ: dict) -> dict:
 
     launch = compose_daemon_worker_launch(
         registry=_registry(tmp_path),
-        hyprial_home=_home(tmp_path),
+        mobe_home=_home(tmp_path),
         spec=spec,
         channel=_channel(tmp_path),
         environ={"PATH": "/usr/bin:/bin", **environ},
@@ -130,7 +130,7 @@ def _daemon_env(tmp_path: Path, spec: HarnessLaunchSpec, environ: dict) -> dict:
 def _compose_env(tmp_path: Path, environ: dict) -> dict:
     return compose_worker_child_launch(
         registry=_registry(tmp_path),
-        hyprial_home=_home(tmp_path),
+        mobe_home=_home(tmp_path),
         channel=_channel(tmp_path),
         environ={"PATH": "/usr/bin:/bin", **environ},
         agent_name="worker",
@@ -463,11 +463,11 @@ def test_a_bad_url_is_refused_with_a_named_error(tmp_path, bad) -> None:
 def test_config_set_worker_proxy_round_trip(tmp_path, monkeypatch) -> None:
     from typer.testing import CliRunner
 
-    import hyprial.shell.impl.cli.runtime.entry as cli
+    import mobe.shell.impl.cli.runtime.entry as cli
 
     home = _home(tmp_path)
     _settings(home, {"owner": "o"})
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     def config_set(key: str, value: str):
         return CliRunner().invoke(cli.app, ["config", "set", key, value, "--json"])
@@ -520,7 +520,7 @@ def test_absent_means_no_setting_and_no_daemon_proxy() -> None:
 def _fake_daemon(home: Path) -> tuple[SimpleNamespace, list[tuple]]:
     lines: list[tuple] = []
     fake = SimpleNamespace(
-        hyprial_home=home,
+        mobe_home=home,
         _log=lambda level, component, event, **fields: lines.append(
             (level, component, event)
         ),
@@ -587,7 +587,7 @@ def test_the_ps_payload_carries_the_worker_proxy_block(tmp_path) -> None:
 
     app = _app(tmp_path)
     try:
-        (app.hyprial_home / "settings.json").write_text(
+        (app.mobe_home / "settings.json").write_text(
             json.dumps({"workerProxy": {"url": "http://127.0.0.1:7896"}}),
             encoding="utf-8",
         )

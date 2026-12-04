@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 import subprocess
 
-from hyprial.daemon.impl.pac.contracts.expansion.policy import load_expansion_policy
-from hyprial.daemon.impl.pac.contracts.expansion.validation import validate_parent
-from hyprial.daemon.impl.pac.contracts.workflow import load_workflow_text
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.graphs import (
+from mobe.daemon.impl.pac.contracts.expansion.policy import load_expansion_policy
+from mobe.daemon.impl.pac.contracts.expansion.validation import validate_parent
+from mobe.daemon.impl.pac.contracts.workflow import load_workflow_text
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.graphs import (
     compile_workflow,
     input_token,
 )

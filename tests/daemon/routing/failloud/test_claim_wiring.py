@@ -12,8 +12,8 @@ import inspect
 import textwrap
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import canonical_agent_uri
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.kernel import canonical_agent_uri
 from tests.daemon.routing.failloud.conftest import name_uri
 
 

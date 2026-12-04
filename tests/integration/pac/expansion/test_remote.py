@@ -7,12 +7,12 @@ from types import MethodType
 import pytest
 import yaml
 
-from hyprial.daemon.impl.dispatch.remote.expansion import (
+from mobe.daemon.impl.dispatch.remote.expansion import (
     enqueue_outcome_row,
     expansion_outcome_fields,
     validate_expansion_outcome,
 )
-from hyprial.identity import PAC_EXPANSION_INVALID, PacError
+from mobe.identity import PAC_EXPANSION_INVALID, PacError
 
 from .support import child_document
 from .support import policy_home, repository
@@ -107,7 +107,7 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
         Mesh,
         application,
     )
-    from hyprial.daemon.impl.pac.contracts.expansion import (
+    from mobe.daemon.impl.pac.contracts.expansion import (
         load_expansion_policy,
         validate_parent,
     )
@@ -117,8 +117,8 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
     executor = application(tmp_path, "executor", mesh, actor_host)
     repo, _base = repository(tmp_path)
     home, _work_root = policy_home(tmp_path, repo)
-    origin.hyprial_home = home
-    executor.hyprial_home = tmp_path / "executor-home"
+    origin.mobe_home = home
+    executor.mobe_home = tmp_path / "executor-home"
     origin._workflow_admit = MethodType(lambda _self, spec, _sender: spec, origin)
 
     def admit(spec, _sender):

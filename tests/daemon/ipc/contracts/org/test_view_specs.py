@@ -7,8 +7,8 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.org import ORG_BINDINGS
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
+from mobe.daemon.impl.request_catalog.registry import MethodRegistry
 
 
 def _plain(value: Any) -> Any:

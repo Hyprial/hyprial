@@ -1,6 +1,6 @@
 """doctor --fix / upgrade markers stay durable without opening directories by hand.
 
-#1902 reproduced ``PermissionError: [Errno 13]`` from ``hyprial doctor --fix`` on
+#1902 reproduced ``PermissionError: [Errno 13]`` from ``mobe doctor --fix`` on
 native Windows: the upgrade-step marker writer and the mcp argv rewrite each
 did ``os.open(path.parent, os.O_RDONLY)`` + ``os.fsync``.  Both now go through
 the one kernel seam, so an OS that cannot open a directory skips the directory
@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.upgrade import runner
-from hyprial.daemon.impl.upgrade.steps import mcp_entry
-from hyprial.kernel.impl.manysys.fs import durability
+from mobe.daemon.impl.upgrade import runner
+from mobe.daemon.impl.upgrade.steps import mcp_entry
+from mobe.kernel.impl.manysys.fs import durability
 
 
 @pytest.fixture

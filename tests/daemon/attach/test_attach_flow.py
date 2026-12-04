@@ -26,7 +26,7 @@ def _pending(app: Any, actor: str) -> list[str]:
 
 
 def _document(app: Any, cell_id: str) -> str | None:
-    from hyprial.identity import org_space_name
+    from mobe.identity import org_space_name
 
     fs = app._require_orgfs_runtime().facade.inner
     [space] = [info for info in fs.spaces() if info.name == org_space_name(ORG)]

@@ -6,9 +6,9 @@ from datetime import timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from hyprial.daemon.impl.adapters.lark import ActorTarget, LarkStateStore
-from hyprial.daemon.impl.adapters.lark.inbound.commands import _local_timezone, _time_in, _timezone
-from hyprial.daemon.impl.adapters.lark.inbound import commands as lark_adapter_commands
+from mobe.daemon.impl.adapters.lark import ActorTarget, LarkStateStore
+from mobe.daemon.impl.adapters.lark.inbound.commands import _local_timezone, _time_in, _timezone
+from mobe.daemon.impl.adapters.lark.inbound import commands as lark_adapter_commands
 
 from ..support import (
     actor as actor,
@@ -26,7 +26,7 @@ def test_timezone_commands_are_dm_only_persistent_and_consumed(
         adapter.handle_sdk_event,
         event_id="evt_tz_set",
         message_id="om_tz_set",
-        text="/hyprial set timezone=Asia/Taipei",
+        text="/mobe set timezone=Asia/Taipei",
     )
     assert "Timezone set" in (lark.last_reply_text or "")
     assert "Asia/Taipei" in (lark.last_reply_text or "")
@@ -35,7 +35,7 @@ def test_timezone_commands_are_dm_only_persistent_and_consumed(
         adapter.handle_sdk_event,
         event_id="evt_tz_get",
         message_id="om_tz_get",
-        text="/hyprial set timezone",
+        text="/mobe set timezone",
     )
     assert "Asia/Taipei" in (lark.last_reply_text or "")
 
@@ -43,7 +43,7 @@ def test_timezone_commands_are_dm_only_persistent_and_consumed(
         adapter.handle_sdk_event,
         event_id="evt_tz_local",
         message_id="om_tz_local",
-        text="/hyprial set timezone=local",
+        text="/mobe set timezone=local",
     )
     assert "machine default" in (lark.last_reply_text or "")
     assert harness.requests == []
@@ -58,13 +58,13 @@ def test_fixed_offset_timezone_roundtrips_through_conversation_state(
         adapter.handle_sdk_event,
         event_id="evt_fixed_tz_set",
         message_id="om_fixed_tz_set",
-        text="/hyprial set timezone=UTC+08:30",
+        text="/mobe set timezone=UTC+08:30",
     )
     sdk_event(
         adapter.handle_sdk_event,
         event_id="evt_fixed_tz_get",
         message_id="om_fixed_tz_get",
-        text="/hyprial set timezone",
+        text="/mobe set timezone",
     )
 
     assert harness.requests == []
@@ -141,7 +141,7 @@ def test_invalid_timezone_library_errors_fail_locally(
         adapter.handle_sdk_event,
         event_id=f"evt_bad_tz_{error_spec[0].__name__}",
         message_id=f"om_bad_tz_{error_spec[0].__name__}",
-        text="/hyprial set timezone=Invalid/Zone",
+        text="/mobe set timezone=Invalid/Zone",
     )
 
     assert harness.requests == []
@@ -159,7 +159,7 @@ def test_timezone_group_command_is_rejected_without_state_change(
         message_id="om_tz_group",
         chat_id="oc_group",
         chat_type="group",
-        text="/hyprial set timezone=Asia/Taipei",
+        text="/mobe set timezone=Asia/Taipei",
     )
 
     assert "direct message" in (lark.last_reply_text or "")

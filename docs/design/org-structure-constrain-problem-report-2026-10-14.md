@@ -9,7 +9,7 @@
 
 ## 0. 结论先行
 
-1. 本机 hyprial 网络确实是星型。7 天内 54% 的消息经过 hq-adjutant。但它不是 PAC 所有权树造成的，而是 org-context 的 routing 表加约定造成的：中枢的对端是与它同 owner 的常驻 agent，PAC 子 worker 只贡献了 5037 条入站中的 6 条。
+1. 本机 mobe 网络确实是星型。7 天内 54% 的消息经过 hq-adjutant。但它不是 PAC 所有权树造成的，而是 org-context 的 routing 表加约定造成的：中枢的对端是与它同 owner 的常驻 agent，PAC 子 worker 只贡献了 5037 条入站中的 6 条。
 2. 风暴不在 durable inbox 层。中枢 86% 的消息一分钟内被取走，回复中位 0.8 分钟，此刻积压为 0。风暴在 harness 之后的两层：pi 的 followUp 队列和模型 context。
 3. 真正被耗尽的资源是中枢的 context。它每天 compaction 6 次，每次模型调用重读中位 47 万 token，一天消耗 10.2 亿输入 token。任何超过两小时的协调状态只剩 compaction 摘要。这解释了「每条都答了但事情不动」。
 4. 风暴有一个机械放大器：turn 结束时载体把最终 assistant 文本作为 message.reply 再发一次，而 agent 已在 turn 内用 CLI 发过真正的答复。中枢 53.5% 的回复伴随一条对同一请求方的新发送。这与 pi 关系不大，与「CLI 发送加载体自动回复」有关。
@@ -28,7 +28,7 @@
 | 重复发送 | 中枢 53.5% 的回复前后两分钟内又给同一请求方发了新请求；headless pi agent 20% 到 48% | 协议与行为 |
 | context 冲刷 | 10-14 当天 compaction 6 次（00:40、07:45、09:29、11:34、13:57、15:29），每次在 90 万 token 触发 | 认知 |
 | token 消耗 | 当天 2128 次模型调用，输入加缓存 10.2 亿 token，输出 299 万，报告成本 28 美元 | 成本 |
-| 真积压在别处 | hyprial-cli-developer 40 条未取、最老 11.8 小时；它入度 93，是 PAC 扇出的终点 | 另一个节点 |
+| 真积压在别处 | mobe-cli-developer 40 条未取、最老 11.8 小时；它入度 93，是 PAC 扇出的终点 | 另一个节点 |
 
 ### 1.2 机制（组织行为学语言）
 
@@ -43,10 +43,10 @@
 | 层 | 根因 | 证据 | 状态 |
 | --- | --- | --- | --- |
 | 结构 | 任何 agent 知道四段 URI 就能发给任何人；无度约束 | `message.send` 对 native 调用者无 send-to 检查（`_enforce_send_to` 仅对 hosted 生效） | 已知 |
-| 结构 | routing 表把兜底与缺陷都指向同一个节点 | `~/.hyprial/org-context.md` v8 的 routing 与第一节 | 已知 |
+| 结构 | routing 表把兜底与缺陷都指向同一个节点 | `~/.mobe/org-context.md` v8 的 routing 与第一节 | 已知 |
 | 协议 | 无在途窗口、无背压、无字节上限 | 消息路径只有 provider 用量配额与 custody 1 GiB 上限 | 已知 |
 | 协议 | 载体 turn 结束自动回复最终文本，不查 agent 是否已回 | `pi_harness_attach.ts` 第 21 行与 `settleMessage`；codex `settlement.py` 同样 | 已知 |
-| 行为 | agent 习惯用 bash 跑 `hyprial send` 作答复路径 | 中枢 3 天 session：bash 内 `hyprial send` 711 次，MCP `harness_send` 148 次 | 已知；是习惯还是 MCP 工具缺陷，已请 hq-adjutant 查证 |
+| 行为 | agent 习惯用 bash 跑 `mobe send` 作答复路径 | 中枢 3 天 session：bash 内 `mobe send` 711 次，MCP `harness_send` 148 次 | 已知；是习惯还是 MCP 工具缺陷，已请 hq-adjutant 查证 |
 | 技术 | 中枢为 pi_interactive，消息只能等 turn 结束以 followUp 注入；无 turn 统计 | `pi_harness_attach.ts` 头注释；`top` 对它报 turnCount null | 已知 |
 | 技术 | steer（#1428，10-13 合入 dev）不在生产 v0.5.4 中，且只作用于 headless turn | `git merge-base --is-ancestor` 为假 | 已知 |
 | 技术 | 中枢模型为 deepseek-flash 与 glm-5.3，在 47 万到 90 万 token 的 context 上运行 | session 的 model 字段 | 已知；对质量的影响未知 |
@@ -56,9 +56,9 @@
 ### 2.1 拓扑（7 天，取样 2026-10-14 15:46 +08:00）
 
 - 活跃发送者 477，活跃接收者 555，多数为短命的 `wf-*` worker。
-- 中枢的前十对端按入站字节：e2e-verifier 4.93 MB、org-improver 2.22、infra-ops 1.66、hyprial-cli-developer 0.92、kanban 0.90、codex-sw 0.59、user-exp-improver 0.52、hot-fixer 0.36、hq-adjutant-feishu 0.25、squire 0.21。
+- 中枢的前十对端按入站字节：e2e-verifier 4.93 MB、org-improver 2.22、infra-ops 1.66、mobe-cli-developer 0.92、kanban 0.90、codex-sw 0.59、user-exp-improver 0.52、hot-fixer 0.36、hq-adjutant-feishu 0.25、squire 0.21。
 - 对话结构：涉及中枢的 4768 个对话中 4755 个只有两方，平均 2 条消息。中枢不中继对话，它读 A 的消息后向 B 开新对话。中继存在，但在对话 id 上不可见。
-- 第二个高入度节点：hyprial-cli-developer 入度 93，是 PAC 扇出的接收端；`wf-540465…` 出度 172，是广播型发送者。中枢问题与 PAC 扇出问题在不同节点上。
+- 第二个高入度节点：mobe-cli-developer 入度 93，是 PAC 扇出的接收端；`wf-540465…` 出度 172，是广播型发送者。中枢问题与 PAC 扇出问题在不同节点上。
 
 ### 2.2 中枢的一天（2026-10-14）
 
@@ -82,7 +82,7 @@
 
 - 注入：当天 514 次注入、1291 条消息、1.71 MB。每次注入中位 1 条 1.5 KB，p90 4 条 5 KB，最大 58 条 66 KB。
 - turn：中位 0.5 分钟，p90 1.4 分钟。每 turn 工具调用中位 2 次。
-- 工具：bash 2178 次（其中 `hyprial send` 711、`hyprial ps` 108、`hyprial agent` 67、`hyprial start` 51、`hyprial top` 50），`harness_reply` 508，`harness_send` 148，`harness_ack` 103。以上为 10-11 至 10-14 整个 session 的累计。
+- 工具：bash 2178 次（其中 `mobe send` 711、`mobe ps` 108、`mobe agent` 67、`mobe start` 51、`mobe top` 50），`harness_reply` 508，`harness_send` 148，`harness_ack` 103。以上为 10-11 至 10-14 整个 session 的累计。
 - 人类消息：3 天 11 条。其余 1163 次 user 消息全部是网络注入。
 
 ### 2.4 关键事件时间线
@@ -123,7 +123,7 @@ agent 用 CLI 发送 + 载体自动回复 ──> 消息数 x2 ───┘
 | H5 | 规范「原话不摘要」是字节膨胀的来源之一 | 对比中枢入站中转发类消息与非转发类的字节分布 | 需内容分类（可用消息头部的 from/to 链判断） | 未验证 |
 | H6 | agent 用 CLI 发送是 MCP 工具缺陷所致，而非习惯 | hq-adjutant 的回答；MCP 工具无 reply-to、conversation、file、多目标参数 | 已向 hq-adjutant 发出查证 | 需组织确认 |
 | H7 | 在 47 万 token 以上，所用模型的协调质量显著下降 | 同一任务在 compaction 后 10 分钟与前 10 分钟的 never-replied 比例与重问次数对比 | session 时间线与 inbox 对齐 | 未验证 |
-| H8 | 第二积压点（hyprial-cli-developer）是 PAC 扇出而非星型，需另一道闸 | 其 40 条未取消息的发送者分布 | `hyprial query` 读其 inbox | 未验证 |
+| H8 | 第二积压点（mobe-cli-developer）是 PAC 扇出而非星型，需另一道闸 | 其 40 条未取消息的发送者分布 | `mobe query` 读其 inbox | 未验证 |
 | H9 | 把 link 表放 orgfs 后，未加入 org 空间的 daemon 发送能力自动归零，老 agent 无法绕过 | 在隔离环境起一个未 join 的 daemon 尝试发送 | 隔离 E2E | 未验证 |
 
 ## 5. 诊断指标集
@@ -145,14 +145,14 @@ agent 用 CLI 发送 + 载体自动回复 ──> 消息数 x2 ───┘
 
 ## 6. 最小数据采集方案
 
-已可采集且本次已采：inbox 副本聚合、pi session jsonl 聚合、`hyprial top`。方法与脚本见证据目录。
+已可采集且本次已采：inbox 副本聚合、pi session jsonl 聚合、`mobe top`。方法与脚本见证据目录。
 
 需要补的：
 
 1. 把 compaction 事件作为 daemon 可见事件（现在只在 pi session 文件里）。
 2. 对 interactive 运行时报 turn 开始与结束（attach 载体已知道，未上报）。
 3. message.reply 的调用来源标记（agent 工具调用，还是载体结算），否则 H2 只能靠时间窗推断。
-4. hyprial-cli-developer 的 inbox 发送者分布（H8），一条只读 `hyprial query`。
+4. mobe-cli-developer 的 inbox 发送者分布（H8），一条只读 `mobe query`。
 5. hq-adjutant 对 H6 的回答。
 
 隐私与合规：聚合只用 actor 名与长度，不读正文；compaction 摘要正文不入库；凭据不触碰；复制副本放会话 scratchpad，不回写生产。
@@ -169,7 +169,7 @@ agent 用 CLI 发送 + 载体自动回复 ──> 消息数 x2 ───┘
 - 度计算：「owner link可以不计入，只计算agent和agent的链接」。
 - 存储：「link表是不是直接写在orgfs/link上即可，这样也可以强制要求在我们的方案上线后，接入的其他agent也遵守新的规定……因为没有加载orgfs的daemon节点会被直接拒绝」。
 - 铸造：「link的铸造应该是自动的」。
-- 与 org-context 的关系：「我不建议link依赖org-context，我们应该设计的是直接作用在hyprial 网络上的一套机制，这套机制的产物进入org-context」。
+- 与 org-context 的关系：「我不建议link依赖org-context，我们应该设计的是直接作用在mobe 网络上的一套机制，这套机制的产物进入org-context」。
 - 形态：「这个机制理论上应该很简单，只是一个类似gossip的算法 + 一系列约束」。
 - 公告板：「提供一些类似公告板的agent，它的原理应该是一个公有消息栏+jev类的System One 模型，各个agent可以向它写入/读取」。
 - 风暴控制：「是不是应该提供一些打断、静默机制，从而避免形成网络的通信风暴」。
@@ -192,7 +192,7 @@ agent 用 CLI 发送 + 载体自动回复 ──> 消息数 x2 ───┘
 
 - 影子模式先行：link 检查先以「只记录不拦截」上线一天，记录每条 would-hold 的发送与原因。这给出翻默认前的真实影响面，避免「默认翻转使全网只剩 owner 通道」的事故。
 - 分片上线与消融：第一片 link 加载体去重；第二片 w 与 b。每片单独观察 7.2 表中对应指标，用同一套 7 天查询（证据目录的 sql）对比前后。
-- 对照：同一时段的 hyprial-cli-developer（PAC 扇出）作为不受 link 影响的对照节点，看其积压是否变化；若变化则说明风暴被转移。
+- 对照：同一时段的 mobe-cli-developer（PAC 扇出）作为不受 link 影响的对照节点，看其积压是否变化；若变化则说明风暴被转移。
 - 仿真可选：k 叉树加窗口的排队仿真，用来定 k、w 的起步值；读数已足以给出量级（见 §8），仿真不是上线前置。
 
 ## 8. 算法与参数的当前提案（待裁）
@@ -202,7 +202,7 @@ agent 用 CLI 发送 + 载体自动回复 ──> 消息数 x2 ───┘
 - 不变量（两端各自判，不需全局视图）：agent 间 link 数不超过 k；每条 link 未闭合请求不超过 w；单条消息体超过 b 则正文溢出到 orgfs，消息只带指针与前 N 字节摘要，不拒绝。
 - 操作：首次向无 link 的对端发送时 daemon 自动发起铸造，双方有空位即成立；发送方无空位则淘汰最久未用的一条；接收方无空位则消息留在发送方 outbox 带原因等待。PAC 派单自动铸造并随 worker 生命周期释放。owner link 不计入 k。
 - 自动调参：k 与 w 可按 TCP 拥塞控制的方式自适应，及时回复则加性增加，超时或被 hold 则乘性减少。b 不作硬门，作溢出阈值，起步按对端最近 7 天入站字节的 p50 定，对端可在 link 文件里公布自己的阈值。
-- 产物：lines、coordinator、routing 由 link 图投影，`hyprial org export` 生成 org-context，`message.send` 不读 org-context。
+- 产物：lines、coordinator、routing 由 link 图投影，`mobe org export` 生成 org-context，`message.send` 不读 org-context。
 - 起步量级：k 为 3，w 为 3，b 以中枢当前入站 p50 约 2.4 KB 为参照。中枢任一时刻在途不超过 9 条请求，一次注入最坏 9 条乘 b。
 
 ## 9. 开放问题与下一步
@@ -213,7 +213,7 @@ agent 用 CLI 发送 + 载体自动回复 ──> 消息数 x2 ───┘
 | 回复入站请求是否隐含授权、不占 link | Allen | 待裁 |
 | CLI 路径下 `--from` 身份如何核实（managed worker 从环境携带，未核验证方式） | 本 PR 设计文档 | 开放 |
 | b 的自动确定方式是否接受「溢出而非拒绝」 | Allen | 待裁 |
-| hyprial-cli-developer 的积压来源（H8） | 本 agent | 一条只读查询即可 |
+| mobe-cli-developer 的积压来源（H8） | 本 agent | 一条只读查询即可 |
 | 中枢模型在超长 context 下的质量（H7） | 组织 | 需对照数据 |
 | 静默期的机械化属于本 PR 还是后续卡 | Allen | 建议后续卡 |
 

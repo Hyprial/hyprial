@@ -21,8 +21,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state.stores import JOIN_MARKER
+from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state.stores import JOIN_MARKER
 
 from ..support import Peer
 

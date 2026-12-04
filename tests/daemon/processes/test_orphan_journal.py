@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import json
 
-from hyprial.kernel import ProcessLiveness, ProcessLivenessState
-from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
-from hyprial.daemon.impl.processes.process_owner import own_process
+from mobe.kernel import ProcessLiveness, ProcessLivenessState
+from mobe.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
+from mobe.daemon.impl.processes.process_owner import own_process
 
 
 class Process:
@@ -39,7 +39,7 @@ def test_raw_owned_unidentified_share_custody_and_retire_together(tmp_path, acto
 
 
 def test_identical_observation_storm_does_not_write(tmp_path, monkeypatch):
-    import hyprial.daemon.impl.processes.orphan_processes as module
+    import mobe.daemon.impl.processes.orphan_processes as module
     writes = []
     original = module.atomic_json_write
     monkeypatch.setattr(module, "atomic_json_write",
@@ -57,7 +57,7 @@ def test_identical_observation_storm_does_not_write(tmp_path, monkeypatch):
 
 
 def test_distinct_generations_use_incremental_writes_and_survive_restart(tmp_path, monkeypatch):
-    import hyprial.daemon.impl.processes.orphan_processes as module
+    import mobe.daemon.impl.processes.orphan_processes as module
 
     writes = []
     original = module.atomic_json_write

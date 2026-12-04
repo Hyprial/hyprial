@@ -63,7 +63,7 @@
 
 ## 四、merge-tree
 
-- `git merge-tree --write-tree refactor/org-structure-constrain HEAD`（集成头 `61dbd420a`）：1 处冲突，在 `src/hyprial/daemon/impl/inbox/service/core.py::_insert_outbox`。WP3-A 加 `summary` 列，本包加 `link_hold` 列，冲突有两块：列名行与值元组。解法是两者都保留，并把 `VALUES` 占位符从 14 个改为 **15 个**。两侧都改成了 14 个占位符，所以这一行会自动合并成 14 个，必须手改。按此解决后：焦点集 1 failed / 863 passed，3 条 summary 测试另外 3 failed，合计即上表的 4 条交互红。
+- `git merge-tree --write-tree refactor/org-structure-constrain HEAD`（集成头 `61dbd420a`）：1 处冲突，在 `src/mobe/daemon/impl/inbox/service/core.py::_insert_outbox`。WP3-A 加 `summary` 列，本包加 `link_hold` 列，冲突有两块：列名行与值元组。解法是两者都保留，并把 `VALUES` 占位符从 14 个改为 **15 个**。两侧都改成了 14 个占位符，所以这一行会自动合并成 14 个，必须手改。按此解决后：焦点集 1 failed / 863 passed，3 条 summary 测试另外 3 failed，合计即上表的 4 条交互红。
 - `git merge-tree --write-tree wp2/send-links HEAD`：无冲突（tree `bf08073cf`）。
 
 ## 五、Contract-Impact（交 WP8）

@@ -10,7 +10,7 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 
 def capture(app, harness="codex"):
-    from hyprial.identity.impl.agents.home.native_imports.launch import capture_native_auth_launch
+    from mobe.identity.impl.agents.home.native_imports.launch import capture_native_auth_launch
 
     return capture_native_auth_launch(
         _agent_home(app), harness,
@@ -37,10 +37,10 @@ def test_success_requires_actual_native_selection_and_persists(provider_app, har
     proof.confirm(2000)
     proof.confirm(1500)
     assert _record(app, harness)["startupConfirmedAt"] == 2000
-    from hyprial.identity import AgentRegistry, inspect_native_credentials
+    from mobe.identity import AgentRegistry, inspect_native_credentials
 
     registry = AgentRegistry(app._agent_registry.database, owner=app.owner, machine=app.node_id,
-                             hyprial_home=app.hyprial_home)
+                             mobe_home=app.mobe_home)
     try:
         observed = inspect_native_credentials(_agent_home(app), harness,
             import_record=registry.native_credential_import_record(ACTOR))
@@ -108,7 +108,7 @@ def test_capture_before_replacement_cannot_select_replacement(provider_app):
 
 def test_old_schema_migrates_without_claiming_success_or_leaving_a_transaction_open():
     import sqlite3
-    from hyprial.identity.impl.agents.home.native_imports import initialize
+    from mobe.identity.impl.agents.home.native_imports import initialize
 
     connection = sqlite3.connect(":memory:")
     try:
@@ -128,8 +128,8 @@ def test_old_schema_migrates_without_claiming_success_or_leaving_a_transaction_o
 
 def test_rolled_back_import_retains_old_success_and_generation(provider_app, monkeypatch):
     from pathlib import Path
-    from hyprial.identity.impl.agents.home import native_credential as native
-    from hyprial.kernel import DaemonRequestError
+    from mobe.identity.impl.agents.home import native_credential as native
+    from mobe.kernel import DaemonRequestError
 
     app = provider_app
     names = ["auth.json", "models-store.json"]
@@ -153,7 +153,7 @@ def test_rolled_back_import_retains_old_success_and_generation(provider_app, mon
 def test_concurrent_registry_open_migrates_the_same_generation(tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     import sqlite3
-    from hyprial.identity.impl.agents.home.native_imports import initialize
+    from mobe.identity.impl.agents.home.native_imports import initialize
 
     database = tmp_path / "old.sqlite3"
     connection = sqlite3.connect(database)

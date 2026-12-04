@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.lifecycle.recovery import ServingRecovery
-from hyprial.daemon.impl.onboarding.operations.service import OperationService
-from hyprial.daemon.impl.user_key.login_key import ensure_login_user_key
-from hyprial.identity import (
+from mobe.daemon.impl.application.onboarding.lifecycle.recovery import ServingRecovery
+from mobe.daemon.impl.onboarding.operations.service import OperationService
+from mobe.daemon.impl.user_key.login_key import ensure_login_user_key
+from mobe.identity import (
     DeviceRecord,
     IdentityTransactionBusy,
     IdentityTransactionLock,
@@ -22,7 +22,7 @@ from hyprial.identity import (
     write_device_record,
     write_machine_binding,
 )
-from hyprial.kernel import resolve_node_id
+from mobe.kernel import resolve_node_id
 from tests.shell.login.test_login_session_cli import _seed_login
 from tests.support.runtime.environment import home_with_node_id
 
@@ -31,16 +31,16 @@ from tests.support.runtime.environment import home_with_node_id
 def existing(tmp_path, monkeypatch):
     home = home_with_node_id(tmp_path / "home")
     (home / "state").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home / "state"))
-    monkeypatch.setenv("HYPRIAL_OWNER", "")
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_OWNER", "")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
     for name in (
         "HARNESS_SOCKET_PATH",
         "HARNESS_CONFIG",
-        "HYPRIAL_WORKER_ACTOR",
-        "HYPRIAL_WORKER_SESSION_REF",
-        "HYPRIAL_MANAGED_WORKER",
+        "MOBE_WORKER_ACTOR",
+        "MOBE_WORKER_SESSION_REF",
+        "MOBE_MANAGED_WORKER",
     ):
         monkeypatch.delenv(name, raising=False)
     _seed_login(home)

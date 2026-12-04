@@ -1,7 +1,7 @@
 # Actor engine conformance suite
 
 Black-box conformance suite for the native actor engine ABI v1
-(`hyprial._core.actors`, `ENGINE_ABI_VERSION = 1`). It is the executable form of
+(`mobe._core.actors`, `ENGINE_ABI_VERSION = 1`). It is the executable form of
 [`docs/design/actor-engine-native-abi-spec-2026-11-01.md`](../../docs/design/actor-engine-native-abi-spec-2026-11-01.md)
 (§14 case table, §15 how to run) and of the binding clarifications in
 [`actor-engine-native-abi-spec-clarifications-2026-11-03.md`](../../docs/design/actor-engine-native-abi-spec-clarifications-2026-11-03.md)
@@ -50,8 +50,8 @@ without it the run ends `BLOCKED`, never `PASS`:
 
 ```bash
 scripts/build/build_native_engine.sh --free-threaded --conformance
-export HYPRIAL_CONFORMANCE_FT_PYTHON=$(uv python find 3.14t)
-export HYPRIAL_CONFORMANCE_FT_PATH=$PWD/crates/target-ft/stage
+export MOBE_CONFORMANCE_FT_PYTHON=$(uv python find 3.14t)
+export MOBE_CONFORMANCE_FT_PATH=$PWD/crates/target-ft/stage
 uv run --python 3.12 pytest conformance/actor_engine --actor-backend=native -q \
     --verdict-json=native-verdict.json
 ```
@@ -67,9 +67,9 @@ Environment knobs (none of them changes a semantic bound):
 
 | variable | default | effect |
 |---|---|---|
-| `HYPRIAL_CONFORMANCE_WAIT_SCALE` | `1` | multiplies `WAIT` (10 s), the bound of every wait that only stops a hang, and the watchdog |
-| `HYPRIAL_CONFORMANCE_TIMING_ATTEMPTS` | `5` | N of the best-of-N timing trials (see *Timing under load*) |
-| `HYPRIAL_CONFORMANCE_FT_PYTHON`, `HYPRIAL_CONFORMANCE_FT_PATH` | unset | FREE-03 interpreter and staged module |
+| `MOBE_CONFORMANCE_WAIT_SCALE` | `1` | multiplies `WAIT` (10 s), the bound of every wait that only stops a hang, and the watchdog |
+| `MOBE_CONFORMANCE_TIMING_ATTEMPTS` | `5` | N of the best-of-N timing trials (see *Timing under load*) |
+| `MOBE_CONFORMANCE_FT_PYTHON`, `MOBE_CONFORMANCE_FT_PATH` | unset | FREE-03 interpreter and staged module |
 
 ## Verdict and exit codes
 
@@ -114,7 +114,7 @@ delay, restart delay; TOL-2 "checks once") keep their bound; only the
   overshoot of an equivalent plain-Python wait (`threading.Event().wait(nominal)`)
   measured right after the trial, outside any engine call; the platform's own
   lateness in that moment is credited, nothing else;
-- **best of N** (`HYPRIAL_CONFORMANCE_TIMING_ATTEMPTS`, default 5) fresh trials;
+- **best of N** (`MOBE_CONFORMANCE_TIMING_ATTEMPTS`, default 5) fresh trials;
   one passing trial satisfies the clause.
 
 A semantically wrong engine (doubled delay, a timeout that waits for the
@@ -134,7 +134,7 @@ pins this behaviour. Two companions follow the same rule:
   sleep.
 
 Waits that exist only to stop a hang are not semantic bounds: `WAIT` is 10 s
-(scaled by `HYPRIAL_CONFORMANCE_WAIT_SCALE`), `Block` releases itself after
+(scaled by `MOBE_CONFORMANCE_WAIT_SCALE`), `Block` releases itself after
 `3 * WAIT`, timers that must stay pending use `WAIT`-long delays, and the
 `slow` restart profile holds `restart_pending` for `SLOW_DELAY` (1 s).
 
@@ -143,7 +143,7 @@ Waits that exist only to stop a hang are not semantic bounds: `WAIT` is 10 s
 `backends.load(name)` is the only way a case reaches an engine:
 
 - `reference-abi` → `backends.reference_abi`;
-- `native` → `hyprial._core.actors`. **Fail closed:** a missing module raises
+- `native` → `mobe._core.actors`. **Fail closed:** a missing module raises
   `BackendLoadError`, so every case errors; nothing is ever skipped.
 
 Every backend must expose the full module surface of spec §3 and report
@@ -165,7 +165,7 @@ the factory `conformance.trampoline` through the Rust-side
 public lookup `Engine.native_handler_factory("conformance.trampoline")`.
 
 - The feature also registers `conformance.env_panic_factory`. It reads the
-  environment variable `HYPRIAL_CONFORMANCE_BUILD_PANIC` on every `build()`
+  environment variable `MOBE_CONFORMANCE_BUILD_PANIC` on every `build()`
   call, panics in `build()` only while the value is exactly `"1"`, and
   otherwise builds the trampoline handler; `handle()` never reads the
   variable. The suite sets and clears the variable only through `monkeypatch`
@@ -192,9 +192,9 @@ hidden.
 
 FREE-03 imports the backend under a free-threaded interpreter and asserts the
 GIL stays disabled. Pass the interpreter with `--free-threaded-python=<path>` (or
-`HYPRIAL_CONFORMANCE_FT_PYTHON`) and, for the native backend, a directory that
-contains a free-threaded build of `hyprial/_core/actors` via
-`HYPRIAL_CONFORMANCE_FT_PATH`. Without them the native case is **BLOCKED**:
+`MOBE_CONFORMANCE_FT_PYTHON`) and, for the native backend, a directory that
+contains a free-threaded build of `mobe/_core/actors` via
+`MOBE_CONFORMANCE_FT_PATH`. Without them the native case is **BLOCKED**:
 it reports `pytest.skip("BLOCKED: FREE-03 needs a free-threaded interpreter ...")`,
 the session verdict becomes `BLOCKED` (exit 7) and lists it. That is an explicit
 "not proven on this run", never a PASS and never a silent skip. The Python
@@ -207,9 +207,9 @@ non-free-threaded interpreter passed as the option fails the case.
 `cases/meta/test_import_closure.py` proves the suite imports no business
 package: a static scan of every suite file, and a fresh interpreter that loads the
 selected backend plus all support code and inspects `sys.modules`.
-`hyprial.daemon`, `hyprial.identity`, `hyprial.biz` and `hyprial.shell` are
+`mobe.daemon`, `mobe.identity`, `mobe.biz` and `mobe.shell` are
 forbidden for every backend; `reference-abi` and `native` load no
-`hyprial.kernel` module at all.
+`mobe.kernel` module at all.
 
 ## Isolation and hangs
 

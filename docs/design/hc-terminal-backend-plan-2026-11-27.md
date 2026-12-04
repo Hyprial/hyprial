@@ -31,56 +31,56 @@
 ### 2.1 7 个直接文件与 1000 行硬门（`scripts/ci/structural-baseline.json` 零新增）
 
 1. **`kernel` 路径辅助位置**：
-   - `src/hyprial/kernel/impl/primitives/` 当前已有 **7 个直接文件**（`backoff.py`、`duration.py`、`git_environment.py`、`managed_harness.py`、`node_identity.py`、`outbound.py`、`uri.py`），不可新增第 8 个文件。
-   - `managed_harness.py` 当前仅 **185 行**，且已位于 `tests/shell/cli/installation/restart/post_install/post_install_surface.json` 的 `primedModules` 列表中。将 `<home>/state/hc/` 纯路径与私有会话名计算函数放入 `managed_harness.py` 并经 `src/hyprial/kernel/interface.py`（现 807 行）与 `src/hyprial/kernel/__init__.py` 导出，既保持 `primitives/` 为 7 个直接文件，又不改变 `post_install_surface.json` 的预加载模块集合。
+   - `src/mobe/kernel/impl/primitives/` 当前已有 **7 个直接文件**（`backoff.py`、`duration.py`、`git_environment.py`、`managed_harness.py`、`node_identity.py`、`outbound.py`、`uri.py`），不可新增第 8 个文件。
+   - `managed_harness.py` 当前仅 **185 行**，且已位于 `tests/shell/cli/installation/restart/post_install/post_install_surface.json` 的 `primedModules` 列表中。将 `<home>/state/hc/` 纯路径与私有会话名计算函数放入 `managed_harness.py` 并经 `src/mobe/kernel/interface.py`（现 807 行）与 `src/mobe/kernel/__init__.py` 导出，既保持 `primitives/` 为 7 个直接文件，又不改变 `post_install_surface.json` 的预加载模块集合。
 2. **`daemon/impl/terminals/` 包与子包拆分**：
-   - `src/hyprial/daemon/impl/` 当前已有 **7 个直接文件**（`__init__.py`、`alias_resolver.py`、`api.py`、`desired_state_io.py`、`forwarding_config.py`、`inbox_watch.py`、`state_db.py`）和 49 个子目录；新增子目录 `terminals/` 不增加父目录直接文件数。
-   - 注意结构门规则：一旦目录内存在代码文件（如 `__init__.py`），同目录的数据文件（`hc-lock.json`）同样计入 7 个直接文件上限。因此 `src/hyprial/daemon/impl/terminals/` 根目录只放 **2 个直接文件**（`__init__.py`、`hc-lock.json`），实现按职责拆为 4 个子包：
-     - `src/hyprial/daemon/impl/terminals/acquisition/`（S1，4 个直接文件：`__init__.py`、`lock.py`、`download.py`、`extract.py`）
-     - `src/hyprial/daemon/impl/terminals/client/`（S2，4 个直接文件：`__init__.py`、`protocol.py`、`rpc.py`、`events.py`）
-     - `src/hyprial/daemon/impl/terminals/supervisor/`（S3，4 个直接文件：`__init__.py`、`environment.py`、`naming.py`、`supervisor.py`）
-     - `src/hyprial/daemon/impl/terminals/connectors/`（S5/S7/S8，不超过 6 个直接文件：`__init__.py`、`base.py`、`claude.py`、`pi.py`、`codex.py`、`codex_app_server.py`）
+   - `src/mobe/daemon/impl/` 当前已有 **7 个直接文件**（`__init__.py`、`alias_resolver.py`、`api.py`、`desired_state_io.py`、`forwarding_config.py`、`inbox_watch.py`、`state_db.py`）和 49 个子目录；新增子目录 `terminals/` 不增加父目录直接文件数。
+   - 注意结构门规则：一旦目录内存在代码文件（如 `__init__.py`），同目录的数据文件（`hc-lock.json`）同样计入 7 个直接文件上限。因此 `src/mobe/daemon/impl/terminals/` 根目录只放 **2 个直接文件**（`__init__.py`、`hc-lock.json`），实现按职责拆为 4 个子包：
+     - `src/mobe/daemon/impl/terminals/acquisition/`（S1，4 个直接文件：`__init__.py`、`lock.py`、`download.py`、`extract.py`）
+     - `src/mobe/daemon/impl/terminals/client/`（S2，4 个直接文件：`__init__.py`、`protocol.py`、`rpc.py`、`events.py`）
+     - `src/mobe/daemon/impl/terminals/supervisor/`（S3，4 个直接文件：`__init__.py`、`environment.py`、`naming.py`、`supervisor.py`）
+     - `src/mobe/daemon/impl/terminals/connectors/`（S5/S7/S8，不超过 6 个直接文件：`__init__.py`、`base.py`、`claude.py`、`pi.py`、`codex.py`、`codex_app_server.py`）
    - 每个目录直接文件数均 ≤ 6，每个文件行数控制在 150–450 行以内。
 3. **存量近千行文件避让红线**：
    - 基线上以下目标文件已接近 1000 行上限，修改时必须只做最小委托调用或净删减，新增逻辑一律放入子包：
-     - `src/hyprial/daemon/impl/application/wiring/transport.py`：**980 行**（7/7 直接文件）
-     - `src/hyprial/daemon/impl/application/actors/agents_registry.py`：**985 行**（S9 删除交互会话播种与规整后净减）
-     - `src/hyprial/daemon/impl/desired_state/sqlite.py`：**978 行**（S9 删除 `interactive_sessions` 表后净减）
-     - `src/hyprial/daemon/impl/application/actors/lifecycle_ops.py`：**971 行**（S4 统一 `agent.start` 编排放入已有子包 `src/hyprial/daemon/impl/application/actors/agent_start/`，该子包当前仅 `__init__.py` 1 个文件、229 行）
-     - `src/hyprial/daemon/impl/application/shutdown.py`：**964 行**（S5 交互成员停机豁免只做窄条件分支，复杂判定放 `terminals/`）
-     - `src/hyprial/daemon/impl/application/__init__.py`：**931 行**（7/7 直接文件）
-     - `src/hyprial/daemon/impl/desired_state/store.py`：**923 行**（S9 净减）
-     - `src/hyprial/daemon/impl/application/restore.py`：**884 行**（S5 接管编排抽入 `terminals/supervisor/`，在 `restore.py` 仅留薄调用）
-     - `src/hyprial/daemon/impl/composition/cells/reconcile.py`：**878 行**（7/7 直接文件；活动侧摘要读取放入仅 2 个文件的子包 `composition/cells/member_rows/`）
+     - `src/mobe/daemon/impl/application/wiring/transport.py`：**980 行**（7/7 直接文件）
+     - `src/mobe/daemon/impl/application/actors/agents_registry.py`：**985 行**（S9 删除交互会话播种与规整后净减）
+     - `src/mobe/daemon/impl/desired_state/sqlite.py`：**978 行**（S9 删除 `interactive_sessions` 表后净减）
+     - `src/mobe/daemon/impl/application/actors/lifecycle_ops.py`：**971 行**（S4 统一 `agent.start` 编排放入已有子包 `src/mobe/daemon/impl/application/actors/agent_start/`，该子包当前仅 `__init__.py` 1 个文件、229 行）
+     - `src/mobe/daemon/impl/application/shutdown.py`：**964 行**（S5 交互成员停机豁免只做窄条件分支，复杂判定放 `terminals/`）
+     - `src/mobe/daemon/impl/application/__init__.py`：**931 行**（7/7 直接文件）
+     - `src/mobe/daemon/impl/desired_state/store.py`：**923 行**（S9 净减）
+     - `src/mobe/daemon/impl/application/restore.py`：**884 行**（S5 接管编排抽入 `terminals/supervisor/`，在 `restore.py` 仅留薄调用）
+     - `src/mobe/daemon/impl/composition/cells/reconcile.py`：**878 行**（7/7 直接文件；活动侧摘要读取放入仅 2 个文件的子包 `composition/cells/member_rows/`）
 4. **CLI 与请求目录满额目录处理**：
-   - `src/hyprial/shell/impl/cli/commands/agent/` 已有 **7 个直接文件**，`hyprial agent tui attach` 放入新子包 `src/hyprial/shell/impl/cli/commands/agent/tui/`（`__init__.py`、`attach.py`）。
-   - `src/hyprial/daemon/impl/request_catalog/agent/` 已有 **7 个直接文件**，新增 `agent.tui.attach`、`agent.member.carrier.hello`、`agent.member.turn.*` 放入新子包 `src/hyprial/daemon/impl/request_catalog/agent/tui/` 与 `src/hyprial/daemon/impl/request_catalog/agent/member/`（每包 ≤ 4 个直接文件）。
+   - `src/mobe/shell/impl/cli/commands/agent/` 已有 **7 个直接文件**，`mobe agent tui attach` 放入新子包 `src/mobe/shell/impl/cli/commands/agent/tui/`（`__init__.py`、`attach.py`）。
+   - `src/mobe/daemon/impl/request_catalog/agent/` 已有 **7 个直接文件**，新增 `agent.tui.attach`、`agent.member.carrier.hello`、`agent.member.turn.*` 放入新子包 `src/mobe/daemon/impl/request_catalog/agent/tui/` 与 `src/mobe/daemon/impl/request_catalog/agent/member/`（每包 ≤ 4 个直接文件）。
 5. **测试目录组织**：
    - `tests/daemon/` 当前仅 1 个直接文件（`__init__.py`）；新建 `tests/daemon/terminals/`，其根仅放 `__init__.py`，用例按 `acquisition/`、`fake_hc/`、`client/`、`supervisor/`、`connectors/` 子目录分装，每目录 ≤ 6 个直接文件、单文件 ≤ 600 行。
 
 ### 2.2 模块归属清册、五域边界、本机 IPC 与注释纪律
 
 1. **`NATIVE_ORIGINS` 分片登记**：
-   - `tests/integration/native_harnesses/test_native_resident_inventory.py` 要求 `src/hyprial/daemon/` 下所有实时 `.py` 文件精确匹配 `NATIVE_ORIGINS - HISTORICAL_ROWS`。
+   - `tests/integration/native_harnesses/test_native_resident_inventory.py` 要求 `src/mobe/daemon/` 下所有实时 `.py` 文件精确匹配 `NATIVE_ORIGINS - HISTORICAL_ROWS`。
    - 按 `partition_letter` 规则，`daemon/impl/terminals/...` 取第 3 段首字母 `t`，统一追加在 `tests/integration/native_harnesses/resident_metadata/native_origins_s_z.py` 字典末尾（现 159 行），严禁重排或改动存量行；`request_catalog/agent/{tui,member}/...` 取 `r`，追加在 `native_origins_p_r.py`；`application/actors/agent_start/...` 取 `a`，追加在 `native_origins_a.py`。
    - S9 删除已登记的 `daemon/` 模块（如 `session_actor/*`、`desired_state/sessions.py`、`request_catalog/session.py`）时，原行保留在 `native_origins_*.py` 不动，将路径加入 `tests/integration/native_harnesses/resident_metadata/__init__.py` 的 `HISTORICAL_ROWS` 并在模块 docstring 增补退场记录。
 2. **五域分层与公共面（`check_module_boundaries.py`）**：
-   - 依赖方向保持 `kernel → identity → daemon → biz → shell`；CLI（`shell`）不导入任何 `hyprial.daemon.impl.*`，所有请求经 `daemon_request` 发起，确需共享的纯常量或辅助仅经 `kernel` 或 `daemon/interface.py` 暴露。
+   - 依赖方向保持 `kernel → identity → daemon → biz → shell`；CLI（`shell`）不导入任何 `mobe.daemon.impl.*`，所有请求经 `daemon_request` 发起，确需共享的纯常量或辅助仅经 `kernel` 或 `daemon/interface.py` 暴露。
 3. **跨平台接缝与本机 IPC 门禁（`check_windows_portability.py` W011/W013/W015/W020）**：
-   - `PLATFORM_SEAMS` 仅豁免 `src/hyprial/kernel/impl/manysys/`；其外任何 `sys.platform` / `os.name` / `platform.system()` 分支（`W015`）、POSIX 绝对路径字面量（`W011`）、直接创建符号链接（`W013`）均被阻断，且 `W020`（原始本机 IPC）为零基线硬门。
-   - 因此：本机平台目标名解析（`macos-aarch64` 等 5 目标）、macOS `lsregister -u` 注销调用、Linux 运行时目录环境变量保留与 `hc-*` 残留子目录清理放入已有的 `src/hyprial/kernel/impl/manysys/process/ports.py`（现 130 行），`.app` 包内相对文件符号链接创建放入已有的 `src/hyprial/kernel/impl/manysys/fs/links.py`（现 66 行），统一保持纯标准库实现（`intra/manysys-leaf`）并经 `manysys/interface.py` → `kernel/interface.py` → `kernel/__init__.py` 导出；两文件均已在 `post_install_surface.json` 的 `primedModules` 中，零新增模块。
-   - `daemon/impl/terminals/client/` 与门内测试 `tests/daemon/terminals/fake_hc/` 一律走 `hyprial.kernel.connect_local_ipc`、`hyprial.kernel.listen_local_ipc` 与 `hyprial.kernel.local_ipc_path_limit`，禁止出现任何 `AF_UNIX` 或原始命名管道调用；`windows-portability-baseline.json` 零新增。
+   - `PLATFORM_SEAMS` 仅豁免 `src/mobe/kernel/impl/manysys/`；其外任何 `sys.platform` / `os.name` / `platform.system()` 分支（`W015`）、POSIX 绝对路径字面量（`W011`）、直接创建符号链接（`W013`）均被阻断，且 `W020`（原始本机 IPC）为零基线硬门。
+   - 因此：本机平台目标名解析（`macos-aarch64` 等 5 目标）、macOS `lsregister -u` 注销调用、Linux 运行时目录环境变量保留与 `hc-*` 残留子目录清理放入已有的 `src/mobe/kernel/impl/manysys/process/ports.py`（现 130 行），`.app` 包内相对文件符号链接创建放入已有的 `src/mobe/kernel/impl/manysys/fs/links.py`（现 66 行），统一保持纯标准库实现（`intra/manysys-leaf`）并经 `manysys/interface.py` → `kernel/interface.py` → `kernel/__init__.py` 导出；两文件均已在 `post_install_surface.json` 的 `primedModules` 中，零新增模块。
+   - `daemon/impl/terminals/client/` 与门内测试 `tests/daemon/terminals/fake_hc/` 一律走 `mobe.kernel.connect_local_ipc`、`mobe.kernel.listen_local_ipc` 与 `mobe.kernel.local_ipc_path_limit`，禁止出现任何 `AF_UNIX` 或原始命名管道调用；`windows-portability-baseline.json` 零新增。
 4. **网络可达性门禁（`check_network_reachability.py`）**：
    - 固定副本下载器运行于 `PrivateCoreSupervisor` 持有的后台工作线程（提议 P5），IPC 请求处理函数只等待内存事件/Future，不在请求调用图上直接调用 `urllib`。S3 与 S4 落地时实跑 `check_network_reachability.py` 验证 `network-reachability-baseline.json` 零新增；若保守静态分析仍命中，则按设计第 7.4 节单列报批。
 5. **Wheel 打包与注释纪律**：
-   - `pyproject.toml` 的 `[tool.hatch.build.targets.wheel]` 打包整个 `src/hyprial`，`src/hyprial/daemon/impl/terminals/hc-lock.json` 自动随 wheel 分发，不触碰 `hyprial/_bin/` 或 `hyprial/_core/`，不影响 `verify_tailcat_wheels.py`。
+   - `pyproject.toml` 的 `[tool.hatch.build.targets.wheel]` 打包整个 `src/mobe`，`src/mobe/daemon/impl/terminals/hc-lock.json` 自动随 wheel 分发，不触碰 `mobe/_bin/` 或 `mobe/_core/`，不影响 `verify_tailcat_wheels.py`。
    - 所有新增与改动代码遵循代码注释纪律：禁止行内 `#` 注释，设计依据与取舍统一写入文件头连续注释块或模块/函数 docstring（`scripts/ci/check_inline_comments.py --strict` 自检零告警）。
 
 ---
 
 ## 3. 固定副本锁文件（`hc-lock.json` `0.1.22`）精确规格
 
-`src/hyprial/daemon/impl/terminals/hc-lock.json` 固定 `hc` `0.1.22`（协议代数 `generation: 1`），五个发布目标的精确校验值如下：
+`src/mobe/daemon/impl/terminals/hc-lock.json` 固定 `hc` `0.1.22`（协议代数 `generation: 1`），五个发布目标的精确校验值如下：
 
 ```json
 {
@@ -132,15 +132,15 @@
 - **目标与成果**：daemon 具备按仓库内置 `hc-lock.json` 获取、强校验、安全解包并定位本机固定版本 `hc` 副本的能力，以及旧版本目录回收（含 macOS Launch Services 注销）；`kernel` 暴露 `<home>/state/hc/` 纯路径与私有会话名计算原语。无用户可见行为变化。
 - **前置依赖**：无（直接基于 `intg/hc-terminal-backend` 开工，与 `S2` 并行）。
 - **精确文件清单**：
-  - 修改：`src/hyprial/kernel/impl/primitives/managed_harness.py`（新增 `hc_state_root`、`hc_bin_root`、`hc_version_root`、`hc_core_root`、`hc_core_socket_path`、`hc_session_name`）
-  - 修改：`src/hyprial/kernel/impl/manysys/process/ports.py`、`src/hyprial/kernel/impl/manysys/fs/links.py`、`src/hyprial/kernel/impl/manysys/interface.py`（新增纯标准库平台接缝函数：`host_hc_release_target`、`unregister_macos_app_bundle`、`posix_runtime_dir_environment`、`cleanup_stale_posix_runtime_dirs`、`create_relative_symlink`）
-  - 修改：`src/hyprial/kernel/interface.py`、`src/hyprial/kernel/__init__.py`（导出上述纯路径与平台接缝函数）
-  - 新建：`src/hyprial/daemon/impl/terminals/__init__.py`（仅一行模块 docstring `"""hc terminal backend internals."""`，与 `S2` 保持逐字节一致以避免并行合入冲突）
-  - 新建：`src/hyprial/daemon/impl/terminals/hc-lock.json`
-  - 新建：`src/hyprial/daemon/impl/terminals/acquisition/__init__.py`
-  - 新建：`src/hyprial/daemon/impl/terminals/acquisition/lock.py`
-  - 新建：`src/hyprial/daemon/impl/terminals/acquisition/download.py`（复用 `hyprial.daemon.impl.network.proxy_route.url_opener` 与 `hyprial.kernel.user_agent("daemon")` / `with_user_agent`，带指数退避有界重试）
-  - 新建：`src/hyprial/daemon/impl/terminals/acquisition/extract.py`
+  - 修改：`src/mobe/kernel/impl/primitives/managed_harness.py`（新增 `hc_state_root`、`hc_bin_root`、`hc_version_root`、`hc_core_root`、`hc_core_socket_path`、`hc_session_name`）
+  - 修改：`src/mobe/kernel/impl/manysys/process/ports.py`、`src/mobe/kernel/impl/manysys/fs/links.py`、`src/mobe/kernel/impl/manysys/interface.py`（新增纯标准库平台接缝函数：`host_hc_release_target`、`unregister_macos_app_bundle`、`posix_runtime_dir_environment`、`cleanup_stale_posix_runtime_dirs`、`create_relative_symlink`）
+  - 修改：`src/mobe/kernel/interface.py`、`src/mobe/kernel/__init__.py`（导出上述纯路径与平台接缝函数）
+  - 新建：`src/mobe/daemon/impl/terminals/__init__.py`（仅一行模块 docstring `"""hc terminal backend internals."""`，与 `S2` 保持逐字节一致以避免并行合入冲突）
+  - 新建：`src/mobe/daemon/impl/terminals/hc-lock.json`
+  - 新建：`src/mobe/daemon/impl/terminals/acquisition/__init__.py`
+  - 新建：`src/mobe/daemon/impl/terminals/acquisition/lock.py`
+  - 新建：`src/mobe/daemon/impl/terminals/acquisition/download.py`（复用 `mobe.daemon.impl.network.proxy_route.url_opener` 与 `mobe.kernel.user_agent("daemon")` / `with_user_agent`，带指数退避有界重试）
+  - 新建：`src/mobe/daemon/impl/terminals/acquisition/extract.py`
   - 修改：`tests/integration/native_harnesses/resident_metadata/native_origins_s_z.py`（末尾追加 `terminals/__init__.py` 与 `terminals/acquisition/*` 共 5 行）
   - 新建：`tests/daemon/terminals/__init__.py`（仅一行模块 docstring `"""hc terminal backend tests."""`）
   - 新建：`tests/daemon/terminals/acquisition/__init__.py`、`test_hc_lock.py`、`test_hc_download.py`、`test_hc_extract.py`
@@ -149,19 +149,19 @@
   - 第 7 节需负责人确认项：无（本片不改公开请求、错误码或任何冻结基线）。
 - **先红后绿测试与验证**：
   - `hc-lock.json` 解析、未知平台拒绝、`hc_session_name` 永不为 `default` 且同路径幂等不同路径隔离；
-  - 本地回环 HTTP 假服务器测试：一次超时/5xx 后有界重试成功、`size` 不符拒绝、`sha256` 不符拒绝、`ALL_PROXY` 经 `url_opener` 生效且带 `hyprial-daemon/<version>` `User-Agent`；
+  - 本地回环 HTTP 假服务器测试：一次超时/5xx 后有界重试成功、`size` 不符拒绝、`sha256` 不符拒绝、`ALL_PROXY` 经 `url_opener` 生效且带 `mobe-daemon/<version>` `User-Agent`；
   - 合成归档测试：macOS 归档同时含裸 `herdr-core` 与含内部相对符号链接的 `Herdr Core.app` 时仅保留完整 `.app` 且二进制字节不变；Linux `herdr-core` 与 Windows `herdr-core.exe + conpty/` 正确解包；含 `../`、绝对路径或越界符号链接的归档在落盘前失败且不残留半成品目录；macOS 删除旧版本时触发 `lsregister -u` 桩调用。
 
 ### S2：hc 本机 IPC 客户端、事件流订阅与门内协议假实现
 
-- **目标与成果**：daemon 具备不执行任何外部二进制、仅经 `hyprial.kernel.connect_local_ipc` 与私有 `hc` socket 对话的 JSON-RPC 2.0 客户端与 `events.subscribe` 有界超时流读取器，并在 `tests/daemon/terminals/fake_hc/` 提供基于 `listen_local_ipc` 的进程内协议假实现供后续所有切片门内单测复用。
+- **目标与成果**：daemon 具备不执行任何外部二进制、仅经 `mobe.kernel.connect_local_ipc` 与私有 `hc` socket 对话的 JSON-RPC 2.0 客户端与 `events.subscribe` 有界超时流读取器，并在 `tests/daemon/terminals/fake_hc/` 提供基于 `listen_local_ipc` 的进程内协议假实现供后续所有切片门内单测复用。
 - **前置依赖**：无（与 `S1` 并行；零 `kernel` 改动，只消费现成 `connect_local_ipc`）。
 - **精确文件清单**：
-  - 新建：`src/hyprial/daemon/impl/terminals/__init__.py`（与 `S1` 逐字节一致的单行 docstring）
-  - 新建：`src/hyprial/daemon/impl/terminals/client/__init__.py`
-  - 新建：`src/hyprial/daemon/impl/terminals/client/protocol.py`（`HelloResult`、`CoreStatus`、`HolderInfo`、`TerminalRecord`、`TerminalStatus`、`SubscribeSnapshot`、`HcStreamEvent`、`HcRpcError` 等类型化结构，优先按 `error.data.kind` 分类并兼容数值错误码）
-  - 新建：`src/hyprial/daemon/impl/terminals/client/rpc.py`（`HcClient`：换行分隔 JSON-RPC 2.0 请求收发，`probe_socket_alive` 仅连 socket 探活，封装 `hello`、`server_status`、`server_stop`、`terminal_run`、`terminal_list`、`terminal_get`、`terminal_kill`、`terminal_rm`、`terminal_label`、`terminal_read`、`terminal_send`、`terminal_keys`；绝不暴露裸 `server.restart` RPC）
-  - 新建：`src/hyprial/daemon/impl/terminals/client/events.py`（`HcEventSubscription`：`events.subscribe` 初始快照解析、`event` / `heartbeat` / `missed` 消息迭代、45 秒有界读超时、core 重启静默 EOF 转为显式流结束信号且不假设 `seq` 跨重连连续）
+  - 新建：`src/mobe/daemon/impl/terminals/__init__.py`（与 `S1` 逐字节一致的单行 docstring）
+  - 新建：`src/mobe/daemon/impl/terminals/client/__init__.py`
+  - 新建：`src/mobe/daemon/impl/terminals/client/protocol.py`（`HelloResult`、`CoreStatus`、`HolderInfo`、`TerminalRecord`、`TerminalStatus`、`SubscribeSnapshot`、`HcStreamEvent`、`HcRpcError` 等类型化结构，优先按 `error.data.kind` 分类并兼容数值错误码）
+  - 新建：`src/mobe/daemon/impl/terminals/client/rpc.py`（`HcClient`：换行分隔 JSON-RPC 2.0 请求收发，`probe_socket_alive` 仅连 socket 探活，封装 `hello`、`server_status`、`server_stop`、`terminal_run`、`terminal_list`、`terminal_get`、`terminal_kill`、`terminal_rm`、`terminal_label`、`terminal_read`、`terminal_send`、`terminal_keys`；绝不暴露裸 `server.restart` RPC）
+  - 新建：`src/mobe/daemon/impl/terminals/client/events.py`（`HcEventSubscription`：`events.subscribe` 初始快照解析、`event` / `heartbeat` / `missed` 消息迭代、45 秒有界读超时、core 重启静默 EOF 转为显式流结束信号且不假设 `seq` 跨重连连续）
   - 修改：`tests/integration/native_harnesses/resident_metadata/native_origins_s_z.py`（末尾追加 `terminals/__init__.py` 与 `terminals/client/*` 共 5 行；合入集成分支时与 `S1` 取并集）
   - 新建：`tests/daemon/terminals/__init__.py`（与 `S1` 逐字节一致的单行 docstring）
   - 新建：`tests/daemon/terminals/fake_hc/__init__.py`、`server.py`、`test_fake_hc_server.py`（支持握手、终端生命周期、同名 live 终端拒绝、`server.stop` 令 `keep: false` 终端记为 `server_stop`、OSC 7501 状态变更推送、心跳、模拟 core 重启静默关闭连接且重连后 `seq` 重置）
@@ -180,18 +180,18 @@
 - **目标与成果**：daemon 拥有完整的 `PrivateCoreSupervisor`：与用户日常 `hc` 完全隔离的 `HC_SESSION` 与 `<home>/state/hc/core/`、不含任何密钥的白名单启动环境（保留 Linux 真实 `XDG_RUNTIME_DIR`）、socket 路径长度预检（计入同目录更长的 `.holder.<8hex>.sock`）、后台线程按需获取固定副本（P5）、连接时校验版本并经固定副本执行 `server restart` 升级/回滚（R12、R22、P14）、所有 holder 版本对齐后清理旧 `bin/<ver>/`（P15）、最后一个成员终端移除后 `server.stop` 停私有 core 并清理 Linux 运行时残留目录（P26）、daemon 有序停止时不断 core、以及确定性成员终端命名与标签匹配（P19、P11）。
 - **前置依赖**：`S1`、`S2` 已合入 `intg/hc-terminal-backend`。
 - **精确文件清单**：
-  - 修改：`src/hyprial/daemon/impl/terminals/__init__.py`（导出主管、客户端与锁接口供 `daemon` 内部使用）
-  - 新建：`src/hyprial/daemon/impl/terminals/supervisor/__init__.py`
-  - 新建：`src/hyprial/daemon/impl/terminals/supervisor/environment.py`（白名单环境构造、私有 `config.toml` 写出、socket + holder 路径长度相对 `local_ipc_path_limit()` 校验、Linux `hc-serve-*` / `hc-hold-*` 运行时残留清理）
-  - 新建：`src/hyprial/daemon/impl/terminals/supervisor/naming.py`（`<= 32` 位小写成员终端名生成、身份与配置摘要标签读写、接管匹配与无启动行残留终端判定 P11）
-  - 新建：`src/hyprial/daemon/impl/terminals/supervisor/supervisor.py`（`PrivateCoreSupervisor`：启动/接管、每次连接 `hello` 比对版本与 `generation`、固定副本 `server restart` 切换、后台下载线程协调、事件流跟随与快照重建、空载 `server.stop`、daemon 停机仅断连、状态快照输出 `coreVersion` / `pinnedVersion`）
+  - 修改：`src/mobe/daemon/impl/terminals/__init__.py`（导出主管、客户端与锁接口供 `daemon` 内部使用）
+  - 新建：`src/mobe/daemon/impl/terminals/supervisor/__init__.py`
+  - 新建：`src/mobe/daemon/impl/terminals/supervisor/environment.py`（白名单环境构造、私有 `config.toml` 写出、socket + holder 路径长度相对 `local_ipc_path_limit()` 校验、Linux `hc-serve-*` / `hc-hold-*` 运行时残留清理）
+  - 新建：`src/mobe/daemon/impl/terminals/supervisor/naming.py`（`<= 32` 位小写成员终端名生成、身份与配置摘要标签读写、接管匹配与无启动行残留终端判定 P11）
+  - 新建：`src/mobe/daemon/impl/terminals/supervisor/supervisor.py`（`PrivateCoreSupervisor`：启动/接管、每次连接 `hello` 比对版本与 `generation`、固定副本 `server restart` 切换、后台下载线程协调、事件流跟随与快照重建、空载 `server.stop`、daemon 停机仅断连、状态快照输出 `coreVersion` / `pinnedVersion`）
   - 修改：`tests/integration/native_harnesses/resident_metadata/native_origins_s_z.py`（追加 `terminals/supervisor/*` 4 行）
   - 新建：`tests/daemon/terminals/supervisor/__init__.py`、`test_environment.py`、`test_naming.py`、`test_supervisor_lifecycle.py`、`test_supervisor_version_switch.py`
 - **门禁与台账影响**：
   - 预批清册同步：`native_origins_s_z.py`；
   - 实跑 `scripts/ci/check_network_reachability.py` 验证后台工作线程下载不触发 IPC→网络新路径（零基线新增）。
 - **先红后绿测试与验证**：
-  - 环境中注入模拟的 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`HYPRIAL_*` 凭据变量时，白名单环境彻底剥离密钥且保留 `HOME`、`PATH`、`LANG`/`LC_*` 与 Linux `XDG_RUNTIME_DIR`，同时强制覆盖 `HC_SESSION`、`HC_SOCKET`、`XDG_{STATE,CONFIG,DATA}_HOME`；
+  - 环境中注入模拟的 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`MOBE_*` 凭据变量时，白名单环境彻底剥离密钥且保留 `HOME`、`PATH`、`LANG`/`LC_*` 与 Linux `XDG_RUNTIME_DIR`，同时强制覆盖 `HC_SESSION`、`HC_SOCKET`、`XDG_{STATE,CONFIG,DATA}_HOME`；
   - 超长 home 路径触发 `local_ipc_path_limit()` 预检拒绝（按 `hc.holder.<8hex>.sock` 余量计算）；
   - 无活跃交互行且 socket 不在时启动主管零二进制执行、零下载；
   - 发现运行中的旧版本 core 时经固定副本执行 `server restart`（不调裸 RPC `server.restart`），重连确认新版本且在全部 `holders[].current == True` 前保留旧 `bin/` 目录、全部对齐后清理旧目录；
@@ -203,14 +203,14 @@
 - **目标与成果**：收敛无头与交互的启动入口为单一 daemon 请求 `agent.start`；将 CLI 侧的预检、按需建 agent、失败回滚全部迁入 daemon `application/actors/agent_start/`；`HarnessLaunchSpec` 支持 `headless=False` 与新增状态 `"stopped"`；成员配置摘要仅在交互模式下加入模式键（P17，保证存量无头摘要逐字节不变），策略摘要传入真实 `headless` 布尔值；`HarnessLauncher` 建立 `(harness, mode)` 分发表（P6），固化与模型网关改造线交汇的共享启动输入构造边界；实现裁决 R11 对交互模式 Key 类模型连接的明确拒绝与新错误码。无头成员外部行为保持不变。
 - **前置依赖**：模型连接前置 PR `#61`、`#81`、`#82`、`#83`、`#96` 已合入 `dev` 并前向同步至 `intg/hc-terminal-backend`；本片触及的第 7.2 / 7.3 / 7.4 节条目获负责人逐项确认。
 - **精确文件清单**：
-  - 修改：`src/hyprial/error/codes.py`（新增第 7.2 节 P23 的四个交互拒绝错误码）
-  - 修改：`src/hyprial/kernel/impl/facts/launch_spec/spec.py`（允许 `headless=False`，`status` 枚举扩为 `"running" | "failed" | "stopped"`）
-  - 修改：`src/hyprial/daemon/impl/cells/reconcile/effects.py`（P17：仅 `not headless` 时向摘要混入模式字段）、`src/hyprial/daemon/impl/cells/reconcile/policy.py`（传入实际 `headless` 值而非硬编码 `True`）
-  - 修改：`src/hyprial/daemon/impl/harnesses/runtime/launcher.py`（建立 `(harness, mode)` 分发表，封装现有 5 个无头工厂并预留 3 个交互 connector 槽位）
-  - 修改/新建：`src/hyprial/daemon/impl/application/actors/agent_start/__init__.py` 及同目录拆分模块 `preflight.py`、`orchestrator.py`、`rollback.py`（承接原 CLI `runtime/start.py` 的预检、建 agent、回滚与 `stopped` 行手动恢复参数复用，不膨胀 971 行的 `lifecycle_ops.py`）
-  - 修改：`src/hyprial/daemon/impl/request_catalog/agent/start.py` 及 `examples/`（扩展 `agent.start` 参数与响应契约：模式、`member`、`sessionRef`、`cwd`、参数、推理强度等）
-  - 修改：`src/hyprial/daemon/impl/ipc/router.py`、`src/hyprial/daemon/impl/request_catalog/migration.py`、`scripts/ci/legacy-method-baseline.json`（删除已并入 `agent.start` 的 `lifecycle.start`、`lifecycle.resume.preflight`、`agent.start.preflight`、`agent.resume.restore`）
-  - 修改：`src/hyprial/shell/impl/cli/commands/agent/runtime/start.py`（瘦身为纯 `agent.start` 请求渲染，移除 `--replace-interactive`，新增 `--member`）
+  - 修改：`src/mobe/error/codes.py`（新增第 7.2 节 P23 的四个交互拒绝错误码）
+  - 修改：`src/mobe/kernel/impl/facts/launch_spec/spec.py`（允许 `headless=False`，`status` 枚举扩为 `"running" | "failed" | "stopped"`）
+  - 修改：`src/mobe/daemon/impl/cells/reconcile/effects.py`（P17：仅 `not headless` 时向摘要混入模式字段）、`src/mobe/daemon/impl/cells/reconcile/policy.py`（传入实际 `headless` 值而非硬编码 `True`）
+  - 修改：`src/mobe/daemon/impl/harnesses/runtime/launcher.py`（建立 `(harness, mode)` 分发表，封装现有 5 个无头工厂并预留 3 个交互 connector 槽位）
+  - 修改/新建：`src/mobe/daemon/impl/application/actors/agent_start/__init__.py` 及同目录拆分模块 `preflight.py`、`orchestrator.py`、`rollback.py`（承接原 CLI `runtime/start.py` 的预检、建 agent、回滚与 `stopped` 行手动恢复参数复用，不膨胀 971 行的 `lifecycle_ops.py`）
+  - 修改：`src/mobe/daemon/impl/request_catalog/agent/start.py` 及 `examples/`（扩展 `agent.start` 参数与响应契约：模式、`member`、`sessionRef`、`cwd`、参数、推理强度等）
+  - 修改：`src/mobe/daemon/impl/ipc/router.py`、`src/mobe/daemon/impl/request_catalog/migration.py`、`scripts/ci/legacy-method-baseline.json`（删除已并入 `agent.start` 的 `lifecycle.start`、`lifecycle.resume.preflight`、`agent.start.preflight`、`agent.resume.restore`）
+  - 修改：`src/mobe/shell/impl/cli/commands/agent/runtime/start.py`（瘦身为纯 `agent.start` 请求渲染，移除 `--replace-interactive`，新增 `--member`）
   - 修改：`tests/integration/native_harnesses/resident_metadata/native_origins_a.py`（登记 `agent_start/` 新模块）
   - 新建/修改：`tests/daemon/harnesses/test_launch_dispatch_table.py`、`tests/daemon/lifecycle/test_unified_agent_start.py`、`tests/kernel/facts/test_launch_spec_interactive_and_stopped.py`
 - **门禁与台账影响**：
@@ -221,22 +221,22 @@
 - **先红后绿测试与验证**：
   - 存量无头 `HarnessLaunchSpec` 配置摘要黄金值逐字节回归不变；交互行摘要随模式翻转而变化；
   - `status="stopped"` 的启动行在开机 `_restore_harnesses` 与 cell 成员 reconcile 中均保持搁置（`held`），不自动拉起；
-  - 运行中成员再次 `agent.start` 明确拒绝并提示 `hyprial agent tui attach`；Key 类模型连接请求交互启动返回对应拒绝码；建 agent 后启动失败由 daemon 自动回滚。
+  - 运行中成员再次 `agent.start` 明确拒绝并提示 `mobe agent tui attach`；Key 类模型连接请求交互启动返回对应拒绝码；建 agent 后启动失败由 daemon 自动回滚。
 
 ### S5：Claude 交互 connector、`agent.tui.attach` 与成员级 turn / carrier 生命周期
 
-- **目标与成果**：打通第一个完整的 hc 交互式成员：daemon 在私有 core 中以 `terminal.run`（直接 `argv`、`keep=False`）启动 Claude TUI；CLI `agent start` 在 TTY 下立即 attach，并提供 `hyprial agent tui attach` 重连与漂移跟随（P10）；实现 `agent.member.carrier.hello` 与 `agent.member.turn.{started,ended,refresh}`；实现 daemon 有序停止与孤儿进程回收双豁免（C7）、daemon 重启接管（4.3）、终端基础设施丢失自动带 `session_ref` 重拉（4.4，R7）、TUI 终止（无论退出码/信号）立即清理 hc 终端记录但保留启动行与 `session_ref` 并标为 `stopped` / `restart_pending` 等待用户显式 `agent start` 手动恢复（4.5，R23）、配置与策略漂移 `DRAIN_AND_RESTART`（4.6，R15、P13、P18）以及 issue #2 同名收尾成对用例（10.2）。
+- **目标与成果**：打通第一个完整的 hc 交互式成员：daemon 在私有 core 中以 `terminal.run`（直接 `argv`、`keep=False`）启动 Claude TUI；CLI `agent start` 在 TTY 下立即 attach，并提供 `mobe agent tui attach` 重连与漂移跟随（P10）；实现 `agent.member.carrier.hello` 与 `agent.member.turn.{started,ended,refresh}`；实现 daemon 有序停止与孤儿进程回收双豁免（C7）、daemon 重启接管（4.3）、终端基础设施丢失自动带 `session_ref` 重拉（4.4，R7）、TUI 终止（无论退出码/信号）立即清理 hc 终端记录但保留启动行与 `session_ref` 并标为 `stopped` / `restart_pending` 等待用户显式 `agent start` 手动恢复（4.5，R23）、配置与策略漂移 `DRAIN_AND_RESTART`（4.6，R15、P13、P18）以及 issue #2 同名收尾成对用例（10.2）。
 - **前置依赖**：`S3`、`S4` 已合入 `intg/hc-terminal-backend`；本片新增请求与 CLI 子命令获负责人确认。
 - **精确文件清单**：
-  - 新建：`src/hyprial/daemon/impl/terminals/connectors/__init__.py`、`base.py`、`claude.py`（从 CLI `runtime/claude.py` 迁入 Claude TUI 参数、MCP 配置、hooks 与策略参数组装，去掉 `--owner-pid` / `--owner-identity`）
-  - 修改：`src/hyprial/daemon/impl/harnesses/runtime/launcher.py`（注册 `("claude", "interactive")` connector）
-  - 修改：`src/hyprial/daemon/impl/harnesses/actor/io_port.py`、`src/hyprial/daemon/impl/application/shutdown.py`（C7：交互终端句柄不进 `orphan_processes`，daemon 有序停机跳过交互成员 `stop()`，保持 `shutdown.py` < 1000 行）
-  - 修改：`src/hyprial/daemon/impl/application/restore.py`、`src/hyprial/daemon/impl/composition/cells/member_rows/rows.py`、`src/hyprial/daemon/impl/cells/reconcile/planner.py`（开机接管与 P11 残留清理；交互成员活动摘要读终端标签 P18；交互成员策略变更归入 `DRAIN_AND_RESTART` 且 `blocked` 期间有界挂起等待 P13）
-  - 修改：`src/hyprial/daemon/impl/harnesses/capabilities.py`（交互 Claude 权限设置声明更新为经启动参数支持）
-  - 新建：`src/hyprial/daemon/impl/request_catalog/agent/tui/__init__.py`、`specs.py`、`examples.py`（`agent.tui.attach`，仅限本机操作者，不暴露 HTTP）
-  - 新建：`src/hyprial/daemon/impl/request_catalog/agent/member/__init__.py`、`specs.py`、`examples.py`（`agent.member.carrier.hello`、`agent.member.turn.{started,ended,refresh}`）
-  - 修改：`src/hyprial/daemon/impl/mcp/channel/` 与 `harnesses/carrier/contract.py`（Claude stdio MCP 通道切至成员级 `carrier.hello` 与 `turn.*`，在 `intg` 过渡期保持对未迁移 harness 的兼容直至 S9 清理）
-  - 新建：`src/hyprial/shell/impl/cli/commands/agent/tui/__init__.py`、`attach.py`（实现 P10 循环：先经 `connect_local_ipc` 探 socket，再用白名单环境 + `TERM`/`COLORTERM` 执行固定副本 `attach`，按前后终端地址判断脱离退出或跟随新终端），并挂载到 `src/hyprial/shell/impl/cli/commands/agent/__init__.py`
+  - 新建：`src/mobe/daemon/impl/terminals/connectors/__init__.py`、`base.py`、`claude.py`（从 CLI `runtime/claude.py` 迁入 Claude TUI 参数、MCP 配置、hooks 与策略参数组装，去掉 `--owner-pid` / `--owner-identity`）
+  - 修改：`src/mobe/daemon/impl/harnesses/runtime/launcher.py`（注册 `("claude", "interactive")` connector）
+  - 修改：`src/mobe/daemon/impl/harnesses/actor/io_port.py`、`src/mobe/daemon/impl/application/shutdown.py`（C7：交互终端句柄不进 `orphan_processes`，daemon 有序停机跳过交互成员 `stop()`，保持 `shutdown.py` < 1000 行）
+  - 修改：`src/mobe/daemon/impl/application/restore.py`、`src/mobe/daemon/impl/composition/cells/member_rows/rows.py`、`src/mobe/daemon/impl/cells/reconcile/planner.py`（开机接管与 P11 残留清理；交互成员活动摘要读终端标签 P18；交互成员策略变更归入 `DRAIN_AND_RESTART` 且 `blocked` 期间有界挂起等待 P13）
+  - 修改：`src/mobe/daemon/impl/harnesses/capabilities.py`（交互 Claude 权限设置声明更新为经启动参数支持）
+  - 新建：`src/mobe/daemon/impl/request_catalog/agent/tui/__init__.py`、`specs.py`、`examples.py`（`agent.tui.attach`，仅限本机操作者，不暴露 HTTP）
+  - 新建：`src/mobe/daemon/impl/request_catalog/agent/member/__init__.py`、`specs.py`、`examples.py`（`agent.member.carrier.hello`、`agent.member.turn.{started,ended,refresh}`）
+  - 修改：`src/mobe/daemon/impl/mcp/channel/` 与 `harnesses/carrier/contract.py`（Claude stdio MCP 通道切至成员级 `carrier.hello` 与 `turn.*`，在 `intg` 过渡期保持对未迁移 harness 的兼容直至 S9 清理）
+  - 新建：`src/mobe/shell/impl/cli/commands/agent/tui/__init__.py`、`attach.py`（实现 P10 循环：先经 `connect_local_ipc` 探 socket，再用白名单环境 + `TERM`/`COLORTERM` 执行固定副本 `attach`，按前后终端地址判断脱离退出或跟随新终端），并挂载到 `src/mobe/shell/impl/cli/commands/agent/__init__.py`
   - 修改：`native_origins_s_z.py`（`terminals/connectors/*`）与 `native_origins_p_r.py`（`request_catalog/agent/{tui,member}/*`）
   - 新建：`tests/daemon/terminals/connectors/__init__.py`、`test_claude_interactive.py`、`test_tui_termination_and_recovery.py`、`test_attach_follow.py`
 - **先红后绿测试与验证**：
@@ -250,8 +250,8 @@
 - **目标与成果**：无人 attach 的交互成员停在权限、提问或认证提示上并通过 OSC 7501 上报 `blocked` 时，主管从事件流更新成员运行事实（状态、种类、起始毫秒），并合入 cell 可观测性归并器（P16），使成员状态与 cell 观测面准确呈现阻塞原因与起始时刻（通知路由归属 cell/conversation 线，按 R16 到此为止）。
 - **前置依赖**：`S5`。
 - **精确文件清单**：
-  - 修改：`src/hyprial/daemon/impl/cells/observability/model.py`、`reducer.py`、`projection.py`（在既有 `permission-wait`、`provider-block` 基础上扩展 `question` → `question-wait`、`auth` → `auth-wait`，空状态按「未知」而非「空闲」处理）
-  - 修改：`src/hyprial/daemon/impl/terminals/supervisor/supervisor.py` 与 `terminals/connectors/base.py`（消费 `type="status"` 事件，维护 `status`、`statusKind`、`statusSinceMs` 并推送至 cell 可观测性输入口；排空等待遇到 `blocked` 时投影「等待 turn 结束（阻塞中）」）
+  - 修改：`src/mobe/daemon/impl/cells/observability/model.py`、`reducer.py`、`projection.py`（在既有 `permission-wait`、`provider-block` 基础上扩展 `question` → `question-wait`、`auth` → `auth-wait`，空状态按「未知」而非「空闲」处理）
+  - 修改：`src/mobe/daemon/impl/terminals/supervisor/supervisor.py` 与 `terminals/connectors/base.py`（消费 `type="status"` 事件，维护 `status`、`statusKind`、`statusSinceMs` 并推送至 cell 可观测性输入口；排空等待遇到 `blocked` 时投影「等待 turn 结束（阻塞中）」）
   - 新建：`tests/daemon/terminals/connectors/test_blocked_observability.py`
 - **门禁与台账影响**：无新增模块文件（`cells/observability/` 保持 7 个直接文件不变），无公开方法变更。
 - **先红后绿测试与验证**：
@@ -263,8 +263,8 @@
 - **目标与成果**：Pi 交互成员迁入 `terminals/connectors/pi.py`，具备与 Claude 交互成员一致的 daemon 启动、`attach` 重连、daemon 重启接管、基础设施丢失重拉、TUI 终止保留 `stopped` 启动行与手动恢复、配置漂移排空重启及成员级 turn / `carrier.hello` 上报（按冲突 C4，Pi 成员若声明策略仍与无头一致拒绝启动）。
 - **前置依赖**：`S5`（与 `S6`、`S8` 可并行）。
 - **精确文件清单**：
-  - 新建：`src/hyprial/daemon/impl/terminals/connectors/pi.py`（迁入原 CLI `runtime/sessions.py` 的 Pi TUI 与 attach 扩展启动参数组装）
-  - 修改：`src/hyprial/daemon/impl/harnesses/pi/resources/` 下 attach 扩展脚本及 `terminals/connectors/__init__.py`、`harnesses/runtime/launcher.py`（注册 `("pi", "interactive")`，扩展改调 `agent.member.carrier.hello` 与 `agent.member.turn.*`）
+  - 新建：`src/mobe/daemon/impl/terminals/connectors/pi.py`（迁入原 CLI `runtime/sessions.py` 的 Pi TUI 与 attach 扩展启动参数组装）
+  - 修改：`src/mobe/daemon/impl/harnesses/pi/resources/` 下 attach 扩展脚本及 `terminals/connectors/__init__.py`、`harnesses/runtime/launcher.py`（注册 `("pi", "interactive")`，扩展改调 `agent.member.carrier.hello` 与 `agent.member.turn.*`）
   - 修改：`native_origins_s_z.py`（追加 `terminals/connectors/pi.py`）
   - 新建：`tests/daemon/terminals/connectors/test_pi_interactive.py`
 - **先红后绿测试与验证**：
@@ -276,9 +276,9 @@
 - **目标与成果**：Codex 交互成员由 daemon 在私有 core 中协同管理两个终端（带角色标签区分的无查看端 `codex app-server` 终端与 `codex --no-daemon --remote` TUI 终端，R9），app-server 本机端点固定在 `<home>/state/hc/codex/<agent_id>/<member>/`（P7），carrier 线程由 CLI 迁入 daemon 进程内持有并补齐跨 daemon 换代的整会话 turn 刷新（U11），交互 Codex 会话生命周期能力声明升为原生支持。
 - **前置依赖**：`S5`（与 `S6`、`S7` 可并行）。
 - **精确文件清单**：
-  - 新建：`src/hyprial/daemon/impl/terminals/connectors/codex.py`、`codex_app_server.py`
-  - 修改：`src/hyprial/daemon/impl/harnesses/codex/carrier.py`、`app_server.py`（支持 daemon 内托管生命周期、固定状态路径重连、换代后 `agent.member.carrier.hello` + `agent.member.turn.refresh`）
-  - 修改：`src/hyprial/daemon/impl/harnesses/runtime/launcher.py`（注册 `("codex", "interactive")`）、`src/hyprial/daemon/impl/harnesses/capabilities.py`（移除交互 Codex 重启不恢复降级声明）
+  - 新建：`src/mobe/daemon/impl/terminals/connectors/codex.py`、`codex_app_server.py`
+  - 修改：`src/mobe/daemon/impl/harnesses/codex/carrier.py`、`app_server.py`（支持 daemon 内托管生命周期、固定状态路径重连、换代后 `agent.member.carrier.hello` + `agent.member.turn.refresh`）
+  - 修改：`src/mobe/daemon/impl/harnesses/runtime/launcher.py`（注册 `("codex", "interactive")`）、`src/mobe/daemon/impl/harnesses/capabilities.py`（移除交互 Codex 重启不恢复降级声明）
   - 修改：`native_origins_s_z.py`（追加 `codex.py`、`codex_app_server.py`）
   - 新建：`tests/daemon/terminals/connectors/test_codex_interactive.py`
 - **先红后绿测试与验证**：
@@ -304,7 +304,7 @@
   1. **留 cell 并改以 `(agent_id, member)` 为键**：`interactive_admission`、`origin_custody`、`session_route_coordinator`、子进程调用会话引用栅栏；
   2. **彻底删除**：`interactive_sessions` SQLite 表、`InteractiveSession`、`desired_state/sessions.py`、整个 `daemon/impl/session_actor/` 包、`application/actors/sessions/{registry,routes,route_maintenance,route_retry}.py` 中的外部登记/租约/心跳/出生栅栏、CLI 前台启动（`runtime/{claude,interactive,sessions}.py`）与明文 `secretEnvironment`、`agent.runtime-launch.{acquire,custody,release}`、`session.{register,register_guarded,unregister,heartbeat,refresh}`、`session.turn.{started,ended,refresh}` 旧名、`tmux_session` / `tmuxSession`、时间线死常量；
   3. **按裁决 R29 删除本机 IPC 调用者归类**：删除 `ipc/router.py` 中的 `_interactive_identity_binding_peer` 与 `_identity_binding_operator` 及 9 个模块（`user_key/ipc.py`、`provider_keys/ipc.py`、`provider_keys/legacy.py`、`agents_admin/adapters.py`、`agents_admin/provider_credential.py`、`cell_admin/service.py`、`request_catalog/agent/cell/__init__.py`、`request_catalog/agent/harness_args/__init__.py`、`request_catalog/preview.py`）的本地非操作者拒绝检查，保留 `worker.channel.request` 15 方法白名单信封与 `local-bootstrap` / `local-gui` 表面隔离，在 `docs/reference/known-problems.md` 原位将 `KP-130` 更新为已关闭；
-  4. **状态视图与文档契约同步**：`ps` 删除 `interactiveSessions[]`，在成员视图输出 `terminal` 对象（P20），更新 `hyprial doctor` 与恢复摘要字段；同步 OpenAPI、CLI `surface.json`、GUI 生成客户端与契约 mock、各棘轮基线、`GLOSSARY.md`、`docs/guides/migration-interactive-sessions-retired.md` 与 `CHANGELOG.md`。
+  4. **状态视图与文档契约同步**：`ps` 删除 `interactiveSessions[]`，在成员视图输出 `terminal` 对象（P20），更新 `mobe doctor` 与恢复摘要字段；同步 OpenAPI、CLI `surface.json`、GUI 生成客户端与契约 mock、各棘轮基线、`GLOSSARY.md`、`docs/guides/migration-interactive-sessions-retired.md` 与 `CHANGELOG.md`。
 - **前置依赖**：`S8b` 已合入 `intg/hc-terminal-backend`；第 7.1–7.4 节删除与改名项获负责人逐项确认。
 - **门禁与台账影响**：
   - `legacy-method-baseline.json` 净删 14 个旧方法名（其余已在 S4 删的核对归零）；
@@ -315,7 +315,7 @@
 - **跨线避让**：
   - R29 触及的 `provider_keys/ipc.py`、`provider_keys/legacy.py`、`agents_admin/provider_credential.py` 与模型网关改造线存在交集；后合入 `dev` 的一侧在 rebase 时消解这 3 处，并在合入 `dev` 前重新生成 `openapi.json`、`migration.py`、`surface.json` 与 GUI 客户端。
 - **先红后绿测试与验证**：
-  - 全仓 `rg -n 'InteractiveSession|interactiveSessions|tmuxSession|tmux_session|runtime-launch\.acquire|_interactive_identity_binding_peer|_identity_binding_operator' src/hyprial/` 归零；
+  - 全仓 `rg -n 'InteractiveSession|interactiveSessions|tmuxSession|tmux_session|runtime-launch\.acquire|_interactive_identity_binding_peer|_identity_binding_operator' src/mobe/` 归零；
   - `worker.channel.request` 信封越权方法仍被拒绝、`local-bootstrap` / `local-gui` 表面边界测试保持全绿；
   - `ps --json` 与 `doctor` 新 `terminal` 对象契约测试、GUI 客户端类型检查与契约 mock 自测全部通过。
 
@@ -329,10 +329,10 @@
   - 新增：`docs/notes/` 下本次双平台第 10.3 节验收证据记录（WORM，零私有主机名与个人标识）
 - **验收与收口标准（设计第 10.3 节）**：
   1. Claude、Pi、Codex 在真实 macOS 与 Linux 上以原生 Auth 交互启动并 attach；
-  2. `Ctrl+\` 脱离后重新 `hyprial agent tui attach`，屏幕与对话上下文完整保留；
+  2. `Ctrl+\` 脱离后重新 `mobe agent tui attach`，屏幕与对话上下文完整保留；
   3. daemon 有序停止再启动，原位接管活跃终端，TUI 未中断；
   4. 模拟终端基础设施丢失（如停止 holder / core），运行中成员自动带 `session_ref` 重拉；
-  5. TUI 终止（正常退出、异常断开或信号杀死）后不自动重拉，保留启动行与 `session_ref`，成员呈 `stopped` / `restart_pending="terminated"`，经显式 `hyprial agent start` 接续原会话；
+  5. TUI 终止（正常退出、异常断开或信号杀死）后不自动重拉，保留启动行与 `session_ref`，成员呈 `stopped` / `restart_pending="terminated"`，经显式 `mobe agent start` 接续原会话；
   6. 切换固定版本后经固定副本 `server restart` 升级私有 core，活跃终端不断连；
   7. 停在权限提示上的 TUI 在成员状态与 cell 观测面呈现 `blocked` 事实；
   8. 全量 `uv run --with libcst==1.9.0 pytest tests/`、`uv run ruff check .`、`./contract/run-all.sh --isolated-only`、GUI 门禁与 GitHub `windows-smoke` 全绿（Windows 结论如实记录为托管 runner 构建与冒烟通过，不冒充 Windows 真机交互终端验收）。
@@ -362,5 +362,5 @@ flowchart LR
     S10 --> DEV1["合入 dev"]
 ```
 
-- **`S1` 与 `S2` 并行无冲突约定**：两片均创建逐字节相同的单行 `src/hyprial/daemon/impl/terminals/__init__.py` 与 `tests/daemon/terminals/__init__.py`，其余业务与测试文件路径完全正交；`S1` 先合入 `intg/hc-terminal-backend`，`S2` 合入前仅需将 `native_origins_s_z.py` 末尾追加的 4 行 `client/*` 接在 `S1` 的 `acquisition/*` 之后。
-- **测试隔离硬纪律**：任何单测、契约测试与实机验收均使用独立临时 `HYPRIAL_HOME`，执行前清空环境中的 `CLAUDE_*`、`ANTHROPIC_*`、`HC_*` 与代理变量，绝不触碰开发者日常 `~/.hyprial` 或日常 `hc` `default` 会话。
+- **`S1` 与 `S2` 并行无冲突约定**：两片均创建逐字节相同的单行 `src/mobe/daemon/impl/terminals/__init__.py` 与 `tests/daemon/terminals/__init__.py`，其余业务与测试文件路径完全正交；`S1` 先合入 `intg/hc-terminal-backend`，`S2` 合入前仅需将 `native_origins_s_z.py` 末尾追加的 4 行 `client/*` 接在 `S1` 的 `acquisition/*` 之后。
+- **测试隔离硬纪律**：任何单测、契约测试与实机验收均使用独立临时 `MOBE_HOME`，执行前清空环境中的 `CLAUDE_*`、`ANTHROPIC_*`、`HC_*` 与代理变量，绝不触碰开发者日常 `~/.mobe` 或日常 `hc` `default` 会话。

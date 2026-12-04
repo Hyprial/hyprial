@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.teleport import TeleportError
-from hyprial.daemon.impl.teleport.protocol import RoutineOutcome
+from mobe.daemon.impl.teleport import TeleportError
+from mobe.daemon.impl.teleport.protocol import RoutineOutcome
 
 from ..fakes import CLEANUP_KEYS, TARGET_NODE, TARGET_URI, expect_failure
 from .support import (

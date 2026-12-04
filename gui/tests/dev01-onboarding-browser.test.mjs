@@ -49,7 +49,7 @@ describe.skipIf(!hasBrowser && !mustRun)(
           '4 · 对话',
         ]);
         expect(viewport.layout.logo).toMatchObject({
-          alt: 'Hyprial',
+          alt: 'mobe',
           width: 40,
         });
         expect(viewport.probe).toEqual({

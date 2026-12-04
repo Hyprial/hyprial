@@ -11,7 +11,7 @@ import subprocess
 import sys
 import unittest
 
-IMPL = "hyprial.daemon.impl"
+IMPL = "mobe.daemon.impl"
 ISOLATED = tuple(f"{IMPL}.{name}" for name in ("orgfs", "cells", "conversations"))
 
 PROBE = """

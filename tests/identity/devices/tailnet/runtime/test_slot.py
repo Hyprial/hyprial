@@ -18,8 +18,8 @@ import stat
 
 import pytest
 
-from hyprial.identity import TailnetCredentials
-from hyprial.kernel import PrivateAccessUnsupported, ProcessFileLock, posix_metadata_enforced
+from mobe.identity import TailnetCredentials
+from mobe.kernel import PrivateAccessUnsupported, ProcessFileLock, posix_metadata_enforced
 
 from .support import Context, state
 
@@ -71,7 +71,7 @@ def test_descriptor_version_cannot_retain_a_mutable_equality_object(tmp_path):
     ],
 )
 def test_read_rejects_unsafe_active_paths(tmp_path, mutation):
-    from hyprial.identity import TailnetCredentialError
+    from mobe.identity import TailnetCredentialError
     import os
 
     context = Context(tmp_path / "home")
@@ -110,8 +110,8 @@ def test_frozen_mtls_generation_rejects_bool_and_nested_values():
 
 
 def test_malformed_active_is_rejected_instead_of_absent_or_an_observed_active(tmp_path):
-    from hyprial.identity import TailnetCredentialError
-    from hyprial.kernel import write_private_file_atomic
+    from mobe.identity import TailnetCredentialError
+    from mobe.kernel import write_private_file_atomic
 
     context = Context(tmp_path / "home")
     path = state(context.home) / "active.json"
@@ -123,7 +123,7 @@ def test_malformed_active_is_rejected_instead_of_absent_or_an_observed_active(tm
 
 
 def test_bound_home_disappearance_is_not_an_unconfigured_slot(tmp_path):
-    from hyprial.identity import TailnetCredentialError
+    from mobe.identity import TailnetCredentialError
     context = Context(tmp_path / "home")
     runtime = context.runtime()
     assert runtime.read() is None  # True slot absence remains valid.
@@ -148,7 +148,7 @@ def _synthetic_stat(mode: int, *, uid: int = 0, nlink: int = 1):
 
 def test_file_safe_accepts_non_posix_mode_when_private_metadata_passes(tmp_path, monkeypatch):
     import stat
-    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     metadata = _synthetic_stat(stat.S_IFREG | 0o666, uid=999999, nlink=1)
@@ -174,8 +174,8 @@ def test_file_safe_accepts_non_posix_mode_when_private_metadata_passes(tmp_path,
 )
 def test_file_safe_rejects_private_metadata_failure(tmp_path, monkeypatch, failure):
     import stat
-    from hyprial.identity import TailnetCredentialError
-    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.identity import TailnetCredentialError
+    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     metadata = _synthetic_stat(stat.S_IFREG | 0o600, uid=1000, nlink=1)
@@ -194,9 +194,9 @@ def test_file_safe_rejects_private_metadata_failure(tmp_path, monkeypatch, failu
 
 def test_file_safe_rejects_private_access_unsupported(tmp_path, monkeypatch):
     import stat
-    from hyprial.identity import TailnetCredentialError
-    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
-    from hyprial.kernel import PrivateAccessUnsupported
+    from mobe.identity import TailnetCredentialError
+    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.kernel import PrivateAccessUnsupported
 
     target = tmp_path / "active.json"
     metadata = _synthetic_stat(stat.S_IFREG | 0o600, uid=1000, nlink=1)
@@ -222,8 +222,8 @@ def test_file_safe_rejects_private_access_unsupported(tmp_path, monkeypatch):
 def test_file_safe_rejects_non_regular_or_hardlinked_even_when_metadata_passes(
     tmp_path, monkeypatch, mode, nlink
 ):
-    from hyprial.identity import TailnetCredentialError
-    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.identity import TailnetCredentialError
+    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     metadata = _synthetic_stat(mode, uid=1000, nlink=nlink)
@@ -237,16 +237,16 @@ def test_file_safe_enforces_posix_mode_and_owner_when_posix_metadata_active(
     tmp_path, monkeypatch
 ):
     import stat
-    from hyprial.identity import TailnetCredentialError
-    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.identity import TailnetCredentialError
+    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
 
     target = tmp_path / "active.json"
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.fs.private_access.posix_metadata_enforced",
+        "mobe.kernel.impl.manysys.fs.private_access.posix_metadata_enforced",
         lambda: True,
     )
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.fs.private_access.current_uid",
+        "mobe.kernel.impl.manysys.fs.private_access.current_uid",
         lambda: 1000,
     )
     slot_module.Slot._file_safe(
@@ -262,7 +262,7 @@ def test_file_safe_enforces_posix_mode_and_owner_when_posix_metadata_active(
 
 
 def test_store_preflight_passes_target_path_to_file_safe(tmp_path):
-    from hyprial.identity.impl.device.tailnet.authority.store import DATABASE, Store
+    from mobe.identity.impl.device.tailnet.authority.store import DATABASE, Store
 
     database = tmp_path / DATABASE
     database.write_bytes(b"sqlite")
@@ -282,7 +282,7 @@ def test_store_preflight_passes_target_path_to_file_safe(tmp_path):
 
 
 def _lock_slot(tmp_path):
-    from hyprial.identity.impl.device.tailnet.runtime.slot import Slot
+    from mobe.identity.impl.device.tailnet.runtime.slot import Slot
 
     context = Context(tmp_path / "home")
     slot = Slot(context.home, "tailnet-A")
@@ -291,7 +291,7 @@ def _lock_slot(tmp_path):
 
 
 def _record_lock_hardening(monkeypatch, failure=None):
-    from hyprial.kernel.impl.manysys.fs import private_access
+    from mobe.kernel.impl.manysys.fs import private_access
 
     real = private_access._verify_after_hardening
     calls = []
@@ -333,7 +333,7 @@ def test_locked_hardens_existing_owned_lock_on_posix(tmp_path, monkeypatch, init
 
 @pytest.mark.parametrize("failure", ["OSError", "PrivateAccessUnsupported"])
 def test_locked_rejects_and_releases_when_lock_hardening_fails(tmp_path, monkeypatch, failure):
-    from hyprial.identity import TailnetCredentialError
+    from mobe.identity import TailnetCredentialError
 
     slot, path = _lock_slot(tmp_path)
     error = OSError("descriptor rejected") if failure == "OSError" else PrivateAccessUnsupported("unsafe-acl")
@@ -357,8 +357,8 @@ def test_locked_rejects_and_releases_when_lock_hardening_fails(tmp_path, monkeyp
     ["symlink", "hardlink", "wrong-owner", "unsafe-reparse", "unsupported-private-acl", "inspection-error"],
 )
 def test_locked_refuses_lock_it_does_not_own_without_hardening(tmp_path, monkeypatch, refusal):
-    from hyprial.identity import TailnetCredentialError
-    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.identity import TailnetCredentialError
+    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
 
     slot, path = _lock_slot(tmp_path)
     hardened = []
@@ -392,9 +392,9 @@ def test_locked_refuses_lock_it_does_not_own_without_hardening(tmp_path, monkeyp
 def test_harden_lock_requires_a_confirmed_windows_owner(tmp_path, monkeypatch, owner_check):
     from types import SimpleNamespace
 
-    from hyprial.identity import TailnetCredentialError
-    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
-    from hyprial.kernel.impl.manysys.fs import private_access
+    from mobe.identity import TailnetCredentialError
+    from mobe.identity.impl.device.tailnet.runtime import slot as slot_module
+    from mobe.kernel.impl.manysys.fs import private_access
 
     path = tmp_path / "operation.lock"
     path.touch()
@@ -437,7 +437,7 @@ def test_harden_lock_requires_a_confirmed_windows_owner(tmp_path, monkeypatch, o
 def test_locked_refuses_a_lock_file_removed_after_acquisition(tmp_path, monkeypatch):
     from pathlib import Path
 
-    from hyprial.identity import TailnetCredentialError
+    from mobe.identity import TailnetCredentialError
 
     slot, path = _lock_slot(tmp_path)
     real_lstat = Path.lstat

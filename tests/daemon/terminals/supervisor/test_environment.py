@@ -2,13 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.terminals.supervisor import environment as environment_module
-from hyprial.daemon.impl.terminals.supervisor.environment import (
+from mobe.daemon.impl.terminals.supervisor import environment as environment_module
+from mobe.daemon.impl.terminals.supervisor.environment import (
     HcSocketPathTooLongError,
     build_private_hc_environment,
     write_private_hc_config,
 )
-from hyprial.kernel import hc_core_socket_path, hc_session_name
+from mobe.kernel import hc_core_socket_path, hc_session_name
 
 
 def test_private_environment_is_secret_free_and_home_scoped(
@@ -25,7 +25,7 @@ def test_private_environment_is_secret_free_and_home_scoped(
         "XDG_RUNTIME_DIR": "/run/user/1000",
         "ANTHROPIC_API_KEY": "sk-secret",
         "OPENAI_API_KEY": "sk-2",
-        "HYPRIAL_TOKEN": "tok",
+        "MOBE_TOKEN": "tok",
         "CLAUDE_CODE_OAUTH_TOKEN": "oauth",
         "AWS_SECRET_ACCESS_KEY": "aws",
     }
@@ -44,7 +44,7 @@ def test_private_environment_is_secret_free_and_home_scoped(
     assert private["XDG_CONFIG_HOME"] == str(core_root / "config")
     assert private["XDG_DATA_HOME"] == str(core_root / "data")
     assert not any(
-        key.startswith(("ANTHROPIC_", "OPENAI_", "HYPRIAL_", "CLAUDE_", "AWS_"))
+        key.startswith(("ANTHROPIC_", "OPENAI_", "MOBE_", "CLAUDE_", "AWS_"))
         for key in private
     )
 
@@ -80,7 +80,7 @@ def test_holder_socket_length_is_checked_before_start(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        "hyprial.daemon.impl.terminals.supervisor.environment.local_ipc_path_limit",
+        "mobe.daemon.impl.terminals.supervisor.environment.local_ipc_path_limit",
         lambda: len(str(hc_core_socket_path(tmp_path))) + 9,
     )
     with pytest.raises(HcSocketPathTooLongError):

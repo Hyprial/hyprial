@@ -76,7 +76,7 @@ ergonomics and policy without replacing explicit addressing.
   registers every live streaming connector on the network with the same
   liveliness token and inbox endpoint a peer node holds, so these are
   ordinary registered actors, not a special "unattached" class. They bind
-  exactly like user agents — `hyprial agent bind-adapter <actor> <adapter>`
+  exactly like user agents — `mobe agent bind-adapter <actor> <adapter>`
   writing the desired-state section — and `doctor` can check a binding
   against the live registration. No new identity plumbing: the binding key
   is the sender identity already on every send, and `send.received` logs

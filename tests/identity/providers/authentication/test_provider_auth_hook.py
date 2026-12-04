@@ -24,19 +24,19 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses import agent_sdk as agent_sdk_module
-from hyprial.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess
-from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerProcess
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from hyprial.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
-from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel
-from hyprial.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-from hyprial.identity.impl.provider_auth.helper import HelperOutcome
-from hyprial.identity import RuntimeCapabilityStore
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses import agent_sdk as agent_sdk_module
+from mobe.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess
+from mobe.daemon.impl.harnesses.codex.client import CodexAppServerProcess
+from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel
+from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.identity.impl.provider_auth.helper import HelperOutcome
+from mobe.identity import RuntimeCapabilityStore
 
 from tests.daemon.harnesses.pi.rpc.process.support import FAKE_PI, delivery
 from tests.identity.providers.authentication.test_provider_auth_coordinator import ANNOUNCEMENT, FakeRunner, _capabilities, make_coordinator, wait_until
@@ -49,7 +49,7 @@ def _worker_channel(tmp_path: Path, name: str, runtime_context: object) -> Worke
     return WorkerChannel(
         actor=f"agent:owner:node:{name}",
         session_ref=f"session-{name}",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
         mcp_server={},
         allowed_tools=(),
@@ -387,7 +387,7 @@ def test_blocked_observer_does_not_stall_turn_completion() -> None:
 
 
 def test_auth_overload_retains_observation_without_blocking_turn_result():
-    from hyprial.kernel.impl.actor_runtime import AdmissionResult
+    from mobe.kernel.impl.actor_runtime import AdmissionResult
 
     overloaded, admitted = threading.Event(), threading.Event()
     release = threading.Event()
@@ -542,7 +542,7 @@ def test_production_auth_overload_settles_before_shutdown_closes_owner(
 
 
 def test_full_observer_queue_drains_and_exits_after_process_stop(monkeypatch):
-    from hyprial.daemon.impl.harnesses.streaming import process as streaming
+    from mobe.daemon.impl.harnesses.streaming import process as streaming
 
     monkeypatch.setattr(streaming, "_TURN_FAILURE_OBSERVER_QUEUE_MAX", 1)
     entered, release = threading.Event(), threading.Event()

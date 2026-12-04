@@ -1,6 +1,6 @@
-"""A P2 pi agent can run hyprial's canonical DeepSeek model.
+"""A P2 pi agent can run mobe's canonical DeepSeek model.
 
-hyprial names the model ``deepseek-flash`` (model_provider.DEEPSEEK_MODEL) and
+mobe names the model ``deepseek-flash`` (model_provider.DEEPSEEK_MODEL) and
 refuses pi's built-in ``deepseek-v4-flash`` as retired.  pi itself only knows
 ``deepseek-flash`` from a models config; under agent-home P2 the agent's native
 root holds just the linked auth.json, so the controlled loader answered
@@ -18,11 +18,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.model_provider import (
+from mobe.daemon.impl.harnesses.model_provider import (
     DEEPSEEK_MODEL,
     DEEPSEEK_PROVIDER,
 )
-from hyprial.daemon.impl.harnesses.pi.loader import (
+from mobe.daemon.impl.harnesses.pi.loader import (
     PiProjectTrustReceipt,
     pi_sdk_launch_from_public_projection,
 )
@@ -49,9 +49,9 @@ def _pi_package_root() -> Path | None:
 
 PI_ROOT = _pi_package_root()
 
-if os.environ.get("HYPRIAL_REQUIRE_PI_SDK") and (NODE is None or PI_ROOT is None):
+if os.environ.get("MOBE_REQUIRE_PI_SDK") and (NODE is None or PI_ROOT is None):
     # CI installs the pinned SDK; a missing one there is a broken guard, not a skip.
-    raise RuntimeError("HYPRIAL_REQUIRE_PI_SDK is set but node or the pi SDK is missing")
+    raise RuntimeError("MOBE_REQUIRE_PI_SDK is set but node or the pi SDK is missing")
 
 pytestmark = pytest.mark.skipif(
     NODE is None or PI_ROOT is None,
@@ -81,7 +81,7 @@ def _p2_roots(tmp_path: Path) -> dict[str, Path]:
 
 
 @pytest.mark.parametrize("configured_model", [DEEPSEEK_MODEL, "gui-invalid-model"])
-def test_p2_pi_launch_resolves_hyprials_canonical_deepseek_model(
+def test_p2_pi_launch_resolves_mobes_canonical_deepseek_model(
     tmp_path: Path, configured_model: str,
 ) -> None:
     roots = _p2_roots(tmp_path)
@@ -126,7 +126,7 @@ def test_p2_pi_launch_resolves_hyprials_canonical_deepseek_model(
 
     if configured_model != DEEPSEEK_MODEL:
         assert completed.returncode == 1
-        assert "HYPRIAL_PI_START_FAILURE:MODEL_UNAVAILABLE" in completed.stderr.splitlines()
+        assert "MOBE_PI_START_FAILURE:MODEL_UNAVAILABLE" in completed.stderr.splitlines()
         assert "sk-test-not-real" not in completed.stdout + completed.stderr
         return
     assert completed.returncode == 0, completed.stderr[-2000:]
@@ -197,7 +197,7 @@ def test_p2_pi_canonical_deepseek_model_completes_a_turn(tmp_path: Path) -> None
         environment = {
             "HOME": str(roots["home"]),
             "PI_CODING_AGENT_DIR": str(roots["native"]),
-            "HYPRIAL_OPENAI_BASE_URL": endpoint.base_url,
+            "MOBE_OPENAI_BASE_URL": endpoint.base_url,
         }
         launch = pi_sdk_launch_from_public_projection(
             {

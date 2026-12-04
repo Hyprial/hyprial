@@ -6,7 +6,7 @@ import json
 import time
 from pathlib import Path
 
-from hyprial.identity import (
+from mobe.identity import (
     AuthProfile,
     CommitPermit,
     HomeBinding,

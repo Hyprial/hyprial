@@ -4,16 +4,16 @@ import threading
 import time
 import pytest
 from pathlib import Path
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, RemoveHarnessCommand
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
+from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, RemoveHarnessCommand
+from mobe.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
 
 from ..support import (
     PER_STEP_WAIT_SECONDS,

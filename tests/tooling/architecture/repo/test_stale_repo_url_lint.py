@@ -25,7 +25,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # design.md §8 decision record: the rename as completed.
     (r"^docs/design/design\.md$", r"harness-bridge-py"),
     # updates.py retargets known pre-rename install sources (rename healing).
-    (r"^src/hyprial/daemon/impl/updates/source\.py$", r"harness-bridge-py"),
+    (r"^src/mobe/daemon/impl/updates/source\.py$", r"harness-bridge-py"),
     # E2E scenarios exercise the pre-rename -> renamed healing path.
     (r"^contract/e2e/", r"harness-bridge-py"),
 )
@@ -77,7 +77,7 @@ def test_repository_lint_rejects_real_old_urls_not_longer_checkout_names(
     scripts = tmp_path / "scripts"
     scripts.mkdir()
     (scripts / "current.json").write_text(
-        '"root": "/isolated/harness-bridge-python-review-r3"\n'
+        '"root": "/isolated/mobe-python-review-r3"\n'
     )
     subprocess.run(["git", "add", "README.md", "scripts/current.json"],
                    cwd=tmp_path, check=True)

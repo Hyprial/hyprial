@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.terminals.acquisition.download import download_hc_archive
-from hyprial.daemon.impl.terminals.acquisition.lock import HcTargetSpec
+from mobe.daemon.impl.terminals.acquisition.download import download_hc_archive
+from mobe.daemon.impl.terminals.acquisition.lock import HcTargetSpec
 
 
 class Response:
@@ -45,7 +45,7 @@ def test_download_checks_size_hash_and_user_agent(tmp_path: Path) -> None:
     result = download_hc_archive(spec(body), destination, opener=opener)
     assert result == destination
     assert destination.read_bytes() == body
-    assert requests[0].get_header("User-agent").startswith("hyprial-daemon/")
+    assert requests[0].get_header("User-agent").startswith("mobe-daemon/")
 
 
 def test_download_retries_transient_failure(tmp_path: Path) -> None:

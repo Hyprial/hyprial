@@ -51,17 +51,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.controller import _DEFAULT_TIMEOUT as RESPONSE_TIMEOUT
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_grants.enforcement import enforcer as enforcer_module
-from hyprial.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.daemon.impl.forwarding.controller import _DEFAULT_TIMEOUT as RESPONSE_TIMEOUT
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.service_grants.enforcement import enforcer as enforcer_module
+from mobe.daemon.impl.service_grants.enforcement.enforcer import (
     DEFAULT_MEMBERSHIP_TIMEOUT as ROSTER_BUDGET,
 )
-from hyprial.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.daemon.impl.service_grants.enforcement.enforcer import (
     DEFAULT_UNEXPOSE_WAIT_SECONDS as UNEXPOSE_WAIT,
 )
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.daemon.impl.orgfs.docs import LocalOrgFs
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.orgfs.docs import LocalOrgFs
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,
     BOB_NODE,

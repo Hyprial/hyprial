@@ -4,7 +4,7 @@
 Creating a real Lark App is a device-authorization flow: the platform mints a
 verification URL and *a person* must open it in Feishu/Lark and approve.  That
 final approval cannot be automated, and this runner does not fake it -- it
-drives the onboarding branch of `hyprial adapter add`, over a real pseudo-terminal,
+drives the onboarding branch of `mobe adapter add`, over a real pseudo-terminal,
 against a loopback stand-in for the accounts endpoint, and stops at exactly the
 boundary a human would take over:
 
@@ -49,7 +49,7 @@ from _daemon_runner import (
     PRODUCTION_FEISHU_APPS,
     IsolatedDaemon,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     short_temp_root,
     teardown_guard,
 )
@@ -195,8 +195,8 @@ def start_stub() -> tuple[ThreadingHTTPServer, RegistrationStub, str]:
 
 def onboarding_env(home: Path, state: Path, *, accounts: str | None) -> dict[str, str]:
     environment = dict(os.environ)
-    environment.update({"HYPRIAL_HOME": str(home), "HARNESS_STATE_DIR": str(state)})
-    for name in ("HYPRIAL_LARK_APP_ID", "HYPRIAL_LARK_APP_SECRET", "HYPRIAL_ZENOH_LISTEN"):
+    environment.update({"MOBE_HOME": str(home), "HARNESS_STATE_DIR": str(state)})
+    for name in ("MOBE_LARK_APP_ID", "MOBE_LARK_APP_SECRET", "MOBE_ZENOH_LISTEN"):
         environment.pop(name, None)
     # A shell HTTP proxy would intercept the SDK's requests to loopback and the
     # stub would never be reached; force a direct connection.
@@ -206,7 +206,7 @@ def onboarding_env(home: Path, state: Path, *, accounts: str | None) -> dict[str
     environment["NO_PROXY"] = "127.0.0.1,localhost"
     environment["no_proxy"] = "127.0.0.1,localhost"
     if accounts is not None:
-        environment["HYPRIAL_LARK_ACCOUNTS_DOMAIN"] = accounts
+        environment["MOBE_LARK_ACCOUNTS_DOMAIN"] = accounts
     return environment
 
 
@@ -228,7 +228,7 @@ def run_add(
     interactive: bool,
     timeout: int = 90,
 ) -> Capture:
-    """Run onboarding through ``hyprial adapter add`` behind an optional PTY.
+    """Run onboarding through ``mobe adapter add`` behind an optional PTY.
 
     The interactive branch is gated on `sys.stdin.isatty()`, so a pipe would
     silently take the non-interactive path and the device-authorization flow
@@ -316,7 +316,7 @@ def main() -> int:
     report = Report()
     transcript: list[str] = []
     try:
-        executable = hyprial_executable()
+        executable = mobe_executable()
     except AssertionError as error:
         report.add("BLOCKED", "preflight", str(error))
         return report.exit_code()
@@ -324,7 +324,7 @@ def main() -> int:
     server, stub, accounts = start_stub()
     try:
         with tempfile.TemporaryDirectory(
-            prefix="hyprial-e2e011-", dir=short_temp_root()
+            prefix="mobe-e2e011-", dir=short_temp_root()
         ) as temporary:
             root = Path(temporary)
             home = root / "home"
@@ -341,8 +341,8 @@ def main() -> int:
                     accounts=accounts,
                 )
                 | {
-                    "HYPRIAL_LARK_APP_ID": "cli_env_app",
-                    "HYPRIAL_LARK_APP_SECRET": STUB_APP_SECRET,
+                    "MOBE_LARK_APP_ID": "cli_env_app",
+                    "MOBE_LARK_APP_SECRET": STUB_APP_SECRET,
                 },
                 "env-gateway",
                 "--json",
@@ -364,7 +364,7 @@ def main() -> int:
             report.add(
                 "PASS",
                 "env-shortcircuit",
-                "HYPRIAL_LARK_APP_ID/SECRET registered the adapter with no network call",
+                "MOBE_LARK_APP_ID/SECRET registered the adapter with no network call",
             )
 
             # -- A2: no human available -> structured refusal, nothing written -
@@ -380,9 +380,9 @@ def main() -> int:
             if refusal.returncode != 1 or refused.get("code") != "USER_ACTION_REQUIRED":
                 raise AssertionError(f"expected USER_ACTION_REQUIRED, got {refused}")
             action = refused.get("data") or {}
-            if action.get("command") != "hyprial adapter add refused-gateway" or action.get(
+            if action.get("command") != "mobe adapter add refused-gateway" or action.get(
                 "environment"
-            ) != ["HYPRIAL_LARK_APP_ID", "HYPRIAL_LARK_APP_SECRET"]:
+            ) != ["MOBE_LARK_APP_ID", "MOBE_LARK_APP_SECRET"]:
                 raise AssertionError(f"refusal lacks an actionable recovery: {action}")
             if stub.actions:
                 raise AssertionError("refusal contacted the accounts endpoint")
@@ -429,7 +429,7 @@ def main() -> int:
             if (
                 query.get("from") != ["sdk"]
                 or query.get("tp") != ["sdk"]
-                or query.get("source") != ["python-sdk/hyprial"]
+                or query.get("source") != ["python-sdk/mobe"]
             ):
                 raise AssertionError(f"URL is not the SDK-transformed form: {query}")
             if query.get("state") != ["e2e011"]:
@@ -456,14 +456,14 @@ def main() -> int:
                 "im:message.group_at_msg:readonly and im.message.receive_v1",
             )
 
-            if query.get("name") != ["Harness Bridge created-gateway"]:
+            if query.get("name") != ["mobe created-gateway"]:
                 raise AssertionError(f"app preset name not carried: {query.get('name')}")
             if "createOnly" in query or "clientID" in query:
                 raise AssertionError("a plain run must not request createOnly/clientID")
             report.add(
                 "PASS",
                 "app-preset-carried",
-                "app preset pre-fills 'Harness Bridge created-gateway'; no "
+                "app preset pre-fills 'mobe created-gateway'; no "
                 "createOnly or clientID on a plain run",
             )
 
@@ -492,8 +492,8 @@ def main() -> int:
                 executable,
                 onboarding_env(home, state, accounts=accounts)
                 | {
-                    "HYPRIAL_LARK_APP_ID": "cli_env_app",
-                    "HYPRIAL_LARK_APP_SECRET": STUB_APP_SECRET,
+                    "MOBE_LARK_APP_ID": "cli_env_app",
+                    "MOBE_LARK_APP_SECRET": STUB_APP_SECRET,
                 },
                 "new-gateway",
                 "--new",
@@ -508,7 +508,7 @@ def main() -> int:
             report.add(
                 "PASS",
                 "create-only-overrides-environment",
-                "--new ignores present HYPRIAL_LARK_APP_ID/SECRET and sends "
+                "--new ignores present MOBE_LARK_APP_ID/SECRET and sends "
                 "createOnly=true",
             )
 

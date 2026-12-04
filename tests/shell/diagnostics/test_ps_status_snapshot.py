@@ -21,11 +21,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity.impl.agents import AGENT_HEARTBEAT_TTL_SECONDS
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import (
+from mobe.identity.impl.agents import AGENT_HEARTBEAT_TTL_SECONDS
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.kernel import (
     DaemonRequestError,
     HarnessLaunchSpec,
     LaneProjection,
@@ -33,18 +33,18 @@ from hyprial.kernel import (
     member_actor_registry_key,
     member_actor_uri,
 )
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.daemon.impl.lifecycle_manager import (
     LifecycleKind,
     LifecycleOperation,
     LifecycleResult,
     LifecycleState,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     AckResult,
     InboxMessage,
     SubmissionResult,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "op"
 NODE = "node-1"
@@ -804,7 +804,7 @@ def test_restore_keeps_running_members_binding_when_sibling_is_stopped(tmp_path:
 def test_member_worker_pac_remote_admission_uses_registry_codec(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.dispatch.remote import local_admission
+    from mobe.daemon.impl.dispatch.remote import local_admission
 
     app = application(tmp_path)
     spec = HarnessLaunchSpec(

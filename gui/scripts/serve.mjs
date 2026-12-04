@@ -5,7 +5,7 @@
 //   build + DCE with the composition-root parity input, no dev tools). It is
 //   the production side of the browser parity gate and is never a release
 //   artifact: the release artifact gate scans only `dist`.
-// - Serving dist-parity requires HYPRIAL_GUI_PARITY=1 (the WP2 build/serving
+// - Serving dist-parity requires MOBE_GUI_PARITY=1 (the WP2 build/serving
 //   convention) and a built dist-parity/index.html; both fail closed so the
 //   gate can never serve a stale or missing parity artifact.
 // - The regular production/development modes are unchanged and keep serving
@@ -15,7 +15,7 @@
 //   tests reach data through the Python session host or the Contract Mock.
 // - 2026-11-16 (one launch path, PR 3): this script no longer hosts data. The
 //   Python session host serves gui/dist and /daemon/*, and relays to the
-//   development server started here for `hyprial gui dev`. The production mode
+//   development server started here for `mobe gui dev`. The production mode
 //   and `npm start` are gone, and a backend driver in the environment is
 //   refused instead of being ignored: a Vite process that held a driver, an
 //   endpoint or a bearer would be a second host. The ready line therefore
@@ -40,13 +40,13 @@ function usage() {
     '  --no-strict-port     allow Vite to choose another port',
     '  --mode MODE          development (the Vite dev server, default) or',
     '                       dist-parity (preview the dist-parity test artifact;',
-    '                       requires HYPRIAL_GUI_PARITY=1 and a built artifact)',
+    '                       requires MOBE_GUI_PARITY=1 and a built artifact)',
     '  --help               show this help',
     '',
-    'Environment: HYPRIAL_GUI_HOME (this GUI package or its worktree root),',
-    '             HYPRIAL_GUI_PARITY=1 (dist-parity serving only).',
-    '             This server holds no backend: it refuses HYPRIAL_GUI_BACKEND_DRIVER.',
-    '             `hyprial gui` serves the built GUI and /daemon/* through the Python host.',
+    'Environment: MOBE_GUI_HOME (this GUI package or its worktree root),',
+    '             MOBE_GUI_PARITY=1 (dist-parity serving only).',
+    '             This server holds no backend: it refuses MOBE_GUI_BACKEND_DRIVER.',
+    '             `mobe gui` serves the built GUI and /daemon/* through the Python host.',
   ].join('\n');
 }
 
@@ -119,14 +119,14 @@ function validateGuiHome(configured) {
     return guiDir;
   }
   if (!isAbsolute(configured)) {
-    throw new Error('HYPRIAL_GUI_HOME must be an absolute path');
+    throw new Error('MOBE_GUI_HOME must be an absolute path');
   }
 
   let candidate;
   try {
     candidate = realpathSync(configured);
   } catch {
-    throw new Error('HYPRIAL_GUI_HOME does not exist');
+    throw new Error('MOBE_GUI_HOME does not exist');
   }
 
   if (candidate === guiDir) {
@@ -139,7 +139,7 @@ function validateGuiHome(configured) {
   }
 
   throw new Error(
-    'HYPRIAL_GUI_HOME must point to this GUI package or its worktree root',
+    'MOBE_GUI_HOME must point to this GUI package or its worktree root',
   );
 }
 
@@ -150,20 +150,20 @@ function endpointFor(host, port) {
 
 export async function startGuiServer(options) {
   const { mode, host, port, strictPort } = options;
-  const guiHome = validateGuiHome(process.env.HYPRIAL_GUI_HOME);
-  if (process.env.HYPRIAL_GUI_BACKEND_DRIVER?.trim()) {
+  const guiHome = validateGuiHome(process.env.MOBE_GUI_HOME);
+  if (process.env.MOBE_GUI_BACKEND_DRIVER?.trim()) {
     throw new Error(
-      'HYPRIAL_GUI_BACKEND_DRIVER is not accepted: the Vite server hosts no backend; use `hyprial gui` (the Python session host serves /daemon/*)',
+      'MOBE_GUI_BACKEND_DRIVER is not accepted: the Vite server hosts no backend; use `mobe gui` (the Python session host serves /daemon/*)',
     );
   }
-  if (process.env.HYPRIAL_GUI_AUTH || process.env.HYPRIAL_GUI_SETUP || process.env.HYPRIAL_GUI_SETUP_CLI) {
+  if (process.env.MOBE_GUI_AUTH || process.env.MOBE_GUI_SETUP || process.env.MOBE_GUI_SETUP_CLI) {
     throw new Error('account authentication and first-run setup are not implemented in the M1 GUI');
   }
 
   if (mode === 'dist-parity') {
-    if (process.env.HYPRIAL_GUI_PARITY !== '1') {
+    if (process.env.MOBE_GUI_PARITY !== '1') {
       throw new Error(
-        'dist-parity serving requires HYPRIAL_GUI_PARITY=1 (build with npm run build:dist-parity first)',
+        'dist-parity serving requires MOBE_GUI_PARITY=1 (build with npm run build:dist-parity first)',
       );
     }
     const parityIndexFile = resolve(guiDir, 'dist-parity', 'index.html');
@@ -235,7 +235,7 @@ export async function startGuiServer(options) {
     port: address.port,
     url: endpointFor(address.address, address.port),
     driver: null,
-    dataMode: process.env.HYPRIAL_GUI_DEV_PREVIEW === '1' && mode === 'development' ? 'fixture' : 'unavailable',
+    dataMode: process.env.MOBE_GUI_DEV_PREVIEW === '1' && mode === 'development' ? 'fixture' : 'unavailable',
     backendConfigured: false,
     session: 'unavailable',
     close,
@@ -243,8 +243,8 @@ export async function startGuiServer(options) {
 }
 
 function readyLine(started) {
-  return `HYPRIAL_GUI_READY ${JSON.stringify({
-    service: 'hyprial-gui',
+  return `MOBE_GUI_READY ${JSON.stringify({
+    service: 'mobe-gui',
     mode: started.mode,
     dataMode: started.dataMode,
     host: started.host,
@@ -283,7 +283,7 @@ async function main() {
     } catch {
       // The process is stopping; the stopped line records the signal only.
     } finally {
-      console.log(`HYPRIAL_GUI_STOPPED ${JSON.stringify({ signal })}`);
+      console.log(`MOBE_GUI_STOPPED ${JSON.stringify({ signal })}`);
     }
   };
 
@@ -302,7 +302,7 @@ const invokedDirectly =
 if (invokedDirectly) {
   main().catch((error) => {
     console.error(
-      `HYPRIAL_GUI_ERROR ${JSON.stringify({
+      `MOBE_GUI_ERROR ${JSON.stringify({
         code: error && error.code ? error.code : 'GUI_ERROR',
         message: error instanceof Error ? error.message : 'unknown error',
       })}`,

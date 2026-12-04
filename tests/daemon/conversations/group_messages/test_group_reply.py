@@ -8,7 +8,7 @@ is acknowledged as for any reply.
 
 from __future__ import annotations
 
-from hyprial.kernel import reply_message_id
+from mobe.kernel import reply_message_id
 from tests.daemon.conversations.group_messages.group_message_support import (
     OWNER,
     deliver_row,

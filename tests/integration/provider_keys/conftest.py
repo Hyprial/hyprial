@@ -6,22 +6,22 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import launch as launch_module
-from hyprial.shell.impl.cli.commands.common.services import get_services
+from mobe.daemon.impl.provider_keys import launch as launch_module
+from mobe.shell.impl.cli.commands.common.services import get_services
 from tests.daemon.provider_keys.service.conftest import World
 
-WORKER_ENV = ("HYPRIAL_WORKER_ACTOR", "HYPRIAL_WORKER_SESSION_REF", "HYPRIAL_MANAGED_WORKER")
+WORKER_ENV = ("MOBE_WORKER_ACTOR", "MOBE_WORKER_SESSION_REF", "MOBE_MANAGED_WORKER")
 
 
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """HOME, HYPRIAL_HOME and TMPDIR under tmp_path; no worker identity; non-TTY stdin."""
+    """HOME, MOBE_HOME and TMPDIR under tmp_path; no worker identity; non-TTY stdin."""
     for name in WORKER_ENV:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path / "user-home"))
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("TMPDIR", str(tmp_path))
-    monkeypatch.setattr(get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(get_services(), "_stdin_isatty", lambda: False)
 
 

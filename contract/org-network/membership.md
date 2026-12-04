@@ -13,7 +13,7 @@ Rulings: `CONTRACT-OC0-v4.md` §5, §8.1 (J10, J21, J22).
 - Every agent may belong to zero or more work organizations; leaving the final
   organization is valid and leaves the agent unassigned.
 - Owner-scoped protected records (model credentials, grants, and owner-store
-  documents) live exclusively on the local machine under `<HYPRIAL_HOME>/state/`
+  documents) live exclusively on the local machine under `<MOBE_HOME>/state/`
   with private `0700` directories and `0600` files, never in OrgFS.
 
 ## Agent membership

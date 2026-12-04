@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated smoke for the public ``hyprial daemon restart`` command."""
+"""Isolated smoke for the public ``mobe daemon restart`` command."""
 
 from __future__ import annotations
 
@@ -8,12 +8,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, scenario_tempdir
+from _daemon_runner import IsolatedDaemon, mobe_executable, scenario_tempdir
 
 
 def main() -> int:
     with scenario_tempdir("cli-restart") as root:
-        daemon = IsolatedDaemon(hyprial_executable(), root, "cli-restart-node")
+        daemon = IsolatedDaemon(mobe_executable(), root, "cli-restart-node")
         try:
             started = daemon.start()
             before_pid = started.get("pid")

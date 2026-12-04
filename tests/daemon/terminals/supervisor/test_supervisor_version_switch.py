@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.terminals.acquisition.lock import HcLock, HcTargetSpec
-from hyprial.daemon.impl.terminals.supervisor.supervisor import (
+from mobe.daemon.impl.terminals.acquisition.lock import HcLock, HcTargetSpec
+from mobe.daemon.impl.terminals.supervisor.supervisor import (
     HcGenerationIncompatibleError,
     PrivateCoreSupervisor,
 )
@@ -35,7 +35,7 @@ def test_connect_switches_old_core_with_pinned_executable_and_defers_cleanup(
         server.version = "0.1.22"
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.terminals.supervisor.supervisor.remove_hc_version_dir",
+        "mobe.daemon.impl.terminals.supervisor.supervisor.remove_hc_version_dir",
         lambda version, *_args, **_kwargs: removed.append(version) or True,
     )
     supervisor = PrivateCoreSupervisor(
@@ -43,7 +43,7 @@ def test_connect_switches_old_core_with_pinned_executable_and_defers_cleanup(
         lock=_lock("0.1.22"),
         acquirer=lambda: tmp_path / "state" / "hc" / "bin" / "0.1.22" / "herdr-core",
         restart_runner=restart,
-        source_env={"HOME": "/host", "PATH": "/bin", "HYPRIAL_TOKEN": "secret"},
+        source_env={"HOME": "/host", "PATH": "/bin", "MOBE_TOKEN": "secret"},
     )
     try:
         supervisor.ensure_running()
@@ -52,7 +52,7 @@ def test_connect_switches_old_core_with_pinned_executable_and_defers_cleanup(
             "server",
             "restart",
         )
-        assert "HYPRIAL_TOKEN" not in restarts[0][1]
+        assert "MOBE_TOKEN" not in restarts[0][1]
         assert old_marker.exists()
         assert server._holders[0]["current"] is False
         assert supervisor.snapshot().pending_old_versions == ("0.1.21",)

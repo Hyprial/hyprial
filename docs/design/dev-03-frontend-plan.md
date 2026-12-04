@@ -54,7 +54,7 @@ Files: `gui/src/pages/channels/LarkChannelView.tsx`、`gui/src/pages/channels/ch
 
 Files: `gui/tests/dev-03/preview/`（隔离浏览器测试 fixture，不是生产路由）、`gui/tests/dev-03/chat-browser.mjs`、`docs/guides/dev-03-components.md`，本计划记录结果。
 
-- [x] 用 `hyprial gui dev --gui-home /mnt/d/workspace/hyprial/harness-bridge/.worktrees/dev-03/gui --no-open --ip ::1 --port 4174 --json` 启动，核对输出目录；有本机网络问题使用隔离测试实例并如实报告用户访问限制。
+- [x] 用 `mobe gui dev --gui-home /mnt/d/workspace/mobe/mobe/.worktrees/dev-03/gui --no-open --ip ::1 --port 4174 --json` 启动，核对输出目录；有本机网络问题使用隔离测试实例并如实报告用户访问限制。
 - [x] 测试 fixture 明确标注示例、无真实请求，不改 Vite 入口。浏览器验证 1440/760/375 几何、截图、375 关闭按钮 elementFromPoint 命中与真实点击、焦点返回、未接线零业务请求。fixture 不进入构建产物。
 - [x] `npm run verify`、production-copy、safe-r1-build/browser 和结构/边界检查；保留共享基线失败，不改共享门禁绕过。
 - [x] 文档给出真实 props/状态/样式接入、预览、证据及共享接入缺口；广泛独立审阅，修复问题并按项通知。更新现有 PR #2062 的真实范围和验证状态；不合并。

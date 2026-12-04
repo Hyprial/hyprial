@@ -15,7 +15,7 @@ from threading import Thread
 import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
-NEXT_STEP_HINT = 'Next: run "hyprial init", then "hyprial login".'
+NEXT_STEP_HINT = 'Next: run "mobe init", then "mobe login".'
 PLATFORMS = [
     ("Darwin", "arm64", "macosx_13_0_arm64"),
     ("Darwin", "x86_64", "macosx_13_0_x86_64"),
@@ -41,7 +41,7 @@ def sandbox(tmp_path):
         "HOME": str(home), "TMPDIR": str(tmp_path),
         "UV_TOOL_DIR": str(home / "tools"), "UV_CACHE_DIR": str(home / "cache"),
         "UV_TOOL_BIN_DIR": str(home / "bin"),
-        "HYPRIAL_DL_BASE": f"http://127.0.0.1:{server.server_port}",
+        "MOBE_DL_BASE": f"http://127.0.0.1:{server.server_port}",
         "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1",
         "RECORD": str(tmp_path / "argv"),
         "TEST_OS": "Linux", "TEST_ARCH": "x86_64",
@@ -50,7 +50,7 @@ def sandbox(tmp_path):
         "uname": 'case "$1" in -s) echo "$TEST_OS";; -m) echo "$TEST_ARCH";; esac',
         "uv": ('printf "%s\\n" "$@" >> "$RECORD"; '
                'if [ "$1 $2" = "tool list" ]; then '
-               'echo "hyprial v${TEST_INSTALLED_VERSION:-0.0.1+gabcdef0}"; fi; '
+               'echo "mobe v${TEST_INSTALLED_VERSION:-0.0.1+gabcdef0}"; fi; '
                'exit "${UV_EXIT:-0}"'),
     }.items():
         path = bin_dir / name
@@ -65,7 +65,7 @@ def sandbox(tmp_path):
 def wheel(web, tag=PLATFORMS[2][2], version="0.0.1+gabcdef0", track="stable", abi="py3-none"):
     directory = web / "wheel" / track
     directory.mkdir(parents=True, exist_ok=True)
-    name = f"hyprial-{version}-{abi}-{tag}.whl"
+    name = f"mobe-{version}-{abi}-{tag}.whl"
     body = b"fake wheel, must only reach stub uv"
     (directory / name).write_bytes(body)
     return name, f"{sha256(body).hexdigest()}  {name}\n"
@@ -88,7 +88,7 @@ def test_native_installer_selects_wheel_and_records_version(sandbox, system, arc
     sums(web, line)
     result = run(env)
     assert result.returncode == 0, result.stderr
-    receipt = json.loads((Path(env["HOME"]) / ".config/hyprial/install.json").read_text())
+    receipt = json.loads((Path(env["HOME"]) / ".config/mobe/install.json").read_text())
     assert receipt["install"]["selected_version"] == "0.0.1+gabcdef0"
     assert receipt["install"]["wheel_asset_name"] == name
     args = Path(env["RECORD"]).read_text().splitlines()
@@ -106,7 +106,7 @@ def test_native_installer_refuses_unsafe_selection(sandbox, problem):
     elif problem == "unsupported-abi":
         line = line.replace("cp312-abi3", "cp313-abi3")
     elif problem == "unsafe-name":
-        line = line.replace("  hyprial-", "  ../hyprial-")
+        line = line.replace("  mobe-", "  ../mobe-")
     else:
         line = "0" * 64 + line[64:]
     sums(web, line)
@@ -121,7 +121,7 @@ def test_verified_install_and_rerun(sandbox, system, arch, tag, track):
     web, env = sandbox
     env.update(TEST_OS=system, TEST_ARCH=arch)
     if track != "stable":
-        env["HYPRIAL_TRACK"] = track
+        env["MOBE_TRACK"] = track
     name, line = wheel(web, tag, track=track)
     # A neighbouring platform must not match. CRLF is accepted.
     _, other = wheel(web, "win_amd64", track=track)
@@ -137,7 +137,7 @@ def test_verified_install_and_rerun(sandbox, system, arch, tag, track):
     assert args[4:6] == ["tool", "list"]
     assert args[6:9] == args[:3]
     assert not Path(args[3]).exists(), "temporary wheel must be removed"
-    receipt = json.loads((Path(env["HOME"]) / ".config/hyprial/install.json").read_text())
+    receipt = json.loads((Path(env["HOME"]) / ".config/mobe/install.json").read_text())
     assert receipt["schema"] == 1
     assert receipt["install"]["track"] == track
     assert receipt["install"]["installed_version"] == "0.0.1+gabcdef0"
@@ -168,7 +168,7 @@ def test_download_encodes_local_version_plus(sandbox):
     ("two", "Expected exactly one wheel"),
     ("none", "Expected exactly one wheel"),
     ("unknown", "Unsupported platform"),
-    ("bad-track", "Invalid HYPRIAL_TRACK"),
+    ("bad-track", "Invalid MOBE_TRACK"),
     ("missing-wheel", "Wheel download failed"),
     ("install-fails", "uv tool install failed"),
 ])
@@ -185,7 +185,7 @@ def test_fail_closed(sandbox, scenario, message):
     if scenario == "unknown":
         env["TEST_ARCH"] = "riscv64"
     if scenario == "bad-track":
-        env["HYPRIAL_TRACK"] = "stabel"
+        env["MOBE_TRACK"] = "stabel"
     if scenario == "missing-wheel":
         (web / "wheel/stable" / name).unlink()
     if scenario == "install-fails":
@@ -241,7 +241,7 @@ def test_installed_version_must_match_verified_selection(sandbox):
     result = run(env)
     assert result.returncode != 0
     assert "Installed version mismatch" in result.stderr
-    assert "Installed hyprial" not in result.stdout
+    assert "Installed mobe" not in result.stdout
 
 
 def test_installers_print_next_step_hint_without_running_it():
@@ -251,7 +251,7 @@ def test_installers_print_next_step_hint_without_running_it():
         for line in text.splitlines():
             if NEXT_STEP_HINT in line:
                 continue
-            assert not re.search(r"hyprial(\.exe)?['\"]?\s+init\b", line), (name, line)
+            assert not re.search(r"mobe(\.exe)?['\"]?\s+init\b", line), (name, line)
 
 
 def test_posix_syntax():
@@ -260,7 +260,7 @@ def test_posix_syntax():
 
 def test_powershell_static_contract():
     text = (ROOT / "install.ps1").read_text()
-    for token in ["HYPRIAL_TRACK", "HYPRIAL_DL_BASE", "SHA256SUMS", "win_amd64",
+    for token in ["MOBE_TRACK", "MOBE_DL_BASE", "SHA256SUMS", "win_amd64",
                   "Get-FileHash", "SHA256", "tool install --force", "finally",
                   "SHA-256 mismatch", "Expected exactly one wheel", "$LASTEXITCODE",
                   "tool list", "ConvertTo-Json", "install.json", "installed_version",

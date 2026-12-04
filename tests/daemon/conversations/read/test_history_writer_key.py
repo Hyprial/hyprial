@@ -6,16 +6,16 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.application.messaging.inbox_surface.history import (
+from mobe.daemon.impl.application.messaging.inbox_surface.history import (
     _conversation_authority,
 )
-from hyprial.daemon.impl.cells.runtime import CellRuntime
-from hyprial.daemon.impl.composition.conversations import OwnerHomePlacement
-from hyprial.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.cells.runtime import CellRuntime
+from mobe.daemon.impl.composition.conversations import OwnerHomePlacement
+from mobe.daemon.impl.orgfs import LocalOrgFs
 
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, identity_for
 
-SRC = Path(__file__).resolve().parents[4] / "src" / "hyprial"
+SRC = Path(__file__).resolve().parents[4] / "src" / "mobe"
 
 
 def test_the_history_key_is_the_composed_runtime_writer_never_the_uid() -> None:

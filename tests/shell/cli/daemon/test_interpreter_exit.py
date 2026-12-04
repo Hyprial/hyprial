@@ -14,18 +14,18 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.daemon as _daemon_public
-import hyprial.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-import hyprial.shell.impl.daemon_wiring.onboarding as _onboarding
-import hyprial.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
-from hyprial.daemon.impl.bootstrap.exit_independence import (
+import mobe.daemon as _daemon_public
+import mobe.shell.impl.cli.commands.daemon.commands as _daemon_commands
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.shell.impl.daemon_wiring.onboarding as _onboarding
+import mobe.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
+from mobe.daemon.impl.bootstrap.exit_independence import (
     EXIT_CLEAN,
     EXIT_DIRTY,
     leave_interpreter_after_loop,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 
 OWNED = {"interpreterOwned": True}
 
@@ -35,10 +35,10 @@ def ownerless_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     home, state = tmp_path / "home", tmp_path / "state"
     home.mkdir(mode=0o700)
     services = _cli_get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     monkeypatch.setattr(services, "_socket_path", lambda: state / "daemon.sock")
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def _record_leaves(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
@@ -93,10 +93,10 @@ def test_an_owned_interpreter_that_never_entered_the_loop_is_not_forced_out(monk
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     services = _cli_get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: tmp_path / "state")
     monkeypatch.setattr(services, "_socket_path", lambda: tmp_path / "state" / "daemon.sock")
-    monkeypatch.setenv("HYPRIAL_OWNER", "owner@example.test")
+    monkeypatch.setenv("MOBE_OWNER", "owner@example.test")
 
     def busy(*_args: object, **_kwargs: object) -> None:
         raise services.CliError("DAEMON_OWNERSHIP_BUSY", "stop here")

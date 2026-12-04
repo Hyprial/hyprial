@@ -3,8 +3,8 @@ import sqlite3
 
 import pytest
 
-from hyprial.daemon.impl.pac.storage.legacy import LegacyWorkflowHistory, cutover
-from hyprial.identity import PacError
+from mobe.daemon.impl.pac.storage.legacy import LegacyWorkflowHistory, cutover
+from mobe.identity import PacError
 
 
 @pytest.fixture

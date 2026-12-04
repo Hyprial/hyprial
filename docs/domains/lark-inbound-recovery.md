@@ -53,13 +53,13 @@ connection runs the same history reconciliation described below.  The stale
 transition is emitted to `state/logs/daemon.jsonl` as structured event
 `lark.inbound.stale`; recovery is `lark.inbound.healthy`.
 
-`hyprial daemon status --json` and `hyprial adapter status NAME --json` retain every existing
+`mobe daemon status --json` and `mobe adapter status NAME --json` retain every existing
 adapter key and add `processRunning`, `streamHealth`, `connectedAt`,
 `lastEventAt`, `lastTransportAt`, `lastProbeAt`, and `reason`.  A stale stream
 has `status=stale` and `online=false` even during the short interval where its
 process is still alive. During deadline-bound reconciliation it has
 `status=checking` and `online=false`; Doctor reports a warning rather than
-healthy. `hyprial doctor --json` adds a `lark-inbound` failure for stale state.
+healthy. `mobe doctor --json` adds a `lark-inbound` failure for stale state.
 This is an additive status contract: on-disk desired state,
 `schemaVersion`, and the historical `provider=lark` key are unchanged, so an
 older binary can still read all persisted state.
@@ -75,10 +75,10 @@ keeps stream liveness as an `ok` result when appropriate, but repeats this
 coverage limitation in both `detail` and `metrics`.
 
 The defaults can be adjusted for deterministic tests or unusual deployments
-with `HYPRIAL_LARK_STALE_AFTER_SECONDS` and
-`HYPRIAL_LARK_HEALTH_CHECK_INTERVAL_SECONDS`; the probe deadline uses
-`HYPRIAL_LARK_REST_PROBE_TIMEOUT_SECONDS`, and the history deadline uses
-`HYPRIAL_LARK_IDLE_RECONCILE_TIMEOUT_SECONDS`. Values must be finite and within
+with `MOBE_LARK_STALE_AFTER_SECONDS` and
+`MOBE_LARK_HEALTH_CHECK_INTERVAL_SECONDS`; the probe deadline uses
+`MOBE_LARK_REST_PROBE_TIMEOUT_SECONDS`, and the history deadline uses
+`MOBE_LARK_IDLE_RECONCILE_TIMEOUT_SECONDS`. Values must be finite and within
 safe ranges: stale 60–86400s, tick 1–300s, REST deadline 0.1–120s, and history
 deadline 1–300s. Invalid, non-finite, underflowing, or oversized values fall
 back to 900, 30, 10, and 60 seconds. None changes persisted configuration. The
@@ -118,11 +118,11 @@ Every newly created row also produces a body-free structured log event on the
 shared Lark adapter JSONL route (`component=adapter`, `event=dead-letter`). The
 event contains the reason and native message/chat/conversation references, but
 never the original text, error detail, or sender. Repeated upserts remain one
-log event. `hyprial log --component adapter` therefore exposes failures alongside
+log event. `mobe log --component adapter` therefore exposes failures alongside
 all other component logs without a dead-letter-specific command.
 
 The production worker watches the current fixed one-hour UTC window. When its
-unique dead-letter count reaches `HYPRIAL_LARK_DEAD_LETTER_ALERT_THRESHOLD` (10 by
+unique dead-letter count reaches `MOBE_LARK_DEAD_LETTER_ALERT_THRESHOLD` (10 by
 default, bounded to 1–500), it sends the default operator route a single
 count-and-reason-distribution notification. The per-adapter/window claim is
 stored in SQLite, so process restarts and concurrent writers do not create an

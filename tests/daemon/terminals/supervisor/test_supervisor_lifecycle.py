@@ -4,9 +4,9 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.terminals.acquisition.lock import HcLock, HcTargetSpec
-from hyprial.daemon.impl.terminals.client.rpc import HcClient
-from hyprial.daemon.impl.terminals.supervisor.supervisor import PrivateCoreSupervisor
+from mobe.daemon.impl.terminals.acquisition.lock import HcLock, HcTargetSpec
+from mobe.daemon.impl.terminals.client.rpc import HcClient
+from mobe.daemon.impl.terminals.supervisor.supervisor import PrivateCoreSupervisor
 from tests.daemon.terminals.fake_hc.server import FakeHcServer
 
 
@@ -71,11 +71,11 @@ def test_first_terminal_starts_private_core_and_subscribes(tmp_path: Path) -> No
         terminal = supervisor.ensure_running_and_run_terminal(
             ["claude"], agent_id="agent-1", member="member-1", role="tui", spec_digest="digest"
         )
-        assert terminal.labels["hyprial.agent"] == "agent-1"
-        assert terminal.labels["hyprial.member"] == "member-1"
+        assert terminal.labels["mobe.agent"] == "agent-1"
+        assert terminal.labels["mobe.member"] == "member-1"
         launch_env = calls[0][1][1]
         assert "ANTHROPIC_API_KEY" not in launch_env
-        assert launch_env["HC_SESSION"].startswith("hyprial-")
+        assert launch_env["HC_SESSION"].startswith("mobe-")
         assert supervisor.snapshot().running is True
     finally:
         supervisor.close_for_daemon_shutdown()
@@ -90,7 +90,7 @@ def test_removing_last_terminal_stops_core_and_cleans_runtime(
     server = FakeHcServer(endpoint)
     cleanup_calls: list[str] = []
     monkeypatch.setattr(
-        "hyprial.daemon.impl.terminals.supervisor.supervisor.cleanup_private_hc_runtime_dirs",
+        "mobe.daemon.impl.terminals.supervisor.supervisor.cleanup_private_hc_runtime_dirs",
         lambda session: cleanup_calls.append(session) or (tmp_path / "undeleted",),
     )
     supervisor = PrivateCoreSupervisor(tmp_path, lock=_lock())
@@ -117,10 +117,10 @@ def test_missed_snapshot_rebuilds_tracking_and_reclaims_idle_core(tmp_path: Path
         terminal = HcClient(endpoint).terminal_run(
             ["claude"],
             labels={
-                "hyprial.agent": "a1",
-                "hyprial.member": "m1",
-                "hyprial.role": "tui",
-                "hyprial.spec_digest": "d1",
+                "mobe.agent": "a1",
+                "mobe.member": "m1",
+                "mobe.role": "tui",
+                "mobe.spec_digest": "d1",
             },
         )
         supervisor.ensure_running()
@@ -205,10 +205,10 @@ def test_restore_adopts_and_removes_unmatched_live_member(tmp_path: Path) -> Non
     client.terminal_run(
         ["claude"],
         labels={
-            "hyprial.agent": "orphan",
-            "hyprial.member": "m1",
-            "hyprial.role": "tui",
-            "hyprial.spec_digest": "d1",
+            "mobe.agent": "orphan",
+            "mobe.member": "m1",
+            "mobe.role": "tui",
+            "mobe.spec_digest": "d1",
         },
     )
     supervisor = PrivateCoreSupervisor(tmp_path, lock=_lock(), active_launch_rows=[])

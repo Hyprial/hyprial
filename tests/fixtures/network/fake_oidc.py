@@ -1,8 +1,8 @@
-"""In-repo fake OIDC provider for ``hyprial login`` tests (login U2, spec §1.6).
+"""In-repo fake OIDC provider for ``mobe login`` tests (login U2, spec §1.6).
 
 A threaded ``http.server`` (the conftest.py:141-172 pattern: ``serve_forever``
 on a daemon thread, ``shutdown`` + ``server_close`` to stop) speaking the four
-endpoints ``hyprial login`` consumes: discovery, device authorization, token,
+endpoints ``mobe login`` consumes: discovery, device authorization, token,
 userinfo.
 
 ⚠️ Response shapes are pinned to **Casdoor v3.144.0**, field by field — this
@@ -36,7 +36,7 @@ fixture must never invent a field layout and call it Casdoor's:
   ``profile`` (``object/user.go:1246-1249``) and the app's TokenFields allow
   ``Name`` — the fixture models the TokenFields half with the
   ``preferred_username=None`` switch.  ``email`` requires the ``email`` scope
-  (``object/user.go:1276-1280``); hyprial never asks for it, so the fixture's
+  (``object/user.go:1276-1280``); mobe never asks for it, so the fixture's
   userinfo omits ``email`` — tests that need a three-field separation
   (username vs sub vs email) use ``userinfo_email=True`` to model an issuer
   that would send one.
@@ -128,7 +128,7 @@ class FakeOidcConfig:
     binding_pending_polls: int = 1
     binding_expired_attempts: int = 0
     binding_access_token: str | None = None
-    binding_owner: str = "hyprial"
+    binding_owner: str = "mobe"
     binding_name: str | None = None
     binding_union_id: str | None = None
     binding_refresh_token: str = "discard-this-binding-refresh-marker"

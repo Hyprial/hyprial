@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from hyprial.kernel.impl.actor_runtime import (
+from mobe.kernel.impl.actor_runtime import (
     ActorSpec,
     ActorState,
     AdmissionResult,
 )
-from hyprial.kernel.impl.actor_runtime.port import (
+from mobe.kernel.impl.actor_runtime.port import (
     ActorCell,
     ActorHost,
     create_actor_host,

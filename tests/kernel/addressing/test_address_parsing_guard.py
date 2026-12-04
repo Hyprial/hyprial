@@ -1,7 +1,7 @@
 """CI 守卫:地址解析唯一(Allen:URI 产生点唯一 —— 一个写者,也一个读者).
 
 `agent:`/`channel:` 身份文法的解构只能发生在
-`hyprial.uri`(`parse_agent_uri` /
+`mobe.uri`(`parse_agent_uri` /
 `agent_uri_actor` / `short_actor_name`)。src/ 其它任何文件里的裸
 `split(":")`/`rsplit(":", 1)`/`partition(":")`/`startswith("agent:")`/
 `removeprefix("agent:")`/`startswith("channel:")` 都是暗道解析。
@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[3] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[3] / 'src/mobe'
 
 
 _TOKENS = (
@@ -92,7 +92,7 @@ def test_no_bare_address_parsing_outside_the_uri_module() -> None:
                 offenders.append(f"{relpath}:{lineno}: {line.strip()}")
 
     assert not offenders, (
-        "bare address parsing outside hyprial/uri.py — decompose "
+        "bare address parsing outside mobe/uri.py — decompose "
         "URIs only through parse_agent_uri "
         "(URI 产生点唯一,读写同源):\n" + "\n".join(offenders)
     )

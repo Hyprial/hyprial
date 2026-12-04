@@ -128,7 +128,7 @@ def test_clean_body_with_healthy_teardown_is_a_no_op() -> None:
 def test_short_temp_root_exists_and_is_writable() -> None:
     root = short_temp_root()
     assert root.is_dir()
-    with tempfile.TemporaryDirectory(prefix="hyprial-short-root-test-", dir=root) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-short-root-test-", dir=root) as raw:
         assert Path(raw).parent == root
 
 
@@ -137,7 +137,7 @@ def test_disposable_project_version_rewrite_accepts_stable_source(
 ) -> None:
     project = tmp_path / "pyproject.toml"
     project.write_text(
-        '[project]\nname = "hyprial"\nversion = "0.4.0"\n'
+        '[project]\nname = "mobe"\nversion = "0.4.0"\n'
         '[dependency]\nversion = "9.9.9"\n',
         encoding="utf-8",
     )
@@ -166,7 +166,7 @@ def _dynamic_project(tmp_path: Path, version: str) -> Path:
     # hatchling reads the first line of ./VERSION.
     project = tmp_path / "pyproject.toml"
     project.write_text(
-        '[project]\nname = "hyprial"\ndynamic = ["version"]\n'
+        '[project]\nname = "mobe"\ndynamic = ["version"]\n'
         '[tool.hatch.version]\npath = "VERSION"\n'
         'pattern = "^(?P<version>[^\\\\s]+)"\n',
         encoding="utf-8",
@@ -201,7 +201,7 @@ def test_disposable_project_version_file_checks_the_generation(
 
 def test_disposable_project_version_names_a_missing_source(tmp_path: Path) -> None:
     project = tmp_path / "pyproject.toml"
-    project.write_text('[project]\nname = "hyprial"\n', encoding="utf-8")
+    project.write_text('[project]\nname = "mobe"\n', encoding="utf-8")
 
     with pytest.raises(AssertionError, match="project version is missing"):
         write_project_version(project, "0.4.0.dev0")

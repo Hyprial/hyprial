@@ -10,7 +10,7 @@ import time
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from hyprial.kernel import listen_local_ipc
+from mobe.kernel import listen_local_ipc
 
 
 @dataclass

@@ -14,9 +14,9 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.streaming import StreamingTurnProcess
-from hyprial.daemon.impl.harnesses.streaming.protocol import _OBSERVER_STOP, _STOP
-from hyprial.kernel import AdmissionResult
+from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
+from mobe.daemon.impl.harnesses.streaming.protocol import _OBSERVER_STOP, _STOP
+from mobe.kernel import AdmissionResult
 
 
 class _HeldEnterClient:

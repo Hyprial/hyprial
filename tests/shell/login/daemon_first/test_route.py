@@ -1,4 +1,4 @@
-"""Which route ``hyprial login`` takes, and that the first login is one daemon operation.
+"""Which route ``mobe login`` takes, and that the first login is one daemon operation.
 
 Decision: daemon-first-z5-cli-route-20261119.  The routing table of the plan is
 asserted cell by cell on the scripted daemon: a bootstrap daemon, or no daemon on
@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.identity import IdentityTransactionLock
-from hyprial.kernel import RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.common.support import DAEMON_START_IDLE_BUDGET_SECONDS
+from mobe.identity import IdentityTransactionLock
+from mobe.kernel import RequestPortError, ipc_errors
+from mobe.shell.impl.cli.commands.common.support import DAEMON_START_IDLE_BUDGET_SECONDS
 
 from .support import OPERATION_ID, URI
 
@@ -62,7 +62,7 @@ def test_a_launch_is_the_one_the_login_already_used_and_comes_before_the_begin(m
 
 
 def test_the_init_ready_timeout_environment_bounds_the_bootstrap_launch(make_world, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_INIT_READY_TIMEOUT", "2.75")
+    monkeypatch.setenv("MOBE_INIT_READY_TIMEOUT", "2.75")
     world = make_world(cell="ownerless")
 
     result = world.login("--no-open")
@@ -88,7 +88,7 @@ def test_the_retired_login_options_are_gone(make_world, flag: str):
     refused = world.login(flag)
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.commands.common.root import app
+    from mobe.shell.impl.cli.commands.common.root import app
 
     helped = CliRunner().invoke(app, ["login", "--help"])
 
@@ -181,7 +181,7 @@ def test_the_no_daemon_option_is_gone(make_world):
     refused = world.login("--no-daemon")
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.commands.common.root import app
+    from mobe.shell.impl.cli.commands.common.root import app
 
     helped = CliRunner().invoke(app, ["login", "--help"])
 

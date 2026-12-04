@@ -1,6 +1,6 @@
 # Decision notes (E2E-031, 2026-11-19):
 # - One disposable daemon under a short temp root (Unix socket path budget),
-#   its own home, state and socket; a home equal to ~/.hyprial is refused.
+#   its own home, state and socket; a home equal to ~/.mobe is refused.
 # - The verdict counts only the assertions this run was asked to drive.  The
 #   mock-model stage GC-11 is opt-in (``--harness pi``, which the hosted job
 #   of mock-model-harness-e2e.yml passes); without it GC-11 is printed
@@ -22,7 +22,7 @@ from pathlib import Path
 
 from _daemon_runner import (
     IsolatedDaemon,
-    hyprial_executable,
+    mobe_executable,
     scenario_tempdir,
     short_temp_root,
     teardown_guard,
@@ -91,7 +91,7 @@ def check_visible(pids: list[int]) -> None:
 
 def run(harness: str | None) -> int:
     report = Report(SCENARIO)
-    executable = hyprial_executable()
+    executable = mobe_executable()
     stack = contextlib.ExitStack()
     with stack:
         provider = None
@@ -113,7 +113,7 @@ def run(harness: str | None) -> int:
                 from .harness import provider_environment
 
                 daemon.env.update(provider_environment(provider, daemon.env))
-            if daemon.env.get("HYPRIAL_HOME") == str(Path.home() / ".hyprial"):
+            if daemon.env.get("MOBE_HOME") == str(Path.home() / ".mobe"):
                 raise AssertionError("refusing to run against the production home")
             heartbeat = SessionHeartbeat(daemon)
             with teardown_guard(heartbeat.stop, daemon.stop, daemon.wait_stopped,

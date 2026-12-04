@@ -162,14 +162,14 @@ def test_the_temp_parents_of_the_verify_and_smoke_stages_are_removed_on_every_pa
 def test_the_app_data_list_names_the_real_cookie_file(tmp_path: Path) -> None:
     home = tmp_path / "home"
     library = home / "Library"
-    for entry in ("WebKit/com.hyprial.hyprialos", "Caches/com.hyprial.hyprialos", "Logs/com.hyprial.hyprialos", "Application Support/com.hyprial.hyprialos"):
+    for entry in ("WebKit/com.hyprial.mobe", "Caches/com.hyprial.mobe", "Logs/com.hyprial.mobe", "Application Support/com.hyprial.mobe"):
         (library / entry).mkdir(parents=True)
     (library / "HTTPStorages").mkdir()
-    (library / "HTTPStorages" / "com.hyprial.hyprialos.binarycookies").write_text("cookies", encoding="utf-8")
-    (library / "HTTPStorages" / "com.hyprial.hyprialos").mkdir()
+    (library / "HTTPStorages" / "com.hyprial.mobe.binarycookies").write_text("cookies", encoding="utf-8")
+    (library / "HTTPStorages" / "com.hyprial.mobe").mkdir()
     result = call("list_app_data", tmp_path / "work", [tools(tmp_path)], {"HOME": str(home)})
     assert result.returncode == 0, result.stderr
     listed = [line.split()[-1] for line in result.stdout.splitlines()]
-    assert f"{library}/HTTPStorages/com.hyprial.hyprialos.binarycookies" in listed
-    assert f"{library}/HTTPStorages/com.hyprial.hyprialos" not in listed
+    assert f"{library}/HTTPStorages/com.hyprial.mobe.binarycookies" in listed
+    assert f"{library}/HTTPStorages/com.hyprial.mobe" not in listed
     assert len(listed) == 5

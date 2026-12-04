@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import fsync_directory
-from hyprial.kernel.impl.manysys.fs import durability
+from mobe.kernel import fsync_directory
+from mobe.kernel.impl.manysys.fs import durability
 
 
 def test_flushes_a_directory_that_can_be_opened(

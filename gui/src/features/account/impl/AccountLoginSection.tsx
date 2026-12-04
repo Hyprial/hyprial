@@ -23,7 +23,7 @@ export function AccountLoginSection({ state, onOpenAuthorization }: { readonly s
   return <Card as="section" padding="lg" className="settings-card" aria-label="账号登录">
     {busy !== 'login' && <><AccountStatusField value={snapshot.account} loading={busy === 'read'} />
     <div className="settings-actions">
-      {!authenticated && hasLogin && <Button variant="primary" disabled={busy !== null || logoutState?.status === 'unknown' || logoutState?.nextAction === 'inspect'} onClick={() => void retry()}>登录 Hyprial</Button>}
+      {!authenticated && hasLogin && <Button variant="primary" disabled={busy !== null || logoutState?.status === 'unknown' || logoutState?.nextAction === 'inspect'} onClick={() => void retry()}>登录 mobe</Button>}
       <Button variant="text" size="compact" leadingIcon={<Icon name="arrow-clockwise" />} disabled={busy !== null} onClick={() => void run('read')}>刷新账号状态</Button>
       {authenticated && hasLogout && <Button variant="secondary" disabled={busy !== null || !canLogout}
         onClick={() => setConfirmLogout(true)}>退出本机登录</Button>}

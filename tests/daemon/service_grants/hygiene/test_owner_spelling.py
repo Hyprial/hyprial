@@ -11,9 +11,9 @@ matches nothing.
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.service_grants.consumer.derive import derive_org
-from hyprial.daemon.impl.service_grants.enforcement.roster import admission_keys
-from hyprial.daemon.impl.service_grants.models import ServiceGrant, StoredServiceGrant
+from mobe.daemon.impl.service_grants.consumer.derive import derive_org
+from mobe.daemon.impl.service_grants.enforcement.roster import admission_keys
+from mobe.daemon.impl.service_grants.models import ServiceGrant, StoredServiceGrant
 from tests.daemon.service_grants.consumer.support import ORG, PORT, device_row
 
 

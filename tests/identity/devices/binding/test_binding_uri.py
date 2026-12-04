@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.interface import (
+from mobe.identity.interface import (
     TransportCredential,
     TransportCredentialError,
     commit_transport_credential,
@@ -170,7 +170,7 @@ def test_unrelated_uri_is_never_fetched(tmp_path: Path, monkeypatch) -> None:
         ),
         pytest.param(
             lambda claims: (
-                "https://auth.hyprial.example/transport/binding/v1/sha256/"
+                "https://auth.mobe.example/transport/binding/v1/sha256/"
                 + "d" * 64,
             ),
             id="different-host",
@@ -308,7 +308,7 @@ def test_multi_digit_generation_is_accepted_and_distinct(tmp_path: Path) -> None
 def test_alternate_profile_digest_is_rejected(tmp_path: Path) -> None:
     staged = support.stage(tmp_path)
     claims = _claims_for(staged)
-    alternate = dict(claims) | {"profile": "hyprial.transport.binding.v2"}
+    alternate = dict(claims) | {"profile": "mobe.transport.binding.v2"}
     response, bundle = support.binding_response(
         staged, claims=claims, uri_sans=(support.reference_uri(alternate),)
     )

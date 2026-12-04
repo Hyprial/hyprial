@@ -18,7 +18,7 @@ CASES = Path(__file__).resolve().parents[3] / "contract" / "inbox-watch" / "case
 TS_CORE = (
     Path(__file__).resolve().parents[3]
     / "src"
-    / "hyprial"
+    / "mobe"
     / "daemon"
     / "impl"
     / "harnesses"

@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.daemon.impl.transport import KeySpace
 
 from .support import chunk_requests, sha256_hex, stream_bytes, teleport
 
@@ -165,26 +165,26 @@ def test_full_stream_through_handler_finalizes(tmp_path: Path) -> None:
 def _repo_root() -> Path:
     here = Path(__file__).resolve()
     for parent in here.parents:
-        if (parent / "pyproject.toml").is_file() and (parent / "src" / "hyprial").is_dir():
+        if (parent / "pyproject.toml").is_file() and (parent / "src" / "mobe").is_dir():
             return parent
     raise AssertionError("repository root not found")
 
 
 COMPOSITION_LAYERS = (
-    ("src", "hyprial", "daemon", "impl", "application"),
-    ("src", "hyprial", "daemon", "impl", "composition"),
+    ("src", "mobe", "daemon", "impl", "application"),
+    ("src", "mobe", "daemon", "impl", "composition"),
 )
 
 
 def test_only_daemon_composition_imports_the_package() -> None:
     root = _repo_root()
-    package_dir = root / "src" / "hyprial" / "daemon" / "impl" / "teleport"
+    package_dir = root / "src" / "mobe" / "daemon" / "impl" / "teleport"
     assert package_dir.is_dir(), "slice 2 library package is missing"
     allowed = [root.joinpath(*parts) for parts in COMPOSITION_LAYERS]
-    allowed.append(root / "src" / "hyprial" / "daemon" / "impl" / "request_catalog" / "teleport")
+    allowed.append(root / "src" / "mobe" / "daemon" / "impl" / "request_catalog" / "teleport")
     offenders = [
         str(path.relative_to(root))
-        for path in (root / "src" / "hyprial").rglob("*.py")
+        for path in (root / "src" / "mobe").rglob("*.py")
         if package_dir not in path.parents
         and not any(layer in path.parents for layer in allowed)
         and ("impl.teleport" in path.read_text(encoding="utf-8")
@@ -198,5 +198,5 @@ def test_the_only_public_teleport_method_is_teleport_run() -> None:
     openapi = json.loads(
         (root / "contract" / "daemon-request" / "openapi.json").read_text(encoding="utf-8")
     )
-    names = {entry["name"] for entry in openapi["x-hyprial-methods"]}
+    names = {entry["name"] for entry in openapi["x-mobe-methods"]}
     assert {name for name in names if "teleport" in name.lower()} == {"teleport.run"}

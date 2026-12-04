@@ -11,7 +11,7 @@ and both pi workers use the repository's existing protocol double.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -23,14 +23,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.desired_state import (
+from mobe.daemon.impl.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,
 )
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.state_db import StateDatabase
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.state_db import StateDatabase
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import IsolatedHarness
 
 
@@ -173,12 +173,12 @@ def _start_fixture(
     fenced_conflict: bool = True,
     failed: frozenset[str] = frozenset(),
 ) -> tuple[IsolatedHarness, Path, tuple[subprocess.Popen[bytes], ...]]:
-    root = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprial-restore-isolation-"))
+    root = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobe-restore-isolation-"))
     harness = IsolatedHarness(root)
     harness.environment.update(
         {
             "FAKE_PI_MODE": "settled",
-            "HYPRIAL_DAEMON_KEEPALIVE_DURATION": "0.1",
+            "MOBE_DAEMON_KEEPALIVE_DURATION": "0.1",
         }
     )
     harness.write_owner(OWNER)
@@ -186,7 +186,7 @@ def _start_fixture(
     dead_fence: tuple[int, str] | None = None
     live_fence: tuple[int, str] | None = None
     if conflict and fenced_conflict:
-        from hyprial.daemon.impl.mcp.channel.ownership import (
+        from mobe.daemon.impl.mcp.channel.ownership import (
             _owner_process_status,
             _read_process_identity,
         )

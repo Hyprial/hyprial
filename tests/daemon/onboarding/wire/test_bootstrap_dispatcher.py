@@ -14,19 +14,19 @@ import threading
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon.impl.application.onboarding import _OnboardingAssemblyMixin
-from hyprial.daemon.impl.application.onboarding.bootstrap import (
+from mobe import __version__
+from mobe.daemon.impl.application.onboarding import _OnboardingAssemblyMixin
+from mobe.daemon.impl.application.onboarding.bootstrap import (
     dispatcher as dispatcher_module,
 )
-from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import (
     BOOTSTRAP_CALLABLE_METHODS,
     ACCOUNT_REQUIRED,
     WIRE_POLICY,
     BootstrapDispatcher,
 )
-from hyprial.daemon.impl.request_catalog.migration import ROUTER_ONLY_METHODS
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.request_catalog.migration import ROUTER_ONLY_METHODS
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from wire_support import BUSY, ControlledIdentity, assert_home_released, gateway_options
 

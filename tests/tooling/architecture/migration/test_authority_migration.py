@@ -67,7 +67,7 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
         # 2026-10-27: the retired GUI runtime's _READY_TIMEOUT exemption left
         # with the old lifecycle implementation (shrink-only manifest).
         # #2002 adds four foreground source-mode launcher readiness/polling
-        # sites for `hyprial gui`; they are launch-scoped, not the old
+        # sites for `mobe gui`; they are launch-scoped, not the old
         # background lifecycle. Preserve #1571 as well: 70 - 1 + 4 = 73.
         # Combine #2048's bounded post-start readiness observation with
         # 2b7f21e7b/8898eb3e9's Lark request-budget false-positive classification
@@ -111,19 +111,19 @@ def test_inbox_inverse_targets_only_existing_frozen_records() -> None:
     assert len(set(INBOX_CROSSWALK.values())) == 23
 
 
-QUERY = 'src/hyprial/daemon/impl/application/messaging/inbox_surface/queries.py'
-REPLY = 'src/hyprial/daemon/impl/application/messaging/inbox_surface/reply/__init__.py'
-HOST = 'src/hyprial/daemon/impl/application/__init__.py'
+QUERY = 'src/mobe/daemon/impl/application/messaging/inbox_surface/queries.py'
+REPLY = 'src/mobe/daemon/impl/application/messaging/inbox_surface/reply/__init__.py'
+HOST = 'src/mobe/daemon/impl/application/__init__.py'
 
 
 def legal_fixture(root: Path) -> tuple[Path, Path]:
     write(root, QUERY, 'class _MessageQueriesMixin:\n    def _ipc_message_ack(self):\n        self._inbox.ack()\n')
     write(root, REPLY, 'class _MessageReplyMixin:\n    def _ipc_message_reply(self):\n        self._inbox.ack()\n')
     write(root, HOST,
-        'from hyprial.daemon.impl.application.messaging.inbox_surface.queries import _MessageQueriesMixin\n'
-        'from hyprial.daemon.impl.application.messaging.inbox_surface.reply import _MessageReplyMixin\n'
+        'from mobe.daemon.impl.application.messaging.inbox_surface.queries import _MessageQueriesMixin\n'
+        'from mobe.daemon.impl.application.messaging.inbox_surface.reply import _MessageReplyMixin\n'
         'class DaemonApplication(_MessageQueriesMixin, _MessageReplyMixin):\n    pass\n')
-    return root / 'src/hyprial', manifest(root, [{'path': QUERY, 'owner': 'DaemonApplication.handle', 'operation': 'ack'}])
+    return root / 'src/mobe', manifest(root, [{'path': QUERY, 'owner': 'DaemonApplication.handle', 'operation': 'ack'}])
 
 
 def test_exact_native_fanout_preserves_one_lexical_manifest_identity(tmp_path: Path) -> None:
@@ -137,7 +137,7 @@ def test_method_preflight_allows_import_only_but_not_business_drift(tmp_path: Pa
     source = 'class Owner:\n    def known(self):\n        self._inbox.ack()\n'
     path.write_text(source)
     expected = method_ast_sha256(path, 'Owner.known')
-    path.write_text(source.replace('self._inbox', 'from hyprial.daemon import InboxService\n        self._inbox'))
+    path.write_text(source.replace('self._inbox', 'from mobe.daemon import InboxService\n        self._inbox'))
     assert method_ast_sha256(path, 'Owner.known') == expected
     path.write_text(source.replace('.ack()', '.close()'))
     assert method_ast_sha256(path, 'Owner.known') != expected
@@ -180,13 +180,13 @@ def test_inbox_mapping_rejects_every_nonidentical_actual_definition(tmp_path: Pa
 
 @pytest.mark.parametrize('mutation', ('new_method', 'operation', 'path', 'duplicate'))
 def test_sanctioned_implementation_is_not_a_file_or_package_waiver(tmp_path: Path, mutation: str) -> None:
-    path = 'src/hyprial/daemon/impl/inbox/actor/custody/notices.py'
+    path = 'src/mobe/daemon/impl/inbox/actor/custody/notices.py'
     klass = 'DeliveryCustodyNoticesMixin'
     source = f'class {klass}:\n    def _stage_expired_sender_notices(self):\n        self._service.receive_system_notice()\n'
-    host = 'src/hyprial/daemon/impl/inbox/actor/custody/__init__.py'
+    host = 'src/mobe/daemon/impl/inbox/actor/custody/__init__.py'
     write(tmp_path, host, f'from .notices import {klass}\nclass DeliveryCustody({klass}):\n    pass\n')
     write(tmp_path, path, source)
-    src, exemptions = tmp_path / 'src/hyprial', manifest(tmp_path, [])
+    src, exemptions = tmp_path / 'src/mobe', manifest(tmp_path, [])
     assert validate_manifest(src, exemptions) == []
     if mutation == 'new_method':
         source += '    def bypass(self):\n        self._service.receive_system_notice()\n'
@@ -203,12 +203,12 @@ def test_sanctioned_implementation_is_not_a_file_or_package_waiver(tmp_path: Pat
 
 @pytest.mark.parametrize('mutation', ('new_method', 'kind', 'path', 'duplicate'))
 def test_supervision_fanout_is_exact_not_a_symbol_name_allowlist(tmp_path: Path, mutation: str) -> None:
-    primary = 'src/hyprial/daemon/impl/adapters/lark/runtime/runtime.py'
-    secondary = 'src/hyprial/daemon/impl/adapters/lark/runtime/effects.py'
+    primary = 'src/mobe/daemon/impl/adapters/lark/runtime/runtime.py'
+    secondary = 'src/mobe/daemon/impl/adapters/lark/runtime/effects.py'
     source = 'class _ProcessEffects:\n    def __init__(self, start_confirm_timeout):\n        pass\n'
     write(tmp_path, primary, 'class AdapterRuntime:\n    def __init__(self, start_confirm_timeout):\n        pass\n')
     write(tmp_path, secondary, source)
-    src = tmp_path / 'src/hyprial'
+    src = tmp_path / 'src/mobe'
     exemptions = manifest(tmp_path, [{'path': primary, 'symbol': 'start_confirm_timeout',
         'kind': 'parameter', 'reason': 'fixture', 'owner': 'fixture', 'card': 'fixture'}], supervision=True)
     assert validate_supervision_manifest(src, exemptions) == []
@@ -224,25 +224,25 @@ def test_supervision_fanout_is_exact_not_a_symbol_name_allowlist(tmp_path: Path,
     assert validate_supervision_manifest(src, exemptions), mutation
 
 
-@pytest.mark.parametrize('provider', ('hyprial.daemon', 'hyprial.daemon.impl.inbox'))
+@pytest.mark.parametrize('provider', ('mobe.daemon', 'mobe.daemon.impl.inbox'))
 def test_actual_public_inbox_alias_close_is_detected(tmp_path: Path, provider: str) -> None:
-    write(tmp_path, 'src/hyprial/consumer.py', f'from {provider} import InboxService as RoutineService\n'
+    write(tmp_path, 'src/mobe/consumer.py', f'from {provider} import InboxService as RoutineService\n'
         'def use():\n    service = RoutineService(database)\n    service.close()\n')
-    assert {item.operation for item in scan_bypasses(tmp_path / 'src/hyprial')} == {'construct', 'close'}
+    assert {item.operation for item in scan_bypasses(tmp_path / 'src/mobe')} == {'construct', 'close'}
 
 
 @pytest.mark.parametrize('mutation', ('none', 'wrong_import', 'rebound', 'field_rebound', 'shadowed',
     'unrelated_operation', 'local_import_shadow', 'unrelated_function_import'))
 def test_noninbox_close_requires_real_lexical_type_evidence(tmp_path: Path, mutation: str) -> None:
-    source = ('from hyprial.biz import RoutineService\n'
-        'from hyprial.daemon import InboxService\n'
+    source = ('from mobe.biz import RoutineService\n'
+        'from mobe.daemon import InboxService\n'
         'class RoutineServiceAdapter:\n'
         '    def __init__(self, service: RoutineService):\n'
         '        self.service = service\n'
         '    def close(self):\n        return self.service.close()\n'
         'def factory():\n    service = RoutineService()\n    service.close()\n')
     if mutation == 'wrong_import':
-        source = source.replace('from hyprial.biz import RoutineService', 'from fake import RoutineService')
+        source = source.replace('from mobe.biz import RoutineService', 'from fake import RoutineService')
     elif mutation == 'rebound':
         source = source.replace('service = RoutineService()\n', 'service = RoutineService()\n    service = InboxService()\n')
     elif mutation == 'field_rebound':
@@ -254,8 +254,8 @@ def test_noninbox_close_requires_real_lexical_type_evidence(tmp_path: Path, muta
     elif mutation == 'local_import_shadow':
         source = source.replace('def factory():', 'def factory():\n    from fake import RoutineService')
     elif mutation == 'unrelated_function_import':
-        source = source.replace('from hyprial.biz import RoutineService\n', '')
-        source += 'def unrelated():\n    from hyprial.biz import RoutineService\n'
-    write(tmp_path, 'src/hyprial/consumer.py', source)
-    findings = scan_bypasses(tmp_path / 'src/hyprial')
+        source = source.replace('from mobe.biz import RoutineService\n', '')
+        source += 'def unrelated():\n    from mobe.biz import RoutineService\n'
+    write(tmp_path, 'src/mobe/consumer.py', source)
+    findings = scan_bypasses(tmp_path / 'src/mobe')
     assert bool(findings) is (mutation != 'none'), findings

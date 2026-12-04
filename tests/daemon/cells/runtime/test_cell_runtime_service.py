@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellBinding, CellError, CellMember, CellScope
-from hyprial.daemon.impl.cells.ports import CellRuntimePort, CellSpec
-from hyprial.kernel import keyed_cell_id, mint_cell_id
+from mobe.daemon.impl.cells.model import CellBinding, CellError, CellMember, CellScope
+from mobe.daemon.impl.cells.ports import CellRuntimePort, CellSpec
+from mobe.kernel import keyed_cell_id, mint_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import ORG, org_fs, runtime
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE

@@ -101,7 +101,7 @@ def claude_code_environment() -> dict[str, str]:
 
 
 def selection_args() -> tuple[str, ...]:
-    """Public hyprial agent start arguments selecting the shared E2E model."""
+    """Public mobe agent start arguments selecting the shared E2E model."""
 
     return ("--provider", PROVIDER, "--model", MODEL)
 
@@ -111,7 +111,7 @@ def local_provider_environment(
 ) -> dict[str, str]:
     """Point the harnesses at a local endpoint instead of the vendor's.
 
-    Uses hyprial's own published override -- the same one a self-hosted
+    Uses mobe's own published override -- the same one a self-hosted
     deployment would set -- deliberately not a test-only injection path,
     because a route only tests take is a route production never proves.
 
@@ -119,7 +119,7 @@ def local_provider_environment(
     that refusal is itself under test in some scenarios.  It reaches nothing
     real, the endpoint being local.
 
-    ⚠️ Covers claude and codex, whose endpoint hyprial supplies.  pi reads its
+    ⚠️ Covers claude and codex, whose endpoint mobe supplies.  pi reads its
     endpoint from its own configuration, so a pi scenario redirects through
     pi's documented ``registerProvider`` override instead -- confirmed
     working against a local server, but a separate mechanism, not this one.
@@ -127,8 +127,8 @@ def local_provider_environment(
 
     return {
         API_KEY_ENV: "e2e-local-provider-not-a-real-key",
-        "HYPRIAL_OPENAI_BASE_URL": openai_base_url,
-        "HYPRIAL_ANTHROPIC_BASE_URL": anthropic_base_url,
+        "MOBE_OPENAI_BASE_URL": openai_base_url,
+        "MOBE_ANTHROPIC_BASE_URL": anthropic_base_url,
     }
 
 

@@ -1,17 +1,17 @@
 """Which service control the smoke uses, and when it refuses before any stop.
 
 Decisions pinned here (plan section 7, owner answers 2026-11-20):
-- the service is observed through ``hyprial daemon service status --json`` of
+- the service is observed through ``mobe daemon service status --json`` of
   the live CLI, never ``systemctl show``, on both platforms (Q3);
 - a home without an installed, attributable unit, or with a daemon outside the
   manager's custody, is refused with exit 2 before anything stops (Q6);
 - ``SERVICE_PLATFORM_UNSUPPORTED`` is BLOCKED, exit 4;
-- ``HYPRIAL_DAEMON_AUTOSTART=0`` in the caller's environment is refused (Q6);
+- ``MOBE_DAEMON_AUTOSTART=0`` in the caller's environment is refused (Q6);
 - ``--service`` is derived; given and different from the status unit it is
   refused (Q3);
 - a baseline CLI whose status lacks ``supervision``/``attributed`` keeps the
   legacy systemctl path on Linux and is refused on macOS (Q5);
-- the summary schema is ``hyprial-dev-upgrade-smoke/v2`` with the hyprial
+- the summary schema is ``mobe-dev-upgrade-smoke/v2`` with the mobe
   status object as ``baseline.service``.
 """
 
@@ -89,13 +89,13 @@ def test_ownership_refused_is_a_guard_refusal_naming_the_reason(tmp_path) -> Non
     instance, host = build_apply(tmp_path)
     host.status_error = (
         "SERVICE_OWNERSHIP_REFUSED",
-        {"ownershipReason": "hyprial-home-outside-operating-home"},
+        {"ownershipReason": "mobe-home-outside-operating-home"},
     )
 
     rc = instance.run()
 
     refused_before_stop(instance, host, rc, smoke.EXIT_USAGE)
-    assert "hyprial-home-outside-operating-home" in check(instance, "baseline.service").detail
+    assert "mobe-home-outside-operating-home" in check(instance, "baseline.service").detail
 
 
 def test_platform_unsupported_is_blocked(tmp_path) -> None:
@@ -123,18 +123,18 @@ def test_preflight_reports_the_same_refusal(tmp_path) -> None:
 def test_autostart_opt_out_in_the_callers_environment_is_refused(
     tmp_path, monkeypatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "0")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "0")
     instance, host = build_apply(tmp_path)
 
     rc = instance.run()
 
     assert rc == smoke.EXIT_USAGE
     assert host.calls == []
-    assert "HYPRIAL_DAEMON_AUTOSTART" in check(instance, "apply.guard").detail
+    assert "MOBE_DAEMON_AUTOSTART" in check(instance, "apply.guard").detail
 
 
 def test_a_service_flag_that_differs_from_the_derived_unit_is_refused(tmp_path) -> None:
-    instance, host = build_apply(tmp_path, extra=["--service", "hyprial-0123456789ab.service"])
+    instance, host = build_apply(tmp_path, extra=["--service", "mobe-0123456789ab.service"])
 
     rc = instance.run()
 
@@ -144,15 +144,15 @@ def test_a_service_flag_that_differs_from_the_derived_unit_is_refused(tmp_path) 
 
 def test_a_matching_service_flag_is_accepted_and_the_unit_is_derived(tmp_path) -> None:
     instance, host = build_apply(
-        tmp_path, mode="preflight", extra=["--service", "hyprial.service"]
+        tmp_path, mode="preflight", extra=["--service", "mobe.service"]
     )
 
     instance.run()
 
     assert check(instance, "service.unit").status == smoke.PASS
     summary = summary_of(instance)
-    assert summary["service"] == "hyprial.service"
-    assert summary["serviceControl"] == "hyprial"
+    assert summary["service"] == "mobe.service"
+    assert summary["serviceControl"] == "mobe"
 
 
 def test_the_service_flag_defaults_to_derived() -> None:
@@ -160,16 +160,16 @@ def test_the_service_flag_defaults_to_derived() -> None:
     assert args.service is None
 
 
-def test_summary_schema_v2_carries_the_hyprial_status_object(tmp_path) -> None:
+def test_summary_schema_v2_carries_the_mobe_status_object(tmp_path) -> None:
     instance, host = build_apply(tmp_path, mode="preflight")
 
     instance.run()
 
     summary = summary_of(instance)
-    assert summary["schema"] == "hyprial-dev-upgrade-smoke/v2"
+    assert summary["schema"] == "mobe-dev-upgrade-smoke/v2"
     service = summary["baseline"]["service"]
     assert service["platform"] == "systemd"
-    assert service["unit"] == "hyprial.service"
+    assert service["unit"] == "mobe.service"
     assert service["supervision"] == "supervised"
     assert service["attributed"] is True
     assert host.systemctl_calls() == []
@@ -180,7 +180,7 @@ def test_launchd_status_is_handled_by_the_same_path(tmp_path, monkeypatch) -> No
     monkeypatch.setattr(sys, "platform", "darwin")
     instance, host = build_apply(tmp_path)
     host.platform = "launchd"
-    host.unit = "com.hyprial.hyprial.daemon.0123456789ab"
+    host.unit = "com.hyprial.mobe.daemon.0123456789ab"
 
     rc = instance.run_apply()
 
@@ -209,7 +209,7 @@ def test_a_baseline_cli_without_supervision_fields_uses_legacy_systemctl_on_linu
     assert rc == smoke.EXIT_OK
     assert instance.service_control_name() == "legacy-systemd"
     assert host.service_stops() == []
-    assert ["systemctl", "--user", "stop", "hyprial.service"] in host.calls
+    assert ["systemctl", "--user", "stop", "mobe.service"] in host.calls
     assert host.installs == ["0.2.0"]
 
 
@@ -264,10 +264,10 @@ def test_a_cli_that_answers_without_json_is_a_failed_baseline_not_legacy(tmp_pat
 
 
 def test_every_live_command_gets_the_hardened_environment(tmp_path, monkeypatch) -> None:
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "1")
-    monkeypatch.setenv("HYPRIAL_SERVICE_AUTOINSTALL", "0")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "1")
+    monkeypatch.setenv("MOBE_SERVICE_AUTOINSTALL", "0")
     monkeypatch.setenv("HARNESS_SOCKET_PATH", "/elsewhere.sock")
-    monkeypatch.setenv("HYPRIAL_OWNER", "someone")
+    monkeypatch.setenv("MOBE_OWNER", "someone")
     instance, host = build_apply(tmp_path)
 
     assert instance.run_apply() == smoke.EXIT_OK
@@ -276,11 +276,11 @@ def test_every_live_command_gets_the_hardened_environment(tmp_path, monkeypatch)
                    ["daemon", "service", "status", "--json"]):
         env = host.env_of(prefix)
         assert env is not None, prefix
-        for key in ("HYPRIAL_DAEMON_AUTOSTART", "HYPRIAL_SERVICE_AUTOINSTALL",
-                    "HARNESS_SOCKET_PATH", "HYPRIAL_OWNER"):
+        for key in ("MOBE_DAEMON_AUTOSTART", "MOBE_SERVICE_AUTOINSTALL",
+                    "HARNESS_SOCKET_PATH", "MOBE_OWNER"):
             assert key not in env, (prefix, key)
         assert env["PATH"].split(":")[0] == str(instance.bin_dir)
-        assert env["HYPRIAL_HOME"] == str(instance.home)
+        assert env["MOBE_HOME"] == str(instance.home)
         assert env["HARNESS_STATE_DIR"] == str(instance.state_dir)
 
 

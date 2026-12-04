@@ -20,9 +20,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.identity import device_key_path
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.identity import device_key_path
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.daemon.service_grants.enforcement._support import (
     FIXTURE,
     ALICE_NODE,
@@ -47,8 +47,8 @@ class Daemon:
         _device_key(harness.homes[ALICE_NODE.owner])
         self.events: list[tuple[str, str, str, dict[str, Any]]] = []
         environment = {
-            "HYPRIAL_FORWARDING_COMMAND": json.dumps([sys.executable, str(FIXTURE)]),
-            "HYPRIAL_FORWARDING_UP": json.dumps(_up(root)),
+            "MOBE_FORWARDING_COMMAND": json.dumps([sys.executable, str(FIXTURE)]),
+            "MOBE_FORWARDING_UP": json.dumps(_up(root)),
             "FAKE_FORWARD_RECEIPT": str(self.receipt),
             "FAKE_FORWARD_ROSTER": str(self.roster_path),
             "FAKE_FORWARD_FAULT": str(self.fault_file),
@@ -58,7 +58,7 @@ class Daemon:
             state_dir=root / "state",
             socket_path=root / "state/daemon.sock",
             node_id=ALICE_NODE.device_id,
-            hyprial_home=harness.homes[ALICE_NODE.owner],
+            mobe_home=harness.homes[ALICE_NODE.owner],
             owner=ALICE_NODE.owner,
             forwarding_environment=environment,
             **daemon_dependencies(),

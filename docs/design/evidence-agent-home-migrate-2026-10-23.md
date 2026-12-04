@@ -100,7 +100,7 @@ The warnings are dependency deprecations in `lark_oapi`; no test was skipped.
 Source structure copied from (secret content excluded):
 
 ```text
-/Users/bobadmin/.hyprial/agents/wf-ab8ac52b3f644d1fa05b14220937401c-6f61ec5c7a0a
+/Users/bobadmin/.mobe/agents/wf-ab8ac52b3f644d1fa05b14220937401c-6f61ec5c7a0a
 ```
 
 Isolated copy:

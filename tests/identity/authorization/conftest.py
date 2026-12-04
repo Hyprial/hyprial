@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity
+import mobe.identity as identity
 
 
 FIXTURES = (
@@ -49,7 +49,7 @@ class ContractAdapter:
         self.mechanism
         try:
             return importlib.import_module(
-                f"hyprial.identity.impl.authorization.{leaf}"
+                f"mobe.identity.impl.authorization.{leaf}"
             )
         except ModuleNotFoundError as exc:
             pytest.fail(

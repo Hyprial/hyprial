@@ -3,7 +3,7 @@
 
 Design `docs/design/design-send-links-2026-10-14.md` §7 and the hard cut C07:
 the carrier injects the ``summary`` only, plus a pointer to
-``harness_read_body`` / ``hyprial message read``.  A real model calls that tool; the
+``harness_read_body`` / ``mobe message read``.  A real model calls that tool; the
 deterministic ``fake_codex_app_server.py`` fixture cannot, because it only
 matches the completion command against the turn prompt.
 
@@ -14,7 +14,7 @@ between the worker channel and the fixture:
   1. it forwards every line of the app-server protocol unchanged;
   2. for a ``turn/start`` whose injected summary names a ``messageId``, it
      fetches that body with the worker's own identity
-     (``hyprial message read <id> --from <HYPRIAL_WORKER_ACTOR> --json``) and appends
+     (``mobe message read <id> --from <MOBE_WORKER_ACTOR> --json``) and appends
      it to the turn input, so the fixture sees exactly the text a model that
      followed the injection contract would have seen;
   3. a failed read is not fatal: the turn proceeds with the summary alone,
@@ -46,12 +46,12 @@ _MESSAGE_ID = re.compile(r"messageId:\s*([A-Za-z0-9._:-]+)")
 def fetch_body(message_id: str) -> str | None:
     """Read one body as the worker this shim belongs to, or None on failure."""
 
-    actor = os.environ.get("HYPRIAL_WORKER_ACTOR")
+    actor = os.environ.get("MOBE_WORKER_ACTOR")
     if not actor:
         return None
     completed = subprocess.run(
         [
-            sys.executable, "-m", "hyprial.cli", "message", "read", message_id,
+            sys.executable, "-m", "mobe.cli", "message", "read", message_id,
             "--from", actor, "--json",
         ],
         text=True, capture_output=True, timeout=30, check=False,

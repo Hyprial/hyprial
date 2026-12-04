@@ -8,12 +8,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.shell.impl.cli.commands.daemon.top import _render_top
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.status import build_actor_status_snapshot
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.daemon.top import _render_top
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.status import build_actor_status_snapshot
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 OWNER = "op"

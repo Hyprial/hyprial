@@ -37,7 +37,7 @@ def test_upgrade_command_uses_installed_cli_help(
 
     selected = installation.upgrade_command(
         {"subprocess": type("Processes", (), {"run": staticmethod(run)})},
-        Path("/tmp/hr-upgrade-command-test/bin/hyprial"),
+        Path("/tmp/hr-upgrade-command-test/bin/mobe"),
         environment,
     )
     assert selected == expected
@@ -51,6 +51,6 @@ def test_upgrade_command_refuses_when_neither_surface_exists() -> None:
     with pytest.raises(AssertionError, match="neither daemon upgrade nor upgrade"):
         installation.upgrade_command(
             {"subprocess": type("Processes", (), {"run": staticmethod(run)})},
-            Path("/tmp/hr-upgrade-command-test/bin/hyprial"),
+            Path("/tmp/hr-upgrade-command-test/bin/mobe"),
             {"HOME": "/tmp/hr-upgrade-command-test"},
         )

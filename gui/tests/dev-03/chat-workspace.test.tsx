@@ -86,7 +86,7 @@ describe('controlled AgentChatSection', () => {
         localAgentUris={['agent-squire']} />
     </OrgDomainProvider>);
     expect(within(screen.getByRole('group', { name: '本机 Agent' })).getByRole('button', { name: /Squire/ })).toBeInTheDocument();
-    expect(within(screen.getByRole('group', { name: '当前组织 · hyprial-dev' })).getByRole('button', { name: /评审助手/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: '当前组织 · mobe-dev' })).getByRole('button', { name: /评审助手/ })).toBeInTheDocument();
     expect(within(screen.getByRole('group', { name: '其他可联系' })).getByRole('button', { name: /外部助手/ })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Squire/ })).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: /收起本机 Agent/ }));

@@ -41,13 +41,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.composition.state import sync as join_module
-from hyprial.daemon.impl.orgfs.composition.state.stores import JOIN_MARKER
-from hyprial.daemon.impl.orgfs.composition.vocabulary import _MeshCreation
-from hyprial.daemon.impl.orgfs.state.fileops import FileOps
-from hyprial.kernel import AdmissionResult, EffectCompleted, atomic_json_write
+from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.composition.state import sync as join_module
+from mobe.daemon.impl.orgfs.composition.state.stores import JOIN_MARKER
+from mobe.daemon.impl.orgfs.composition.vocabulary import _MeshCreation
+from mobe.daemon.impl.orgfs.state.fileops import FileOps
+from mobe.kernel import AdmissionResult, EffectCompleted, atomic_json_write
 
 from ..support import Events, Peer, Peers, eventually, text
 from .writes import assert_joined, assert_not_joined, space_ids

@@ -1,11 +1,11 @@
-# HyprialOS organization context
+# mobe organization context
 
 This is the initial 2026-08-16 organization view from the approved design.
 It is an example, not an automatically trusted runtime document.
 An owner must inspect its publisher, metadata and diff, then adopt it
-with `hyprial org context import`. Check the fenced YAML block with
-`hyprial org context validate --path <file>` before adopting; on the accepted
-slot `hyprial org context validate` also checks the adoption record and the
+with `mobe org context import`. Check the fenced YAML block with
+`mobe org context validate --path <file>` before adopting; on the accepted
+slot `mobe org context validate` also checks the adoption record and the
 orgfs publish marker.
 
 ```yaml
@@ -15,7 +15,7 @@ meta:
   publisher: alicesmith
 
 lines:
-  - {line: hyprial, owner: gregpaws, coordinator: hq-adjutant, board: hyprial-watch, repos: [harness-bridge]}
+  - {line: mobe, owner: gregpaws, coordinator: hq-adjutant, board: mobe-watch, repos: [mobe]}
   - {line: kanban, owner: devusr, watcher: kanban-watcher, boards: [kanban, kanban-tw]}
   - {line: socialware, owner: alicesmith, repos: [socialware]}
 
@@ -27,7 +27,7 @@ members:
   - {username: fisher_designer, display: 陈瑞华, machines: [codex-main]}
 
 routing:
-  - {kind: defect, scope: harness-bridge, to: hq-adjutant}
+  - {kind: defect, scope: mobe, to: hq-adjutant}
   - {kind: board-item, to: kanban-watcher}
   - {kind: decision, to: alicesmith}
   - {kind: personal, to: "@sender.squire"}

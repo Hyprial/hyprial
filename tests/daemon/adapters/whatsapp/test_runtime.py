@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     CustodyReceipt,
     HydratedEvent,
     NativeSubmissionOutcome,
@@ -23,7 +23,7 @@ class _Sink:
 
 
 def _runtime(worker: FakeWorker):
-    from hyprial.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppRuntime
+    from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppRuntime
 
     return WhatsAppRuntime(
         worker,

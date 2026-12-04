@@ -39,7 +39,7 @@ def test_git_config_rewrites_every_upgrade_source(tmp_path: Path) -> None:
     # GitHub URL (updates.installation_git_url since 6c832a2a), so the
     # scenario's private git config must redirect every known upgrade
     # source to the seed -- never the public network.
-    import hyprial.daemon.impl.updates as updates
+    import mobe.daemon.impl.updates as updates
 
     runner = load_runner()
     config = tmp_path / "gitconfig"
@@ -116,7 +116,7 @@ def _repo_with_origin(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _commit_channel_contract(work: Path, protocol: int, message: str) -> str:
-    contract = work / "src" / "hyprial" / "contracts" / "channel.py"
+    contract = work / "src" / "mobe" / "contracts" / "channel.py"
     contract.parent.mkdir(parents=True, exist_ok=True)
     contract.write_text(
         f"# {message}\nCHANNEL_PROTOCOL_VERSION = {protocol}\n", encoding="utf-8"
@@ -179,9 +179,9 @@ def test_extracted_kernel_channel_protocol_is_read(tmp_path: Path) -> None:
     runner = load_runner()
     _origin, work = _repo_with_origin(tmp_path)
     _commit_channel_contract(work, 2, "legacy")
-    destination = work / "src/hyprial/kernel/impl/contracts/channels/channel.py"
+    destination = work / "src/mobe/kernel/impl/contracts/channels/channel.py"
     destination.parent.mkdir(parents=True)
-    (work / "src/hyprial/contracts/channel.py").rename(destination)
+    (work / "src/mobe/contracts/channel.py").rename(destination)
     destination.write_text("CHANNEL_PROTOCOL_VERSION = 4\n")
     git(work, "add", "-A")
     git(work, "commit", "-q", "-m", "extracted")
@@ -195,7 +195,7 @@ def test_desired_state_missing_dependency_does_not_fall_back_to_legacy() -> None
     original_import = builtins.__import__
 
     def missing_dependency(name, *args, **kwargs):
-        if name == "hyprial.daemon.impl.desired_state.sqlite":
+        if name == "mobe.daemon.impl.desired_state.sqlite":
             raise ModuleNotFoundError("missing nested dependency", name="nested_dependency")
         return original_import(name, *args, **kwargs)
 
@@ -215,23 +215,23 @@ def test_desired_state_legacy_parent_uses_legacy_reader(capsys, monkeypatch, tmp
 
     def legacy_import(name, *args, **kwargs):
         calls.append(name)
-        if name == "hyprial.daemon.impl.desired_state.sqlite":
-            raise ModuleNotFoundError("old package has no impl", name="hyprial.daemon.impl")
-        if name == "hyprial.daemon.desired_state_sqlite":
+        if name == "mobe.daemon.impl.desired_state.sqlite":
+            raise ModuleNotFoundError("old package has no impl", name="mobe.daemon.impl")
+        if name == "mobe.daemon.desired_state_sqlite":
             return SimpleNamespace(DesiredStateSqliteShadow=lambda db: SimpleNamespace(read_document=lambda: {"providers": []}))
-        if name == "hyprial.daemon.state_db":
+        if name == "mobe.daemon.state_db":
             return SimpleNamespace(StateDatabase=lambda path: path)
         return original_import(name, *args, **kwargs)
 
     exec(runner._READ_DESIRED_STATE, {"__builtins__": {**vars(builtins), "__import__": legacy_import}})
-    assert "hyprial.daemon.desired_state_sqlite" in calls
+    assert "mobe.daemon.desired_state_sqlite" in calls
     assert json.loads(capsys.readouterr().out) == {"providers": []}
 
 
 def test_a_tree_without_a_channel_protocol_is_an_error(tmp_path: Path) -> None:
     runner = load_runner()
     _origin, work = _repo_with_origin(tmp_path)
-    contract = work / "src" / "hyprial" / "contracts" / "channel.py"
+    contract = work / "src" / "mobe" / "contracts" / "channel.py"
     contract.parent.mkdir(parents=True)
     contract.write_text("# no constant here\n", encoding="utf-8")
     git(work, "add", "-A")
@@ -250,7 +250,7 @@ def test_isolated_environment_keeps_the_scenario_off_the_host() -> None:
     assert "return _scenario_impl.main(" in entry
     source = (RUNNER_PATH.parent / "_upgrade_continuity/scenario.py").read_text(encoding="utf-8")
 
-    assert '"HYPRIAL_PEER_DISCOVERY": "0"' in source
+    assert '"MOBE_PEER_DISCOVERY": "0"' in source
     leaks = source[source.index("for leak in ("): source.index("env.pop(leak, None)")]
     assert '"PYTHONPATH"' in leaks
 

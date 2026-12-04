@@ -13,11 +13,11 @@ from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_start_claude_interactive_fails_if_channel_never_registers(
@@ -36,7 +36,7 @@ def test_start_claude_interactive_fails_if_channel_never_registers(
         def terminate(self) -> None:
             raise AssertionError("already-exited process must not be terminated")
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home_with_node_id(tmp_path / "home")))
+    monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(
         _cli_support,
@@ -57,7 +57,7 @@ def test_start_claude_interactive_fails_if_channel_never_registers(
 def test_start_claude_interactive_preserves_spawn_failure(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(home_with_node_id(tmp_path / "home")))
+    monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(
         _cli_support,
@@ -85,7 +85,7 @@ def test_start_claude_interactive_resume_reuses_target_session(
     state_dir = tmp_path / "state"
     claude_root = tmp_path / "claude"
     resume_id = "11111111-2222-3333-4444-555555555555"
-    from hyprial.daemon.impl.transfer.archive.session_files import (
+    from mobe.daemon.impl.transfer.archive.session_files import (
         claude_project_dir_name,
     )
 
@@ -133,7 +133,7 @@ def test_start_claude_interactive_resume_reuses_target_session(
             self.returncode = 0
             return 0
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home_with_node_id(tmp_path / "home")))
+    monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     monkeypatch.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude_root))
@@ -166,12 +166,12 @@ def test_start_claude_interactive_resume_reuses_target_session(
     assert payload["sessionRef"] == resume_id
     argv = observed["argv"]
     assert argv[:3] == ["/test/bin/claude", "--model", "sonnet"]
-    # The session id arrives exactly once, as --resume; hyprial must not also
+    # The session id arrives exactly once, as --resume; mobe must not also
     # inject --session-id, which Claude rejects as conflicting.
     assert "--session-id" not in argv
     assert "--fork-session" not in argv
     assert argv[argv.index("--resume") + 1] == resume_id
-    server = observed["config"]["mcpServers"]["harness-bridge"]
+    server = observed["config"]["mcpServers"]["mobe"]
     assert server["args"][server["args"].index("--session-ref") + 1] == resume_id
 
 
@@ -224,7 +224,7 @@ def test_start_claude_missing_resume_does_not_write_agent(
 def test_start_claude_interactive_rejects_session_identity_runtime_args(
     monkeypatch: Any, tmp_path: Path, flag: str
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(home_with_node_id(tmp_path / "home")))
+    monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
 
     def forbidden(*_args: Any, **_kwargs: Any) -> None:
@@ -327,13 +327,13 @@ def test_start_claude_interactive_leaves_sigint_to_the_tui(
         def wait(self, timeout: float | None = None) -> int:
             assert timeout is None
             # While the TUI owns the terminal, Ctrl-C (SIGINT) must be left to
-            # Claude: the hyprial supervisor ignores it instead of interrupting
+            # Claude: the mobe supervisor ignores it instead of interrupting
             # wait() and tearing the session down.
             observed["sigint_during_tui"] = signal.getsignal(signal.SIGINT)
             self.returncode = 0
             return 0
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home_with_node_id(tmp_path / "home")))
+    monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
     monkeypatch.setattr(_cli_subprocess, "Popen", Process)

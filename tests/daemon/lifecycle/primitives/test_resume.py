@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.daemon.impl.harnesses.pi.session import pi_session_id
-from hyprial.daemon.impl.transfer.archive.session_files import pi_session_dir_name
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.harnesses.pi.session import pi_session_id
+from mobe.daemon.impl.transfer.archive.session_files import pi_session_dir_name
 
 
 class _Harnesses:
@@ -52,7 +52,7 @@ class _Harnesses:
 
 
 def _strict(harnesses: _Harnesses, session_ref: str = "session-1") -> str:
-    from hyprial.daemon.impl.lifecycle.primitives import strict_resume
+    from mobe.daemon.impl.lifecycle.primitives import strict_resume
 
     return strict_resume(
         harnesses, harness="pi", name="wk", session_ref=session_ref, timeout=5.0
@@ -115,7 +115,7 @@ def test_strict_resume_selects_the_requested_member() -> None:
         },
     )
 
-    from hyprial.daemon.impl.lifecycle.primitives import strict_resume
+    from mobe.daemon.impl.lifecycle.primitives import strict_resume
 
     assert (
         strict_resume(
@@ -138,7 +138,7 @@ def test_strict_resume_adapts_legacy_name_scoped_refs() -> None:
 
 
 def _require(tmp_path: Path, **overrides: object) -> Path:
-    from hyprial.daemon.impl.lifecycle.primitives import require_resumable_session
+    from mobe.daemon.impl.lifecycle.primitives import require_resumable_session
 
     arguments: dict[str, object] = {
         "harness": "pi",

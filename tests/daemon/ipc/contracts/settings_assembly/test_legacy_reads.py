@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.daemon.impl.upgrade import upgrade_step_status
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.daemon.impl.upgrade import upgrade_step_status
+from mobe.kernel import DaemonRequestError
 
 
 class App(_IpcDispatchMixin):
@@ -31,7 +31,7 @@ def app(tmp_path):
 
 @pytest.mark.parametrize('params', [{}, {'metadata': {'nested': [None, True, 42, 'x']}}, {'owner': 'ignored'}])
 def test_registered_maintenance_reads_keep_legacy_params_and_result(app, monkeypatch, params):
-    from hyprial.daemon.impl.upgrade.steps import mcp_entry
+    from mobe.daemon.impl.upgrade.steps import mcp_entry
 
     monkeypatch.setattr(mcp_entry, 'legacy_processes', lambda: [])
     assert app.handle('autoupdate.status', params) == app._ipc_autoupdate_status()
@@ -57,7 +57,7 @@ def test_restore_gate_still_precedes_registered_parameter_validation(app):
 
 
 def test_registered_identity_reads_keep_legacy_ipc_params(app):
-    app.hyprial_home = app.state_dir
+    app.mobe_home = app.state_dir
     assert app.handle('identity.users.list', {'legacyMetadata': True}) == {
         'users': []
     }

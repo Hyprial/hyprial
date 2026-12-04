@@ -16,7 +16,7 @@
  *   `refusal` on its result. The user operation that met it is reported once
  *   through the notification port (`${subject}暂不可用。`, source `method · CODE`);
  *   the subject is the operated control's own label (a caller may pass it to
- *   `run`; 登录 names the operation of 登录 Hyprial and 重试登录)
+ *   `run`; 登录 names the operation of 登录 mobe and 重试登录)
  *   and leaves the snapshot, busy gate and logout state as they were; the
  *   section keeps its controls. The mount read is not an operation: a status
  *   refused before dispatch is adopted with its refusal, the status field and

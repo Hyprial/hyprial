@@ -15,7 +15,7 @@ this host exceeds it.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import os
@@ -30,9 +30,9 @@ from typing import Any, Iterator
 import pytest
 
 from tests.support.runtime._daemon_diagnostics import thread_stack_locations, write
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.kernel import ipc_errors
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
 
 
     DeliveryCustodyCoordinator,
@@ -40,7 +40,7 @@ from hyprial.daemon.impl.inbox import (
     MemoryDeliveryTransport,
 )
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -111,7 +111,7 @@ def _ipc_call(
 
 @pytest.fixture
 def state_root() -> Iterator[Path]:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-gate-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-gate-", dir=mobe_test_tmp_root()))
     yield root
     shutil.rmtree(root, ignore_errors=True)
 
@@ -160,7 +160,7 @@ def _running_app(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="restore-gate-test",
-        hyprial_home=home,
+        mobe_home=home,
         **_app_injections(),
     )
     database = root / "inbox.sqlite3"
@@ -305,7 +305,7 @@ def test_restore_failure_still_fails_the_daemon(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="restore-gate-test",
-        hyprial_home=home,
+        mobe_home=home,
         **_app_injections(),
     )
     monkeypatch.setattr(

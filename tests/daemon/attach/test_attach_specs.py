@@ -9,8 +9,8 @@ mutating method until write admission (H-03) is integrated.
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES, daemon_openapi
-from hyprial.kernel import ipc_errors, validate_method_spec
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES, daemon_openapi
+from mobe.kernel import ipc_errors, validate_method_spec
 
 ATTACH_ERRORS = {
     ipc_errors.INVALID_ARGUMENT,
@@ -52,7 +52,7 @@ def test_both_methods_are_declared_and_bound() -> None:
 
 def test_the_contract_lists_them_without_an_http_path() -> None:
     document = daemon_openapi()
-    names = {entry["name"] for entry in document["x-hyprial-methods"]}
+    names = {entry["name"] for entry in document["x-mobe-methods"]}
     assert {"agent.attach", "agent.detach"} <= names
     assert "/daemon/request/agent.attach" not in document["paths"]
     assert "/daemon/request/agent.detach" not in document["paths"]

@@ -1,8 +1,8 @@
 """WP8: the shipped skills must teach the send-links surface as implemented.
 
-Two audiences read two files: an operator reads ``hyprial-ops`` and a
-dispatcher reads ``hyprial-workflow``.  After the hard cut every
-``hyprial message send`` needs a ``--summary``, the inbox only shows a summary, and a
+Two audiences read two files: an operator reads ``mobe-ops`` and a
+dispatcher reads ``mobe-workflow``.  After the hard cut every
+``mobe message send`` needs a ``--summary``, the inbox only shows a summary, and a
 new message is never a reply, so a skill that still teaches the old shape sends
 an agent into a wall.  These tests pin the shape, not the prose.
 2026-11-20 (S2b): the packaged squire SKILL template test is gone with the
@@ -10,7 +10,7 @@ template.
 2026-11-21 (T1b): sends no longer pass a link gate, so the skills must not
 teach the send-time hold codes or the link refusals that only the gate
 produced.
-2026-11-22 (T2a): ``hyprial agent link`` and ``hyprial message thread`` are
+2026-11-22 (T2a): ``mobe agent link`` and ``mobe message thread`` are
 removed from the CLI and must no longer be taught in the skills.
 """
 
@@ -20,8 +20,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-OPS = ROOT / "src" / "hyprial" / "skills" / "hyprial-ops" / "SKILL.md"
-WORKFLOW = ROOT / ".agents" / "skills" / "hyprial-workflow" / "SKILL.md"
+OPS = ROOT / "src" / "mobe" / "skills" / "mobe-ops" / "SKILL.md"
+WORKFLOW = ROOT / ".agents" / "skills" / "mobe-workflow" / "SKILL.md"
 
 RETIRED_GATE_CODES = (
     "LINK_MINTING",
@@ -50,8 +50,8 @@ NEGATION_MARKERS = (
 
 
 # Every inline example touching the send-links surface, e.g.
-# ``hyprial message send --from <自身> ... --summary "…"``.
-SEND_LINK_EXAMPLE = re.compile(r"`(hyprial (?:message (?:send|reply|read|ack)|outbox)\b[^`]*)`")
+# ``mobe message send --from <自身> ... --summary "…"``.
+SEND_LINK_EXAMPLE = re.compile(r"`(mobe (?:message (?:send|reply|read|ack)|outbox)\b[^`]*)`")
 FLAG = re.compile(r"--[a-z][a-z-]*")
 
 
@@ -73,7 +73,7 @@ def _example_arguments(example: str) -> list[list[str]]:
 def _accepted_flags(arguments: list[str]) -> set[str]:
     from typer.testing import CliRunner
 
-    import hyprial.shell.impl.cli.runtime.entry as cli
+    import mobe.shell.impl.cli.runtime.entry as cli
 
     result = CliRunner().invoke(cli.app, [*arguments, "--help"])
     assert result.exit_code == 0, (arguments, result.output)
@@ -84,20 +84,20 @@ def test_ops_skill_documents_the_send_links_surface() -> None:
     text = OPS.read_text(encoding="utf-8")
     for token in (
         "--summary",
-        "hyprial message read",
+        "mobe message read",
         "harness_read_body",
         "openRequestsFrom",
         *REFUSAL_CODES,
         "on-request",
     ):
-        assert token in text, f"hyprial-ops SKILL.md no longer documents {token!r}"
+        assert token in text, f"mobe-ops SKILL.md no longer documents {token!r}"
 
 
 def test_skills_no_longer_teach_retired_link_or_thread_cli() -> None:
     for path in (OPS, WORKFLOW):
         text = path.read_text(encoding="utf-8")
-        assert "hyprial agent link" not in text, path.name
-        assert "hyprial message thread" not in text, path.name
+        assert "mobe agent link" not in text, path.name
+        assert "mobe message thread" not in text, path.name
 
 
 def test_skills_no_longer_teach_link_gate_holds() -> None:
@@ -112,11 +112,11 @@ def test_ops_skill_never_promises_an_automatic_reply() -> None:
     for line in text.splitlines():
         if "自动回复" in line:
             assert any(marker in line for marker in NEGATION_MARKERS), (
-                "hyprial-ops SKILL.md states an automatic reply affirmatively: "
+                "mobe-ops SKILL.md states an automatic reply affirmatively: "
                 f"{line.strip()}"
             )
     assert "不会在轮末替你回复" in text, (
-        "hyprial-ops SKILL.md must say the carrier does not reply for the model "
+        "mobe-ops SKILL.md must say the carrier does not reply for the model "
         "at end of turn"
     )
 

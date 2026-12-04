@@ -7,16 +7,16 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import (
+from mobe.kernel import (
     LIFECYCLE_IPC_MARGIN_SECONDS,
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 import shutil as _cli_shutil
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 PLAIN_START_WAIT = (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS
@@ -35,7 +35,7 @@ def calls(monkeypatch) -> list[tuple[str, dict[str, object], float | None]]:
         return {"ok": True, "id": "x", "sessionRef": (params or {}).get("sessionRef")}
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_shutil, "which", lambda name: f"/usr/bin/{name}")
     return seen
 

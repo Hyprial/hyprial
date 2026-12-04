@@ -8,9 +8,9 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
     CloseTurnPumpCommand,
     EnqueueTurnCommand,
     SteerTurnCommand,
@@ -18,10 +18,10 @@ from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
     TurnResultProjection,
     TurnSteerIoCompleted,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
-from hyprial.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import _CompletionRelay, _RecoveryReady
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.daemon.impl.api import HarnessDelivery
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import _CompletionRelay, _RecoveryReady
 
 
 def _wait_until(predicate: Callable[[], bool], timeout: float = 2.0) -> None:

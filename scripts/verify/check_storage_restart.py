@@ -14,11 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "contract" / "e2e"))
-from _daemon_runner import IsolatedDaemon, hyprial_executable, scenario_tempdir, short_temp_root  # noqa: E402
+from _daemon_runner import IsolatedDaemon, mobe_executable, scenario_tempdir, short_temp_root  # noqa: E402
 
 
 def main():
-    executable = hyprial_executable()
+    executable = mobe_executable()
     require_counter = "--require-orphan-counter" in sys.argv[1:]
     with scenario_tempdir("storage-restart", directory=short_temp_root()) as temporary:
         daemon = IsolatedDaemon(executable, temporary, "storage-restart-node")

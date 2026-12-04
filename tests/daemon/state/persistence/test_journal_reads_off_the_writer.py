@@ -13,9 +13,9 @@ import threading
 import time
 from pathlib import Path
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.state_db import StateDatabase
-from hyprial.daemon.impl.state_persistence import ReadJournalQuery, StatePersistenceAuthority
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.state_db import StateDatabase
+from mobe.daemon.impl.state_persistence import ReadJournalQuery, StatePersistenceAuthority
 
 SLOW_WRITE = 0.5
 

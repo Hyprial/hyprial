@@ -6,7 +6,7 @@ import threading
 import time
 from pathlib import Path
 
-from hyprial.daemon.impl.teleport.frames import decode_frame
+from mobe.daemon.impl.teleport.frames import decode_frame
 
 from ..support import (
     FakeHost,

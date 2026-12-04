@@ -10,8 +10,8 @@ addressed to the other machine's user agent instance lands with the local
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.kernel import canonical_agent_uri
+from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.kernel import canonical_agent_uri
 from tests.daemon.acceptance.acceptance_support import attach_cell_orgfs
 from tests.daemon.conversations.bypass.bypass_support import stored
 from tests.daemon.conversations.user_target.user_target_support import user_agent_id_address
@@ -62,8 +62,8 @@ def test_the_other_machines_instance_lands_with_the_local_owner(golden_daemon, m
     second = _machine(golden_daemon, monkeypatch, node=SECOND)
     direct = _send(second, SECOND_ALPHA, OWNER_USER, "direct")
 
-    via_first = _send(second, SECOND_ALPHA, f"agent:{OWNER}:node-1:hyprial-user", "via-first")
-    via_second = _send(first, ALPHA, f"agent:{OWNER}:{SECOND}:hyprial-user", "via-second")
+    via_first = _send(second, SECOND_ALPHA, f"agent:{OWNER}:node-1:mobe-user", "via-first")
+    via_second = _send(first, ALPHA, f"agent:{OWNER}:{SECOND}:mobe-user", "via-second")
 
     assert via_first["deliveries"][0]["target"] == OWNER_USER
     assert via_first["conversationId"] == direct["conversationId"]

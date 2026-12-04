@@ -6,8 +6,8 @@ import json
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import pytest
 
-import hyprial.identity as identity
-from hyprial.kernel import DaemonRequestError, ipc_errors
+import mobe.identity as identity
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SECRET = b"SYNTHETIC-SERVICE-GRANT-KEY-NEVER-VALID"
 GRANT_ID = "sg." + "abcdefghijklmnopqrstuvwxyz"

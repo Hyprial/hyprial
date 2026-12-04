@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.identity.impl.agents.runtime.secrets import SecretGrant, SecretSource
+from mobe.identity.impl.agents.runtime.secrets import SecretGrant, SecretSource
 
 
 def _grant(*, source: SecretSource, environment_name: str) -> SecretGrant:
@@ -36,8 +36,8 @@ def test_wp1_non_model_name_is_allowed_while_source_holders_stay_closed() -> Non
     (
         "PATH",
         "HOME",
-        "HYPRIAL_HOME",
-        "HYPRIAL_PRIVATE_CONTROL",
+        "MOBE_HOME",
+        "MOBE_PRIVATE_CONTROL",
         "CODEX_HOME",
         "LANG",
         "TMPDIR",

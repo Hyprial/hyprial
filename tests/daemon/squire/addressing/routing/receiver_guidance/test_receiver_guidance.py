@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.adapters.user_delivery.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery, UserDeliveryLedger, UserDeliveryResult
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.adapters.user_delivery.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery, UserDeliveryLedger, UserDeliveryResult
 
 from ..support import (
     FakeUserDelivery,
@@ -12,9 +12,9 @@ from ..support import (
     _close_test_applications as _close_test_applications,
     _request,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_cli_send_passes_user_target_to_daemon_as_a_first_class_address(
@@ -71,7 +71,7 @@ def test_receiver_without_an_owner_push_returns_user_agent_cell_guidance(
     assert result.accepted is False
     assert result.code == "TARGET_UNRESOLVED"
     assert result.message == NO_USER_AGENT_TARGET_MESSAGE
-    assert "hyprial agent cell show hyprial-user" in result.message
+    assert "mobe agent cell show mobe-user" in result.message
     assert "user proxy" not in result.message
 
 

@@ -11,12 +11,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.membership.invites import InviteService
-from hyprial.daemon.impl.org.membership.invites.journal import AcceptJournal
-from hyprial.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity import (
+from mobe.daemon.impl.org.membership.invites import InviteService
+from mobe.daemon.impl.org.membership.invites.journal import AcceptJournal
+from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.identity import (
     decode_invite, default_role_grants_document, encode_invite, invite_identifier,
 )
 
@@ -76,7 +76,7 @@ def assert_done(orgs, text, result):
     assert record["result"] == result
     assert orgs.invite_missing_step(text) is None
     assert InviteService(orgs=orgs).list([
-        {"payload": text.removeprefix("hyprial-invite:v2:")}
+        {"payload": text.removeprefix("mobe-invite:v2:")}
     ])["settled"] == 1
     assert accept(orgs, text) == result
 
@@ -162,7 +162,7 @@ def test_revoked_completed_membership_is_not_recreated(granted, space_kind):
     assert error.value.details["status"] == "partial"
     assert calls == {}
     assert InviteService(orgs=orgs).list([
-        {"payload": text.removeprefix("hyprial-invite:v2:")}
+        {"payload": text.removeprefix("mobe-invite:v2:")}
     ])["settled"] == 0
 
 
@@ -185,7 +185,7 @@ def test_insufficient_membership_stays_partial(granted, missing):
     assert error.value.details["status"] == "partial"
     assert error.value.details["missingStep"] == expected
     pending = InviteService(orgs=orgs).list([
-        {"payload": text.removeprefix("hyprial-invite:v2:")}
+        {"payload": text.removeprefix("mobe-invite:v2:")}
     ])
     assert pending["settled"] == 0
     assert pending["pending"][0]["status"] == "partial"

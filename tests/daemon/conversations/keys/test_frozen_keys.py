@@ -19,17 +19,17 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.conversations.keys import (
+from mobe.daemon.impl.conversations.keys import (
     direct_key,
     direct_seed,
 )
-from hyprial.daemon.impl.conversations.record.contracts import (
+from mobe.daemon.impl.conversations.record.contracts import (
     conversation_attribution,
     conversation_cell_id,
     conversation_key,
     conversation_pair_key,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     is_group_id_segment,
     is_thread_id_segment,
     mint_group_id,
@@ -50,7 +50,7 @@ ADAPTER3 = "adapter:lark:golden-lark"
 CHANNEL3 = "channel:lark:golden-lark"
 DISPATCH = "agent:op:node-1:dispatch-coordinator"
 HOOKS = "agent:op:node-1:_turn-hooks"
-SYSTEM = "system:hyprial:node-1"
+SYSTEM = "system:mobe:node-1"
 BARE = "alpha"
 AUTHORITY = "user:op"
 BOUND_THREAD = "t.cr73ph3yqiav6fkikqpv7occla"
@@ -233,7 +233,7 @@ def test_the_seed_framing_is_pinned_bytes() -> None:
     key = direct_key(ALPHA, BETA)
     assert key is not None
     assert direct_seed(key) == (
-        b"hyprial-thread-v1\0"
+        b"mobe-thread-v1\0"
         + b"\x00\x00\x00\x05agent"
         + len(ALPHA).to_bytes(4, "big")
         + ALPHA.encode()
@@ -307,7 +307,7 @@ def test_literals_already_pinned_elsewhere_in_the_repo_reproduce() -> None:
 def test_the_frozen_cell_literals_pin_the_record_directory_paths() -> None:
     """Review R2: the frozen ``c.`` literals name the record directories."""
 
-    from hyprial.daemon.impl.conversations.record.segments import SegmentStore
+    from mobe.daemon.impl.conversations.record.segments import SegmentStore
 
     store = SegmentStore(fs=lambda: None, space_for=lambda _a: None, writer="node-1")
     default_cell = "c.zoawnxyj5onq2otkhasqqppa74"

@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from hyprial.daemon.impl.user_agent import (
+from mobe.daemon.impl.user_agent import (
     CREATED,
     DEFERRED,
     NAME_TAKEN,
@@ -24,9 +24,9 @@ from hyprial.daemon.impl.user_agent import (
     local_user_agent_address,
     user_agent_capabilities,
 )
-from hyprial.identity import agent_id_for_entity_token
-from hyprial.identity.impl.agents import Agent, AgentRegistry
-from hyprial.kernel import is_agent_id_segment
+from mobe.identity import agent_id_for_entity_token
+from mobe.identity.impl.agents import Agent, AgentRegistry
+from mobe.kernel import is_agent_id_segment
 
 OWNER = "owner@example"
 
@@ -34,7 +34,7 @@ OWNER = "owner@example"
 def _former_derived_token(owner: str) -> str:
     """The token an older build derived from the owner for every machine's user agent."""
 
-    return hashlib.sha256(b"hyprial-user-agent-token-v1\0" + owner.encode()).digest()[:16].hex()
+    return hashlib.sha256(b"mobe-user-agent-token-v1\0" + owner.encode()).digest()[:16].hex()
 
 
 def _registry(tmp_path: Path, machine: str, owner: str = OWNER) -> AgentRegistry:

@@ -7,21 +7,21 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.worktrees import (
+from mobe.daemon.impl.pac.actors.worktrees import (
     cleanup_worktree,
     prepare_worktree,
 )
-from hyprial.daemon.impl.pac.graphs.authority.expansion import prepare_expansion
-import hyprial.daemon.impl.pac.graphs.authority as authority_module
-from hyprial.daemon.impl.pac.graphs.authority import (
+from mobe.daemon.impl.pac.graphs.authority.expansion import prepare_expansion
+import mobe.daemon.impl.pac.graphs.authority as authority_module
+from mobe.daemon.impl.pac.graphs.authority import (
     PacGraphAuthority,
     _ActorEffect,
     _ActorEffectCompleted,
 )
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime.types import close_workflow
+from mobe.daemon.impl.pac.graphs.reactor import NullSender
+from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime.types import close_workflow
 
 from .support import PLANNER, child_document, parent_graph
 
@@ -332,7 +332,7 @@ def test_preflight_git_budget_finishes_before_caller_timeout(tmp_path, monkeypat
         raise RuntimeError("bounded git failure")
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.pac.graphs.authority.expansion.resolve_base",
+        "mobe.daemon.impl.pac.graphs.authority.expansion.resolve_base",
         bounded_failure,
     )
     authority = PacGraphAuthority(database, NullSender(), call_timeout=0.25)

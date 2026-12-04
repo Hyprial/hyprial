@@ -5,9 +5,9 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.service_connect.models import CatalogEntry
-from hyprial.daemon.impl.service_connect.io import ControllerCall, ServiceIo
-from hyprial.daemon.impl.service_connect import ServiceManager
+from mobe.daemon.impl.service_connect.models import CatalogEntry
+from mobe.daemon.impl.service_connect.io import ControllerCall, ServiceIo
+from mobe.daemon.impl.service_connect import ServiceManager
 
 
 
@@ -175,7 +175,7 @@ def test_close_retry_drains_a_real_blocking_effect_lane(actor_host, tmp_path) ->
 
 
 def test_controller_call_and_effect_request_repr_hide_private_args() -> None:
-    from hyprial.kernel import EffectRequest
+    from mobe.kernel import EffectRequest
 
     address = "tcPrivateAddressCanaryForRepr"
     call = ControllerCall(object(), "map_service", ("subapi", address))

@@ -5,7 +5,7 @@ The cross-component chain this scenario exists to pin (unit tests only ever
 see one segment of it):
 
     dead message held  →  identity resolved  →  it must NEVER appear in
-    `hyprial message targets` (C3) — while offline time spends no attempts and TTL is
+    `mobe message targets` (C3) — while offline time spends no attempts and TTL is
     the only negative terminal (C2), and prune retains its existing C1 cells.
 
 Gate-driving shortcut: the TTL transition is seeded with the daemon stopped;
@@ -30,7 +30,7 @@ import sys
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, short_temp_root
+from _daemon_runner import IsolatedDaemon, mobe_executable, short_temp_root
 
 SCENARIO = "E2E-017"
 DRIVER = "duty-driver"
@@ -236,8 +236,8 @@ def seed_sqlite(
 
 def main() -> int:
     report = Report()
-    executable = hyprial_executable()
-    with tempfile.TemporaryDirectory(prefix="hyprial-e2e-017-", dir=short_temp_root()) as temporary:
+    executable = mobe_executable()
+    with tempfile.TemporaryDirectory(prefix="mobe-e2e-017-", dir=short_temp_root()) as temporary:
         root = Path(temporary)
         daemon = IsolatedDaemon(executable, root, "dl-e2e017-node")
         try:

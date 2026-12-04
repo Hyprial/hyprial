@@ -18,9 +18,9 @@ import shutil
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity import AgentSecretStore, SecretSource
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.identity import AgentSecretStore, SecretSource
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
 from tests.daemon.ipc.contracts.agent.inventory.enumeration import _application
 
 
@@ -252,8 +252,8 @@ def test_fresh_interactive_refuses_inherited_setup_token_before_create(app, tmp_
 
 def test_terminal_finishing_blocks_until_that_member_exits(app, monkeypatch):
     from types import SimpleNamespace
-    from hyprial.daemon.impl.application.actors.agent_start import preflight
-    from hyprial.daemon.impl.terminals.supervisor.naming import member_terminal_labels
+    from mobe.daemon.impl.application.actors.agent_start import preflight
+    from mobe.daemon.impl.terminals.supervisor.naming import member_terminal_labels
 
     agent = app.agents.create("worker")
     app.desired_state.upsert_harness(HarnessLaunchSpec(
@@ -282,9 +282,9 @@ def test_terminal_finishing_blocks_until_that_member_exits(app, monkeypatch):
 
 
 def test_headless_start_without_desired_row_waits_for_same_member_terminal_to_exit(app, monkeypatch):
-    from hyprial.daemon.impl.application.actors.agent_start import preflight
-    from hyprial.daemon.impl.terminals import HcClient
-    from hyprial.daemon.impl.terminals.supervisor.naming import member_terminal_labels
+    from mobe.daemon.impl.application.actors.agent_start import preflight
+    from mobe.daemon.impl.terminals import HcClient
+    from mobe.daemon.impl.terminals.supervisor.naming import member_terminal_labels
     from tests.daemon.terminals.fake_hc import FakeHcServer
 
     agent = app.agents.create("worker", model="before")
@@ -314,8 +314,8 @@ def test_headless_start_without_desired_row_waits_for_same_member_terminal_to_ex
 
 @pytest.mark.parametrize("prior_headless", [None, True, False], ids=["no-row", "headless", "previous-interactive"])
 def test_headless_terminal_probe_depends_on_target_member_history(app, monkeypatch, prior_headless):
-    from hyprial.daemon.impl.application.actors.agent_start import preflight
-    from hyprial.daemon.impl.terminals import HcTransportError
+    from mobe.daemon.impl.application.actors.agent_start import preflight
+    from mobe.daemon.impl.terminals import HcTransportError
 
     agent = app.agents.create("worker")
     if prior_headless is not None:
@@ -361,7 +361,7 @@ def test_headless_terminal_probe_depends_on_target_member_history(app, monkeypat
 
 
 def test_socket_length_refusal_precedes_creation(app, monkeypatch):
-    from hyprial.daemon.impl.terminals.supervisor import environment
+    from mobe.daemon.impl.terminals.supervisor import environment
 
     monkeypatch.setattr(environment, "local_ipc_path_limit", lambda: 24)
     with pytest.raises(DaemonRequestError) as failure:

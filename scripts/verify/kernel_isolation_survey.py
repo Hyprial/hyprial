@@ -31,7 +31,7 @@ from kernel_isolation_survey_retry_shapes import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_ROOT = ROOT / "src" / "hyprial"
+SOURCE_ROOT = ROOT / "src" / "mobe"
 SURVEY_BASELINE = "d5a4dd257d15320ce59a9bb56d116e786ab4e195"
 DOMAINS = ("kernel", "identity", "daemon", "biz")
 UPPER_DOMAINS = ("identity", "daemon", "biz", "shell")
@@ -166,7 +166,7 @@ RETRY_FAMILIES: tuple[RetryFamily, ...] = (
     RetryFamily('user store WAL transition', 'identity/impl/users/store/_store.py', '_switch_to_wal', 'fixed 0.05s after SQLite OperationalError', 'SQLite busy timeout in _SQLITE_BUSY_MS; 5s in this baseline', 'one user-store connection; retry runs on its opening thread', 'per-attempt and exhaustion logs absent'),
     RetryFamily('harness lifecycle failure admission', 'daemon/impl/composition/harness_ports.py', 'fail_lifecycle', 'fixed up to 0.002s after OVERLOADED admission', 'caller-supplied wall-clock timeout', 'caller thread and harness actor mailbox; a new edge correlation is minted per attempt', 'attempts are log-silent; terminal result is a timeout error'),
     RetryFamily('harness lifecycle close admission', 'daemon/impl/harnesses/actor/behaviors/lifecycle.py', '_close_lifecycle_in_actor', 'fixed up to 0.002s after OVERLOADED admission', 'caller-supplied close deadline', 'close caller and harness lifecycle actor mailbox', 'attempts are log-silent; boolean result reports exhaustion'),
-    RetryFamily('home claim contention wait', 'daemon/impl/configuration/home_guard.py', '_claim_record', 'fixed min(0.05s, keepalive_duration) while a final non-advancing heartbeat may clear', 'claim_wait_timeout; advancing heartbeat or expiry fails immediately', 'daemon startup thread and one home marker lock', 'individual waits are log-silent; terminal conflict is HYPRIALHomeInUse'),
+    RetryFamily('home claim contention wait', 'daemon/impl/configuration/home_guard.py', '_claim_record', 'fixed min(0.05s, keepalive_duration) while a final non-advancing heartbeat may clear', 'claim_wait_timeout; advancing heartbeat or expiry fails immediately', 'daemon startup thread and one home marker lock', 'individual waits are log-silent; terminal conflict is MOBEHomeInUse'),
     RetryFamily('daemon state ownership lock', 'daemon/impl/configuration/ownership.py', 'acquire', 'fixed max(0.001s, poll_interval), 0.05s poll by default', 'caller timeout, 0s by default', 'caller thread and one daemon.lock file', 'attempts are log-silent; exhaustion raises DaemonOwnershipBusy'),
     RetryFamily('identity transaction lock', 'identity/impl/identity_transaction.py', 'acquire', 'fixed max(0.001s, poll_interval), 0.05s by default', 'caller timeout, 15s by default', 'caller thread and one home-scoped lock file', 'attempts are log-silent; exhaustion raises IdentityTransactionBusy'),
     RetryFamily('squire JSON mutation lock', 'daemon/impl/agent_templates/store_lock.py', 'json_store_mutation', 'up to 0.01s between nonblocking lock attempts', 'caller timeout, 5s by default', 'caller thread and one per-store lock file', 'attempts are log-silent; exhaustion raises TimeoutError'),
@@ -496,7 +496,7 @@ def locate_symbol(path: Path, symbol: str) -> ast.AST:
 
 
 def module_path(module: str) -> Path | None:
-    prefix = "hyprial."
+    prefix = "mobe."
     if not module.startswith(prefix):
         return None
     candidate = ROOT / "src" / Path(*module.split("."))
@@ -677,7 +677,7 @@ def kernel_exports() -> list[tuple[str, str, int, str, str, str, int]]:
     consumers: dict[str, set[str]] = collections.defaultdict(set)
     for path in python_files(UPPER_DOMAINS):
         for node in ast.walk(parse(path)):
-            if isinstance(node, ast.ImportFrom) and node.module in {"hyprial.kernel", "hyprial.kernel.interface"}:
+            if isinstance(node, ast.ImportFrom) and node.module in {"mobe.kernel", "mobe.kernel.interface"}:
                 for item in node.names:
                     if item.name != "*":
                         consumers[item.name].add(rel(path))
@@ -759,7 +759,7 @@ def retry_dispositions(
         matches = sorted(
             family.family
             for family, anchor_line, anchor_end in anchors
-            if path == f"src/hyprial/{family.path}"
+            if path == f"src/mobe/{family.path}"
             and line <= anchor_end
             and anchor_line <= end_line
         )
@@ -896,7 +896,7 @@ def print_retries(*, all_candidates: bool = False) -> None:
     print("|---|---|---|---|---|---|")
     for row in RETRY_FAMILIES:
         node = locate_symbol(SOURCE_ROOT / row.path, row.symbol)
-        values = [row.family, f"`src/hyprial/{row.path}:{node.lineno}` `{row.symbol}`", row.schedule, row.cap, row.budget, row.logging]
+        values = [row.family, f"`src/mobe/{row.path}:{node.lineno}` `{row.symbol}`", row.schedule, row.cap, row.budget, row.logging]
         print("| " + " | ".join(value.replace("|", "\\|") for value in values) + " |")
     print("\n### Limit-class mechanism details\n")
     print("| limit class | file:line | lexical scope | schedule | cap | budget scope | logging | starvation evidence |")
@@ -929,7 +929,7 @@ def print_kernel() -> None:
     callback_count = sum(row[5] == "yes" for row in rows)
     zero_consumers = sum(row[6] == 0 for row in rows)
     print(f"## Kernel boundary evidence\n\nSource baseline: `{source_baseline()}`. `kernel/interface.py` exports: **{len(rows)}**; callback-bearing surfaces: **{callback_count}**; exports with zero explicit upper-layer consumers: **{zero_consumers}**. Call shapes: " + ", ".join(f"{key}={counts[key]}" for key in sorted(counts)) + ".\n")
-    print("Consumer count is the number of distinct Python files in identity, daemon, biz, and shell with an explicit `from hyprial.kernel[.interface] import NAME`. `sync` describes Python call shape only; whether it blocks is UNKNOWN unless a narrower contract proves it.\n")
+    print("Consumer count is the number of distinct Python files in identity, daemon, biz, and shell with an explicit `from mobe.kernel[.interface] import NAME`. `sync` describes Python call shape only; whether it blocks is UNKNOWN unless a narrower contract proves it.\n")
     print("| export | definition | call shape | crossing signature/type | Python callback | consumers |")
     print("|---|---|---|---|---|---:|")
     for name, path, line, mode, types, callback, consumers in rows:

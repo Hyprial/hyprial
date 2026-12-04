@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellError, CellScope
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime import CellCache, CellRuntime, create_cell_cache
-from hyprial.kernel import subject_cell_id
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellError, CellScope
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.cells.runtime import CellCache, CellRuntime, create_cell_cache
+from mobe.kernel import subject_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
     ALICE,
@@ -22,7 +22,7 @@ from tests.daemon.cells.runtime.cell_runtime_support import (
 )
 
 AGENT_ID = "a." + "c" * 26
-SRC = Path(__file__).resolve().parents[4] / "src" / "hyprial"
+SRC = Path(__file__).resolve().parents[4] / "src" / "mobe"
 
 
 def _tables(path: Path) -> set[str]:

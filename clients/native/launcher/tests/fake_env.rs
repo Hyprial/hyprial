@@ -7,7 +7,7 @@
 //! macOS, std `Command` elsewhere). The fake records its environment with
 //! `/usr/bin/env` and prints a failure line so the launcher returns at once.
 
-use hyprial_shell_launcher::{app_environment, spawn, start, LaunchCommand, StopBudget};
+use mobe_shell_launcher::{app_environment, spawn, start, LaunchCommand, StopBudget};
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
@@ -30,7 +30,7 @@ fn recorded_environment(command: LaunchCommand, dump: &Path) -> Vec<(String, Str
 }
 
 fn fake(dir: &Path, dump: &Path) -> LaunchCommand {
-    let script = dir.join("fake-hyprial.sh");
+    let script = dir.join("fake-mobe.sh");
     fs::write(
         &script,
         format!(
@@ -45,8 +45,8 @@ fn fake(dir: &Path, dump: &Path) -> LaunchCommand {
 #[test]
 fn the_child_gets_the_app_home_and_never_an_inherited_state_dir() {
     std::env::set_var("HARNESS_STATE_DIR", "/inherited/state");
-    std::env::set_var("HYPRIAL_SHELL_FAKE_ENV_MARKER", "kept");
-    std::env::remove_var("HYPRIAL_HOME");
+    std::env::set_var("MOBE_SHELL_FAKE_ENV_MARKER", "kept");
+    std::env::remove_var("MOBE_HOME");
     let dir = tempdir().unwrap();
     let user_home = dir.path().join("user");
 
@@ -61,15 +61,15 @@ fn the_child_gets_the_app_home_and_never_an_inherited_state_dir() {
             .map(|(_, value)| value.clone())
     };
     assert_eq!(
-        value("HYPRIAL_HOME"),
-        Some(user_home.join(".hyprialos").display().to_string())
+        value("MOBE_HOME"),
+        Some(user_home.join(".mobe").display().to_string())
     );
     assert_eq!(value("HARNESS_STATE_DIR"), None);
-    assert_eq!(value("HYPRIAL_SHELL_FAKE_ENV_MARKER"), Some("kept".into()));
+    assert_eq!(value("MOBE_SHELL_FAKE_ENV_MARKER"), Some("kept".into()));
     assert_eq!(
         environment
             .iter()
-            .filter(|(key, _)| key == "HYPRIAL_HOME")
+            .filter(|(key, _)| key == "MOBE_HOME")
             .count(),
         1
     );
@@ -79,5 +79,5 @@ fn the_child_gets_the_app_home_and_never_an_inherited_state_dir() {
     let environment =
         recorded_environment(fake(dir.path(), &dump).with_environment(changes), &dump);
     assert!(environment.contains(&("HARNESS_STATE_DIR".into(), "/inherited/state".into())));
-    assert!(!environment.iter().any(|(key, _)| key == "HYPRIAL_HOME"));
+    assert!(!environment.iter().any(|(key, _)| key == "MOBE_HOME"));
 }

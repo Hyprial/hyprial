@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, keys
-from hyprial.identity import SecretResolver, read_user_provider_value
-from hyprial.kernel import ProcessFileLock
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.service_grants.consumer import GrantConsumer, keys
+from mobe.identity import SecretResolver, read_user_provider_value
+from mobe.kernel import ProcessFileLock
 from tests.daemon.service_grants.consumer.support import device_row
 from tests.daemon.service_grants.fixes.test_reader_hardening import _GrantDocumentFacade, envelope_shape
 

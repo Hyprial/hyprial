@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Hyprial additive agent runState",
+  "title": "mobe additive agent runState",
   "type": "object",
   "additionalProperties": false,
   "required": ["state", "baseState", "reason", "certainty", "scope", "sinceMs", "observedAtMs", "turnAgeMs", "lastActivityAtMs", "coverage", "observationHealth", "suspicions", "policyRevision", "providerBlocked", "runtimeIncarnation", "revision", "epoch", "lastKnown", "thresholds"],

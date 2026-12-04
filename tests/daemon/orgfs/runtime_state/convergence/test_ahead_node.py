@@ -35,8 +35,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.sync.frames import decode_update
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.daemon.impl.orgfs.sync.frames import decode_update
+from mobe.daemon.impl.transport import KeySpace
 
 from ..support import Peer, Peers, eventually
 from .team import TICK_SECONDS, Traffic, contents, members, settle, synced, team, tick

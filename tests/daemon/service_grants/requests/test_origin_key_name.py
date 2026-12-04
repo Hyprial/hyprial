@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.daemon.impl.service_grants import service as grant_service
-from hyprial.daemon.impl.service_grants.consumer import LEDGER_RELPATH, GrantConsumer
-from hyprial.identity import DeviceRecord, read_user_provider_value, write_device_record
-from hyprial.kernel import create_actor_host
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.daemon.impl.service_connect import ServiceManager
+from mobe.daemon.impl.service_grants import service as grant_service
+from mobe.daemon.impl.service_grants.consumer import LEDGER_RELPATH, GrantConsumer
+from mobe.identity import DeviceRecord, read_user_provider_value, write_device_record
+from mobe.kernel import create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler
 from tests.daemon.service_grants.consumer.support import device_row
 from tests.daemon.service_grants.fixes.test_reader_hardening import _GrantDocumentFacade, envelope_shape
@@ -74,7 +74,7 @@ def _seed(directory, facade, origins):
 
 def _read_rows(home, facade, manager):
     app = SimpleNamespace(
-        hyprial_home=home, owner=RECIPIENT["owner"], _service_manager=manager,
+        mobe_home=home, owner=RECIPIENT["owner"], _service_manager=manager,
         _require_orgfs_runtime=lambda: SimpleNamespace(facade=facade),
     )
     response = METHOD_REGISTRY.invoke(app, "service.grants", {}, trusted_message_origin="ipc")
@@ -169,7 +169,7 @@ def _assert_origins(observed, origins):
 
 @pytest.fixture(autouse=True)
 def _offline_runtime(monkeypatch):
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", "reference-abi")
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", "reference-abi")
     monkeypatch.setattr(grant_service, "_now_ms", lambda: 100)
 
 

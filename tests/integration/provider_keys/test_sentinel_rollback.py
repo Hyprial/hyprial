@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api, storage
-from hyprial.identity import SecretResolutionError
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.provider_keys import api, storage
+from mobe.identity import SecretResolutionError
+from mobe.kernel import ipc_errors
 from tests.daemon.provider_keys.service.conftest import HOUR, NOW
 from .flows import cli_flow, gui_flow
 from .support import CLI_SECRET, ENV, GUI_SECRET, compose, invoke, ipc_app

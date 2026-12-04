@@ -1,4 +1,4 @@
-'Behavioural tests for the pi interactive attach carrier extension.\n\nSame approach as tests/daemon/harnesses/pi/extension/test_pi_harness_bridge_extension.py: the shipped\n``pi_harness_attach.ts`` runs under plain node with a stubbed ExtensionAPI,\nagainst a fake daemon speaking the real version-1 IPC.  The difference is\nthat the attach carrier is *reactive* (poll loop, pi events), so the driver\nis a long-lived process steered over stdin: pytest watches the daemon frames\nand fires pi events (session_start, message_start, agent_end, agent_settled,\nsession_shutdown) at the exact moments a real pi runtime would.\n\nWhat is pinned here (research risk table -> tests):\n\n* register on session_start with source "pi-extension" / runtime\n  "pi_interactive"; unregister on session_shutdown;\n* pending-list polling is observation-only; `message.pending.batch` is the\n  sole consuming read at the injection boundary;\n* injection is ALWAYS sendUserMessage(..., {deliverAs: "followUp"}) and the\n  extension never consults ctx.isIdle() (the stub throws if it does) — the\n  idle/streaming race is designed out, not checked away;\n* completion is reply/ack only: an accepted injection never counts as\n  delivery, and the `input` event pseudo-positive is not used as proof\n  (consumption is proven by the exact injected text entering a run);\n* SESSION_SUPERSEDED -> quiet (never re-register); STALE_SESSION ->\n  re-register; daemon down -> backoff and recovery without crashing;\n* MESSAGE_REPLY_UNAVAILABLE (the model replied via harness_reply itself) is\n  benign, never a retry storm.\n\nSkipped when node or a pi installation (for its bundled typebox) is absent.\n'
+'Behavioural tests for the pi interactive attach carrier extension.\n\nSame approach as tests/daemon/harnesses/pi/extension/test_pi_mobe_extension.py: the shipped\n``pi_harness_attach.ts`` runs under plain node with a stubbed ExtensionAPI,\nagainst a fake daemon speaking the real version-1 IPC.  The difference is\nthat the attach carrier is *reactive* (poll loop, pi events), so the driver\nis a long-lived process steered over stdin: pytest watches the daemon frames\nand fires pi events (session_start, message_start, agent_end, agent_settled,\nsession_shutdown) at the exact moments a real pi runtime would.\n\nWhat is pinned here (research risk table -> tests):\n\n* register on session_start with source "pi-extension" / runtime\n  "pi_interactive"; unregister on session_shutdown;\n* pending-list polling is observation-only; `message.pending.batch` is the\n  sole consuming read at the injection boundary;\n* injection is ALWAYS sendUserMessage(..., {deliverAs: "followUp"}) and the\n  extension never consults ctx.isIdle() (the stub throws if it does) — the\n  idle/streaming race is designed out, not checked away;\n* completion is reply/ack only: an accepted injection never counts as\n  delivery, and the `input` event pseudo-positive is not used as proof\n  (consumption is proven by the exact injected text entering a run);\n* SESSION_SUPERSEDED -> quiet (never re-register); STALE_SESSION ->\n  re-register; daemon down -> backoff and recovery without crashing;\n* MESSAGE_REPLY_UNAVAILABLE (the model replied via harness_reply itself) is\n  benign, never a retry storm.\n\nSkipped when node or a pi installation (for its bundled typebox) is absent.\n'
 
 import threading
 import time
@@ -48,7 +48,7 @@ def test_registers_on_session_start_with_pi_carrier_identity(carrier: Carrier) -
 
 
 def test_resume_registration_uses_the_dedicated_guarded_method(tmp_path: Path) -> None:
-    rig = Carrier(tmp_path, extra_env={"HYPRIAL_RESUME_GUARDED": "1"})
+    rig = Carrier(tmp_path, extra_env={"MOBE_RESUME_GUARDED": "1"})
     try:
         answer = rig.command({"cmd": "start"})
         assert answer["ready"] is True
@@ -65,7 +65,7 @@ def test_unconfirmed_guarded_registration_is_retried_and_never_lists(
 ) -> None:
     # A daemon that answers register_guarded without confirming its
     # live-incumbent check must not count as registered.
-    rig = Carrier(tmp_path, extra_env={"HYPRIAL_RESUME_GUARDED": "1"})
+    rig = Carrier(tmp_path, extra_env={"MOBE_RESUME_GUARDED": "1"})
     rig.daemon.confirm_guard = False
     try:
         answer = rig.command({"cmd": "start"})

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.application as application_module
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.daemon.impl.application as application_module
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def test_agent_worker_callback_has_snapshot_state_before_domains_return(
@@ -58,7 +58,7 @@ def test_agent_worker_callback_has_snapshot_state_before_domains_return(
     home.mkdir()
     app = application_module.DaemonApplication(
         state_dir=home / "state", socket_path=home / "state" / "daemon.sock",
-        node_id="isolated", owner="probe", hyprial_home=home,
+        node_id="isolated", owner="probe", mobe_home=home,
         zenoh_listen=(), zenoh_connect=(),
     **_deep_module_daemon_dependencies())
     try:

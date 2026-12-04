@@ -27,10 +27,10 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_node, create_graph
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
 
 USER = "user:allen"
 BUDGET_MS = 3.8

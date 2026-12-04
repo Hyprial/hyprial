@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from hyprial.identity import TailnetCredentialError
+from mobe.identity import TailnetCredentialError
 
 from .support import LocalContext, body, call, inventory
 

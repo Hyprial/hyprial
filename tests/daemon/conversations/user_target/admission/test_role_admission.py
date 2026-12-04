@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.acceptance.acceptance_support import session
 from tests.daemon.conversations.bypass.bypass_support import boot, queue_rows
 from tests.support.golden.app import BETA, OWNER_USER, golden_daemon as golden_daemon

@@ -31,7 +31,7 @@ It does not mean using the master private key as a transport client key.
 
 ## 2. Persisted membership schema and configuration
 
-The sidecar exclusively owns `<HYPRIAL_HOME>/tailnet/membership.json`.
+The sidecar exclusively owns `<MOBE_HOME>/tailnet/membership.json`.
 Use an exclusive process lock, atomic replacement, and durable writes before success replies.
 The containing directory is owner-only (0700). Files and backups are 0600.
 Reject corrupt or unsupported stores. Never reset them or import again automatically.
@@ -367,7 +367,7 @@ A protocol timeout does not prove the mutation failed. Retry using its operation
 ## 9. Deletion and lifecycle inventory
 
 Line numbers below refer to base `80a5baafa`, except rows explicitly marked `9dd`.
-`D` = `src/hyprial/daemon/impl`, `G` = `sidecar/hyprial-tailcat/internal`.
+`D` = `src/mobe/daemon/impl`, `G` = `sidecar/mobe-tailcat/internal`.
 These are mandatory semantic changes, not permission to delete unrelated validation.
 
 | Location | Required change |
@@ -390,7 +390,7 @@ These are mandatory semantic changes, not permission to delete unrelated validat
 | `D/forwarding_config.py:113–130,146–160` | Replace TCP matching-listener prerequisite with private Unix configuration |
 | `D/org/network/casdoor/sync.py:511–522`; `D/org/network/casdoor/membership.py:200–216` | Route managed removal through durable confirmed revoke phases |
 | `D/orgfs/webserver/ipc.py:192` | Resolve derived identity from sidecar projection |
-| `src/hyprial/identity/impl/org_directory/models.py:99–108,216` (9dd) | Do not merge global compat-read for admission, use a one-time migration parser |
+| `src/mobe/identity/impl/org_directory/models.py:99–108,216` (9dd) | Do not merge global compat-read for admission, use a one-time migration parser |
 | `D/org/network/directory.py:312–329`; `D/org/network/access/snapshot.py:216–223` (9dd) | Remove misleading republish-to-recover-admission warnings |
 | `D/upgrade/steps/directory_record.py:1–25`; `D/application/netendpoints/forwarding.py:431–444` (9dd) | Do not merge forced republish recovery, replace with explicit one-time migration |
 | `D/org/network/service.py:587–608`; `D/org/network/ipc.py:451–467` (9dd) | Keep per-org publish containment and structured error reporting |

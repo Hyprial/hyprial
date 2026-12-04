@@ -30,7 +30,7 @@ import traceback
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "contract" / "e2e"))
 
-from _daemon_runner import IsolatedDaemon, free_tcp_endpoint, hyprial_executable  # noqa: E402
+from _daemon_runner import IsolatedDaemon, free_tcp_endpoint, mobe_executable  # noqa: E402
 
 HELPERS = runpy.run_path(
     str(ROOT / "contract" / "e2e" / "run-tailcat-org-invite-join.py")
@@ -146,7 +146,7 @@ def prepend_rejected_regions(
     daemon: IsolatedDaemon, space_id: str, fixture: Path
 ) -> None:
     """Create the synthetic authority pin through fenced offline maintenance."""
-    from hyprial.daemon.impl.forwarding.membership.maintenance import TailnetMaintenance
+    from mobe.daemon.impl.forwarding.membership.maintenance import TailnetMaintenance
 
     daemon.stop()
     daemon.wait_stopped()
@@ -187,7 +187,7 @@ def run(binary: Path, relay_binary: Path, fixture: Path) -> dict:
                 for node, owner in (("a", "alice"), ("b", "bob")):
                     listen = free_tcp_endpoint()
                     daemon = IsolatedDaemon(
-                        hyprial_executable(),
+                        mobe_executable(),
                         root / node,
                         node,
                         listen=listen,

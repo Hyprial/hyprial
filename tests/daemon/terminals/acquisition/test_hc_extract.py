@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.terminals.acquisition.extract import extract_hc_archive
-from hyprial.daemon.impl.terminals.acquisition.extract import installed_hc_executable
-from hyprial.daemon.impl.terminals.acquisition.extract import remove_hc_version_dir
+from mobe.daemon.impl.terminals.acquisition.extract import extract_hc_archive
+from mobe.daemon.impl.terminals.acquisition.extract import installed_hc_executable
+from mobe.daemon.impl.terminals.acquisition.extract import remove_hc_version_dir
 
 
 def tar_archive(path: Path, members: list[tuple[str, bytes, int, str | None]]) -> None:
@@ -131,7 +131,7 @@ def test_remove_version_unregisters_macos_bundle(tmp_path: Path, monkeypatch: py
     bundle.mkdir(parents=True)
     called: list[Path] = []
     monkeypatch.setattr(
-        "hyprial.daemon.impl.terminals.acquisition.extract.unregister_macos_app_bundle",
+        "mobe.daemon.impl.terminals.acquisition.extract.unregister_macos_app_bundle",
         lambda path: called.append(path) or True,
     )
     assert remove_hc_version_dir("0.1.22", tmp_path, "macos-aarch64")

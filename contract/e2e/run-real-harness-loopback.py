@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PR gate: real Pi, Codex, and Claude processes complete local model turns.
 
-Only the provider endpoint is synthetic.  Each scenario uses the real hyprial
+Only the provider endpoint is synthetic.  Each scenario uses the real mobe
 CLI, an isolated daemon, and an installed harness binary.  Both supported Pi
 and Codex launch modes are exercised because their headless and interactive
 start paths have different launch/environment implementations.
@@ -40,7 +40,7 @@ from typing import Any
 # Scenario discovery loads this file by path, not through the script CLI.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable
+from _daemon_runner import IsolatedDaemon, mobe_executable
 from _deepseek import local_provider_environment
 from _fake_provider import FakeProvider
 
@@ -365,8 +365,8 @@ def _prewarm_claude_sdk(daemon: IsolatedDaemon, name: str) -> float:
     from the product's own builders, never a copied layout.
     """
 
-    from hyprial.daemon.impl.harnesses.agent_sdk import sdk_worker_command
-    from hyprial.identity.impl.agents.runtime.context import derive_runtime_roots
+    from mobe.daemon.impl.harnesses.agent_sdk import sdk_worker_command
+    from mobe.identity.impl.agents.runtime.context import derive_runtime_roots
 
     agent_home = Path(daemon.root) / "home" / "agents" / name
     if not agent_home.is_dir():
@@ -490,7 +490,7 @@ def _run_scenario(
             _wait_until(interactive.assert_running, f"{scenario.key} CLI to remain live")
             # Both TUIs create their durable session on the first local turn.
             # Prime that lifecycle before sending the turn under test through
-            # hyprial; only the later request carrying "hello" is asserted.
+            # mobe; only the later request carrying "hello" is asserted.
             time.sleep(2)
             interactive.send_line("initialize")
             _wait_interactive_ready(daemon, actor, scenario.harness)
@@ -576,7 +576,7 @@ def _run_scenario(
 
 def main() -> int:
     _require_harnesses()
-    executable = hyprial_executable()
+    executable = mobe_executable()
     with (
         tempfile.TemporaryDirectory(prefix="hr-", dir="/tmp") as root_text,
         FakeProvider(reply=_REPLY, reply_to_harness_requests=True) as provider,

@@ -8,22 +8,22 @@ import sys
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-from hyprial.kernel import DaemonLaunchResult
-from hyprial.daemon.impl.configuration.identity import write_settings_owner
-from hyprial.identity.impl.identity_transaction import (
+from mobe.kernel import DaemonLaunchResult
+from mobe.daemon.impl.configuration.identity import write_settings_owner
+from mobe.identity.impl.identity_transaction import (
     EXPECTED_IDENTITY_GENERATION_ENV,
     IdentityTransactionBusy,
     IdentityTransactionLock,
 )
-from hyprial.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
+from mobe.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
 
 from .support import (
     NEW,
     _environment,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_identity_transaction_is_one_os_lock_and_never_handed_over(
@@ -35,16 +35,16 @@ def test_identity_transaction_is_one_os_lock_and_never_handed_over(
     home.mkdir()
     child = (
         "from pathlib import Path; import os, sys; "
-        "from hyprial.identity.impl.identity_transaction import "
+        "from mobe.identity.impl.identity_transaction import "
         "IdentityTransactionBusy, IdentityTransactionLock\n"
         "try:\n"
-        "    IdentityTransactionLock.acquire(Path(os.environ['HYPRIAL_HOME']), timeout=0).close()\n"
+        "    IdentityTransactionLock.acquire(Path(os.environ['MOBE_HOME']), timeout=0).close()\n"
         "except IdentityTransactionBusy:\n"
         "    print('busy', flush=True)\n"
         "else:\n"
         "    print('acquired', flush=True)\n"
     )
-    environment = {**os.environ, "HYPRIAL_HOME": str(home)}
+    environment = {**os.environ, "MOBE_HOME": str(home)}
 
     def other_process() -> str:
         probe = subprocess.run(
@@ -90,7 +90,7 @@ def test_direct_daemon_run_holds_identity_lock_until_runtime_ready(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     home, state = _environment(tmp_path, monkeypatch)
-    write_settings_owner(NEW, environ={"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+    write_settings_owner(NEW, environ={"MOBE_HOME": str(home)}, mobe_home=home)
     observations: list[str] = []
 
     class Runtime:
@@ -109,7 +109,7 @@ def test_direct_daemon_run_holds_identity_lock_until_runtime_ready(
             identity_transaction_stream.close()
             ownership_stream.close()
 
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl.application import DaemonApplication
 
     monkeypatch.setattr(
         DaemonApplication,
@@ -120,10 +120,10 @@ def test_direct_daemon_run_holds_identity_lock_until_runtime_ready(
         _cli_root_app,
         ["daemon", "run", "--json"],
         env={
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_OWNER": "",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_OWNER": "",
         },
     )
     assert result.exit_code == 0, result.output
@@ -146,7 +146,7 @@ def _daemon_run_with_generation(
 ):
     """``daemon run`` launched with an expectation against ``on_disk``."""
 
-    write_settings_owner(NEW, environ={"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+    write_settings_owner(NEW, environ={"MOBE_HOME": str(home)}, mobe_home=home)
     secrets = home / "secrets"
     secrets.mkdir(exist_ok=True)
     (secrets / "login.json").write_text(
@@ -176,7 +176,7 @@ def _daemon_run_with_generation(
             identity_transaction_stream.close()
             ownership_stream.close()
 
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl.application import DaemonApplication
 
     def construct(_cls, **_kwargs):
         observations.append("constructed")
@@ -187,10 +187,10 @@ def _daemon_run_with_generation(
         _cli_root_app,
         ["daemon", "run", "--json"],
         env={
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_OWNER": "",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_OWNER": "",
             EXPECTED_IDENTITY_GENERATION_ENV: expected,
             **(extra_env or {}),
         },
@@ -227,7 +227,7 @@ def test_supervised_daemon_ignores_a_leaked_expectation(
         monkeypatch,
         on_disk=2,
         expected="1",
-        extra_env={"HYPRIAL_SERVICE_MANAGED": "1"},
+        extra_env={"MOBE_SERVICE_MANAGED": "1"},
     )
     assert result.exit_code == 0, result.output
     assert observations == ["constructed", None]

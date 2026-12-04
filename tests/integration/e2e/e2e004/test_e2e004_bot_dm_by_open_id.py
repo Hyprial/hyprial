@@ -2,7 +2,7 @@
 
 The controlled runner finds the developer's DM with the test bot by
 `p2p_target_id == bot open_id` -- never by the bot's arbitrary display name
-("Harness Bridge feishu-e2e" is never a prefix of the App name, so the old
+("mobe feishu-e2e" is never a prefix of the App name, so the old
 title predicate permanently found 0).  And because lark-cli carries App
 identity in named profiles, every lark_cli call must prepend the profile
 whose appId is the approved E2E App, resolved from `lark-cli profile list`
@@ -34,7 +34,7 @@ RUN_004 = SCENARIOS / "run-feishu-roundtrip.py"
 RUN_013 = SCENARIOS / "run-all-harness-lifecycle.py"
 
 TEST_APP_ID = "cli_aaf9ea19d4b8dbe4"
-TEST_APP_NAME = "allenwoods-hyprial-e2e"
+TEST_APP_NAME = "allenwoods-mobe-e2e"
 # The local default profile is a different (production-side) App.
 DEFAULT_PROFILE = {
     "name": "cli_aae3d3fb47799cfd",
@@ -44,7 +44,7 @@ DEFAULT_PROFILE = {
     "user": "stub-user",
     "tokenStatus": "valid",
 }
-E2E_PROFILE_NAME = "hyprial-e2e-stub-profile"
+E2E_PROFILE_NAME = "mobe-e2e-stub-profile"
 E2E_PROFILE = {
     "name": E2E_PROFILE_NAME,
     "appId": TEST_APP_ID,
@@ -100,9 +100,9 @@ def runner(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):  # 
     path, app_id_attr, _error_kind = request.param
     module = load_runner(path, f"bot_dm_by_open_id_{request.param_index}")
     # Env-injected credential: the runners' existing controlled path, so the
-    # resolver never reads production ~/.hyprial files during the test.
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_ID", TEST_APP_ID)
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_SECRET", "stub-secret")
+    # resolver never reads production ~/.mobe files during the test.
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_ID", TEST_APP_ID)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_SECRET", "stub-secret")
     monkeypatch.setattr(module, "_bot_open_id", lambda *_args: BOT_OPEN_ID)
     return module
 
@@ -119,9 +119,9 @@ def blocked_error(module):  # type: ignore[no-untyped-def]
 def test_resolver_matches_p2p_target_id_not_title(runner) -> None:  # type: ignore[no-untyped-def]
     chats = [
         # The bot's real display name -- never a prefix of the App name.
-        p2p_chat("oc_dm_with_bot", "Harness Bridge feishu-e2e", BOT_OPEN_ID),
+        p2p_chat("oc_dm_with_bot", "mobe feishu-e2e", BOT_OPEN_ID),
         # A decoy whose title the old predicate would have matched.
-        p2p_chat("oc_decoy_by_title", "allenwoods-hyprial", "ou_11111111111111111111111111111111"),
+        p2p_chat("oc_decoy_by_title", "allenwoods-mobe", "ou_11111111111111111111111111111111"),
         p2p_chat("oc_unrelated", "某同事", "ou_22222222222222222222222222222222"),
     ]
     runner.lark_cli = lambda *arguments, **_kwargs: chat_page(chats)  # type: ignore[assignment]
@@ -136,7 +136,7 @@ def test_resolver_without_matching_target_keeps_found_zero_refusal(
     runner,
 ) -> None:  # type: ignore[no-untyped-def]
     chats = [
-        p2p_chat("oc_decoy_by_title", "allenwoods-hyprial", "ou_11111111111111111111111111111111"),
+        p2p_chat("oc_decoy_by_title", "allenwoods-mobe", "ou_11111111111111111111111111111111"),
         p2p_chat("oc_named_like_app", TEST_APP_NAME, "ou_22222222222222222222222222222222"),
     ]
     runner.lark_cli = lambda *arguments, **_kwargs: chat_page(chats)  # type: ignore[assignment]
@@ -151,7 +151,7 @@ def test_resolver_without_matching_target_keeps_found_zero_refusal(
 def test_chat_list_argv_pins_the_e2e_app_profile(
     runner, monkeypatch: pytest.MonkeyPatch
 ) -> None:  # type: ignore[no-untyped-def]
-    chats = [p2p_chat("oc_dm_with_bot", "Harness Bridge feishu-e2e", BOT_OPEN_ID)]
+    chats = [p2p_chat("oc_dm_with_bot", "mobe feishu-e2e", BOT_OPEN_ID)]
     seen_argv: list[list[str]] = []
 
     def fake_run(argv: list[str], **_kwargs: Any) -> subprocess.CompletedProcess:

@@ -3,15 +3,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.cells.reconcile.effects import (
+from mobe.daemon.impl.cells.reconcile.effects import (
     LocalMemberLaunchFacts,
     resolve_member_desired_spec,
 )
-from hyprial.daemon.impl.cells.reconcile.policy import policy_digest
-from hyprial.daemon.impl.cells.structure import StructureMember
-from hyprial.daemon.impl.composition.cells.member_rows.rows import live_member_digest
-from hyprial.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
-from hyprial.kernel import DesiredStateError, HarnessLaunchSpec
+from mobe.daemon.impl.cells.reconcile.policy import policy_digest
+from mobe.daemon.impl.cells.structure import StructureMember
+from mobe.daemon.impl.composition.cells.member_rows.rows import live_member_digest
+from mobe.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
+from mobe.kernel import DesiredStateError, HarnessLaunchSpec
 
 
 @pytest.mark.parametrize("status", ["running", "failed", "stopped"])

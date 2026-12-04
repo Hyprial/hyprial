@@ -2,12 +2,12 @@
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell import daemon_request, daemon_request_once
+from mobe.kernel import DaemonRequestError
+from mobe.shell import daemon_request, daemon_request_once
 
 
 def test_public_ports_select_restore_aware_or_single_attempt_client(monkeypatch):
-    import hyprial.kernel as kernel
+    import mobe.kernel as kernel
 
     seen = []
     monkeypatch.setattr(kernel, "daemon_request", lambda method, params, **kw: seen.append(("normal", method, params)) or {"ok": True})
@@ -22,7 +22,7 @@ def test_public_ports_select_restore_aware_or_single_attempt_client(monkeypatch)
 
 
 def test_single_attempt_keeps_unknown_result_data(monkeypatch):
-    import hyprial.kernel as kernel
+    import mobe.kernel as kernel
 
     detail = {"commandAdmission": "accepted", "outcomeKnown": False}
 

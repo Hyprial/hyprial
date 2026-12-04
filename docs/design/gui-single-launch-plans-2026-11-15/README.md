@@ -29,12 +29,12 @@ F0 #2802、F0b #2809、F5 #2814、feature areas #2820、F6 #2825；2a #2826；1e
 4b-H #2892、4b-G #2891、4b-S2 #2905、5 #2895（4b-C 随 #2895）、6a #2871、6b #2840、6c #2889、1e-4 #2868；
 daemon 先行 Z-1 #2850、Z-2 #2858、Z-3 #2861、Z-8a 至 Z-8c #2830、DL-1 #2845、Z-6a #2916、Z-6pre #2927、
 Z-4 #2925、Z-4b #2944、Z-6b #2933、Z-6c #2946、Z-5 #2958 与 #2967、Z-7 #2963、#2976、#2977；#2833 已合入。
-#2822（session host 并入 `request_http`）的步骤 1–4 已合入（#2985、#2995、#2996）；`hyprial gui` 的帮助文字待 owner 决定。
+#2822（session host 并入 `request_http`）的步骤 1–4 已合入（#2985、#2995、#2996）；`mobe gui` 的帮助文字待 owner 决定。
 Z-9（文档收尾）是 `docs/z9-single-launch-wrap-up` 这一个 PR。
 
 | 文件 | 覆盖的 PR | 状态（2026-11-15） | 尚待完成 | 对应 prototype 目录 |
 |---|---|---|---|---|
-| `host-2-3.md` | 2a、2b、2c、3（Python session host） | 2a 已合入 #2826；2b 在 review，未合入；2c、3 未开始 | 2b 按 `2b-verification.md` 的必改项修正后合入；2c 接通真实 backend；3 令源码 `hyprial gui` 改用 Python host 并删除 Node host | `host-2-3-prototype/` |
+| `host-2-3.md` | 2a、2b、2c、3（Python session host） | 2a 已合入 #2826；2b 在 review，未合入；2c、3 未开始 | 2b 按 `2b-verification.md` 的必改项修正后合入；2c 接通真实 backend；3 令源码 `mobe gui` 改用 Python host 并删除 Node host | `host-2-3-prototype/` |
 | `dev-4b-5.md` | 4b（`--with-dev-tools`）、5（`--live-source`） | 2026-11-16 更新：host 一侧已合入（PR 3、6a），`--live-source` 拓扑已决定并由 PR 3 实现（计划步骤 5-0、5-1 已完成）；4b-G 已实现于分支 `feat/gui-dev-tools-chunk`，已用普通 merge 同步到 `dev` @ `f20e37ca8`，未合入，mock 来源门有一项失败待修；4b-H、4b-C、4b-S2 与 5 的其余步骤未开始 | 按 `dev-tools-handoff.md` 的五个工作包完成；其中的 owner 待决问题 Q-1 至 Q-7 | `dev-4b-5-prototype/` |
 | `dev-tools-handoff.md` | 4b-H、4b-G、4b-C、4b-S2、5（交接给外部开发者） | 2026-11-16 写成；对照 `dev` @ `f20e37ca8` 逐步复核了 `dev-4b-5.md`，列出工作包、安全要求、验收清单与待决问题 | 五个工作包全部；合入顺序 H → G → C → 5，S2 在 C 之后且需 GUI 线签字 | `dev-4b-5-prototype/` |
 | `shell-6.md` | 6-pre、6a、6b、6c（原生壳） | 6-pre 已合入 #2832；6a、6b、6c 未开始 | 6a-0 先做测量（无代码）；6a 至 6c 全部；文末含 owner 决定 | 无 |
@@ -67,9 +67,9 @@ Z-9（文档收尾）是 `docs/z9-single-launch-wrap-up` 这一个 PR。
 - **Windows**：暂不在范围内。已有的 Windows 检查（如 `scripts/ci/check_windows_portability.py` 与 PR 模板中的对应项）
   保留、不删除，且须保持绿；Windows 独有的问题只记录、暂不处理，不新增 Windows 代码或测试。
 - **打包目标**：macOS arm64 与 Linux x64。
-- **应用标识**：bundle id `com.hyprial.hyprialos`，显示名 “HyprialOS”；使用 Developer ID 签名，
+- **应用标识**：bundle id `com.hyprial.mobe`，显示名 “mobe”；使用 Developer ID 签名，
   凭据作为 runner secrets，由 owner 配置，仓库中只按名称引用。
-- **应用 home**：应用使用自己的 `HYPRIAL_HOME`，与 `~/.hyprial` 分开（daemon 要求包版本精确一致，且每个 home 只有一个锁持有者）。
+- **应用 home**：应用使用自己的 `MOBE_HOME`，与 `~/.mobe` 分开（daemon 要求包版本精确一致，且每个 home 只有一个锁持有者）。
 - **合入方式**：以本地测试结果代替 CI 队列合入，证据写在 PR 正文。
 - **1e-4**：删除两个浏览器脚本 `org-lifecycle` 与 `org-rework`；它们覆盖的八类场景保留为 fixture 替换（Stage F）的验收清单。
 - **14 组 CLI 到 daemon request 的集成**：由独立开发者实施，每组一个 PR，GUI owner 负责 review 与合入。

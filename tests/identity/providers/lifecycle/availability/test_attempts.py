@@ -7,12 +7,12 @@ import json
 import os
 from pathlib import Path
 import pytest
-from hyprial.daemon import AttemptIdentity, unavailable_notice
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl import DaemonEventBridge
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent
+from mobe.daemon import AttemptIdentity, unavailable_notice
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl import DaemonEventBridge
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent
 
 from .support import (
     FakeHarnessFarm,
@@ -551,7 +551,7 @@ def test_pc2_owed_notice_survives_a_restart_and_replays_idempotently(
     replaced one silence with another (the review's one blocking item).
     """
 
-    from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+    from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
 
     state_dir = tmp_path / "state"
     state_dir.mkdir(parents=True, exist_ok=True)
@@ -755,7 +755,7 @@ def test_t1_steer_failure_raises_the_notice_and_is_recorded(
 
 
 def test_t1_budget_is_configurable_with_one_env_override(monkeypatch) -> None:
-    from hyprial.daemon.impl.correlation.availability_loud import (
+    from mobe.daemon.impl.correlation.availability_loud import (
         T1_BUDGET_ENV,
         no_progress_budget_seconds,
     )

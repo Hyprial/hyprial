@@ -13,10 +13,10 @@ from uuid import uuid4
 
 from cryptography.hazmat.primitives import serialization
 
-from hyprial.identity import (
+from mobe.identity import (
     TailnetAuthorityPin, TailnetCredentials, TailnetMember, TailnetMembership, write_device_record,
 )
-from hyprial.kernel import secure_private_directory
+from mobe.kernel import secure_private_directory
 from tests.identity.devices.binding import support as b
 
 
@@ -68,7 +68,7 @@ class Context:
 
     def descriptor(self, target):
         p = target.authority
-        return {"version": "hyprial.tailnet.credential-authority.v1", "tailnetId": p.tailnet_id,
+        return {"version": "mobe.tailnet.credential-authority.v1", "tailnetId": p.tailnet_id,
                 "authority": {"owner": p.owner, "deviceId": p.device_id, "masterPublic": p.master_public,
                               "serverPublic": p.server_public, "address": p.address, "controlPort": p.control_port},
                 "origin": "https://test.credential.invalid:" + str(target.remote_port),
@@ -148,7 +148,7 @@ def prepare(context, identifier=None, tailnet_id="tailnet-A"):
 
 def child(code, *args, timeout=30):
     environment = dict(os.environ)
-    environment["HYPRIAL_NETWORK_ISOLATED"] = "1"
+    environment["MOBE_NETWORK_ISOLATED"] = "1"
     return subprocess.run(["uv", "run", "--no-sync", "python", "-c", code, *map(str, args)],
                           env=environment, capture_output=True, text=True, timeout=timeout)
 

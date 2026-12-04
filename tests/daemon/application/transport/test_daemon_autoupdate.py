@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -16,18 +16,18 @@ from pathlib import Path
 from typing import Any
 
 
-from hyprial.daemon.impl.autoupdate import (
+from mobe.daemon.impl.autoupdate import (
     AUTOUPDATE_CHILD_ENV,
     InProcessAutoUpdateScheduler,
     next_scheduled_run,
 )
-from hyprial.daemon.impl.autoupdate.actor import AutoUpdateAuthority
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.runtime import ReconcileSummary
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.autoupdate.actor import AutoUpdateAuthority
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.runtime import ReconcileSummary
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 
 
@@ -81,7 +81,7 @@ def test_scheduler_runs_off_thread_and_preserves_daemon_path(
         # Scheduling mechanics only: explicit autoUpgrade opt-in so the
         # default-off guard (spec r1) cannot silently skip the run under
         # test.
-        hyprial_home=_home_with_auto_upgrade(tmp_path),
+        mobe_home=_home_with_auto_upgrade(tmp_path),
     )
     scheduler.start()
     try:
@@ -94,7 +94,7 @@ def test_scheduler_runs_off_thread_and_preserves_daemon_path(
     finally:
         scheduler.stop()
 
-    assert observation["thread"] == "hyprial-autoupdate"
+    assert observation["thread"] == "mobe-autoupdate"
     env = observation["kwargs"]["env"]
     assert env["PATH"] == inherited_path
     assert env[AUTOUPDATE_CHILD_ENV] == "1"
@@ -116,7 +116,7 @@ def test_scheduler_fires_after_sleep_crosses_calendar_point(tmp_path: Path) -> N
         runner=runner,
         now=lambda: clock[0],
         calendar_recheck_seconds=0.01,
-        hyprial_home=_home_with_auto_upgrade(tmp_path),
+        mobe_home=_home_with_auto_upgrade(tmp_path),
     )
     scheduler.start()
     try:
@@ -184,14 +184,14 @@ def test_never_finishing_update_does_not_block_accept() -> None:
         release.wait()
         return subprocess.CompletedProcess(command, 0, "{}", "")
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-au-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-au-", dir=mobe_test_tmp_root()))
     state = root / "state"
     state.mkdir()
     app = DaemonApplication(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="autoupdate-accept-test",
-        hyprial_home=root / "home",
+        mobe_home=root / "home",
         **_app_injections(),
     )
     app._inbox = InboxService(state / "inbox.sqlite3", MemoryDeliveryTransport())
@@ -201,7 +201,7 @@ def test_never_finishing_update_does_not_block_accept() -> None:
     scheduler = AutoUpdateAuthority(
         state_dir=state,
         runner=hung_runner,
-        hyprial_home=_home_with_auto_upgrade(root),
+        mobe_home=_home_with_auto_upgrade(root),
         actor_host=app._agent_session_domains.actor_hosts.host_for("autoupdate"),
         scheduler=app._maintenance_scheduler,
     )

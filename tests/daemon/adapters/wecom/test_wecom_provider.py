@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters import wecom as wecom_provider
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters import wecom as wecom_provider
+from mobe.daemon.impl.adapters.contracts import (
     AdapterInstanceRef,
     AudienceSnapshot,
     AuthorizedChatTarget,
@@ -23,7 +23,7 @@ from hyprial.daemon.impl.adapters.contracts import (
     VerifiedCallbackRequest,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.wecom import (
+from mobe.daemon.impl.adapters.wecom import (
     WeComApplicationCredentials,
     WeComApplicationRuntime,
     WeComBotCredentials,

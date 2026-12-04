@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.kernel import subject_cell_id
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.kernel import subject_cell_id
 from tests.support.identity.cell_runtime import RegistryCellRuntime, owner_authority
 
 
@@ -49,7 +49,7 @@ def user_agent_cell(
 ) -> Cell:
     """The user agent cell of *app* with adapter members ``ref -> adapter datum``."""
 
-    from hyprial.daemon.impl.user_agent import USER_AGENT_NAME
+    from mobe.daemon.impl.user_agent import USER_AGENT_NAME
 
     agent = app.agents.get(USER_AGENT_NAME)
     assert agent is not None
@@ -112,7 +112,7 @@ def install_cell(app: Any, cell: Cell) -> DocumentCellRuntime:
 def edit_gateway(app: Any, **fields: Any) -> None:
     """Change the golden gateway's entry in ``channels.json`` (``None`` removes a key)."""
 
-    path = app.hyprial_home / "channels.json"
+    path = app.mobe_home / "channels.json"
     config = json.loads(path.read_text(encoding="utf-8"))
     [gateway] = config["gateways"]
     for key, value in fields.items():

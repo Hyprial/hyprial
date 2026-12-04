@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.membership.invites import InviteService
-from hyprial.daemon.impl.org.membership.invites.journal import AcceptJournal
-from hyprial.daemon.impl.org.membership.invites.recovery import run_bootstrap
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity import decode_invite, default_role_grants_document, invite_identifier
+from mobe.daemon.impl.org.membership.invites import InviteService
+from mobe.daemon.impl.org.membership.invites.journal import AcceptJournal
+from mobe.daemon.impl.org.membership.invites.recovery import run_bootstrap
+from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.identity import decode_invite, default_role_grants_document, invite_identifier
 
 from .test_selection import _invite
 
@@ -128,9 +128,9 @@ def test_failure_keeps_pending_and_fresh_service_resumes(tmp_path, phase):
 
 
 def test_accept_draws_on_the_shared_join_budget_like_org_join(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.org.membership.invites import recovery
-    from hyprial.daemon.impl.org.network.service import OrgNetworkError
-    from hyprial.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.daemon.impl.org.membership.invites import recovery
+    from mobe.daemon.impl.org.network.service import OrgNetworkError
+    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
 
     payload, invite = _invite()
     link = decode_invite(invite["link"])
@@ -245,10 +245,10 @@ def test_crash_after_each_checkpoint_resumes(tmp_path, monkeypatch, phase):
 def test_fresh_ipc_services_share_one_flight_and_exact_outcome(tmp_path, monkeypatch, failure):
     from concurrent.futures import ThreadPoolExecutor, Future
     from threading import Event
-    from hyprial.daemon.impl.org.membership.invites import flight
-    from hyprial.daemon.impl.org.network import ipc
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-    from hyprial.kernel import DaemonRequestError
+    from mobe.daemon.impl.org.membership.invites import flight
+    from mobe.daemon.impl.org.network import ipc
+    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.kernel import DaemonRequestError
 
     _payload, invite = _invite()
     fs, calls = Fs(decode_invite(invite["link"])), Counter()
@@ -306,7 +306,7 @@ def test_fresh_ipc_services_share_one_flight_and_exact_outcome(tmp_path, monkeyp
 @pytest.mark.parametrize("reverse", [False, True])
 def test_duplicate_space_cannot_hide_an_unfinished_invite(tmp_path, reverse):
     from dataclasses import replace
-    from hyprial.identity import encode_invite
+    from mobe.identity import encode_invite
 
     payload, invite = _invite()
     link = decode_invite(invite["link"])
@@ -314,7 +314,7 @@ def test_duplicate_space_cannot_hide_an_unfinished_invite(tmp_path, reverse):
     service = InviteService(orgs=network(tmp_path, fs, calls, fail_step="connect-members"))
     with pytest.raises(OrgFsError):
         service.accept(invite_id=invite["id"], link=invite["link"])
-    other = encode_invite(replace(link, token="x" * 32)).removeprefix("hyprial-invite:v2:")
+    other = encode_invite(replace(link, token="x" * 32)).removeprefix("mobe-invite:v2:")
     rows = [{"payload": payload}, {"payload": other}]
     result = service.list(list(reversed(rows)) if reverse else rows)
     assert result["settled"] == 0

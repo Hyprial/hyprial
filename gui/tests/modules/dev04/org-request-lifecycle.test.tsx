@@ -107,14 +107,14 @@ const LIST_AFTER_CREATE = {
 };
 
 const INVITE_RESULT = {
-  org: 'group-hyprial-dev',
+  org: 'group-mobe-dev',
   spaceId: 'space-team',
   aclSpaceId: 'space-team-acl',
   user: 'user:bob@example',
   link: 'https://hyprial.ai/join#v2.example-only',
-  deepLink: 'hyprial://join#v2.example-only',
-  command: "hyprial org join 'https://hyprial.ai/join#v2.example-only'",
-  invite: 'hyprial-invite:v2:example-only',
+  deepLink: 'mobe://join#v2.example-only',
+  command: "mobe org join 'https://hyprial.ai/join#v2.example-only'",
+  invite: 'mobe-invite:v2:example-only',
   expiresAt: '2026-11-02T09:30:00Z',
   member: { spaceId: 'space-team', user: 'user:bob@example', mode: 'rw' },
   aclMember: { spaceId: 'space-team-acl', user: 'user:bob@example', mode: 'ro' },
@@ -147,7 +147,7 @@ const LIST_JOINED = {
 const LIST_OWNER = {
   orgs: [
     {
-      org: 'group-hyprial-dev',
+      org: 'group-mobe-dev',
       spaceId: 'space-team',
       role: 'owner',
       devices: 3,
@@ -253,13 +253,13 @@ describe('org lifecycle request adapter', () => {
   it('invite maps the link, command and local expiry with no invented short link', async () => {
     const port = fakePort(() => INVITE_RESULT);
     const result = await createOrgRequestApiForPort(port).invite(
-      'group-hyprial-dev',
+      'group-mobe-dev',
       'user:bob@example',
     );
     expect(port.calls).toEqual([
       {
         method: 'org.invite',
-        params: { org: 'group-hyprial-dev', user: 'user:bob@example' },
+        params: { org: 'group-mobe-dev', user: 'user:bob@example' },
       },
     ]);
     expect(result).toEqual({
@@ -277,12 +277,12 @@ describe('org lifecycle request adapter', () => {
           ...INVITE_RESULT,
           member: { ...INVITE_RESULT.member, mode: 'admin' },
         })),
-      ).invite('group-hyprial-dev', 'user:bob@example'),
+      ).invite('group-mobe-dev', 'user:bob@example'),
     ).rejects.toThrow(/格式不正确/);
     await expect(
       createOrgRequestApiForPort(
         fakePort(() => ({ ...INVITE_RESULT, expiresAt: 'not-a-time' })),
-      ).invite('group-hyprial-dev', 'user:bob@example'),
+      ).invite('group-mobe-dev', 'user:bob@example'),
     ).rejects.toThrow(/格式不正确/);
   });
 
@@ -331,7 +331,7 @@ describe('org lifecycle request adapter', () => {
           ...INVITE_RESULT,
           member: { ...INVITE_RESULT.member, mode: 'admin' },
         })),
-      ).invite('group-hyprial-dev', 'user:bob@example'),
+      ).invite('group-mobe-dev', 'user:bob@example'),
       createOrgRequestApiForPort(
         fakePort(() => ({
           ...JOIN_RESULT,
@@ -469,11 +469,11 @@ describe('org lifecycle live source', () => {
     const href = window.location.href;
     const result = await source
       .createGateway(memoryStore(source.initial))
-      .createInvite('group-hyprial-dev', 'user:bob@example');
+      .createInvite('group-mobe-dev', 'user:bob@example');
     expect(port.calls).toEqual([
       {
         method: 'org.invite',
-        params: { org: 'group-hyprial-dev', user: 'user:bob@example' },
+        params: { org: 'group-mobe-dev', user: 'user:bob@example' },
       },
     ]);
     expect(result.kind).toBe('ok');
@@ -500,7 +500,7 @@ describe('org lifecycle live source', () => {
     const source = createOrgLiveSourceForPort(port);
     const result = await source
       .createGateway(memoryStore(source.initial))
-      .createInvite('group-hyprial-dev', 'user:nobody');
+      .createInvite('group-mobe-dev', 'user:nobody');
     expect(result).toEqual({
       kind: 'failed',
       code: 'CASDOOR_USER_NOT_FOUND',
@@ -591,7 +591,7 @@ describe('org lifecycle live source', () => {
     const source = createOrgLiveSourceForPort(port);
     const result = await source
       .createGateway(memoryStore(source.initial))
-      .createInvite('group-hyprial-dev', 'user:bob@example');
+      .createInvite('group-mobe-dev', 'user:bob@example');
 
     expect(result).toEqual({
       kind: 'failed',
@@ -717,7 +717,7 @@ describe('org lifecycle page wiring', () => {
     const href = window.location.href;
     const { user } = renderLive(port);
     await user.click(screen.getByRole('button', { name: '组织' }));
-    expect(await screen.findByRole('heading', { name: 'hyprial-dev' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'mobe-dev' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: ORG_COPY.inviteMember }));
     await user.type(screen.getByLabelText(/成员账号/), 'user:bob@example');
     await user.click(screen.getByRole('button', { name: ORG_COPY.generateInvite }));
@@ -729,7 +729,7 @@ describe('org lifecycle page wiring', () => {
     expect(callsFor(port, 'org.invite')).toEqual([
       {
         method: 'org.invite',
-        params: { org: 'group-hyprial-dev', user: 'user:bob@example' },
+        params: { org: 'group-mobe-dev', user: 'user:bob@example' },
       },
     ]);
     expect(window.localStorage.length).toBe(0);
@@ -751,7 +751,7 @@ describe('org lifecycle page wiring', () => {
     });
     const { user } = renderLive(port);
     await user.click(screen.getByRole('button', { name: '组织' }));
-    expect(await screen.findByRole('heading', { name: 'hyprial-dev' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'mobe-dev' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: ORG_COPY.inviteMember }));
     await user.type(screen.getByLabelText(/成员账号/), 'user:nobody');
     await user.click(screen.getByRole('button', { name: ORG_COPY.generateInvite }));
@@ -775,7 +775,7 @@ describe('org lifecycle page wiring', () => {
     const href = window.location.href;
     const { user } = renderLive(port);
     await user.click(screen.getByRole('button', { name: '组织' }));
-    expect(await screen.findByRole('heading', { name: 'hyprial-dev' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'mobe-dev' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: ORG_COPY.inviteMember }));
     await user.click(screen.getByRole('tab', { name: ORG_COPY.joinByLink }));
     const link = screen.getByLabelText(/^邀请链接/, { selector: 'input' });

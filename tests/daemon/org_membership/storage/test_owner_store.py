@@ -11,17 +11,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity import OrgMembership, org_space_name
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.identity import OrgMembership, org_space_name
 
 OWNER = "owner@example"
-SRC_ROOT = Path(__file__).resolve().parents[4] / "src" / "hyprial"
+SRC_ROOT = Path(__file__).resolve().parents[4] / "src" / "mobe"
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 def _owner_scope_cas_worker(home_str: str, owner: str, rel: str, expect_version: str,
                             value: str, tag: str, sync_dir_str: str) -> None:
-    from hyprial.daemon.impl.org.membership import LocalOwnerStore
+    from mobe.daemon.impl.org.membership import LocalOwnerStore
 
     sync_dir = Path(sync_dir_str)
     scope = LocalOwnerStore(Path(home_str)).open(owner)
@@ -38,8 +38,8 @@ def _owner_scope_cas_worker(home_str: str, owner: str, rel: str, expect_version:
 
 
 def test_personal_org_symbols_and_module_are_removed() -> None:
-    import hyprial.daemon as daemon
-    import hyprial.daemon.impl.org.membership as membership
+    import mobe.daemon as daemon
+    import mobe.daemon.impl.org.membership as membership
 
     for symbol in (
         "ORG_KIND_PERSONAL",
@@ -63,15 +63,15 @@ def test_personal_org_symbols_and_module_are_removed() -> None:
         assert symbol not in daemon.__all__
 
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("hyprial.daemon.impl.org.membership.personal")
+        importlib.import_module("mobe.daemon.impl.org.membership.personal")
 
     with pytest.raises(ValueError):
         org_space_name("personal-owner-example")
 
 
-def test_local_owner_store_uses_hyprial_home_state_and_exports_public_face(tmp_path: Path) -> None:
-    import hyprial.daemon as daemon
-    from hyprial.daemon.impl.org.membership import (
+def test_local_owner_store_uses_mobe_home_state_and_exports_public_face(tmp_path: Path) -> None:
+    import mobe.daemon as daemon
+    from mobe.daemon.impl.org.membership import (
         OWNER_SCOPE_LOCAL,
         LocalOwnerStore,
         OwnerScope,
@@ -133,7 +133,7 @@ def test_source_removes_legacy_binding_json_and_personal_org_markers_and_keeps_m
 
 
 def test_owner_store_cas_stat_version_permissions_and_symlinks(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.org.membership import LocalOwnerStore, OwnerStoreUnavailable
+    from mobe.daemon.impl.org.membership import LocalOwnerStore, OwnerStoreUnavailable
 
     missing_home = tmp_path / "missing-home"
     with pytest.raises(OwnerStoreUnavailable):
@@ -233,7 +233,7 @@ def test_owner_store_cas_stat_version_permissions_and_symlinks(tmp_path: Path) -
 
 
 def test_owner_store_hardens_existing_nested_dirs_and_cas_lock_on_read_stat_list(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.org.membership import LocalOwnerStore
+    from mobe.daemon.impl.org.membership import LocalOwnerStore
 
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
@@ -324,7 +324,7 @@ def test_non_worm_sources_reject_retired_personal_org_terms() -> None:
     for doc in active_gui_docs:
         assert not doc.is_relative_to(REPO_ROOT / "docs" / "notes")
     targets = (
-        *sorted((REPO_ROOT / "src" / "hyprial").rglob("*.py")),
+        *sorted((REPO_ROOT / "src" / "mobe").rglob("*.py")),
         *sorted((REPO_ROOT / "gui" / "src").rglob("*.ts")),
         *sorted((REPO_ROOT / "gui" / "src").rglob("*.tsx")),
         REPO_ROOT / "contract" / "daemon-request" / "openapi.json",

@@ -69,7 +69,7 @@ const DETAIL_METHODS = [
 
 const LIST_RESULT = {
   orgs: [
-    { org: 'group-hyprial-dev', spaceId: 'space-team', role: 'owner', devices: 3, state: 'active' },
+    { org: 'group-mobe-dev', spaceId: 'space-team', role: 'owner', devices: 3, state: 'active' },
     { org: 'group-acme-lab', spaceId: null, role: null, devices: 0, state: 'legacy-active' },
   ],
   leftOrgs: ['group-old'],
@@ -186,7 +186,7 @@ describe('org live source', () => {
     expect(port.calls).toEqual([
       { method: 'org.list', params: {} },
       { method: 'targets', params: { kind: 'agent' } },
-      { method: 'org.network', params: { org: 'group-hyprial-dev' } },
+      { method: 'org.network', params: { org: 'group-mobe-dev' } },
       { method: 'hosts', params: {} },
       { method: 'orgfs.spaces', params: {} },
       { method: 'orgfs.members', params: { spaceId: 'space-team' } },
@@ -198,11 +198,11 @@ describe('org live source', () => {
 
   it('maps orgfs.members into people without inventing roles or agent links', async () => {
     const network = {
-      orgs: ['group-hyprial-dev'],
+      orgs: ['group-mobe-dev'],
       unavailableOrgs: [],
       dataProblems: [],
       directory: {
-        'group-hyprial-dev': [
+        'group-mobe-dev': [
           {
             deviceId: 'dev-a',
             owner: 'user:alice',
@@ -270,7 +270,7 @@ describe('org live source', () => {
     const store = memoryStore(source.initial);
     await expect(source.createGateway(store).refresh(null)).resolves.toMatchObject({ kind: 'ok' });
 
-    const detail = store.get().details['group-hyprial-dev'];
+    const detail = store.get().details['group-mobe-dev'];
     expect(detail?.people).toEqual([
       expect.objectContaining({
         id: 'user:alice',
@@ -318,7 +318,7 @@ describe('org live source', () => {
       if (method === 'org.list') return LIST_RESULT;
       if (method === 'org.network') {
         return {
-          orgs: ['group-hyprial-dev'],
+          orgs: ['group-mobe-dev'],
           unavailableOrgs: [],
           dataProblems: [],
           directory: {},
@@ -348,7 +348,7 @@ describe('org live source', () => {
     const store = memoryStore(source.initial);
     await expect(source.createGateway(store).refresh(null)).resolves.toMatchObject({ kind: 'ok' });
 
-    expect(store.get().details['group-hyprial-dev']?.people).toBeNull();
+    expect(store.get().details['group-mobe-dev']?.people).toBeNull();
   });
 
   it('keeps people unknown when org.network fails even if members succeed', async () => {
@@ -390,7 +390,7 @@ describe('org live source', () => {
     const store = memoryStore(source.initial);
     await expect(source.createGateway(store).refresh(null)).resolves.toMatchObject({ kind: 'ok' });
 
-    expect(store.get().details['group-hyprial-dev']?.people).toBeNull();
+    expect(store.get().details['group-mobe-dev']?.people).toBeNull();
   });
 
   it('keeps people unknown when network.self.owner is missing', async () => {
@@ -398,7 +398,7 @@ describe('org live source', () => {
       if (method === 'org.list') return LIST_RESULT;
       if (method === 'org.network') {
         return {
-          orgs: ['group-hyprial-dev'],
+          orgs: ['group-mobe-dev'],
           unavailableOrgs: [],
           dataProblems: [],
           directory: {},
@@ -438,7 +438,7 @@ describe('org live source', () => {
     const store = memoryStore(source.initial);
     await expect(source.createGateway(store).refresh(null)).resolves.toMatchObject({ kind: 'ok' });
 
-    expect(store.get().details['group-hyprial-dev']?.people).toBeNull();
+    expect(store.get().details['group-mobe-dev']?.people).toBeNull();
   });
 
   it('maps org.list rows without inventing owner, authority or personal kind', async () => {
@@ -448,10 +448,10 @@ describe('org live source', () => {
     await gateway.refresh(null);
     const snapshot = store.get();
     expect(snapshot.status).toBe('ready');
-    expect(snapshot.currentOrgId).toBe('group-hyprial-dev');
+    expect(snapshot.currentOrgId).toBe('group-mobe-dev');
     expect(snapshot.orgs?.[0]).toMatchObject({
-      id: 'group-hyprial-dev',
-      name: 'hyprial-dev',
+      id: 'group-mobe-dev',
+      name: 'mobe-dev',
       kind: 'work',
       role: 'owner',
       lifecycle: 'active',
@@ -521,18 +521,18 @@ describe('org live source', () => {
       if (method === 'org.list') return LIST_RESULT;
       if (method === 'targets') return { targets: [{
         targetUri: 'agent:alice:node:a.' + 'a'.repeat(26),
-        agentId: 'a.' + 'a'.repeat(26), displayName: 'a', orgs: ['group-hyprial-dev'],
+        agentId: 'a.' + 'a'.repeat(26), displayName: 'a', orgs: ['group-mobe-dev'],
       }] };
       return {};
     });
     const source = createOrgLiveSourceForPort(port);
     const store = memoryStore(source.initial);
     await source.createGateway(store).refresh(null);
-    expect(store.get().details['group-hyprial-dev']?.agents?.[0]).toMatchObject({
-      id: 'a.' + 'a'.repeat(26), ownerLabel: 'user:alice', orgIds: ['group-hyprial-dev'],
+    expect(store.get().details['group-mobe-dev']?.agents?.[0]).toMatchObject({
+      id: 'a.' + 'a'.repeat(26), ownerLabel: 'user:alice', orgIds: ['group-mobe-dev'],
     });
-    expect(store.get().agentOrgs?.['a.' + 'a'.repeat(26)]).toEqual(['group-hyprial-dev']);
-    expect(store.get().orgAgentDirectory?.['group-hyprial-dev']).toMatchObject([{
+    expect(store.get().agentOrgs?.['a.' + 'a'.repeat(26)]).toEqual(['group-mobe-dev']);
+    expect(store.get().orgAgentDirectory?.['group-mobe-dev']).toMatchObject([{
       id: 'a.' + 'a'.repeat(26), ownerLabel: 'user:alice',
     }]);
     expect(store.get().orgAgentDirectory?.['group-acme-lab']).toEqual([]);
@@ -548,7 +548,7 @@ describe('org live source', () => {
           agentId: id,
           targetUri: `agent:${index === 0 ? 'a' : 'b'}@example:node-${index === 0 ? 'a' : 'b'}:${id}`,
           displayName: index === 0 ? 'test-1' : `test-b-${index}`,
-          orgs: ['group-hyprial-dev'],
+          orgs: ['group-mobe-dev'],
         })),
       };
       return {};
@@ -558,8 +558,8 @@ describe('org live source', () => {
 
     await source.createGateway(store).refresh(null);
 
-    expect(store.get().orgAgentDirectory?.['group-hyprial-dev']).toHaveLength(4);
-    expect(store.get().orgAgentDirectory?.['group-hyprial-dev']?.map((row) => row.name)).toEqual([
+    expect(store.get().orgAgentDirectory?.['group-mobe-dev']).toHaveLength(4);
+    expect(store.get().orgAgentDirectory?.['group-mobe-dev']?.map((row) => row.name)).toEqual([
       'test-1', 'test-b-1', 'test-b-2', 'test-b-3',
     ]);
     expect(port.calls.filter((call) => call.method === 'targets')).toHaveLength(1);
@@ -578,7 +578,7 @@ describe('org live source', () => {
     const source = createOrgLiveSourceForPort(port);
     const store = memoryStore(source.initial);
     await source.createGateway(store).refresh(null);
-    expect(store.get().details['group-hyprial-dev']?.agents).toEqual([]);
+    expect(store.get().details['group-mobe-dev']?.agents).toEqual([]);
     expect(store.get().agentOrgs?.[id]).toEqual([]);
     expect(port.calls.filter((call) => call.method === 'agent.list')).toEqual([]);
   });
@@ -628,7 +628,7 @@ describe('org live source', () => {
 
     await expect(gateway.refresh(null)).resolves.toMatchObject({ kind: 'ok' });
     expect(store.get()).toMatchObject({ status: 'ready', readError: null });
-    expect(store.get().orgs?.[0].id).toBe('group-hyprial-dev');
+    expect(store.get().orgs?.[0].id).toBe('group-mobe-dev');
     expect(port.calls.map((call) => call.method)).toEqual([
       'org.list',
       'org.list',
@@ -824,7 +824,7 @@ describe('org page first read failure', () => {
 
     await user.click(screen.getByRole('button', { name: ORG_COPY.refresh }));
     expect(
-      await screen.findByRole('heading', { name: 'hyprial-dev' }),
+      await screen.findByRole('heading', { name: 'mobe-dev' }),
     ).toBeTruthy();
     expect(port.calls.map((call) => call.method)).toEqual([
       'org.list',
@@ -859,7 +859,7 @@ describe('org page first read failure', () => {
     expect(await screen.findByText(refreshNotice)).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: ORG_COPY.refresh }));
-    expect(await screen.findByRole('heading', { name: 'hyprial-dev' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'mobe-dev' })).toBeTruthy();
     expect(screen.queryByText(refreshNotice)).toBeNull();
   });
 });

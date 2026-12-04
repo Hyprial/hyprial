@@ -6,7 +6,7 @@ retired; its names are unknown to the registry and the CLI no longer calls them.
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.application.adapters.authorization.test_status import app as app_fixture
 from tests.shell.cli.adapters.test_cli_adapter_route import _channels, _payload, _run, _seed
 
@@ -22,8 +22,8 @@ RETIRED = (
 
 @pytest.mark.parametrize("method,params", RETIRED)
 def test_retired_route_config_twin_is_an_unknown_method(app, method, params):
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-    from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
+    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
 
     assert METHOD_REGISTRY.get(method) is None
     assert method not in MIGRATED_METHODS
@@ -44,11 +44,11 @@ def test_offline_cli_refuses_without_changing_configuration(tmp_path):
 
 
 def test_interactive_peer_refused_before_writer(app, monkeypatch):
-    from hyprial.daemon.impl.desired_state import InteractiveSession
-    from hyprial.daemon.impl.mcp.channel import ownership
+    from mobe.daemon.impl.desired_state import InteractiveSession
+    from mobe.daemon.impl.mcp.channel import ownership
 
     app.desired_state.register_interactive(InteractiveSession(
-        actor="agent:owner:node:interactive", cwd=str(app.hyprial_home), command=("codex",),
+        actor="agent:owner:node:interactive", cwd=str(app.mobe_home), command=("codex",),
         source="codex-tui", session_ref="session-interactive", process_pid=4242,
         process_identity="birth:interactive"))
     app._ipc_peer.pid = 4242
@@ -61,7 +61,7 @@ def test_interactive_peer_refused_before_writer(app, monkeypatch):
 def test_actual_cli_routes_over_isolated_daemon():
     from tests.shell.cli.adapters.test_cli_adapter_online import _cli, _online_daemon
 
-    from hyprial.kernel import RequestPortError, daemon_request_once
+    from mobe.kernel import RequestPortError, daemon_request_once
 
     with _online_daemon(seed_adapter=True) as (home, environment):
         old = (home / "secrets" / "lark-feishu.json").read_bytes()

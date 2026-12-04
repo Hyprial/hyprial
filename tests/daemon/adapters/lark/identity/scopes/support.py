@@ -5,11 +5,11 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.adapters.lark.credentials.scopes import (
+from mobe.daemon.impl.adapters.lark.credentials.scopes import (
     LarkScopeThrottleStore,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 def _claim_throttle_once(path: Path, start: object, output: object) -> None:
     store = LarkScopeThrottleStore(path, now=lambda: 1_000.0)
     start.wait()  # type: ignore[attr-defined]
@@ -141,7 +141,7 @@ def _interactive_authorize(
             "client_secret": "must-not-leak-either",
         }
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
     monkeypatch.setattr("lark_oapi.register_app", fake_register_app)
     invocation = CliRunner().invoke(

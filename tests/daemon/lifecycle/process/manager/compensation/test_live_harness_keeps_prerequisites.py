@@ -5,7 +5,7 @@ and were compensated.  Each ``harness.ensure`` compensation completed with
 ``changed = 0`` -- the harness was still running -- yet ``agent.bind`` was
 compensated with ``changed = 1``.  The result was a running harness whose
 Agent binding had been released (e2e-verifier, squire, kanban,
-hyprial-introducer).  Everything ordered before ``harness.ensure`` is a
+mobe-introducer).  Everything ordered before ``harness.ensure`` is a
 prerequisite of that harness, so it stays.
 """
 
@@ -16,14 +16,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.daemon.impl.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleState,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel.impl.contracts.ports import PortAdmission
 
 from ..support import (
     TERMINAL_WAIT_SECONDS,

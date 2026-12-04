@@ -1,6 +1,6 @@
 import re
 
-from hyprial.daemon.impl.terminals.supervisor.naming import (
+from mobe.daemon.impl.terminals.supervisor.naming import (
     member_terminal_labels,
     member_terminal_name,
     parse_member_terminal_labels,

@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.terminals.acquisition.lock import HcAcquisitionError
-from hyprial.daemon.impl.terminals.acquisition.lock import HcLock
-from hyprial.daemon.impl.terminals.acquisition.lock import load_bundled_hc_lock
-from hyprial.kernel import cleanup_private_hc_runtime_dirs
-from hyprial.kernel import hc_bin_root
-from hyprial.kernel import hc_core_root
-from hyprial.kernel import hc_core_socket_path
-from hyprial.kernel import hc_session_name
-from hyprial.kernel import hc_state_root
-from hyprial.kernel import hc_version_root
-from hyprial.kernel import host_hc_release_target
+from mobe.daemon.impl.terminals.acquisition.lock import HcAcquisitionError
+from mobe.daemon.impl.terminals.acquisition.lock import HcLock
+from mobe.daemon.impl.terminals.acquisition.lock import load_bundled_hc_lock
+from mobe.kernel import cleanup_private_hc_runtime_dirs
+from mobe.kernel import hc_bin_root
+from mobe.kernel import hc_core_root
+from mobe.kernel import hc_core_socket_path
+from mobe.kernel import hc_session_name
+from mobe.kernel import hc_state_root
+from mobe.kernel import hc_version_root
+from mobe.kernel import host_hc_release_target
 
 
 def test_bundled_lock_has_all_verified_targets() -> None:
@@ -69,7 +69,7 @@ def test_session_name_is_stable_and_home_specific(tmp_path: Path) -> None:
     first.mkdir()
     second.mkdir()
     assert hc_session_name(first) == hc_session_name(Path(str(first) + "/"))
-    assert hc_session_name(first).startswith("hyprial-")
+    assert hc_session_name(first).startswith("mobe-")
     assert len(hc_session_name(first)) == 20
     assert hc_session_name(first) != "default"
     assert hc_session_name(first) != hc_session_name(second)
@@ -96,7 +96,7 @@ def test_cleanup_runtime_dirs_is_session_scoped(tmp_path: Path, monkeypatch: pyt
     (owned / "env").write_text(f"HC_SESSION={hc_session_name(tmp_path)}\n", encoding="utf-8")
     (other / "env").write_text("HC_SESSION=another-session\n", encoding="utf-8")
     (ignored / "env").write_text(f"HC_SESSION={hc_session_name(tmp_path)}\n", encoding="utf-8")
-    monkeypatch.setattr("hyprial.kernel.impl.manysys.process.ports.sys.platform", "linux")
+    monkeypatch.setattr("mobe.kernel.impl.manysys.process.ports.sys.platform", "linux")
     failures = cleanup_private_hc_runtime_dirs(hc_session_name(tmp_path), runtime)
     assert failures == ()
     assert not owned.exists()

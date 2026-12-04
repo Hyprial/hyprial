@@ -33,9 +33,9 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.orgfs import LocalOrgFs, NodeInfo, OrgFs, OrgFsError
-from hyprial.daemon.impl.orgfs.document.coordinator import MemoryStores
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs import LocalOrgFs, NodeInfo, OrgFs, OrgFsError
+from mobe.daemon.impl.orgfs.document.coordinator import MemoryStores
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
 
 from .network import FakeNetwork
 from .vectors import decode_state_vector

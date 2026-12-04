@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.terminals.client.events import HcEventSubscription
-from hyprial.daemon.impl.terminals.client.protocol import HcHeartbeatTimeout, HcStreamClosed
-from hyprial.daemon.impl.terminals.client.rpc import HcClient
+from mobe.daemon.impl.terminals.client.events import HcEventSubscription
+from mobe.daemon.impl.terminals.client.protocol import HcHeartbeatTimeout, HcStreamClosed
+from mobe.daemon.impl.terminals.client.rpc import HcClient
 from tests.daemon.terminals.fake_hc.server import FakeHcServer
 
 

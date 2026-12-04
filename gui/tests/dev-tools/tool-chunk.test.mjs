@@ -21,9 +21,9 @@ import { TOOL_LAYER_OWN, findProductionCopyViolations } from '../../scripts/veri
 const STANDALONE_ONLY_NAMES = new Set(['DevModuleIndex']);
 
 const SIMULATED_DATA_PROBES = [
-  'hyprialScenario',
-  'hyprialFixture',
-  'hyprialFirstRun',
+  'mobeScenario',
+  'mobeFixture',
+  'mobeFirstRun',
   'data-mock-scenario',
   'data-dev-scenario-control',
   'agent-squire',

@@ -28,13 +28,13 @@ def wheels(monkeypatch, source_repo):
     monkeypatch.setattr(time, "sleep", lambda _seconds: None)
     return runpy.run_path(str(ROOT / "scripts/ci/publish_wheels.py"))
 
-PUBLIC_REMOTE = "https://github.com/Hyprial/hyprial.git"
+PUBLIC_REMOTE = "https://github.com/Hyprial/mobe.git"
 
 
 def wheel_body(tag, remote=PUBLIC_REMOTE):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("hyprial/_gui/release.json", '{"sourceRemote": "%s"}' % remote)
+        archive.writestr("mobe/_gui/release.json", '{"sourceRemote": "%s"}' % remote)
         archive.writestr("platform", tag)
     return buffer.getvalue()
 
@@ -43,7 +43,7 @@ def distribution(tmp_path, version="0.0.1+gabcdef0", abi="py3-none", remote=PUBL
     lines = []
     names = []
     for tag in TAGS:
-        name = f"hyprial-{version}-{abi}-{tag}.whl"
+        name = f"mobe-{version}-{abi}-{tag}.whl"
         body = wheel_body(tag, remote)
         (tmp_path / name).write_bytes(body)
         lines.append(f"{sha256(body).hexdigest()}  {name}\n")
@@ -78,7 +78,7 @@ def test_native_manifest_rejects_abi_mismatch_before_network(wheels, tmp_path, p
     elif problem == "unsupported-abi":
         text = text.replace("cp312-abi3", "cp313-abi3")
     else:
-        text = text.replace("  hyprial-", "  ../hyprial-", 1)
+        text = text.replace("  mobe-", "  ../mobe-", 1)
     manifest.write_text(text)
     with pytest.raises(RuntimeError):
         wheels["wheel_objects"](tmp_path, "internal")
@@ -152,7 +152,7 @@ def test_concurrent_other_track_write_does_not_fail(wheels, tmp_path, s3, source
     现在快照按 `wheel/<track>/` 由**服务端**过滤，守卫只看本 track 的作用域。
     """
     distribution(tmp_path)
-    other_key = f"wheel/{concurrent}/hyprial-0.0.0-py3-none-any.whl"
+    other_key = f"wheel/{concurrent}/mobe-0.0.0-py3-none-any.whl"
     s3.outside_change = "added"                     # 假服务端在本次 PUT 之后写别的 key
     s3.concurrency_key = other_key                  # 具体写哪条 track 的前缀
     wheels["publish"](tmp_path, publishing, CREDS, source_sha=source_repo.old,

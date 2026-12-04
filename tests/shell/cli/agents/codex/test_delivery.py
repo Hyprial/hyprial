@@ -5,7 +5,7 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.harnesses import codex
+from mobe.daemon.impl.harnesses import codex
 
 from .support import (
     batch_route,

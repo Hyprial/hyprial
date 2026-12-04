@@ -8,12 +8,12 @@ from typing import Any
 import httpx
 import pytest
 
-from hyprial.shell.impl.gui.host.config import read_local_config
-from hyprial.shell.impl.gui.host.local import LocalDaemon
+from mobe.shell.impl.gui.host.config import read_local_config
+from mobe.shell.impl.gui.host.local import LocalDaemon
 from tests.shell.gui.host.support import GRANT, run_gateway
 from tests.shell.request_http.rebind.support import OWNER, PhaseDaemon, install_daemon, list_result, write_home
 
-ENV = {"HYPRIAL_GUI_BACKEND_DRIVER": "daemon", "HYPRIAL_GUI_LAUNCH_GRANT": GRANT}
+ENV = {"MOBE_GUI_BACKEND_DRIVER": "daemon", "MOBE_GUI_LAUNCH_GRANT": GRANT}
 NODE = "daemon-node"
 FAILURE_BOUND_SECONDS = 20.0
 

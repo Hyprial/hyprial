@@ -33,7 +33,7 @@ def run(scenario: str, test: str) -> int:
             # compiled test is run, under a separate HOME and no actor session.
             build = subprocess.run(
                 [go, "test", "-c", "-o", str(binary), PACKAGE],
-                cwd=ROOT / "sidecar/hyprial-tailcat", capture_output=True,
+                cwd=ROOT / "sidecar/mobe-tailcat", capture_output=True,
                 text=True, timeout=300,
             )
             if build.returncode:
@@ -41,11 +41,11 @@ def run(scenario: str, test: str) -> int:
                 print(f"RESULT FAIL {scenario}: Go acceptance binary did not build")
                 return 1
             env = {key: value for key, value in os.environ.items()
-                   if not key.startswith(("HYPRIAL_", "HARNESS_", "PI_"))}
+                   if not key.startswith(("MOBE_", "HARNESS_", "PI_"))}
             home = root / "home"
             home.mkdir(mode=0o700)
-            env.update(HOME=str(home), HYPRIAL_HOME=str(home / "hyprial"),
-                       HARNESS_STATE_DIR=str(home / "state"), HYPRIAL_NETWORK_ISOLATED="1")
+            env.update(HOME=str(home), MOBE_HOME=str(home / "mobe"),
+                       HARNESS_STATE_DIR=str(home / "state"), MOBE_NETWORK_ISOLATED="1")
             command = [str(binary), "-test.run", f"^{test}$", "-test.v",
                        "-test.count=1", "-test.timeout=4m"]
             result = subprocess.run(command, cwd=root, env=env, capture_output=True,
@@ -73,7 +73,7 @@ def run(scenario: str, test: str) -> int:
         return 1
     finally:
         evidence["durationSeconds"] = round(time.monotonic() - started, 2)
-        destination = Path(os.environ.get("HYPRIAL_E2E_ARTIFACTS", ROOT / "e2e-artifacts"))
+        destination = Path(os.environ.get("MOBE_E2E_ARTIFACTS", ROOT / "e2e-artifacts"))
         destination.mkdir(parents=True, exist_ok=True)
         target = destination / f"{scenario.lower()}-{time.time_ns()}.json"
         target.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")

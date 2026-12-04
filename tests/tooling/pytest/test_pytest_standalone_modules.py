@@ -9,7 +9,7 @@ GUARDS = {
     "tests/kernel/language/test_exception_handler_bindings.py": "def test_guard(): pass\n",
     "tests/daemon/harnesses/actors/test_harness_restore_admission.py": "def test_guard(): pass\n",
     "tests/shell/compatibility/test_unreachable_surface_retirement.py": "def test_guard(): pass\n",
-    "tests/tooling/architecture/rename/test_hyprial_rename_contract.py": "def test_guard(): pass\n",
+    "tests/tooling/architecture/rename/test_mobe_rename_contract.py": "def test_guard(): pass\n",
     "tests/tooling/isolation/windows/test_windows_suite_harness.py": "def test_guard(): pass\n",
     "tests/tooling/refactor/scanning/test_c0_scan.py": "def test_guard(): pass\n",
 }

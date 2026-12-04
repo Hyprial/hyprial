@@ -2,10 +2,10 @@
 from dataclasses import replace
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.cells.observability.model import RunFacts
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from hyprial.daemon.impl.processes.process_owner import ProcessOwner
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.cells.observability.model import RunFacts
+from mobe.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
+from mobe.daemon.impl.processes.process_owner import ProcessOwner
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.cells.observability.mount.test_mount import Process
 
 
@@ -29,9 +29,9 @@ def test_owner_generation_changed_during_read_is_conflict_not_idle():
 
 
 def test_changed_mount_cannot_publish_the_old_mounts_verified_exit():
-    from hyprial.daemon.impl.cells.observability.policy import RunPolicies
-    from hyprial.daemon.impl.cells.observability.projection import RunProjection
-    from hyprial.daemon.impl.composition.cell_observation.run_states import run_states
+    from mobe.daemon.impl.cells.observability.policy import RunPolicies
+    from mobe.daemon.impl.cells.observability.projection import RunProjection
+    from mobe.daemon.impl.composition.cell_observation.run_states import run_states
     entity = SimpleNamespace(uri="agent:o:n:a", actor="a", entity_token="e", block=None)
     mounts = iter((SimpleNamespace(diagnostic_incarnation="old", lifecycle=SimpleNamespace(state="stopped", epoch="old")),
                    SimpleNamespace(diagnostic_incarnation="new", lifecycle=SimpleNamespace(state="unknown", epoch="new"))))
@@ -44,7 +44,7 @@ def test_changed_mount_cannot_publish_the_old_mounts_verified_exit():
 
 
 def test_existing_owner_cache_has_a_fixed_freshness_bound(monkeypatch):
-    import hyprial.daemon.impl.processes.process_owner as module
+    import mobe.daemon.impl.processes.process_owner as module
     facts = RunFacts(known=True, running=True)
     owner = SimpleNamespace(facts=lambda: SimpleNamespace(run_facts=facts, run_observed_monotonic_ms=100))
     monkeypatch.setattr(module.time, "monotonic_ns", lambda: 5100 * 1_000_000)

@@ -20,31 +20,31 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application.messaging.status.views import _StatusViewsMixin
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.daemon.impl.dispatch.admission import dispatch_gate
-from hyprial.daemon.impl.org.cell_actor import ensure_org_cell_actors
-from hyprial.daemon.impl.org.membership import OrgMembershipStore
-from hyprial.daemon.impl.org.network.member_agents import (
+from mobe.daemon.impl.application.messaging.status.views import _StatusViewsMixin
+from mobe.daemon.impl.composition.actors import ActorHostRegistry
+from mobe.daemon.impl.dispatch.admission import dispatch_gate
+from mobe.daemon.impl.org.cell_actor import ensure_org_cell_actors
+from mobe.daemon.impl.org.membership import OrgMembershipStore
+from mobe.daemon.impl.org.network.member_agents import (
     MemberAgentDirectory,
     chat_targets_for_app,
     publish_for_app,
 )
-from hyprial.daemon.impl.orgfs.api import MemberInfo
-from hyprial.daemon.impl.teleport.source import SourceAgent
-from hyprial.daemon.impl.teleport.wiring.source_export import export_agent_stream
-from hyprial.daemon.impl.teleport.stream import unpack_stream
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.daemon.impl.orgfs.api import MemberInfo
+from mobe.daemon.impl.teleport.source import SourceAgent
+from mobe.daemon.impl.teleport.wiring.source_export import export_agent_stream
+from mobe.daemon.impl.teleport.stream import unpack_stream
+from mobe.daemon.impl.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
-from hyprial.daemon.impl.transfer.landing.registry import land_bundle_into_registry
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, user_agent_capabilities
-from hyprial.identity import (
+from mobe.daemon.impl.transfer.landing.registry import land_bundle_into_registry
+from mobe.daemon.impl.user_agent import USER_AGENT_NAME, user_agent_capabilities
+from mobe.identity import (
     AgentRegistry,
     OrgMembership,
 )
-from hyprial.kernel import canonical_user_uri, is_agent_id_segment
+from mobe.kernel import canonical_user_uri, is_agent_id_segment
 from tests.daemon.org_membership.storage.support import FakeFacade
 
 OWNER = "alice@example.test"
@@ -109,7 +109,7 @@ def _app_for_orgs(
         owner=owner,
         user_id="aliceuid000000000000000000",
         node_id=NODE_ID,
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=home / "state",
         agents=SimpleNamespace(list=lambda: agents),
         _require_orgfs_runtime=lambda: SimpleNamespace(
@@ -131,13 +131,13 @@ def _active_work_space(facade: _DirectoryFacade, org: str) -> Any:
 
 
 def test_exclusion_store_persists_expected_schema_and_validates(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.daemon.impl.org.network.member_agents.exclusions import (
         OrgAgentExclusion,
         OrgAgentExclusionStore,
         exclusions_path,
     )
 
-    home = tmp_path / "hyprial-home"
+    home = tmp_path / "mobe-home"
     store = OrgAgentExclusionStore(home)
     assert store.list() == ()
 
@@ -175,8 +175,8 @@ def test_exclusion_store_persists_expected_schema_and_validates(tmp_path: Path) 
 def test_derive_agent_org_labels_follows_owner_membership_for_ordinary_and_user_agents(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network import member_agents
-    from hyprial.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.daemon.impl.org.network import member_agents
+    from mobe.daemon.impl.org.network.member_agents.exclusions import (
         OrgAgentExclusionStore,
         derive_agent_org_labels,
     )
@@ -202,7 +202,7 @@ def test_derive_agent_org_labels_follows_owner_membership_for_ordinary_and_user_
     assert derive_agent_org_labels(app, AGENT_A) == ("group-alpha", "group-beta")
     assert derive_agent_org_labels(app, USER_AGENT_ID) == ("group-alpha", "group-beta")
 
-    store = OrgAgentExclusionStore(app.hyprial_home)
+    store = OrgAgentExclusionStore(app.mobe_home)
     store.exclude(AGENT_A, alpha.space_id)
     store.exclude(USER_AGENT_ID, beta.space_id)
 
@@ -222,7 +222,7 @@ def test_derive_agent_org_labels_follows_owner_membership_for_ordinary_and_user_
 def test_org_cell_actor_maintains_exclusions_and_republishes_member_agents(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, role_mode: str
 ) -> None:
-    from hyprial.daemon.impl.org.network import member_agents
+    from mobe.daemon.impl.org.network import member_agents
 
     org_owner = OWNER if role_mode == "owner" else "boss@example.test"
     facade = _DirectoryFacade(owner=org_owner, active_users={OWNER})
@@ -293,14 +293,14 @@ def test_org_cell_actor_maintains_exclusions_and_republishes_member_agents(
 def test_a2_excluded_agent_still_appears_deliverable_in_targets_without_org_label(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network import member_agents
-    from hyprial.daemon.impl.org.network.member_agents.exclusions import OrgAgentExclusionStore
+    from mobe.daemon.impl.org.network import member_agents
+    from mobe.daemon.impl.org.network.member_agents.exclusions import OrgAgentExclusionStore
 
     facade = _DirectoryFacade(owner=OWNER)
     space = _active_work_space(facade, "group-team")
     worker = _agent_obj(AGENT_A, "worker")
     app = _app_for_orgs(tmp_path, facade, (worker,))
-    OrgAgentExclusionStore(app.hyprial_home).exclude(AGENT_A, space.space_id)
+    OrgAgentExclusionStore(app.mobe_home).exclude(AGENT_A, space.space_id)
 
     monkeypatch.setattr(
         member_agents,
@@ -323,7 +323,7 @@ def test_a2_excluded_agent_still_appears_deliverable_in_targets_without_org_labe
     fake_app = SimpleNamespace(
         owner=OWNER,
         node_id=NODE_ID,
-        hyprial_home=app.hyprial_home,
+        mobe_home=app.mobe_home,
         agents=SimpleNamespace(
             list=lambda: (
                 SimpleNamespace(
@@ -362,7 +362,7 @@ def test_a2_excluded_agent_still_appears_deliverable_in_targets_without_org_labe
 
 
 def test_agent_migration_carries_exclusions_to_target_machine(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.daemon.impl.org.network.member_agents.exclusions import (
         TRANSFER_EXCLUSIONS_RELPATH,
         OrgAgentExclusionStore,
     )
@@ -373,7 +373,7 @@ def test_agent_migration_carries_exclusions_to_target_machine(tmp_path: Path) ->
         source_home / "agents.sqlite3",
         owner=OWNER,
         machine="node-src",
-        hyprial_home=source_home,
+        mobe_home=source_home,
     )
     target_home = tmp_path / "target-home"
     target_home.mkdir(mode=0o700, exist_ok=True)
@@ -381,7 +381,7 @@ def test_agent_migration_carries_exclusions_to_target_machine(tmp_path: Path) ->
         target_home / "agents.sqlite3",
         owner=OWNER,
         machine="node-dst",
-        hyprial_home=target_home,
+        mobe_home=target_home,
     )
     try:
         created = source_reg.create("worker", cwd=str(source_home / "agents" / "worker" / "workspace"))
@@ -394,7 +394,7 @@ def test_agent_migration_carries_exclusions_to_target_machine(tmp_path: Path) ->
         source_app = SimpleNamespace(
             owner=OWNER,
             node_id="node-src",
-            hyprial_home=source_home,
+            mobe_home=source_home,
             agents=source_reg,
             _agent_registry=source_reg,
         )
@@ -456,7 +456,7 @@ def test_explicit_agent_org_membership_surface_is_deleted() -> None:
         assert not hasattr(OrgMembership, removed_identity), removed_identity
 
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("hyprial.daemon.impl.org.membership.projection")
+        importlib.import_module("mobe.daemon.impl.org.membership.projection")
 
     for removed_store_attr in ("read_agents", "read_agent", "put_agent"):
         assert not hasattr(OrgMembershipStore, removed_store_attr), removed_store_attr
@@ -472,7 +472,7 @@ def _test_agent_id(tag: str, index: int) -> str:
 def test_exclusion_store_two_process_concurrent_add_remove_preserves_updates(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.daemon.impl.org.network.member_agents.exclusions import (
         OrgAgentExclusion,
         OrgAgentExclusionStore,
         exclusions_path,
@@ -497,7 +497,7 @@ def test_exclusion_store_two_process_concurrent_add_remove_preserves_updates(
     worker_code = (
         "import json, sys, time; "
         "from pathlib import Path; "
-        "from hyprial.daemon.impl.org.network.member_agents.exclusions import OrgAgentExclusionStore; "
+        "from mobe.daemon.impl.org.network.member_agents.exclusions import OrgAgentExclusionStore; "
         "cfg = json.loads(sys.argv[1]); "
         "Path(cfg['ready']).write_text('1', encoding='utf-8'); "
         "go = Path(cfg['go']); "
@@ -565,7 +565,7 @@ def test_exclusion_store_two_process_concurrent_add_remove_preserves_updates(
 def test_exclusion_store_rejects_file_and_directory_symlinks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     outside_dir = tmp_path / "outside"
@@ -628,7 +628,7 @@ def test_exclusion_store_rejects_file_and_directory_symlinks(
     facade = _DirectoryFacade(owner=OWNER)
     space = _active_work_space(facade, "group-team")
     app = _app_for_orgs(tmp_path / "app-wrap", facade, (_agent_obj(AGENT_A, "worker"),))
-    (app.hyprial_home / "state" / "org-agent-exclusions.json").symlink_to(outside_file)
+    (app.mobe_home / "state" / "org-agent-exclusions.json").symlink_to(outside_file)
     monkeypatch.setattr(
         mod,
         "for_app",
@@ -641,7 +641,7 @@ def test_exclusion_store_rejects_file_and_directory_symlinks(
 
 
 def test_read_carried_exclusions_rejects_symlinks(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     outside = tmp_path / "outside"
@@ -732,7 +732,7 @@ def _patch_post_open_fstat_override(
 def test_exclusion_store_rejects_broad_or_wrong_owner_metadata_on_read_and_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
 
@@ -839,7 +839,7 @@ def test_exclusion_store_rejects_broad_or_wrong_owner_metadata_on_read_and_write
 def test_exclusion_store_rejects_unsafe_lock_file_on_read_and_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     home = tmp_path / "lock-home"
@@ -908,7 +908,7 @@ def test_exclusion_store_rejects_unsafe_lock_file_on_read_and_write(
 def test_read_carried_exclusions_rejects_broad_wrong_owner_and_hardlinked_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     home = tmp_path / "carried-home"

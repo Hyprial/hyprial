@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "HyprialOS",
-  "mainBinaryName": "hyprial-desktop",
+  "productName": "mobe",
+  "mainBinaryName": "mobe-desktop",
   "version": "0.2.0",
-  "identifier": "com.hyprial.hyprialos",
+  "identifier": "com.hyprial.mobe",
   "build": {
     "frontendDist": "ui"
   },

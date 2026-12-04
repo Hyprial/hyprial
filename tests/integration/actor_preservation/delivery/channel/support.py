@@ -9,18 +9,18 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.ipc.server as ipc_server
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.daemon.impl.ipc.server as ipc_server
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
-from hyprial.daemon.impl.application import DaemonApplication,_LocalPresence
-from hyprial.daemon.impl.correlation.correlation import CompletionReceipt, CorrelationEventRouter
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.network.route_ports import DropRouteCommand
-from hyprial.daemon.impl.route_registration import (
+from mobe.daemon.impl.application import DaemonApplication,_LocalPresence
+from mobe.daemon.impl.correlation.correlation import CompletionReceipt, CorrelationEventRouter
+from mobe.kernel import LifecycleMutationRequest
+from mobe.daemon.impl.network.route_ports import DropRouteCommand
+from mobe.daemon.impl.route_registration import (
     RouteRegistrationIo,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
@@ -250,7 +250,7 @@ def system_notice() -> InboxMessage:
     return InboxMessage(
         message_id="notice-1",
         conversation_id="conversation-1",
-        sender="system:hyprial:node-1",
+        sender="system:mobe:node-1",
         recipient=CANONICAL,
         payload=json.dumps(
             {

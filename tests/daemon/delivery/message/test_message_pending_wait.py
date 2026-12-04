@@ -25,15 +25,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.application.messaging.inbox_surface import queries
+from mobe.daemon.impl.application.messaging.inbox_surface import queries
 from tests.daemon.delivery.origin.test_inbound_origin import _app  # type: ignore[import-not-found]
 from tests.support.actor_hosts import new_actor_host
 

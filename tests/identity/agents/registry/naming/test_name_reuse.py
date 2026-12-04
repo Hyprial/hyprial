@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentExistsError, AgentRegistry
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.identity.impl.agents import AgentExistsError, AgentRegistry
+from mobe.identity.impl.agents.actor.ports import (
     CreateAgentCommand,
     CreateTransferHostedAgentCommand,
     DestroyAgentCommand,
 )
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel import LifecycleMutationRequest
 
 from .conftest import NODE, OWNER
 
@@ -31,7 +31,7 @@ def _lifecycle(direction: str, ordinal: int, payload: object, token: str | None 
 def homed(tmp_path: Path):
     instance = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3", owner=OWNER, machine=NODE,
-        hyprial_home=tmp_path / "hyprial",
+        mobe_home=tmp_path / "mobe",
     )
     try:
         yield instance
@@ -64,9 +64,9 @@ def test_every_create_path_reuses_a_destroyed_name_as_a_new_agent(
 @pytest.mark.usefixtures("id_form")
 def test_named_release_checks_owner_incarnation_and_preserves_default_binding(registry):
     from dataclasses import replace
-    from hyprial.identity import BindAgentCommand, ReleaseAgentCommand
-    from hyprial.identity.impl.agents.registry.config_binding import AgentIncarnationMismatch
-    from hyprial.kernel import canonical_agent_uri, member_actor_uri
+    from mobe.identity import BindAgentCommand, ReleaseAgentCommand
+    from mobe.identity.impl.agents.registry.config_binding import AgentIncarnationMismatch
+    from mobe.kernel import canonical_agent_uri, member_actor_uri
 
     original = registry.create("foo")
     member_uri = canonical_agent_uri(OWNER, NODE, member_actor_uri("foo", "editor"))
@@ -142,7 +142,7 @@ def test_the_registry_keeps_no_name_ledger(registry: AgentRegistry) -> None:
 def test_a_taken_name_names_destroy_as_the_way_to_reuse_it(
     registry: AgentRegistry, monkeypatch: pytest.MonkeyPatch, minting: bool
 ) -> None:
-    from hyprial.identity.impl.agents import addressing
+    from mobe.identity.impl.agents import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", minting)
     holder = registry.create("foo")
@@ -150,7 +150,7 @@ def test_a_taken_name_names_destroy_as_the_way_to_reuse_it(
         registry.create("foo")
     message = str(failure.value)
     assert holder.uri in message
-    assert "To reuse the name, destroy that agent first ('hyprial agent destroy foo'" in message
+    assert "To reuse the name, destroy that agent first ('mobe agent destroy foo'" in message
     assert "freezes" not in message
 
 

@@ -3,10 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
-import hyprial.daemon.impl.application as daemon_application
-from hyprial.kernel import CHANNEL_LIVENESS_TTL_SECONDS
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxAuthorityUnavailable, SubmissionResult
+import mobe.daemon.impl.application as daemon_application
+from mobe.kernel import CHANNEL_LIVENESS_TTL_SECONDS
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxAuthorityUnavailable, SubmissionResult
 
 from ..support import (
     CANONICAL,

@@ -1,7 +1,7 @@
 # CLI command-surface contract
 
 `surface.json` is the canonical inventory of the Typer/Click application used by
-the installed `hyprial` console entry point. It includes every command path,
+the installed `mobe` console entry point. It includes every command path,
 including groups and hidden commands, plus arguments, option spellings, stable
 literal defaults, choices, deprecation/visibility flags, and first-line help.
 
@@ -11,7 +11,7 @@ Regenerate it from the repository root:
 uv run --python 3.12 python scripts/verify/update_cli_surface_snapshot.py
 ```
 
-The generator selects fresh private `HOME`, `XDG_CONFIG_HOME`, `HYPRIAL_HOME`,
+The generator selects fresh private `HOME`, `XDG_CONFIG_HOME`, `MOBE_HOME`,
 and `HARNESS_STATE_DIR` directories before importing the application. It only
 walks registration metadata: it does not invoke commands, start a daemon, or
 contact one.
@@ -42,21 +42,21 @@ stays exactly one JSON object.
   `ping` and `shutdown` never start one either.
 - A command run inside an agent session (a complete or partial worker binding
   in the environment) never starts the daemon.
-- `HYPRIAL_DAEMON_AUTOSTART=0`, those commands and agent sessions leave
+- `MOBE_DAEMON_AUTOSTART=0`, those commands and agent sessions leave
   stdout and stderr byte-identical to a CLI without this feature: the decision
   is made before any output.
 - On a home with no owner the daemon runs in bootstrap and answers a method it
   declares but cannot serve yet with `ACCOUNT_REQUIRED` itself; the CLI keeps
-  that text and adds `data.nextSteps: ["hyprial login"]`. A method name the
+  that text and adds `data.nextSteps: ["mobe login"]`. A method name the
   bootstrap daemon does not know stays `METHOD_NOT_FOUND`.
 - `daemon restart` on a bootstrap daemon restarts it; `before` and `after`
   carry `phase: "bootstrap"`.
-- `hyprial init` never logs in. On a home with no owner it starts the bootstrap
+- `mobe init` never logs in. On a home with no owner it starts the bootstrap
   daemon and prints the launch result with `phase: "bootstrap"`, `owner: null`
-  and `nextSteps: ["hyprial login"]` (exit 0); it has no `identity`, `device`,
+  and `nextSteps: ["mobe login"]` (exit 0); it has no `identity`, `device`,
   `verificationUri` or `userCode`. A bootstrap daemon that is already running
   gets the same `nextSteps`.
-- `hyprial login` on a home with no owner (a bootstrap daemon answers, or no daemon
+- `mobe login` on a home with no owner (a bootstrap daemon answers, or no daemon
   answers and the home has no owner) is one daemon operation: one
   `auth.login.begin` with `until: "serving"`, the verification URL and user code
   on stderr (the browser opens unless `--no-open`), one `auth.operation.get`
@@ -85,13 +85,13 @@ not just membership.
 `host` remains top-level. `daemon service` remains the supervisor group, not
 the destination of `service`. Removed paths have no alias and do no work.
 They exit 2 with empty stdout, including under `--json`, and exactly one stderr
-line: `moved: hyprial <old argv>  →  hyprial <new argv>` plus a newline.
+line: `moved: mobe <old argv>  →  mobe <new argv>` plus a newline.
 There are two spaces on each side of the arrow; remaining arguments are kept.
 No fabricated JSON result is emitted for these usage errors.
 
 ## Adapter route configuration
 
-`hyprial adapter route list`, `candidates`, `add`, and `remove` operate through
+`mobe adapter route list`, `candidates`, `add`, and `remove` operate through
 the local daemon. They require the daemon to be reachable and do not fall back
 to direct local configuration or observation-store access when it is unavailable.
 The existing adapter operator policy applies: worker requests, explicit
@@ -103,7 +103,7 @@ exceptions now cross the standard IPC error boundary and may receive a
 
 ## Routine plan validation
 
-`hyprial routine plan <file>` reads the named UTF-8 file on the CLI host and
+`mobe routine plan <file>` reads the named UTF-8 file on the CLI host and
 sends its contents and diagnostic label to the local daemon for validation and
 plan projection. A readable file therefore requires host daemon IPC that
 supports `routine.plan` and is subject to the daemon's restore gate and
@@ -123,7 +123,7 @@ promised exact file-size cutoff. Oversized requests can close the connection;
 oversized responses can produce `IPC_RESPONSE_TOO_LARGE`. No automatic fallback
 or retry bypasses that boundary.
 
-`hyprial agent top` obtains the human-readable process metrics from the daemon
+`mobe agent top` obtains the human-readable process metrics from the daemon
 using `top.inspect`; this requires a daemon that supports that method. Text mode
 adds five seconds for sampling to the configured IPC round-trip timeout. The
 combined request has one timeout budget rather than the former separate IPC
@@ -131,7 +131,7 @@ and local sampling budgets. Sampling failures display unavailable metrics. The
 `--json` form continues to use `top.snapshot` and does not sample processes.
 ## Grant simulations
 
-`hyprial agent grant <actor> check` and `visibility` evaluate hypothetical
+`mobe agent grant <actor> check` and `visibility` evaluate hypothetical
 inputs through the daemon. A readable command therefore requires a serving
 daemon, is subject to its restore gate and ordinary IPC limits, and has no
 local simulation fallback. The supplied caller and flags describe the scenario;
@@ -166,10 +166,10 @@ methods). The CLI translates nothing. A method name no daemon answers stays
 `METHOD_NOT_FOUND`. Before this change the router-only names answered
 `METHOD_NOT_FOUND` in the bootstrap phase.
 
-## `hyprial gui --json` startup stream
+## `mobe gui --json` startup stream
 
 `gui-startup-record.v1.json` is the machine contract for the stdout of
-`hyprial gui [dev] --json`: JSON Schemas for the startup record and the failure
+`mobe gui [dev] --json`: JSON Schemas for the startup record and the failure
 object, the exit statuses, the consumer checks and a corpus of examples. It is
 the stable surface a launcher (a native shell, a script) may rely on; keys outside
 `startupRecord.required` are informational.
@@ -217,7 +217,7 @@ the stable surface a launcher (a native shell, a script) may rely on; keys outsi
   with `pid`, `exit_code` and a redacted `log_tail`.
 - `business`, `note` and `handoff_note` are human-readable text and may be
   reworded without a version bump: one launch path, one Python session host, the
-  daemon as the only real backend (`hyprial gui` ensures it; `contract-mock`
+  daemon as the only real backend (`mobe gui` ensures it; `contract-mock`
   remains a source-only test driver). The former
   informational key `m1_source` was removed; `record_version` stays 1 because it
   was never required.

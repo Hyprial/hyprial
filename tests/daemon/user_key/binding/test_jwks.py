@@ -4,7 +4,7 @@ import base64
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from hyprial.daemon.impl.identity.jwks import JwksSource, JwksUnavailable
+from mobe.daemon.impl.identity.jwks import JwksSource, JwksUnavailable
 
 
 def number(value):

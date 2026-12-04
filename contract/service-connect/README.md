@@ -119,7 +119,7 @@ catalog text, or raw exception text.
 
 ## Generic host command and config
 
-The source distribution provides `hyprial-tailcat host --config <absolute-path>`
+The source distribution provides `mobe-tailcat host --config <absolute-path>`
 and a reusable operator-built image. The command owns one Engine lifecycle;
 it is not a daemon and does not create an inbox. The config is a closed object
 with exactly `keyFile`, `addressFile`, `clientPublic`, `allowAny`, and
@@ -135,7 +135,7 @@ a valid config and retains the prior config on invalid reload. SIGTERM closes
 listeners and streams within the host's bounded shutdown. Key generation is a
 separate explicit `genkey` operation; host startup never regenerates a key.
 
-`sidecar/hyprial-tailcat/deploy/Dockerfile` and `deploy/compose.yaml` are the v1
+`sidecar/mobe-tailcat/deploy/Dockerfile` and `deploy/compose.yaml` are the v1
 artifact contract. They are source-only: this repository publishes no registry
 image. The Compose host shares the application's network namespace, has a
 read-only filesystem plus a private state volume, and uses no published app

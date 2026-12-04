@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 import pytest
-from hyprial.daemon.impl.dispatch import matrix
-from hyprial.identity import RuntimeCapability
+from mobe.daemon.impl.dispatch import matrix
+from mobe.identity import RuntimeCapability
 
 from .support import (
     _EXPECTED_SELECTION_CALL_SITES,
@@ -18,7 +18,7 @@ def test_pc1_every_selection_reader_is_covered():
     """Coverage table for the negative claim.
 
     Mutation contract: adding a production caller of ``resolve`` (or an alias)
-    anywhere under ``src/hyprial`` makes this test red until the new entry is
+    anywhere under ``src/mobe`` makes this test red until the new entry is
     accounted for.
     """
 
@@ -40,14 +40,14 @@ def test_pc1_selection_reads_no_runtime_fact(monkeypatch, tier):
         lambda: pytest.fail("selection read the recorded capabilities"),
     )
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.probe._subprocess_runner",
+        "mobe.daemon.impl.harnesses.probe._subprocess_runner",
         lambda *_: pytest.fail("selection probed a harness"),
     )
     choice = matrix.resolve(tier)
     assert choice.selected == matrix.TIERS[tier][0]
     assert choice.probed is False
     assert choice.readings == ()
-    from hyprial.daemon.impl.pac.contracts.workflow import launch
+    from mobe.daemon.impl.pac.contracts.workflow import launch
     planned = launch({"tier": tier}, "workflow.launch")
     assert (planned["harness"], planned["provider"], planned["model"]) == choice.selected
     minimum = matrix.resolve_minimum_tier(tier)
@@ -92,7 +92,7 @@ def test_pc3_marked_head_is_still_selected_and_mark_survives(tier, monkeypatch):
     )
     before = store.path.read_bytes()
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.probe._subprocess_runner",
+        "mobe.daemon.impl.harnesses.probe._subprocess_runner",
         lambda *_: pytest.fail("selection probed a harness"),
     )
 

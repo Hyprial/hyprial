@@ -1,7 +1,7 @@
 """Capability checks are distinct from matcher/evaluator behavior evidence."""
 
-import hyprial.identity as identity
-import hyprial.identity.interface as identity_interface
+import mobe.identity as identity
+import mobe.identity.interface as identity_interface
 
 from .conftest import load_golden
 

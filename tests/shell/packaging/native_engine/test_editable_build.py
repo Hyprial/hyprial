@@ -36,8 +36,8 @@ from types import SimpleNamespace
 import pytest
 
 REPO = Path(__file__).resolve().parents[4]
-EDITABLE_PATH = REPO / "src/hyprial/shell/impl/packaging/native_editable.py"
-ENGINE_PATH = REPO / "src/hyprial/shell/impl/packaging/native_engine.py"
+EDITABLE_PATH = REPO / "src/mobe/shell/impl/packaging/native_editable.py"
+ENGINE_PATH = REPO / "src/mobe/shell/impl/packaging/native_engine.py"
 WINDOWS = [".cp312-win_amd64.pyd", ".pyd"]
 WINDOWS_DEBUG = ["_d.cp312-win_amd64.pyd", "_d.pyd"]
 LINUX = [".cpython-312-x86_64-linux-gnu.so", ".abi3.so", ".so"]
@@ -99,7 +99,7 @@ def _import_build_hook():
         for parent, child in zip(names, names[1:]):
             setattr(sys.modules[parent], child.rsplit(".", 1)[-1], sys.modules[child])
         sys.modules[names[-1]].BuildHookInterface = type("BuildHookInterface", (), {})
-    return importlib.import_module("hyprial.gui_build_hook")
+    return importlib.import_module("mobe.gui_build_hook")
 
 
 def _engine_globals(engine: dict) -> dict:
@@ -142,7 +142,7 @@ def test_an_empty_suffix_list_does_not_break_loading_the_engine(
 ) -> None:
     monkeypatch.setattr(importlib.machinery, "EXTENSION_SUFFIXES", [])
     engine = runpy.run_path(str(ENGINE_PATH))
-    assert engine["EDITABLE_MODULE"] == "src/hyprial/_core/actors.<suffix>"
+    assert engine["EDITABLE_MODULE"] == "src/mobe/_core/actors.<suffix>"
 
 
 def test_a_free_threaded_build_interpreter_is_refused_before_cargo(
@@ -187,7 +187,7 @@ def test_wheel_cargo_decodes_a_non_ascii_artefact_path_as_utf8(
     base.mkdir()
     root = _checkout(base)
     cargo = _tool(_fake_bin(base, rustup=None), "cargo")
-    env = {"PATH": f"/usr/bin{os.pathsep}/bin", "HYPRIAL_CARGO": cargo}
+    env = {"PATH": f"/usr/bin{os.pathsep}/bin", "MOBE_CARGO": cargo}
 
     library = editable["ENGINE"]["run_cargo"](root, python=sys.executable, environ=env)
 
@@ -267,8 +267,8 @@ def test_windows_hook_builds_in_process_and_stages_the_pyd(
     monkeypatch.setitem(namespace, "probe_abi_version", lambda path, python: 1)
     root = _checkout(tmp_path)
     monkeypatch.setenv("PATH", f"{_fake_bin(tmp_path)}{os.pathsep}{os.environ['PATH']}")
-    monkeypatch.setenv("HYPRIAL_BUILD_NATIVE", "1")
-    monkeypatch.delenv("HYPRIAL_BUILD_SKIP_NATIVE", raising=False)
+    monkeypatch.setenv("MOBE_BUILD_NATIVE", "1")
+    monkeypatch.delenv("MOBE_BUILD_SKIP_NATIVE", raising=False)
     monkeypatch.delenv("CARGO_TARGET_DIR", raising=False)
 
     class _Hook(hook_module.CustomBuildHook):
@@ -280,10 +280,10 @@ def test_windows_hook_builds_in_process_and_stages_the_pyd(
     _Hook().initialize("editable", {})
 
     assert not (tmp_path / "script-ran").exists()
-    staged = root / "src/hyprial/_core/actors.pyd"
+    staged = root / "src/mobe/_core/actors.pyd"
     assert staged.read_bytes() == b"fresh-artifact"
-    assert not (root / "src/hyprial/_core/actors.abi3.so").exists()
-    record = json.loads((root / "src/hyprial/_core/actors.stamp.json").read_text(encoding="utf-8"))
+    assert not (root / "src/mobe/_core/actors.abi3.so").exists()
+    record = json.loads((root / "src/mobe/_core/actors.stamp.json").read_text(encoding="utf-8"))
     assert record["module"] == "actors.pyd"
     assert record["features"] == "extension-module" and record["profile"] == "release"
     assert (root / "scripts/build/native-engine.epoch").is_file()
@@ -328,7 +328,7 @@ def test_missing_pinned_toolchain_names_the_install_command(
     with pytest.raises(editable["NativeEngineError"]) as raised:
         editable["cargo_prefix"](env)
     assert "rustup toolchain install 1.93.1" in str(raised.value)
-    assert "HYPRIAL_BUILD_NATIVE" in str(raised.value)
+    assert "MOBE_BUILD_NATIVE" in str(raised.value)
 
 
 def test_without_rustup_a_matching_rustc_selects_cargo_on_path(

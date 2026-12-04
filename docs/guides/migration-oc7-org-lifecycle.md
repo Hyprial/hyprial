@@ -8,12 +8,12 @@ Tailnet receipts before any destructive step.
 ## Legacy organizations without an org cell (D5)
 
 Organizations created before OC3 have no org cell, and none is ever
-backfilled: `hyprial org repair --apply`, running `hyprial org create <org>`
+backfilled: `mobe org repair --apply`, running `mobe org create <org>`
 again on the existing org, invites and roster reads all leave it without one.
-On the owner's machine, member operations on such an org (`hyprial org
+On the owner's machine, member operations on such an org (`mobe org
 invite`, `leave`, `remove`, and owner-side leave processing) fail with
-`ORG_CELL_UNBOUND`, and `hyprial org network --json` lists it under
-`dataProblems` with reason `org-cell-unbound`; `hyprial doctor` reports the
+`ORG_CELL_UNBOUND`, and `mobe org network --json` lists it under
+`dataProblems` with reason `org-cell-unbound`; `mobe doctor` reports the
 same through the `org-metadata` check.
 
 Only the owner's machine can tell whether the org cell exists. Member machines
@@ -27,21 +27,21 @@ Two ways out, both explicit:
    1. On the owner's tailnet authority device, delete the legacy org (see
       [Org deletion](#org-deletion)).
    2. Create the replacement under a **new** org name, for example
-      `hyprial org create group-acme2`. The old name cannot be reused on this
+      `mobe org create group-acme2`. The old name cannot be reused on this
       home: its directory space still exists with the `deleted` marker, and
-      `hyprial org create` with that name fails with `ORG_ALREADY_DELETED`.
+      `mobe org create` with that name fails with `ORG_ALREADY_DELETED`.
       There is no supported way to clear these tombstones.
    3. Invite every member to the new org; each member joins through the
-      fresh invite and, on their own machine, runs `hyprial org leave <old
+      fresh invite and, on their own machine, runs `mobe org leave <old
       org>` to drop the old one.
 2. Delete (when the org is obsolete): run step 1 alone.
 
 ## Org deletion
 
-`hyprial org delete <org>` runs only on the device that holds the org's
+`mobe org delete <org>` runs only on the device that holds the org's
 tailnet authority (the owner's authority device). Any other device is refused
 with `AUTHORITY_REQUIRED` before anything is written; move the authority
-first with `hyprial org repin` if that device is gone (see below).
+first with `mobe org repin` if that device is gone (see below).
 
 It is a two-step, journaled operation:
 
@@ -49,7 +49,7 @@ It is a two-step, journaled operation:
    authority and device set. Running the preview again returns the same
    operation while nothing changed, and binds a fresh one after any roster
    change. A declined or refused preview has no lasting effect: it does not
-   block `hyprial org create`.
+   block `mobe org create`.
 2. Confirmation with `--yes` (or an interactive TTY confirmation) first
    re-reads the tailnet. If the revision, authority or device set moved, it
    fails with `REVISION_CONFLICT` and nothing is deleted; re-run the command
@@ -61,7 +61,7 @@ It is a two-step, journaled operation:
 
 If a step fails, re-run the same command: the journal resumes at its phase.
 If the tailnet still moves between the check and the shutdown, the tombstone
-is already written; re-running `hyprial org delete <org>` on the authority
+is already written; re-running `mobe org delete <org>` on the authority
 previews and finishes it. The same command also finishes an org whose
 `deleted` marker was written by an older build while its tailnet is still
 open.
@@ -71,22 +71,22 @@ Deletion needs the tailnet sidecar. On a home that is not network-isolated,
 `MEMBERSHIP_NOT_INITIALIZED` before anything is written when the sidecar is
 not running; start the daemon's forwarding and re-run. An earlier build
 treated a missing sidecar as "no tailnet" and could report `complete` with the
-tailnet still open; re-running `hyprial org delete <org>` on the authority
+tailnet still open; re-running `mobe org delete <org>` on the authority
 now previews that org again and shuts the tailnet down.
 
 The authority keeps the closed tailnet after deletion so that members which
 were offline or slow can still fetch the closed roster and learn of the
 deletion (OrgFS sync between devices rides tailnet admission, so the marker
 alone may not reach them). The owner drops it from the authority device with
-`hyprial org leave <org>` once members have had time to see it. `leave` on
+`mobe org leave <org>` once members have had time to see it. `leave` on
 the authority is refused with `LAST_AUTHORITY_REFUSED` while the org's
-tailnet is still open: finish `hyprial org delete <org>` first.
+tailnet is still open: finish `mobe org delete <org>` first.
 
 Members observe either the `deleted` marker or the closed roster; their
-`hyprial org leave <org>` then reduces to local cleanup (no removal request
-to the owner). Until then `hyprial org network --json` lists the org in
+`mobe org leave <org>` then reduces to local cleanup (no removal request
+to the owner). Until then `mobe org network --json` lists the org in
 `dataProblems` with reason `org-deleted` (path `directory/org.json` for the
-marker, `tailnet` for a closed roster) and `hyprial doctor` warns about it.
+marker, `tailnet` for a closed roster) and `mobe doctor` warns about it.
 
 Deletion never resurrects: creating an org with a name this home already
 deleted fails with `ORG_ALREADY_DELETED` once the tombstone is committed
@@ -95,10 +95,10 @@ marker exists.
 
 ## Sub-orgs and deletion
 
-A sub-org (`hyprial org create <child> --parent <org>`) shares its root
+A sub-org (`mobe org create <child> --parent <org>`) shares its root
 ancestor's tailnet, so deletion follows two extra rules:
 
-- **Leaf-first.** `hyprial org delete <org>` fails with `OPERATION_CONFLICT`
+- **Leaf-first.** `mobe org delete <org>` fails with `OPERATION_CONFLICT`
   while any direct sub-org of `<org>` is not deleted; the message names them.
   Delete the deepest sub-orgs first, then their parents. A sub-org created
   between the preview and the confirmation is caught at confirmation, before
@@ -125,7 +125,7 @@ device that currently holds the tailnet authority; any other device fails
 with `ORG_ACTION_NOT_AUTHORIZED`. When the authority device is lost or
 replaced:
 
-1. Stop the daemon, then run `hyprial org repin` to atomically move the
+1. Stop the daemon, then run `mobe org repin` to atomically move the
    tailnet authority to an active member device (durable plan, backup,
    `REVISION_CONFLICT` fail-closed without writing).
 2. Restart the daemon on the new authority device. It takes over roster

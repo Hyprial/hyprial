@@ -51,8 +51,8 @@ const envelope = realEnvelope();
 const openapi = realOpenapi();
 const table: ContractTable = withDigest(projectContract(openapi, envelope));
 const methods = Object.keys(table.methods);
-const statusByCode: Record<string, number> = envelope['x-hyprial-status-by-code'];
-const statusDefault: number = envelope['x-hyprial-status-default'];
+const statusByCode: Record<string, number> = envelope['x-mobe-status-by-code'];
+const statusDefault: number = envelope['x-mobe-status-default'];
 const TOKEN = 'conformance-upstream-token';
 const GRANT = 'conformance-launch-grant-'.padEnd(64, 'g');
 const PRINCIPAL = { owner: 'owner', node: 'node', actor: 'user:owner' } as const;
@@ -63,7 +63,7 @@ type Obj = Record<string, any>;
 function operationOf(method: string): Obj {
   const item = openapi.paths[`/daemon/request/${method}`];
   if (item) return item.post;
-  return openapi['x-hyprial-methods'].find((entry: Obj) => entry.name === method);
+  return openapi['x-mobe-methods'].find((entry: Obj) => entry.name === method);
 }
 
 function cleaned(message: string): string {
@@ -212,7 +212,7 @@ describe('contract to JavaScript: a scenario without a case', () => {
         const reply = await post(server.endpoint, method, schemaValidParams(entry));
         const available = SCENARIOS.filter((item) => casesFor(entry, item).length > 0).join(', ') || 'none';
         const gapKey = GAP_KEYS[scenario];
-        const recorded = gapKey === undefined ? undefined : operationOf(method)['x-hyprial-example-gaps']?.[gapKey];
+        const recorded = gapKey === undefined ? undefined : operationOf(method)['x-mobe-example-gaps']?.[gapKey];
         const suffix = typeof recorded === 'string' && recorded !== '' ? ` Recorded reason: ${recorded}.` : '';
         expect(reply.status, method).toBe(409);
         expect(reply.body.code, method).toBe('MOCK_SCENARIO_MISSING');
@@ -267,7 +267,7 @@ async function nodeSide(selection: Selection, served: ContractTable = table): Pr
   return {
     call,
     session,
-    headers: () => ({ 'x-hyprial-view': session.view, 'x-hyprial-generation': session.generation, 'x-hyprial-csrf': session.csrf }),
+    headers: () => ({ 'x-mobe-view': session.view, 'x-mobe-generation': session.generation, 'x-mobe-csrf': session.csrf }),
     close: async () => {
       await host.stop();
       await upstream.close();
@@ -288,7 +288,7 @@ async function browserSide(selection: Selection, served: ContractTable = table):
   return {
     call,
     session,
-    headers: () => ({ 'x-hyprial-view': session.view, 'x-hyprial-generation': session.generation, 'x-hyprial-csrf': session.csrf }),
+    headers: () => ({ 'x-mobe-view': session.view, 'x-mobe-generation': session.generation, 'x-mobe-csrf': session.csrf }),
     close: async () => {},
   };
 }
@@ -404,7 +404,7 @@ describe('the two forms agree', () => {
     expect(differences('session', { status: 200, envelope: left.session, digest: null }, { status: 200, envelope: right.session, digest: null }, SESSION_VOLATILE)).toEqual([]);
 
     const withoutCsrf = async (side: Side, method: string, body: string) => {
-      const { 'x-hyprial-csrf': _dropped, ...headers } = side.headers();
+      const { 'x-mobe-csrf': _dropped, ...headers } = side.headers();
       return observe(await side.call(`/daemon/request/${method}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body }));
     };
     const rows: Array<[string, string, number]> = [
@@ -428,10 +428,10 @@ describe('the two forms agree', () => {
     const reader = firstMethod((entry) => !entry.mutates && casesFor(entry, 'success').length > 0);
     const params = JSON.stringify(schemaValidParams(table.methods[reader]));
     const rows: Array<[string, string, Record<string, string>]> = [
-      [reader, params, { 'x-hyprial-generation': 'stale' }],
-      [reader, params, { 'x-hyprial-view': 'unknown' }],
-      [writer, JSON.stringify(schemaValidParams(table.methods[writer])), { 'x-hyprial-csrf': 'wrong' }],
-      [reader, params, { 'x-hyprial-catalog-digest': 'sha256:other' }],
+      [reader, params, { 'x-mobe-generation': 'stale' }],
+      [reader, params, { 'x-mobe-view': 'unknown' }],
+      [writer, JSON.stringify(schemaValidParams(table.methods[writer])), { 'x-mobe-csrf': 'wrong' }],
+      [reader, params, { 'x-mobe-catalog-digest': 'sha256:other' }],
       [reader, '[]', {}],
       [reader, 'not json', {}],
       [reader, params, { 'content-type': 'text/plain' }],

@@ -32,7 +32,7 @@ def failure(monkeypatch, payload, *, raw=False, invite=INVITE):
 
 
 def test_valid_v2_invite_removes_decoded_bearers_and_private_addresses(monkeypatch):
-    from hyprial.identity import InviteLink, invite_https_url
+    from mobe.identity import InviteLink, invite_https_url
 
     expires = datetime.now(UTC) + timedelta(hours=1)
     workflow = "private workflow"

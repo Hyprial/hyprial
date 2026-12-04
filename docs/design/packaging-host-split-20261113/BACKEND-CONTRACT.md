@@ -14,10 +14,10 @@ native-host 契约上的差异与归属。状态：**分析完成，待落地**�
 | `application/onboarding/{gui_host,service}.py`、`daemon/impl/onboarding/{runtime,operations/service}.py`（2727） | C | 方法/phase 表、bootstrap `auth.logout`、`mark_auth_ended`、promoted-surface 接管、journal 共享 |
 | `request_catalog/onboarding/{specs,state}.py`（2727） | C | `auth.logout` bootstrap+serving admission、initialize/device/logout 的 generation 幂等 |
 | `gui/backend/lifecycle/{rebind,session,source}.py`、`gui/install/report.py`（2727） | B | 业务 GUI 的 rebind/authority 发布/文案 |
-| `shell/impl/onboarding/{harnesses,harness_activation,node_preparation}.py`、`init/onboarding.py`、`kernel/impl/primitives/managed_harness.py`、`agent_templates/setup.py`（15c0b37） | C | setup 页调用目标 wheel 的 `hyprial init onboarding harnesses|harness-select|harness-install`；2727 缺失 |
+| `shell/impl/onboarding/{harnesses,harness_activation,node_preparation}.py`、`init/onboarding.py`、`kernel/impl/primitives/managed_harness.py`、`agent_templates/setup.py`（15c0b37） | C | setup 页调用目标 wheel 的 `mobe init onboarding harnesses|harness-select|harness-install`；2727 缺失 |
 | `kernel/impl/platform/**`、`harnesses/protocol/{common,windows_pty}.py`、`agent_templates/home_layout.py`（15c0b37） | C | Windows ACL/ConPTY/隐藏控制台/managed-harness 平台修复 |
 | `request_catalog/{conversations,message/history}.py` + `openapi.json` | C 契约，B 消费 | `replyToMessageId` 是 daemon schema 字段 |
-| `shell/impl/packaging/platform_capabilities.py`、`gui_build_hook.py` | C 构建修复；A 可临时 shim | Hatch 加载 hook 时不 import hyprial；Windows wheel 构建需要 |
+| `shell/impl/packaging/platform_capabilities.py`、`gui_build_hook.py` | C 构建修复；A 可临时 shim | Hatch 加载 hook 时不 import mobe；Windows wheel 构建需要 |
 | `application/onboarding/http.py`、`account_lifecycle.py`、`provisioning.py`、`lifecycle/**`、`request_catalog/setup/**` | C | 三者无分歧，无需合并 |
 
 ### 1.1 契约版本与 C1/C2 分批
@@ -80,7 +80,7 @@ native-host 契约上的差异与归属。状态：**分析完成，待落地**�
 
 1. 最小 C 落后端/dev：request_http launch/private 契约 → onboarding initialize/logout/specs/state。
 2. 把 C 合入 2727（B），合并 `request_http/__init__.py`，重生 client。
-3. A 在 `68ed00b4`（相对 dev 的 src/hyprial 干净）上只保留 native/packaging，必要时加限期 shim。
+3. A 在 `68ed00b4`（相对 dev 的 src/mobe 干净）上只保留 native/packaging，必要时加限期 shim。
 4. `--target origin/pr-2727` 构建 + 预检。
 
 ## 6. 对 2727 包的影响

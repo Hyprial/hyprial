@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import supervisor as service_module
-from hyprial.daemon.impl.operations.service import (
+from mobe.daemon.impl.operations.service import supervisor as service_module
+from mobe.daemon.impl.operations.service import (
     USER_BUS_ADDRESS_UNREACHABLE_REASON,
     USER_BUS_UNAVAILABLE_REASON,
     ServiceCommandError,
@@ -44,7 +44,7 @@ class LaunchdSupervisor:
                     command,
                     113,
                     stderr=(
-                        'Could not find service "com.hyprial.hyprial.daemon" '
+                        'Could not find service "com.hyprial.mobe.daemon" '
                         "in domain for user gui: 501"
                     ),
                 )
@@ -69,9 +69,9 @@ class LaunchdSupervisor:
 
 def manager(tmp_path: Path, runner: LaunchdSupervisor) -> ServiceManager:
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path,
-        hyprial_home=tmp_path / ".hyprial",
+        mobe_home=tmp_path / ".mobe",
         state_dir=tmp_path / "state",
     )
     value = ServiceManager(
@@ -101,7 +101,7 @@ def test_supervised_restart_uses_launchd_and_verifies_serving_pid(
         "launchctl",
         "kickstart",
         "-k",
-        "gui/501/com.hyprial.hyprial.daemon",
+        "gui/501/com.hyprial.mobe.daemon",
     ) in runner.commands
 
 
@@ -232,9 +232,9 @@ def test_systemd_restart_rejects_a_direct_child_of_the_manager_job(
         return completed(command)
 
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path,
-        hyprial_home=tmp_path / ".hyprial",
+        mobe_home=tmp_path / ".mobe",
         state_dir=tmp_path / "state",
     )
     service = ServiceManager(
@@ -255,7 +255,7 @@ def test_systemd_restart_rejects_a_direct_child_of_the_manager_job(
 
     assert observed.supervision == "lost"
     assert observed.pid == 5203
-    assert ("systemctl", "--user", "restart", "hyprial.service") in commands
+    assert ("systemctl", "--user", "restart", "mobe.service") in commands
 
 
 def test_restart_rejects_an_unchanged_manager_job_pid(tmp_path: Path) -> None:
@@ -383,7 +383,7 @@ def test_foreign_service_file_is_never_replaced_or_removed(tmp_path: Path) -> No
     runner = LaunchdSupervisor()
     service = manager(tmp_path, runner)
     foreign = service.unit_path.read_text(encoding="utf-8").replace(
-        "/opt/hyprial/bin/hyprial", "/tmp/foreign/hyprial"
+        "/opt/mobe/bin/mobe", "/tmp/foreign/mobe"
     )
     service.unit_path.write_text(foreign, encoding="utf-8")
 
@@ -401,7 +401,7 @@ def test_a_foreign_labelled_launchd_job_is_found_and_restarted(
 
     Production (2026-10-29) runs an operator-wrapped job named
     ``com.hyprial.daemon`` whose ProgramArguments shell out to
-    ``hyprial daemon run``. Our label was never loaded, so inspect() reported an
+    ``mobe daemon run``. Our label was never loaded, so inspect() reported an
     uninstalled supervisor and the restart spawned an unsupervised daemon
     (parent 1) while launchd's process idled at 0% CPU. Detection must follow
     the command line, and the restart must go through launchd.
@@ -419,7 +419,7 @@ def test_a_foreign_labelled_launchd_job_is_found_and_restarted(
         f"  <key>Label</key><string>{foreign_label}</string>\n"
         "  <key>ProgramArguments</key><array>\n"
         "    <string>/bin/bash</string><string>-lc</string>\n"
-        "    <string>ulimit -n 65536; exec /opt/hyprial/bin/hyprial daemon run --json</string>\n"
+        "    <string>ulimit -n 65536; exec /opt/mobe/bin/mobe daemon run --json</string>\n"
         "  </array>\n"
         "  <key>RunAtLoad</key><true/>\n"
         "  <key>KeepAlive</key><true/>\n"
@@ -459,7 +459,7 @@ def test_a_supervised_daemon_waits_for_the_lock_instead_of_exiting(
     daemon must still fail fast -- that state is broken, not busy.
     """
 
-    from hyprial.daemon import DaemonOwnershipBusy, wait_for_state_ownership
+    from mobe.daemon import DaemonOwnershipBusy, wait_for_state_ownership
 
     attempts = {"count": 0}
     fence = object()
@@ -513,8 +513,8 @@ def test_daemon_run_waits_instead_of_failing_when_the_lock_is_busy(
     waiting-for-lock on every poll and only fail when nothing answers.
     """
 
-    from hyprial.shell.impl.cli.commands.daemon import commands as daemon_commands
-    from hyprial.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
+    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
 
     attempts = {"count": 0}
     fence = object()
@@ -615,7 +615,7 @@ def test_systemd_no_session_reports_enable_linger(
     )
 
     with pytest.raises(ServiceCommandError) as error:
-        manager._require(("systemctl", "--user", "show", "hyprial.service"))
+        manager._require(("systemctl", "--user", "show", "mobe.service"))
 
     assert getattr(error.value, "reason", None) == USER_BUS_UNAVAILABLE_REASON
     assert "loginctl enable-linger" in str(error.value)
@@ -637,7 +637,7 @@ def test_systemd_explicit_address_unreachable_does_not_suggest_linger(
     )
 
     with pytest.raises(ServiceCommandError) as error:
-        manager._require(("systemctl", "--user", "show", "hyprial.service"))
+        manager._require(("systemctl", "--user", "show", "mobe.service"))
 
     assert (
         getattr(error.value, "reason", None)
@@ -673,16 +673,16 @@ def test_user_bus_state_classifies_without_reading_output(tmp_path: Path) -> Non
 def _systemd_manager(home, runner):
     return ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=home,
-            hyprial_home=home / ".hyprial",
-            state_dir=home / ".hyprial" / "state",
+            mobe_home=home / ".mobe",
+            state_dir=home / ".mobe" / "state",
         ),
         platform="systemd",
         service_home=home,
         runner=runner,
         uid=1000,
-        username="hyprial",
+        username="mobe",
     )
 
 
@@ -695,7 +695,7 @@ def test_translated_not_found_stderr_is_not_a_manager_failure(tmp_path: Path) ->
     import hashlib
     import os
 
-    hyprial_home = tmp_path / ".hyprial-acceptance"
+    mobe_home = tmp_path / ".mobe-acceptance"
     commands: list[tuple[str, ...]] = []
 
     def runner(command, *, timeout=None):
@@ -703,16 +703,16 @@ def test_translated_not_found_stderr_is_not_a_manager_failure(tmp_path: Path) ->
         command = tuple(command)
         commands.append(command)
         if command[:3] == ("systemctl", "--user", "show"):
-            return completed(command, 4, "", "Einheit hyprial.service konnte nicht gefunden werden.")
+            return completed(command, 4, "", "Einheit mobe.service konnte nicht gefunden werden.")
         if command[:2] == ("loginctl", "show-user"):
             return completed(command, 0, "no\n", "")
         return completed(command)
 
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path,
-        hyprial_home=hyprial_home,
-        state_dir=hyprial_home / "state",
+        mobe_home=mobe_home,
+        state_dir=mobe_home / "state",
     )
     service = ServiceManager(
         config,
@@ -732,15 +732,15 @@ def test_translated_not_found_stderr_is_not_a_manager_failure(tmp_path: Path) ->
     installed = service.install()
 
     assert installed.installed is True
-    expected_id = hashlib.sha256(os.fsencode(os.path.realpath(hyprial_home))).hexdigest()[:12]
+    expected_id = hashlib.sha256(os.fsencode(os.path.realpath(mobe_home))).hexdigest()[:12]
     assert (
         "systemctl",
         "--user",
         "enable",
         "--now",
-        f"hyprial-{expected_id}.service",
+        f"mobe-{expected_id}.service",
     ) in commands
-    assert service.unit_path.name == f"hyprial-{expected_id}.service"
+    assert service.unit_path.name == f"mobe-{expected_id}.service"
 
 
 def test_exit_four_with_a_loaded_fragment_is_still_a_manager_failure(
@@ -750,7 +750,7 @@ def test_exit_four_with_a_loaded_fragment_is_still_a_manager_failure(
     a real FragmentPath in the show output is not "not loaded"."""
 
     monkeypatch.setattr(service_module, "user_bus_state", lambda *a, **k: "ready")
-    unit = tmp_path / ".config" / "systemd" / "user" / "hyprial.service"
+    unit = tmp_path / ".config" / "systemd" / "user" / "mobe.service"
     unit.parent.mkdir(parents=True)
     unit.write_text("[Service]\n", encoding="utf-8")
     manager = _systemd_manager(
@@ -773,7 +773,7 @@ def test_exit_four_with_a_loaded_fragment_is_still_a_manager_failure(
 def test_exit_four_without_any_fragment_output_reports_not_loaded(
     tmp_path: Path, installed: bool,
 ) -> None:
-    unit = tmp_path / ".config" / "systemd" / "user" / "hyprial.service"
+    unit = tmp_path / ".config" / "systemd" / "user" / "mobe.service"
     if installed:
         unit.parent.mkdir(parents=True)
         unit.write_text("[Service]\n", encoding="utf-8")
@@ -783,7 +783,7 @@ def test_exit_four_without_any_fragment_output_reports_not_loaded(
             tuple(command),
             4,
             "LoadState=not-found\nFragmentPath=\n",
-            "Einheit hyprial.service konnte nicht gefunden werden.",
+            "Einheit mobe.service konnte nicht gefunden werden.",
         )
     )
 
@@ -801,10 +801,10 @@ def test_a_derived_home_addresses_its_own_unit_everywhere(tmp_path: Path) -> Non
     import hashlib
     import os
 
-    hyprial_home = tmp_path / ".hyprial-acceptance"
-    expected_id = hashlib.sha256(os.fsencode(os.path.realpath(hyprial_home))).hexdigest()[:12]
-    label = f"com.hyprial.hyprial.daemon.{expected_id}"
-    unit = f"hyprial-{expected_id}.service"
+    mobe_home = tmp_path / ".mobe-acceptance"
+    expected_id = hashlib.sha256(os.fsencode(os.path.realpath(mobe_home))).hexdigest()[:12]
+    label = f"com.hyprial.mobe.daemon.{expected_id}"
+    unit = f"mobe-{expected_id}.service"
     commands: list[tuple[str, ...]] = []
     state = {"job_pid": 6203}
 
@@ -828,10 +828,10 @@ def test_a_derived_home_addresses_its_own_unit_everywhere(tmp_path: Path) -> Non
         return completed(command)
 
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path,
-        hyprial_home=hyprial_home,
-        state_dir=hyprial_home / "state",
+        mobe_home=mobe_home,
+        state_dir=mobe_home / "state",
     )
     systemd_service = ServiceManager(
         config,
@@ -919,9 +919,9 @@ def test_status_falls_back_to_the_derived_label_when_nothing_is_loaded(
     import hashlib
     import os
 
-    hyprial_home = tmp_path / ".hyprial-acceptance"
-    expected_id = hashlib.sha256(os.fsencode(os.path.realpath(hyprial_home))).hexdigest()[:12]
-    label = f"com.hyprial.hyprial.daemon.{expected_id}"
+    mobe_home = tmp_path / ".mobe-acceptance"
+    expected_id = hashlib.sha256(os.fsencode(os.path.realpath(mobe_home))).hexdigest()[:12]
+    label = f"com.hyprial.mobe.daemon.{expected_id}"
 
     def runner(command, *, timeout=None):
         del timeout
@@ -937,10 +937,10 @@ def test_status_falls_back_to_the_derived_label_when_nothing_is_loaded(
         return completed(command)
 
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path,
-        hyprial_home=hyprial_home,
-        state_dir=hyprial_home / "state",
+        mobe_home=mobe_home,
+        state_dir=mobe_home / "state",
     )
     service = ServiceManager(
         config,

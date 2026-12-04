@@ -20,8 +20,8 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon import daemon_catalog, daemon_openapi
-from hyprial.daemon.impl.request_catalog.org import (
+from mobe.daemon import daemon_catalog, daemon_openapi
+from mobe.daemon.impl.request_catalog.org import (
     ORG_BINDINGS,
     ORG_CREATE_SPEC,
     ORG_INVITE_SPEC,
@@ -30,15 +30,15 @@ from hyprial.daemon.impl.request_catalog.org import (
     org_invite,
     org_join,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.request_catalog.registry import (
+from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.request_catalog.registry import (
     METHOD_REGISTRY,
     MIGRATED_FAMILIES,
     MethodRegistry,
 )
-from hyprial.kernel import LEGACY_KEBAB_CODES, DaemonRequestError, ipc_errors
-from hyprial.shell.impl.request_http.catalog import build_view
+from mobe.kernel import LEGACY_KEBAB_CODES, DaemonRequestError, ipc_errors
+from mobe.shell.impl.request_http.catalog import build_view
 
 PING = {
     "version": "test",
@@ -51,23 +51,23 @@ PING = {
 _SPECS = (ORG_CREATE_SPEC, ORG_INVITE_SPEC, ORG_JOIN_SPEC)
 
 _SPACE = {
-    "spaceId": "space-hyprial-dev",
-    "name": "group-hyprial-dev",
+    "spaceId": "space-mobe-dev",
+    "name": "group-mobe-dev",
     "owner": "user:lin",
     "createdAt": "2026-11-02T09:30:00Z",
 }
 
 _ACL_SPACE = {
-    "spaceId": "space-hyprial-dev-acl",
-    "name": "group-hyprial-dev-acl",
+    "spaceId": "space-mobe-dev-acl",
+    "name": "group-mobe-dev-acl",
     "owner": "user:lin",
     "createdAt": "2026-11-02T09:30:00Z",
 }
 
 _ORG_CREATE_RESULT = {
-    "org": "group-hyprial-dev",
-    "spaceId": "space-hyprial-dev",
-    "aclSpaceId": "space-hyprial-dev-acl",
+    "org": "group-mobe-dev",
+    "spaceId": "space-mobe-dev",
+    "aclSpaceId": "space-mobe-dev-acl",
     "space": _SPACE,
     "aclSpace": _ACL_SPACE,
     "existed": False,
@@ -79,30 +79,30 @@ _ORG_CREATE_RESULT = {
 }
 
 _ORG_INVITE_RESULT = {
-    "org": "group-hyprial-dev",
-    "spaceId": "space-hyprial-dev",
-    "aclSpaceId": "space-hyprial-dev-acl",
+    "org": "group-mobe-dev",
+    "spaceId": "space-mobe-dev",
+    "aclSpaceId": "space-mobe-dev-acl",
     "user": "user:bob@example",
     "link": "https://hyprial.ai/join#v2.example-payload",
-    "deepLink": "hyprial://join#v2.example-payload",
-    "command": "hyprial org join 'https://hyprial.ai/join#v2.example-payload'",
-    "invite": "hyprial-invite:v2:example-payload",
+    "deepLink": "mobe://join#v2.example-payload",
+    "command": "mobe org join 'https://hyprial.ai/join#v2.example-payload'",
+    "invite": "mobe-invite:v2:example-payload",
     "expiresAt": "2026-11-02T10:30:00Z",
     "member": {
-        "spaceId": "space-hyprial-dev",
+        "spaceId": "space-mobe-dev",
         "user": "user:bob@example",
         "mode": "rw",
     },
     "aclMember": {
-        "spaceId": "space-hyprial-dev-acl",
+        "spaceId": "space-mobe-dev-acl",
         "user": "user:bob@example",
         "mode": "ro",
     },
 }
 
 _ORG_JOIN_RESULT = {
-    "org": "group-hyprial-dev",
-    "spaceId": "space-hyprial-dev",
+    "org": "group-mobe-dev",
+    "spaceId": "space-mobe-dev",
     "steps": [
         {
             "kind": "connect-inviter",
@@ -230,10 +230,10 @@ def test_the_lifecycle_profiles_are_write_shaped_unary_declarations() -> None:
 @pytest.mark.parametrize(
     ("spec", "accepted"),
     [
-        (ORG_CREATE_SPEC, {"org": "group-hyprial-dev"}),
-        (ORG_CREATE_SPEC, {"org": "group-dept", "parent": "group-hyprial-dev"}),
-        (ORG_INVITE_SPEC, {"org": "group-hyprial-dev", "user": "user:bob"}),
-        (ORG_INVITE_SPEC, {"org": "group-hyprial-dev", "user": "bob"}),
+        (ORG_CREATE_SPEC, {"org": "group-mobe-dev"}),
+        (ORG_CREATE_SPEC, {"org": "group-dept", "parent": "group-mobe-dev"}),
+        (ORG_INVITE_SPEC, {"org": "group-mobe-dev", "user": "user:bob"}),
+        (ORG_INVITE_SPEC, {"org": "group-mobe-dev", "user": "bob"}),
         (ORG_JOIN_SPEC, {"link": "https://hyprial.ai/join#v2.payload"}),
     ],
 )
@@ -348,7 +348,7 @@ def test_join_result_carries_the_executed_steps_only() -> None:
 def test_every_handler_forwards_to_the_real_ipc_entry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.org.network import ipc as org_ipc
+    from mobe.daemon.impl.org.network import ipc as org_ipc
 
     calls: list[tuple[str, Any, dict[str, Any]]] = []
     results = {
@@ -370,17 +370,17 @@ def test_every_handler_forwards_to_the_real_ipc_entry(
 
     app = object()
     assert METHOD_REGISTRY.invoke(
-        app, "org.create", {"org": "group-hyprial-dev"}
+        app, "org.create", {"org": "group-mobe-dev"}
     ) == _ORG_CREATE_RESULT
     assert METHOD_REGISTRY.invoke(
-        app, "org.invite", {"org": "group-hyprial-dev", "user": "user:bob"}
+        app, "org.invite", {"org": "group-mobe-dev", "user": "user:bob"}
     ) == _ORG_INVITE_RESULT
     assert METHOD_REGISTRY.invoke(
         app, "org.join", {"link": "v2.payload"}
     ) == _ORG_JOIN_RESULT
     assert calls == [
-        ("create", app, {"org": "group-hyprial-dev"}),
-        ("invite", app, {"org": "group-hyprial-dev", "user": "user:bob"}),
+        ("create", app, {"org": "group-mobe-dev"}),
+        ("invite", app, {"org": "group-mobe-dev", "user": "user:bob"}),
         ("join", app, {"link": "v2.payload"}),
     ]
 
@@ -390,27 +390,27 @@ def test_every_handler_forwards_to_the_real_ipc_entry(
     [
         (
             "org.create",
-            {"org": "group-hyprial-dev"},
+            {"org": "group-mobe-dev"},
             "ambiguous-space",
-            {"space": "group-hyprial-dev", "count": 2},
+            {"space": "group-mobe-dev", "count": 2},
         ),
         (
             "org.create",
-            {"org": "group-hyprial-dev"},
+            {"org": "group-mobe-dev"},
             "unknown-space",
-            {"spaceId": "space-hyprial-dev"},
+            {"spaceId": "space-mobe-dev"},
         ),
         (
             "org.invite",
-            {"org": "group-hyprial-dev", "user": "user:bob"},
+            {"org": "group-mobe-dev", "user": "user:bob"},
             "unknown-space",
-            {"org": "group-hyprial-dev", "reason": "unknown-acl-space-id"},
+            {"org": "group-mobe-dev", "reason": "unknown-acl-space-id"},
         ),
         (
             "org.join",
             {"link": "https://hyprial.ai/join#v2.payload"},
             "no-holder-online",
-            {"spaceId": "space-hyprial-dev"},
+            {"spaceId": "space-mobe-dev"},
         ),
         (
             "org.join",
@@ -473,7 +473,7 @@ def test_declared_lifecycle_errors_keep_code_and_data_through_the_registry(
     code: str,
     data: dict[str, Any],
 ) -> None:
-    from hyprial.daemon.impl.org.network import ipc as org_ipc
+    from mobe.daemon.impl.org.network import ipc as org_ipc
 
     def failing(_app: Any, _params: dict[str, Any], **_kwargs: Any) -> Any:
         raise DaemonRequestError(code, "refused", data)
@@ -495,14 +495,14 @@ def test_declared_lifecycle_errors_keep_code_and_data_through_the_registry(
     [
         (
             "org.create",
-            {"org": "group-hyprial-dev"},
+            {"org": "group-mobe-dev"},
             OrgFsError("invalid-argument", {"message": "org metadata is not valid JSON"}),
             "invalid-argument",
             {},
         ),
         (
             "org.create",
-            {"org": "group-hyprial-dev"},
+            {"org": "group-mobe-dev"},
             OrgNetworkError(
                 ipc_errors.MEMBERSHIP_SIDECAR_TIMEOUT,
                 "Tailnet membership command create timed out",
@@ -550,7 +550,7 @@ def test_declared_lifecycle_errors_keep_code_and_data_through_the_registry(
             {"link": "https://hyprial.ai/join#v2.payload"},
             OrgNetworkError(
                 "DEVICE_RECORD_MISSING",
-                "no device record under the hyprial home",
+                "no device record under the mobe home",
             ),
             "DEVICE_RECORD_MISSING",
             None,
@@ -572,7 +572,7 @@ def test_real_ipc_producer_errors_reach_the_registry_with_code_and_data(
     AF_UNIX caller.  ``OrgFsError`` consumes its internal message key, which
     is why the declared lowercase ``invalid-argument`` data is ``{}``.
     """
-    from hyprial.daemon.impl.org.network import ipc as org_ipc
+    from mobe.daemon.impl.org.network import ipc as org_ipc
 
     class FailingService:
         def create(self, _org: str) -> dict[str, Any]:
@@ -593,7 +593,7 @@ def test_real_ipc_producer_errors_reach_the_registry_with_code_and_data(
 def test_an_undeclared_lowercase_code_cannot_claim_the_lifecycle_contract(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.org.network import ipc as org_ipc
+    from mobe.daemon.impl.org.network import ipc as org_ipc
 
     def failing(_app: Any, _params: dict[str, Any], **_kwargs: Any) -> Any:
         raise DaemonRequestError("brand-new-code", "not declared")
@@ -779,20 +779,20 @@ def test_the_lifecycle_methods_are_admitted_with_write_profiles() -> None:
 
 
 def test_the_openapi_projection_carries_the_lifecycle_examples_and_errors() -> None:
-    methods = {entry["name"]: entry for entry in daemon_openapi()["x-hyprial-methods"]}
+    methods = {entry["name"]: entry for entry in daemon_openapi()["x-mobe-methods"]}
     for name in ("org.create", "org.invite", "org.join"):
         assert methods[name]["httpExposed"] is True
         assert methods[name]["mutates"] is True
-        cases = methods[name]["x-hyprial-examples"]
+        cases = methods[name]["x-mobe-examples"]
         assert any(case["kind"] == "success" for case in cases)
         assert any(case["kind"] == "invalid-params" for case in cases)
         assert any(case["kind"] == "domain-error" for case in cases)
 
-    create_cases = methods["org.create"]["x-hyprial-examples"]
+    create_cases = methods["org.create"]["x-mobe-examples"]
     assert any(case.get("result", {}).get("published") is True
                and case.get("result", {}).get("existed") is True
                for case in create_cases)
-    join_cases = methods["org.join"]["x-hyprial-examples"]
+    join_cases = methods["org.join"]["x-mobe-examples"]
     assert any(
         [step["kind"] for step in case["result"]["steps"]]
         == ["connect-inviter", "join-org", "register-device", "connect-members"]
@@ -813,7 +813,7 @@ def test_the_legacy_router_does_not_shadow_the_lifecycle_methods() -> None:
     router = (
         Path(__file__).resolve().parents[5]
         / "src"
-        / "hyprial"
+        / "mobe"
         / "daemon"
         / "impl"
         / "ipc"

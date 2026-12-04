@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity import SecretResolutionError
-from hyprial.kernel import ipc_errors
+from mobe.identity import SecretResolutionError
+from mobe.kernel import ipc_errors
 from .support import (
     CLI_SECRET,
     ENV,

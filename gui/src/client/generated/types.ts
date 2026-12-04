@@ -1738,7 +1738,7 @@ export interface ProgressListParams {
 
 export interface ProgressListResult {
   daemonEpoch: string;
-  events: Array<{ actor: string; conversationId: string; createdAtMs: number; deliveryId: string; detail?: Record<string, unknown>; droppedSinceSeq?: number; emittedAtMs: number; from: string; harness: string; intent: "progress"; message: string; messageId: string; phase: string; progressEvent: true; recipient: string; schema: "hyprial-progress-event/v1"; seq: number; summary: string; terminal?: true; toolCallId?: string; toolName?: string }>;
+  events: Array<{ actor: string; conversationId: string; createdAtMs: number; deliveryId: string; detail?: Record<string, unknown>; droppedSinceSeq?: number; emittedAtMs: number; from: string; harness: string; intent: "progress"; message: string; messageId: string; phase: string; progressEvent: true; recipient: string; schema: "mobe-progress-event/v1"; seq: number; summary: string; terminal?: true; toolCallId?: string; toolName?: string }>;
   ok: true;
 }
 

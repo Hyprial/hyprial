@@ -11,8 +11,8 @@ from __future__ import annotations
 import json
 import time
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.transport import KeySpace, TransportSample
 
 
 def _settle(runtime: OrgFsRuntime, action: str, sample: TransportSample) -> None:

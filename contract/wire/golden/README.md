@@ -1,6 +1,6 @@
 # Wire golden corpus
 
-This directory freezes TS Harness Bridge behavior as language-neutral JSON:
+This directory freezes TS mobe behavior as language-neutral JSON:
 
 - `envelopes.json` contains complete version-1 wire envelope fixtures.
 - `expectations.json` describes routing, receipt, acknowledgement, retry,
@@ -29,9 +29,9 @@ The corpus intentionally separates wire data from the transport technology.
 TS executes these semantics over NATS/JetStream; Python over zenoh-backed
 inboxes. Tests compare declared observable outcomes, not private storage.
 
-`ack-control` records the future IRC `TAGMSG +hyprial/ack` mapping from
+`ack-control` records the future IRC `TAGMSG +mobe/ack` mapping from
 `docs/design/design.md` while its expectations remain the current public
-`message.ack`/`hyprial message ack` behavior. Adapter context under `content.metadata` is
+`message.ack`/`mobe message ack` behavior. Adapter context under `content.metadata` is
 golden input for #21/#32 routing; it is not an invitation to put adapter policy
 inside the transport layer.
 
@@ -41,4 +41,4 @@ WG-030..WG-036 (see
 settle_hint.
 WG-030/WG-031 are `validate.py`'s `NEGATIVE_SUMMARY_FIXTURES`; WG-001/002/004/005
 renamed `autoReply` to `replyOwed`. Those and the new cases are
-`hyprialOnly: true` and cite the design document, not the TS reference.
+`mobeOnly: true` and cite the design document, not the TS reference.

@@ -33,27 +33,27 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon import daemon_catalog
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
-from hyprial.daemon.impl.request_catalog.agent import lifecycle as lifecycle_catalog
-from hyprial.daemon.impl.request_catalog.agent.examples import REQUEST_EXAMPLES
-from hyprial.identity import (
+from mobe.daemon import daemon_catalog
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.daemon.impl.request_catalog.agent import lifecycle as lifecycle_catalog
+from mobe.daemon.impl.request_catalog.agent.examples import REQUEST_EXAMPLES
+from mobe.identity import (
     RUNTIME_HEADLESS,
     AgentAlreadyRunning,
     AgentBinding,
     AgentError,
     AgentHomeError,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     DaemonRequestError,
     MethodSpec,
     PortAdmission,
     ipc_errors,
     validate_method_example_sets,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
-from hyprial.shell.impl.request_http.catalog import _unsupported_reason
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.shell.impl.request_http.catalog import _unsupported_reason
 
 OWNER = "lifecycle-owner"
 NODE = "lifecycle-node"
@@ -84,7 +84,7 @@ def _application(root: Path) -> DaemonApplication:
 
 @pytest.fixture
 def app() -> Iterator[DaemonApplication]:
-    with tempfile.TemporaryDirectory(prefix="hyprial-implbc-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-implbc-") as directory:
         application = _application(Path(directory))
         try:
             yield application
@@ -269,7 +269,7 @@ def test_agent_stop_wraps_down_for_exactly_one_agent(
 def test_agent_stop_deactivates_one_desired_harness(
     app: DaemonApplication,
 ) -> None:
-    from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+    from mobe.daemon.impl.lifecycle_manager.vocabulary import (
         LifecycleResult,
         LifecycleState,
     )
@@ -294,7 +294,7 @@ def test_agent_stop_deactivates_one_desired_harness(
             return True
 
     app.agents.create("alpha")
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     app.desired_state.upsert_harness(
         HarnessLaunchSpec("claude", "alpha", headless=True, cwd=str(app.state_dir))
@@ -314,7 +314,7 @@ def test_agent_start_is_registered_with_its_real_handler(
     names = {entry["name"] for entry in document["methods"]}
     assert "agent.start" in names
     assert "agent.list" in names
-    from hyprial.identity import AgentAlreadyRunning
+    from mobe.identity import AgentAlreadyRunning
 
     assert {e.code for e in binding.spec.errors} >= {AgentAlreadyRunning.code}
     assert ipc_errors.DAEMON_NOT_READY not in {e.code for e in binding.spec.errors}
@@ -649,7 +649,7 @@ _STOP_LIFECYCLE_CODES = (
 
 
 def _desired_harness(app: DaemonApplication) -> None:
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     app.agents.create("alpha")
     app.desired_state.upsert_harness(
@@ -678,7 +678,7 @@ def test_agent_stop_declares_the_real_lifecycle_error_set() -> None:
 def test_agent_stop_survives_reservation_outcome_unknown(
     app: DaemonApplication,
 ) -> None:
-    from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import (
+    from mobe.daemon.impl.lifecycle.lifecycle_coordinator import (
         LifecycleReservationOutcomeUnknown,
     )
 
@@ -761,7 +761,7 @@ def test_agent_stop_survives_a_terminal_lifecycle_failure(
     app: DaemonApplication,
     error_code: str,
 ) -> None:
-    from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+    from mobe.daemon.impl.lifecycle_manager.vocabulary import (
         LifecycleResult,
         LifecycleState,
     )

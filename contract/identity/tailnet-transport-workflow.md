@@ -1,6 +1,6 @@
 # Tailnet transport workflow v1 (process-local component)
 
-`hyprial.identity` exports `TailnetCredentialWorkflow`, opaque
+`mobe.identity` exports `TailnetCredentialWorkflow`, opaque
 `TailnetCredentialOperation`, `TailnetCredentialContext`, `TailnetCredentialError`,
 `TailnetAuthorityPin`, `TailnetMember`, `TailnetMembership`,
 `TailnetAuthorityBinding`, and `TailnetCredentialAssociation`.

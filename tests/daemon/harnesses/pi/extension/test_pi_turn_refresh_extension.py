@@ -166,7 +166,7 @@ def test_a_lost_initial_refresh_is_recovered_by_ordinary_polling(
 def test_same_epoch_ttl_recovery_refreshes_once_per_gap(
     carrier: Carrier, monkeypatch,
 ) -> None:
-    from hyprial.daemon.impl.session_actor.internals import _SessionRuntimeState
+    from mobe.daemon.impl.session_actor.internals import _SessionRuntimeState
 
     owner = _SessionRuntimeState("epoch-1", lease_ttl_seconds=1)
     clock = {"now": 0}
