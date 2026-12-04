@@ -69,7 +69,7 @@
 
 ### 目录搬迁后的复验（当前批次）
 
-负责人于 12 月 4 日恢复后续实施，当前推进到 UC05。开发侧完成固定提交独审和本机验证，并核对云 CI 无新增失败后，在实施 PR 留言 Ready to merge 并交给 jjkysy，由 jjkysy 交给 Allen 合并。前置 PR 尚待合并时可以继续开发，最多同时有 3 张已交接待合并 PR。当前顺序为 #160 → #162 → [UC04 #221](https://github.com/Hyprial/mobe/pull/221) → UC05。UC04 已在 `8b153efb` 上复现 3 个权限用例，覆盖共享空间选择和单 owner ACL。实时状态取自[内网看板](http://100.79.192.7:18828/user-cell/)。
+负责人于 12 月 4 日恢复后续实施，当前推进到 UC05。开发侧完成固定提交独审和本机验证，并核对云 CI 无新增失败后，在实施 PR 留言 Ready to merge 并交给 jjkysy，由 jjkysy 交给 Allen 合并。前置 PR 尚待合并时可以继续开发，最多同时有 3 张已交接待合并 PR。当前顺序为 #160 → #162 → [UC04 #221](https://github.com/Hyprial/mobe/pull/221) → [UC05 #227](https://github.com/Hyprial/mobe/pull/227)。UC04 已在 `8b153efb` 上复现 3 个权限用例，覆盖共享空间选择和单 owner ACL。实时状态取自[内网看板](http://100.79.192.7:18828/user-cell/)。
 
 Allen 在 #147（评论 `7400586808`）确认 #163 已合入。#167 调整了 `core/app`，#169 修复部分源码路径测试。本批自 `dev@4779764642ccbb744789298ce808002ca7a9649f` 起，依次复验 #156、#157、#160、#162。负责人随后恢复 UC04、UC05。UC03a 是 #160 的样本与存储约定，#162 的产品测试继续使用这批样本。投递策略和持久消息按 #142 归属 messaging，具体传输归 edge；新增 user kind 归 `core/domain/cells`。#165 的模型端口与 Magpie 启动实现已进入 dev@3954e5c1；Provider 登录与旧原生凭据退役的证据分别核对。
 
@@ -79,9 +79,10 @@ Allen 在 #147（评论 `7400586808`）确认 #163 已合入。#167 调整了 `c
 |---|---|
 | UC01 #156 | 已合入 dev，合并提交 `0da33fd83ec02a9766b1b1292cd4896c8710365e`，2026-12-04 08:53 UTC。独审过的实施提交 `12245bcf` 有 7 个测试及文档文件，284 项通过；维护者在合入前同步 dev 的最终 PR head 为 `d4c5f640`。其 gate 原始结论为 FAILURE。[Allen 确认](https://github.com/Hyprial/mobe/pull/156#issuecomment-7406559717) · [最终 CI](https://github.com/Hyprial/mobe/actions/runs/47290622268) |
 | UC02 #157 | **已合入 dev**，Allen 于 2026-12-04 09:28 UTC 合并，合并提交 `594e05fecd310596986f76537985c180b155c134`。[合并确认](https://github.com/Hyprial/mobe/pull/157#issuecomment-7407402303) 合入的 head 为 `5fcbc997`，实际 CI 基线 `f54e122a`。48 个文件变更前后的 blob 与上一轮独审逐一一致，独审和本机复核通过。云端 33,245 → 33,257 项，两边同样 76 红；新增 12 项全部通过，新增失败与缺少基线用例均为 0。13 个 CLI 启动场景及定时器用例通过，静态门同样 56 条过期记录。[合并交接](https://github.com/Hyprial/mobe/pull/157#issuecomment-7407383398) · [固定提交独审](https://github.com/Hyprial/mobe/pull/157#issuecomment-7407048966) |
-| UC03a #160 | Allen 已于 12 月 4 日 10:24 UTC 合入 `dev@e093cb5e`。最终 head `8872282a` 的 4 个变更文件与已独审的 `01e7f9c6` 逐字一致，新 head 本机焦点 58 项通过。首轮多出的 2 个失败在同提交云端第 3 片复跑通过，最终基线及候选同为 78 红，新增 12 项全部通过。同步 dev 后的固定 head 独审另行补记。[合并确认](https://github.com/Hyprial/mobe/pull/160#issuecomment-7408692273) · [CI 对照](https://github.com/Hyprial/mobe/pull/160#issuecomment-7408656172) |
+| UC03a #160 | Allen 已于 12 月 4 日 10:24 UTC 合入 `dev@e093cb5e`。最终 head `8872282a` 的 4 个变更文件与已独审的 `01e7f9c6` 逐字一致，新 head 本机焦点 58 项通过。首轮多出的 2 个失败在同提交云端第 3 片复跑通过，最终基线及候选同为 78 红，新增 12 项全部通过。最终 head 的复审在 11:36 UTC 超时。[合并确认](https://github.com/Hyprial/mobe/pull/160#issuecomment-7408692273) · [CI 对照](https://github.com/Hyprial/mobe/pull/160#issuecomment-7408656172) |
 | UC03 #162 | 固定 `f1750bc9` 独审通过。云端实际基线 `3954e5c1`，33,230 → 33,273 项，115 → 114 红，新增红项 0。原第 3 片 OrgFS 用例在原提交云端复跑通过，两树本机分别通过 12 个独立进程和 64 次用例复跑。静态步骤及 56 条过期记录一致。最终 head 本机实跑全量 33,065 项通过；145 个红项在两棵树复跑后同样剩 139 个。实施验收已交接，实际合入按 #160、D1 和步骤 5 的约定核对。[合并交接](https://github.com/Hyprial/mobe/pull/162#issuecomment-7406858122) |
-| UC04 #221 | `0d8c6b1a` 在无组织的 owner-home 实现本地落盘和同一修订的副本回执。焦点 988 项、双节点会话回归 148 项及真实 TCP 回环通过。四片云 CI 基线及候选同为 78 红，新增或改名 50 项全部通过。当前 head 已派独审，本机全量在途。[验证](https://github.com/Hyprial/mobe/pull/221#issuecomment-7408540229) |
+| UC04 #221 | `0d8c6b1a` 在无组织的 owner-home 实现本地落盘和同一修订的副本回执。焦点 988 项、双节点会话回归 148 项及真实 TCP 回环通过。四片云 CI 基线及候选同为 78 红，新增或改名 50 项全部通过。原独审派单超时，同一 head 已重新交给 cc-user-cell-review，工作流 `wf-9faa6bf5a52b4b97be95aa204ccbe536`。本机全量在途。[验证](https://github.com/Hyprial/mobe/pull/221#issuecomment-7408540229) |
+| UC05 #227 | 固定 `8f0ca229`，增量 25 个文件。两种首登入口均从红转绿，真实隔离 daemon 冷启动恢复通过；重登复用本地修订，旧代次与不可读存储均拒绝确认。结构门、模块边界门、Ruff 与客户端生成物检查通过。当前 head 已交 cc-user-cell-review，工作流 `wf-2d19b489bae24558ac602b171b77c178`，本机全量及云端基线对照在途。[实施 PR](https://github.com/Hyprial/mobe/pull/227) · [候选 CI](https://github.com/Hyprial/mobe/actions/runs/47331579795) |
 
 
 ### 产品改名后的复验
