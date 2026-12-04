@@ -75,7 +75,7 @@ PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 
 
 候选路径新增测试 5 项先红后绿。公网比对用例覆盖五种文件、三个下载来源和任一来源字节不同，实装流程同时验证手动升级与定时升级。公网冒烟定向用例初测 1 FAIL、5 PASS，修复后 6 PASS。最终 PyPI 分支 153 项焦点测试及三项门禁 PASS。最新组合 `9a69a290073a2b3a8385ba29d9878400e2b5a408` 三门 PASS，残留扫描 7,851 个文件、零残留，分发与工作流策略 176 PASS；指南与文档分类另测 63 PASS。
 
-公开记录中，开发基线 `c8c0079b` 的 [dev gate](https://github.com/Hyprial/mobe/actions/runs/47395034647) 和 [Windows smoke](https://github.com/Hyprial/mobe/actions/runs/47395034729) 均成功。这两次运行早于本次功能合入，正式发布候选的 CI 状态待其 SHA 确定后采集。
+公开记录中，开发基线 `c8c0079b` 的 dev gate（run `47395034647`） 和 Windows smoke（run `47395034729`） 均成功。这两次运行早于本次功能合入，正式发布候选的 CI 状态待其 SHA 确定后采集。
 
 ### D3 全量发现与修复 · 2026-12-05
 
@@ -90,3 +90,9 @@ PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 
 | 修复后本机预演产物 | 字节 | SHA-256 |
 |---|---:|---|
 | `mobe-0.5.5.5-cp312-abi3-macosx_13_0_arm64.whl` | 26,729,417 | `d5185c79f4af4767af4b8db52bfd6f20585f9c08849764a8742d4ccd8793f5ae` |
+
+### 设计 PR 的线上检查 · 2026-12-05
+
+#151 的 `d1672f91` 已完成 CI。PR 格式 run `47392708669` 成功，gate run `47392708711` 失败。失败项包括 static job 的旧产品名检查、pytest 分片 1/2/4 和聚合 gate。更新前置分支至 `8112e0939ac222142aea345aa74401be62d1c0f2`，将其与最新 dev 合入 #151，所得 head 为 `f7cf1c4fa631c3d261567443be5f56e01fad970b`。两个提交各自通过三门，前置修复 13 项回归 PASS，设计与文档 63 项 PASS。新 head 的 gate 和 PR 格式 run ID 为 `47402973208` 和 `47402973213`。可在仓库中执行 `gh run view <ID>` 回读状态。
+
+本机 actionlint 1.7.12 对新版 GitHub concurrency 的 `queue` 键报未知字段；仅忽略此条诊断后工作流 lint 通过。正式 workflow 语法与五台托管宿主仍由 Actions 演练确认。
