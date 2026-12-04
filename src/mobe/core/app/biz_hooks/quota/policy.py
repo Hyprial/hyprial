@@ -43,7 +43,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from mobe.core.app.usage import SourceSnapshot
+from mobe.core.app.usage.collection import SourceSnapshot
 
 WARN_RATIO = 0.9
 FAILURE_HOLD_MS = 30 * 60_000

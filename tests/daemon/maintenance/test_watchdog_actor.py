@@ -4,7 +4,7 @@ import time
 
 from mobe.core.domain.messaging.inbox.tracking.watchdog import UNFETCHED_ALERT_MS
 from mobe.core.app.operations.watchdog_actor import AsyncInboxWatchdog, AsyncQuotaWatchdog, AlertDeliveryOutcome
-from mobe.core.app.usage import SourceSnapshot, QuotaWindow
+from mobe.core.app.usage.collection import SourceSnapshot, QuotaWindow
 from mobe.daemon import QuotaWatchdogDeps
 from mobe.core.app.daemon_wiring.quota import quota_evaluator_factory
 

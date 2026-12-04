@@ -20,7 +20,7 @@ from mobe.core.edge.adapters.platform.lark import (
 )
 from mobe.core.edge.adapters.platform.lark.state import store as state_module
 from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _Harness
-from mobe.core.app.alias_resolver import (
+from mobe.core.app.identity.impl.alias_resolver import (
     AliasKind,
     AliasRecord,
     AliasResolver,

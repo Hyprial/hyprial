@@ -100,7 +100,7 @@ if TYPE_CHECKING:
     )
     from mobe.core.runtime.agent.desired_state.store import DesiredStateStore as DesiredStateStore
     from mobe.core.engine.transfer.archive.envelope import EnvelopeError as EnvelopeError
-    from mobe.core.app.forwarding_config import (
+    from mobe.core.app.configuration.impl.forwarding_config import (
         FORWARDING_SETTINGS_KEY as FORWARDING_SETTINGS_KEY, ForwardingConfigurationError as ForwardingConfigurationError,
     )
     from mobe.core.edge.adapters.platform.lark.state.records import (
@@ -188,7 +188,7 @@ if TYPE_CHECKING:
     import mobe.core.edge.adapters.platform.lark.contracts.lifecycle as contracts_lifecycle
     from mobe.core.domain.pac.graphs.edits import create_graph as create_graph
     import mobe.core.edge.adapters.platform.lark.credentials.reauth as credentials_reauth
-    from mobe.core.app.forwarding_config import daemon_forwarding_environment as daemon_forwarding_environment
+    from mobe.core.app.configuration.impl.forwarding_config import daemon_forwarding_environment as daemon_forwarding_environment
     from mobe.core.edge.api.request_catalog.registry import (
         daemon_catalog as daemon_catalog, daemon_openapi as daemon_openapi,
     )
@@ -225,7 +225,7 @@ if TYPE_CHECKING:
     from mobe.core.engine.transfer.archive.envelope import load_envelope as load_envelope
     from mobe.core.domain.pac.contracts.workflow import load_workflow_text as load_workflow_text
     from mobe.core.edge.adapters.transport.network.tailcat import locate_tailcat_sidecar as locate_tailcat_sidecar
-    from mobe.core.app.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
+    from mobe.core.app.configuration.impl.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
     from mobe.core.domain.pac.contracts.workflow import name as name
     from mobe.core.app.application.netendpoints.endpoints import network_isolated_from_environment as network_isolated_from_environment
     from mobe.core.app.correlation.availability_loud import (
@@ -314,7 +314,7 @@ if TYPE_CHECKING:
     from mobe.core.domain.messaging.dispatch.matrix import workflow_reminders as workflow_reminders
     from mobe.core.engine.transfer.archive.envelope import write_envelope as write_envelope
     from mobe.core.app.autoupdate.alert import write_failure_marker as write_failure_marker
-    from mobe.core.app.forwarding_config import write_forwarding_mode as write_forwarding_mode
+    from mobe.core.app.configuration.impl.forwarding_config import write_forwarding_mode as write_forwarding_mode
     from mobe.core.app.application.model_binding.configure.settings import write_model_binding_operation_limit as write_model_binding_operation_limit
     from mobe.core.app.autoupdate import write_last_run as write_last_run
     from mobe.core.domain.cells.kinds.org.orgfs_migration import write_org_fetch_source as write_org_fetch_source

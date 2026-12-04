@@ -7,7 +7,7 @@ from typing import cast
 from mobe.kernel  import (
     ManagedHarnessProcess,
 )
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateOperation,
 )
 from mobe.core.runtime.harness.runtime.ports  import (

@@ -67,7 +67,7 @@ def test_post_install_import_failure_reports_daemon_recovery(monkeypatch, tmp_pa
     monkeypatch.setattr(commands, "_install_locked_requirement", lambda **kw: (subprocess.CompletedProcess([], 0, "installed", ""), new))
 
     def broken_restart(*args, **kwargs):
-        raise ModuleNotFoundError("No module named 'mobe.core.app.identity_transaction'")
+        raise ModuleNotFoundError("No module named 'mobe.core.app.identity.impl.identity_transaction'")
 
     monkeypatch.setattr(commands, "_restart_daemon_onto_install", broken_restart)
     with pytest.raises(_cli_get_services().CliError) as caught:

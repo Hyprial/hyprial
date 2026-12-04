@@ -7,7 +7,7 @@ docs/design/cell-thread-conversation-model-2026-11-03.md（11-03 的原始设计
 裁定冲突处以本表为准）。
 
 锚点为仓库内真实路径（2026-11-03 按深模块布局校正）；`src/mobe/` 下的产品代码在
-`kernel/identity/daemon/biz/shell` 五个域的 `impl/` 中。新增公开术语先进本表。
+`kernel/`、`core/`、`cli/` 和 `gui/` 中；`identity/daemon/biz/shell` 暂留兼容公共面。新增公开术语先进本表。
 「组织与会话模型」一节的锚点由 `scripts/ci/check_glossary_anchors.py` 门禁：每个锚点是
 仓库内存在的路径或 `路径::符号`，多个以「、」分隔，可带一个括注，`同上` 继承上一行。
 
