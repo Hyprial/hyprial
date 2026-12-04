@@ -20,11 +20,11 @@ __all__ = ["HarnessMemberOwnerConflict", "StoppedHarnessSuperseded", "check_harn
 
 def __getattr__(name: str):
     try:
-        module, symbol = _EXPORTS[name]
+        _, symbol = _EXPORTS[name]
     except KeyError:
         raise AttributeError(name) from None
     from importlib import import_module
 
-    value = getattr(import_module(module), symbol)
+    value = getattr(import_module("mobe.core.runtime.agent.desired_state.documents"), symbol)
     globals()[name] = value
     return value

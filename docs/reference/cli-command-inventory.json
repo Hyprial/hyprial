@@ -29,17 +29,17 @@
     "workflow"
   ],
   "counts": {
-    "nodes": 262,
-    "rootInclusiveNodes": 263,
-    "leaves": 210,
+    "nodes": 261,
+    "rootInclusiveNodes": 262,
+    "leaves": 209,
     "groups": 52,
     "groupsIncludingRoot": 53,
     "executableGroups": 4,
-    "entries": 214,
+    "entries": 213,
     "hiddenNodes": 6,
     "directHiddenNodes": 3,
     "hiddenEntries": 4,
-    "visibleEntries": 210,
+    "visibleEntries": 209,
     "rootParams": 0
   },
   "commands": [
@@ -16162,7 +16162,7 @@
       "directHidden": false,
       "executable": false,
       "callbackModule": null,
-      "help": "Manage your own model-vendor API keys, sealed to your devices.",
+      "help": "Manage model service accounts.",
       "params": []
     },
     {
@@ -16173,7 +16173,7 @@
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.user.provider",
-      "help": "List your stored keys and the agents granted each; never any key value.",
+      "help": "List configured providers and the references available for logout.",
       "params": [
         {
           "opts": [
@@ -16185,28 +16185,10 @@
           "multiple": false,
           "hidden": false,
           "type": "str",
-          "help": "Only keys of this model vendor.",
+          "help": "Show only this provider ID.",
           "nargs": 1,
           "metavar": null,
           "default": null,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--all"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Include logged-out (deleted) keys.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
           "choices": [],
           "min": null,
           "max": null
@@ -16221,73 +16203,7 @@
           "multiple": false,
           "hidden": false,
           "type": "boolean",
-          "help": "Emit JSON only.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        }
-      ]
-    },
-    {
-      "path": "user provider logout",
-      "family": "user",
-      "kind": "leaf",
-      "hidden": false,
-      "directHidden": false,
-      "executable": true,
-      "callbackModule": "mobe.cli.commands.user.provider",
-      "help": "Delete a key and revoke every agent grant that uses it.\n\nWithout --yes the affected agents are listed on stderr and you are asked to\nconfirm; non-interactive and --json callers must pass --yes.",
-      "params": [
-        {
-          "opts": [
-            "key_id"
-          ],
-          "secondaryOpts": [],
-          "required": true,
-          "isFlag": false,
-          "multiple": false,
-          "hidden": false,
-          "type": "str",
-          "help": "Key id (pk.…) to log out.",
-          "nargs": 1,
-          "metavar": null,
-          "default": null,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--yes"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Skip the confirmation listing affected agents.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--json"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Emit JSON only.",
+          "help": "Print the result as JSON.",
           "nargs": 1,
           "metavar": null,
           "default": false,
@@ -16305,7 +16221,7 @@
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.user.provider",
-      "help": "Store a new API key for a model vendor, sealed to this device.\n\nThe key is read only from stdin (--api-key-stdin) and never printed. Every\ncall creates a new key; agents use it only after 'mobe agent provider allow'.",
+      "help": "Import one API key for a configured model provider from non-TTY stdin.",
       "params": [
         {
           "opts": [
@@ -16317,7 +16233,7 @@
           "multiple": false,
           "hidden": false,
           "type": "str",
-          "help": "Model vendor name, e.g. openai or deepseek.",
+          "help": "Configured provider ID from provider list.",
           "nargs": 1,
           "metavar": null,
           "default": null,
@@ -16335,46 +16251,10 @@
           "multiple": false,
           "hidden": false,
           "type": "boolean",
-          "help": "Read the API key as one line from non-TTY stdin (required).",
+          "help": "Read one API key from non-interactive stdin.",
           "nargs": 1,
           "metavar": null,
           "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--label"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": false,
-          "multiple": false,
-          "hidden": false,
-          "type": "str",
-          "help": "Optional display label for this key.",
-          "nargs": 1,
-          "metavar": null,
-          "default": null,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--env"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": false,
-          "multiple": true,
-          "hidden": false,
-          "type": "str",
-          "help": "Environment variable name the key is injected as; repeatable.",
-          "nargs": 1,
-          "metavar": null,
-          "default": null,
           "choices": [],
           "min": null,
           "max": null
@@ -16389,7 +16269,7 @@
           "multiple": false,
           "hidden": false,
           "type": "boolean",
-          "help": "Emit JSON only.",
+          "help": "Print the result as JSON.",
           "nargs": 1,
           "metavar": null,
           "default": false,
@@ -16400,18 +16280,18 @@
       ]
     },
     {
-      "path": "user provider rotate",
+      "path": "user provider logout",
       "family": "user",
       "kind": "leaf",
       "hidden": false,
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.user.provider",
-      "help": "Rotate a key's data-encryption key and reissue its agent grants.\n\nWith --replace-stdin the API key itself is replaced too; the new value is\nread only from stdin and never printed.",
+      "help": "Remove a single key or subscription account from a provider.",
       "params": [
         {
           "opts": [
-            "key_id"
+            "provider"
           ],
           "secondaryOpts": [],
           "required": true,
@@ -16419,7 +16299,7 @@
           "multiple": false,
           "hidden": false,
           "type": "str",
-          "help": "Key id (pk.…) to rotate.",
+          "help": "Configured provider ID from provider list.",
           "nargs": 1,
           "metavar": null,
           "default": null,
@@ -16429,7 +16309,43 @@
         },
         {
           "opts": [
-            "--replace-stdin"
+            "--key-id"
+          ],
+          "secondaryOpts": [],
+          "required": false,
+          "isFlag": false,
+          "multiple": false,
+          "hidden": false,
+          "type": "str",
+          "help": "Remove this key reference from provider list.",
+          "nargs": 1,
+          "metavar": null,
+          "default": null,
+          "choices": [],
+          "min": null,
+          "max": null
+        },
+        {
+          "opts": [
+            "--account-id"
+          ],
+          "secondaryOpts": [],
+          "required": false,
+          "isFlag": false,
+          "multiple": false,
+          "hidden": false,
+          "type": "str",
+          "help": "Remove this subscription account reference from provider list.",
+          "nargs": 1,
+          "metavar": null,
+          "default": null,
+          "choices": [],
+          "min": null,
+          "max": null
+        },
+        {
+          "opts": [
+            "--yes"
           ],
           "secondaryOpts": [],
           "required": false,
@@ -16437,7 +16353,7 @@
           "multiple": false,
           "hidden": false,
           "type": "boolean",
-          "help": "Also replace the API key with one line read from non-TTY stdin.",
+          "help": "Confirm removal without prompting.",
           "nargs": 1,
           "metavar": null,
           "default": false,
@@ -16455,7 +16371,7 @@
           "multiple": false,
           "hidden": false,
           "type": "boolean",
-          "help": "Emit JSON only.",
+          "help": "Print the result as JSON.",
           "nargs": 1,
           "metavar": null,
           "default": false,

@@ -80,6 +80,18 @@ class MagpieManagement:
         self._provider = provider
 
     def ensure_admin(self) -> None:
+        self._session()
+
+    def request(self, path: str, body: dict | None = None) -> dict:
+        gateway, secret = self._session()
+        try:
+            return _verified_gateway(gateway).request('/v1/magpie/admin/' + path, token=secret, payload=body)
+        except ModelProviderError as error:
+            if body is not None and error.reason == 'gateway_response':
+                raise ModelProviderError('outcome_unknown') from None
+            raise
+
+    def _session(self) -> tuple[Gateway, str]:
         gateway, _ = self._provider.ready()
         directory = self._provider.directory
         with locked(directory, "admin.lock"):
@@ -89,7 +101,7 @@ class MagpieManagement:
             if record["phase"] == "active":
                 try:
                     _verify_admin(gateway, record["secret"])
-                    return
+                    return gateway, record['secret']
                 except ModelProviderError as error:
                     if (
                         error.reason != "authorization_rejected"
@@ -115,3 +127,4 @@ class MagpieManagement:
             _verify_admin(gateway, record["secret"])
             record["phase"] = "active"
             write_private_file_atomic(path, json.dumps(record).encode())
+            return gateway, record['secret']

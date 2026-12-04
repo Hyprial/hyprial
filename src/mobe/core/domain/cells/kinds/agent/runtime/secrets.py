@@ -198,6 +198,10 @@ class SecretGrant:
         if self.revision < 1:
             raise ValueError("secret revision must be positive")
 
+    def with_value(self, value: str) -> ResolvedSecret:
+        """Attach an already-resolved value to this grant."""
+        return ResolvedSecret(self, value)
+
 
 @dataclass(frozen=True, slots=True)
 class ResolvedSecret:
