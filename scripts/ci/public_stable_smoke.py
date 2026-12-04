@@ -45,9 +45,11 @@ def check_install(root: Path, version: str, wheel: Path | None, channel: str) ->
     if channel == "pypi":
         if receipt.exists():
             raise ValueError("unexpected installer receipt in PyPI installation")
-        result = json.loads(subprocess.check_output([exe, "daemon", "upgrade", "--json"], env=env, cwd=root))
-        if not result.get("skipped") or result.get("skipReason") != "uv tool upgrade mobe":
-            raise ValueError("package index upgrade guidance missing")
+        for subcommand in (["daemon", "upgrade"], ["daemon", "upgrade", "run"]):
+            result = json.loads(subprocess.check_output([exe, *subcommand, "--json"], env=env, cwd=root))
+            if (result.get("ok") is not True or result.get("skipped") is not True
+                    or result.get("upgraded") is not False or result.get("skipReason") != "uv tool upgrade mobe"):
+                raise ValueError(f"unexpected package index upgrade response from {' '.join(subcommand)}")
     elif channel == "r2":
         install = json.loads(receipt.read_text(encoding="utf-8-sig"))["install"]
         if (install["installed_version"], install["track"], install["digest_verification"]) != (version, "stable", "pass"):
