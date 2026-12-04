@@ -71,7 +71,7 @@
 
 | 顺序 | 改名后的 PR 状态 |
 |---|---|
-| [UC01 #156](https://github.com/Hyprial/mobe/pull/156) | 正在对齐改名后的 dev。 |
+| [UC01 #156](https://github.com/Hyprial/mobe/pull/156) | 改名后 `5dae2a7d`，相对 `084303fc` 有 7 个文件，命名空间变更的消息 ID 已按真实入口重录；本机 284 项通过。已送独立评审，等待本提交 CI。 |
 | [UC02 #157](https://github.com/Hyprial/mobe/pull/157) | 等待 UC01 的新基线。 |
 | [UC03a #160](https://github.com/Hyprial/mobe/pull/160) | 等待前片。本片提供 4 个准备文件，包括零成员 JSON、17 组输入、样本核验和 Storage 约定。 |
 | [UC03 #162](https://github.com/Hyprial/mobe/pull/162) | 等待前片。产品在本片启用 user kind 并接入永久身份、writer 与副本校验。 |
