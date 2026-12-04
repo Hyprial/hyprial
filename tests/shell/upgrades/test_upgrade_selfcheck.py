@@ -370,7 +370,8 @@ def test_importing_the_cli_does_not_drag_in_the_daemon_package() -> None:
         [
             sys.executable,
             "-c",
-            "import mobe.cli, sys; print('mobe.daemon' in sys.modules)",
+            "from mobe.cli import main; import sys; "
+            "print(sorted({'mobe.daemon', 'mobe.core.app.composition'} & sys.modules.keys()))",
         ],
         capture_output=True,
         text=True,
@@ -378,10 +379,8 @@ def test_importing_the_cli_does_not_drag_in_the_daemon_package() -> None:
         cwd=ROOT,
     )
     assert probe.returncode == 0, probe.stderr
-    assert probe.stdout.strip() == "False", (
-        "importing mobe.cli now executes the mobe.daemon package, which adds "
-        "~1.2s to every mobe invocation; import it lazily and prime it in "
-        "_prime_post_install_restart_imports instead"
+    assert probe.stdout.strip() == "[]", (
+        f"resolving the CLI entry loaded daemon modules: {probe.stdout.strip()}"
     )
 
 

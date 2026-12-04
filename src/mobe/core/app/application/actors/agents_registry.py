@@ -36,7 +36,7 @@ from mobe.kernel import (
     is_agent_id_segment,
     parse_agent_uri,
 )
-from mobe.core.app.alias_resolver import (
+from mobe.core.app.identity.impl.alias_resolver import (
     AliasStatus,
     AliasSurface,
     AliasValidationError,

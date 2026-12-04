@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from mobe.core.domain.pac.actors.worktrees import git as worktree_git
-from mobe.core.app.pac_errors import PacError
+from mobe.core.app.pac.pac_errors import PacError
 
 
 def _git(repo: Path, *args: str, timeout: float = 5.0) -> str:
