@@ -1,0 +1,28 @@
+{
+  "request": {
+    "from": "agent:peer:node-2:helper",
+    "target": "user:op",
+    "conversationId": "conv-uc01-unknown",
+    "idempotencyKey": "uc01-unknown",
+    "messageId": "m-uc01-unknown"
+  },
+  "receipt": {
+    "accepted": false,
+    "code": "USER_DELIVERY_FAILED",
+    "definitelyNotSent": false,
+    "nativeMessageId": null,
+    "replayDuplicate": true
+  },
+  "pushAttempts": 1,
+  "perTarget": [
+    {
+      "member": "im",
+      "adapter": "golden-lark",
+      "route": "dm",
+      "state": "unknown",
+      "code": "SUBMIT_OUTCOME_UNKNOWN",
+      "reason": "outcome-unknown"
+    }
+  ],
+  "queueTables": []
+}
