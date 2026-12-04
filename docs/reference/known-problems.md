@@ -174,6 +174,7 @@
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
 | KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
+| KP-240 | 无限重试预算测试在固定时间窗内可能只观察到两次重启 | 观察（t1rd 已裁定 #162 单次 CI 时序波动；不为转绿放宽断言或盲目重跑） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -2047,3 +2048,12 @@
 - 决定：D8 的准入归位沿用现有转发结果格式。结构化字段的传递另行处理。
 - 依据：在 #246 基线 `7e303340c864` 仅叠加回归测试，用 reference ABI 和内存签名传输覆盖两种 graph authority 路径。提交 `launch: {harness: codex, provider: other, model: gpt-5.6-luna}`，远端预览保留 `field=nodes[0].launch`、`reason=syntax`，转发完成丢失两字段。将 provider 改为 `openai` 后重试成功。用例为 `tests/integration/pac/expansion/test_remote.py::test_two_daemon_remote_expansion_is_preflighted_on_origin`。
 - 负责人：Core PAC 和消息分发维护者。
+
+## KP-240 无限重试预算测试在固定时间窗内可能只观察到两次重启
+
+- 现象：#162 的 CI run `47381690974` attempt 1 pytest (2) 中，`test_budget_zero_keeps_the_infinite_retry_opt_in` 在时间窗内只观察到 2 次重启，而断言要求至少 4 次，出现 `assert 2 >= 4`。
+- 影响：`budget = 0` 的无限重试 opt-in 测试可能在 CI 上偶发误红。该次结果不是产品行为回归的证据；同一代码与测试在授权重试中通过。
+- 规避：出现时保留确切 run、attempt、shard 和失败断言，在同一 SHA 上做独立本地复现，并由负责人裁定是否为时序波动；不要为了取得绿色结果盲目重跑，也不要仅因偶发而放宽重启次数或时间窗断言。
+- 决定：t1rd 接受 #162 这一次为时序波动，并仅授权重跑 pytest (2)。保留本条目供后续进程监管与 CI 维护者评估是否需要独立增强测试的时间测量方式。
+- 依据：失败 run `47381690974` attempt 1 pytest (2) 的 `assert 2 >= 4`；该 PR 未修改测试或 `core/app/processes` 实现；精确 SHA `1ee46c19ee2440af11512a0883e1830c63be810c` 上 12/12 独立本地 pytest 进程通过；授权 attempt-2 job `145225169769` 通过。
+- 负责人：进程监管与 CI 维护者。
