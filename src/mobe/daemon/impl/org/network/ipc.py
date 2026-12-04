@@ -31,7 +31,6 @@ Decision record (service grant device encryption key, 2026-11-26: the published 
 from __future__ import annotations
 
 import time
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -225,28 +224,11 @@ def _build_service(
         return org if org.startswith("group-") else f"group-{org}"
 
     def owner_cell_roster(org: str):
-        projected = getattr(app, "authenticated_oidc_roster", None)
-        if callable(projected):
-            roster = projected(org)
-            if isinstance(roster, dict):
-                return roster
         cell = lookup_owner_org_cell(app, org=_canonical_org_lookup_name(org))
         if cell is None:
             return None
         params = cell.params.get("org.members")
         return params if isinstance(params, dict) else None
-
-    def owner_cell_issuer(org: str):
-        projected = getattr(app, "authenticated_oidc_issuer", None)
-        if callable(projected):
-            issuer = projected(org)
-            if isinstance(issuer, str) and issuer:
-                return issuer
-        cell = lookup_owner_org_cell(app, org=_canonical_org_lookup_name(org))
-        if cell is None:
-            return None
-        issuer = cell.params.get("org.issuer")
-        return issuer if isinstance(issuer, str) and issuer else None
 
     def owner_cell_binding(org: str):
         cell = lookup_owner_org_cell(app, org=_canonical_org_lookup_name(org))
@@ -297,8 +279,6 @@ def _build_service(
         network_probe=network_status_probe,
         ensure_owner_cell=ensure_owner_cell,
         owner_cell_roster=owner_cell_roster,
-        oidc_issuer=owner_cell_issuer,
-        oidc_roster=owner_cell_roster,
         org_cell_bound=org_cell_bound,
         owner_cell_binding=owner_cell_binding,
         network_isolated=bool(getattr(app, "network_isolated", False)),
@@ -403,13 +383,12 @@ def ipc_org_execute(app: Any, params: JsonObject) -> dict:
     link = _required_string(params.get("link"), "link")
     org = _org_from_link(link)
     actors = _org_actors(app)
-    claims = _trusted_oidc_claims(app)
     try:
         if org is not None:
-            result = actors.for_org(org).org_execute(link, claims=claims) if claims is not None else actors.for_org(org).org_execute(link)
+            result = actors.for_org(org).org_execute(link)
         else:
             service = _request_service(app)
-            result = service.execute(link, claims=claims) if claims is not None else service.execute(link)
+            result = service.execute(link)
         return _access_changed(app, "org-execute", result, org=result.get("org"))
     except OrgFsError as error:
         raise _translate(error) from error
@@ -420,28 +399,17 @@ def ipc_org_execute(app: Any, params: JsonObject) -> dict:
             actors.prune_if_unowned(org)
 
 
-def _trusted_oidc_claims(app: Any) -> Mapping[str, Any] | None:
-    reader = getattr(app, "authenticated_oidc_claims", None)
-    if callable(reader):
-        claims = reader()
-        return claims if isinstance(claims, Mapping) else None
-    claims = getattr(app, "oidc_claims", None)
-    if getattr(app, "oidc_claims_verified", False) is True and isinstance(claims, Mapping):
-        return claims
-    return None
-
-
-def _join_and_settle(app: Any, link: str, claims: Mapping[str, Any] | None = None) -> dict:
+def _join_and_settle(app: Any, link: str) -> dict:
     """One join: the org service and the reconcile request."""
 
     org = _org_from_link(link)
     actors = _org_actors(app)
     try:
         if org is not None:
-            result = actors.for_org(org).org_join(link, claims=claims) if claims is not None else actors.for_org(org).org_join(link)
+            result = actors.for_org(org).org_join(link)
         else:
             service = _request_service(app)
-            result = service.join(link, claims=claims) if claims is not None else service.join(link)
+            result = service.join(link)
         return _access_changed(app, "org-join", result, org=result.get("org"))
     finally:
         if org is not None:
@@ -452,9 +420,8 @@ def ipc_org_join(app: Any, params: JsonObject) -> dict:
     """``org.join``: the §5.1 alias of execute, all three link forms."""
 
     link = _required_string(params.get("link"), "link")
-    claims = _trusted_oidc_claims(app)
     try:
-        return _join_and_settle(app, link, claims)
+        return _join_and_settle(app, link)
     except (OrgFsError, ForwardingSidecarError) as error:
         raise _translate(error) from error
     except (InviteError, OrgNetworkError, ValueError) as error:
@@ -464,13 +431,12 @@ def ipc_org_join(app: Any, params: JsonObject) -> dict:
 def _accept_and_settle(app: Any, link: str) -> dict:
     org = _org_from_link(link)
     actors = _org_actors(app)
-    claims = _trusted_oidc_claims(app)
     try:
         if org is not None:
-            result = actors.for_org(org).org_accept_invite(link, claims=claims) if claims is not None else actors.for_org(org).org_accept_invite(link)
+            result = actors.for_org(org).org_accept_invite(link)
         else:
             service = _request_service(app)
-            result = service.accept_invite(link, claims=claims) if claims is not None else service.accept_invite(link)
+            result = service.accept_invite(link)
         return _access_changed(app, "org-join", result, org=result.get("org"))
     finally:
         if org is not None:

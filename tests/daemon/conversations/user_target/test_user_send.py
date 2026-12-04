@@ -10,6 +10,16 @@ send.
 dev derives it today.  Each machine's user agent has its own registry-minted
 id; ``FORMER_USER_AGENT_ID`` is the id an older build derived from the owner
 for every machine.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+Only ``DEFAULT_ALPHA_USER`` changed.
 """
 
 from __future__ import annotations
@@ -29,7 +39,7 @@ from tests.daemon.conversations.user_target.user_target_support import (
 from tests.support.golden.app import ADAPTER, ALPHA, OWNER, OWNER_USER, golden_daemon as golden_daemon
 from tests.support.identity.cell_push import bind_user_agent
 
-DEFAULT_ALPHA_USER = "dc.xy6aor733a6q3lphrp6gaaxmay"
+DEFAULT_ALPHA_USER = "dc.274nyuw5e3t2r2mjhevbzyqpse"
 FORMER_USER_AGENT_ID = "a.vataro664zkhlfnya2ubzymqxq"
 
 

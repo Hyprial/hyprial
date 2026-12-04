@@ -52,6 +52,12 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
     (84 - 6 = 78) and two dsh_tui carrier inbox records (69 - 2 = 67), digests re-pinned.
     I5-3拆包重定位 moves typed fetch_pending identities from removed DaemonEventBridge
     result sites to the live results and batch-claims mixins, while retiring two reconcile sites.
+    Product rename (2026-12-03) changes the ``owner`` labels and the product name
+    inside a few ``reason`` texts of the supervision manifest; the count stays 78.
+    With the product name mapped back the manifest equals the one before the rename
+    byte for byte, so no record was added, removed or reworded; the digest is re-pinned
+    for exactly that renaming. The other two manifests name no product and keep their
+    digests: their ``path`` values are normalised out of the digest.
     """
 
     expected = {
@@ -72,7 +78,7 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
         # scrub (allenwoods -> alicesmith); count unchanged at 75.
         # Ten reviewed adapter owner sites were added to the manifest by this
         # CI repair; the count and non-path digest pin their exact metadata.
-        'supervision_exemptions.json': (78, 'ea5224eb9953a0ccdddab605bef4b446532cb720fd4b22ff77d03c6ece3ffb7d'),
+        'supervision_exemptions.json': (78, '9b92945c393db2461b7d11396244ac6a5766ea80d7c474ee53babeedddf6e085'),
         'actor_boundary_exemptions.json': (3, '4c426d223750ef7ee1469e896222d5544a782e98169130c0baa6c85df017ab24'),
         # WP8 (send links): +3 wire-contract evaluator cases WG-032/033/037 that seed an
         # isolated InboxService like WG-001..029; the only growth, flagged in #1457.

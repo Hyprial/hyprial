@@ -9,14 +9,14 @@
    "label": "no-activation",
    "origin": "ipc",
    "params": {
-    "runId": "allen-example-294836d4",
+    "runId": "allen-example-ea51f95c",
     "target": "pm-confirm-2"
    },
    "result": {
     "ok": true,
     "schemaVersion": 1,
     "type": "context",
-    "graphId": "allen-example-294836d4",
+    "graphId": "allen-example-ea51f95c",
     "nodeId": "pm-confirm-2",
     "version": 26,
     "journalId": "<uuid4#1>",
@@ -56,14 +56,14 @@
    "label": "requested",
    "origin": "ipc",
    "params": {
-    "runId": "allen-example-294836d4",
+    "runId": "allen-example-ea51f95c",
     "target": "pm-confirm-2"
    },
    "result": {
     "ok": true,
     "schemaVersion": 1,
     "type": "context",
-    "graphId": "allen-example-294836d4",
+    "graphId": "allen-example-ea51f95c",
     "nodeId": "pm-confirm-2",
     "version": 26,
     "journalId": "<uuid4#1>",
@@ -79,7 +79,7 @@
     "reasonRef": null,
     "completedCount": 0,
     "currentActivation": {
-     "activationId": "e3db516c-41be-5f3a-be67-c97a55edcd41",
+     "activationId": "1898390a-3606-5459-be7a-2cb689a95dcb",
      "nodeId": "pm-confirm-2",
      "owner": "user:pm",
      "round": 1,
@@ -97,8 +97,8 @@
        "messageId": "null-7",
        "deliveredAt": 100,
        "plan": {
-        "activationId": "e3db516c-41be-5f3a-be67-c97a55edcd41",
-        "graphId": "allen-example-294836d4",
+        "activationId": "1898390a-3606-5459-be7a-2cb689a95dcb",
+        "graphId": "allen-example-ea51f95c",
         "nodeId": "pm-confirm-2",
         "predecessors": [
          {
