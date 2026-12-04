@@ -162,7 +162,7 @@
     "mobe.kernel.impl.contracts.daemon.daemon_launch",
     "mobe.kernel.impl.contracts.ports"
   ],
-  "primedModuleCount": 454,
+  "primedModuleCount": 453,
   "primedModules": [
     "mobe",
     "mobe.biz",
@@ -573,7 +573,6 @@
     "mobe.kernel.impl.facts.launch_spec.spec",
     "mobe.kernel.impl.facts.lifecycle_vocab",
     "mobe.kernel.impl.facts.member_launch",
-    "mobe.kernel.impl.facts.pac_dispatch_vocab",
     "mobe.kernel.impl.facts.tier_vocab",
     "mobe.kernel.impl.facts.update_source",
     "mobe.kernel.impl.ipc",

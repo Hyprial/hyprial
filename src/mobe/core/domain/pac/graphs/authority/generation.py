@@ -733,11 +733,11 @@ class _Generation:
                     )
                 return {"accepted": True}
             if isinstance(command, StartLegacyRoutine):
-                from mobe.kernel import operation_key
-                from mobe.kernel import WORK_NODE
-                from mobe.kernel import STATE_ESCALATED
-                from mobe.kernel import STATE_DONE
-                from mobe.kernel import DEADLINE_NODE
+                from mobe.core.domain.pac.contracts.dispatch_vocab import operation_key
+                from mobe.core.domain.pac.contracts.dispatch_vocab import WORK_NODE
+                from mobe.core.domain.pac.contracts.dispatch_vocab import STATE_ESCALATED
+                from mobe.core.domain.pac.contracts.dispatch_vocab import STATE_DONE
+                from mobe.core.domain.pac.contracts.dispatch_vocab import DEADLINE_NODE
 
                 key = command.operation_key or operation_key(
                     command.routine_name, command.task_uuid
