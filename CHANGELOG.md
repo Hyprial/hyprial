@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to mobe (mobe) are documented here.
+All notable changes to mobe are documented here.
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)（版本倒序、
 每节带日期、Added / Changed / Fixed / Removed 分类）；版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
@@ -680,6 +680,24 @@ All notable changes to mobe (mobe) are documented here.
   或 `.docid` 里。id 编码与线上协议不变。
 
 ### Upgrade notes
+- ⚠️ **产品改名为 mobe；这是一次破坏性升级，没有迁移**（Allen 2026-12-03，
+  [设计记录](docs/design/product-rename-mobe-2026-12-03.md)）。命令、Python 包、仓库、配置目录、
+  服务单元、环境变量、Zenoh key、签名域与全部持久化标识都换了名字。
+  **先卸载旧版本，再全新安装**；旧的 `~/.hyprial` 和旧服务不读、不迁移、不清理。
+  - 升级前在旧版本上停止并卸载旧服务：launchd 为 `com.hyprial.hyprial.daemon`，systemd 为
+    `hyprial.service`（其余 home 为 `hyprial-<id>.service`）。旧单元文件会留在机器上，直到你按旧版本的
+    卸载步骤移除；新版本不接管它们。
+  - 全新安装后重新登录（`mobe login`）、重新绑定设备、重新录入 provider key：登录态和机器密钥都在
+    旧的 home 里，新 home 不会读取它们。旧版本签发的 user key 绑定、provider key envelope 与
+    tailnet 凭据，新版本也验不过（typ、aud、owner 与 purpose 都带产品名）。设备绑定记录存在旧的
+    home 里（`state/tailcat/machine-binding.json`），新版本看不到，所以要重新绑定设备；绑定本身的
+    签名命名空间没有变。
+  - **同一 Lark App 不要让新旧版本同时在线**：在新版本里重新接入同一个 Lark App 之前，先停掉
+    旧版本的 adapter。
+  - **升级前在 Lark 上的会话，不能接续到新版本的线程里**：旧会话留在旧的 home 中，新版本不读取它们。
+  - 新旧 daemon 不互通：Zenoh key 前缀（`mobe/v1`）、投递帧的 schema（`mobe-delivery-frame/v1`）和签名域
+    都换了名字，同一个网络里的新旧版本互相看不见对方，旧版本签发的 envelope 也不能被新版本验签。
+    需要保留的升级前内容，请在升级前导出或另行备份。
 - ⚠️ **组织里的每一台设备都升级到 0.5.3 之后，才能创建邀请或其他长 id 文档。**
   0.5.2 的节点仍会拒收超过 240 字符的受保护文档 id。由于提交序号按（writer, doc）递增，
   被拒的那一条之后，该 writer 的所有树提交都会在这个节点上停住（`seq > next_seq` 被挂起），

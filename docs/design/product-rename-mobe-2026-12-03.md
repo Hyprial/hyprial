@@ -113,7 +113,7 @@ mobe 是正式产品名，Hyprial（拟像未来）只作公司名。代码里�
 
 ### 5.4 在哪个仓库运行
 
-只在 GitHub 仓库上运行（R9）。`docs/notes/`、`docs/evidence/` 只存在于已归档的 Forgejo 仓库，不在 GitHub 仓库里，不受影响。仍在 GitHub 仓库中的只追加目录（`gui/evidence/`、`scripts/archived/`）照 R6 排除。
+只在 GitHub 仓库上运行（R9）。照 R6 排除 `docs/notes/`、`docs/evidence/`、`gui/evidence/` 和 `scripts/archived/`。合入最新 `dev` 后核对到 GitHub 仓库已跟踪 `docs/notes/ast-migration-2026-12-03/pac-draft.json`，该快照按原字节保留。
 
 与 Forgejo 交互的脚本（例如 `scripts/ci/attach_wheel_assets.py`、`scripts/ci/github_publish.py`、`scripts/ci/cancel-queue-plan.py`、`scripts/verify/tagaccept.sh`）随 Forgejo 归档已不再使用。它们是否退役另行处理，改名只替换其中的产品名。
 
@@ -154,4 +154,4 @@ PyPI 不能只占名不上传：项目名在第一次上传成功后才存在，
 
 ## 9. 证据状态
 
-第 3 节的数字是 2026-12-03 在 `dev`（`28c4e4d7`，以及 LibCST 试跑时的 `e51b6b0f`）上统计的，试跑副本已删除。`docs/notes/`、`docs/evidence/` 只在已归档的 Forgejo 仓库中，不在本次范围内。
+第 3 节的数字是 2026-12-03 在 `dev`（`28c4e4d7`，以及 LibCST 试跑时的 `e51b6b0f`）上统计的，试跑副本已删除。只追加目录的保护范围见 R6 与第 5.4 节。
