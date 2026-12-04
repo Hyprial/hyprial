@@ -64,7 +64,7 @@ def test_pac_default_missing_and_resident_native():
     node.environment["CLAUDE_CONFIG_DIR"] = str(Path(node.environment["HOME"]) / ".claude")
     bootstrap = root / "daemon.py"
     bootstrap.write_text(audit +
-        "from mobe.core.runtime.harness import agent_sdk\n"
+        "from mobe.core.edge.adapters.harness import agent_sdk\n"
         f"agent_sdk.sdk_worker_command = lambda **kw: {(uv, 'run', '--no-project', '--python', sys.executable, 'python', str(fake))!r}\n"
         "from mobe.cli.runtime.entry import main\nmain()\n"
     )
