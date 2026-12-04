@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.actor_custody import ActorHostCustody
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.composition import actors as composition_actors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.actor_custody import ActorHostCustody
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import actors as composition_actors
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 def _app(tmp_path: Path) -> DaemonApplication:

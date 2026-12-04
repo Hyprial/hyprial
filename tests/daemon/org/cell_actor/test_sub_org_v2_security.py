@@ -15,18 +15,18 @@ import uuid
 
 import pytest
 
-from mobe.daemon.impl.composition.cells import cell_runtime
-from mobe.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
-from mobe.daemon.impl.org.network import state as org_state
-from mobe.daemon.impl.org.network.create import OrgCreateResumeDenied, prepare_create
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.core.domain.cells.kinds.org.cell_actor.sub_org import resolve_org_parent_param
+from mobe.core.domain.cells.kinds.org.network import state as org_state
+from mobe.core.domain.cells.kinds.org.network.create import OrgCreateResumeDenied, prepare_create
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
     ipc_org_join,
     ipc_org_repair,
 )
-from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from mobe.identity import ORG_META_DOC, decode_invite, encode_invite
 from mobe.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.org.cell_actor.test_org_cell_actor import (

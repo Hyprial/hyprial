@@ -23,9 +23,9 @@ import json
 import time
 from typing import Any
 
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.orgfs.storage.blobs import encode_request
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import encode_request
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from ..support import Peers, eventually, holds, text
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from mobe.daemon.impl.adapters.lark.credentials.scopes import LARK_GATEWAY_CAPABILITIES, LarkScopeThrottleStore, LarkScopeRecovery, parse_permission_violation
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import LARK_GATEWAY_CAPABILITIES, LarkScopeThrottleStore, LarkScopeRecovery, parse_permission_violation
 
 def test_manifest_includes_group_history_recovery_scope() -> None:
     history = next(
@@ -364,8 +364,8 @@ def test_recovery_apply_and_record_failures_still_notify_once_safely() -> None:
 def test_daemon_permission_notification_uses_a_recovery_free_gateway(
     tmp_path: Path, monkeypatch,
 ) -> None:  # type: ignore[no-untyped-def]
-    from mobe.daemon.impl import application
-    from mobe.daemon.impl.application.messaging.delivery import lark as gateway_provider
+    from mobe.core.app import application
+    from mobe.core.app.application.messaging.delivery import lark as gateway_provider
 
     gateways = []
 

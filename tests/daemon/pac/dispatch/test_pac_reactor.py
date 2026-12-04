@@ -19,9 +19,9 @@ from mobe.identity import (
     PAC_FLAG_NOT_SET,
     PacError,
 )
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from tests.support.pac.builders import build_allen_graph, principal_uri  # noqa: TID252 - shared spec script
 
 

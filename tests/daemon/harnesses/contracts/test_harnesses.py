@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessLauncher as HarnessLauncherProtocol
+from mobe.core.app.api import HarnessLauncher as HarnessLauncherProtocol
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses import (
+from mobe.core.runtime.harness import (
     HarnessLauncher,
     HarnessStartError,
 )
-from mobe.daemon.impl.harnesses.protocol.common import summarize_stderr
+from mobe.core.runtime.harness.protocol.common import summarize_stderr
 
 
 def managed_spec(

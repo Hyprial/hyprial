@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex import (
+from mobe.core.edge.adapters.harness.codex import (
     CodexAgentHomeError,
     prepare_codex_runtime_roots,
 )
@@ -160,7 +160,7 @@ def test_reparse_sessions_link_is_admitted_and_rogue_junction_is_refused(
 ) -> None:
     import stat
     from types import SimpleNamespace
-    from mobe.daemon.impl.harnesses.codex import native_env
+    from mobe.core.edge.adapters.harness.codex import native_env
 
     projection, native, sessions = _roots(tmp_path)
     codex = _codex_bin(tmp_path)

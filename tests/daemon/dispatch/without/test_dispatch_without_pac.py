@@ -36,23 +36,23 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.daemon import summary_from_text
 from mobe.kernel import canonical_agent_uri
-from mobe.daemon.impl.operations.top import build_top_snapshot
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.operations.top import build_top_snapshot
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.service import InboxService
 from mobe.kernel import Logger
-from mobe.daemon.impl.inbox.links.io import (
+from mobe.core.domain.messaging.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter as WorkflowInboxIoAdapter,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "gate-node"

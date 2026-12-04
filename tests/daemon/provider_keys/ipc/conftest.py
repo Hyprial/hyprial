@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from mobe.daemon import DaemonApplication
-from mobe.daemon.impl.provider_keys.api import AgentRef
+from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 SECRET = "sk-synthetic-sentinel-0123456789"

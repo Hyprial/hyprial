@@ -14,9 +14,9 @@ from pathlib import Path
 import mobe
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.onboarding import schemas
+from mobe.core.edge.api.request_catalog.onboarding import schemas
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.login import first_login
+from mobe.cli.commands.login import first_login
 
 from .support import DEVICE_NOT_READY, DEVICE_READY, answer, begin_result
 

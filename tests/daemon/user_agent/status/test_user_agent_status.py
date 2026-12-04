@@ -12,14 +12,14 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.user_agent import (
+from mobe.core.domain.cells.user_agent import (
     USER_AGENT_NAME,
     run_user_agent_ensure,
     user_agent_status,
 )
-from mobe.daemon.impl.user_agent import runtime
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.shell.impl.cli.commands.doctor.checks.user_agent import user_agent_doctor_check
+from mobe.core.domain.cells.user_agent import runtime
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.cli.commands.doctor.checks.user_agent import user_agent_doctor_check
 from tests.identity.agents.registry.entity.support import (
     OWNER,
     _close_test_applications as _close_test_applications,
@@ -61,7 +61,7 @@ def test_a_name_held_by_an_ordinary_agent_is_reported(tmp_path: Path) -> None:
 
 
 def test_no_name_frozen_state_is_left(tmp_path: Path) -> None:
-    from mobe.daemon.impl import user_agent
+    from mobe.core.domain.cells import user_agent
 
     assert not hasattr(user_agent, "NAME_FROZEN")
     assert "name-frozen" not in runtime._REASONS
@@ -91,7 +91,7 @@ def test_a_marked_record_is_present_whatever_its_id(tmp_path: Path, token: str |
 
     import hashlib
 
-    from mobe.identity.impl.agents import Agent
+    from mobe.core.domain.cells.kinds.agent import Agent
 
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner=OWNER, machine="node-1")
     if token is None:

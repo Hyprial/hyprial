@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.adapters.user_delivery.receiver import UserDeliveryResult
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.user_delivery.receiver import UserDeliveryResult
 
 from ..support import (
     FakeUserDelivery,

@@ -8,7 +8,7 @@
 
 ## 1. 为什么换
 
-现状（`src/mobe/identity/impl/agents/runtime/secrets.py`）：
+现状（`src/mobe/core/domain/cells/kinds/agent/runtime/secrets.py`）：
 
 - `SECRET_ENVIRONMENT_NAMES`（`:42`）是硬编码的 8 个模型厂商 env 名；
 - 不在集合里 ⇒ `:142` 抛 `secret environment names must be explicitly approved`，
@@ -212,7 +212,7 @@ CLI 面          新增 agent secret set/rotate/remove/history（现有 grant �
 ## 11. 威胁模型与 `path_authz` 的关系（本节由 hq-adjutant 提供坐标，我复核过）
 
 ```
-策略      src/mobe/daemon/impl/path_authz/policy.py:175  session_policy()
+策略      src/mobe/core/edge/api/path_authz/policy.py:175  session_policy()
          —— 以该 agent 自己的 workspace 与登记的 cwd 为根；拒绝 `/`、`$HOME`、
             以及任何包含 mobe home 的目录当根
 强制点    application/messaging/orgfs_bridge.py        read_authorized_file / write_authorized_file

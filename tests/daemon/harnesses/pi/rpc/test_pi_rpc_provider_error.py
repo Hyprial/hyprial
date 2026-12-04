@@ -28,17 +28,17 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.streaming import StreamingTurnProcess
+from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import (
     EnqueueTurnCommand,
     TurnDeliveryProjection,
 )
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
-from mobe.daemon.impl.inbox import (
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
@@ -197,7 +197,7 @@ def test_earlier_text_does_not_mask_a_terminal_provider_error() -> None:
     the final answer, and reporting it as COMPLETED would hide the failure.
     """
 
-    from mobe.daemon.impl.harnesses.pi.messages import _assistant_provider_error
+    from mobe.core.edge.adapters.harness.pi.messages import _assistant_provider_error
 
     messages = [
         {"role": "assistant", "content": [{"type": "text", "text": "partial"}]},

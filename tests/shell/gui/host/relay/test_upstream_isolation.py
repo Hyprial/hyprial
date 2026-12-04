@@ -184,7 +184,7 @@ def test_a_browser_request_id_that_cannot_be_sent_upstream_is_refused_before_dis
 
 
 def test_a_write_whose_host_side_processing_fails_after_the_send_is_unknown(monkeypatch) -> None:
-    from mobe.shell.impl.gui.host import app as app_module
+    from mobe.gui.host import app as app_module
 
     def explode(*args: Any, **kwargs: Any) -> Any:
         raise RuntimeError("boom")

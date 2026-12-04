@@ -5,11 +5,11 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.org.mesh import OrgFetchResult
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.cells.kinds.org.mesh import OrgFetchResult
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _Presence:

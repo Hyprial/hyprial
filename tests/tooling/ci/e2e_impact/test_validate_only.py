@@ -42,7 +42,7 @@ def test_a_true_mapping_holds(tmp_path: Path) -> None:
 def test_a_stale_covers_pattern_is_invalid(tmp_path: Path) -> None:
     repo, _ = seed(tmp_path)
     value = registry(repo)
-    value["scenarios"][0]["covers"] = ["src/mobe/daemon/impl/deleted/**"]
+    value["scenarios"][0]["covers"] = ["src/mobe/core/app/deleted/**"]
     save_registry(repo, value)
     commit(repo)
     result, report = validate(repo)
@@ -83,7 +83,7 @@ def test_a_missing_coverage_schema_is_invalid(tmp_path: Path) -> None:
 def test_duplicate_covers_are_invalid(tmp_path: Path) -> None:
     repo, _ = seed(tmp_path)
     value = registry(repo)
-    value["scenarios"][0]["covers"] = ["src/mobe/daemon/impl/adapter/**"] * 2
+    value["scenarios"][0]["covers"] = ["src/mobe/core/app/adapter/**"] * 2
     save_registry(repo, value)
     commit(repo)
     result, report = validate(repo)

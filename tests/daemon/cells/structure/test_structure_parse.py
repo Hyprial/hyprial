@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.params import PARAM_REGISTRY
-from mobe.daemon.impl.cells.structure import (
+from mobe.core.domain.cells.params import PARAM_REGISTRY
+from mobe.core.domain.cells.structure import (
     CELL_CONNECTIONS_PARAM,
     CELL_ENTRY_PARAM,
     CELL_FAILOPEN_PARAM,

@@ -13,7 +13,7 @@ Windows named pipes remain out of scope.
 
 ## 规则
 
-带身份的暴露入口（proxyProtocol=v2）只能指向 0700 私有目录中的 unix socket。理由见 src/mobe/daemon/impl/forwarding/policy.py:41-47：「Any local process can reach a loopback TCP port and forge a PROXY v2 header, so an identity-carrying exposure needs a unix socket in a private directory. The sidecar enforces the same rule.」orgfs 网页入口也是同一条规则（src/mobe/daemon/impl/orgfs/webserver/config.py:91-95）。
+带身份的暴露入口（proxyProtocol=v2）只能指向 0700 私有目录中的 unix socket。理由见 src/mobe/core/edge/services/forwarding/policy.py:41-47：「Any local process can reach a loopback TCP port and forge a PROXY v2 header, so an identity-carrying exposure needs a unix socket in a private directory. The sidecar enforces the same rule.」orgfs 网页入口也是同一条规则（src/mobe/core/edge/adapters/storage/replicated_spaces/webserver/config.py:91-95）。
 
 ## 缺口
 

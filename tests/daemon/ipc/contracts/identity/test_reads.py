@@ -4,15 +4,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.identity import (
+from mobe.core.edge.api.request_catalog.identity import (
     IDENTITY_BINDINGS,
     PARTIAL_MIGRATED_METHODS,
 )
-from mobe.daemon.impl.request_catalog.identity.examples import IDENTITY_EXAMPLES
-from mobe.daemon.impl.request_catalog.identity.write_examples import (
+from mobe.core.edge.api.request_catalog.identity.examples import IDENTITY_EXAMPLES
+from mobe.core.edge.api.request_catalog.identity.write_examples import (
     IDENTITY_WRITE_EXAMPLES,
 )
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.identity import UserStore
 from mobe.kernel import DaemonRequestError, export_openapi
 

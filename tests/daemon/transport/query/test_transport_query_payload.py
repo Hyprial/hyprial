@@ -12,7 +12,7 @@ import time
 import pytest
 import zenoh
 
-from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport import KeySpace, ZenohConfig, ZenohTransport
 
 
 def _port() -> int:

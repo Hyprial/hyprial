@@ -33,9 +33,9 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import KeySpace, ZenohConfig, ZenohTransport
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StatePeers,
     open_state_peers,

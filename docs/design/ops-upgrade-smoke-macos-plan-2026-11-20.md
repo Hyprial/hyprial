@@ -107,7 +107,7 @@ exit 1 `FAILED`. Safe (no mutation) but nothing useful; it is FAIL, not BLOCKED.
 ### 1.3 Present-day defects independent of macOS (Linux)
 
 1. `--stop-timeout` default 60 s (`cli.py:257`) is shorter than the unit's `TimeoutStopSec=120`
-   (`src/mobe/daemon/impl/services/systemd.service.template`) and the CLI's own
+   (`src/mobe/core/edge/services/services/systemd.service.template`) and the CLI's own
    `SUPERVISOR_STOP_TIMEOUT_SECONDS = 150` (`shell/impl/cli/commands/daemon/service.py:519`). A slow but
    healthy teardown makes `stop_service` FAIL; `run_apply` then returns `FAILED_STOPPED_UNCHANGED` with
    `mutated=False` (`apply.py:520-522`) and **never restarts** the service, so the host can be left with the

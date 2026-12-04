@@ -18,8 +18,8 @@ from pathlib import Path
 import pytest
 
 from mobe.daemon import AttemptIdentity, unavailable_notice
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.inbox.contracts.api import (
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.domain.messaging.inbox.contracts.api import (
     DeliveryLifecycle,
     InboxMessage,
 )

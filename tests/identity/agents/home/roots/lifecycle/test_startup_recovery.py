@@ -5,7 +5,7 @@ import logging
 import sqlite3
 from pathlib import Path
 import pytest
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentExistsError,
     AgentHomeError,
@@ -216,7 +216,7 @@ def test_t02_failed_compensation_reaches_the_log_surface(
     monkeypatch.setattr(
         registry._home, "compensate", lambda attempt: False
     )
-    with caplog.at_level(logging.WARNING, logger="mobe.identity.impl.agents.registry"):
+    with caplog.at_level(logging.WARNING, logger="mobe.core.domain.cells.kinds.agent.registry"):
         with pytest.raises(AgentExistsError):
             registry._create_record(forged)
 

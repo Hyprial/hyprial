@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer, keys
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, keys
 from mobe.identity import SecretResolver, read_user_provider_value
 from mobe.kernel import ProcessFileLock
 from tests.daemon.service_grants.consumer.support import device_row

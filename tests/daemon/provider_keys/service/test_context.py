@@ -6,9 +6,9 @@ import os
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import context, storage
-from mobe.daemon.impl.provider_keys.service import OwnerKeyService
-from mobe.daemon.impl.user_key.verifier import Lookup
+from mobe.core.edge.adapters.provider.provider_key_management import context, storage
+from mobe.core.edge.adapters.provider.provider_key_management.service import OwnerKeyService
+from mobe.core.app.user_key.verifier import Lookup
 from mobe.identity import ProviderKeys
 from mobe.kernel import DaemonRequestError, ipc_errors
 

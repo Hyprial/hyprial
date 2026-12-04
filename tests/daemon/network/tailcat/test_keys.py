@@ -8,18 +8,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.device import (
+from mobe.core.domain.cells.kinds.user.device import (
     DeviceRecord,
     device_key_path,
     read_device_record,
 )
 
-from mobe.daemon.impl.network.tailcat import (
+from mobe.core.edge.adapters.transport.network.tailcat import (
     BINARY_ENV,
     TailcatSidecarError,
     ensure_device_key,
 )
-from mobe.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
+from mobe.core.edge.adapters.transport.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
 
 _SERVER_PUBLIC = "nodekey:server-fixture"
 _CLIENT_PUBLIC = "nodekey:client-fixture"
@@ -165,7 +165,7 @@ def test_legacy_record_gains_one_stable_device_uid_on_next_login_stage(
         client_public=_CLIENT_PUBLIC,
         key_generation=1,
     )
-    from mobe.identity.impl.device import write_device_record
+    from mobe.core.domain.cells.kinds.user.device import write_device_record
 
     write_device_record(home, legacy)
     upgraded = ensure_device_key(

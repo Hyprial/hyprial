@@ -21,10 +21,10 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.cells.ports import CellIdentity
-from mobe.daemon.impl.cells.runtime import CellCache, CellRuntime
-from mobe.daemon.impl.composition.cells.spaces import CellSpaces
-from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.domain.cells.ports import CellIdentity
+from mobe.core.domain.cells.runtime import CellCache, CellRuntime
+from mobe.core.app.composition.cells.spaces import CellSpaces
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 from mobe.identity import org_space_name
 
 ORG = "group-acme"

@@ -20,9 +20,9 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.harnesses.worker_channel import WORKER_HARNESS_TOOLS, build_worker_channel
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.runtime.harness.worker_channel import WORKER_HARNESS_TOOLS, build_worker_channel
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
 from tests.daemon.channels.mcp.contracts.test_mcp_delegate_removed import make_daemon
 
 WORKER = "agent:op:node-1:pac-worker"
@@ -162,12 +162,12 @@ def test_a_managed_worker_is_pre_authorized_for_the_workflow_tools(tmp_path: Pat
 
 @pytest.mark.anyio
 async def test_the_worker_stdio_server_is_the_one_with_workflow_tools(monkeypatch) -> None:
-    """Assembly point: the module-private `mobe.daemon.impl.mcp.entry
+    """Assembly point: the module-private `mobe.core.edge.api.mcp.entry
     agent-channel` entry runs serve_worker_stdio, so
     that is where the tools must be switched on -- not only in a test's own
     create_mcp_server call."""
 
-    import mobe.daemon.impl.mcp.server as server_module
+    import mobe.core.edge.api.mcp.server as server_module
 
     built: list[dict[str, Any]] = []
     real = server_module.create_mcp_server

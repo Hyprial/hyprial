@@ -7,25 +7,25 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.desired_state import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,
 )
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.operations.session_ports import (
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.operations.session_ports import (
     HeartbeatSessionCommand,
     RefreshSessionCommand,
 )
-from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
-from mobe.daemon.impl.session_actor import SessionActor
-from mobe.identity.impl.agents.actor.ports import (
+from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     AgentMutationCompleted,
     BindAgentCommand,
 )
 from mobe.kernel import HarnessLaunchSpec, PortAdmission
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _daemon_dependencies,
 )
 from tests.daemon.sessions.actors.domains.support import (
@@ -209,7 +209,7 @@ def _activity_projection_rebuild_rows(
         now_ms = registry.now_ms()
         registry._clock = lambda: now_ms + 120_000
 
-        from mobe.identity.impl.agents.actor import _generation_ops
+        from mobe.core.domain.cells.kinds.agent.actor import _generation_ops
 
         rebuilt = 0
         real_refresh = _generation_ops._refresh_projection

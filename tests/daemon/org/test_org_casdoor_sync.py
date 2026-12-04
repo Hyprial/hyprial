@@ -21,8 +21,8 @@ from typing import Any
 import pytest
 from tests.support.tailnet_membership import confirm_removal, confirm_ipc_removal
 
-from mobe.daemon.impl.org.network.casdoor import CasdoorGroupError
-from mobe.daemon.impl.org.network.casdoor.sync import (
+from mobe.core.domain.cells.kinds.org.network.casdoor import CasdoorGroupError
+from mobe.core.domain.cells.kinds.org.network.casdoor.sync import (
     CasdoorMembershipSync,
     ConfirmedMembers,
     breaker_trips,
@@ -414,7 +414,7 @@ class _RecordingSync:
 
 
 def test_invite_and_remove_tell_the_actor_and_network_shows_its_status(runtime, home) -> None:
-    from mobe.daemon.impl.org.network.ipc import (
+    from mobe.core.domain.cells.kinds.org.network.ipc import (
         ipc_org_invite,
         ipc_org_network,
         ipc_org_remove,

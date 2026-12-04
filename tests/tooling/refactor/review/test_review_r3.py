@@ -41,7 +41,7 @@ class ScopeDenyByDefaultTests(unittest.TestCase):
         "external/anything.py",
     ]
     WRITABLE = [
-        "src/mobe/cli.py",
+        "src/mobe/cli/__main__.py",
         "tests/test_x.py",
         "scripts/ci/step.sh",
         "contract/e2e/run.py",
@@ -95,31 +95,31 @@ class DynamicImportGateTests(RepoFixture):
     def _check(self, code):
         self.write("src/mobe/kernel/__init__.py", "")
         self.write("src/mobe/biz/__init__.py", "")
-        self.write("src/mobe/biz/impl/__init__.py", "")
-        self.write("src/mobe/biz/impl/work.py", "value = 1\n")
+        self.write("src/mobe/core/app/__init__.py", "")
+        self.write("src/mobe/core/app/work.py", "value = 1\n")
         self.write("src/mobe/kernel/use.py", code)
         return verify_module.check_boundary_direction(self.root, self.LAYERS)
 
     def test_aliased_dynamic_reverse_import_fails(self):
         report = self._check(
-            "from importlib import import_module as load\nload('mobe.biz.impl.work')\n"
+            "from importlib import import_module as load\nload('mobe.core.app.work')\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
-            any(v["target"] == "mobe.biz.impl.work" for v in report["violations"]),
+            any(v["target"] == "mobe.core.app.work" for v in report["violations"]),
             report["violations"],
         )
 
     def test_literal_dynamic_reverse_import_fails_not_pending_pass(self):
         report = self._check(
-            "import importlib\nimportlib.import_module('mobe.biz.impl.work')\n"
+            "import importlib\nimportlib.import_module('mobe.core.app.work')\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(any(v.get("import_kind") == "dynamic" for v in report["violations"]))
 
     def test_nonliteral_local_constant_is_propagated(self):
         report = self._check(
-            "import importlib\nname = 'mobe.biz.impl.work'\nimportlib.import_module(name)\n"
+            "import importlib\nname = 'mobe.core.app.work'\nimportlib.import_module(name)\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
 
@@ -247,7 +247,7 @@ class CrossStageTests(RepoFixture):
         )
         self.write(
             "src/mobe/agents/user.py",
-            "import mobe.daemon.impl.desired\n\nx = mobe.daemon.impl.desired.LaunchSpec\n",
+            "import mobe.core.app.desired\n\nx = mobe.core.app.desired.LaunchSpec\n",
         )
         self.head = self.commit_all()
 

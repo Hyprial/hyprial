@@ -29,18 +29,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.inbound.adapter import LarkAdapter
-from mobe.daemon.impl.adapters.lark.state.records import Identity
-from mobe.daemon.impl.adapters.lark.state.store import LarkStateStore
-from mobe.daemon.impl.api import HarnessDelivery, delivery_prompt, describe_sender
-from mobe.daemon.impl.application import _message_origin
+from mobe.core.edge.adapters.platform.lark.inbound.adapter import LarkAdapter
+from mobe.core.edge.adapters.platform.lark.state.records import Identity
+from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
+from mobe.core.app.api import HarnessDelivery, delivery_prompt, describe_sender
+from mobe.core.app.application import _message_origin
 
 from tests.daemon.delivery.origin.test_inbound_origin import _app, _round_trip  # type: ignore[import-not-found]
 from tests.daemon.adapters.lark.actors.adapter.support import BOT_OPEN_ID, _pin_group, actor as actor, make_adapter, sdk_event
-from mobe.daemon.impl.adapters.lark.contracts.wire import ActorTarget
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.runtime import DaemonEventBridge
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.edge.adapters.platform.lark.contracts.wire import ActorTarget
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.runtime import DaemonEventBridge
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 from tests.daemon.harnesses.actors.test_harness_reply_settlement import AGENT, NODE, _Transport, inbox as inbox
 
 OWNER = "owner@example.com"
@@ -157,9 +157,9 @@ def test_inbound_never_reaches_the_identity_resolver_or_the_user_store() -> None
     assert "identity_resolver" not in parameters
     assert "users" not in parameters
     sources = [
-        *sorted((REPO / "src/mobe/daemon/impl/adapters/lark/inbound").glob("*.py")),
-        REPO / "src/mobe/daemon/impl/adapters/lark/credentials/identities.py",
-        REPO / "src/mobe/daemon/impl/adapters/lark/worker/entry.py",
+        *sorted((REPO / "src/mobe/core/edge/adapters/platform/lark/inbound").glob("*.py")),
+        REPO / "src/mobe/core/edge/adapters/platform/lark/credentials/identities.py",
+        REPO / "src/mobe/core/edge/adapters/platform/lark/worker/entry.py",
     ]
     for path in sources:
         text = path.read_text(encoding="utf-8")

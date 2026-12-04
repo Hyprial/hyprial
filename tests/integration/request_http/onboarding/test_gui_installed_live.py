@@ -31,9 +31,9 @@ from typing import Any
 import pytest
 
 from mobe.kernel import daemon_request_once
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.install import launch as target_launch
-from mobe.shell.impl.gui.install import resources
+from mobe.gui import launcher
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install import resources
 from tests.support.process_table import alive as _alive
 from tests.support.runtime.environment import isolated_environment
 
@@ -186,7 +186,7 @@ _CLI_SHIM = """
 import sys
 from pathlib import Path
 
-from mobe.shell.impl.gui.install import launch, resources
+from mobe.gui.install import launch, resources
 
 assets = Path(sys.argv.pop(1))
 launch.installed_asset_root = lambda: assets

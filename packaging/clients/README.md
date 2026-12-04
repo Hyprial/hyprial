@@ -502,7 +502,7 @@ Prerequisites (both forms):
   Run each block as a script (`bash -e`, or paste it into one): in an
   interactive shell `exit 1` closes the shell.
 - The public source remote: set `MOBE_BUILD_SOURCE_REMOTE` to the value
-  of `PUBLIC_SOURCE_REMOTE` in `src/mobe/shell/impl/gui/install/resources.py`
+  of `PUBLIC_SOURCE_REMOTE` in `src/mobe/gui/install/resources.py`
   (the only value the build hook accepts; the script never sets it). Without
   it the wheel records the checkout's internal origin (a signed run's
   BUILD-INFO.txt then says `distributable: no`). Check a built wheel with

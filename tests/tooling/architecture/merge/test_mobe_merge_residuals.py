@@ -179,7 +179,7 @@ def test_unknown_untracked_native_source_is_scanned_and_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     guard, _ = _workspace_guard(tmp_path, monkeypatch)
-    relative = "src/mobe/daemon/impl/new_owner.py"
+    relative = "src/mobe/core/app/new_owner.py"
     _write(tmp_path, relative, f"# {OLD}.never-considered/v1\n")
 
     assert guard.main([]) == 1

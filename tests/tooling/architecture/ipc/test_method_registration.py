@@ -56,14 +56,14 @@ class MethodRegistrationTests(unittest.TestCase):
         return [row["kind"] for row in report["violations"]]
 
     def test_repository_router_baseline_matches(self):
-        from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+        from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
         report = GATE.check(ROOT, BASELINE, registry_names=set(METHOD_REGISTRY.names))
         self.assertEqual(report["status"], "PASS", report)
 
     def test_external_api_method_name_is_not_an_ipc_route(self):
         self.write(
-            "src/mobe/daemon/impl/adapters/slack/transport.py",
+            "src/mobe/core/edge/adapters/platform/slack/transport.py",
             '''
             async def call(self, method):
                 api_method = method
@@ -109,9 +109,9 @@ class MethodRegistrationTests(unittest.TestCase):
                               report["violations"], report)
 
     def compiled_handle(self):
-        from mobe.daemon.impl.ipc.router import _NAMES_CHECKED_BEFORE_REFUSAL
-        from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-        from mobe.daemon.impl.request_catalog.migration import (
+        from mobe.core.edge.api.ipc.router import _NAMES_CHECKED_BEFORE_REFUSAL
+        from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+        from mobe.core.edge.api.request_catalog.migration import (
             MIGRATED_FAMILIES,
             MIGRATED_METHODS,
             ROUTER_ONLY_METHODS,
@@ -158,7 +158,7 @@ class MethodRegistrationTests(unittest.TestCase):
         return namespace["handle"], app
 
     def test_all_registered_names_return_before_legacy_routes(self):
-        from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+        from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
         handle, app = self.compiled_handle()
         for method in METHOD_REGISTRY.names:
@@ -256,7 +256,7 @@ class MethodRegistrationTests(unittest.TestCase):
                 )
 
     def test_registered_membership_and_imported_constant_shadows_are_rejected(self):
-        self.write("src/mobe/daemon/impl/ipc/ports.py", 'NAME = "probe.read"\n')
+        self.write("src/mobe/core/edge/api/ipc/ports.py", 'NAME = "probe.read"\n')
         self.router.write_text(
             "from .ports import NAME\n\n"
             "def handle(method):\n"
@@ -527,12 +527,12 @@ class MethodRegistrationTests(unittest.TestCase):
         )
         report = GATE.check(self.root, self.baseline)
         forms = {row.get("form") for row in report["violations"]}
-        self.assertIn("unresolved-method-comparison:src/mobe/daemon/impl/ipc/router.py", forms, report)
-        self.assertIn("unresolved-method-prefix:src/mobe/daemon/impl/ipc/router.py", forms, report)
+        self.assertIn("unresolved-method-comparison:src/mobe/core/edge/api/ipc/router.py", forms, report)
+        self.assertIn("unresolved-method-prefix:src/mobe/core/edge/api/ipc/router.py", forms, report)
 
     def test_relative_imported_constant_is_resolved(self):
         self.write(
-            "src/mobe/daemon/impl/ipc/ports.py",
+            "src/mobe/core/edge/api/ipc/ports.py",
             'NAME = "probe.new"\n',
         )
         self.router.write_text(
@@ -565,7 +565,7 @@ class MethodRegistrationTests(unittest.TestCase):
 
         self.router.write_text("def handle(method):\n    return 0\n")
         self.write(
-            "src/mobe/daemon/impl/request_catalog/other.py",
+            "src/mobe/core/edge/api/request_catalog/other.py",
             "def handle(method, handlers):\n"
             '    if method == "ping":\n'
             "        return handlers[method]()\n"

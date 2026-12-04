@@ -15,10 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
-from mobe.daemon.impl.pac.actors.gc import PacGc
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.storage.store import PacGraphStore
 from tests.daemon.pac.actors.test_pac_worker_reclaim import (
     USER,
     _managed,

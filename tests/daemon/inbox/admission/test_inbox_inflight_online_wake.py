@@ -8,13 +8,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from mobe.daemon.impl.inbox.actor import DispatchIoCompleted
-from mobe.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.contracts.ports import BoolMutationCompleted
-from mobe.daemon.impl.inbox.links.wake import RecipientWakeCoordinator
-from mobe.daemon.impl.transport import LivelinessDirectory
+from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox.actor import DispatchIoCompleted
+from mobe.core.domain.messaging.inbox.links.io import CorrelatedInboxEventRouter
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.contracts.ports import BoolMutationCompleted
+from mobe.core.domain.messaging.inbox.links.wake import RecipientWakeCoordinator
+from mobe.core.edge.adapters.transport.transport import LivelinessDirectory
 from tests.integration.actor_preservation.delivery.test_actor_preserved_outbox_final_attempt_wake import _PresenceSession, _message, RECIPIENT
 from tests.support.actor_hosts import new_actor_host
 
@@ -88,11 +88,11 @@ class WakeRouter(CorrelatedInboxEventRouter):
 def test_online_wake_survives_inflight_failed_receipt(
     tmp_path, monkeypatch, wake_first, native
 ):
-    import mobe.daemon.impl.inbox.actor.internal.projection as projection_module
-    import mobe.daemon.impl.inbox.actor.internal.receipts as receipts_module
-    import mobe.daemon.impl.inbox.actor.worker as worker_module
-    import mobe.daemon.impl.inbox.actor.coordinator as coordinator_module
-    import mobe.daemon.impl.inbox.service.core as service_module
+    import mobe.core.domain.messaging.inbox.actor.internal.projection as projection_module
+    import mobe.core.domain.messaging.inbox.actor.internal.receipts as receipts_module
+    import mobe.core.domain.messaging.inbox.actor.worker as worker_module
+    import mobe.core.domain.messaging.inbox.actor.coordinator as coordinator_module
+    import mobe.core.domain.messaging.inbox.service.core as service_module
 
     clock = [time.time_ns() // 1_000_000]
     epoch = clock[0]
@@ -111,9 +111,9 @@ def test_online_wake_survives_inflight_failed_receipt(
     receiver = endpoint = actor_token = a = b = None
     if native:
         import socket
-        from mobe.daemon.impl.transport import ZenohTransport, ZenohConfig, KeySpace
-        from mobe.daemon.impl.transport.session_actor import TransportSessionAuthority
-        from mobe.daemon.impl.inbox import ZenohDeliveryTransport, ZenohInboxEndpoint
+        from mobe.core.edge.adapters.transport.transport import ZenohTransport, ZenohConfig, KeySpace
+        from mobe.core.edge.adapters.transport.transport.session_actor import TransportSessionAuthority
+        from mobe.core.domain.messaging.inbox import ZenohDeliveryTransport, ZenohInboxEndpoint
 
         with socket.socket() as port:
             port.bind(("127.0.0.1", 0))
@@ -279,11 +279,11 @@ def test_online_wake_survives_inflight_failed_receipt(
     "outcome", ["queued", "error", "delivered", "expired", "pruned"]
 )
 def test_retained_wakes_coalesce_and_close_drains(tmp_path, monkeypatch, outcome):
-    import mobe.daemon.impl.inbox.actor.internal.projection as projection_module
-    import mobe.daemon.impl.inbox.actor.internal.receipts as receipts_module
-    import mobe.daemon.impl.inbox.actor.worker as worker_module
-    import mobe.daemon.impl.inbox.actor.coordinator as coordinator_module
-    import mobe.daemon.impl.inbox.service.core as service_module
+    import mobe.core.domain.messaging.inbox.actor.internal.projection as projection_module
+    import mobe.core.domain.messaging.inbox.actor.internal.receipts as receipts_module
+    import mobe.core.domain.messaging.inbox.actor.worker as worker_module
+    import mobe.core.domain.messaging.inbox.actor.coordinator as coordinator_module
+    import mobe.core.domain.messaging.inbox.service.core as service_module
 
     clock = [time.time_ns() // 1_000_000]
     start = clock[0]

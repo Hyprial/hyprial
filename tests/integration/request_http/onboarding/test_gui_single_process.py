@@ -50,7 +50,7 @@ FORBIDDEN = {"server.json", "frontend-authority.json", "request-http.json", "req
 SHIM = r'''
 import sys
 from pathlib import Path
-from mobe.shell.impl.gui.install import launch, resources
+from mobe.gui.install import launch, resources
 
 assets = Path(sys.argv.pop(1))
 launch.installed_asset_root = lambda: assets
@@ -220,7 +220,7 @@ def test_gui_is_one_python_child_and_the_daemon_is_untouched(lifecycle) -> None:
         assert alive(frontend) and frontend != daemon.pid
         launcher = gui.process.pid
         assert children_of(launcher) == [frontend]
-        assert "mobe.shell.impl.gui.host" in processes()[frontend][1]
+        assert "mobe.gui.host" in processes()[frontend][1]
         assert children_of(frontend) == []
         runtime = Path(record["handoff_path"]).parent
         assert not {path.name for path in runtime.iterdir()} & FORBIDDEN, sorted(path.name for path in runtime.iterdir())

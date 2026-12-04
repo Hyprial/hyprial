@@ -5,8 +5,8 @@ import runpy
 
 import pytest
 
-from mobe.daemon.impl.forwarding.controller import ForwardingSidecarController
-from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION
 
 
 def test_device_fixture_uses_owner_path_and_current_address_protocol():

@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application.actors.agents_admin.adapters import _AdapterAdminMixin
-from mobe.daemon.impl.application.actors.agents_admin.registry_ops import _AgentRegistryOpsMixin
-from mobe.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
-from mobe.daemon.impl.bootstrap.adapter_registration import add_lark_gateway, ensure_lark_gateway_addable
-from mobe.daemon.impl.desired_state import DesiredState
+from mobe.core.app.application.actors.agents_admin.adapters import _AdapterAdminMixin
+from mobe.core.app.application.actors.agents_admin.registry_ops import _AgentRegistryOpsMixin
+from mobe.core.app.application.actors.lifecycle_ops import _LifecycleOpsMixin
+from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway, ensure_lark_gateway_addable
+from mobe.core.runtime.agent.desired_state import DesiredState
 from mobe.identity import AgentRegistry
 from mobe.kernel import DaemonRequestError, PersistentConfigError
 
@@ -55,7 +55,7 @@ def test_adapter_admission_uses_explicit_state_root(tmp_path):
 
 
 def test_doctor_warns_without_changing_legacy_collision(tmp_path, monkeypatch):
-    from mobe.shell.impl.cli.commands.doctor.checks import names
+    from mobe.cli.commands.doctor.checks import names
 
     gateway(tmp_path)
     registry = AgentRegistry(tmp_path / "state" / "agents.sqlite3", owner="op", machine="node")

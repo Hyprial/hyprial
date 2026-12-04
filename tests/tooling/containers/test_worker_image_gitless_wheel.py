@@ -189,12 +189,12 @@ def test_a_gitless_context_builds_a_thin_wheel_without_gui_or_sidecar(tmp_path: 
     # for the exact-path rule above.
     assert not _forbidden_payload(
         [
-            "mobe/daemon/impl/application/messaging/identity_binding.py",
-            "mobe/identity/impl/agents/migration/_bindings.py",
-            "mobe/identity/impl/agents/registry/config_binding/__init__.py",
-            "mobe/identity/impl/device/machine_binding.py",
-            "mobe/daemon/impl/org/network/binding.py",
-            "mobe/shell/impl/login/binding.py",
+            "mobe/core/app/application/messaging/identity_binding.py",
+            "mobe/core/domain/cells/kinds/agent/migration/_bindings.py",
+            "mobe/core/domain/cells/kinds/agent/registry/config_binding/__init__.py",
+            "mobe/core/domain/cells/kinds/user/device/machine_binding.py",
+            "mobe/core/domain/cells/kinds/org/network/binding.py",
+            "mobe/core/app/login/binding.py",
         ]
     )
 

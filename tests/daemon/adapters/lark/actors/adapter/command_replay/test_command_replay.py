@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.adapters.lark import ActorTarget, LarkAdapter, LarkInboundMessage, LarkStateStore
-from mobe.daemon.impl.adapters.lark.contracts.messages import MAX_LARK_TEXT_CONTENT_BYTES
-from mobe.daemon.impl.adapters.lark.contracts.wire import encode_lark_text_content
-from mobe.daemon.impl.adapters.lark.state.records import MAX_PENDING_COMMAND_RESPONSE_BYTES
-from mobe.daemon.impl.adapters.lark.inbound import commands as lark_adapter_commands
-from mobe.daemon.impl.adapters.lark.state import records as lark_state_records
+from mobe.core.edge.adapters.platform.lark import ActorTarget, LarkAdapter, LarkInboundMessage, LarkStateStore
+from mobe.core.edge.adapters.platform.lark.contracts.messages import MAX_LARK_TEXT_CONTENT_BYTES
+from mobe.core.edge.adapters.platform.lark.contracts.wire import encode_lark_text_content
+from mobe.core.edge.adapters.platform.lark.state.records import MAX_PENDING_COMMAND_RESPONSE_BYTES
+from mobe.core.edge.adapters.platform.lark.inbound import commands as lark_adapter_commands
+from mobe.core.edge.adapters.platform.lark.state import records as lark_state_records
 
 from ..support import (
     actor as actor,

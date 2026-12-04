@@ -15,10 +15,10 @@ import logging
 
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.application.onboarding.provisioning import (
+from mobe.core.app.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from mobe.daemon.impl.request_catalog.onboarding.schemas import (
+from mobe.core.edge.api.request_catalog.onboarding.schemas import (
     AUTH_GET_RESULT,
     LOGIN_BEGIN_RESULT,
 )

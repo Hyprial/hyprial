@@ -5,10 +5,10 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.tracking.progress import encode_progress_event, ProgressEvent
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.tracking.progress import encode_progress_event, ProgressEvent
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 ACTOR = "agent:op:node-1:requester"
 WORKER = "agent:op:node-1:worker"

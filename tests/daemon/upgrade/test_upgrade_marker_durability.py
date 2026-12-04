@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.upgrade import runner
-from mobe.daemon.impl.upgrade.steps import mcp_entry
+from mobe.core.app.upgrade import runner
+from mobe.core.app.upgrade.steps import mcp_entry
 from mobe.kernel.impl.manysys.fs import durability
 
 

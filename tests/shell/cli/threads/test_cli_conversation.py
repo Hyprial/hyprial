@@ -100,7 +100,7 @@ def test_an_empty_list_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_a_daemon_refusal_keeps_its_code(monkeypatch: pytest.MonkeyPatch) -> None:
-    from mobe.shell.impl.cli.commands.common.support import CliError
+    from mobe.cli.commands.common.support import CliError
 
     def refuse(_params: dict) -> dict:
         raise CliError("SENDER_NOT_AUTHENTICATED", "no session", {"claimedIdentity": ALICE})

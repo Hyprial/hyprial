@@ -15,7 +15,7 @@ import re
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.shell.impl.http_contract import (
+from mobe.core.edge.api.http_contract import (
     BEARER_SCHEME,
     DISPATCH_STATES,
     HTTP_CONTRACT_VERSION,
@@ -30,7 +30,7 @@ from mobe.shell.impl.http_contract import (
     owners_from_document,
     project_catalog,
 )
-from mobe.shell.impl.http_contract.__main__ import main
+from mobe.core.edge.api.http_contract.__main__ import main
 
 PARAMS: dict[str, object] = {
     "type": "object",

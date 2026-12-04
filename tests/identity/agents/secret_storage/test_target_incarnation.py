@@ -5,9 +5,9 @@ import threading
 import pytest
 
 from mobe.identity import AgentRegistry, SecretSource
-from mobe.identity.impl.agents.actor._core import AgentActor
-from mobe.identity.impl.agents.actor.ports import GrantAgentSecretCommand
-from mobe.identity.impl.agents.registry.config_binding import AgentIncarnationMismatch
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import GrantAgentSecretCommand
+from mobe.core.domain.cells.kinds.agent.registry.config_binding import AgentIncarnationMismatch
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 from tests.support.actor_hosts import new_actor_host
 

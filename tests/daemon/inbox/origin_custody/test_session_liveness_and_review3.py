@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
@@ -76,7 +76,7 @@ def test_cross_actor_session_ref_reuse_does_not_keep_dead_actor_claim_alive(
             assert [item["messageId"] for item in batch_op["items"]] == ["m1"]
             assert "m1" not in facade.read_origin_claims()
         else:
-            from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+            from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
             now_ms = int(time.time() * 1000)
             facade.settle_harness_failure(
@@ -159,7 +159,7 @@ def test_unregistered_session_claim_is_replaced_by_new_session(tmp_path: Path) -
 
 
 def test_stale_session_claim_yields_on_headless_retry_path(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     app, _coordinator, facade = build_actor_app(tmp_path, actors=("alpha",))
     try:
@@ -281,7 +281,7 @@ def test_stale_session_claim_on_request_row_blocks_no_acquirer(
             assert [item["messageId"] for item in batch["items"]] == ["m-req"]
             assert "m-req" not in facade.read_origin_claims()
         else:
-            from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+            from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
             now_ms = int(time.time() * 1000)
             facade.settle_harness_failure(
@@ -311,7 +311,7 @@ def test_stale_session_claim_on_request_row_blocks_no_acquirer(
 
 
 def test_same_session_ref_reregister_keeps_claim(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     app, _coordinator, facade = build_actor_app(tmp_path, actors=("alpha",))
     try:
@@ -337,7 +337,7 @@ def test_same_session_ref_reregister_keeps_claim(tmp_path: Path) -> None:
 
 
 def test_owner_only_relocation_keeps_origin_claim(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     current = [("agent:new-owner:node-1:alpha", "session-1")]
     db = tmp_path / "reloc.sqlite3"
@@ -392,7 +392,7 @@ def test_owner_only_relocation_keeps_origin_claim(tmp_path: Path) -> None:
 
 
 def test_session_projection_read_is_leaf_lock(tmp_path: Path) -> None:
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     app, _coordinator, facade = build_actor_app(tmp_path, actors=("alpha",))
     try:
@@ -441,8 +441,8 @@ def test_session_projection_read_is_leaf_lock(tmp_path: Path) -> None:
 
 
 def test_stale_eviction_rechecks_session_after_lock_reacquire() -> None:
-    from mobe.daemon.impl.inbox.actor.internal.origin_claims import OriginCustody
-    from mobe.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.actor.internal.origin_claims import OriginCustody
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     active = True
     stale_check_started = threading.Event()

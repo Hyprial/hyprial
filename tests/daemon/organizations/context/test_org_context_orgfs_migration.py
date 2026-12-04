@@ -8,27 +8,27 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.adapters.lark.inbound.commands import _org_context_summary
+from mobe.core.edge.adapters.platform.lark.inbound.commands import _org_context_summary
 from mobe.kernel.impl.contracts.daemon import ipc_errors
 from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.org.document import parse_document, serialize_document, validate_document
-from mobe.daemon.impl.org.mesh import OrgFetchResult
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.org.network.ipc import _invalid_device_diagnostics
-from mobe.daemon.impl.org.orgfs_migration import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document, validate_document
+from mobe.core.domain.cells.kinds.org.mesh import OrgFetchResult
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.ipc import _invalid_device_diagnostics
+from mobe.core.domain.cells.kinds.org.orgfs_migration import (
     ORG_CONTEXT_SPACE_NAME,
     OrgMigrationError,
     write_org_fetch_source,
 )
-from mobe.daemon.impl.org.store import OrgContextStore
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.identity.impl.org_directory import DirectoryDevice, directory_device_path
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.kinds.org.org_directory import DirectoryDevice, directory_device_path
 from mobe.kernel.impl.primitives.uri import parse_orgfs_uri
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 CORRUPT_ESCAPED = (

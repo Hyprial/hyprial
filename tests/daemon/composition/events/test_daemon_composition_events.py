@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import pytest
 
 from mobe.kernel.impl.contracts.ports import PortCommandRejected
-from mobe.daemon.impl.composition import CorrelatedDomainEvents, DomainCommandError
+from mobe.core.app.composition import CorrelatedDomainEvents, DomainCommandError
 
 
 @dataclass(frozen=True, slots=True)

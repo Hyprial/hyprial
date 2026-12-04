@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 from mobe.identity import (
     PAC_OWNER_AMBIGUOUS,
     PAC_OWNER_UNRESOLVED,
@@ -22,9 +22,9 @@ from mobe.identity import (
     PAC_RESOLUTION_UNAVAILABLE,
     PacError,
 )
-from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
-from mobe.daemon.impl.pac.contracts.principals import resolve_owner
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+from mobe.core.domain.pac.contracts.principals import resolve_owner
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 
 OWNER = "allen"
 MACHINE = "test-node"

@@ -8,8 +8,8 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from pytest import MonkeyPatch
 
-from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.kernel import ipc_errors
 
 _ACL_METHODS = ("org.acl.grant", "org.acl.ls", "org.acl.revoke")
@@ -108,7 +108,7 @@ def test_acl_handlers_forward_with_the_trusted_origin(
         "org.acl.revoke": "ipc_org_acl_revoke",
     }
 
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     for name in _ACL_METHODS:
         def recorder(

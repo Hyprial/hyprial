@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
 
 from ..support import FAKE_PI, _owned_pipe_fds, spec
 

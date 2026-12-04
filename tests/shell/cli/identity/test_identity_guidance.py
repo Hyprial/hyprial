@@ -19,8 +19,8 @@ import re
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common.root import app
-from mobe.daemon.impl.configuration.identity import resolve_node_owner, write_settings_owner
+from mobe.cli.commands.common.root import app
+from mobe.core.app.configuration.identity import resolve_node_owner, write_settings_owner
 
 _COMMAND = re.compile(r"mobe ((?:[a-z][a-z-]*)(?: [a-z][a-z-]*)?) (--[a-z][a-z-]*)")
 

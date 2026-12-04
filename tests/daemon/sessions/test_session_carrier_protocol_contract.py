@@ -10,21 +10,21 @@ from typing import Any
 
 import pytest
 
-from mobe.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS, RUNTIME_HEADLESS
+from mobe.core.domain.cells.kinds.agent.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS, RUNTIME_HEADLESS
 from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 from mobe.kernel import session_fetch_params
-from mobe.daemon.impl.application import (
+from mobe.core.app.application import (
     DaemonApplication,
     DaemonRequestError,
     _LocalPresence,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 OWNER = "op"

@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from mobe.daemon.impl.lifecycle.health.database import DatabaseHealth
+from mobe.core.app.lifecycle.health.database import DatabaseHealth
 
 
 def test_healthy_database_checked_without_replacing_it(tmp_path):
@@ -86,7 +86,7 @@ def test_fd_exhaustion_reports_sqlite_code_instead_of_claiming_wal_corruption(tm
     result = subprocess.run([sys.executable, "-c", '''
 import json, os, resource, sqlite3, sys
 from pathlib import Path
-from mobe.daemon.impl.lifecycle.health.database import DatabaseHealth
+from mobe.core.app.lifecycle.health.database import DatabaseHealth
 root=Path(sys.argv[1])
 db=sqlite3.connect(root/'inbox.sqlite3');db.execute('CREATE TABLE marker(x)');db.close()
 health=DatabaseHealth(root,epoch='fixture',databases=('inbox.sqlite3',),log=lambda *a,**k:None)

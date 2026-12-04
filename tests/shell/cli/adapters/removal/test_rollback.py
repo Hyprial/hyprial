@@ -23,8 +23,8 @@ def test_rollback_when_desired_state_save_fails(
 ) -> None:
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.daemon.impl import desired_state
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.runtime.agent import desired_state
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -53,8 +53,8 @@ def test_rollback_preserves_permission_error_fields_from_desired_state(
     import errno
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.daemon.impl import desired_state
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.runtime.agent import desired_state
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -82,10 +82,10 @@ def test_rollback_preserves_permission_error_fields_from_desired_state(
 def test_rollback_when_secret_delete_fails(monkeypatch: Any, tmp_path: Path) -> None:
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.identity.impl.agents import AgentRegistry
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
     from mobe.kernel import resolve_node_id
-    from mobe.daemon.impl.configuration.identity import resolve_node_owner
+    from mobe.core.app.configuration.identity import resolve_node_owner
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -137,12 +137,12 @@ def test_rollback_after_database_unpin_mutates_then_raises(
 
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.identity.impl.agents import AgentRegistry
-    from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-    from mobe.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
+    from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+    from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
     from mobe.kernel import resolve_node_id
-    from mobe.daemon.impl.configuration.identity import resolve_node_owner
+    from mobe.core.app.configuration.identity import resolve_node_owner
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -190,9 +190,9 @@ def test_rollback_after_desired_removal_mutates_then_raises(
 
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
-    from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
+    from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -230,9 +230,9 @@ def test_channels_write_failure_never_mutates_any_registry(
 
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.identity.impl.agents import AgentRegistry
-    from mobe.daemon.impl.configuration.identity import resolve_node_owner
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
+    from mobe.core.app.configuration.identity import resolve_node_owner
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -270,7 +270,7 @@ def test_channels_write_failure_never_mutates_any_registry(
 def test_concurrent_force_add_waits_for_remove_and_keeps_replacement(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
     from mobe.kernel import PersistentConfigStore
 
     home = tmp_path / "home"
@@ -346,7 +346,7 @@ def test_rollback_cas_preserves_uncoordinated_replacement(
 ) -> None:
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
     from mobe.kernel import atomic_json_write
 
     home = tmp_path / "home"

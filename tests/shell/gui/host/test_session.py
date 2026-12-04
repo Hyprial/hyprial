@@ -8,14 +8,14 @@ import json
 
 import pytest
 
-from mobe.shell.impl.gui.host.envelope import (
+from mobe.gui.host.envelope import (
     HostFailure,
     Request,
     failure_reply,
     new_request_id,
     success_reply,
 )
-from mobe.shell.impl.gui.host.session import (
+from mobe.gui.host.session import (
     CONTROL_COOKIE,
     SESSION_COOKIE,
     SessionAuthority,

@@ -102,7 +102,7 @@ def test_copying_a_journal_to_another_home_cannot_recover_it(tmp_path):
 @pytest.mark.parametrize("point", ["PREPARING", "KEY_DURABLE", "BEFORE_PREPARED", "PREPARED"])
 @pytest.mark.parametrize("exception", [KeyboardInterrupt, SystemExit])
 def test_interrupt_preserves_durable_preparation_and_does_not_claim_mutation(tmp_path, monkeypatch, point, exception):
-    from mobe.identity.impl.device.tailnet.runtime import workflow
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import workflow
 
     context = Context(tmp_path / "home")
     try:
@@ -184,7 +184,7 @@ print(json.dumps(facade.inspect_journal(tailnet_id="tailnet-A", operation_id=sys
 
 
 def test_two_tailnets_prepare_without_using_the_legacy_global_slot(tmp_path, monkeypatch):
-    from mobe.identity.impl.device import transport_credential as legacy
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as legacy
 
     context = Context(tmp_path / "home")
     global_path = context.home / "state/transport/credential.json"
@@ -213,7 +213,7 @@ def test_two_tailnets_prepare_without_using_the_legacy_global_slot(tmp_path, mon
 
 
 def test_preparing_record_cannot_pretend_it_already_has_frozen_request_material(tmp_path, monkeypatch):
-    from mobe.identity.impl.device.tailnet.runtime import workflow
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import workflow
 
     context = Context(tmp_path / "home")
     try:
@@ -317,7 +317,7 @@ print(json.dumps(facade.runtime(tailnet_id=sys.argv[2]).status()), flush=True)
 
 @pytest.mark.parametrize("point", ["KEY_DURABLE", "BEFORE_PREPARED"])
 def test_prepare_does_not_claim_a_key_replaced_after_its_creation(tmp_path, monkeypatch, point):
-    from mobe.identity.impl.device.tailnet.runtime import workflow
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import workflow
     context = Context(tmp_path / "home")
     try:
         context.provision()

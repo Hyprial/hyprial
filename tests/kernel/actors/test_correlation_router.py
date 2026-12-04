@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import pytest
 
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.correlation.correlation import (
+from mobe.core.app.correlation.correlation import (
     CompletionReceipt,
     CorrelationEventRouter,
     CorrelationRouterOverloaded,

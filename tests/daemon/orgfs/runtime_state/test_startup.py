@@ -27,10 +27,10 @@ import uuid
 
 import pytest
 
-from mobe.daemon.impl.orgfs import OrgFsError
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.orgfs.state import MIGRATION_GUIDE, FileStateStore
-from mobe.daemon.impl.orgfs.storage.vocabulary import StoreError
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.state import MIGRATION_GUIDE, FileStateStore
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.vocabulary import StoreError
 from mobe.kernel import ipc_errors
 
 from .support import Events, snapshot, text

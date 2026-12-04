@@ -25,7 +25,7 @@ class Effect:
 
 @pytest.fixture
 def factory(monkeypatch):
-    from mobe.daemon.impl.adapters.lark.credentials.onboard import service
+    from mobe.core.edge.adapters.platform.lark.credentials.onboard import service
 
     effects = []
 
@@ -120,7 +120,7 @@ def test_name_collision_after_remote_creation_never_overwrites(app, factory):
 
 
 def test_restarted_receipt_does_not_restart_remote_creation(app, factory):
-    from mobe.daemon.impl.adapters.lark.credentials.onboard.service import LarkOnboardingService
+    from mobe.core.edge.adapters.platform.lark.credentials.onboard.service import LarkOnboardingService
 
     started = begin(app)
     effect = await_effect(factory)
@@ -138,7 +138,7 @@ def test_restarted_receipt_does_not_restart_remote_creation(app, factory):
 
 
 def test_receipt_failure_before_effect_fences_creation(app, factory, monkeypatch):
-    from mobe.daemon.impl.adapters.lark.credentials.onboard import journal
+    from mobe.core.edge.adapters.platform.lark.credentials.onboard import journal
 
     def fail(*_args, **_kwargs):
         raise OSError("synthetic failure")
@@ -154,7 +154,7 @@ def test_receipt_failure_before_effect_fences_creation(app, factory, monkeypatch
 
 
 def test_cancel_write_failure_still_reaps_worker(app, factory, monkeypatch):
-    from mobe.daemon.impl.adapters.lark.credentials.onboard import journal
+    from mobe.core.edge.adapters.platform.lark.credentials.onboard import journal
 
     started = begin(app)
     effect = await_effect(factory)
@@ -173,7 +173,7 @@ def test_cancel_write_failure_still_reaps_worker(app, factory, monkeypatch):
 
 def test_worker_uses_official_creation_and_ignores_ambient_app(monkeypatch):
     import lark_oapi
-    from mobe.daemon.impl.adapters.lark.credentials.authorization.worker import run
+    from mobe.core.edge.adapters.platform.lark.credentials.authorization.worker import run
 
     calls = []
     published = []

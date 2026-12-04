@@ -15,17 +15,17 @@ import pytest
 from typer.testing import CliRunner
 
 import mobe.daemon as _daemon_public
-import mobe.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
-import mobe.shell.impl.daemon_wiring.onboarding as _onboarding
-import mobe.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
-from mobe.daemon.impl.bootstrap.exit_independence import (
+import mobe.cli.commands.daemon.commands as _daemon_commands
+import mobe.cli.runtime.entry  # noqa: F401
+import mobe.core.app.daemon_wiring.onboarding as _onboarding
+import mobe.core.app.daemon_wiring.onboarding.launch as _wiring_launch
+from mobe.core.app.bootstrap.exit_independence import (
     EXIT_CLEAN,
     EXIT_DIRTY,
     leave_interpreter_after_loop,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 OWNED = {"interpreterOwned": True}
 

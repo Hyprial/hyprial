@@ -3,7 +3,7 @@
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
 from tests.daemon.application.messaging.test_outbox_list_hold_reason import _item
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 from tests.daemon.ipc.contracts.routine.test_routine_plan import plan_socket as plan_socket
@@ -39,7 +39,7 @@ def test_socket_preserves_wire_validation_and_restore(plan_socket):
     good = request(plan_socket.socket_path, frame("outbox.list", {"actor": None}))
     assert good["result"] == plan_socket._ipc_outbox_list()
     invalid = request(plan_socket.socket_path, {"version": 1, "id": "bad", "method": "outbox.list", "params": []})
-    from mobe.daemon.impl.request_catalog.registry import daemon_openapi
+    from mobe.core.edge.api.request_catalog.registry import daemon_openapi
 
     catalog = {entry["name"]: entry for entry in daemon_openapi()["x-mobe-methods"]}
     example = next(case for case in catalog["outbox.list"]["x-mobe-examples"]
@@ -77,7 +77,7 @@ def test_missing_binding_fails_closed(app, monkeypatch):
 def test_registered_outbox_has_no_legacy_shadow_or_http_exposure():
     from pathlib import Path
 
-    router = Path("src/mobe/daemon/impl/ipc/router.py").read_text()
+    router = Path("src/mobe/core/edge/api/ipc/router.py").read_text()
     assert 'if method == "outbox.list":' not in router
     assert METHOD_REGISTRY.get("outbox.list").spec.http_exposed is False
 

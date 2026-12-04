@@ -20,7 +20,7 @@ def test_shared_contract_change_selects_multiple_scenarios(tmp_path: Path) -> No
 
 def test_product_change_selects_only_declared_consumer(tmp_path: Path) -> None:
     repo, base = seed(tmp_path)
-    write(repo, "src/mobe/daemon/impl/adapter/interface.py", "def invoke(): return 2\n")
+    write(repo, "src/mobe/core/app/adapter/interface.py", "def invoke(): return 2\n")
     commit(repo)
     result, report = check(repo, base, plan=True)
     assert result.returncode == 0, report
@@ -55,11 +55,11 @@ def test_head_mapping_cannot_erase_base_consumer(tmp_path: Path) -> None:
     value = registry(repo)
     value["scenarios"][0]["covers"] = ["contract/cli/shared.md"]
     save_registry(repo, value)
-    write(repo, "src/mobe/daemon/impl/adapter/interface.py", "def invoke(): return 2\n")
+    write(repo, "src/mobe/core/app/adapter/interface.py", "def invoke(): return 2\n")
     commit(repo)
     result, report = check(repo, base, plan=True)
     assert result.returncode == 0, report
-    assert "src/mobe/daemon/impl/adapter/interface.py" in report["affected"]["E2E-001"]["paths"]
+    assert "src/mobe/core/app/adapter/interface.py" in report["affected"]["E2E-001"]["paths"]
 
 
 @pytest.mark.parametrize("mutation", ["missing", "empty", "stale", "escape", "duplicate", "missing-runner"])
@@ -89,15 +89,15 @@ def test_invalid_coverage_mapping_cannot_report_no_impact(tmp_path: Path, mutati
 
 def test_diff_uses_complete_branch_range_and_both_rename_paths(tmp_path: Path) -> None:
     repo, base = seed(tmp_path)
-    git(repo, "mv", "src/mobe/daemon/impl/adapter/interface.py", "src/mobe/daemon/impl/adapter/renamed.py")
+    git(repo, "mv", "src/mobe/core/app/adapter/interface.py", "src/mobe/core/app/adapter/renamed.py")
     commit(repo)
     write(repo, "README.md", "latest commit only docs\n")
     commit(repo)
     result, report = check(repo, base, plan=True)
     assert result.returncode == 0, report
     paths = report["affected"]["E2E-001"]["paths"]
-    assert "src/mobe/daemon/impl/adapter/interface.py" in paths
-    assert "src/mobe/daemon/impl/adapter/renamed.py" in paths
+    assert "src/mobe/core/app/adapter/interface.py" in paths
+    assert "src/mobe/core/app/adapter/renamed.py" in paths
 
 
 @pytest.mark.parametrize("path", [

@@ -12,14 +12,14 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.errors import (
+from mobe.core.app.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     CallContext,
     Surface,
 )
-from mobe.daemon.impl.request_catalog.onboarding.handlers import (
+from mobe.core.edge.api.request_catalog.onboarding.handlers import (
     ONBOARDING_BINDINGS,
     auth_login_begin,
     auth_logout,
@@ -35,7 +35,7 @@ from mobe.daemon.impl.request_catalog.onboarding.handlers import (
     onboarding_initialize,
     onboarding_status,
 )
-from mobe.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     AUTH_OPERATION_CONFLICT,
     ONBOARDING_SPECS,
     REGISTRATION_UNAVAILABLE,

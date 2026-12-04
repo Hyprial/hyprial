@@ -83,7 +83,7 @@ PY
 
 ## 阻断项 B：先 resolve，后检查符号链接
 
-位置：src/mobe/daemon/impl/harnesses/pi/loader.py:435-449。
+位置：src/mobe/core/edge/adapters/harness/pi/loader.py:435-449。
 
 own_workspace 先经 resolve 转成目标路径。
 随后传给 PiProjectTrustReceipt 的已是目标路径。
@@ -95,7 +95,7 @@ receipt 的 is_symlink 检查无法识别原 workspace 符号链接。
 uv run python - <<'PY'
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from mobe.daemon.impl.harnesses.pi.loader import (
+from mobe.core.edge.adapters.harness.pi.loader import (
     PiProjectTrustError, resolve_approved_pi_project,
 )
 
@@ -292,7 +292,7 @@ uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
    此项不单独判为 transfer 产品行为回归。
 3. tests/tooling/architecture/boundary/test_supervision_boundary_gate.py::test_the_manifest_matches_the_repository_exactly
    新增 PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT 触发 supervision manifest drift。
-   位置为 src/mobe/daemon/impl/harnesses/pi/rpc_process.py。
+   位置为 src/mobe/core/edge/adapters/harness/pi/rpc_process.py。
    需要按现有运行时预算权威处理，不能靠改名隐藏该门禁发现。
 
 既有失败在基线重现：

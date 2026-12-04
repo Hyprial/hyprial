@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common.root import app
+from mobe.cli.commands.common.root import app
 
 
 runner = CliRunner()

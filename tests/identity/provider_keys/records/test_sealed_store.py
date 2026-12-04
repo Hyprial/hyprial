@@ -5,7 +5,7 @@ import json
 import pytest
 
 import mobe.identity as identity
-from mobe.identity.impl.provider_keys import models
+from mobe.core.edge.adapters.provider.provider_keys import models
 from mobe.kernel import ipc_errors
 from record_vectors import KEY_ID, OWNER
 

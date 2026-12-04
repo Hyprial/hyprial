@@ -12,10 +12,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.service import InboxService
-from mobe.daemon.impl.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
 
 SENDER = "agent:owner:node-a:sender"
 RECIPIENT = "agent:owner:node-b:recipient"

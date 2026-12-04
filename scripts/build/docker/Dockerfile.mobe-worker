@@ -120,7 +120,7 @@ RUN set -e; \
     rm -rf /tmp/mobe-src
 # Landing the sidecar where the package looks for it: the thin wheel stages no
 # mobe/_bin payload, so the builder's binary is copied into the installed
-# package's WHEEL_BIN_DIR (src/mobe/daemon/impl/network/tailcat/binary.py),
+# package's WHEEL_BIN_DIR (src/mobe/core/edge/adapters/transport/network/tailcat/binary.py),
 # the first path that resolver consults after MOBE_TAILCAT_BINARY.  The
 # same resolver then pins the engine in this stage -- it runs
 # `<sidecar> version` and refuses anything that is not a protocol-v3 record
@@ -134,11 +134,11 @@ RUN set -e; \
     chmod 755 "$bindir/mobe-tailcat"; \
     rm -rf /opt/mobe/tailcat-build; \
     /opt/mobe/venv/bin/python -c \
-      "from pathlib import Path; from mobe.daemon.impl.network.tailcat.binary import verify_tailcat_sidecar; print(verify_tailcat_sidecar(Path('/root')))"
-COPY src/mobe/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py /opt/mobe/_agent_sdk_worker.py
-COPY src/mobe/daemon/impl/harnesses/pi/resources/pi_mobe.ts /opt/mobe/pi_mobe.ts
-COPY src/mobe/daemon/impl/harnesses/pi/resources/pi_daemon_ipc.ts /opt/mobe/pi_daemon_ipc.ts
-COPY src/mobe/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts /opt/mobe/pi_local_ipc.ts
+      "from pathlib import Path; from mobe.core.edge.adapters.transport.network.tailcat.binary import verify_tailcat_sidecar; print(verify_tailcat_sidecar(Path('/root')))"
+COPY src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py /opt/mobe/_agent_sdk_worker.py
+COPY src/mobe/core/edge/adapters/harness/pi/resources/pi_mobe.ts /opt/mobe/pi_mobe.ts
+COPY src/mobe/core/edge/adapters/harness/pi/resources/pi_daemon_ipc.ts /opt/mobe/pi_daemon_ipc.ts
+COPY src/mobe/core/edge/adapters/harness/pi/resources/pi_local_ipc.ts /opt/mobe/pi_local_ipc.ts
 COPY scripts/build/docker/container-entrypoint.sh /opt/mobe/container-entrypoint.sh
 RUN chmod 755 /opt/mobe/container-entrypoint.sh
 

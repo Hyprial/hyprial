@@ -3,8 +3,8 @@ from __future__ import annotations
 import threading
 import time
 import pytest
-from mobe.daemon.impl.adapters.lark.contracts.errors import AdapterStartError
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.contracts.errors import AdapterStartError
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
 from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 
 from ..support import (
@@ -441,7 +441,7 @@ def test_discard_stop_failure_keeps_the_worker_registered() -> None:
     pop-before-stop implementation fails it deterministically.
     """
 
-    from mobe.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
+    from mobe.core.edge.adapters.platform.lark.runtime.effects import _ProcessEffects
 
     results: list[object] = []
     calls: list[str] = []
@@ -576,7 +576,7 @@ def test_shutdown_result_reports_failure_and_code_for_a_stranded_worker() -> Non
     succeeded/code fields are asserted directly.
     """
 
-    from mobe.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
+    from mobe.core.edge.adapters.platform.lark.runtime.effects import _ProcessEffects
 
     results: list[object] = []
     done = threading.Event()
@@ -718,7 +718,7 @@ def test_a_partial_settlement_keeps_the_still_held_worker_running() -> None:
 def test_completion_during_shutdown_uses_the_captured_cell(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.adapters.lark.runtime.commands import _IoResult
+    from mobe.core.edge.adapters.platform.lark.runtime.commands import _IoResult
     from mobe.kernel import AdmissionResult
 
     runtime = AdapterRuntime(

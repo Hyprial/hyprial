@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.reconcile import CellReconcileState, ReconcileMemberPhase
+from mobe.core.domain.cells.reconcile import CellReconcileState, ReconcileMemberPhase
 from tests.daemon.application.actors.harness_args_lifecycle.test_policy_reconcile import (
     _cell,
     _digest,

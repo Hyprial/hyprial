@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import storage
+from mobe.core.edge.adapters.provider.provider_key_management import storage
 from mobe.identity import ProviderKeys
 from mobe.kernel import ipc_errors
 

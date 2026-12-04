@@ -1,6 +1,6 @@
 """The real ``TargetHost`` adapter against a real ``AgentRegistry`` in a temp home.
 
-Contract pinned here (module ``mobe.daemon.impl.teleport.wiring.target``):
+Contract pinned here (module ``mobe.core.engine.teleport.wiring.target``):
 
 - ``RegistryTargetHost(*, node_id, owner, registry, mobe_home,
   runtime_available)`` implements ``TargetHost``.  Further keyword-only
@@ -32,23 +32,23 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.org.network.member_agents.exclusions import (
+from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
     TRANSFER_EXCLUSIONS_RELPATH,
     OrgAgentExclusion,
     OrgAgentExclusionStore,
 )
-from mobe.daemon.impl.transfer.archive.bundle import export_bundle
-from mobe.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.bundle import export_bundle
+from mobe.core.engine.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
 from mobe.identity import agent_id_for_entity_token
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 
 from ..stream.samples import make_home
 from ..support import teleport
 
-WIRING = "mobe.daemon.impl.teleport.wiring.target"
+WIRING = "mobe.core.engine.teleport.wiring.target"
 OWNER = "owner-1"
 NODE = "node-b"
 AGENT = "worker"

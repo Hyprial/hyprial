@@ -5,8 +5,8 @@ import asyncio
 import httpx
 import pytest
 
-from mobe.daemon.impl.model_probe import network
-from mobe.daemon.impl.model_probe.request import prepare
+from mobe.core.runtime.agent.model_probe import network
+from mobe.core.runtime.agent.model_probe.request import prepare
 
 PARAMS = {"provider": "custom", "secret": "synthetic-key", "model": "hy4-flash",
           "endpoint": "https://model.example/v1", "protocol": "openai-completions"}

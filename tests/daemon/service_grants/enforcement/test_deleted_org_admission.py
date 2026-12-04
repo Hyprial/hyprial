@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network.create.sub_org import effective_tailnet_id
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.org.network.state import add_left_org, read_left_orgs
-from mobe.daemon.impl.service_grants import ServiceGrantService, is_grant_effective, load_org_service_grants
-from mobe.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.core.domain.cells.kinds.org.network.create.sub_org import effective_tailnet_id
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.state import add_left_org, read_left_orgs
+from mobe.core.domain.cells.service_grants import ServiceGrantService, is_grant_effective, load_org_service_grants
+from mobe.core.domain.cells.service_grants.enforcement.enforcer import (
     DEFAULT_INTERVAL_SECONDS,
     ServiceAdmissionEnforcer,
 )

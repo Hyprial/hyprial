@@ -13,8 +13,8 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.kernel import ipc_errors
 
 _READ_METHODS = (

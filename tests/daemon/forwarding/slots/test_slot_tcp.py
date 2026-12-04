@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from mobe.daemon.impl.forwarding.slots import (
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
+from mobe.core.edge.services.forwarding.slots import (
     SLOT_TRANSPORT_ENV,
     TCP_SLOT_GROW_SPEC,
     SlotAssignments,
@@ -158,7 +158,7 @@ def test_forwarding_backend_persists_the_sidecar_reported_tcp_ports() -> None:
 def test_persisted_tcp_port_fallback_is_reported_and_logged(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from mobe.daemon.impl.application.netendpoints.forwarding import (
+    from mobe.core.app.application.netendpoints.forwarding import (
         record_tcp_slot_ports,
     )
 

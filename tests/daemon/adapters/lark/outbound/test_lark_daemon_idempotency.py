@@ -11,17 +11,17 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
     LarkAdapter,
     LarkInboundMessage,
     LarkStateStore,
 )
-from mobe.daemon.impl.adapters.lark.worker.daemon_link import _Harness
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox.contracts.api import InboxMessage
-from mobe.daemon.impl.inbox.service import InboxService
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _Harness
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox.contracts.api import InboxMessage
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class _LoopbackTransport:

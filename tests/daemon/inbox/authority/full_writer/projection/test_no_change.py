@@ -8,8 +8,8 @@ from dataclasses import replace
 
 import pytest
 
-from mobe.daemon.impl.inbox.batch.contract import BatchCursor, BatchMember
-from mobe.daemon.impl.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.batch.contract import BatchCursor, BatchMember
+from mobe.core.domain.messaging.inbox.service import InboxService
 from mobe.kernel import ActorState
 
 from ..support import _message, _wait_until, authority as authority

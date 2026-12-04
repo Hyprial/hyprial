@@ -21,22 +21,22 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.codex.carrier import (
+from mobe.core.edge.adapters.harness.codex.carrier import (
     MANAGED_TURN_IDLE_TIMEOUT_SECONDS,
     )
-from mobe.daemon.impl.harnesses.codex.client import (
+from mobe.core.edge.adapters.harness.codex.client import (
     CodexAppServerClient,
     CodexAppServerProcess,
 )
-from mobe.daemon.impl.harnesses.streaming.protocol import (
+from mobe.core.runtime.harness.streaming.protocol import (
     TURN_IDLE_TIMEOUT_ENV,
     TURN_TIMEOUT_ENV,
     ProgressObservation,
     resolve_turn_timeout_seconds,
 )
-from mobe.daemon.impl.harnesses.streaming.process import (
+from mobe.core.runtime.harness.streaming.process import (
     StreamingTurnProcess,
     )
 from mobe.kernel.impl.log import Logger

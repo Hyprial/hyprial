@@ -14,14 +14,14 @@ from typing import Any
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog
-from mobe.daemon.impl.request_catalog.conversations import CONVERSATIONS_LIST_SPEC
-from mobe.daemon.impl.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
-from mobe.daemon.impl.request_catalog.conversations.group_examples import GROUP_EXAMPLES
-from mobe.daemon.impl.request_catalog.conversations.groups import GROUP_BINDINGS
+from mobe.core.edge.api.request_catalog.conversations import CONVERSATIONS_LIST_SPEC
+from mobe.core.edge.api.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
+from mobe.core.edge.api.request_catalog.conversations.group_examples import GROUP_EXAMPLES
+from mobe.core.edge.api.request_catalog.conversations.groups import GROUP_BINDINGS
 from mobe.kernel import validate_method_example_set
-from mobe.shell.impl.request_http.catalog import build_view
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 HOST_ONLY = frozenset({"from", "actor", "sessionRef", "onBehalfOf"})
 CALLER = {

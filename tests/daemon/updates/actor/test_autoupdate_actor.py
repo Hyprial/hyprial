@@ -4,7 +4,7 @@ import threading
 import time
 from datetime import datetime
 
-from mobe.daemon.impl.autoupdate.actor import AutoUpdateAuthority
+from mobe.core.app.autoupdate.actor import AutoUpdateAuthority
 
 
 def test_stale_run_completion_cannot_release_new_active_update(tmp_path, actor_host, generation_scheduler):

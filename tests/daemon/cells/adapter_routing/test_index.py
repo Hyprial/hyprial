@@ -6,12 +6,12 @@ from dataclasses import replace
 
 import pytest
 
-from mobe.daemon.impl.cells.adapter_routing import (
+from mobe.core.domain.cells.adapter_routing import (
     AdapterRoutingIndex,
     build_adapter_routing_index,
 )
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.cells.ports import CellIndex
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.ports import CellIndex
 from mobe.kernel import subject_cell_id
 from tests.daemon.cells.params.param_support import org_cell
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for

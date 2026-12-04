@@ -6,7 +6,7 @@ import pytest
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog
-from mobe.shell.impl.request_http.catalog import (
+from mobe.core.edge.api.request_http.catalog import (
     CatalogProblem,
     build_view,
     canonical_digest,

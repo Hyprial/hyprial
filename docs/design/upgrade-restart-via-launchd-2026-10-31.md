@@ -56,15 +56,15 @@ Allen 2026-10-31 裁定（原话）：“默认装到隔离的候选目录，但
 
 | 位置 | 基线行为 | 本提案的变化 |
 | --- | --- | --- |
-| `src/mobe/shell/impl/cli/commands/common/pending_restart.py` | `uv tool install` 后调用共享重启逻辑；核实 pid、epoch、版本 | 把服务识别和暂停移到活动安装之前；增加 commit 与 Zenoh 判据 |
-| `src/mobe/shell/impl/cli/commands/daemon/service.py` | 已安装且已归属的服务走 supervisor；归属丢失时拒绝直接启动 | 保留拒绝回退；在事务开始时冻结归属，停机后不重新分类为 unmanaged |
-| `src/mobe/daemon/impl/operations/service.py` | launchd 重启使用 `kickstart -k`；systemd 使用 `restart` | 升级改用明确的暂停、安装、恢复阶段 |
+| `src/mobe/cli/commands/common/pending_restart.py` | `uv tool install` 后调用共享重启逻辑；核实 pid、epoch、版本 | 把服务识别和暂停移到活动安装之前；增加 commit 与 Zenoh 判据 |
+| `src/mobe/cli/commands/daemon/service.py` | 已安装且已归属的服务走 supervisor；归属丢失时拒绝直接启动 | 保留拒绝回退；在事务开始时冻结归属，停机后不重新分类为 unmanaged |
+| `src/mobe/core/app/operations/service.py` | launchd 重启使用 `kickstart -k`；systemd 使用 `restart` | 升级改用明确的暂停、安装、恢复阶段 |
 | 同上 | `_unload` 已等待服务不存在，`_load` 已对 EIO 重试 | 改为接收冻结的实际 label/path 和共享 deadline；不能只用规范 label |
 | 同上 | launchd 能按解析后的 executable / `daemon run` argv 识别自定义 label | 保留此能力；多个匹配 job 必须拒绝，不能取首个 job 继续 |
-| `src/mobe/daemon/impl/updates/installation.py` | `git_env()` 复制 `os.environ`，再加入无交互 Git 设置 | 不归因为“此函数删除代理”；补齐代理进入 service / installer 的边界 |
-| `src/mobe/daemon/impl/autoupdate/__init__.py` | scheduler 子进程继承 daemon 环境 | 明确自动安装的代理来源与独立协调进程 |
-| `src/mobe/shell/impl/cli/commands/upgrade/autoupdate.py` | 定时安装不重启；apply 确认；当前状态可仅凭 pid 变化判 applied | 保留确认政策；改成核实目标 commit、实例与服务归属 |
-| `src/mobe/daemon/impl/services/` | launchd KeepAlive；systemd Restart=always、KillMode=control-group | 停止后才修改活动安装；协调进程必须在 daemon 管理范围之外 |
+| `src/mobe/core/app/updates/installation.py` | `git_env()` 复制 `os.environ`，再加入无交互 Git 设置 | 不归因为“此函数删除代理”；补齐代理进入 service / installer 的边界 |
+| `src/mobe/core/app/autoupdate/__init__.py` | scheduler 子进程继承 daemon 环境 | 明确自动安装的代理来源与独立协调进程 |
+| `src/mobe/cli/commands/upgrade/autoupdate.py` | 定时安装不重启；apply 确认；当前状态可仅凭 pid 变化判 applied | 保留确认政策；改成核实目标 commit、实例与服务归属 |
+| `src/mobe/core/edge/services/services/` | launchd KeepAlive；systemd Restart=always、KillMode=control-group | 停止后才修改活动安装；协调进程必须在 daemon 管理范围之外 |
 
 `kickstart -k` 本身仍由 launchd 启动 daemon。
 问题是原流程在安装期间没有暂停 KeepAlive，也不能证明旧子进程已退出。

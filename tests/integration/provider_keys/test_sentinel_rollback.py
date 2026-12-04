@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import api, storage
+from mobe.core.edge.adapters.provider.provider_key_management import api, storage
 from mobe.identity import SecretResolutionError
 from mobe.kernel import ipc_errors
 from tests.daemon.provider_keys.service.conftest import HOUR, NOW

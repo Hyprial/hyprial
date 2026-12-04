@@ -6,7 +6,7 @@
 “必须改”与 7 条“应该改”的处理见 §8。阶段 C 中发现本文有错时，改本文并在 §8 追加一行，不在
 各工作包里各自变通。
 
-路径均相对仓库根；`orgfs/` 指 `src/mobe/daemon/impl/orgfs/`。基线：`intg/orgfs-minimal`
+路径均相对仓库根；`orgfs/` 指 `src/mobe/core/edge/adapters/storage/replicated_spaces/`。基线：`intg/orgfs-minimal`
 `ef30e69ed9`。证据等级：**[码]** 读代码确认；**[推]** 推断。
 
 ## 0. 读码结论：`network/`、`mesh.py`、`composition/directory.py`

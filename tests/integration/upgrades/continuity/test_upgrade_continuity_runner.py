@@ -39,7 +39,7 @@ def test_git_config_rewrites_every_upgrade_source(tmp_path: Path) -> None:
     # GitHub URL (updates.installation_git_url since 6c832a2a), so the
     # scenario's private git config must redirect every known upgrade
     # source to the seed -- never the public network.
-    import mobe.daemon.impl.updates as updates
+    import mobe.core.app.updates as updates
 
     runner = load_runner()
     config = tmp_path / "gitconfig"
@@ -195,7 +195,7 @@ def test_desired_state_missing_dependency_does_not_fall_back_to_legacy() -> None
     original_import = builtins.__import__
 
     def missing_dependency(name, *args, **kwargs):
-        if name == "mobe.daemon.impl.desired_state.sqlite":
+        if name == "mobe.core.runtime.agent.desired_state.sqlite":
             raise ModuleNotFoundError("missing nested dependency", name="nested_dependency")
         return original_import(name, *args, **kwargs)
 
@@ -215,8 +215,8 @@ def test_desired_state_legacy_parent_uses_legacy_reader(capsys, monkeypatch, tmp
 
     def legacy_import(name, *args, **kwargs):
         calls.append(name)
-        if name == "mobe.daemon.impl.desired_state.sqlite":
-            raise ModuleNotFoundError("old package has no impl", name="mobe.daemon.impl")
+        if name == "mobe.core.runtime.agent.desired_state.sqlite":
+            raise ModuleNotFoundError("old package has no impl", name="mobe.core.app")
         if name == "mobe.daemon.desired_state_sqlite":
             return SimpleNamespace(DesiredStateSqliteShadow=lambda db: SimpleNamespace(read_document=lambda: {"providers": []}))
         if name == "mobe.daemon.state_db":

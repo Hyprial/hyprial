@@ -3,9 +3,9 @@ import time
 from dataclasses import replace
 from types import SimpleNamespace
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.adapters.user_delivery.receiver import UserDeliveryRequest, UserDeliveryResult
-from mobe.daemon.impl.adapters.user_delivery.actor import UserDeliveryActor
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.messaging.user_delivery.receiver import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
 
 
 class _Gateways:
@@ -39,7 +39,7 @@ class _Gateways:
 def _real_receiver(tmp_path, gateways):
     """A real receiver whose owner push (I7a) is a native send per owner."""
 
-    from mobe.daemon.impl.adapters.user_delivery.receiver import (
+    from mobe.core.domain.messaging.user_delivery.receiver import (
         ReceiverUserDelivery,
         UserDeliveryLedger,
     )
@@ -209,7 +209,7 @@ def test_endpoint_registration_failure_drains_allocated_authority(
     monkeypatch, actor_host
 ):
     import pytest
-    from mobe.daemon.impl.adapters.user_delivery import receiver as addressing
+    from mobe.core.domain.messaging.user_delivery import receiver as addressing
 
     owners = []
     closed = []
@@ -312,7 +312,7 @@ def test_outcome_unknown_result_stays_exactly_once_through_actor(
 
 
 def test_delivery_certainty_survives_receipt_wire():
-    from mobe.daemon.impl.adapters.user_delivery.receiver import encode_user_result, decode_user_result
+    from mobe.core.domain.messaging.user_delivery.receiver import encode_user_result, decode_user_result
 
     for certain in (False, True):
         result = UserDeliveryResult("id", False, definitely_not_sent=certain)

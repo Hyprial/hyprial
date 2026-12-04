@@ -1,9 +1,9 @@
 import threading
 from types import SimpleNamespace
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.inbox import InboxMessage, DeliveryLifecycle
-from mobe.daemon.impl.inbox.actor import (
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.messaging.inbox import InboxMessage, DeliveryLifecycle
+from mobe.core.domain.messaging.inbox.actor import (
     DeliveryIoWorker,
     DispatchIoRequested,
     DispatchIoKind,

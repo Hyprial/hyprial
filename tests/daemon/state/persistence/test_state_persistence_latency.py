@@ -14,9 +14,9 @@ import threading
 import time
 from pathlib import Path
 
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.state_db import StateDatabase
-from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.state_db import StateDatabase
+from mobe.core.app.state_persistence import StatePersistenceAuthority
 
 SLOW = 0.2
 

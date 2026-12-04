@@ -16,11 +16,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.orgfs.sync.space import StateSpaceSync
-from mobe.daemon.impl.transport import KeySpace, LivelinessDirectory, TransportSample
-from mobe.daemon.impl.transport.presence_actor import PresenceAuthority
-from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.space import StateSpaceSync
+from mobe.core.edge.adapters.transport.transport import KeySpace, LivelinessDirectory, TransportSample
+from mobe.core.edge.adapters.transport.transport.presence_actor import PresenceAuthority
+from mobe.core.engine.effects import EffectCompleted
 
 
 class ControlledSession:
@@ -274,7 +274,7 @@ def test_committed_supplier_delete_still_fences_queued_sync(tmp_path, monkeypatc
         assert directory._authority._online_subscribers == {}
         # A snapshotted callback that races unsubscribe still hits closed
         # directory admission; it cannot resurrect the runtime or mesh.
-        from mobe.daemon.impl.transport.presence_actor import ActorOnlineTransition
+        from mobe.core.edge.adapters.transport.transport.presence_actor import ActorOnlineTransition
 
         runtime._supplier_became_online(ActorOnlineTransition(1, "node-a", 2))
         assert not runtime._meshes

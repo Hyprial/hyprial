@@ -18,8 +18,8 @@ from typing import Sequence
 import pytest
 
 from mobe.identity import AgentSecretStore, SecretSource
-from mobe.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from mobe.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.core.engine.transfer.archive.envelope import (
     CredentialInstall,
     CredentialRecord,
     ENVELOPE_RELPATH,
@@ -31,7 +31,7 @@ from mobe.daemon.impl.transfer.archive.envelope import (
     seal_credential_envelope,
     seal_envelope,
 )
-from mobe.daemon.impl.transfer.landing.credentials import CredentialEnvelopeInvalid, plan_credential_landing
+from mobe.core.engine.transfer.landing.credentials import CredentialEnvelopeInvalid, plan_credential_landing
 from tests.integration.transfer.landing.test_transfer_registry_landing import (
     ACTOR,
     CREATED_AT,

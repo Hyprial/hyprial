@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
 from .enumeration import (
     _START_METHOD,
@@ -79,7 +79,7 @@ def pinned_binary(monkeypatch):
 
 
 def _assert_start_survives(app, error_code: str) -> None:
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     app._lifecycle_manager = _TerminalManager(error_code)
     with pytest.raises(Exception) as legacy:
@@ -137,10 +137,10 @@ def test_every_reachable_start_code_survives_legacy_registry_and_ipc(
 def test_start_reservation_outcome_unknown_survives_with_its_operation_id(
     app, pinned_binary
 ) -> None:
-    from mobe.daemon.impl.lifecycle.lifecycle_coordinator import (
+    from mobe.core.app.lifecycle.lifecycle_coordinator import (
         LifecycleReservationOutcomeUnknown,
     )
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     class _AdmissionUnknown:
         crashed = False
@@ -179,13 +179,13 @@ def test_real_missing_cwd_launch_keeps_its_code_across_every_boundary(
     import threading
 
     from mobe.kernel import HarnessLaunchSpec
-    from mobe.daemon.impl.composition import (
+    from mobe.core.app.composition import (
         AgentIdentityProjectionView,
         CorrelatedDomainEvents,
         HarnessPortClient,
     )
-    from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     class _Process:
         pid = None

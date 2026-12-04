@@ -47,8 +47,8 @@ _SCRIPT = textwrap.dedent(
 
     from mobe.kernel import spawn_kwargs
     from mobe.kernel.impl.manysys.signals import termination as manysys_termination
-    from mobe.shell.impl.cli.commands.gui import commands
-    from mobe.shell.impl.gui import launcher
+    from mobe.cli.commands.gui import commands
+    from mobe.gui import launcher
 
     marker = Path(sys.argv[1])
     mode = sys.argv[2]

@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from uuid import UUID
 
-from mobe.daemon.impl.user_key.login_key import ensure_login_user_key
+from mobe.core.app.user_key.login_key import ensure_login_user_key
 from mobe.identity import DeviceRecord, write_device_record
 from mobe.kernel import atomic_json_write, ipc_errors
 

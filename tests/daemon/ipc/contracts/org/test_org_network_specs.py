@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import (
+from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import (
     METHOD_REGISTRY,
     MethodRegistry,
 )
@@ -138,7 +138,7 @@ def test_batch_two_registry_and_profiles() -> None:
 def test_each_network_handler_forwards_to_its_ipc_entry(
     monkeypatch: pytest.MonkeyPatch, method: str
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     calls: list[tuple[str, Any, dict[str, Any]]] = []
 

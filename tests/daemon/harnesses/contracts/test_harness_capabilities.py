@@ -11,7 +11,7 @@ import importlib
 
 import pytest
 
-from mobe.daemon.impl.harnesses.capabilities import (
+from mobe.core.runtime.harness.capabilities import (
     CapabilitySupport,
     declare,
     support,
@@ -42,21 +42,21 @@ KNOWN_MECHANISMS = frozenset(
 # guard: a native/degraded claim must link to real code).
 MECHANISM_IMPLEMENTATIONS = {
     "channel": [
-        ("mobe.shell.impl.cli.commands.agent.runtime.claude", "_start_interactive_claude"),
-        ("mobe.daemon.impl.mcp.channel", "serve_channel_stdio"),
+        ("mobe.cli.commands.agent.runtime.claude", "_start_interactive_claude"),
+        ("mobe.core.edge.api.mcp.channel", "serve_channel_stdio"),
     ],
-    "agent_sdk": [("mobe.daemon.impl.harnesses.agent_sdk", "ClaudeAgentSdkProcess")],
-    "rpc": [("mobe.daemon.impl.harnesses.pi.rpc_process", "PiRpcProcess")],
+    "agent_sdk": [("mobe.core.edge.adapters.harness.agent_sdk", "ClaudeAgentSdkProcess")],
+    "rpc": [("mobe.core.edge.adapters.harness.pi.rpc_process", "PiRpcProcess")],
     "app_server": [
-        ("mobe.daemon.impl.harnesses.codex", "CodexAppServerProcess"),
-        ("mobe.shell.impl.cli.commands.agent.runtime.sessions", "_start_interactive_codex"),
+        ("mobe.core.edge.adapters.harness.codex", "CodexAppServerProcess"),
+        ("mobe.cli.commands.agent.runtime.sessions", "_start_interactive_codex"),
     ],
     "extension": [
-        ("mobe.shell.impl.cli.commands.agent.runtime.sessions", "_start_interactive_pi"),
-        ("mobe.daemon.impl.harnesses.pi", "PI_HARNESS_ATTACH_EXTENSION"),
+        ("mobe.cli.commands.agent.runtime.sessions", "_start_interactive_pi"),
+        ("mobe.core.edge.adapters.harness.pi", "PI_HARNESS_ATTACH_EXTENSION"),
     ],
-    "python_worker": [("mobe.daemon.impl.harnesses.python_worker", "PythonHarnessProcess")],
-    "acp": [("mobe.daemon.impl.harnesses.agy", "AgyAcpProcess")],
+    "python_worker": [("mobe.core.edge.adapters.harness.python_worker", "PythonHarnessProcess")],
+    "acp": [("mobe.core.edge.adapters.harness.agy", "AgyAcpProcess")],
 }
 
 
@@ -112,7 +112,7 @@ def test_undeclared_harness_raises() -> None:
 
 
 def test_jev_declares_a_bounded_python_worker() -> None:
-    from mobe.daemon.impl.harnesses.capabilities import HarnessConcurrency, concurrency
+    from mobe.core.runtime.harness.capabilities import HarnessConcurrency, concurrency
 
     jev = support("jev", headless=True, capability=Capability.HEADLESS_EXEC)
     assert jev is not None and jev.level is SupportLevel.NATIVE

@@ -6,21 +6,21 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.cells.codec import (
+from mobe.core.domain.cells.codec import (
     CELL_SCHEMA,
     MAX_DOCUMENT_BYTES,
     decode,
     encode,
     verify as verify_with,
 )
-from mobe.daemon.impl.cells.model import (
+from mobe.core.domain.cells.model import (
     Cell,
     CellBinding,
     CellError,
     CellMember,
     CellScope,
 )
-from mobe.daemon.impl.cells.permissions import CellPermissions
+from mobe.core.domain.cells.permissions import CellPermissions
 from mobe.kernel import keyed_cell_id, mint_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE
 

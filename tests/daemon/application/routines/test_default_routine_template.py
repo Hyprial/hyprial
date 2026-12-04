@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from mobe.daemon.impl.cells.runtime import CACHE_FILENAME
+from mobe.core.domain.cells.runtime import CACHE_FILENAME
 from tests.identity.agents.registry.entity.support import (
     NODE,
     OWNER,

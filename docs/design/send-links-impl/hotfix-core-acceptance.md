@@ -38,7 +38,7 @@ H3 只补充无 ledger 行的收件请求排干事务。
 
 3.1 H2 历史图扫描：新增性能回归
 
-位置：src/mobe/daemon/impl/composition/links.py:409–443。
+位置：src/mobe/core/app/composition/links.py:409–443。
 workflow_owned_actors 每 SPACE_REFRESH_MS=5000 ms 扫描 store.graph_ids()。
 查询没有关闭状态过滤，也没有本地候选 actor 限定。
 每图调用 workflow_roster，校验 roster、actor 节点与 receipts。

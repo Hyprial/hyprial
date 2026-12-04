@@ -15,7 +15,7 @@
 
 两个方法均为 `unary`、`mutates=false`、`retry=safe`、`confirmation=none`、
 `http_exposed=true`、`audience=(local-operator, bound-agent)`，声明在
-`src/mobe/daemon/impl/request_catalog/agent.py`。
+`src/mobe/core/edge/api/request_catalog/agent.py`。
 
 `mobe agent secret list --agent X` 是另一条 CLI 能力（本地 secret store 元数据），
 不经过 daemon 的 `agent.secret.list`，本卡不迁移也不改变它。`agent secret ls` 返回的是

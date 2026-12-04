@@ -25,9 +25,9 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.request_catalog.agent import AGENT_LIST_SPEC
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.edge.api.request_catalog.agent import AGENT_LIST_SPEC
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import (
     MethodExample,
     MethodExampleError,
@@ -35,7 +35,7 @@ from mobe.kernel import (
     ipc_errors,
     validate_method_example_set,
 )
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 

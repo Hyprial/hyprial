@@ -26,7 +26,7 @@ import runpy
 import sys
 import zipfile
 
-_RESOURCES = Path(__file__).resolve().parents[2] / "src/mobe/shell/impl/gui/install/resources.py"
+_RESOURCES = Path(__file__).resolve().parents[2] / "src/mobe/gui/install/resources.py"
 PUBLIC_SOURCE_REMOTE = runpy.run_path(str(_RESOURCES))["PUBLIC_SOURCE_REMOTE"]
 MANIFEST_MEMBER = "mobe/_gui/release.json"
 MAX_MANIFEST_BYTES = 1024 * 1024

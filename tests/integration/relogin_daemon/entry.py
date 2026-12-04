@@ -10,8 +10,8 @@ ROOT = os.environ.get("Z2_REPO_ROOT")
 if ROOT:
     sys.path.insert(0, ROOT)
 
-from mobe.daemon.impl.application.onboarding import account_lifecycle  # noqa: E402
-from mobe.daemon.impl.application.onboarding.provisioning import (  # noqa: E402
+from mobe.core.app.application.onboarding import account_lifecycle  # noqa: E402
+from mobe.core.app.application.onboarding.provisioning import (  # noqa: E402
     DeviceProvisioningError,
 )
 from mobe.identity import (  # noqa: E402

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from mobe.daemon.impl.adapters.lark.credentials.scopes import diagnose_scopes, request_scope_authorization, scope_apply_url
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import diagnose_scopes, request_scope_authorization, scope_apply_url
 
 def test_group_history_requires_group_and_base_read_scope() -> None:
     def status(scopes):  # type: ignore[no-untyped-def]
