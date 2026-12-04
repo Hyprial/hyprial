@@ -33,6 +33,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.verify.check_mobe_merge_residuals import is_organization_shared_secret_at
+
 ROOT = Path(__file__).resolve().parents[4]
 TOOL = ROOT / "scripts" / "rename"
 sys.path.insert(0, str(TOOL))
@@ -169,7 +171,10 @@ def test_live_python_uses_only_the_new_environment_prefix() -> None:
         relative = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8")
         for prefix in OLD_ENV_PREFIXES:
-            if prefix in text:
+            if any(
+                not is_organization_shared_secret_at(text, match.start())
+                for match in re.finditer(re.escape(prefix), text)
+            ):
                 if relative in _ENV_PREFIX_ALLOWANCES:
                     allowed_seen.append(relative)
                 else:
