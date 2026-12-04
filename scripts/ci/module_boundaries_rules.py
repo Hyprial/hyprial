@@ -67,7 +67,7 @@ NEW_SUBMODULES = {
         "channel", "common", "contracts", "dingtalk", "discord", "imessage", "lark", "mail",
         "matrix", "qq", "registry", "slack", "telegram", "wecom", "weixin", "whatsapp", "worker",
     ),
-    "edge.adapters.provider": ("provider_auth", "provider_key_management", "provider_keys"),
+    "edge.adapters.provider": ("magpie", "provider_auth", "provider_key_management", "provider_keys"),
     "edge.adapters.storage": ("replicated_spaces", "user_delivery"),
     "edge.adapters.transport": ("network", "transport"),
 }

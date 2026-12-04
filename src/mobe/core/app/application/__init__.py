@@ -108,7 +108,8 @@ from mobe.core.runtime.agent.desired_state  import (
     DesiredStateStore,
 )
 from mobe.core.app.composition.cells.reconcile import CellReconcileStartBarrier
-from mobe.core.app.composition  import (
+from mobe.core.app.composition import (
+    build_model_provider,
     AgentSessionDomains,
     CorrelatedDomainEvents,
     HarnessPortClient,
@@ -287,6 +288,7 @@ class DaemonApplication(
         legacy_timer_home: Path | None = None,
     ) -> None:
         self.state_dir = Path(state_dir)
+        self.model_provider = build_model_provider(self.state_dir)
         self._exposure_store = ExposureStore(self.state_dir / "network-exposures.json")
         self.socket_path = Path(socket_path)
         self.node_id = node_id

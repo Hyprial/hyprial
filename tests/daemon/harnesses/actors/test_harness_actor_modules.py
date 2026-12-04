@@ -31,8 +31,8 @@ from mobe.core.runtime.harness.actor.behaviors.reconcile import (
 )
 
 
-SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/mobe'
-ACTOR_ROOT = SOURCE_ROOT / "daemon" / "impl" / "harnesses" / "actor"
+SOURCE_ROOT = Path(__file__).resolve().parents[4] / "src/mobe"
+ACTOR_ROOT = SOURCE_ROOT / "core/runtime/harness/actor"
 BEHAVIORS_ROOT = ACTOR_ROOT / "behaviors"
 LEGACY_FLAT = SOURCE_ROOT / "daemon" / "impl" / "harness_actor.py"
 
@@ -52,6 +52,7 @@ def _direct_files(directory: Path) -> list[Path]:
 def test_legacy_flat_module_is_removed() -> None:
     assert not LEGACY_FLAT.exists()
     assert not (SOURCE_ROOT / "daemon" / "harness_actor.py").exists()
+    assert not (SOURCE_ROOT / "core/app/harness_actor.py").exists()
 
 
 def test_package_is_the_actual_module_owner() -> None:
@@ -72,6 +73,7 @@ def test_importing_package_does_not_recreate_flat_forwarder() -> None:
 def test_owned_directories_respect_structural_limits() -> None:
     for directory in (ACTOR_ROOT, BEHAVIORS_ROOT):
         files = _direct_files(directory)
+        assert files, f"no direct files under {directory}"
         assert len(files) <= 7, (directory, [f.name for f in files])
         for path in files:
             assert path.suffix == ".py"

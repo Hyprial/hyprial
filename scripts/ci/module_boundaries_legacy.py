@@ -143,7 +143,7 @@ USER_ADAPTERS = ("mobe.core.edge.adapters.transport.transport.user_delivery", US
 LEGACY_INTRA_RULES = (
     IntraRule("intra/user-delivery-policy", (USER_DELIVERY,), ("mobe.core.edge.adapters.transport", USER_LEDGER)),
     IntraRule("intra/messaging-user-port", ("mobe.core.app.application.messaging",), USER_ADAPTERS),
-    IntraRule("intra/user-delivery-port-only", (*USER_ADAPTERS, "mobe.core.runtime.ports.interface"),
+    IntraRule("intra/user-delivery-port-only", (*USER_ADAPTERS, "mobe.core.runtime.ports.interface", "mobe.core.runtime.ports.user_delivery"),
               tuple(f"{USER_DELIVERY}.{name}" for name in ("actor", "ledger_actor", "receiver"))),
     IntraRule("intra/manysys-leaf", (f"{KERNEL_IMPL}.manysys",), KERNEL_NON_MANYSYS),
     IntraRule("intra/network-isolation", (f"{DAEMON_IMPL}.network",), ISOLATED_FROM_CELLS),

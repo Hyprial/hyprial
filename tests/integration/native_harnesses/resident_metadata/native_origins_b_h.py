@@ -30,6 +30,7 @@ NATIVE_ORIGINS_PART = {
     "core/domain/messaging/user_delivery/actor.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
     "core/domain/messaging/user_delivery/ledger_actor.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
     "core/runtime/ports/interface.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
+    "core/runtime/ports/user_delivery.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
     "core/domain/messaging/user_delivery/receiver.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
     "core/edge/adapters/storage/user_delivery/ledger.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
     "core/edge/adapters/transport/transport/user_delivery/__init__.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),

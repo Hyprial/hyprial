@@ -117,6 +117,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             (app + ".example", ledger, "Ledger", "messaging-user-port"),
             (wire + ".example", policy + ".receiver", "Receiver", "user-delivery-port-only"),
             (ledger, policy + ".receiver", "Receiver", "user-delivery-port-only"),
+            ("mobe.core.runtime.ports.user_delivery", policy + ".receiver", "Receiver", "user-delivery-port-only"),
         ):
             with self.subTest(origin=origin, target=target):
                 put(origin, f"from {target} import {name}")
@@ -437,7 +438,7 @@ class IntraDomainRuleTableTests(unittest.TestCase):
         adapters = ("mobe.core.edge.adapters.transport.transport.user_delivery", "mobe.core.edge.adapters.storage.user_delivery.ledger")
         self.assertEqual(rows["intra/user-delivery-policy"], ((user,), ("mobe.core.edge.adapters.transport", adapters[1])))
         self.assertEqual(rows["intra/messaging-user-port"], (("mobe.core.app.application.messaging",), adapters))
-        self.assertEqual(rows["intra/user-delivery-port-only"], ((*adapters, "mobe.core.runtime.ports.interface"),
+        self.assertEqual(rows["intra/user-delivery-port-only"], ((*adapters, "mobe.core.runtime.ports.interface", "mobe.core.runtime.ports.user_delivery"),
                          tuple(f"{user}.{name}" for name in ("actor", "ledger_actor", "receiver"))))
         self.assertEqual(len(rows), 11)
 
