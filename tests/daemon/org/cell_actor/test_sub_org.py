@@ -34,6 +34,7 @@ from mobe.core.domain.cells.kinds.org.network.ipc import (
 )
 from mobe.core.domain.cells.kinds.org.membership.context import for_app
 from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.core.edge.api.request_catalog.org import ORG_LIST_SPEC
 from mobe.identity import ORG_META_DOC
 from mobe.core.domain.cells.kinds.org.org_directory import decode_invite
@@ -195,7 +196,9 @@ def test_sub_org_creation_rejects_missing_deleted_and_self_parent(tmp_path: Path
         app.close()
 
 
-def test_sub_org_membership_requires_parent_and_is_non_transitive(tmp_path: Path) -> None:
+def test_sub_org_membership_requires_parent_and_is_non_transitive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """J24: non-parent member refused on invite/join/upsert; sub-org membership does not propagate up or sideways."""
     sidecar = FakeMembershipSidecar(owner=ALICE_OWNER, device_id="node-a", now_ms=None)
     app_a = _OrgApp(
@@ -288,26 +291,65 @@ def test_sub_org_membership_requires_parent_and_is_non_transitive(tmp_path: Path
             )
         )
 
-        root_roles = {
-            m.uid_ref: m.role for m in org_cell_actors(app_a).for_org("group-root").roster().members
-        }
-        assert root_roles[f"u.{BOB_UID}"] == "member"
+        root_actor = org_cell_actors(app_a).for_org("group-root")
+        root_cell = root_actor.remove_member(f"u.{BOB_UID}")
+        assert not root_cell.has_member(f"u.{BOB_UID}")
+        root_members = {m.username: m for m in root_actor.roster().members}
+        assert set(root_members) == {ALICE_OWNER, BOB_OWNER}
+        assert root_members[BOB_OWNER].role == "member"
+        assert root_members[BOB_OWNER].uid_ref is None
+
+        dept_actor = org_cell_actors(app_a).for_org("group-dept-a")
+        snapshot = dept_actor.snapshot()
+        roster = dept_actor.roster()
+        assert snapshot.parent_org == roster.parent_org == "group-root"
+        assert snapshot.tailnet_id == roster.tailnet_id == root_space
+        assert not snapshot.parent_missing and not roster.parent_missing
+        child_members = {m.username: m for m in roster.members}
+        assert set(child_members) == {ALICE_OWNER, BOB_OWNER}
+        assert child_members[BOB_OWNER].uid_ref is None
+        assert child_members[BOB_OWNER].in_parent is True
+        assert snapshot.out_of_parent_members == roster.out_of_parent_members == ()
+
+        replica_roster = org_cell_actors(app_b).for_org("group-dept-a").roster()
+        replica_members = {m.username: m for m in replica_roster.members}
+        assert replica_roster.source == "orgfs-readonly"
+        assert replica_members[BOB_OWNER].uid_ref == f"u.{BOB_UID}"
+        assert replica_members[BOB_OWNER].in_parent is True
 
         sibling_roster = org_cell_actors(app_a).for_org("group-dept-b").roster()
-        assert sibling_roster is not None
-        assert f"u.{BOB_UID}" not in {m.uid_ref for m in sibling_roster.members}
+        assert sibling_roster.tailnet_id == root_space
+        assert {m.username for m in sibling_roster.members} == {ALICE_OWNER}
 
         with pytest.raises(DaemonRequestError) as sibling_join:
             ipc_org_invite(app_a, {"org": "group-dept-b", "user": f"user:{CAROL_OWNER}"})
         assert sibling_join.value.code == "ORG_ACTION_NOT_AUTHORIZED"
         assert dept_a["spaceId"] != dept_b["spaceId"]
+
+        fs = app_a._require_orgfs_runtime().facade
+        read_members = fs.members
+
+        def unavailable_parent(space_id: str):
+            if space_id == root_space:
+                raise OrgFsError("unavailable")
+            return read_members(space_id)
+
+        monkeypatch.setattr(fs, "members", unavailable_parent)
+        with pytest.raises(OrgNetworkError) as unreadable:
+            dept_actor.roster()
+        assert unreadable.value.code == "ORG_CELL_UNAVAILABLE"
+        assert isinstance(unreadable.value.__cause__, OrgFsError)
+        unavailable_snapshot = dept_actor.snapshot()
+        assert unavailable_snapshot.parent_org == "group-root"
+        assert unavailable_snapshot.out_of_parent_members == ()
     finally:
         app_b.close()
         app_a.close()
 
 
+@pytest.mark.parametrize("self_leave", [False, True], ids=["removed", "left"])
 def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_sub_org_only(
-    tmp_path: Path,
+    tmp_path: Path, self_leave: bool,
 ) -> None:
     """O16: removing from sub-org leaves shared tailnet intact; removing/leaving parent flags out_of_parent_members without pruning child roster and blocks new child actions."""
     sidecar = FakeMembershipSidecar(owner=ALICE_OWNER, device_id="node-a", now_ms=None)
@@ -320,6 +362,7 @@ def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_s
         sidecar=sidecar,
     )
     bob_runtime = SimpleNamespace(facade=LocalOrgFs(author=f"user:{BOB_OWNER}"))
+    bob_sidecar = sidecar.for_device(BOB_OWNER, "node-b")
     app_b = _OrgApp(
         tmp_path,
         owner=BOB_OWNER,
@@ -327,7 +370,7 @@ def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_s
         node_id="node-b",
         device_uid=BOB_DEVICE_UID,
         runtime=bob_runtime,
-        sidecar=sidecar.for_device(BOB_OWNER, "node-b"),
+        sidecar=bob_sidecar,
     )
     link_replicas(app, app_b)
     try:
@@ -337,10 +380,15 @@ def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_s
         ipc_org_join(app_b, {"link": root_inv["link"]})
         _confirm_in_org(app, "group-root", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
 
-        ipc_org_create(app, {"org": "group-dept", "parent": "group-root"})
+        dept = ipc_org_create(app, {"org": "group-dept", "parent": "group-root"})
+        dept_space = dept["spaceId"]
         dept_inv = ipc_org_invite(app, {"org": "group-dept", "user": f"user:{BOB_OWNER}"})
         ipc_org_join(app_b, {"link": dept_inv["link"]})
         _confirm_in_org(app, "group-dept", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
+        owner_fs = app._require_orgfs_runtime().facade
+        bob_principal = f"user:{BOB_OWNER}"
+        assert bob_principal in {row.user for row in owner_fs.members(dept_space)}
+        assert bob_principal in {row.user for row in bob_runtime.facade.members(dept_space)}
 
         sub_preview = ipc_org_remove(app, {"org": "group-dept", "user": f"user:{BOB_OWNER}"})
         assert sub_preview["requiresConfirmation"] is True
@@ -356,32 +404,63 @@ def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_s
         )
         assert sub_removed["phase"] == "complete"
         assert sub_removed["tailnetUnchanged"] is True
-        revoke_calls = [params for op, params in sidecar.calls if op == "member-revoke"]
-        assert revoke_calls == []
+        assert all(op != "member-revoke" for op, _ in sidecar.calls + bob_sidecar.calls)
 
         root_actor = org_cell_actors(app).for_org("group-root")
-        root_roster = root_actor.roster()
-        assert root_roster is not None
-        assert f"u.{BOB_UID}" in {m.uid_ref for m in root_roster.members}
+        root_members = {m.username: m for m in root_actor.roster().members}
+        assert root_members[BOB_OWNER].uid_ref is None
+        assert root_members[BOB_OWNER].role == "member"
 
-        _confirm_in_org(app, "group-dept", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
+        dept_actor = org_cell_actors(app).for_org("group-dept")
+        for fs in (owner_fs, bob_runtime.facade):
+            assert bob_principal not in {row.user for row in fs.members(dept_space)}
+        assert {m.username for m in dept_actor.roster().members} == {ALICE_OWNER}
+        re_invite = ipc_org_invite(app, {"org": "group-dept", "user": bob_principal})
+        rejoined = ipc_org_join(app_b, {"link": re_invite["link"]})
+        assert rejoined["spaceId"] == dept_space
+        assert bob_principal in {row.user for row in owner_fs.members(dept_space)}
+        assert bob_principal in {row.user for row in bob_runtime.facade.members(dept_space)}
+        child_cell = dept_actor.remove_member(f"u.{BOB_UID}")
+        assert not child_cell.has_member(f"u.{BOB_UID}")
 
-        confirm_ipc_removal(ipc_org_remove, app, {"org": "group-root", "user": f"user:{BOB_OWNER}"})
+        if self_leave:
+            left = confirm_ipc_removal(ipc_org_leave, app_b, {"org": "group-root"})
+            assert left["phase"] == "complete"
+            replica_dept = org_cell_actors(app_b).for_org("group-dept")
+            assert replica_dept.snapshot().parent_missing is True
+            assert replica_dept.roster().parent_missing is True
+
+        removed = confirm_ipc_removal(
+            ipc_org_remove, app, {"org": "group-root", "user": bob_principal},
+        )
+        assert removed["phase"] == "complete"
         revoke_calls_after_parent = [
-            params for op, params in sidecar.calls if op == "member-revoke"
+            params for op, params in sidecar.calls + bob_sidecar.calls if op == "member-revoke"
         ]
         assert [c["tailnetId"] for c in revoke_calls_after_parent] == [root_space]
 
-        dept_actor = org_cell_actors(app).for_org("group-dept")
-        dept_snap = dept_actor.snapshot()
-        dept_roster = dept_actor.roster()
-        assert dept_roster is not None
-        member_by_uid = {m.uid_ref: m for m in dept_roster.members}
-        assert f"u.{BOB_UID}" in member_by_uid
-        assert member_by_uid[f"u.{BOB_UID}"].in_parent is False
-        assert f"u.{BOB_UID}" in dept_roster.out_of_parent_members
-        assert f"u.{BOB_UID}" in dept_snap.out_of_parent_members
-        assert dept_snap.parent_missing is False
+        assert bob_principal not in {row.user for row in owner_fs.members(root_space)}
+        for fs in (owner_fs, bob_runtime.facade):
+            assert bob_principal in {row.user for row in fs.members(dept_space)}
+
+        for viewer, expected_uid in ((app, None), (app_b, f"u.{BOB_UID}")):
+            actor = org_cell_actors(viewer).for_org("group-dept")
+            snapshot = actor.snapshot()
+            roster = actor.roster()
+            assert snapshot.parent_org == roster.parent_org == "group-root"
+            assert snapshot.tailnet_id == roster.tailnet_id == root_space
+            locally_left_parent = self_leave and viewer is app_b
+            assert snapshot.parent_missing == roster.parent_missing == locally_left_parent
+            members = {m.username: m for m in roster.members}
+            assert set(members) == {ALICE_OWNER, BOB_OWNER}
+            assert members[BOB_OWNER].uid_ref == expected_uid
+            assert members[BOB_OWNER].in_parent is False
+            assert members[ALICE_OWNER].in_parent is not locally_left_parent
+            expected_out = (ALICE_OWNER, expected_uid) if locally_left_parent else (
+                expected_uid or BOB_OWNER,
+            )
+            assert snapshot.out_of_parent_members == expected_out
+            assert roster.out_of_parent_members == expected_out
 
         with pytest.raises(DaemonRequestError) as post_remove_invite:
             ipc_org_invite(app, {"org": "group-dept", "user": f"user:{BOB_OWNER}"})
@@ -392,7 +471,12 @@ def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_s
         )
         retire_owner_org_cell(app, org="group-root", space_id=root_space)
         after_delete_snap = dept_actor.snapshot()
-        assert after_delete_snap.parent_missing is True
+        after_delete_roster = dept_actor.roster()
+        assert after_delete_snap.parent_missing and after_delete_roster.parent_missing
+        assert after_delete_snap.parent_org == after_delete_roster.parent_org == "group-root"
+        assert after_delete_snap.out_of_parent_members == after_delete_roster.out_of_parent_members
+        assert set(after_delete_roster.out_of_parent_members) == {f"u.{ALICE_UID}", BOB_OWNER}
+        assert {m.username for m in after_delete_roster.members} == {ALICE_OWNER, BOB_OWNER}
 
         with pytest.raises(DaemonRequestError) as nested_blocked:
             ipc_org_create(app, {"org": "group-team", "parent": "group-dept"})
