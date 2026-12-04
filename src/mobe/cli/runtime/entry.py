@@ -47,7 +47,6 @@ from mobe.error import codes
 from mobe.kernel import Candidate, RequestPortError, TIERS
 from mobe.cli.commands.common import support
 from mobe.cli.commands.common.root import app
-from mobe.shell import worker_session_binding
 from mobe.cli.output import report_error
 from mobe.cli.runtime.composition import CliRuntime
 from mobe.cli.runtime.machine_argv import (
@@ -69,7 +68,7 @@ runtime = CliRuntime(
     app=app,
     request_resolver=lambda: support._daemon_request,
     execute_resolver=lambda: support._execute,
-    worker_session_resolver=lambda: worker_session_binding(),
+    worker_session_resolver=lambda: support.worker_session_binding(),
     workflow_tier_resolver=_workflow_tier_launches,
 )
 

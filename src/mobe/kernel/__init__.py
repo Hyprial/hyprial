@@ -77,6 +77,7 @@ from mobe.kernel.interface import (
     private_metadata_violation as private_metadata_violation,
     private_tree_violation as private_tree_violation,
     read_private_file as read_private_file,
+    read_worker_session_claim as read_worker_session_claim,
     secure_private_directory as secure_private_directory,
     write_private_file_atomic as write_private_file_atomic,
     DAEMON_CLOSE_STEP_BUDGETS as DAEMON_CLOSE_STEP_BUDGETS,

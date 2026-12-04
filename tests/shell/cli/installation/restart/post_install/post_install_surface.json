@@ -162,7 +162,7 @@
     "mobe.kernel.impl.contracts.daemon.daemon_launch",
     "mobe.kernel.impl.contracts.ports"
   ],
-  "primedModuleCount": 453,
+  "primedModuleCount": 452,
   "primedModules": [
     "mobe",
     "mobe.biz",
@@ -332,8 +332,6 @@
     "mobe.core.app.autoupdate.alert",
     "mobe.core.app.bootstrap",
     "mobe.core.app.bootstrap.daemon_spawn",
-    "mobe.core.app.bootstrap.impl",
-    "mobe.core.app.bootstrap.impl.worker_context",
     "mobe.core.app.bootstrap.user_bus",
     "mobe.core.app.configuration",
     "mobe.core.app.configuration.identity",
@@ -562,6 +560,7 @@
     "mobe.kernel.impl.contracts.envelope",
     "mobe.kernel.impl.contracts.execution",
     "mobe.kernel.impl.contracts.execution.session",
+    "mobe.kernel.impl.contracts.execution.worker_session",
     "mobe.kernel.impl.contracts.pac_gc",
     "mobe.kernel.impl.contracts.ports",
     "mobe.kernel.impl.contracts.reserved_actors",
