@@ -7,6 +7,7 @@ from mobe.core.domain.pac.actors.coordinator import (
 from mobe.core.domain.pac.graphs.reactor import PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 USER = "user:test"
 AGENT = "agent:test:machine:existing"
@@ -57,6 +58,7 @@ def service(tmp_path):
         sender=sender,
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     yield service, sender, clock
     assert service.close()

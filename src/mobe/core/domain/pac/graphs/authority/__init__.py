@@ -41,6 +41,7 @@ from mobe.core.domain.pac.actors.coordinator  import FileLaunchResolver
 from mobe.core.domain.pac.graphs.reactor  import NotificationSender, permanent_delivery_failure
 from mobe.core.domain.pac.contracts.restore  import PacRestoreFacts
 from mobe.core.domain.pac.storage.store  import PacGraphStore
+from mobe.core.domain.pac.contracts.workflow import WorkflowSpec
 from mobe.core.domain.pac.graphs.authority.commands import (
     ActivateGraph,
     CancelWorkflow,
@@ -688,22 +689,22 @@ class PacGraphAuthority:
         self._call(WorkflowTick(f"pac-workflow-tick-{uuid4().hex}", observed_at_ms))
 
     def probe_workflow(
-        self, *, yaml_text: str, sender: str, operation_key: str,
+        self, *, sender: str, operation_key: str,
         routine_name: str | None = None, task_key: str | None = None,
-        spec: Any | None = None,
+        spec: WorkflowSpec,
     ) -> str | None:
         return self._call(ProbeWorkflow(
-            f"pac-workflow-probe-{uuid4().hex}", yaml_text, sender,
+            f"pac-workflow-probe-{uuid4().hex}", sender,
             operation_key, routine_name, task_key, spec,
         ))["graphId"]
 
     def start_workflow(
-        self, *, yaml_text: str, sender: str, operation_key: str,
+        self, *, sender: str, operation_key: str,
         routine_name: str | None, task_key: str | None,
-        machine: str, local_owner: str, at: int, spec: Any | None = None,
+        machine: str, local_owner: str, at: int, spec: WorkflowSpec,
     ) -> str:
         return str(self._call(StartWorkflow(
-            f"pac-workflow-start-{uuid4().hex}", yaml_text, sender,
+            f"pac-workflow-start-{uuid4().hex}", sender,
             operation_key, routine_name, task_key, machine, local_owner, at, spec,
         ))["graphId"])
 

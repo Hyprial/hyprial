@@ -23,7 +23,6 @@ from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
 )
 from mobe.core.engine.teleport import TeleportError
 from mobe.core.engine.teleport.source import SourceAgent, TeleportRunError
-from mobe.core.engine.teleport.stream import unpack_stream
 from mobe.core.engine.teleport.wiring import source as wiring
 from mobe.core.engine.teleport.wiring.source_export import export_agent_stream
 from mobe.core.engine.transfer.archive.bundle import export_bundle
@@ -34,6 +33,8 @@ from mobe.core.engine.transfer.archive.envelope import (
 from mobe.core.engine.transfer.landing.registry import land_bundle_into_registry
 from mobe.identity import AgentHomeError, AgentRegistry
 from mobe.kernel import HarnessLaunchSpec, canonical_user_uri
+
+from ..stream.samples import unpack_stream
 
 NAME = "w1"
 URI = "agent://owner-1/node-a/w1"

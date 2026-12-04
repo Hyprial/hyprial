@@ -136,6 +136,17 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
     ):
         assert values["_FACADE_EXPORTS"].pop(name) == (module, name)
         values["__all__"].remove(name)
+    web_face = "mobe.core.edge.services.orgfs_web"
+    for name, previous_module in (
+        ("NodekeyOwnerResolver", "mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity"),
+        ("WebServiceConfig", "mobe.core.edge.adapters.storage.replicated_spaces.webserver.config"),
+        ("check_config", "mobe.core.edge.adapters.storage.replicated_spaces.webserver.config"),
+        ("serve", "mobe.core.edge.adapters.storage.replicated_spaces.webserver.server"),
+        ("with_human_web_urls", "mobe.core.edge.adapters.storage.replicated_spaces.web"),
+    ):
+        face = web_face + (".web" if name == "with_human_web_urls" else ".webserver.interface")
+        assert values["_FACADE_EXPORTS"][name] == (face, name)
+        values["_FACADE_EXPORTS"][name] = (previous_module, name)
     encoded = json.dumps(
         [values["__all__"], values["_FACADE_EXPORTS"]], sort_keys=True
     ).encode()
@@ -151,6 +162,15 @@ assert 'mobe.core.app.application' not in sys.modules
 assert set(dir(interface)) == set(interface.__all__)
 assert daemon.ServiceConnectError is interface.ServiceConnectError
 assert interface.ServiceConnectError is interface.ServiceConnectError
+web = 'mobe.core.edge.services.orgfs_web'
+assert web not in sys.modules
+assert daemon.with_human_web_urls is interface.with_human_web_urls
+assert web + '.web' in sys.modules
+assert web + '.webserver' not in sys.modules
+for name in ('NodekeyOwnerResolver', 'WebServiceConfig', 'check_config', 'serve'):
+    value = getattr(daemon, name)
+    assert value is vars(interface)[name]
+    assert value is getattr(sys.modules[web + '.webserver'], name)
 assert 'mobe.core.app.application' not in sys.modules
 try:
     interface.not_a_public_name

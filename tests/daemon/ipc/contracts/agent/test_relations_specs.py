@@ -67,6 +67,7 @@ from mobe.identity import PAC_PRINCIPAL_UNVERIFIED, AgentError
 from mobe.kernel import DaemonRequestError, ipc_errors
 from mobe.core.app.daemon_wiring import daemon_dependencies
 from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
+from tests.support.pac import load_authored_routine, load_authored_workflow
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -160,6 +161,7 @@ def app() -> Iterator[DaemonApplication]:
             alarm=_AlarmStub(),
             state_dir=Path(directory) / "routine-state",
             logger=None,
+            load_authored=load_authored_routine,
         )
         workflows = GraphWorkflowService(
             state_dir=Path(directory) / "wf-state",
@@ -167,6 +169,7 @@ def app() -> Iterator[DaemonApplication]:
             machine=NODE,
             sender=_SenderStub(),
             start_thread=False,
+            load_authored=load_authored_workflow,
         )
         application._routine_service = RoutineServiceAdapter(routines)
         application._workflow_service = workflows

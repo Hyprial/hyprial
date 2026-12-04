@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from tests.support.pac import load_authored_workflow
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -182,6 +183,7 @@ def test_real_workflow_and_routine_service_factory(tmp_path):
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="test", machine="node", sender=lambda notice: True,
         admit=lambda **keywords: None, clock_ms=lambda: 0, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     runtime = None
     try:
@@ -229,6 +231,7 @@ def test_allocated_real_service_is_closed_if_coordinator_construction_fails(tmp_
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="test", machine="node", sender=lambda notice: True,
         clock_ms=lambda: 0, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         deps = RoutineRuntimeDeps(
@@ -265,6 +268,7 @@ def test_real_coordinator_uses_underlying_service_with_real_pac_authority(tmp_pa
         workflow = GraphWorkflowService(
             state_dir=tmp_path, owner="test", machine="node", sender=SimpleNamespace(send=lambda notice: True),
             clock_ms=lambda: 0, graph_authority=authority,
+            load_authored=load_authored_workflow,
         )
         deps = RoutineRuntimeDeps(
             state_dir=tmp_path, mobe_home=tmp_path / "home", owner="test",
