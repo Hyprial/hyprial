@@ -70,7 +70,7 @@ def owner_org(tmp_path: Path) -> Any:
 
 def _join(invitee: InviteeNode, entry: str) -> dict[str, Any]:
     if entry == "cli":
-        return invitee.service.join(invitee.owner.link, claims=invitee.claims)
+        return invitee.service.join(invitee.owner.link)
     return invitee.invoke("org.join", {"link": invitee.owner.link})
 
 
@@ -126,7 +126,7 @@ def test_cli_join_with_zero_wait_limit_skips_the_wait(
     try:
         text_calls = _spy_await_text(invitee.runtime)
         started = time.monotonic()
-        result = invitee.service.join(owner_org.link, claims=invitee.claims)
+        result = invitee.service.join(owner_org.link)
         assert time.monotonic() - started < 3.0
         assert result["org"] == ORG
         assert text_calls == []

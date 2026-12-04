@@ -140,16 +140,13 @@ class Daemon:
             if command["op"] == "expose" and (port is None or command["port"] == port)
         ]
 
-    def wait_for_wire(self, op: str, *, timeout: float = 10.0) -> None:
-        """Wait until a command ``op`` reached the sidecar's wire."""
+    def wait_for_fault_consumed(self, *, timeout: float = 10.0) -> None:
+        """Wait for the fake sidecar to consume the armed one-shot fault."""
 
         deadline = time.monotonic() + timeout
-        while not self.on_wire(op) and time.monotonic() < deadline:
+        while self.fault_file.exists() and time.monotonic() < deadline:
             time.sleep(0.01)
-        assert self.on_wire(op), f"no {op} reached the sidecar's wire"
-
-    def on_wire(self, op: str) -> bool:
-        return bool(self.commands(op))
+        assert not self.fault_file.exists(), "the sidecar did not consume the armed fault"
 
     def commands(self, op: str) -> list[dict[str, Any]]:
         if not self.receipt.exists():

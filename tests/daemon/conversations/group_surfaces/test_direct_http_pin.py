@@ -10,6 +10,8 @@ with a group id.  Group posts over HTTP must not move a byte of any of these.
 2026-11-24（I7a）：``PROXY_SEND_REFUSED`` 退出 ``message.send`` 声明的错误，摘要随之更新。
 2026-11-24（I4b）：``route:`` 入口的错误码与 ``routeDelivery``/``chatId``/``fanoutOf`` 退出声明，摘要随之更新。
 2026-11-24（channel 能力退役）：``CHANNEL_NOT_AUTHORIZED`` 退出 ``message.send`` 声明的错误，摘要随之更新。
+2026-12-03（产品改名）：摘要覆盖的文本里有产品名（``x-mobe-methods`` 键等），摘要随之更新；
+改名前的两个对象把产品名换掉之后与现在的对象逐字节相同，投影本身没有变化。
 """
 
 from __future__ import annotations
@@ -28,8 +30,8 @@ from tests.daemon.conversations.group_surfaces.surface_support import (
 )
 from tests.support.golden.app import golden_daemon as golden_daemon
 
-OPERATION_SHA256 = "369681939b5c66901e5f7219d2f8a112a4fcff92b50f26dc3c9df3cec97eb91c"
-METHOD_ENTRY_SHA256 = "c0735049f997806860acaae499d89ffbcb8db1ee7cfc0f68922d218446522a3d"
+OPERATION_SHA256 = "52387035335d355d4194a4f4c4771a2ccf50e92d6f13414992680abee8eae6ed"
+METHOD_ENTRY_SHA256 = "81b5a4158056abbe965048325e341e81af3cdbf396953f2992ba0defeb3d0424"
 KEY = "direct-http-pin-key-0001"
 
 

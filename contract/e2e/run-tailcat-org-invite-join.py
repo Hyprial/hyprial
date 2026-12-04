@@ -26,6 +26,7 @@ import sys
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +39,10 @@ from _daemon_runner import (  # noqa: E402
     mobe_executable,
     scenario_tempdir,
     short_temp_root,
+    with_paired_user_id,
 )
+from mobe.daemon import daemon_catalog  # noqa: E402
+from mobe.kernel import RequestPortError, daemon_request_once, ipc_errors  # noqa: E402
 
 SCENARIO = "E2E-025"
 OVERALL_TIMEOUT_SECONDS = 300
@@ -76,7 +80,11 @@ residents: []
 """
 
 
-class ScenarioTimeout(AssertionError):
+class ScenarioFailure(AssertionError):
+    """A scenario failure whose message is safe to print."""
+
+
+class ScenarioTimeout(ScenarioFailure):
     """The runner's outer deadline fired."""
 
 
@@ -88,18 +96,24 @@ def _wait(
     timeout: float,
 ) -> Any:
     deadline = time.monotonic() + timeout
-    last: Any = None
+    detail = "condition was not met"
     while time.monotonic() < deadline:
         try:
-            last = probe()
-        except (AssertionError, OSError, subprocess.SubprocessError) as error:
-            last = f"{type(error).__name__}: {error}"
-        if accept(last):
-            return last
+            result = probe()
+        except ScenarioTimeout:
+            raise
+        except ScenarioFailure as error:
+            detail = str(error)
+        except ipc_errors.TransientDaemonError as error:
+            detail = _failure_label(None, error.code)
+        except (AssertionError, OSError, subprocess.SubprocessError):
+            detail = "probe failed"
+        else:
+            if accept(result):
+                return result
+            detail = "condition was not met"
         time.sleep(0.25)
-    raise AssertionError(
-        f"{description} did not complete within {timeout:g}s; last={last!r}"
-    )
+    raise ScenarioFailure(f"{description} timed out: {detail}")
 
 
 def _start_labrelay(path: str) -> tuple[subprocess.Popen[str], dict[str, Any]]:
@@ -116,7 +130,7 @@ def _start_labrelay(path: str) -> tuple[subprocess.Popen[str], dict[str, Any]]:
         assert proc.stdout is not None
         ready, _, _ = select.select([proc.stdout], [], [], 15.0)
         if not ready:
-            raise AssertionError("labrelay printed no derp config within 15s")
+            raise ScenarioFailure("labrelay printed no derp config within 15s")
         line = proc.stdout.readline()
         payload = json.loads(line)
         derp = payload.get("derp") if isinstance(payload, dict) else None
@@ -126,7 +140,7 @@ def _start_labrelay(path: str) -> tuple[subprocess.Popen[str], dict[str, Any]]:
             or not isinstance(derp.get("derpPort"), int)
             or not isinstance(derp.get("stunPort"), int)
         ):
-            raise AssertionError(f"labrelay printed an invalid derp config: {line!r}")
+            raise ScenarioFailure("labrelay printed an invalid relay configuration")
         return proc, derp
     except BaseException:
         proc.kill()
@@ -158,7 +172,7 @@ def _stop_labrelay(proc: subprocess.Popen[str]) -> None:
     proc.kill()
     proc.wait(timeout=3)
     if proc.poll() is None:
-        raise AssertionError("owned labrelay pid survived SIGKILL")
+        raise ScenarioFailure("owned labrelay pid survived SIGKILL")
 
 
 def _address_file(daemon: IsolatedDaemon) -> Path:
@@ -172,15 +186,74 @@ def _read_address(daemon: IsolatedDaemon) -> str | None:
         return None
 
 
-def _directory_devices(daemon: IsolatedDaemon) -> list[str]:
-    result = daemon.command("org", "network", ORG, "--json", timeout=20)
+def _directory_rows(daemon: IsolatedDaemon) -> list[dict[str, Any]]:
+    result = _org_request(daemon, "org.network", {"org": ORG})
     directory = result.get("directory")
     rows = directory.get(ORG) if isinstance(directory, dict) else None
-    if not isinstance(rows, list):
-        raise AssertionError(f"org network returned no directory rows: {result}")
-    return sorted(
-        str(row.get("deviceId")) for row in rows if isinstance(row, dict)
-    )
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ScenarioFailure("org network returned invalid directory rows")
+    return rows
+
+
+def _directory_devices(daemon: IsolatedDaemon) -> list[str]:
+    return sorted(str(row.get("deviceId")) for row in _directory_rows(daemon))
+
+
+@cache
+def _declared_error_codes() -> dict[str, frozenset[str]]:
+    return {
+        entry["name"]: frozenset(error["code"] for error in entry["errors"])
+        for entry in daemon_catalog()["methods"]
+    }
+
+
+def _failure_label(method: str | None, code: object) -> str:
+    if isinstance(code, str) and (
+        code in ipc_errors.TRANSIENT_CODE_CLASSES
+        or (method is not None and code in _declared_error_codes().get(method, ()))
+    ):
+        return code
+    return "unclassified failure"
+
+
+def _org_request(
+    daemon: IsolatedDaemon, method: str, params: dict[str, Any],
+) -> dict[str, Any]:
+    try:
+        result = daemon_request_once(
+            method, params, socket_path=daemon.root / "state" / "daemon.sock", timeout=15,
+        )
+    except (RequestPortError, ipc_errors.TransientDaemonError) as error:
+        raise ScenarioFailure(f"{method}: {_failure_label(method, error.code)}") from error
+    except (OSError, ValueError) as error:
+        raise ScenarioFailure(f"{method}: could not read organization state") from error
+    if not isinstance(result, dict):
+        raise ScenarioFailure(f"{method}: invalid organization state result")
+    return result
+
+
+def _invite_command(
+    daemon: IsolatedDaemon, action: str, *args: str, link: str | None = None,
+) -> dict[str, Any]:
+    method = f"org.{action}"
+    try:
+        completed = subprocess.run(
+            [str(daemon.executable), "org", action, *args, "--json"],
+            env=with_paired_user_id(daemon.env), input=link, text=True,
+            capture_output=True, timeout=120, check=False,
+        )
+        result = json.loads(completed.stdout)
+    except ipc_errors.TransientDaemonError as error:
+        raise ScenarioFailure(f"org {action}: {_failure_label(method, error.code)}") from error
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        raise ScenarioFailure(f"org {action}: no structured result") from error
+    if not isinstance(result, dict):
+        raise ScenarioFailure(f"org {action}: no structured result")
+    if result.get("ok") is True:
+        if completed.returncode == 0:
+            return result
+        raise ScenarioFailure(f"org {action}: command exited with status {completed.returncode}")
+    raise ScenarioFailure(f"org {action}: {_failure_label(method, result.get('code'))}")
 
 
 def _configure_tailcat(
@@ -232,16 +305,14 @@ def _seed_org_context(daemon: IsolatedDaemon) -> dict[str, Any]:
         "org", "context", "import", str(seed), "--force", "--json"
     )
     if result.get("ok") is not True or result.get("adopted") is not True:
-        raise AssertionError(f"org-context seed was not adopted: {result}")
+        raise ScenarioFailure("org-context seed was not adopted")
     return result
 
 
 def _fetch_neighbors(daemon: IsolatedDaemon) -> dict[str, Any]:
     """Call the exact GUI path: org.fetch with the neighbors request mode."""
 
-    return daemon.request(
-        "org.fetch", {"timeoutSeconds": 2, "requestMode": "neighbors"}
-    )
+    return _org_request(daemon, "org.fetch", {"timeoutSeconds": 2, "requestMode": "neighbors"})
 
 
 def _assert_fetch_counts(
@@ -251,20 +322,19 @@ def _assert_fetch_counts(
     received = result.get("receivedCount")
     rejected = result.get("rejectedCount")
     if count != expected_received:
-        raise AssertionError(f"{label}: responseCount={count!r}, want {expected_received}")
+        raise ScenarioFailure(f"{label}: response count did not match")
     if received != expected_received:
-        raise AssertionError(f"{label}: receivedCount={received!r}, want {expected_received}")
+        raise ScenarioFailure(f"{label}: received count did not match")
     if rejected != 0:
-        raise AssertionError(f"{label}: rejectedCount={rejected!r}, want 0")
+        raise ScenarioFailure(f"{label}: rejected count did not match")
     if result.get("requestedSources") != []:
-        raise AssertionError(
-            f"{label}: neighbors mode must not enumerate requestedSources: "
-            f"{result.get('requestedSources')!r}"
-        )
+        raise ScenarioFailure(f"{label}: neighbors mode enumerated request sources")
     return result
 
 
 def _run(binary: str, labrelay_path: str) -> int:
+    from mobe.identity import read_device_record
+
     executable = mobe_executable()
     a_listen = free_tcp_endpoint()
     b_listen = free_tcp_endpoint()
@@ -306,32 +376,53 @@ def _run(binary: str, labrelay_path: str) -> int:
                     )
                 created = daemon_a.command("org", "create", ORG, "--json")
                 if created.get("ok") is not True or created.get("org") != ORG:
-                    raise AssertionError(f"org create failed: {created}")
+                    raise ScenarioFailure("org create failed")
                 if created.get("devicePublished") is not True:
-                    raise AssertionError(f"alice's device was not published: {created}")
-                space_id = created.get("spaceId")
+                    raise ScenarioFailure("inviter's device was not published")
+                space_id, acl_space_id = created.get("spaceId"), created.get("aclSpaceId")
                 if not isinstance(space_id, str) or not space_id:
-                    raise AssertionError(f"org create returned no spaceId: {created}")
+                    raise ScenarioFailure("org create returned no directory binding")
+                if not isinstance(acl_space_id, str) or not acl_space_id:
+                    raise ScenarioFailure("org create returned no ACL binding")
                 evidence["spaceId"] = space_id
 
-                invited = daemon_a.command(
-                    "org", "invite", ORG, "--user", "bob", "--json"
-                )
+                orgs = _org_request(daemon_b, "org.list", {})["orgs"]
+                if any(row.get("org") == ORG for row in orgs):
+                    raise ScenarioFailure("invitee already lists the test organization")
+                evidence["startsWithoutOrg"] = True
+                try:
+                    device = read_device_record(daemon_b.root / "home")
+                except (OSError, ValueError) as error:
+                    raise ScenarioFailure("invitee device identity is unreadable") from error
+                if device is None or not device.client_public or not device.server_public:
+                    raise ScenarioFailure("invitee device public keys are unavailable")
+
+                invited = _invite_command(daemon_a, "invite", ORG, "--user", "bob")
                 link = invited.get("link")
                 if not isinstance(link, str) or not link.startswith("https://"):
-                    raise AssertionError(f"org invite returned no https link: {invited}")
+                    raise ScenarioFailure("org invite returned no HTTPS link")
 
-                joined = daemon_b.command(
-                    "org", "join", "-", "--json", stdin=link, timeout=120
-                )
-                if joined.get("ok") is not True or joined.get("org") != ORG:
-                    raise AssertionError(f"org join failed: {joined}")
+                joined = _invite_command(daemon_b, "join", "-", link=link)
+                if joined.get("org") != ORG or joined.get("spaceId") != space_id:
+                    raise ScenarioFailure("org join returned an unexpected organization binding")
+                expected_steps = ["connect-inviter", "join-org", "register-device", "connect-members"]
                 steps = joined.get("steps")
-                if not isinstance(steps, list) or not all(
-                    isinstance(step, dict) and step.get("ok") is True for step in steps
+                if not isinstance(steps, list) or len(steps) != len(expected_steps) or not all(
+                    isinstance(step, dict) and step.get("kind") == kind and step.get("ok") is True
+                    for step, kind in zip(steps, expected_steps, strict=True)
                 ):
-                    raise AssertionError(f"join workflow steps failed: {joined}")
-                evidence["joinSteps"] = steps
+                    raise ScenarioFailure("org join did not complete the four expected steps")
+                if steps[2].get("detail") != "registered this device in the org directory":
+                    raise ScenarioFailure("org join skipped local device registration")
+                evidence["joinSteps"] = [{"kind": kind, "ok": True} for kind in expected_steps]
+
+                for role, bound_space, mode in (
+                    ("directory", space_id, "rw"), ("ACL", acl_space_id, "ro"),
+                ):
+                    members = _org_request(daemon_b, "orgfs.members", {"spaceId": bound_space})["members"]
+                    if not any(row.get("user") == "user:bob" and row.get("mode") == mode for row in members):
+                        raise ScenarioFailure(f"invitee lacks expected {role} membership mode")
+                evidence["memberModes"] = {"directory": "rw", "acl": "ro"}
 
                 for daemon in (daemon_a, daemon_b):
                     _wait(
@@ -344,6 +435,15 @@ def _run(binary: str, labrelay_path: str) -> int:
                     "a": _directory_devices(daemon_a),
                     "b": _directory_devices(daemon_b),
                 }
+                invitee_rows = [
+                    row for row in _directory_rows(daemon_a)
+                    if row.get("owner") == device.owner and row.get("deviceId") == device.device_id
+                ]
+                if len(invitee_rows) != 1 or (
+                    invitee_rows[0].get("clientPublic"), invitee_rows[0].get("serverPublic"),
+                ) != (device.client_public, device.server_public):
+                    raise ScenarioFailure("inviter directory does not match the invitee's device keys")
+                evidence["inviteeDeviceKeysMatch"] = True
 
                 # orgfs traffic in both directions through the org's space.
                 daemon_a.command(
@@ -390,25 +490,14 @@ def _run(binary: str, labrelay_path: str) -> int:
                         for endpoint in endpoints
                     )
                 ):
-                    raise AssertionError(
-                        f"bob's forwarding endpoints are not sidecar-mapped "
-                        f"private Unix slots: {forwarding}"
-                    )
-                zenoh = ps_b.get("zenoh") if isinstance(ps_b.get("zenoh"), dict) else {}
-                connect = [str(item) for item in zenoh.get("connect", [])]
+                    raise ScenarioFailure("invitee's forwarding endpoints are not sidecar-mapped private slots")
+                zenoh = ps_b.get("zenoh")
+                connect = [str(item) for item in zenoh.get("connect", [])] if isinstance(zenoh, dict) else []
                 a_backend = daemon_a.env['MOBE_ZENOH_LISTEN']
                 if a_listen in connect or a_backend in connect:
-                    raise AssertionError(
-                        f"bob dials alice's Zenoh listener directly: {connect}"
-                    )
-                not_dialed = [
-                    endpoint for endpoint in endpoints if endpoint not in connect
-                ]
-                if not_dialed:
-                    raise AssertionError(
-                        f"bob's session does not dial the mapped endpoints: "
-                        f"{not_dialed} (connect={connect})"
-                    )
+                    raise ScenarioFailure("invitee dials the inviter's Zenoh listener directly")
+                if any(endpoint not in connect for endpoint in endpoints):
+                    raise ScenarioFailure("invitee's session does not dial the mapped endpoints")
                 evidence["pathEvidence"] = {
                     "bForwardingEndpoints": endpoints,
                     "bZenohConnect": connect,
@@ -425,20 +514,14 @@ def _run(binary: str, labrelay_path: str) -> int:
                 )
                 candidates = fetched.get("candidates")
                 if not isinstance(candidates, list) or len(candidates) != 1:
-                    raise AssertionError(
-                        f"org.fetch did not stage exactly one candidate: {fetched}"
-                    )
+                    raise ScenarioFailure("org.fetch did not stage exactly one candidate")
                 candidate = candidates[0]
                 if not isinstance(candidate, dict):
-                    raise AssertionError(f"org.fetch candidate is not an object: {candidate!r}")
+                    raise ScenarioFailure("org.fetch candidate is not an object")
                 if candidate.get("source") != "a":
-                    raise AssertionError(
-                        f"org.fetch candidate source is not alice: {candidate}"
-                    )
+                    raise ScenarioFailure("org.fetch candidate did not come from the inviter")
                 if candidate.get("publisher") != "alice" or candidate.get("version") != 2:
-                    raise AssertionError(
-                        f"org.fetch candidate is not alice v2: {candidate}"
-                    )
+                    raise ScenarioFailure("org.fetch candidate publisher or version did not match")
                 evidence["orgFetch"] = {
                     "requestMode": "neighbors",
                     "requestedSources": fetched.get("requestedSources"),
@@ -465,9 +548,7 @@ def _run(binary: str, labrelay_path: str) -> int:
                     label="org.fetch after peer stop",
                 )
                 if empty.get("candidates") != []:
-                    raise AssertionError(
-                        f"stopped peer still produced candidates: {empty}"
-                    )
+                    raise ScenarioFailure("org.fetch received candidates after the peer stopped")
                 evidence["orgFetchAfterPeerStop"] = {
                     "responseCount": empty.get("responseCount"),
                     "receivedCount": empty.get("receivedCount"),
@@ -478,11 +559,10 @@ def _run(binary: str, labrelay_path: str) -> int:
                 for daemon in (daemon_b, daemon_a):
                     try:
                         daemon.stop()
-                    except BaseException as error:  # noqa: BLE001 - stop both
-                        print(
-                            f"RESULT info E2E-025 stop of {daemon.node_id} "
-                            f"raised {type(error).__name__}: {error}"
-                        )
+                    except ipc_errors.TransientDaemonError as error:
+                        print(f"RESULT info E2E-025 daemon stop: {_failure_label(None, error.code)}")
+                    except BaseException:  # noqa: BLE001 - stop both
+                        print("RESULT info E2E-025 daemon stop: cleanup failed")
         evidence["result"] = "PASS"
         print(
             "RESULT PASS E2E-025 tailcat-org-invite-join "
@@ -505,25 +585,15 @@ def _write_evidence(evidence: dict[str, Any]) -> None:
             json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         print(f"RESULT evidence E2E-025 written to {path}")
-    except OSError as error:
-        print(f"RESULT info E2E-025 evidence write failed: {error}")
+    except OSError:
+        print("RESULT info E2E-025 evidence: write failed")
 
 
 def main() -> int:
     binary = os.environ.get(TAILCAT_BINARY_ENV, "").strip()
     labrelay = os.environ.get(LABRELAY_ENV, "").strip()
-    missing = [
-        name
-        for name, value in ((TAILCAT_BINARY_ENV, binary), (LABRELAY_ENV, labrelay))
-        if not value or not Path(value).is_file()
-    ]
-    if missing:
-        print(
-            f"RESULT BLOCKED E2E-025 tailcat-org-invite-join: required "
-            f"executables are missing or unset: {', '.join(missing)} "
-            "(the pinned sidecar build and the labrelay fixture; see "
-            "25-tailcat-org-invite-join.md)"
-        )
+    if not all(value and Path(value).is_file() for value in (binary, labrelay)):
+        print("RESULT BLOCKED E2E-025 tailcat-org-invite-join: sidecar or relay fixture unavailable")
         return 3
 
     def expired(_signum: int, _frame: object) -> None:
@@ -540,15 +610,18 @@ def main() -> int:
         signal.signal(signal.SIGALRM, previous)
 
 
-if __name__ == "__main__":
+def _entrypoint() -> int:
     try:
-        raise SystemExit(main())
-    except (
-        AssertionError,
-        OSError,
-        KeyError,
-        ValueError,
-        subprocess.SubprocessError,
-    ) as error:
-        print(f"RESULT FAIL E2E-025 tailcat-org-invite-join {error}")
-        raise SystemExit(1) from error
+        return main()
+    except ScenarioFailure as error:
+        detail = str(error)
+    except ipc_errors.TransientDaemonError as error:
+        detail = f"scenario: {_failure_label(None, error.code)}"
+    except (AssertionError, OSError, KeyError, ValueError, subprocess.SubprocessError):
+        detail = "scenario: execution failed"
+    print(f"RESULT FAIL E2E-025 tailcat-org-invite-join {detail}")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_entrypoint())

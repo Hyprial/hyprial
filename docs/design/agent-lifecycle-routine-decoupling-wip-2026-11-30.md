@@ -1,8 +1,8 @@
 # Agent 生命周期与 routine 解耦
 
-[设计 PR #127](https://github.com/Hyprial/mobe/pull/127) 持续追踪本线。开发由 `codex-routine-detach` 承担，独立审核由 `cc-routine-detach-review` 承担。设计和验收条件随本 PR 版本化。实施依赖、开工条件和收口流程见[实施台账](routine-detach/implementation-tracker.md)。
+[设计 PR #127](/../../pull/127) 持续追踪本线。开发由 `codex-routine-detach` 承担，独立审核由 `cc-routine-detach-review` 承担。设计和验收条件随本 PR 版本化。实施依赖、开工条件和收口流程见[实施台账](routine-detach/implementation-tracker.md)。
 
-2026-11-29/30 的现场与对应代码位置保存在 §1、§2 和 §7。以下历史行号和运行读数仅对应当时的版本。§3 起记录 2026-12-04 按架构留言和 Owner 讨论修订的目标行为。[11 月 30 日原稿](https://github.com/Hyprial/mobe/blob/71a9e86cf47c0177d6d3756b2e94ae168a6c4af3/docs/design/agent-lifecycle-routine-decoupling-wip-2026-11-30.md)
+2026-11-29/30 的现场与对应代码位置保存在 §1、§2 和 §7。以下历史行号和运行读数仅对应当时的版本。§3 起记录 2026-12-04 按架构留言和 Owner 讨论修订的目标行为。[11 月 30 日原稿](/../71a9e86cf47c0177d6d3756b2e94ae168a6c4af3/docs/design/agent-lifecycle-routine-decoupling-wip-2026-11-30.md)
 
 ## 1. 现象
 
@@ -36,7 +36,7 @@
 ### 1.3 直接 `ensure-home` 可以独立完成
 
 2026-11-30 对 `codex-swm`、`codex-daemon-request`、`codex-gui-orgs-review`、
-`codex-nightly` 执行 `mobe agent ensure-home <name> --json`，均返回
+`codex-nightly` 执行当时的 `agent ensure-home <name> --json`，均返回
 `home.status=ready`、`provisioned=1`、`failed=0`。说明 home provisioning 本身不需要
 agent turn，也不需要默认 routine。
 
@@ -67,7 +67,7 @@ agent turn，也不需要默认 routine。
 
 ### 2.2 `agent.attach` 与用户设想不完全一样
 
-- `mobe agent attach` 走 `agent.attach` → `composition/cells/attach.py` 的 `attach_agent`，
+- `agent attach` 走 `agent.attach` → `composition/cells/attach.py` 的 `attach_agent`，
   用 `app.agents.create` 创建 **external custody** agent，写 cell 成员；
   **不会创建默认 routine，也不会走 daemon home**。
 - 因此“每个 agent 被创建或 attach 都会跑 routine”只对 `agent.create` / 新 managed launch
@@ -104,7 +104,7 @@ agent turn，也不需要默认 routine。
 
 ## 3. 普通 agent 的创建和启动
 
-普通 managed agent 可在零条 routine 的情况下创建、启动、收发消息。routine 属于 PAC，由用户显式配置。daemon 在创建和启动路径内准备受管 home。公开契约将撤下 `agent.ensure-home` 和 `agent.runtime-context`。外部调用者的替代路径及验收在 RD06/RD07 完成。本线与 #60/#70 协调旧 PTY 和 legacy home 修复，与 #147 协调 PAC 通知。见 [Allen 对 #127 的意见](https://github.com/Hyprial/mobe/pull/127#issuecomment-7378725065)、[架构边界](architecture-boundaries-2026-12-03.md)和[目标模块结构](module-structure-target-2026-12-03.md)。
+普通 managed agent 可在零条 routine 的情况下创建、启动、收发消息。routine 属于 PAC，由用户显式配置。daemon 在创建和启动路径内准备受管 home。公开契约将撤下 `agent.ensure-home` 和 `agent.runtime-context`。外部调用者的替代路径及验收在 RD06/RD07 完成。本线与 #60/#70 协调旧 PTY 和 legacy home 修复，与 #147 协调 PAC 通知。见 [Allen 对 #127 的意见](/../../pull/127#issuecomment-7378725065)、[架构边界](architecture-boundaries-2026-12-03.md)和[目标模块结构](module-structure-target-2026-12-03.md)。
 
 | 调用 | 可观察结果 |
 | --- | --- |
@@ -124,7 +124,7 @@ Owner 于 2026-12-04 确认：用户暂停 routine 后立即停止新派单；�
 - 保存能关联 routine、原请求与图的在途记录，区分暂停之前已接纳的派发与暂停之后的时段。迟到完成可核对身份和代次后结算一次。暂停、恢复及重启与完成并发时都要验证。
 - 以 PAC 图终态、明确缺失或原 deadline 的权威处置为依据。running 时按有上限的退避复查，优先使用已有完成通知；effect 已消费只记录一次诊断。暂停不再以原 4–8 秒频率轮询。
 - agent 离线或会话被取代时，若 PAC 图仍在运行，则保留原请求和图归属，按有界退避复查。原期限内出现有效完成回执时按原请求结算一次。等待期间不因离线取消图或升级。达到原 deadline 后按既有权限处理超时，最多升级一次；已经结算或超时的结果在重放时维持原终态。重启不得再次告警、结算或升级。确认没有真实在途工作的 stale cycle 才可有界回收。
-- 通知仍走 PAC 与 Messaging 的公开边界。UC07 提供内部收件能力，UC10 准备稳定 uid 的目标生成并验证既有投递，UC11 同版切换生产方和接收方。本线触及默认 `escalate_to` 生产者时与 User Cell 对齐，在他们的切换之前继续验证既有显式业务 routine 通知。[User Cell 实施计划](https://github.com/Hyprial/mobe/pull/147#issuecomment-7384153119)
+- 通知仍走 PAC 与 Messaging 的公开边界。UC07 提供内部收件能力，UC10 准备稳定 uid 的目标生成并验证既有投递，UC11 同版切换生产方和接收方。本线触及默认 `escalate_to` 生产者时与 User Cell 对齐，在他们的切换之前继续验证既有显式业务 routine 通知。[User Cell 实施计划](/../../pull/147#issuecomment-7384153119)
 
 ## 5. 存量与验收
 
@@ -136,24 +136,26 @@ Owner 于 2026-12-04 确认：用户暂停 routine 后立即停止新派单；�
 
 | 议题 | 本版依据 |
 | --- | --- |
-| 创建是否等待 home、失败时身份如何处理 | §3 沿用 [P02 的创建基线](https://github.com/Hyprial/mobe/pull/60)和既有 registry 提交边界。11 月超过 70 秒的是启动时访问大 home。首次创建如需新的异步完成协议，另行评审。 |
+| 创建是否等待 home、失败时身份如何处理 | §3 沿用 [P02 的创建基线](/../../pull/60)和既有 registry 提交边界。11 月超过 70 秒的是启动时访问大 home。首次创建如需新的异步完成协议，另行评审。 |
 | 零条 routine、列表字段 | 11 月草案 §3.2 已建议兼容保留列表。此次验证无 routine 时的正常操作。 |
 | 暂停、图归属和超时 | 以 §4 的 Owner 决定为准，超时处置遵守 PAC 创建者权限。 |
 | 存量清理 | §5 采用显式、可审计、可回退的处理；本计划的验收在隔离副本完成。 |
 
 ## 7. 证据索引（基线 3e9b4adf7f）
 
-- `src/mobe/daemon/impl/application/actors/routines.py:267-312,340-378`
-- `src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py:410,552-570`
-- `src/mobe/daemon/impl/application/actors/agents_registry.py:599`
-- `src/mobe/biz/impl/routine/templates/agent-home-setup.yaml`
-- `src/mobe/biz/impl/routine/execution/registry/core.py:253,315,487-497,560-580`
-- `src/mobe/biz/impl/routine/execution/registry/events.py:76,235-300,301-350,613-623`
-- `src/mobe/daemon/impl/composition/cells/wiring.py:264`
-- `src/mobe/daemon/impl/composition/cells/agents.py`（agent cell registrar）
-- `src/mobe/daemon/impl/cells/runtime/agents.py`（agent cell spec / external custody）
-- `src/mobe/daemon/impl/request_catalog/agent/cell/`（`agent.cell.get/update`）
-- `src/mobe/daemon/impl/composition/cells/attach.py`（`agent.attach`，无 routine）
+以下产品路径相对于该提交的 Python 包根。可用 `git ls-tree --name-only 3e9b4adf7f:src` 找到当时的包目录。测试路径相对于仓库根。
+
+- `daemon/impl/application/actors/routines.py:267-312,340-378`
+- `daemon/impl/application/actors/agents_admin/registry_ops.py:410,552-570`
+- `daemon/impl/application/actors/agents_registry.py:599`
+- `biz/impl/routine/templates/agent-home-setup.yaml`
+- `biz/impl/routine/execution/registry/core.py:253,315,487-497,560-580`
+- `biz/impl/routine/execution/registry/events.py:76,235-300,301-350,613-623`
+- `daemon/impl/composition/cells/wiring.py:264`
+- `daemon/impl/composition/cells/agents.py`（agent cell registrar）
+- `daemon/impl/cells/runtime/agents.py`（agent cell spec / external custody）
+- `daemon/impl/request_catalog/agent/cell/`（`agent.cell.get/update`）
+- `daemon/impl/composition/cells/attach.py`（`agent.attach`，无 routine）
 - `tests/identity/agents/registry/entity/test_routines.py`（默认 routine、回滚、last-binding）
 - `tests/daemon/application/routines/test_default_routine_template.py`（cell 组合副作用）
 - 2026-11-29/30 现场：`ctyuntest` 的 4 failed graphs、5 escalated、stale cycle；

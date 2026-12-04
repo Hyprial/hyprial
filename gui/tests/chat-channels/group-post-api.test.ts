@@ -19,7 +19,7 @@ import {
   createGroupPostApiFromClient,
 } from '../../src/features/chat-channels';
 
-const GROUP_ID = 'g.4lvgrfdnb4vtmpxk36wa55phb4';
+const GROUP_ID = 'g.5nwm5tv7i6fkxiryphjufinzvu';
 
 function bytes32(fill: number): Uint8Array {
   return new Uint8Array(32).fill(fill);

@@ -681,11 +681,11 @@ _ORG_JOIN_ERRORS = (
     MethodError("INVITE_EXPIRED", description="the link or its tailnet invite expired"),
     MethodError(
         "INVITE_INVALID",
-        description="the sidecar does not hold this invitation for this owner",
+        description="the invitation is invalid for the signed-in user",
     ),
     MethodError(
         "INVITE_CONSUMED",
-        description="the one-time invitation was already redeemed by another device",
+        description="the invitation was already consumed locally or redeemed by another device",
     ),
     MethodError(
         "MEMBERSHIP_NOT_INITIALIZED",
@@ -742,7 +742,7 @@ _ORG_JOIN_ERRORS = (
     ),
     MethodError(
         ipc_errors.IDENTITY_CONFLICT,
-        description="authenticated OIDC identity is unavailable or mismatches the roster",
+        description="the local device identity is unreadable or does not match the signed-in identity",
     ),
 )
 

@@ -76,9 +76,6 @@ OWNER = "owner@example"
 INVITEE = "x@example"
 ORG = "group-acme"
 SUB_ORG = "group-acme-eng"
-ISSUER = "https://issuer.example"
-ROSTER = {"u.x": {"username": INVITEE}}
-INVITED = {"iss": ISSUER, "sub": "x", "preferred_username": INVITEE}
 NOW = datetime.now(UTC).replace(microsecond=0)
 
 
@@ -392,10 +389,7 @@ class InviteeNode:
             _write_home(self.home, self.membership.local),
             self.membership,
             join_timeout_seconds=join_timeout_seconds,
-            oidc_issuer=lambda _org: ISSUER,
-            oidc_roster=lambda _org: ROSTER,
         )
-        self.claims = dict(INVITED)
         self.app = SimpleNamespace(
             mobe_home=self.home,
             owner=INVITEE,
@@ -403,7 +397,6 @@ class InviteeNode:
             _actor_hosts=self.actor_hosts,
             _log=lambda *_a, **_k: None,
             _require_orgfs_runtime=lambda: self.runtime,
-            authenticated_oidc_claims=lambda: dict(self.claims),
         )
 
     def _sync_again(self, space_id: str) -> None:
@@ -574,7 +567,7 @@ def test_cli_join_followed_immediately_by_policy_allows_and_network(
     invitee = InviteeNode(tmp_path, owner_org, gates=gates)
     try:
         thread, box = _call_held_in_body_wait(
-            lambda: invitee.service.join(owner_org.link, claims=invitee.claims),
+            lambda: invitee.service.join(owner_org.link),
             invitee.runtime,
             gates,
         )
@@ -759,7 +752,7 @@ def test_legacy_org_without_org_meta_does_not_wait_or_fail(
         listed = {row["org"]: row for row in invitee_ipc.service.list()["orgs"]}
         assert listed[ORG]["state"] == "legacy-active"
 
-        res_cli = invitee_cli.service.join(cli_link, claims=invitee_cli.claims)
+        res_cli = invitee_cli.service.join(cli_link)
         assert res_cli["org"] == ORG
     finally:
         invitee_ipc.close()

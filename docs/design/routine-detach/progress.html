@@ -110,7 +110,7 @@ footer { color: var(--muted); font-size: 12px; }
 </head>
 <body>
 <main class="wrap">
-  <nav aria-label="相关看板与设计"><a href="http://100.79.192.7:18828/user-cell/">User Cell 看板</a> · <a href="https://github.com/Hyprial/mobe/pull/127">Routine 解耦计划 #127</a> · <a href="https://github.com/Hyprial/mobe/blob/docs/agent-lifecycle-routine-decoupling-20261130/docs/design/routine-detach/implementation-tracker.md">实施范围与验收条件</a> · <a href="https://github.com/Hyprial/mobe/blob/docs/agent-lifecycle-routine-decoupling-20261130/docs/design/agent-lifecycle-routine-decoupling-wip-2026-11-30.md">设计与现场记录</a></nav>
+  <nav aria-label="相关看板与设计"><a href="http://100.79.192.7:18828/user-cell/">User Cell 看板</a> · <a id="plan-link">Routine 解耦计划 #127</a> · <a id="tracker-link">实施范围与验收条件</a> · <a id="design-link">设计与现场记录</a></nav>
   <header>
     <div><h1>Routine 解耦施工看板</h1><p class="sub">受管 agent 创建、PAC 调度与存量处理 · 开发 codex-routine-detach · 实施 PR 审核 cc-routine-detach-review</p></div>
     <div class="status"><div><span id="live" class="live-dot"></span><span id="stamp">正在读取本机 Kanban</span></div><p class="muted" id="github-stamp"></p><div class="err" id="error" role="status"></div></div>
@@ -136,7 +136,7 @@ footer { color: var(--muted); font-size: 12px; }
   <noscript>请启用 JavaScript，或打开只读状态 JSON。</noscript>
 </main>
 <script type="module">
-const repo = "https://github.com/Hyprial/mobe";
+let repo = "";
 const root = id => document.getElementById(id);
 const element = (tag, text = "", css = "") => {
   const node = document.createElement(tag);
@@ -145,7 +145,7 @@ const element = (tag, text = "", css = "") => {
   return node;
 };
 const link = (url, text) => {
-  if (!url?.startsWith(repo + "/")) return element("span", text || url);
+  if (!repo || !url?.startsWith(repo + "/")) return element("span", text || url);
   const a = element("a", text || url);
   a.href = url;
   return a;
@@ -153,7 +153,7 @@ const link = (url, text) => {
 function linked(text) {
   const out = document.createDocumentFragment();
   let start = 0;
-  for (const match of text.matchAll(/https:\/\/github\.com\/mobe\/mobe\/[A-Za-z0-9_./#%=?&-]+/g)) {
+  for (const match of text.matchAll(/https:\/\/github\.com\/[A-Za-z0-9_./#%=?&-]+/g)) {
     out.append(text.slice(start, match.index), link(match[0], match[0].replace(repo + "/pull/", "PR #")));
     start = match.index + match[0].length;
   }
@@ -167,7 +167,10 @@ const badge = (value, color = "wait") => element("span", value, "pill s-" + colo
 const archived = card => card.status === "completed" && card.stage === "done";
 const mergedDev = pr => pr?.state === "MERGED" && pr.base === "dev";
 const bodyOf = note => note.text.replace(/^.*?\(kanban [^)]+\)\s*/, "");
-const asNum = artifact => artifact?.match(/^https:\/\/github\.com\/mobe\/mobe\/pull\/(\d+)\/?$/)?.[1];
+const asNum = artifact => {
+  if (!repo || !artifact?.startsWith(repo + "/pull/")) return undefined;
+  return artifact.slice(repo.length).match(/^\/pull\/(\d+)\/?$/)?.[1];
+};
 const prState = pr => !pr ? ["待核实", "wait"] : pr.state === "MERGED" ?
   ["已合入 " + pr.base,"done"] : pr.state === "CLOSED" ? ["已关闭","wait"] : pr.draft ? ["Draft","review"] : ["待合并","working"];
 const stateLabels = {SUCCESS:"通过", FAILURE:"失败", ERROR:"出错", PENDING:"运行中", EXPECTED:"等待", QUEUED:"排队", IN_PROGRESS:"运行中",
@@ -315,6 +318,15 @@ let signature = "", lastRead = "";
 function paint(board) {
   if (board.project !== "routine-detach" || board.source !== "kanban" || !Array.isArray(board.cards)) throw Error("Invalid board");
   const github = board.github || {}, byId=new Map(board.cards.map(c=>[c.id,c]));
+  const planUrl = github.prs?.["127"]?.url || byId.get("PLAN")?.artifact;
+  if (/^https:\/\/github\.com\/[A-Za-z0-9-]+\/mobe\/pull\/127$/.test(planUrl)) {
+    repo = planUrl.slice(0, -"/pull/127".length);
+    root("plan-link").href = planUrl;
+    const revision = github.prs?.["127"]?.head || "docs/agent-lifecycle-routine-decoupling-20261130";
+    const designRoot = repo + "/blob/" + revision + "/docs/design/";
+    root("tracker-link").href = designRoot + "routine-detach/implementation-tracker.md";
+    root("design-link").href = designRoot + "agent-lifecycle-routine-decoupling-wip-2026-11-30.md";
+  }
   lastRead = date(new Date());
   root("live").classList.remove("down");
   root("stamp").textContent = "本机 Kanban · " + board.cards.length + " 张卡" + (board.updated ? " · 最近改卡 " + date(board.updated) : "");
