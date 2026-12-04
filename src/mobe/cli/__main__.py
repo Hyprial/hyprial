@@ -1,6 +1,6 @@
-"""Installed CLI entry; the Shell domain owns composition and presentation."""
+"""Module entry point for ``python -m mobe.cli``."""
 
-from mobe.shell import main as main
+from mobe.cli import main as main
 
 __all__ = ["main"]
 

@@ -93,7 +93,7 @@ def _load(file: Path):
 
     try:
         raw = file.read_text(encoding="utf-8")
-        spec = load_workflow_text(raw)
+        spec = load_workflow_text(raw, tier_launches=services.runtime.workflow_tier_launches())
         return spec, raw
     except (WorkflowSchemaError, OSError) as error:
         raise services.CliError("WORKFLOW_SCHEMA_ERROR", str(error)) from error

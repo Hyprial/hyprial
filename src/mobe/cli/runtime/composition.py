@@ -94,6 +94,13 @@ class CliRuntime:
     request_resolver: Callable[[], RequestPort]
     execute_resolver: Callable[[], ExecutePort]
     worker_session_resolver: Callable[[], Any] | None = None
+    workflow_tier_resolver: Callable[[], Mapping[str, tuple[str, str | None, str]]] | None = None
+
+    def workflow_tier_launches(self) -> Mapping[str, tuple[str, str | None, str]]:
+        """Return trusted exact-tier selections for offline workflow authoring."""
+        if self.workflow_tier_resolver is None:
+            raise RuntimeError("workflow tier launch data is not configured")
+        return self.workflow_tier_resolver()
 
     def request(
         self,

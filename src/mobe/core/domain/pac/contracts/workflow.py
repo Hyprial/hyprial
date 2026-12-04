@@ -6,6 +6,7 @@ rejected: translating its reply matcher/retry/report would invent semantics.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 import json
@@ -15,11 +16,6 @@ from typing import Any
 
 import yaml
 
-from mobe.core.domain.messaging.dispatch.matrix import resolve
-from mobe.core.runtime.harness.model_provider import (
-    ModelProviderError,
-    validate_model_selection,
-)
 from mobe.kernel import DurationParseError, parse_duration
 from mobe.identity import parse_principal
 from mobe.identity import PacError
@@ -28,6 +24,7 @@ MAX_NODES = 100
 MAX_TEXT = 65536
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,63}\Z")
 POLICIES = ("terminate", "continue", "hold")
+_LAUNCH_TIERS = ("fast", "strong", "super")
 
 
 class WorkflowSchemaError(ValueError):
@@ -74,7 +71,14 @@ def principal(value: Any, label: str) -> str:
     return value
 
 
-def launch(value: Any, label: str) -> dict[str, Any]:
+ExactTierLaunches = Mapping[str, tuple[str, str | None, str]]
+ExplicitLaunchCheck = Callable[[str, str | None, str | None, str], str | None]
+
+
+def launch(
+    value: Any, label: str, *, check_explicit: ExplicitLaunchCheck | None = None,
+    tier_launches: ExactTierLaunches,
+) -> dict[str, Any]:
     value = mapping(
         value,
         {"tier", "harness", "provider", "model", "cwd", "cwdPolicy", "args"},
@@ -82,29 +86,26 @@ def launch(value: Any, label: str) -> dict[str, Any]:
     )
     result = dict(value)
     if "tier" in value:
-        if value["tier"] not in ("fast", "strong", "super"):
+        tier = value["tier"]
+        if tier not in _LAUNCH_TIERS:
             raise WorkflowSchemaError(f"{label}.tier must be fast, strong or super")
         if any(key in value for key in ("harness", "provider", "model")):
             raise WorkflowSchemaError(
                 f"{label}: choose tier OR explicit harness/provider/model"
             )
-        choice = resolve(value["tier"])
-        result.update(
-            harness=choice.harness, provider=choice.provider, model=choice.model
-        )
+        if any(name not in tier_launches for name in _LAUNCH_TIERS):
+            raise RuntimeError("exact tier launch data is incomplete")
+        harness, model_vendor, model = tier_launches[tier]
+        result.update({"harness": harness, "provider": model_vendor, "model": model})
     else:
         harness = text(value.get("harness"), f"{label}.harness", maximum=64)
         for key in ("provider", "model"):
             if key in value:
                 text(value[key], f"{label}.{key}", maximum=256)
-        # The launch would refuse it anyway, but only as a worker that never
-        # comes up ("start settled without the activation identity marker").
-        try:
-            validate_model_selection(
-                harness, value.get("provider"), value.get("model"), context=label
-            )
-        except ModelProviderError as error:
-            raise WorkflowSchemaError(f"{label}: {error}") from error
+        if check_explicit is not None:
+            rejection = check_explicit(harness, value.get("provider"), value.get("model"), label)
+            if rejection is not None:
+                raise WorkflowSchemaError(f"{label}: {rejection}")
     if "cwd" in value:
         cwd = text(value["cwd"], f"{label}.cwd", maximum=4096)
         if not Path(cwd).is_absolute():
@@ -236,7 +237,9 @@ _UniqueLoader.add_constructor(
 )
 
 
-def load_workflow_text(raw: str) -> WorkflowSpec:
+def load_workflow_text(
+    raw: str, *, tier_launches: ExactTierLaunches,
+) -> WorkflowSpec:
     if not isinstance(raw, str) or len(raw.encode()) > 1024 * 1024:
         raise WorkflowSchemaError("workflow must be UTF-8 YAML of at most 1 MiB")
     try:
@@ -278,12 +281,13 @@ def load_workflow_text(raw: str) -> WorkflowSpec:
         "defaults",
     )
     default_launch = defaults.get("launch", {"tier": "fast"})
-    launch(default_launch, "defaults.launch")
+    launch(default_launch, "defaults.launch", tier_launches=tier_launches)
     workers = root.get("workers", {})
     if not isinstance(workers, dict):
         raise WorkflowSchemaError("workers must be a mapping")
     worker_specs = {
-        name(k, "worker key"): launch(v, f"workers.{k}") for k, v in workers.items()
+        name(k, "worker key"): launch(v, f"workers.{k}", tier_launches=tier_launches)
+        for k, v in workers.items()
     }
     nodes_raw = root.get("nodes")
     if not isinstance(nodes_raw, list) or not 1 <= len(nodes_raw) <= MAX_NODES:
@@ -358,7 +362,10 @@ def load_workflow_text(raw: str) -> WorkflowSpec:
             else (
                 worker_specs[worker]
                 if worker in worker_specs
-                else launch(item.get("launch", default_launch), label + ".launch")
+                else launch(
+                    item.get("launch", default_launch), label + ".launch",
+                    tier_launches=tier_launches,
+                )
             )
         )
         if runtime is not None and runtime.get("cwd") is not None:
@@ -490,8 +497,8 @@ def load_workflow_text(raw: str) -> WorkflowSpec:
     )
 
 
-def load_workflow(path: Path) -> WorkflowSpec:
+def load_workflow(path: Path, *, tier_launches: ExactTierLaunches) -> WorkflowSpec:
     try:
-        return load_workflow_text(path.read_text(encoding="utf-8"))
+        return load_workflow_text(path.read_text(encoding="utf-8"), tier_launches=tier_launches)
     except (OSError, UnicodeError) as error:
         raise WorkflowSchemaError(str(error)) from error

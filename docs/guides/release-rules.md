@@ -76,8 +76,15 @@ PR edited 产生的轻量绿也不是完整候选证据，不用自报 PASS 字�
 `dry_run` 默认开启，只构建和检查，不上传。上传 job 运行在 GitHub environment `pypi` 中，
 须经负责人审批；PyPI 端的 publisher 只信任该 environment（负责人 2026-12-03）。目前唯一的发布目标是
 `packaging/pypi-placeholder` 中的占位包 `mobe 0.0.0`：它不含产品代码，`mobe` 命令只提示安装方式
-并以状态码 1 退出（负责人 2026-12-03）。正式产品 wheel 在 mobe → mobe 改名合入、GitHub 上的
-分平台构建补齐后，再作为新的发布目标加入该工作流。PyPI 上的版本不可覆盖，已上传的版本号不能复用。
+并以状态码 1 退出（负责人 2026-12-03）。正式产品 wheel 在 GitHub 上的五平台构建补齐后，再作为新的发布目标加入该工作流。PyPI 只发布 stable，nightly 与 internal 不上 PyPI，设计与决定见
+[PyPI 正式发版：只发 stable](../design/pypi-release-stable-2026-12-03.md)。PyPI 上的版本不可覆盖，已上传的版本号不能复用。
+
+发布记录：
+
+| 版本 | 来源 SHA | workflow run | UTC 时间 | 结果 |
+| --- | --- | --- | --- | --- |
+| `0.0.0` 占位包（dry run） | `04540630f0a34f487af9ef632dd2b01ca62b7871` | `47131465340` | 2026-12-03T14:51Z | PASS |
+| `0.0.0` 占位包（上传） | `04540630f0a34f487af9ef632dd2b01ca62b7871` | `47131650153` | 2026-12-03T14:52Z | PASS：`pypi.org/pypi/mobe/json` 列出 `mobe-0.0.0-py3-none-any.whl` 与 `mobe-0.0.0.tar.gz`；从公网安装后 `mobe` 退出码 1 |
 
 ## 3. 不变量与分发一致性
 

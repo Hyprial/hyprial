@@ -719,6 +719,7 @@ All notable changes to mobe are documented here.
   以 StoreError（invalid document id）明确报错，而不是把文档当作不存在。
 
 ### Removed
+- 移除 Kernel 的五个 PAC dispatch Python 导出及旧 `operation_key` pickle 定义路径。外部 Python 使用方见 [迁移指南](docs/guides/migration-kernel-pac-dispatch-vocabulary.md)。
 - ⚠️ **破坏性变更**：整条删除 `agent host-invite`（owner 裁定 2026-11-21：不再使用；
   teleport 只允许同一用户的 host 之间迁移）。删除 CLI 命令 `mobe agent host-invite`、
   请求方法 `agent.host-invite`（路由、方法清单、golden manifest 与 CLI/请求快照同步）、
