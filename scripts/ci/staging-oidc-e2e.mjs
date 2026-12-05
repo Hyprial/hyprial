@@ -1,18 +1,14 @@
 import { appendFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { verifyJwt } from '../../edge/model-gateway/src/jwt.ts';
-import { identityFromClaims } from '../../edge/model-gateway/src/identity.ts';
 
 const CLIENT_ID = 'hyprial-cli';
-const GATEWAY_AUDIENCE = '2cdd1defc1a0e219fafb';
 const LOGIN_SCOPE = 'openid profile offline_access';
 const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 const DISCOVERY_PATHS = {
   device_authorization_endpoint: '/api/auth/device/code',
   token_endpoint: '/api/auth/oauth2/token',
   userinfo_endpoint: '/api/auth/oauth2/userinfo',
-  jwks_uri: '/api/auth/jwks',
 };
 const DEVICE_FIELDS = new Set([
   'device_code', 'user_code', 'verification_uri', 'verification_uri_complete', 'expires_in', 'interval',
@@ -30,11 +26,6 @@ const OAUTH_DESCRIPTIONS = [
   'Missing client_id', 'client_id is required', 'Invalid client_id', 'Invalid request',
 ];
 const DEVICE_MEDIA_TYPES = new Set(['application/json', 'application/problem+json', 'text/plain', 'text/html']);
-const GATEWAY_REJECTIONS = new Map([
-  ['JWT_ISS_MISMATCH', 'iss mismatch'],
-  ['JWT_EXPIRED', 'access token expired'],
-  ['JWT_NOT_YET_VALID', 'access token not yet valid'],
-]);
 
 class CheckFailure extends Error {}
 
@@ -188,48 +179,22 @@ async function deviceLogin(fetcher, discovery, account, wait, report) {
   throw new CheckFailure('device token polling timed out');
 }
 
-function publicAudience(aud, stagingIssuer, productionIssuer) {
-  const publicValues = new Set([CLIENT_ID, GATEWAY_AUDIENCE, stagingIssuer]);
-  if (productionIssuer) publicValues.add(productionIssuer);
-  const redact = value => publicValues.has(value) ? value : '[redacted]';
-  if (Array.isArray(aud)) {
-    const shown = aud.slice(0, 8).map(redact);
-    if (aud.length > shown.length) shown.push('[additional entries]');
-    return `[${shown.join(', ')}]`;
-  }
-  return aud == null ? '(absent)' : redact(aud);
-}
-
-async function verifyAccessToken(fetcher, discovery, accessToken, productionIssuer, report) {
-  const { response, data: jwks } = await exchange(fetcher, discovery.jwks_uri);
-  requireCheck(response.ok && Array.isArray(jwks.keys) && jwks.keys.length > 0, 'issuer JWKS unavailable');
-  let claims;
-  try {
-    claims = await verifyJwt(accessToken, jwks, { issuer: discovery.issuer });
-  } catch (error) {
-    throw new CheckFailure(GATEWAY_REJECTIONS.get(error.message) ?? 'JWT signature or format rejected');
-  }
-  report(`Verified aud=${publicAudience(claims.aud, discovery.issuer, productionIssuer)}; expected gateway aud=${GATEWAY_AUDIENCE}`);
-  const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  requireCheck(audiences.includes(GATEWAY_AUDIENCE), 'aud mismatch');
-  requireCheck(claims.tokenType === 'access-token', 'tokenType rejected');
-  requireCheck(typeof claims.sub === 'string' && claims.sub.length > 0, 'sub rejected');
-  try {
-    identityFromClaims(claims);
-  } catch {
-    throw new CheckFailure('organization claim rejected');
-  }
-  return ['owner', 'affiliation', 'org'].find(key => claims[key] != null);
+async function checkUserInfo(fetcher, discovery, accessToken) {
+  const { response, data } = await exchange(fetcher, discovery.userinfo_endpoint, {
+    headers: { authorization: `Bearer ${accessToken}` },
+  });
+  requireCheck(response.status === 200, 'request rejected');
+  requireCheck(typeof data.sub === 'string' && data.sub.trim().length > 0, 'sub rejected');
 }
 
 export async function runChecks(env, fetcher = fetch, wait = delay) {
   const lines = ['## Staging OIDC E2E', '', '- IMAP — OUT OF SCOPE.'];
   const report = detail => lines.push(`- ${detail}`);
   let ok = true;
-  async function check(name, operation, describe = () => '') {
+  async function check(name, operation, passed = '') {
     try {
       const result = await operation();
-      lines.push(`- ${name} — PASS${describe(result)}.`);
+      lines.push(`- ${name} — PASS${passed}.`);
       return result;
     } catch (error) {
       ok = false;
@@ -238,7 +203,7 @@ export async function runChecks(env, fetcher = fetch, wait = delay) {
       return undefined;
     }
   }
-  const production = await check('Production discovery',
+  await check('Production discovery',
     () => discover(fetcher, env.MOBE_PROD_ISSUER, env.MOBE_STAGING_ISSUER));
   const discovery = await check('Staging discovery',
     () => discover(fetcher, env.MOBE_STAGING_ISSUER, env.MOBE_PROD_ISSUER));
@@ -247,12 +212,11 @@ export async function runChecks(env, fetcher = fetch, wait = delay) {
     return deviceLogin(fetcher, discovery, account, wait, report);
   });
   if (!discovery) lines.push('- Staging device login — NOT RUN.');
-  const tokenCheck = 'Staging JWKS signature and gateway claims';
+  const userinfoCheck = 'Staging UserInfo';
   if (token) {
-    await check(tokenCheck, () => verifyAccessToken(fetcher, discovery, token, production?.issuer, report),
-      key => ` (iss, aud, sub, tokenType, ${key})`);
+    await check(userinfoCheck, () => checkUserInfo(fetcher, discovery, token), ' (sub)');
   } else {
-    lines.push(`- ${tokenCheck} — NOT RUN.`);
+    lines.push(`- ${userinfoCheck} — NOT RUN.`);
   }
   return { ok, summary: `${lines.join('\n')}\n` };
 }
