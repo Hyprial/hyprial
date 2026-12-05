@@ -13,6 +13,12 @@
 
 每片先运行焦点测试，向 `intg/org-cell` 开子 PR。在集成分支合并后，对合成版本运行焦点套件、结构门、模块门及 CLI 清单对账。只有 `intg/org-cell` 向 `dev` 的 PR 触发公开合并门禁；在同一基线上比对失败测试标识和架构违规，新增失败须先定位。#166 独立迁移 OIDC 与邀请接线，本批只同步共同涉及的设备撤销语义。OrgFS Web 的文件移动由 core-restructure 线负责。
 
+### 每次向 dev 晋级前的本地门禁（2026-12-05）
+
+在准备推送的合成提交上运行全部 `tests/tooling/`，包括工具项目钉定的 `libcst==1.9.0`。用 `rg -l 'frozen|inventory|golden' tests` 从整个测试树列出策略与清单测试，运行命中的测试模块和文件名匹配的测试。命中 helper、fixture 或数据文件时，记录覆盖它的测试入口。把结果按 pytest nodeid 去重，保留实际执行、失败、跳过和预期失败的数量。
+
+同一提交还须通过 `scripts/ci/check_structural_limits.py` 和 `scripts/ci/check_module_boundaries.py --base-ref <目标 dev SHA>`。记录候选与目标 SHA、文件选择和测试结果。发生新失败时暂停晋级，完成红绿回归后，在更新的候选上重跑这些门，再触发公开检查。
+
 ## 首批验收
 
 **设备撤销 E2E（PASS）。** 设备撤销切片 `b5fc0484db` 的 `contract/e2e/run-org-device-remove.py` 在隔离 macOS 环境使用真实编译的 Tailcat、labrelay 和 OrgFS，退出码为 0。重启后仍保留撤销状态。最后一台设备成为 tombstone 后，目录和 ACL 席位仍有效。管理员随后确认整成员移除，撤销两处席位。Python actor 使用 `reference-abi`，外部身份服务和实际跨机文档访问为 UNKNOWN。
