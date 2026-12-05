@@ -158,6 +158,12 @@ class CellIdentity:
 WriterBindings = Callable[[], Mapping[str, str]]
 
 
+@dataclass(frozen=True, slots=True)
+class UserCellStorageStatus:
+    local_revision: int
+    replica_node: str | None
+
+
 class CellRuntimePort(Protocol):
     @property
     def identity(self) -> CellIdentity: ...
@@ -178,6 +184,8 @@ class CellRuntimePort(Protocol):
         params: Mapping[str, Any] | None = None,
         expect_revision: int | None = None,
     ) -> Cell: ...
+
+    def storage_status(self, cell_id: str) -> UserCellStorageStatus | None: ...
 
     def retire(self, cell_id: str, *, expect_revision: int | None = None) -> Cell: ...
 
@@ -203,6 +211,8 @@ class SpaceRef:
 
 
 class CellSpacesPort(Protocol):
+    def document_replica(self, space_id: str, node_id: str, version: str, content: str) -> str | None: ...
+
     def read_spaces(self) -> tuple[SpaceRef, ...]: ...
 
     def write_spaces(self, scope: CellScope, writer: str) -> tuple[SpaceRef, ...]: ...
@@ -222,5 +232,6 @@ __all__ = [
     "RunFacts",
     "SpaceRef",
     "SpaceRole",
+    "UserCellStorageStatus",
     "WriterBindings",
 ]
