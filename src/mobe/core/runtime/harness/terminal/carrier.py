@@ -55,11 +55,7 @@ class MemberCarrierReports:
         with self._lock:
             return self.ledger.snapshot(self.binding)
 
-    def report(self, method, params):
-        with self._lock:
-            return self._report(method, params)
-
-    def _report(self, method, params):
+    def _bound_producer(self, params):
         binding = self.binding
         if (params["actor"], params["member"], params["sessionRef"]) != (
             binding.actor,
@@ -69,9 +65,10 @@ class MemberCarrierReports:
             raise DaemonRequestError(
                 ipc_errors.SESSION_SUPERSEDED, "Member binding changed"
             )
-        producer = params["producerEpoch"]
-        if method == "agent.member.carrier.hello":
-            return self._hello(producer, params)
+        return params["producerEpoch"]
+
+    def _require_ready(self, params):
+        producer = self._bound_producer(params)
         if self.producer is not None and self.producer != producer:
             raise DaemonRequestError(
                 ipc_errors.SESSION_SUPERSEDED, "Producer was superseded"
@@ -80,59 +77,66 @@ class MemberCarrierReports:
             raise DaemonRequestError(
                 ipc_errors.STALE_SESSION, "Carrier handshake required"
             )
-        now = time.time_ns() // 1_000_000
-        mono = time.monotonic_ns() // 1_000_000
-        if method == "agent.member.turn.refresh":
-            return self._refresh(params, now, mono)
+
+    def _require_boundary_epoch(self, params):
+        self._require_ready(params)
         if params["daemonEpoch"] != self.daemon_epoch:
             raise DaemonRequestError(
                 ipc_errors.STALE_SESSION, "Confirm current daemon generation"
             )
-        if method == "agent.member.turn.started":
+
+    def turn_started(self, params):
+        with self._lock:
+            self._require_boundary_epoch(params)
             report = params["reportId"]
             if report not in self.started and report not in self.ended:
+                now = time.time_ns() // 1_000_000
                 self.started[report] = now
-                self._boundary(report, "start", now, mono, params)
+                self._boundary(report, "start", now, time.monotonic_ns() // 1_000_000, params)
             return {
                 "ok": True,
                 "startedAtMs": self.started.get(report, self.ended.get(report)),
             }
-        if method != "agent.member.turn.ended":
-            raise DaemonRequestError(
-                ipc_errors.METHOD_NOT_FOUND, "Unknown member report"
-            )
-        for report in params["reportIds"]:
-            if report not in self.ended:
-                self.ended[report] = now
-                self._boundary(report, "end", now, mono, params)
-        return {
-            "ok": True,
-            "endedAtMs": self.ended[params["reportIds"][0]],
-            "turnCount": len(self.ended),
-        }
 
-    def _hello(self, producer, params):
-        if producer in self.retired or (
-            producer != self.producer
-            and len(self.retired) >= self.ledger.producer_capacity
-        ):
-            raise DaemonRequestError(
-                ipc_errors.SESSION_SUPERSEDED, "Producer was superseded"
+    def turn_ended(self, params):
+        with self._lock:
+            self._require_boundary_epoch(params)
+            now = time.time_ns() // 1_000_000
+            mono = time.monotonic_ns() // 1_000_000
+            for report in params["reportIds"]:
+                if report not in self.ended:
+                    self.ended[report] = now
+                    self._boundary(report, "end", now, mono, params)
+            return {
+                "ok": True,
+                "endedAtMs": self.ended[params["reportIds"][0]],
+                "turnCount": len(self.ended),
+            }
+
+    def hello(self, params):
+        with self._lock:
+            producer = self._bound_producer(params)
+            if producer in self.retired or (
+                producer != self.producer
+                and len(self.retired) >= self.ledger.producer_capacity
+            ):
+                raise DaemonRequestError(
+                    ipc_errors.SESSION_SUPERSEDED, "Producer was superseded"
+                )
+            if self.producer != producer and self.producer is not None:
+                self.retired.add(self.producer)
+            self.producer = producer
+            self.ready = (
+                params["channelBuildVersion"] == __version__
+                and params["channelProtocolVersion"] == CHANNEL_PROTOCOL_VERSION
             )
-        if self.producer != producer and self.producer is not None:
-            self.retired.add(self.producer)
-        self.producer = producer
-        self.ready = (
-            params["channelBuildVersion"] == __version__
-            and params["channelProtocolVersion"] == CHANNEL_PROTOCOL_VERSION
-        )
-        return {
-            "ok": True,
-            "daemonEpoch": self.daemon_epoch,
-            "ready": self.ready,
-            "refreshRequired": self.ready
-            and (self.ledger.producer_epoch != producer or self.ledger.gap),
-        }
+            return {
+                "ok": True,
+                "daemonEpoch": self.daemon_epoch,
+                "ready": self.ready,
+                "refreshRequired": self.ready
+                and (self.ledger.producer_epoch != producer or self.ledger.gap),
+            }
 
     def _boundary(self, report, phase, now, mono, params):
         self.ledger.record(self.binding, report, phase, at_ms=now, monotonic_ms=mono)
@@ -147,29 +151,33 @@ class MemberCarrierReports:
                 delivery_id=params.get("deliveryId", ""),
             )
 
-    def _refresh(self, params, now, mono):
-        if params["daemonEpoch"] != self.daemon_epoch:
-            applied, cleared, reason = False, False, "stale_daemon_epoch"
-        else:
-            applied, cleared = self.ledger.refresh(
-                self.binding,
-                producer_epoch=self.producer,
-                seq=params["seq"],
-                runs=[
-                    (row["reportId"], row["phase"], row.get("elapsedMs"))
-                    for row in params["openRuns"]
-                ],
-                capabilities=params["capabilities"],
-                at_ms=now,
-                monotonic_ms=mono,
-            )
-            reason = self.ledger.refresh_rejection_reason
-        return {
-            "ok": True,
-            "schemaVersion": 1,
-            "refreshedAtMs": now,
-            "applied": applied,
-            "resyncCleared": cleared,
-            "observationGapCleared": cleared,
-            "rejectionReason": reason,
-        }
+    def turn_refresh(self, params):
+        with self._lock:
+            self._require_ready(params)
+            now = time.time_ns() // 1_000_000
+            mono = time.monotonic_ns() // 1_000_000
+            if params["daemonEpoch"] != self.daemon_epoch:
+                applied, cleared, reason = False, False, "stale_daemon_epoch"
+            else:
+                applied, cleared = self.ledger.refresh(
+                    self.binding,
+                    producer_epoch=self.producer,
+                    seq=params["seq"],
+                    runs=[
+                        (row["reportId"], row["phase"], row.get("elapsedMs"))
+                        for row in params["openRuns"]
+                    ],
+                    capabilities=params["capabilities"],
+                    at_ms=now,
+                    monotonic_ms=mono,
+                )
+                reason = self.ledger.refresh_rejection_reason
+            return {
+                "ok": True,
+                "schemaVersion": 1,
+                "refreshedAtMs": now,
+                "applied": applied,
+                "resyncCleared": cleared,
+                "observationGapCleared": cleared,
+                "rejectionReason": reason,
+            }

@@ -234,10 +234,6 @@ def test_the_four_reads_are_declared_bound_and_read_only() -> None:
             "agent.secret.list",
             "agent.cell.get",
             "agent.cell.update",
-            "agent.member.carrier.hello",
-            "agent.member.turn.ended",
-            "agent.member.turn.refresh",
-            "agent.member.turn.started",
             "agent.tui.attach",
         }
     )

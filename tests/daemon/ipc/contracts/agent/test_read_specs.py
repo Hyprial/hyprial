@@ -89,10 +89,6 @@ def test_the_two_reads_are_declared_by_exact_name_and_the_family_stays_open() ->
             "agent.harness-args.clear",
             "agent.cell.get",
             "agent.cell.update",
-            "agent.member.carrier.hello",
-            "agent.member.turn.ended",
-            "agent.member.turn.refresh",
-            "agent.member.turn.started",
             "agent.tui.attach",
         }
     )
@@ -345,6 +341,16 @@ def test_the_declared_audience_matches_the_legacy_router_gate(
     with pytest.raises(DaemonRequestError) as refused:
         app.handle("agent.config.rebind", {}, _trusted_message_origin="worker")
     assert refused.value.code == ipc_errors.CALLER_NOT_AUTHORIZED
+
+
+@pytest.mark.parametrize("method", [
+    "agent.member.carrier.hello", "agent.member.turn.started",
+    "agent.member.turn.ended", "agent.member.turn.refresh",
+])
+def test_member_reports_are_unknown_to_the_serving_daemon(app, method):
+    with pytest.raises(DaemonRequestError) as refused:
+        app.handle(method, {}, _trusted_message_origin="ipc")
+    assert refused.value.code == ipc_errors.METHOD_NOT_FOUND
 
 
 def test_an_unmigrated_agent_method_still_routes_through_the_legacy_branch(

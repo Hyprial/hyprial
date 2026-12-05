@@ -233,22 +233,6 @@
    ],
    "errorCodes": []
   },
-  "agent.member.carrier.hello": {
-   "covered": false,
-   "reason": "The golden harness has no live member relay. tests/daemon/harnesses/interactive/member_channel/test_reports.py exercises handshake admission against a bound member process."
-  },
-  "agent.member.turn.ended": {
-   "covered": false,
-   "reason": "The golden harness has no bound turn producer. tests/daemon/harnesses/interactive/member_channel/test_reports.py checks that repeated end reports count once."
-  },
-  "agent.member.turn.refresh": {
-   "covered": false,
-   "reason": "The golden harness has no surviving member carrier. tests/daemon/harnesses/interactive/member_channel/test_mcp_reports.py checks that a carrier refreshes its open turn after daemon generation replacement."
-  },
-  "agent.member.turn.started": {
-   "covered": false,
-   "reason": "The golden harness has no bound turn producer. tests/daemon/harnesses/interactive/member_channel/test_reports.py exercises duplicate starts and isolates identical report IDs across members."
-  },
   "agent.migrate.execute": {
    "covered": false,
    "reason": "Agent lifecycle, credential and launch surface; S3 adds Agent.cell_id internally only. agent.create/list/get/resolve are recorded as the canary for that change."

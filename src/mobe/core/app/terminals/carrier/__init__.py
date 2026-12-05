@@ -17,6 +17,7 @@ from mobe.kernel import (
     ProcessFileLock,
     ipc_errors,
     listen_local_ipc,
+    probe_process,
     process_birth_identity,
     process_parent_pid,
     secure_private_directory,
@@ -40,6 +41,19 @@ def _read_report(client):
     raise DaemonRequestError(
         ipc_errors.PAYLOAD_TOO_LARGE, "Member report exceeds frame limit"
     )
+
+
+def _peer_has_exited(pid, identity):
+    observed = process_birth_identity(pid)
+    if observed is not None:
+        return observed != identity
+    try:
+        probe_process(pid)
+    except ProcessLookupError:
+        return True
+    except OSError:
+        return False
+    return False
 
 
 class MemberCarrierRelay:
@@ -154,11 +168,10 @@ class MemberCarrierRelay:
             if self._closed.is_set():
                 raise ipc_errors.DaemonUnavailableError("Member relay closed")
             peer = (peer_pid, peer_identity)
-            if self._report_peer is not None and self._report_peer != peer:
-                previous_pid, previous_identity = self._report_peer
-                if method != "agent.member.carrier.hello" or process_birth_identity(previous_pid) == previous_identity:
-                    raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Member peer already bound")
-            result = invoke_member_report(self.reports, method, params)
+            replacing_peer = self._report_peer is not None and self._report_peer != peer
+            if replacing_peer and not _peer_has_exited(*self._report_peer):
+                raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Member peer already bound")
+            result = invoke_member_report(self.reports, method, params, require_handshake=replacing_peer)
             self._report_peer = peer
             return {"version": 1, "id": request_id, "result": result}
         except DaemonRequestError as error:

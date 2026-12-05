@@ -47,8 +47,8 @@ def test_public_dispatch_cannot_report(method, origin):
         METHOD_REGISTRY.invoke(
             object(), method, IDENTITY, trusted_message_origin=origin
         )
-    assert failure.value.code == ipc_errors.CALLER_NOT_AUTHORIZED
-    assert not METHOD_REGISTRY.get(method).spec.http_exposed
+    assert failure.value.code == ipc_errors.METHOD_NOT_FOUND
+    assert METHOD_REGISTRY.get(method) is None
 
 
 def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path):
@@ -93,13 +93,24 @@ def test_reporter_replacement_waits_for_previous_process_to_end(tmp_path, monkey
     identities = {10: "parent", 11: "first", 12: "second"}
     monkeypatch.setattr(carrier, "process_parent_pid", lambda _: 10)
     monkeypatch.setattr(carrier, "process_birth_identity", identities.get)
+    method = HELLO
     monkeypatch.setattr(carrier, "_read_report", lambda _: {
-        "version": 1, "id": None, "method": HELLO,
+        "version": 1, "id": None, "method": method,
         "params": {**IDENTITY, **HANDSHAKE, "reportToken": token},
     })
     assert relay._response(None, 11)["result"]["ready"]
     assert relay._response(None, 12)["error"]["code"] == ipc_errors.CALLER_NOT_AUTHORIZED
     del identities[11]
+    monkeypatch.setattr(carrier, "probe_process", lambda _: None)
+    assert relay._response(None, 12)["error"]["code"] == ipc_errors.CALLER_NOT_AUTHORIZED
+
+    def gone(_):
+        raise ProcessLookupError
+
+    monkeypatch.setattr(carrier, "probe_process", gone)
+    method = START
+    assert relay._response(None, 12)["error"]["code"] == ipc_errors.CALLER_NOT_AUTHORIZED
+    method = HELLO
     assert relay._response(None, 12)["result"]["ready"]
 
 
