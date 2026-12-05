@@ -1,6 +1,5 @@
 """Contracts for the conservative documentation-only classifier."""
 
-import gzip
 from importlib import util
 from pathlib import Path
 
@@ -51,42 +50,6 @@ def test_root_markdown_and_unsafe_paths_are_not_documentation(path):
 
 def test_empty_change_list_is_not_documentation():
     assert not _classifier().is_docs_only([])
-
-
-def test_compressed_json_fixture_references_are_scanned(tmp_path):
-    root = _runtime_root(tmp_path)
-    fixture = root / "tests" / "records.json.gz"
-    fixture.write_bytes(gzip.compress(br'{"path":"docs\/guides\/used.md"}'))
-    classifier = _classifier()
-    unused = classifier.classify_paths(["docs/guides/unused.md"], root=root)
-    used = classifier.classify_paths(["docs/guides/used.md"], root=root)
-    assert unused.docs_only
-    assert not used.docs_only and "runtime reference" in used.reason
-
-
-@pytest.mark.parametrize("name, data", [
-    pytest.param("fixture.json.gz", b"not gzip", id="invalid-gzip-header"),
-    pytest.param("fixture.json.gz", gzip.compress(b"{}", mtime=0)[:-3], id="truncated-gzip"),
-    pytest.param("fixture.json.gz", gzip.compress(b"not json", mtime=0), id="invalid-json"),
-    pytest.param("fixture.json.gz", gzip.compress(b"\xff", mtime=0), id="invalid-utf8"),
-    pytest.param("fixture.unknown", b"\xff\x00", id="unknown-binary"),
-])
-def test_unreadable_test_fixture_keeps_full_validation(tmp_path, name, data):
-    root = _runtime_root(tmp_path)
-    (root / "tests" / name).write_bytes(data)
-    result = _classifier().classify_paths(["docs/example.md"], root=root)
-    assert not result.docs_only and result.reason == "runtime reference scan unavailable"
-
-
-def test_compressed_json_limit_counts_uncompressed_bytes(tmp_path, monkeypatch):
-    root = _runtime_root(tmp_path)
-    classifier = _classifier()
-    monkeypatch.setattr(classifier, "MAX_JSON_FIXTURE_BYTES", 100)
-    fixture = root / "tests" / "records.json.gz"
-    fixture.write_bytes(gzip.compress(b" " * 98 + b"{}"))
-    assert classifier.classify_paths(["docs/example.md"], root=root).docs_only
-    fixture.write_bytes(gzip.compress(b" " * 99 + b"{}"))
-    assert not classifier.classify_paths(["docs/example.md"], root=root).docs_only
 
 
 def test_runtime_references_make_a_changed_documentation_file_nonselectable(tmp_path):

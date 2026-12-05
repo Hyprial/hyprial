@@ -10,9 +10,12 @@ ignored is not; a committed tree is checked on its own.
 - Each case runs the real gate on a small Git repository of its own.  A test
   that re-implemented the gate's decision would prove only that two copies
   agree, so the controls run the same command again with one byte changed.
-- The allowlist of a case is written by the case.  The repository's own
-  allowlist is not read here: whether it covers the real tree is the question
-  of the rename contract test.
+- The layout proof uses the original JSON bytes from #168. Its pre-layout
+  allowlist and map come from 8e7a4ea872d98fa5f84cc433f77e3f3ec4b64992. The
+  migrated allowlist comes from a399b668e6d303b7d7ede695f0a5914213c36f48.
+  Base64-wrapped gzip preserves the historical bytes in UTF-8 test data for
+  shallow checkouts and the documentation reference scanner. The live
+  allowlist can shrink independently of these snapshots.
 - This file spells no old name, for the reason the gate gives in its own
   header.  ``OLD`` and its relatives are assembled here and pinned to the
   gate's spellings by a case of their own, so the two cannot drift apart.
@@ -20,6 +23,7 @@ ignored is not; a committed tree is checked on its own.
 
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import importlib.util
@@ -102,32 +106,57 @@ def test_every_allowlisted_path_is_a_file_the_gate_scans() -> None:
         assert all((ROOT / relative).is_file() for relative in allowlist[section])
 
 
-def test_reviewed_layout_proof_matches_anchored_blobs_and_migrated_ledger() -> None:
-    """Verify the reviewed migration, including on shallow/offline checkouts.
+@pytest.fixture
+def reviewed_layout_snapshots() -> dict[str, bytes]:
+    fixtures = Path(__file__).with_name("fixtures") / "reviewed-layout"
+    filenames = {
+        "pre-layout-allowlist": "pre-layout-allowlist.json.gz.b64",
+        "core-layout-map": "core-layout-map.json.gz.b64",
+        "post-layout-allowlist": "post-layout-allowlist.json.gz.b64",
+    }
+    return {
+        name: gzip.decompress(base64.b64decode((fixtures / filename).read_bytes()))
+        for name, filename in filenames.items()
+    }
 
-    The gzip fixture contains the unmodified ledger blob from the parent of
-    9521f832a79a8dc4b418bfb4d167940c3e41cfb8. The migrated digest below is
-    from that commit's scripts/verify/mobe_rename_allowlist.json.
-    """
 
+def _assert_reviewed_layout_proof(snapshots: dict[str, bytes]) -> None:
     guard = _guard_module()
-    with gzip.open(ROOT / "tests/fixtures/rename/core-layout-parent-allowlist.json.gz", "rb") as fixture:
-        raw_base = fixture.read()
-    raw_mapping = (ROOT / guard.CORE_LAYOUT_RELATIVE_PATH).read_bytes()
-    assert hashlib.sha256(raw_base).hexdigest() == guard.REVIEWED_LAYOUT_ALLOWLIST_SHA256
-    assert hashlib.sha256(raw_mapping).hexdigest() == guard.REVIEWED_LAYOUT_MAP_SHA256
+    digests = {
+        "pre-layout-allowlist": guard.REVIEWED_LAYOUT_ALLOWLIST_SHA256,
+        "core-layout-map": guard.REVIEWED_LAYOUT_MAP_SHA256,
+        "post-layout-allowlist": "ccdf33b6e440bf473b4b490284d54638b111538fe9afabee43a76aa68fb943df",
+    }
+    for name, expected in digests.items():
+        assert hashlib.sha256(snapshots[name]).hexdigest() == expected, f"snapshot digest mismatch: {name}"
 
-    base = guard.load_allowlist(raw_base.decode("utf-8"))
-    relocated = guard._relocated_base_allowlist(base, json.loads(raw_mapping))
+    base = guard.load_allowlist(snapshots["pre-layout-allowlist"].decode("utf-8"))
+    mapping = json.loads(snapshots["core-layout-map"])
+    migrated = guard.load_allowlist(snapshots["post-layout-allowlist"].decode("utf-8"))
+    relocated = guard._relocated_base_allowlist(base, mapping)
+
     assert len(guard.REVIEWED_LAYOUT_RENAMES) == 18
     for old, new in guard.REVIEWED_LAYOUT_RENAMES.items():
-        assert old not in relocated["spans"]
-        assert relocated["spans"][new] == base["spans"][old]
-    migrated = (json.dumps(relocated, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    assert hashlib.sha256(migrated).hexdigest() == "ccdf33b6e440bf473b4b490284d54638b111538fe9afabee43a76aa68fb943df"
+        assert old not in migrated["spans"]
+        assert migrated["spans"][new] == base["spans"][old]
+    assert relocated == migrated
 
-    current = guard.load_allowlist((ROOT / guard.ALLOWLIST_RELATIVE_PATH).read_text(encoding="utf-8"))
-    assert guard.shrinkage(current, relocated) == []
+
+def test_reviewed_layout_proof_matches_anchored_blobs_and_migrated_ledger(
+    reviewed_layout_snapshots: dict[str, bytes],
+) -> None:
+    """Every one of the 18 entries crosses with its exact spelling, count and categories."""
+    _assert_reviewed_layout_proof(reviewed_layout_snapshots)
+
+
+@pytest.mark.parametrize("snapshot", ["pre-layout-allowlist", "core-layout-map", "post-layout-allowlist"])
+def test_reviewed_layout_proof_rejects_tampered_snapshot(
+    snapshot: str, reviewed_layout_snapshots: dict[str, bytes],
+) -> None:
+    reviewed_layout_snapshots[snapshot] += b"\n"
+
+    with pytest.raises(AssertionError, match=f"snapshot digest mismatch: {snapshot}"):
+        _assert_reviewed_layout_proof(reviewed_layout_snapshots)
 
 
 def test_an_allowance_is_an_exact_path_and_spelling_never_a_shape() -> None:
