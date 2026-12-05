@@ -95,6 +95,27 @@ def test_legacy_manifest_can_explicitly_load_former_builtins(tmp_path: Path) -> 
     ]
 
 
+def test_claude_materializes_comm_type_as_a_standalone_skill(tmp_path: Path) -> None:
+    legacy = builtin_skill_dirs()[0].parent / "comm-type"
+    _write_manifest(
+        tmp_path,
+        {
+            "version": 1,
+            "plugins": [{"name": "comm-type", "kind": "skill", "path": str(legacy)}],
+        },
+    )
+    plan = claude_plan(load_manifest(tmp_path))
+    plugin = materialize_claude_skill_plugin(plan.skill_dirs, tmp_path / "session-plugin")
+    skills = plugin / "skills"
+    assert {directory.name for directory in skills.iterdir()} == {"mobe-agent", "comm-type"}
+    text = (skills / "comm-type" / "SKILL.md").read_text(encoding="utf-8")
+    assert "disable-model-invocation: true" in text
+    for label in ("ask", "decide", "tell", "report", "hand_over", "refuse", "incident"):
+        assert f"| `{label}` |" in text
+    for token in ("ambiguous", "no_match", "type:", "recipient_action:", "why_not_others:"):
+        assert token in text
+
+
 def test_full_manifest_produces_per_harness_plans(tmp_path: Path) -> None:
     skill_rel = _payload_dir(tmp_path, "skills/team-notes")
     ext_dir = manifest_path(tmp_path).parent / "ext"
