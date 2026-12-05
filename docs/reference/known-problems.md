@@ -174,6 +174,9 @@
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
 | KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
+| KP-203 | listener-free `request_http` 启动用例在无关 dev 提交上偶发失败 | 修复中（第三轮，先复现再修） |
+| KP-204 | 失败进程的 stop 保留与后续 full drain 用例偶发失败 | 修复中（第三轮，先复现再修） |
+| KP-205 | 已接受但未完成的 stop 用例偶发未呈现 `stopping` | 修复中（第三轮，先复现再修） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -2047,6 +2050,33 @@
 - 决定：D8 的准入归位沿用现有转发结果格式。结构化字段的传递另行处理。
 - 依据：在 #246 基线 `7e303340c864` 仅叠加回归测试，用 reference ABI 和内存签名传输覆盖两种 graph authority 路径。提交 `launch: {harness: codex, provider: other, model: gpt-5.6-luna}`，远端预览保留 `field=nodes[0].launch`、`reason=syntax`，转发完成丢失两字段。将 provider 改为 `openai` 后重试成功。用例为 `tests/integration/pac/expansion/test_remote.py::test_two_daemon_remote_expansion_is_preflighted_on_origin`。
 - 负责人：Core PAC 和消息分发维护者。
+
+## KP-203 listener-free `request_http` 启动用例在无关 dev 提交上偶发失败
+
+- 现象：`tests/shell/request_http/launch/test_embedded.py::test_start_binds_no_socket_and_writes_no_file` 在 dev push Gate `47401183423`（#231）和 `47497578945`（#273）各失败一次；两个提交改动互不相关，负责人 2026-12-05 裁定为偶发问题。
+- 影响：无关提交的全量合并门间歇变红。现有记录只证明测试时序偶发失败，不据此认定 listener-free 产品路径绑定了 socket 或写了文件；具体失败断言与复现根因待核对。
+- 规避：保留原 run 和 job-scoped JUnit，重跑只能确认间歇性，不能当作修复。
+- 决定：修复中，排入 core-restructure 第三轮。在 powerstation 上用 `-p no:randomly --count` 重复或加负载先复现，再按实际时序修复；不放宽 socket、线程和文件树断言。
+- 依据：GitHub Actions run `47401183423`、`47497578945`；负责人 2026-12-05 指派与偶发裁定。
+- 负责人：core-restructure。
+
+## KP-204 失败进程的 stop 保留与后续 full drain 用例偶发失败
+
+- 现象：`tests/daemon/harnesses/actors/authority/lifecycle/test_lifecycle.py::test_failed_process_stop_is_retained_for_later_full_drain` 在 dev push Gate `47493490395`（#268）失败一次；同 SHA 的其他运行通过，负责人 2026-12-05 裁定为偶发问题。
+- 影响：无关提交的全量合并门间歇变红。失败进程的停止记录是否按时保留并交由后续 full drain 清理，需要按复现现场判断，不能靠延长等待掩盖。
+- 规避：保留原 run 和 job-scoped JUnit，重跑只能确认间歇性，不能当作修复。
+- 决定：修复中，排入 core-restructure 第三轮。在 powerstation 上用 `-p no:randomly --count` 重复或加负载先复现，再按实际 stop/drain 时序修复。
+- 依据：GitHub Actions run `47493490395`；负责人 2026-12-05 指派与偶发裁定。#268 未修改 lifecycle、stop 或 observability。
+- 负责人：core-restructure。
+
+## KP-205 已接受但未完成的 stop 用例偶发未呈现 `stopping`
+
+- 现象：`tests/daemon/cells/observability/publication/test_pending_stop.py::test_unresolved_stop_is_stopping` 在 dev push Gate `47497578945`（#273）失败一次；同 SHA 的其他运行通过，负责人 2026-12-05 裁定为偶发问题。
+- 影响：无关提交的全量合并门间歇变红。该用例控制原生进程完成停止前的释放点，要求已接受操作在替换实例与恢复原实例两种观察下都正确呈现状态；不能删除这些状态断言。
+- 规避：保留原 run 和 job-scoped JUnit，重跑只能确认间歇性，不能当作修复。
+- 决定：修复中，排入 core-restructure 第三轮。在 powerstation 上用 `-p no:randomly --count` 重复或加负载先复现，再按实际操作发布与观察时序修复。
+- 依据：GitHub Actions run `47497578945`；负责人 2026-12-05 指派与偶发裁定。#273 只修改 CI 脚本。
+- 负责人：core-restructure。
 
 ## KP-220 pytest shard 1 在 99% 时超时，缺少四个用例的完成记录
 
