@@ -244,6 +244,19 @@ def commit_status_grant_allowed(name: str, job_name: str, scope: str, level: Any
     return (name, job_name, scope, level) == ("architecture-review.yml", "evaluate", "statuses", "write")
 
 
+def release_grant_allowed(document: dict[str, Any], name: str, job_name: str, job: dict[str, Any], scope: str, level: Any) -> bool:
+    grants = {
+        ("wheel-release.yml", "admit"): {("actions", "read")},
+        ("wheel-release.yml", "publish"): {("actions", "read"), ("contents", "write")},
+    }
+    if (scope, level) not in grants.get((name, job_name), set()):
+        return False
+    guard = "github.ref == 'refs/heads/dev'"
+    if job_name == "publish":
+        guard += " && !inputs.dry_run"
+    return trigger_names(document) == {"workflow_dispatch"} and job.get("if") == guard
+
+
 def job_permission_offenders(document: dict[str, Any], name: str) -> list[Finding]:
     found: list[Finding] = []
     for job_name, job in jobs_of(document).items():
@@ -254,6 +267,8 @@ def job_permission_offenders(document: dict[str, Any], name: str) -> list[Findin
             found.append(Finding(name, 0, f"job {job_name} permissions {declared!r} is not a scope mapping"))
             continue
         for scope, level in declared.items():
+            if release_grant_allowed(document, name, job_name, job, scope, level):
+                continue
             if oidc_grant_allowed(name, job_name, job, scope, level) or commit_status_grant_allowed(
                 name, job_name, scope, level
             ):

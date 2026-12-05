@@ -206,3 +206,27 @@ def test_the_search_above_can_actually_find_things() -> None:
         f"the sweep cannot see pyproject.toml; the previous test proves "
         f"nothing. saw: {hits!r}"
     )
+
+
+@pytest.mark.parametrize("track", ["stable", "nightly", "internal"])
+def test_build_script_uses_track_version(tmp_path, monkeypatch, track):
+    import os
+
+    repo = tmp_path / "checkout"
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    for name in ["VERSION", "pyproject.toml", "uv.lock"]:
+        (repo / name).write_text("0.5.5.5\n" if name == "VERSION" else "")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@localhost",
+                    "commit", "-qm", "fixture"], cwd=repo, check=True)
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    capture = tmp_path / "version"
+    uv = tmp_path / "uv"
+    uv.write_text('#!/bin/sh\ncat VERSION > "$CAPTURE_FILE"\n')
+    uv.chmod(0o755)
+    monkeypatch.setenv("MOBE_RELEASE_TRACK", track)
+    monkeypatch.setenv("CAPTURE_FILE", str(capture))
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    subprocess.run(["bash", str(ROOT / "scripts/build/build-wheel.sh")], cwd=repo, check=True)
+    assert capture.read_text().strip() == ("0.5.5.5" if track == "stable" else f"0.5.5.5+g{sha[:7]}")
+    assert subprocess.check_output(["git", "status", "--porcelain"], cwd=repo) == b""

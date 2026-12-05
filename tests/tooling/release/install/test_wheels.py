@@ -1,5 +1,6 @@
 from hashlib import sha256
 import io
+import json
 import os
 import runpy
 import time
@@ -31,20 +32,23 @@ def wheels(monkeypatch, source_repo):
 PUBLIC_REMOTE = "https://github.com/Hyprial/mobe.git"
 
 
-def wheel_body(tag, remote=PUBLIC_REMOTE):
+def wheel_body(tag, remote, commit, version):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("mobe/_gui/release.json", '{"sourceRemote": "%s"}' % remote)
+        archive.writestr("mobe/_gui/release.json", json.dumps({
+            "sourceRemote": remote, "sourceCommit": commit, "packageVersion": version,
+        }))
         archive.writestr("platform", tag)
     return buffer.getvalue()
 
 
-def distribution(tmp_path, version="0.0.1+gabcdef0", abi="py3-none", remote=PUBLIC_REMOTE):
+def distribution(tmp_path, track, commit, base="0.0.1", abi="cp312-abi3", remote=PUBLIC_REMOTE):
+    version = base if track == "stable" else f"{base}+g{commit[:7]}"
     lines = []
     names = []
     for tag in TAGS:
         name = f"mobe-{version}-{abi}-{tag}.whl"
-        body = wheel_body(tag, remote)
+        body = wheel_body(tag, remote, commit, version)
         (tmp_path / name).write_bytes(body)
         lines.append(f"{sha256(body).hexdigest()}  {name}\n")
         names.append(name)
@@ -52,16 +56,17 @@ def distribution(tmp_path, version="0.0.1+gabcdef0", abi="py3-none", remote=PUBL
     return names
 
 
-def test_native_wheel_names_are_accepted_without_relabelling(wheels, tmp_path):
-    names = distribution(tmp_path, abi="cp312-abi3")
-    objects = wheels["wheel_objects"](tmp_path, "internal")
-    assert [obj.key for obj in objects] == [f"wheel/internal/{name}" for name in names + ["SHA256SUMS"]]
+@pytest.mark.parametrize("track", ["stable", "internal", "nightly"])
+def test_native_wheel_names_are_accepted_without_relabelling(wheels, tmp_path, source_repo, track):
+    names = distribution(tmp_path, track, source_repo.old)
+    objects = wheels["wheel_objects"](tmp_path, track, source_repo.old)
+    assert [obj.key for obj in objects] == [f"wheel/{track}/{name}" for name in names + ["SHA256SUMS"]]
 
 @pytest.mark.parametrize("remote", ["ssh://git@git.internal.invalid/org/repo.git", ""])
 
 
 def test_wheel_with_a_non_public_source_remote_is_never_published(wheels, tmp_path, s3, remote, source_repo):
-    distribution(tmp_path, remote=remote)
+    distribution(tmp_path, "stable", source_repo.old, remote=remote)
     with pytest.raises(RuntimeError, match="Refusing to publish"):
         wheels["publish"](tmp_path, "stable", CREDS, source_sha=source_repo.old, endpoint=s3.url, public_base=s3.url)
     assert s3.events == []
@@ -69,8 +74,8 @@ def test_wheel_with_a_non_public_source_remote_is_never_published(wheels, tmp_pa
 @pytest.mark.parametrize("problem", ["mixed-abi", "unsupported-abi", "unsafe-name"])
 
 
-def test_native_manifest_rejects_abi_mismatch_before_network(wheels, tmp_path, problem):
-    distribution(tmp_path, abi="cp312-abi3")
+def test_native_manifest_rejects_abi_mismatch_before_network(wheels, tmp_path, problem, source_repo):
+    distribution(tmp_path, "internal", source_repo.old)
     manifest = tmp_path / "SHA256SUMS"
     text = manifest.read_text()
     if problem == "mixed-abi":
@@ -81,13 +86,13 @@ def test_native_manifest_rejects_abi_mismatch_before_network(wheels, tmp_path, p
         text = text.replace("  mobe-", "  ../mobe-", 1)
     manifest.write_text(text)
     with pytest.raises(RuntimeError):
-        wheels["wheel_objects"](tmp_path, "internal")
+        wheels["wheel_objects"](tmp_path, "internal", source_repo.old)
 
 @pytest.mark.parametrize("track", ["stable", "nightly", "internal"])
 
 
 def test_wheels_verified_before_sums_switch(wheels, tmp_path, s3, track, source_repo):
-    names = distribution(tmp_path)
+    names = distribution(tmp_path, track, source_repo.old)
     wheels["publish"](tmp_path, track, CREDS, source_sha=source_repo.old, endpoint=s3.url, public_base=s3.url)
     prefix = f"wheel/{track}/"
     assert [key for method, key in s3.events if method == "PUT"] == [
@@ -103,7 +108,7 @@ def test_wheels_verified_before_sums_switch(wheels, tmp_path, s3, track, source_
 
 
 def test_bad_wheel_set_never_touches_bucket(wheels, tmp_path, s3, problem, source_repo):
-    names = distribution(tmp_path)
+    names = distribution(tmp_path, "stable", source_repo.old)
     manifest = tmp_path / "SHA256SUMS"
     lines = manifest.read_text().splitlines(True)
     track = "stable"
@@ -127,7 +132,7 @@ def test_bad_wheel_set_never_touches_bucket(wheels, tmp_path, s3, problem, sourc
 
 
 def test_failed_wheel_never_switches_manifest(wheels, tmp_path, s3, failure, source_repo):
-    names = distribution(tmp_path)
+    names = distribution(tmp_path, "internal", source_repo.old)
     key = "wheel/internal/" + names[1]
     if failure == "readback":
         s3.bad_read = key
@@ -151,7 +156,7 @@ def test_concurrent_other_track_write_does_not_fail(wheels, tmp_path, s3, source
     但 wheels 其实都已上传（run 40721/40722，task 98687/98688）。
     现在快照按 `wheel/<track>/` 由**服务端**过滤，守卫只看本 track 的作用域。
     """
-    distribution(tmp_path)
+    distribution(tmp_path, publishing, source_repo.old)
     other_key = f"wheel/{concurrent}/mobe-0.0.0-py3-none-any.whl"
     s3.outside_change = "added"                     # 假服务端在本次 PUT 之后写别的 key
     s3.concurrency_key = other_key                  # 具体写哪条 track 的前缀
@@ -174,7 +179,7 @@ def test_in_scope_unexpected_change_still_fails(wheels, tmp_path, s3, source_rep
     e2e 核过一条: 两类违规原先共用同一句错误串，无法区分"被谁写的"与"为什么不在清单里"。
     现在分开: 越界 ⇒ `outside allowed scope`；作用域内但不在清单 ⇒ `inside scope but not intended`。
     """
-    distribution(tmp_path)
+    distribution(tmp_path, "nightly", source_repo.old)
     s3.outside_change = "added_same_track"
     with pytest.raises(RuntimeError, match="inside scope but not intended"):
         wheels["publish"](tmp_path, "nightly", CREDS, source_sha=source_repo.old,
@@ -187,7 +192,7 @@ def test_in_scope_deletion_fails_closed(wheels, tmp_path, s3, source_repo):
     将来真要 prune，必须新增显式入口（`intended_deletes=…`），不能把守卫放松：
     否则"我删的旧 wheel"和"别人删的/丢的"会无法区分。
     """
-    distribution(tmp_path)
+    distribution(tmp_path, "nightly", source_repo.old)
     s3.outside_change = "removed_same_track"
     with pytest.raises(RuntimeError, match="inside scope but not intended"):
         wheels["publish"](tmp_path, "nightly", CREDS, source_sha=source_repo.old,
@@ -217,7 +222,7 @@ def test_success_line_proves_scope_and_intended(wheels, tmp_path, s3, source_rep
     `prefix=` 的取值来自 client 在**发送点**的记录（`list_prefixes_used`），不是形参回显 ——
     所以这一行不能被"传过一遍参数"伪造。
     """
-    distribution(tmp_path)
+    distribution(tmp_path, "stable", source_repo.old)
     wheels["publish"](tmp_path, "stable", CREDS, source_sha=source_repo.old,
                       endpoint=s3.url, public_base=s3.url)
     out = capsys.readouterr().out
@@ -232,7 +237,7 @@ def test_one_snapshot_without_prefix_is_a_hard_failure(wheels, tmp_path, s3, sou
     这是 e2e 指出的缝合点: 原实现用 set 跨两次快照累加 ⇒ 一次带、一次不带也显示 prefix=…。
     现在逐次记录 + 逐次核对。
     """
-    distribution(tmp_path)
+    distribution(tmp_path, "stable", source_repo.old)
     real_snapshot = wheels["R2"].snapshot
     calls = {"n": 0}
 
@@ -244,3 +249,13 @@ def test_one_snapshot_without_prefix_is_a_hard_failure(wheels, tmp_path, s3, sou
     with pytest.raises(RuntimeError, match="did not use the server-side prefix filter"):
         wheels["publish"](tmp_path, "stable", CREDS, source_sha=source_repo.old,
                           endpoint=s3.url, public_base=s3.url)
+
+def test_repeat_publication_preserves_existing_wheel_bytes(wheels, tmp_path, s3, source_repo):
+    names = distribution(tmp_path, "stable", source_repo.old)
+    first = f"wheel/stable/{names[0]}"
+    s3.objects[first] = b"previous immutable build"
+    with pytest.raises(RuntimeError, match="read-back mismatch"):
+        wheels["publish"](tmp_path, "stable", CREDS, source_sha=source_repo.old,
+                          endpoint=s3.url, public_base=s3.url)
+    assert s3.objects[first] == b"previous immutable build"
+    assert not any(method == "PUT" for method, _key in s3.events)

@@ -214,6 +214,28 @@ def expand(value: str, env: dict[str, str]) -> str:
     )
 
 
+def matrix_rows(axes: dict, includes: list, excludes: list) -> list[dict]:
+    """Apply include entries to original combinations, keeping each extra row separate."""
+    combinations = product(*axes.values()) if axes else ()
+    originals = [dict(zip(axes, values)) for values in combinations]
+    originals = [
+        row for row in originals
+        if not any(all(row.get(k) == v for k, v in entry.items()) for entry in excludes)
+    ]
+    extra_rows = []
+    for entry in includes:
+        matches = [
+            row for row in originals
+            if all(row.get(k) == v for k, v in entry.items() if k in axes)
+        ]
+        if matches:
+            for row in matches:
+                row.update(entry)
+        else:
+            extra_rows.append(dict(entry))
+    return originals + extra_rows
+
+
 def matrix_jobs(document: dict):
     """Expand static matrix rows; unknown expressions remain reviewable."""
     for name, job in (document.get("jobs") or {}).items():
@@ -228,30 +250,7 @@ def matrix_jobs(document: dict):
             for k, v in matrix.items()
             if k not in {"include", "exclude"} and isinstance(v, list)
         }
-        rows = (
-            [dict(zip(axes, values)) for values in product(*axes.values())]
-            if axes
-            else []
-        )
-        rows = [
-            r
-            for r in rows
-            if not any(
-                all(r.get(k) == v for k, v in e.items())
-                for e in matrix.get("exclude", [])
-            )
-        ]
-        for include in matrix.get("include", []):
-            matching = [
-                r
-                for r in rows
-                if all(r.get(k) == v for k, v in include.items() if k in axes)
-            ]
-            if matching:
-                for row in matching:
-                    row.update(include)
-            else:
-                rows.append(include)
+        rows = matrix_rows(axes, matrix.get("include", []), matrix.get("exclude", []))
 
         def substitute(obj, row):
             if isinstance(obj, str):
