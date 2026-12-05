@@ -89,6 +89,10 @@
 #   (orgfs/storage/space_authority.py), the replica authority
 #   (orgfs/storage/replica_authority.py) and the journal mesh ingress actor
 #   (orgfs/mesh.py): actor_spec 60->57, total 79->76. No other kind changes.
+# - Org Cell R5 (2026-12-05) registers the existing undelivered sink added in
+#   311c23045b to org/cell_actor/actor.py. OrgCellActor._settle_undelivered
+#   releases waiters for admitted commands the mailbox could not deliver by
+#   settling them with unavailable: undelivered_sink 11->12, total 76->77.
 """Pins the actor-rustify P1 inventory counts and determinism contract."""
 
 from __future__ import annotations
@@ -117,11 +121,11 @@ EXPECTED_COUNTS = {
     "effect_lane_generic": 0,
     "effect_lane_variant": 1,
     "generation_scheduler": 1,
-    "undelivered_sink": 11,
+    "undelivered_sink": 12,
     "event_sink_runtime": 0,
     "expected_actor_error": 6,
 }
-EXPECTED_SITE_TOTAL = 76
+EXPECTED_SITE_TOTAL = 77
 EFFECT_SITE_KINDS = frozenset(
     {"effect_lane", "effect_lane_generic", "effect_lane_variant"}
 )
@@ -192,6 +196,7 @@ def test_undelivered_sink_files_match_p1_scope(report: dict[str, object]) -> Non
         "src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py",
         "src/mobe/core/runtime/harness/actor/actor.py",
         "src/mobe/core/runtime/harness/session_actor/actor.py",
+        "src/mobe/core/domain/cells/kinds/org/cell_actor/actor.py",
     }
 
 
