@@ -8,10 +8,41 @@ import os
 from pathlib import Path
 import re
 import subprocess
+from urllib.request import Request, urlopen
 
 from r2_upload import Object, verify_public
 from release_tracks import Tracks
 from verify_tailcat_wheels import verify_set
+
+
+def require_pypi_approval() -> None:
+    """Check the public protection rule and this workflow run's deployment review."""
+    base = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}"
+
+    def read(path):
+        request = Request(f"{base}/{path}", headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "mobe-release-verify/1",
+            "X-GitHub-Api-Version": "2022-11-28",
+        })
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)
+
+    environment = read("environments/pypi")
+    if environment["name"].lower() != "pypi" or not any(
+        reviewer["type"] in {"User", "Team"} and reviewer["reviewer"]["id"]
+        for rule in environment["protection_rules"] if rule["type"] == "required_reviewers"
+        for reviewer in rule["reviewers"]
+    ):
+        raise ValueError("pypi must have a required reviewer before publication")
+
+    reviews = read(f"actions/runs/{os.environ['GITHUB_RUN_ID']}/approvals")
+    if not any(
+        target["id"] == environment["id"] and target["name"].lower() == "pypi"
+        for review in reviews if review["state"] == "approved"
+        for target in review["environments"]
+    ):
+        raise ValueError("this workflow run has no approved deployment review for pypi")
 
 
 def verify_manifest(manifest: Path, wheels: list[Path]) -> None:
@@ -68,14 +99,21 @@ def verify_release(tag: str, directory: Path, download: bool) -> str:
     return sha
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag")
     parser.add_argument("directory", type=Path)
     parser.add_argument("--download", action="store_true")
-    args = parser.parse_args()
+    parser.add_argument("--require-approval", action="store_true")
+    args = parser.parse_args(argv)
     expected = verify_release(args.tag, args.directory, args.download)
     for asset in sorted(args.directory.iterdir()):
         verify_public(Object(f"wheel/stable/{asset.name}", asset.read_bytes(), "application/octet-stream"))
     if resolve(args.tag) != expected:
         raise ValueError("stable moved during R2 verification")
+    if args.require_approval:
+        require_pypi_approval()
+
+
+if __name__ == "__main__":
+    main()

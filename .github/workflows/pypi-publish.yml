@@ -189,7 +189,7 @@ jobs:
           version: "0.11.7"
       - run: |
           set -euo pipefail
-          uv run --no-project --python 3.12 python scripts/ci/stable_release.py "$TAG" dist
+          uv run --no-project --python 3.12 python scripts/ci/stable_release.py "$TAG" dist --require-approval
           uv publish --publish-url https://upload.pypi.org/legacy/ --check-url https://pypi.org/simple --trusted-publishing always dist/*.whl
 
   public-digests:
