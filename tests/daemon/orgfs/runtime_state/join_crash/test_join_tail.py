@@ -280,6 +280,7 @@ def test_a_failed_join_leaves_no_sync_registered(peers: Peers) -> None:
     owner = peers.add("node-owner", OWNER)
     member = peers.add("node-member", MEMBER)
     space_id = owner.fs.create_space("closed").space_id
+    owner.sync(space_id)
     runtime = member.runtime
     assert runtime is not None
     closed: list[bool] = []

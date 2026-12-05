@@ -35,6 +35,9 @@ def actors():
 def test_prune_leaves_request_between_lookup_and_admission(actors, monkeypatch):
     app, registry = actors
     monkeypatch.setattr(ipc, "_org_actors", lambda _app: registry)
+    actor = registry.for_org(ORG)
+    cell = actor._cell
+    assert cell is not None
     entered, release = Event(), Event()
     network = OrgCellActor.org_network
 
@@ -52,7 +55,10 @@ def test_prune_leaves_request_between_lookup_and_admission(actors, monkeypatch):
         finally:
             release.set()
         assert request.result(timeout=3)["org"] == ORG
+    eventually(lambda: _assert_native_idle(cell), timeout=3)
+    registry.prune_if_unowned(ORG, expected=actor)
     assert ORG not in registry.snapshots()
+    assert registry._actor_host.find(GROUP, ORG) is None
 
 
 def test_prune_checks_native_work_after_the_caller_times_out(actors, monkeypatch):
@@ -76,11 +82,15 @@ def test_prune_checks_native_work_after_the_caller_times_out(actors, monkeypatch
             assert not registry.prune_if_unowned(ORG)
         finally:
             release.set()
-    eventually(lambda: _assert_pruned(registry), timeout=3)
+    eventually(lambda: _assert_native_idle(cell), timeout=3)
+    assert registry.prune_if_unowned(ORG, expected=actor)
+    assert ORG not in registry.snapshots()
+    assert registry._actor_host.find(GROUP, ORG) is None
 
 
-def _assert_pruned(registry):
-    assert registry.prune_if_unowned(ORG)
+def _assert_native_idle(cell):
+    snapshot = cell.snapshot()
+    assert snapshot.queued == snapshot.in_flight == 0
 
 
 @pytest.mark.parametrize("host_stops", [False, True], ids=["drain", "host-stop"])

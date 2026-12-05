@@ -128,6 +128,7 @@ def test_restart_file_first_then_invite_preserves_member_writes_everywhere(
     third = state_peers.add("node-third", "user:third")
     space = owner.fs.create_space("restart-attribution")
     owner.fs.invite(space.space_id, "user:third", "rw")
+    owner.sync(space.space_id)
     assert third.fs.join(space.space_id) == space
 
     owner.reopen()
