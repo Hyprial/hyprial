@@ -35,6 +35,7 @@ from tests.support.ci_download.github_gate_policy import (
 GATE_PR_TYPES = frozenset({"opened", "synchronize", "reopened"})
 PR_HYGIENE_PR_TYPES = GATE_PR_TYPES | {"edited"}
 BACKSTOP_BRANCHES = frozenset({"dev", "main"})
+PULL_REQUEST_BRANCHES = BACKSTOP_BRANCHES | {"intg/mobe-0.5.5.5"}
 TRIGGER_FILTERS = ("paths", "paths-ignore", "branches-ignore")
 NIGHTLY_TRIGGER_FILTERS = ("paths", "paths-ignore", "branches", "branches-ignore", "tags", "tags-ignore")
 GATE_CANCEL_IN_PROGRESS = "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}"
@@ -182,8 +183,8 @@ def required_trigger_offenders(documents: dict[str, dict[str, Any]]) -> list[Fin
     if push_branches != BACKSTOP_BRANCHES:
         found.append(Finding(GATE_FILE, 0, f"on.push.branches is {sorted(push_branches)}, must be exactly {sorted(BACKSTOP_BRANCHES)}"))
     gate_branches = trigger_values(gate, "pull_request", "branches")
-    if gate_branches != BACKSTOP_BRANCHES:
-        found.append(Finding(GATE_FILE, 0, f"on.pull_request.branches is {sorted(gate_branches or [])}, must be {sorted(BACKSTOP_BRANCHES)}"))
+    if gate_branches != PULL_REQUEST_BRANCHES:
+        found.append(Finding(GATE_FILE, 0, f"on.pull_request.branches is {sorted(gate_branches or [])}, must be {sorted(PULL_REQUEST_BRANCHES)}"))
     if trigger_names(hygiene) != {"pull_request"}:
         found.append(Finding(PR_HYGIENE_FILE, 0, f"triggers {sorted(trigger_names(hygiene))}, must be only pull_request"))
     hygiene_types = trigger_values(hygiene, "pull_request", "types")

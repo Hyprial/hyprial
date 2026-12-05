@@ -80,6 +80,7 @@ def assess_agent_readiness(
     running: bool,
     environ: Mapping[str, str],
     tool_profile: AgentToolProfile | None,
+    managed_home: bool = False,
     declared_tools: Sequence[ToolDeclaration] = (),
     work_paths: Sequence[str] = (),
     forgejo_identity: bool = False,
@@ -131,8 +132,8 @@ def assess_agent_readiness(
             "agent-home-p2 readiness needs the agent's resolved tool profile"
         )
 
-    if p2:
-        checks.append(_home_check(agent_home))
+    if p2 or managed_home:
+        checks.append(_home_check(agent_home, actor=actor, harness=harness))
     else:
         checks.append(
             ReadinessCheck(

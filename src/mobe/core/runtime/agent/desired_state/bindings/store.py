@@ -3,7 +3,7 @@
 from . import cleanup, transactions
 from .schema import read
 from .models import (
-    Configuration,
+    stored_configuration,
     Coordination,
     Status,
     MODEL_BINDING_OPERATION_LIMIT,
@@ -48,7 +48,7 @@ class ModelBindingStore:
         operation_limit=MODEL_BINDING_OPERATION_LIMIT,
         coordination=None,
     ):
-        config = Configuration.from_json(candidate)
+        config = stored_configuration(candidate)
         return self._write(
             transactions.prepare,
             text(agent_id),

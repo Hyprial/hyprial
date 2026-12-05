@@ -11,7 +11,10 @@ _BUILDER = r"build_model_provider"
 _MAGPIE_MODULE = r"mobe\.core\.edge\.adapters\.provider\.magpie\.interface"
 _COMPOSITION_MODULE = r"mobe\.core\.app\.composition"
 
+_BINDING_SERVICE = "src/mobe/core/app/application/model_binding/configure/service.py"
+
 A2_PROVIDER_RULES = (
+    (rf"^{re.escape(_BINDING_SERVICE)}$", r"^\s*gateway = GatewayModels\(app\.model_provider, supports\)\s*$"),
     (r"^src/mobe/core/(?:edge/adapters/provider|runtime/ports)/", r"provider"),
     (
         rf"^{re.escape(APP_COMPOSITION)}$",
@@ -59,8 +62,6 @@ _ACCOUNT_TERMS = {
         '"user.provider.login.status": (OP, FLOW),',
         '"user.provider.login.cancel": (OP, obj({"operationId": NAME, "accepted": {"const": True}})),',
         '"user.provider.login.callback": (obj({"operationId": NAME, "callbackUrl": SECRET}), FLOW),',
-        '"Create the provider with POST /v1/magpie/admin/provider/save in the local "',
-        '"gateway using new=true. Run mobe user provider list and retry with the new ID.",',
         'accounts = app.provider_accounts',
         'action = name.removeprefix("user.provider.")',
         'owner="daemon.provider-accounts",',
@@ -73,6 +74,9 @@ A2_PROVIDER_RULES += tuple(
 )
 
 A2_PROVIDER_CASES = (
+    (_BINDING_SERVICE, "gateway = GatewayModels(app.model_provider, supports)", True),
+    (_BINDING_SERVICE, "gateway = GatewayModels(app.model_provider, supports); provider = harness", False),
+    (APP_APPLICATION, "gateway = GatewayModels(app.model_provider, supports)", False),
     (_ACCOUNT_REQUESTS, 'accounts = app.provider_accounts', True),
     (_ACCOUNT_REQUESTS, 'accounts = app.provider_accounts; provider = harness', False),
     (_ACCOUNT_EXAMPLES, 'accounts = app.provider_accounts', False),

@@ -21,10 +21,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import hashlib
+import json
+import threading
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-import threading
 from typing import Any
 
 from mobe.core.domain.cells.kinds.org.cell_actor.sub_org import (
@@ -34,6 +36,7 @@ from mobe.core.domain.cells.kinds.org.cell_actor.sub_org import (
 from mobe.core.domain.cells.kinds.org.cell_actor.sync import (
     OrgCellRoster,
     OrgMemberWrite,
+    lookup_owner_org_cell,
     org_ownership,
     read_org_roster,
     remove_owner_org_member_by_uid,
@@ -41,6 +44,7 @@ from mobe.core.domain.cells.kinds.org.cell_actor.sync import (
     retire_owner_org_cell,
     upsert_owner_org_member,
 )
+from mobe.core.domain.cells.kinds.org.network.binding import is_unknown_org_space
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from mobe.kernel import (
     ActorSpec,
@@ -54,6 +58,14 @@ from mobe.kernel import (
 ORG_CELL_ACTOR_GROUP = "org-cell"
 DEFAULT_CALL_TIMEOUT_S = 30.0
 DEFAULT_STOP_TIMEOUT_S = 5.0
+
+
+def _tailnet_identity_digest(owner: str, device: Mapping[str, Any]) -> str | None:
+    """Match RemovalJournal's targetIdentityDigests with the stored key pair."""
+    identity = (owner, device.get("masterPublic"), device.get("serverPublic"))
+    if not all(isinstance(value, str) and value for value in identity):
+        return None
+    return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +114,7 @@ class OrgCellActor:
         self._guard = threading.RLock()
         self._fallback_lock = threading.RLock()
         self._running_thread_id: int | None = None
+        self._active_calls = 0
         self._closed = False
         self._retired = False
         self._cell: Any = None
@@ -123,6 +136,7 @@ class OrgCellActor:
         spec = ActorSpec(
             name=f"{ORG_CELL_ACTOR_GROUP}-{self._org}",
             handler_factory=lambda: self._receive,
+            undelivered_sink=self._settle_undelivered,
             mailbox_capacity=128,
             supervision_profile=STATE_AUTHORITY,
             group=ORG_CELL_ACTOR_GROUP,
@@ -142,28 +156,39 @@ class OrgCellActor:
             self._running_thread_id = None
             message.done.set()
 
+    @staticmethod
+    def _settle_undelivered(message: object, reason: str) -> None:
+        if isinstance(message, _RunCommand):
+            message.error = OrgNetworkError(
+                "unavailable", f"org cell actor could not deliver command: {reason}",
+            )
+            message.done.set()
+
     def _dispatch(self, fn: Callable[[], Any]) -> Any:
         with self._guard:
             if self._closed:
-                raise OrgNetworkError(
-                    "ORG_ACTOR_CLOSED",
-                    f"org cell actor for {self._org!r} is closed",
-                    {"org": self._org},
-                )
+                raise self._closed_error()
             if self._running_thread_id == threading.get_ident():
                 return fn()
             cell = self._cell
-        if cell is None:
-            with self._fallback_lock:
-                return fn()
+            self._active_calls += 1
+        try:
+            if cell is None:
+                with self._fallback_lock:
+                    return fn()
+            return self._run_command(cell, fn)
+        finally:
+            with self._guard:
+                self._active_calls -= 1
+
+    def _closed_error(self) -> OrgNetworkError:
+        return OrgNetworkError("unavailable", f"org cell actor for {self._org!r} is closed")
+
+    def _run_command(self, cell: Any, fn: Callable[[], Any]) -> Any:
         cmd = _RunCommand(fn=fn)
         admission = cell.tell(cmd)
         if admission is AdmissionResult.CLOSED:
-            raise OrgNetworkError(
-                "ORG_ACTOR_CLOSED",
-                f"org cell actor for {self._org!r} is closed",
-                {"org": self._org},
-            )
+            raise self._closed_error()
         if admission is AdmissionResult.OVERLOADED:
             raise OrgNetworkError(
                 "ORG_ACTOR_BUSY",
@@ -172,7 +197,7 @@ class OrgCellActor:
             )
         if not cmd.done.wait(timeout=self._call_timeout_s):
             raise OrgNetworkError(
-                "ORG_ACTOR_TIMEOUT",
+                ipc_errors.ORG_ACTOR_TIMEOUT,
                 f"org cell actor for {self._org!r} did not respond in time",
                 {"org": self._org, "timeoutSeconds": self._call_timeout_s},
             )
@@ -374,17 +399,20 @@ class OrgCellActor:
         device_ids: list[str] | None = None,
     ) -> dict[str, Any]:
         def _op() -> dict[str, Any]:
+            snapshot = self._refresh_snapshot()
             result = self._service_factory().remove(
                 self._org,
                 user,
                 confirmed=confirmed,
                 operation_id=operation_id,
                 device_ids=device_ids,
+                project_devices=self._remove_revoked_roster_devices if snapshot.writable else None,
             )
             snapshot = self._refresh_snapshot()
             space_id = result.get("spaceId") or snapshot.space_id
             if (
                 result.get("phase") == "complete"
+                and result.get("membershipAction") != "preserved"
                 and snapshot.writable
                 and isinstance(space_id, str)
                 and space_id
@@ -395,10 +423,39 @@ class OrgCellActor:
                     space_id=space_id,
                     username=user,
                 )
-            self._refresh_snapshot()
+                self._refresh_snapshot()
             return result
 
         return self._dispatch(_op)
+
+    def _remove_revoked_roster_devices(self, space_id: str, receipt: Mapping[str, Any]) -> None:
+        """Remove device proofs matched to the completed Tailnet operation."""
+        digests = set(receipt["targetIdentityDigests"].values()) - {None}
+        if not digests:
+            return
+        runtime = getattr(self._app, "_cell_runtime", None)
+        cell = lookup_owner_org_cell(self._app, org=self._org, space_id=space_id)
+        if runtime is None or cell is None:
+            raise OrgNetworkError("ORG_NETWORK_ERROR", f"owner Cell unavailable for {self._org}")
+
+        username = receipt["owner"]
+        members = dict(cell.param("org.members") or {})
+        for uid_ref, entry in members.items():
+            if entry["username"] != username:
+                continue
+            devices = entry["devices"]
+            remaining = [
+                device for device in devices
+                if _tailnet_identity_digest(username, device) not in digests
+            ]
+            if len(remaining) != len(devices):
+                members[uid_ref] = {**entry, "devices": remaining}
+                runtime.update(
+                    cell.cell_id,
+                    params={**cell.params, "org.members": members},
+                    expect_revision=cell.revision,
+                )
+            return
 
     def org_delete(
         self,
@@ -418,13 +475,28 @@ class OrgCellActor:
 
         return self._dispatch(_op)
 
-    def org_network(self) -> dict[str, Any]:
+    def org_network(self, *, claim_missing: Callable[[], bool] | None = None) -> dict[str, Any]:
+        caller = threading.get_ident()
+
         def _op() -> dict[str, Any]:
-            result = self._service_factory().network(self._org)
+            try:
+                result = self._service_factory().network(self._org)
+            except Exception as error:
+                if claim_missing is not None and caller != threading.get_ident() and is_unknown_org_space(error, self._org):
+                    self._fence_missing_network(claim_missing)
+                raise
             self._refresh_snapshot()
             return result
 
         return self._dispatch(_op)
+
+    def _fence_missing_network(self, claim: Callable[[], bool]) -> None:
+        """Fence the last borrow while its rejected network command still owns the executor."""
+        with self._guard:
+            if self._closed or self._active_calls != 1 or self._cell is None:
+                return
+            if self._running_thread_id == threading.get_ident() and not self._cell.snapshot().queued and claim():
+                self._closed = True
 
     def org_publish_self(self) -> bool:
         def _op() -> bool:
@@ -576,16 +648,29 @@ class OrgCellActor:
 
         return self._dispatch(_op)
 
+    def begin_idle_retirement(self) -> bool:
+        """Close admission for maintenance only while no command owns this actor."""
+        with self._guard:
+            if self._active_calls:
+                return False
+            if self._cell is not None:
+                snapshot = self._cell.snapshot()
+                if snapshot.queued or snapshot.in_flight:
+                    return False
+            self._closed = True
+            return True
+
     def close(self) -> bool:
         with self._guard:
-            if self._closed:
-                return True
             self._closed = True
             cell = self._cell
-            self._cell = None
         if cell is None:
             return True
-        return bool(cell.stop(timeout=self._stop_timeout_s))
+        if not cell.drain(timeout=self._stop_timeout_s).complete:
+            return False
+        with self._guard:
+            self._cell = None
+        return True
 
 
 __all__ = [
