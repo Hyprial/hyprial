@@ -107,6 +107,7 @@ class Home:
         return ServingOnboardingGateway(
             operations=self.service,
             home=self.dir,
+            state_dir=self.service.root.parent,
             identity_reader=self.read_identity,
             device_reader=lambda _home: self.device,
             journal_reader=lambda root: self.journal_reader(root),
