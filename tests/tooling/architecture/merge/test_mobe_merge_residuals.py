@@ -20,6 +20,7 @@ ignored is not; a committed tree is checked on its own.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -102,32 +103,31 @@ def test_every_allowlisted_path_is_a_file_the_gate_scans() -> None:
 
 
 def test_reviewed_layout_proof_matches_anchored_blobs_and_migrated_ledger() -> None:
-    """Every one of the 18 entries crosses with its exact spelling, count and categories."""
+    """Verify the reviewed migration, including on shallow/offline checkouts.
+
+    The gzip fixture contains the unmodified ledger blob from the parent of
+    9521f832a79a8dc4b418bfb4d167940c3e41cfb8. The migrated digest below is
+    from that commit's scripts/verify/mobe_rename_allowlist.json.
+    """
 
     guard = _guard_module()
+    with gzip.open(ROOT / "tests/fixtures/rename/core-layout-parent-allowlist.json.gz", "rb") as fixture:
+        raw_base = fixture.read()
     raw_mapping = (ROOT / guard.CORE_LAYOUT_RELATIVE_PATH).read_bytes()
-    current = guard.load_allowlist(
-        (ROOT / guard.ALLOWLIST_RELATIVE_PATH).read_text(encoding="utf-8")
-    )
-    base = json.loads(json.dumps(current))
-
-    assert len(guard.REVIEWED_LAYOUT_RENAMES) == 18
-    for old, new in guard.REVIEWED_LAYOUT_RENAMES.items():
-        assert old not in current["spans"]
-        base["spans"][old] = base["spans"].pop(new)
-    raw_base = (
-        json.dumps(base, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    ).encode("utf-8")
-
     assert hashlib.sha256(raw_base).hexdigest() == guard.REVIEWED_LAYOUT_ALLOWLIST_SHA256
     assert hashlib.sha256(raw_mapping).hexdigest() == guard.REVIEWED_LAYOUT_MAP_SHA256
-    mapping = json.loads(raw_mapping)
-    relocated = guard._relocated_base_allowlist(base, mapping)
 
+    base = guard.load_allowlist(raw_base.decode("utf-8"))
+    relocated = guard._relocated_base_allowlist(base, json.loads(raw_mapping))
+    assert len(guard.REVIEWED_LAYOUT_RENAMES) == 18
     for old, new in guard.REVIEWED_LAYOUT_RENAMES.items():
+        assert old not in relocated["spans"]
         assert relocated["spans"][new] == base["spans"][old]
-        assert current["spans"][new] == base["spans"][old]
-    assert relocated == current
+    migrated = (json.dumps(relocated, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    assert hashlib.sha256(migrated).hexdigest() == "ccdf33b6e440bf473b4b490284d54638b111538fe9afabee43a76aa68fb943df"
+
+    current = guard.load_allowlist((ROOT / guard.ALLOWLIST_RELATIVE_PATH).read_text(encoding="utf-8"))
+    assert guard.shrinkage(current, relocated) == []
 
 
 def test_an_allowance_is_an_exact_path_and_spelling_never_a_shape() -> None:

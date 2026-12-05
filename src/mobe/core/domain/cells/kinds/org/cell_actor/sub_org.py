@@ -10,7 +10,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 import json
 from pathlib import Path
 from typing import Any
@@ -586,11 +586,15 @@ def snapshot_sub_org_status(
     space_id: str | None,
     writable: bool,
 ) -> tuple[str | None, str | None, bool, tuple[str, ...]]:
-    """Compute lightweight sub-org snapshot convergence fields from cell/OrgFS."""
+    """Project sub-org snapshot diagnostics from current directory membership."""
 
     if space_id is None:
         return None, None, False, ()
-    from mobe.core.domain.cells.kinds.org.network.policy import roles_from_orgfs
+    from mobe.core.domain.cells.kinds.org.cell_actor.sync import (
+        _directory_roles,
+        _local_authority,
+        _local_legacy_binding,
+    )
 
     runtime: CellRuntimePort | None = getattr(app, "_cell_runtime", None)
     if runtime is None and writable:
@@ -603,29 +607,24 @@ def snapshot_sub_org_status(
     if parent_org is None:
         return None, tailnet_id, False, ()
 
-    member_usernames: dict[str, str] = {}
-    if writable and runtime is not None:
-        cell = _lookup_parent_cell(runtime, space_id)
-        if cell is not None:
-            raw_members = cell.param("org.members") or {}
-            member_usernames = {
-                m.ref: str((raw_members.get(m.ref) or {}).get("username") or m.ref)
-                for m in cell.members
-            }
-    if not member_usernames:
-        fs = _orgfs_facade(app)
-        if fs is not None:
-            try:
-                member_usernames = {name: name for name in roles_from_orgfs(fs, org)}
-            except (OrgFsError, ValueError):
-                member_usernames = {}
-    return compute_sub_org_roster_status(
-        app,
-        runtime=runtime,
-        org=org,
-        space_id=space_id,
-        member_usernames=member_usernames,
-    )
+    fs = _orgfs_facade(app)
+    _, space = _find_org_by_space_id(fs, space_id)
+    bindings = _local_legacy_binding(app, _local_authority(app))
+    try:
+        roles = _directory_roles(fs, space_id, space.owner) if space is not None else {}
+    except (OrgFsError, ValueError):
+        roles = {}
+    try:
+        return compute_sub_org_roster_status(
+            app,
+            runtime=runtime,
+            org=org,
+            space_id=space_id,
+            member_refs={bindings.get(principal, principal) for principal in roles},
+            bindings=bindings,
+        )
+    except (OrgFsError, ValueError):
+        return parent_org, tailnet_id, False, ()
 
 
 def compute_sub_org_roster_status(
@@ -633,10 +632,13 @@ def compute_sub_org_roster_status(
     *,
     runtime: CellRuntimePort | None,
     org: str,
-    space_id: str | None,
-    member_usernames: Mapping[str, str],
+    space_id: str,
+    member_refs: Collection[str],
+    bindings: Mapping[str, str],
 ) -> tuple[str | None, str | None, bool, tuple[str, ...]]:
-    """Compute parent link, inherited tailnet, parent_missing, and out_of_parent_members."""
+    """Compare child seats with the active seats of each ancestor directory."""
+
+    from mobe.core.domain.cells.kinds.org.cell_actor.sync import _directory_roles
 
     parent_org, tailnet_id = read_sub_org_cell_binding(
         app, runtime=runtime, org=org, space_id=space_id
@@ -645,51 +647,39 @@ def compute_sub_org_roster_status(
         return None, tailnet_id, False, ()
 
     fs = _orgfs_facade(app)
+    spaces = fs.spaces() if fs is not None else ()
     left = _left_orgs(app)
-    ancestors: list[Any] = []
+    ancestors = []
     seen = {org_space_name(org)}
     curr = org_space_name(parent_org)
-    parent_missing = False
+    expected_space_id = _read_meta(fs, space_id).get("parentSpaceId")
 
     while True:
         if curr in seen or curr in left:
-            parent_missing = True
-            break
+            return parent_org, tailnet_id, True, tuple(sorted(member_refs))
         seen.add(curr)
-        curr_space = _find_space_by_org(fs, curr)
-        if curr_space is None or _is_meta_deleted(_read_meta(fs, curr_space.space_id)):
-            parent_missing = True
-            break
-        ancestors.append(curr_space)
+        matches = [
+            space for space in spaces
+            if space.name == curr
+            and (expected_space_id is None or space.space_id == expected_space_id)
+        ]
+        if len(matches) != 1:
+            return parent_org, tailnet_id, True, tuple(sorted(member_refs))
+        ancestor = matches[0]
+        meta = _read_meta(fs, ancestor.space_id)
+        if _is_meta_deleted(meta):
+            return parent_org, tailnet_id, True, tuple(sorted(member_refs))
+        ancestors.append(ancestor)
         next_parent, _ = read_sub_org_cell_binding(
-            app, runtime=runtime, org=curr, space_id=curr_space.space_id
+            app, runtime=runtime, org=curr, space_id=ancestor.space_id
         )
         if next_parent is None:
             break
         curr = org_space_name(next_parent)
+        expected_space_id = meta.get("parentSpaceId")
 
-    if parent_missing:
-        return (
-            parent_org,
-            tailnet_id,
-            True,
-            tuple(sorted(member_usernames)),
-        )
-
-    out_of_parent: list[str] = []
-    for key, uname in sorted(member_usernames.items()):
-        uid_ref = key if is_user_id_segment(key) else None
-        confirmed = all(
-            _is_member_confirmed_in_space(
-                app,
-                fs=fs,
-                runtime=runtime,
-                space_id=anc_space.space_id,
-                uid_ref=uid_ref,
-                username=uname,
-            )
-            for anc_space in ancestors
-        )
-        if not confirmed:
-            out_of_parent.append(key)
-    return parent_org, tailnet_id, False, tuple(out_of_parent)
+    in_parent = set(member_refs)
+    for ancestor in ancestors:
+        roles = _directory_roles(fs, ancestor.space_id, ancestor.owner)
+        in_parent.intersection_update(bindings.get(principal, principal) for principal in roles)
+    return parent_org, tailnet_id, False, tuple(sorted(set(member_refs) - in_parent))
