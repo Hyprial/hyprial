@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
@@ -40,6 +42,11 @@ class UserDeliveryRequest:
     conversation_id: str
     attempt_id: str | None = None
 
+    @property
+    def operation_key(self) -> str:
+        wire = json.dumps([self.owner, self.sender, self.idempotency_key], ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(wire.encode()).hexdigest()
+
 
 @dataclass(frozen=True, slots=True)
 class UserDeliveryResult:
@@ -50,6 +57,20 @@ class UserDeliveryResult:
     code: str | None = None
     message: str | None = None
     definitely_not_sent: bool = False
+
+
+class HandoffError(ValueError):
+    """A selection, operation or local journal cannot be used as requested."""
+
+
+class ReceivingJournal(Protocol):
+    def vote(self, proposal: str) -> None: ...
+    def initialize(self, policy: dict) -> None: ...
+    def admit(self, policy: dict, operation: str, fingerprint: str) -> bool: ...
+    def receipt(self, operation: str, fingerprint: str) -> dict | None: ...
+    def settle(self, operation: str, fingerprint: str, reply: dict) -> None: ...
+    def release(self, policy: dict, successor: dict) -> list[list[str]]: ...
+    def install(self, policy: dict, rows: list[list[str]]) -> None: ...
 
 
 @runtime_checkable
@@ -81,6 +102,6 @@ def optional_receipt_text(value: object) -> str | None:
     return value
 
 __all__ = [
-    "Registration", "UserDeliveryIngress", "UserDeliveryPort", "UserDeliveryReceipts", "UserDeliveryRequest",
+    "HandoffError", "ReceivingJournal", "Registration", "UserDeliveryIngress", "UserDeliveryPort", "UserDeliveryReceipts", "UserDeliveryRequest",
     "UserDeliveryResult", "UserDeliveryTarget", "is_user_target", "optional_receipt_text",
 ]

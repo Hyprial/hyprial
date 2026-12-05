@@ -13,6 +13,12 @@ key in two parts.
 NATIVE_ORIGINS_PART = {
     'daemon/impl/composition/agent_pins/__init__.py': ('resident', ('src/mobe/daemon/composition.py',)),
     'daemon/impl/composition/agent_pins/facade.py': ('resident', ('src/mobe/daemon/composition.py',)),
+    "core/domain/cells/kinds/user/impl/proofs.py": ("resident", ("new-module: device-scoped handoff and receipt proofs",)),
+    "core/domain/cells/kinds/user/impl/handoff.py": ("resident", ("new-module: registered recipient handoff and admission",)),
+    "core/app/composition/cell_delivery/peer.py": ("resident", ("new-module: device-addressed sender and receipt queries",)),
+    "core/app/composition/cell_delivery/owner.py": ("resident", ("new-module: owner identity and receiving device daemon composition",)),
+    "core/domain/cells/kinds/user/impl/selection.py": ("resident", ("new-module: registered receiving device projection",)),
+    "core/edge/adapters/storage/user_delivery/handoff.py": ("resident", ("new-module: durable receiver fences and outgoing attempts",)),
     "core/domain/cells/kinds/user/impl/document.py": ("resident", ("new-module: user cell validation and home identity admission",)),
     "core/domain/cells/kinds/user/interface.py": ("resident", ("new-module: public user cell validation and admission contract",)),
     "daemon/impl/cells/observability/__init__.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),

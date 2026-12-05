@@ -10,6 +10,8 @@ from mobe.core.domain.cells.ports import CellIdentity, SpaceRef
 from mobe.identity import normalize_issuer
 from mobe.kernel import is_device_id_segment
 
+from .selection import ReceivingDevice
+
 _DOCUMENT_FIELDS = {
     "schema", "kind", "cellId", "binding", "authority", "scope", "name",
     "members", "params", "permissions", "revision", "retired", "updatedAtMs",
@@ -40,8 +42,9 @@ def validate_user_cell(cell: Cell) -> None:
     if any(m.role != "device" or not is_device_id_segment(m.ref) for m in cell.members):
         raise CellError("invalid-cell", "user members must be device references")
     issuer = cell.params.get("user.issuer")
-    if cell.params.keys() != {"user.issuer"} or not isinstance(issuer, str) or not issuer.strip():
+    if cell.params.keys() - {"user.issuer", "user.delivery"} or not isinstance(issuer, str) or not issuer.strip():
         raise CellError("invalid-cell", "user cell requires a public issuer")
+    ReceivingDevice.from_cell(cell)
     if issuer != normalize_issuer(issuer):
         raise CellError("invalid-cell", "user issuer must be canonical")
 

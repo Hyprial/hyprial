@@ -95,3 +95,27 @@ stops accepting new pushes before the new device takes over. An outstanding
 push whose outcome is unknown is reconciled against its original operation
 and device. A switch stays pending while that outcome cannot be established.
 Local UID inbox enqueue remains available throughout the handoff.
+
+The optional `user.delivery` value contains `device`, positive integer `epoch`,
+and the two local configuration names `adapter` and `route`. The recipient
+must be an active device member. The daemon resolves the named route on the
+receiving device. A zero-member User Cell has no delivery configuration.
+
+The first selection uses a revision of the admitted owner roster. The
+selected device checks its route and signs the choice. Each registered
+device can durably approve one first choice. A majority of the same roster,
+including the selected device, prevents two competing first choices from
+both being installed. Subsequent transfers need the current receiver and
+the new receiver. The destination signs its readiness for the proposed
+revision and target. The old device durably fences admission and signs its
+settled operation receipts for that successor. An unresolved native outcome
+keeps the fence in place. The destination verifies the proof, updates the
+Cell with its expected revision and installs the receipts before accepting
+work. Replaying the same handoff restores an interrupted installation.
+Receipt snapshots travel between the owner's devices outside the Cell document.
+
+The sender records the operation and original device before the first push.
+Retries query that device or a successor holding its transferred receipts.
+Each terminal reply is signed for the operation fingerprint. A gateway
+without conclusive evidence of an earlier native post leaves that operation
+pending. Public message producers switch to this internal path in UC11.

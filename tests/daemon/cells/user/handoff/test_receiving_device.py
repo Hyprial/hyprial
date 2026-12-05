@@ -1,7 +1,6 @@
 """One selected device, a lost reply and an offline handoff."""
 
 import json
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -20,7 +19,10 @@ def selected(device=A, epoch=1):
     document["members"] = [{"ref": ref, "role": "device"} for ref in (A, B)]
     document["revision"] = epoch + 1
     document["params"]["user.delivery"] = {
-        "device": device, "epoch": epoch, "adapter": "work", "route": "inbox",
+        "device": device,
+        "epoch": epoch,
+        "adapter": "work",
+        "route": "inbox",
     }
     return document
 
@@ -30,10 +32,18 @@ def test_selected_registered_device_round_trips():
     assert json.loads(encode(decode(json.dumps(document)))) == document
 
 
-@pytest.mark.parametrize("patch", [
-    {"device": C}, {"epoch": True}, {"epoch": 0}, {"epoch": 3},
-    {"route": ""}, {"adapter": "../state"}, {"token": "private"},
-])
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"device": C},
+        {"epoch": True},
+        {"epoch": 0},
+        {"epoch": 3},
+        {"route": ""},
+        {"adapter": "../state"},
+        {"token": "private"},
+    ],
+)
 def test_invalid_selection_refused(patch):
     document = selected()
     document["params"]["user.delivery"].update(patch)
