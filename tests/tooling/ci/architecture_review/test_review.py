@@ -128,3 +128,41 @@ def test_pr_without_product_change_passes_without_calling_the_model(monkeypatch,
     assert review.main() == 0
     assert [p['state'] for p in posted] == ['success']
     assert 'review not needed' in posted[0]['description']
+
+
+def _choice(content, finish='stop'):
+    return {'finish_reason': finish, 'message': {'content': content}}
+
+
+def test_empty_or_unfinished_model_output_is_reported_precisely():
+    import json
+
+    valid = {'status': 'aligned', 'summary': 'Local refactor.', 'findings': []}
+    assert review.parse(_choice(json.dumps(valid))) == valid
+    for content in ('', '   ', None):
+        with pytest.raises(review.EmptyOutput):
+            review.parse(_choice(content))
+    with pytest.raises(ValueError, match="finish_reason='length'"):
+        review.parse(_choice('{"status"', 'length'))
+    with pytest.raises(ValueError, match='not JSON'):
+        review.parse(_choice('```json\n{}\n```'))
+
+
+def test_empty_output_is_retried_once_then_fails(monkeypatch):
+    import io
+    import json
+
+    valid = {'status': 'aligned', 'summary': 'Local refactor.', 'findings': []}
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'k')
+    for replies, expected in (([_choice(''), _choice(json.dumps(valid))], valid), ([_choice(''), _choice('')], None)):
+        calls = iter(replies)
+
+        def fake_urlopen(_req, timeout):
+            return io.BytesIO(json.dumps({'choices': [next(calls)]}).encode())
+
+        monkeypatch.setattr(review, 'urlopen', fake_urlopen)
+        if expected is None:
+            with pytest.raises(review.EmptyOutput):
+                review.ask('policy', 'content')
+        else:
+            assert review.ask('policy', 'content') == expected

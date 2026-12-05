@@ -73,6 +73,14 @@ def prepare(
         or not MODEL_BINDING_OPERATION_LIMIT <= operation_limit <= 2**31 - 1
     ):
         fail("operation-limit-setting", codes.MODEL_CONFIGURATION_INVALID, "validate")
+    version = candidate.to_json().get("schemaVersion", 1)
+    incompatible = db.execute(
+        "SELECT 1 FROM model_binding_operations WHERE coalesce("
+        "json_extract(candidate_json,'$.configuration.schemaVersion'),"
+        "json_extract(candidate_json,'$.schemaVersion'),1) != ? LIMIT 1", (version,),
+    ).fetchone()
+    if incompatible:
+        fail("binding-format", codes.MODEL_CONFIGURATION_INVALID)
     count = db.execute(
         "SELECT COUNT(*) FROM model_binding_operations WHERE agent_id=? AND member_id=?",
         (agent_id, member_id),
