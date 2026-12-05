@@ -242,13 +242,13 @@ class _StartupMixin:
                 self._warn_log_migration_failure(error)
             self._warn_if_worker_proxy_absent()
             from mobe.core.app.onboarding.lifecycle.user_cell import recover_login_cell
-            from mobe.identity import IdentitySnapshot
+            from mobe.identity import OIDC_IDENTITY_MODE, IdentitySnapshot
 
             if getattr(self, "user_id", None) and getattr(self, "user_issuer", None):
                 step(
                     lambda: recover_login_cell(
                         Path(self.mobe_home), Path(self.state_dir),
-                        IdentitySnapshot(self.owner, "casdoor", self.user_issuer, self.user_id),
+                        IdentitySnapshot(self.owner, OIDC_IDENTITY_MODE, self.user_issuer, self.user_id),
                         lock_held=identity_transaction_stream is not None,
                     ),
                     DaemonStartupPhase.ACTOR_RUNTIME,
