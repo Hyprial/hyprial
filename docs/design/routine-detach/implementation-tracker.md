@@ -36,15 +36,17 @@ Git 保存范围、可复验的验收条件和最终合并证据。本机 Kanban
 
 按 [#127 的搬迁留言](/../../pull/127#issuecomment-7398561947)，#142 依次推进 0 → 6 → 7 → 1 → 2 → 3 → 4 → 5 → 8 → 9。期间可继续开发、独审及 CI。#159、#161 涉及第 1 步 PAC/routine 与第 4 步 request catalog/IPC；后续各片以实际差异判断。涉及的搬迁步骤合入后，在分支按[重构工具说明](../../../scripts/refactor/README.md)重放对应 manifest，合并新 dev、重建生成物并重新独审与验证，再交 Owner 合入。模型绑定在第 7 步后接入，交叉冲突以 #97 与 #135 为准。
 
+#163 合入后，当前验证入口按新布局列在下节。按官方 core_layout 映射复核本计划的四个文件，映射未改写文本；原始调查的旧路径保留其提交锚点。[目录搬迁完成记录](/../../pull/127#issuecomment-7400587820)
+
 ## 验证入口和交接
 
 - RD01/RD02 从 `tests/identity/agents/registry/entity/test_routines.py`、`tests/daemon/application/routines/test_default_routine_template.py`、`tests/daemon/attach/` 和 `tests/identity/agents/home/roots/` 开始。RD01 记录现状，RD02 在引入新行为时更新对应断言。区分 routine 服务缺席、明确拒绝及接纳后超时。验收旧补偿回放不会删除其他代次。
 - RD03 覆盖 daemon 协调器与直接 registry 两条路径，并验证 `agent.list` 的字段兼容性。RD04/RD05 从 `tests/biz/routines/actors/inflight/` 的真实 store 与可控制时钟开始，增加暂停前已派发的完成、重复状态、失联、超时和重启场景。PAC 的创建者与 terminal proof 决定谁能结算哪张图。
-- RD06 对照 [P02](/../../pull/60) 和[收敛设计](/../../pull/70)，逐条记录两个待退役方法的调用者、替代入口及复验结果。覆盖 Claude managed launch（`shell/impl/cli/commands/agent/runtime/claude.py`）、交互启动、旧 PTY、headless、legacy home 修复及 readiness 的 action。启动保留租约和身份代次检查，验证或修复失败后仍可按原身份重试。
-- 源端 teleport 预检保持只读。`tests/daemon/teleport/source/test_preflight.py::test_agent_without_home_points_at_ensure_home` 是当前回归入口。RD06 替换该断言，覆盖 dry-run 和实际请求均在传输或停机前返回 `TELEPORT_RUNTIME_UNSUPPORTED`，提示经受管启动准备该 agent 的 home。再测执行提示后保留原身份、重试预检通过。readiness 同样验证提示可执行、检查本身不写 home。
+- RD06 对照 [P02](/../../pull/60) 和[收敛设计](/../../pull/70)，逐条记录两个待退役方法的调用者、替代入口及复验结果。覆盖 Claude managed launch（`src/mobe/cli/commands/agent/runtime/claude.py`）、交互启动、旧 PTY、headless、legacy home 修复及 readiness 的 action。启动保留租约和身份代次检查，验证或修复失败后仍可按原身份重试。
+- 源端 teleport 预检保持只读。`tests/daemon/teleport/source/test_preflight.py::test_agent_without_home_points_at_managed_start` 覆盖 dry-run 和实际请求均在传输或停机前返回 `TELEPORT_RUNTIME_UNSUPPORTED`，提示经受管启动准备该 agent 的 home。再测执行提示后保留原身份、重试预检通过。readiness 同样验证提示可执行、检查本身不写 home。
 - RD07 逐项核对 IPC/HTTP 路由、CLI 帮助、契约、生成类型，以及 `docs/design/agent-teleport-{handoff,protocol}.md`、`contract/identity/default-claude-credential.md`、`docs/guides/pi-projection-recovery.md`、`gui/docs/business-lines/README.zh-CN.md` 和 `src/mobe/skills/mobe-ops/SKILL.md`。搜索两个旧方法及 CLI 拼写，逐项区分活动指引、退役说明、负向测试和历史证据；活动调用及推荐旧命令的指引计数均为零。
 - 触及普通 agent 的隐式通知生产者前与 [User Cell](/../../pull/147#issuecomment-7384153119) 核对。保留显式业务 routine 的既有升级目标和收件回执。稳定 uid 的生产切换归 UC11，与 Messaging 接收方同片启用。
-- 聚焦测试使用隔离目录。产品改动按 AGENTS.md 运行结构门、模块门、焦点测试、全套 pytest 和 Ruff。契约变更同步 OpenAPI、GUI 生成物、契约测试及相关 skill。RD08 在隔离 daemon 完成端到端验证。将真实执行的 PASS/FAIL/BLOCKED 与未覆盖的 UNKNOWN 分开记录。
+- 聚焦测试使用隔离目录。产品改动按 AGENTS.md 运行结构门、模块门、焦点测试、全套 pytest 和 Ruff。契约变更同步 OpenAPI、GUI 生成物、契约测试及相关 skill。RD08 在隔离 daemon 完成端到端验证。将真实执行的 PASS/FAIL/BLOCKED 与未覆盖的 UNKNOWN 分开记录。复验入口见 [RD08 的隔离演练和 E2E-016](/../../pull/292)。
 
 ## 合并证据
 
