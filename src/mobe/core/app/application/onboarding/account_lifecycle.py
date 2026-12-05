@@ -305,6 +305,7 @@ class ServingOnboardingGateway:
         *,
         operations: OperationService,
         home: Path,
+        state_dir: Path,
         complete_initialize: Callable[[], None] | None = None,
         promotion_operation_id: str | None = None,
         identity_reader: Callable[[Path], Any] = read_identity_snapshot,
@@ -332,6 +333,7 @@ class ServingOnboardingGateway:
             )
         self._operations = operations
         self._home = Path(home)
+        self._state_dir = Path(state_dir)
         self._promotion_operation_id = promotion_operation_id
         self._identity_reader = identity_reader
         self._device_reader = device_reader
@@ -348,6 +350,7 @@ class ServingOnboardingGateway:
         self._verification_by_id: dict[str, dict[str, Any]] = {}
         self._relogin = ServingRelogin(
             home=self._home,
+            state_dir=self._state_dir,
             profile_resolver=profile_resolver,
             identity_factory=identity_factory,
             identity_reader=identity_reader,
@@ -506,6 +509,10 @@ class ServingOnboardingGateway:
             account=account,
             first_run=self._first_run_for(trusted),
         )
+        from mobe.core.app.onboarding.lifecycle.user_cell import login_cell_status
+
+        if (status := login_cell_status(self._home, self._state_dir, trusted.snapshot)) is not None:
+            projected["userCell"] = status
         projected["operations"] = receipts["operations"]
         if (attempt := getattr(self, "first_run_attempt", None)) is not None:
             attempt.attach_status(projected, trusted.subject)

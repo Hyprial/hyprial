@@ -1569,22 +1569,6 @@
         "count": 1
       }
     },
-    "docs/guides/release-rules.md": {
-      "Hyprial": {
-        "categories": [
-          "forgejo_hosts",
-          "github_org"
-        ],
-        "count": 4
-      },
-      "hyprial": {
-        "categories": [
-          "company_domain",
-          "forgejo_hosts"
-        ],
-        "count": 2
-      }
-    },
     "docs/guides/upgrade-tracks.md": {
       "Hyprial": {
         "categories": [
@@ -1600,14 +1584,14 @@
           "forgejo_hosts",
           "github_org"
         ],
-        "count": 4
+        "count": 2
       },
       "hyprial": {
         "categories": [
           "company_domain",
           "forgejo_hosts"
         ],
-        "count": 14
+        "count": 4
       }
     },
     "docs/i18n/README.zh-CN.md": {
