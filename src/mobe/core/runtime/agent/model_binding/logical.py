@@ -33,8 +33,8 @@ def logical_configuration(member, selection):
 
 
 class GatewayModels:
-    def __init__(self, provider: ModelProviderPort, supports):
-        self.provider = provider
+    def __init__(self, gateway: ModelProviderPort, supports):
+        self.gateway = gateway
         self.supports = supports
 
     def check_mode(self, config):
@@ -44,7 +44,7 @@ class GatewayModels:
     def authorize(self, config):
         self.check_mode(config)
         try:
-            available = self.provider.list_models()
+            available = self.gateway.list_models()
         except ModelProviderError:
             refuse(codes.SERVICE_UNAVAILABLE, "gateway-unavailable", "validate")
         if config.model not in available:
@@ -85,7 +85,7 @@ class GatewayModels:
         if resume_model is not None and resume_model != config.model:
             refuse(codes.MODEL_RESUME_MISMATCH, "model-mismatch", "admission")
         try:
-            execution = self.provider.prepare_model(config.model)
+            execution = self.gateway.prepare_model(config.model)
         except ModelProviderError as error:
             if error.reason == "model_not_found":
                 refuse(codes.TARGET_NOT_FOUND, "model-not-found", "admission")

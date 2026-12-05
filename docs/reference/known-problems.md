@@ -2058,5 +2058,5 @@
 - 影响：该片只能发布部分 JUnit，gate 报失败。日志无法定位挂在哪个用例、哪个 worker 或哪个执行阶段。
 - 规避：保留两次尝试各自的 JUnit，按用例 ID 对照完成记录。上述四例在首次尝试及 `dev@b4e8290d1a` 均通过，在原 SHA 的隔离环境中与 transfer landing 一起复验为 5/5 通过。尚无稳定复现或已验证的预防措施。
 - 决定：待调查。复发时比对超时预算、退出码、缺失 ID 及 worker 日志。#257 由负责人按两次尝试的合并证据单次放行；首次失败的 landing 在第二次尝试通过。
-- 依据：第 1 片首次 JUnit 产物 `15910392877`，重跑产物 `15918703245`。[首次尝试](https://github.com/Hyprial/mobe/actions/runs/47466784597/attempts/1) · [重跑作业](https://github.com/Hyprial/mobe/actions/runs/47466784597/job/145556984594)
+- 依据：第 1 片首次 JUnit 产物 `15910392877`，重跑产物 `15918703245`。GitHub Actions run `47466784597`，第 2 次尝试的作业 `145556984594`。
 - 负责人：core-restructure。
