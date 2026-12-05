@@ -9,7 +9,7 @@ from mobe.core.app.identity.impl.alias_resolver import (
 )
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored
-from tests.support.golden.app import ALPHA, OWNER, OWNER_UID, golden_daemon as golden_daemon
+from tests.support.golden.app import ADAPTER, ALPHA, OWNER, OWNER_UID, golden_daemon as golden_daemon
 
 ISSUER = "https://issuer.test"
 TARGET = "user:u." + OWNER_UID
@@ -34,7 +34,11 @@ def test_durable_local_receipt_and_history_survive_owner_rename(golden_daemon, m
     booted = boot(golden_daemon, monkeypatch)
     app = booted.app
     _pin(app, monkeypatch)
-    first = app._send_local_user_message(OWNER, _params("same-operation"))
+
+    def send(selection, key):
+        return app._send_local_user_message(selection, {**_params(key), "from": f"adapter:lark:{ADAPTER}"})
+
+    first = send(OWNER, "same-operation")
     entry, = first["deliveries"]
     assert entry["target"] == TARGET and entry["accepted"] and not entry["queued"]
     assert "pushed" not in entry
@@ -44,9 +48,9 @@ def test_durable_local_receipt_and_history_survive_owner_rename(golden_daemon, m
 
     _pin(app, monkeypatch, "renamed")
     for choice in ("renamed", TARGET):
-        replay = app._send_local_user_message(choice, _params("same-operation"))
+        replay = send(choice, "same-operation")
         assert replay["deliveries"] == first["deliveries"]
-    second = app._send_local_user_message("renamed", _params("another-operation"))
+    second = send("renamed", "another-operation")
     assert second["conversationId"] == first["conversationId"]
     assert second["messageId"] != first["messageId"]
     with pytest.raises(DaemonRequestError) as error:
@@ -55,10 +59,14 @@ def test_durable_local_receipt_and_history_survive_owner_rename(golden_daemon, m
     assert not booted.daemon.user_delivery.requests
 
 
-@pytest.mark.parametrize("choice", ["guest-12345678", "user:u.invalid", "absent", "user:op"])
+@pytest.mark.parametrize("choice", ["guest-12345678", "user:u.invalid", "user:u.ou_" + "a" * 32, "user:op"])
 def test_unresolved_selection_has_no_delivery(golden_daemon, monkeypatch, choice):
     booted = boot(golden_daemon, monkeypatch)
     _pin(booted.app, monkeypatch)
+    peer = PeopleDirectoryAliasSource(
+        lambda: [{"user": choice}], verify=lambda row: VerifiedPeopleBinding(choice, OWNER_UID),
+    )
+    monkeypatch.setattr(booted.app, "_alias_resolver", AliasResolver(StaticAliasSource(), sources=[peer]))
     with pytest.raises(DaemonRequestError) as error:
         booted.app._send_local_user_message(choice, _params("refused"))
     assert error.value.code == ipc_errors.TARGET_UNRESOLVED

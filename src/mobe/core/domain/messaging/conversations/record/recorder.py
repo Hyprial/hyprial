@@ -81,8 +81,8 @@ Decision notes (UA2, 2026-11-18):
   rows the observer still awaits (``awaiting``) that the index already
   shows recorded: a stop between the record and the hook is healed at the
   next start.  That scan reads the inbox source up to its cursor and runs
-  only when something is awaited.  While ``awaiting`` answers None (the
-  observer cannot know yet, UA2b item 6) or the scan fails, the replay is
+  only when something is awaited. While the observer is still discovering
+  recipients (UA2b item 6) or the scan fails, the replay is
   tried again on the next pass.
 - UA2b item 5: a hook that raises never fails the record it heard of.  Its
   row is kept (bounded, ``OBSERVER_RETRY_MAX``) and handed to the hook again
@@ -182,10 +182,8 @@ def retry_delay_s(failures: int) -> float:
 class RecordObserver(Protocol):
     """Hears of inbox rows recorded intact (UA2)."""
 
-    def awaiting(self) -> frozenset[str] | None:
-        """Message ids of inbox rows the observer still waits to hear of.
-
-        None while the observer cannot know yet; the replay then waits.
+    def awaiting(self) -> tuple[frozenset[str], bool]:
+        """Return known pending message ids and whether all recipients are available.
         """
         ...
 
@@ -590,16 +588,14 @@ class ConversationRecorder:
         if self._observer is None or not self._observe_retry:
             return
         try:
-            awaited = self._observer.awaiting()
+            awaited, complete = self._observer.awaiting()
         except Exception as error:  # noqa: BLE001 - tried again on the next pass
             self._observer_failed = True
             self._log("warn", "conversation.observer_retry_failed",
                       errorType=type(error).__name__)
             return
-        if awaited is None:
-            return
         for key, (row, _, _) in list(self._observe_retry.items()):
-            if row.message.message_id not in awaited:
+            if complete and row.message.message_id not in awaited:
                 del self._observe_retry[key]
         for row, intact, _ in list(self._observe_retry.values())[:OBSERVER_RETRY_PER_PASS]:
             if self._stop.is_set():
@@ -617,11 +613,9 @@ class ConversationRecorder:
             self._replayed = True
             return
         try:
-            awaited = self._observer.awaiting()
-            if awaited is None:
-                return
+            awaited, complete = self._observer.awaiting()
             if not awaited:
-                self._replayed = True
+                self._replayed = complete
                 return
             end, after = self._store.cursor(SOURCE_INBOX), 0
             while after < end and not self._stop.is_set():
@@ -637,7 +631,7 @@ class ConversationRecorder:
                 if page.cursor <= after:
                     break
                 after = page.cursor
-            self._replayed = not self._stop.is_set()
+            self._replayed = complete and not self._stop.is_set()
         except Exception as error:  # noqa: BLE001 - retried on the next pass
             self._log("warn", "conversation.observer_replay_failed",
                       errorType=type(error).__name__)

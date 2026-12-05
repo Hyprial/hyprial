@@ -19,15 +19,14 @@ Decision notes (UA2, 2026-11-18):
   nothing.  An unpushed placeholder (a reply, or a push with nothing
   configured) keeps its body queued for the operator until the TTL; one
   whose push goes out later is acknowledged then (``note_user_pushed``).
-- Only while this node holds the owner's user agent; otherwise nothing here
-  touches a row.
+- The legacy recipient requires this node's user agent. Stable uid rows use
+  the serving account's pinned identity and require an intact recorded body.
 - An ack that is refused or raises is raised to the recorder, which keeps
   the row and hands it back on later passes while it is still awaited
   (UA2b item 5), so one failed ack is retried instead of being left to the
   TTL.  A daemon still restoring refuses ``message.ack`` the same way.
-- UA2b item 6: ``awaiting`` answers None while this node has an owner but
-  not yet the owner's user agent, so the recorder's one-time replay waits
-  for it instead of being marked done with nothing awaited.
+- UA2b item 6: replay remains open while the owner's legacy agent is restoring.
+  Pending uid rows can be acknowledged during that interval.
 """
 
 from __future__ import annotations
@@ -39,7 +38,7 @@ from mobe.core.domain.cells.user_agent.local_target import (
     bind_local_user_target,
     hold_unpushed_placeholder,
 )
-from mobe.kernel import canonical_user_uri
+from mobe.kernel import canonical_user_uri, is_user_id_segment
 
 __all__ = ["UserRowConsumer"]
 
@@ -57,22 +56,29 @@ class UserRowConsumer:
             return None
         return canonical_user_uri(owner)
 
-    def awaiting(self) -> frozenset[str] | None:
-        if not getattr(self._app, "owner", None):
-            return frozenset()
-        principal = self._principal()
-        if principal is None:
-            return None
+    def awaiting(self) -> tuple[frozenset[str], bool]:
+        if not self._app.owner:
+            return frozenset(), True
+        legacy = self._principal()
+        uid = self._app._bound_inbox_uid()
+        principals = {legacy, canonical_user_uri(uid) if uid else None} - {None}
         return frozenset(
-            message.message_id for message in self._app._inbox.pending_messages(principal)
-        )
+            message.message_id for principal in principals
+            for message in self._app._inbox.pending_messages(principal)
+        ), legacy is not None
 
     def recorded(self, row: InteractionRow, *, intact: bool) -> None:
-        principal = self._principal()
         message = row.message
-        if principal is None or row.source != SOURCE_INBOX or message.recipient != principal:
+        principal = message.recipient
+        if row.source != SOURCE_INBOX or not principal.startswith("user:"):
             return
-        if not intact and not hold_unpushed_placeholder(self._app, message.message_id):
+        subject = principal.removeprefix("user:")
+        if is_user_id_segment(subject):
+            if subject != self._app._bound_inbox_uid() or not intact:
+                return
+        elif principal != self._principal() or (
+            not intact and not hold_unpushed_placeholder(self._app, message.message_id)
+        ):
             return
         result = self._app.handle(
             "message.ack",

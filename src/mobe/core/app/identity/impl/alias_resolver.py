@@ -10,6 +10,7 @@ install.
 from __future__ import annotations
 
 import json
+import re
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
@@ -288,12 +289,15 @@ class AliasResolver:
         log: Callable[..., None] | None = None,
     ) -> None:
         self._local_source = local_source
-        self._sources = (local_source, *tuple(sources))
+        self._peer_sources = tuple(sources)
         self._log = log
         self._logged_outside: OrderedDict[tuple[str, str, str], None] = OrderedDict()
 
     def _records(self, kind: AliasKind) -> tuple[AliasRecord, ...]:
-        return tuple(record for source in self._sources for record in source.records(kind))
+        return tuple(
+            record for source in (self._local_source, *self._peer_sources)
+            for record in source.records(kind)
+        )
 
     def resolve(
         self, kind: AliasKind, value: str, *, within_domain: bool
@@ -311,6 +315,19 @@ class AliasResolver:
         return AliasResolution(
             AliasStatus.UNKNOWN if within_domain else AliasStatus.OUTSIDE_DOMAIN
         )
+
+    def bound_user_candidates(self, selection: str, *, owner: str, uid: str) -> tuple[str, ...]:
+        """Resolve an internal recipient against the pinned local account and verified peer sources."""
+        if not selection or ":" in selection or re.fullmatch(r"guest-[0-9a-f]{8}", selection):
+            return ()
+        if selection.startswith("u."):
+            return (uid,) if selection == uid else ()
+        candidates = {uid} if selection == owner else set()
+        for source in self._peer_sources:
+            for record in source.records(AliasKind.USER):
+                if selection == record.alias:
+                    candidates.add(record.identifier)
+        return tuple(sorted(candidates))
 
     def _is_local(self, kind: AliasKind, value: str) -> bool:
         return self._local_source.is_local_domain(kind, value)

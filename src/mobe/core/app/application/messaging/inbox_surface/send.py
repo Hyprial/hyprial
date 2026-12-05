@@ -66,7 +66,7 @@ import json
 import time
 from typing import Any
 from uuid import NAMESPACE_URL, uuid4, uuid5
-from mobe.kernel import DaemonRequestError, ipc_errors, is_group_id_segment, is_own_user_uri
+from mobe.kernel import DaemonRequestError, canonical_user_uri, ipc_errors, is_group_id_segment, is_own_user_uri
 from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxAuthorityTimeout,
@@ -78,6 +78,7 @@ from mobe.core.runtime.ports.interface import is_user_target
 from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
 from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 from mobe.core.app.configuration.identity import (
+    bound_user_uid,
     classify_target_identity,
     normalize_agent_recipient,
 )
@@ -151,7 +152,29 @@ class _MessageSendMixin(_SendReceiptsMixin):
 
         return accepts_owner_copy(self, owner)
 
+    def _bound_inbox_uid(self) -> str | None:
+        return bound_user_uid(self.mobe_home, self.owner, self.user_id, self.user_issuer)
+
+    def _send_local_user_message(self, selection: str, params: JsonObject) -> JsonObject:
+        """Daemon-only selection for the local User Cell. Public send switches in UC11."""
+        uid = self._bound_inbox_uid()
+        if uid is None or self._local_delivery is None:
+            raise DaemonRequestError(ipc_errors.TARGET_UNRESOLVED, "local user inbox is unavailable")
+        value = selection.removeprefix("user:") if selection.startswith("user:u.") else selection
+        matches = self._alias_resolver.bound_user_candidates(value, owner=self.owner, uid=uid)
+        if len(matches) > 1:
+            raise DaemonRequestError(ipc_errors.AMBIGUOUS_TARGET, "user selection matches multiple subjects")
+        if matches != (uid,):
+            raise DaemonRequestError(ipc_errors.TARGET_UNRESOLVED, "user selection has no local bound recipient")
+        if "to" in params or is_group_id_segment(str(params.get("conversationId") or "")):
+            raise DaemonRequestError(ipc_errors.INVALID_ARGUMENT, "local user send requires a single selection")
+        target = canonical_user_uri(uid)
+        return self._send_message("message.send", {**params, "to": [target]}, "daemon", local_uid=target)
+
     def _ipc_message_send(self, method, params, _trusted_message_origin: str | None = None) -> Any:
+        return self._send_message(method, params, _trusted_message_origin)
+
+    def _send_message(self, method, params, _trusted_message_origin, *, local_uid: str | None = None) -> Any:
         caller = self._authenticated_message_caller(
             params,
             method=method,
@@ -195,7 +218,7 @@ class _MessageSendMixin(_SendReceiptsMixin):
             raise DaemonRequestError(
                 ipc_errors.INVALID_ARGUMENT, "to must be a non-empty array"
             )
-        requested_targets = tuple(
+        requested_targets = (local_uid,) if local_uid else tuple(
             canonical_user_end(
                 self._resolve_and_validate_input_alias(
                     normalize_agent_recipient(_required_string(target, "to item")),
@@ -343,7 +366,8 @@ class _MessageSendMixin(_SendReceiptsMixin):
             _require_deliverable_send_target(target)
             conversation = conversations[index]
             spans.append((len(deliveries), conversation))
-            user_queued = is_user_target(target) and local_user_target(self, target)
+            push_to_owner = local_uid is None and is_user_target(target) and local_user_target(self, target)
+            user_queued = local_uid is not None or push_to_owner
             if is_user_target(target) and not user_queued:
                 send_to_user_target(
                     self,
@@ -385,7 +409,7 @@ class _MessageSendMixin(_SendReceiptsMixin):
             message_id = str(uuid5(NAMESPACE_URL, f"mobe:send:{agent_key}"))
             replay = self._replay_delivery(message_id, target=target)
             if replay is not None:
-                if user_queued and replay["accepted"]:
+                if push_to_owner and replay["accepted"]:
                     replay.update(push_recorded_user_message(
                         self, caller=caller, target=target, operation_id=operation_id,
                         message_id=message_id, source=source, text=text,
@@ -393,7 +417,9 @@ class _MessageSendMixin(_SendReceiptsMixin):
                     ))
                 deliveries.append(replay)
                 continue
-            if user_queued:
+            if local_uid:
+                capabilities = USER_TARGET_FACTS
+            elif push_to_owner:
                 capabilities = user_target_capabilities(self)
             else:
                 entity = self.agents.get(target)
@@ -461,7 +487,14 @@ class _MessageSendMixin(_SendReceiptsMixin):
                     else {}
                 ),
             )
-            result = self._inbox.submit(message)
+            if local_uid:
+                registration = self._local_delivery.register_actor(local_uid)
+                try:
+                    result = self._inbox.submit(message)
+                finally:
+                    registration.close()
+            else:
+                result = self._inbox.submit(message)
             if result.accepted and not user_queued:
                 self._wake_dormant_agent(target, reason="pending-work")
             # A3 dispatch gate (design-dispatch-always-pac §三②,
@@ -526,7 +559,7 @@ class _MessageSendMixin(_SendReceiptsMixin):
                             source=source, text=text, conversation=conversation,
                             resources=resources,
                         )
-                        if user_queued and result.accepted
+                        if push_to_owner and result.accepted
                         else {}
                     ),
                     # queued=True means neither direct delivery nor a

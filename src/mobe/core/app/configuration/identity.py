@@ -14,6 +14,9 @@ from pathlib import Path
 
 from mobe.identity import (
     IdentityRecordError,
+    normalize_issuer,
+    read_home_binding,
+    read_identity_snapshot,
     node_owner_or_none as node_owner_or_none,
     read_settings_identity as read_settings_identity,
     read_settings_identity_metadata as read_settings_identity_metadata,
@@ -23,9 +26,29 @@ from mobe.identity import (
     write_settings_identity as write_settings_identity,
     write_settings_owner as write_settings_owner,
 )
-from mobe.kernel import uri as _uri
+from mobe.kernel import is_user_id_segment, uri as _uri
 
 _settings_path = settings_path
+
+
+def bound_user_uid(home: Path, owner: str, user_id: str | None, issuer: str) -> str | None:
+    """Return the subject only while the serving account, active login and home binding agree."""
+    if not user_id or not issuer or not is_user_id_segment("u." + user_id):
+        return None
+    try:
+        active = read_identity_snapshot(home)
+        pinned = read_home_binding(home, pinned_only=True)
+        if (
+            pinned is None or active.mode != "casdoor"
+            or (active.owner, active.user_id) != (owner, user_id)
+            or (pinned.owner, pinned.user_id) != (owner, user_id)
+            or normalize_issuer(active.issuer or "") != pinned.issuer
+            or normalize_issuer(issuer) != pinned.issuer
+        ):
+            return None
+    except (IdentityRecordError, OSError, ValueError):
+        return None
+    return "u." + user_id
 
 
 def resolve_user_identity(
