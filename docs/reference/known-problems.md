@@ -1395,8 +1395,8 @@
 ## KP-121 升级后未重新登录就登出的老 home，同一账号再登录被拒
 
 - 现象：L3 之前创建、升级时仍处于登录态的 home 没有 `settings.homeAccount`。新版本只在登录提交时写入 `homeAccount`；`mobe logout` 删除 `owner`、`userId`、`identityIssuer` 而不补写绑定。若升级后第一次操作是登出，之后以同一账号 `mobe login`，提交前的检查看到「未绑定 + 目录里有计入的业务数据（如 `state/agents.sqlite3`）」，以 `IDENTITY_CONFLICT`（`data.reason = "home-binding-missing"`，带 `loginUserId` 与 `issuer`）零写入拒绝。
-- 影响：所有升级前处于登录态的老 home，在新版本上重新登录过一次之前都处于此风险；用户须手工编辑 `settings.json` 才能回到原账号。升级后先在登录态重新登录一次的 home 不受影响（登录态下绑定从现有 `identityIssuer`/`userId`/`owner` 读出，重新登录即写入 `homeAccount`）。
-- 规避：升级后先以同一账号执行一次 `mobe login`，确认 `settings.json` 出现 `homeAccount` 后再登出。已经被拒的：`mobe daemon stop` 并确认停止，核对 `state/identity/user-keys/*/key.json` 的 `casdoorSub` 等于错误 `data.loginUserId` 后，在 `settings.json` 补写 `homeAccount`（`issuer`、`userId` 取自错误 `data`，`owner` 取自 `key.json`），再 `mobe login`。步骤见 `docs/guides/migration-account-binding.md` 第 2 节结论与第 5 节。
+- 影响：仍可升级的存量 home 若在首次重新登录前登出，可能需要离线补写 `settings.homeAccount`。在登录态重新登录会从原 `identityIssuer`、`userId` 和 `owner` 补齐绑定。
+- 规避：升级后先以同一账号执行一次 `mobe login`，确认 `settings.json` 出现 `homeAccount` 后再登出。已经被拒的，按[账号绑定迁移指南第 5 节](../guides/migration-account-binding.md#5-被拒且-reasonhome-binding-missing含登出态老-home-与缺少-userid-的-s4-存量-home)核对归档 issuer 和 subject 后决定是否补写。Casdoor 旧 home 按[专用迁移指南](../guides/migration-casdoor-to-oidc.md)切换到新 home。
 - 决定：接受，不修。协调者 2026-11-23 选定选项 2：不在登出时从现有登录字段自动写入 `homeAccount`，遵守「不写迁移代码、不做自动改写」原则；以迁移说明、CHANGELOG 警告与本条登记代替。
 - 依据：L3 critic 报告 P1-2（隔离 home 探针：登录 → 去掉 `homeAccount` → 放入 `state/agents.sqlite3` → `remove_logout_artifacts` → 同 uid 登录，得 `HOME_ACCOUNT_CONFLICT`、`reason=home-binding-missing`）；`src/mobe/core/domain/cells/kinds/user/onboarding/credentials/flow.py` 未绑定分支；`identity/impl/onboarding/logout.py`。
 - 负责人：登录线（L3）。

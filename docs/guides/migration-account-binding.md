@@ -174,8 +174,8 @@
 
 核对是否为同一账号后再决定：
 
-1. 查看 `<MOBE_HOME>/state/identity/user-keys/*/key.json` 中的 `subject` 与 `owner`，同时比对第 2 节盘点的库内 `owner`（若曾缺少 `userId`，请确保盘点到的唯一 owner 即该账号的既有本地名）。
-2. **若 `subject` 与错误 `data.loginUserId` 相同**（确认为同一账号）：
+1. 从第 1 节的归档读取该 home 登录时的 `settings.identityIssuer`。查看 `<MOBE_HOME>/state/identity/user-keys/*/key.json` 中的 `subject` 与 `owner`，并确认 `owner` 与第 2 节盘点出的唯一库内 owner 一致。
+2. **只有归档的 `identityIssuer` 与错误的 `data.issuer` 完全相同，且 `subject` 与 `data.loginUserId` 完全相同时**，才按同一账号补写绑定：
    - 先确认 `mobe daemon status` 为已停止（`mobe daemon stop`）；
    - 在 `<MOBE_HOME>/settings.json` 中补写 `homeAccount`（保持合法 JSON 与原有字段不变）：
 
@@ -188,7 +188,7 @@
      ```
 
    - 重新执行 `mobe login` 完成登录或补齐 `userId`；若变更前 daemon 已在 serving，登录或补齐后执行 `mobe daemon restart` 让 cell 运行时按新 uid 组合。
-3. **若 `subject` 与错误 `data.loginUserId` 不相等**：说明本地遗留数据属于另一个账号，禁止补写 `homeAccount`，改用新 `MOBE_HOME` 或按第 4 节清理旧数据后重新登录。
+3. 如果 issuer 或 subject 不匹配，或缺少归档记录而无法核对，禁止补写 `homeAccount`。改用新 `MOBE_HOME`，或按第 4 节清理旧数据后重新登录。
 
 ## 6. 同一 uid 改名预期
 
