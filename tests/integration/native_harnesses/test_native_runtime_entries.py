@@ -149,8 +149,8 @@ def test_old_only_desired_state_probe_retains_original_namespace():
 def test_builtin_usage_skill_resolves_packaged_resource():
     from mobe.core.app.plugins import builtin_skill_dirs
 
-    expected = ROOT / "src/mobe/skills/mobe-ops"
-    assert expected in builtin_skill_dirs()
+    expected = ROOT / "src/mobe/skills/mobe-agent"
+    assert builtin_skill_dirs() == (expected,)
     assert all((path / "SKILL.md").is_file() for path in builtin_skill_dirs())
 
 

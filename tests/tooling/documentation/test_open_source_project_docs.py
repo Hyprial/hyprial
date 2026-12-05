@@ -6,6 +6,8 @@ import re
 import tomllib
 from pathlib import Path
 
+from scripts.verify import check_mobe_merge_residuals as rename_gate
+
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -32,6 +34,28 @@ PUBLIC_REPO = "https://github.com/Hyprial/mobe"
 
 def _section(readme: str, heading: str) -> str:
     return readme.split(heading + "\n", 1)[1].split("\n## ", 1)[0]
+
+
+def test_skills_add_keeps_existing_readme_ledger_counts(monkeypatch) -> None:
+    org = rename_gate.OLD_PRODUCT.capitalize()
+    readme = _text("README.md")
+    ledger = rename_gate.load_allowlist(_text(rename_gate.ALLOWLIST_RELATIVE_PATH))
+    spans = ledger["spans"]["README.md"]
+    count = spans[org]["count"]
+    readme_ledger = {"files": {}, "spans": {"README.md": spans}, "released": {}}
+    monkeypatch.setattr(rename_gate, "_tracked_scope", lambda tree: (["README.md"], "fixture"))
+    content = f"npx skills add {org}/mobe --skill mobe\n\n{readme}"
+    monkeypatch.setattr(rename_gate, "_read_bytes", lambda path, tree: content.encode())
+
+    findings, _ = rename_gate.scan(None, readme_ledger)
+    assert findings == []
+
+    content += f"\n{org}\n"
+    findings, _ = rename_gate.scan(None, readme_ledger)
+    assert [(finding.spelling, finding.reason) for finding in findings] == [
+        (org, f"above the allowed count of {count}"),
+        (org, f"spans: the allowlist records {count}, the file holds {count + 1}"),
+    ]
 
 
 def test_readme_has_the_public_project_entrypoint_sections() -> None:

@@ -86,7 +86,7 @@ def test_d1_missing_file_is_the_default_profile(tmp_path: Path) -> None:
     # equal it verbatim, so the default's exact literal is contractual.
     assert resolved.issuer == "https://auth.hyprial.ai"
     assert resolved.org == "mobe"
-    assert resolved.client_id == "2cdd1defc1a0e219fafb"
+    assert resolved.client_id == "mobe"
 
 
 def test_t1_default_profile_object_matches_default_record(tmp_path: Path) -> None:
@@ -101,7 +101,7 @@ def test_t1_default_profile_object_matches_default_record(tmp_path: Path) -> Non
     assert resolved == NetworkProfile(
         org="mobe",
         issuer="https://auth.hyprial.ai",
-        client_id="2cdd1defc1a0e219fafb",
+        client_id="mobe",
     )
     assert resolved == DEFAULT_PROFILE
 
@@ -114,7 +114,7 @@ def test_t1_default_issuer_mutation_would_flip_the_assertion(tmp_path: Path) -> 
     other = NetworkProfile(
         org="mobe",
         issuer="https://auth.mobe.co",  # one character off the default
-        client_id="2cdd1defc1a0e219fafb",
+        client_id="mobe",
     )
     write_profile(other, mobe_home=home)
 

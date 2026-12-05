@@ -62,6 +62,7 @@ def classify_auth_failure(state: IdentityPublicState) -> tuple[str, OperationErr
 def build_bootstrap_status(
     *,
     home: Path,
+    state_dir: Path,
     operations: OperationService,
     context: CallContext,
     verified: "VerifiedIdentity | None",
@@ -95,6 +96,11 @@ def build_bootstrap_status(
         current = None
     if current != trusted:
         result["firstRun"] = FirstRunSnapshot(state="unavailable").as_status()
+    elif verified is not None and current is not None and current[0] == verified.snapshot and context.owner:
+        from mobe.core.app.onboarding.lifecycle.user_cell import login_cell_status
+
+        if (status := login_cell_status(home, state_dir, verified.snapshot)) is not None:
+            result["userCell"] = status
     return result
 
 
@@ -166,6 +172,9 @@ def verify_worker_commit(
     expected_uid = result.user_id if result.user_id is not None else observed.user_id
     if observed != IdentitySnapshot(result.owner, OIDC_IDENTITY_MODE, issuer, expected_uid):
         raise RuntimeError("public identity does not match the verified worker commit")
+    from mobe.core.app.onboarding.lifecycle.user_cell import ensure_login_cell
+
+    ensure_login_cell(admission.home, admission.state_dir, observed)
     return VerifiedIdentity(operation_id, observed, admission)
 
 

@@ -2594,10 +2594,9 @@
     "src/mobe/skills/mobe-ops/SKILL.md": {
       "Hyprial": {
         "categories": [
-          "company_model_service",
           "github_org"
         ],
-        "count": 2
+        "count": 1
       },
       "hyprial": {
         "categories": [

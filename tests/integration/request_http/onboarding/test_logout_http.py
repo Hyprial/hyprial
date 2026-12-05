@@ -109,6 +109,7 @@ class _Harness:
         self.gateway = ServingOnboardingGateway(
             operations=self.service,
             home=self.home,
+            state_dir=tmp_path,
             identity_reader=lambda _home: IdentitySnapshot(
                 owner=OWNER, mode="oidc", issuer=ISSUER
             ),
@@ -217,6 +218,7 @@ def test_a_reconciled_receipt_projects_unknown_and_is_not_replayed(
     gateway = ServingOnboardingGateway(
         operations=service,
         home=harness.home,
+        state_dir=tmp_path,
         identity_reader=lambda _home: IdentitySnapshot(
             owner=OWNER, mode="oidc", issuer=ISSUER
         ),
