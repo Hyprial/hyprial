@@ -23,6 +23,8 @@ from mobe.core.app.plugins import (
     pi_plan,
 )
 
+PACKAGED_SKILLS = Path(__file__).resolve().parents[3] / "src" / "mobe" / "skills"
+
 
 def _write_manifest(home: Path, payload: dict) -> Path:
     path = manifest_path(home)
@@ -163,6 +165,37 @@ def test_legacy_manifest_can_explicitly_load_former_builtins(tmp_path: Path) -> 
     }
     for path in legacy_paths:
         assert (skills / path.name / "SKILL.md").read_bytes() == (path / "SKILL.md").read_bytes()
+
+
+def test_claude_materializes_comm_type_as_a_standalone_skill(tmp_path: Path) -> None:
+    plugin = materialize_claude_skill_plugin(
+        (PACKAGED_SKILLS / "comm-type",), tmp_path / "session-plugin"
+    )
+    skills = plugin / "skills"
+    assert {directory.name for directory in skills.iterdir()} == {"comm-type"}
+    text = (skills / "comm-type" / "SKILL.md").read_text(encoding="utf-8")
+    assert "disable-model-invocation: true" in text
+    for label in ("ask", "decide", "tell", "report", "hand_over", "refuse", "incident"):
+        assert f"| `{label}` |" in text
+    for token in (
+        "type: <ask|decide|tell|report|hand_over|refuse|incident|no_match|ambiguous>",
+        "recipient_action:",
+        "why_not_others:",
+    ):
+        assert token in text
+
+
+def test_claude_materializes_zen_mobe_as_a_standalone_skill(tmp_path: Path) -> None:
+    plugin = materialize_claude_skill_plugin(
+        (PACKAGED_SKILLS / "zen-mobe",), tmp_path / "session-plugin"
+    )
+    skills = plugin / "skills"
+    assert {directory.name for directory in skills.iterdir()} == {"zen-mobe"}
+    text = (skills / "zen-mobe" / "SKILL.md").read_text(encoding="utf-8")
+    assert "## 按接收方动作选择正文骨架" in text
+    assert "comm-type" not in text
+    for label in ("ask", "decide", "tell", "report", "hand_over", "refuse", "incident"):
+        assert f"### {label} " in text
 
 
 def test_full_manifest_produces_per_harness_plans(tmp_path: Path) -> None:
