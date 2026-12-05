@@ -1,6 +1,6 @@
 # 旧安装转向 User Cell 的人工切换
 
-本指南供维护既有安装的操作人逐机演练。UC09 验证可以取出旧安装的原始消息和回执、调整投递目标，并在切换失败时恢复原配置。公开的 `message.send` 和 Routine 收件入口由 UC11 同版切换。在只有 UC09 的版本，做到隔离验收即可；保留隐藏 Agent、旧 home 和原始证据，生产入口继续按当前版本工作。[设计决议 #143](https://github.com/Hyprial/mobe/pull/143#issuecomment-7378962537) · [实施计划 #147](https://github.com/Hyprial/mobe/pull/147)
+本指南供维护既有安装的操作人逐机演练。UC09 验证可以取出旧安装的原始消息和回执、调整投递目标，并在切换失败时恢复原配置。公开的 `message.send` 和 Routine 收件入口由 UC11 同版切换。在只有 UC09 的版本，做到隔离验收即可；保留隐藏 Agent、旧 home 和原始证据，生产入口继续按当前版本工作。设计依据见 #143 的负责人意见（评论 7378962537）和实施台账 #147。
 
 ## 1. 逐机盘点与停写
 
@@ -73,7 +73,10 @@ tar -xpf "$run/before.tar" -C "$run/check"
 暂停两个端点的外发及所有写者。先把**切换后**的工作 home（下例的 `candidate`）和外部状态再做一份冷备，用不同名称保存；两次摘要及其副本均须留存。原快照只恢复到另一个新目录。
 
 ```sh
-: "${candidate:?填写已停写的工作 home}"
+set -euC
+umask 077
+: "${run:?填写第 2 步创建的备份目录}" "${candidate:?填写已停写的工作 home}"
+(cd "$run" && shasum -a 256 -c before.sha256)
 tar -cpf - -C "$candidate" . > "$run/after.tar"
 (cd "$run" && shasum -a 256 after.tar > after.sha256 && shasum -a 256 -c after.sha256 && shasum -a 256 -c before.sha256)
 mkdir -m 700 "$run/rollback"
@@ -84,8 +87,10 @@ tar -xpf "$run/before.tar" -C "$run/rollback"
 
 ## 复演
 
+在源码 checkout 运行，先按仓库的开发说明准备当前版本的原生模块。下面的命令会安装锁定的测试依赖。
+
 ```sh
-uv run --locked pytest -q tests/integration/upgrades/user_cell
+uv run --locked --extra test pytest -q tests/integration/upgrades/user_cell
 ```
 
 该目录包含 UC01 取样、三种旧安装的冷备与回退、损坏归档及已有目录的拒绝用例，以及两个隔离进程通过 loopback Zenoh 完成的设备交接。交接用例模拟 IM 丢失回复，查回两条原收据并验证交接窗口零新增推送、接手后只有新设备推送一次。归档用例单独检验切换后的待定操作可从 after 副本找回。真实 IM、客户 home 和 UC11 公开入口不属于这次实测。
