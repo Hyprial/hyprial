@@ -65,8 +65,34 @@ def test_builtin_skills_are_packaged_with_frontmatter() -> None:
         )
         assert declared, f"{directory} declares an empty name"
         names.add(declared)
-    assert {"mobe-ops", "stc", "asd-ste100"} <= names
-    assert {path.name for path in packaged} >= {"mobe-ops", "stc", "ste100"}
+    assert names == {"mobe-agent"}
+    assert [path.name for path in packaged] == ["mobe-agent"]
+
+
+def test_legacy_manifest_can_explicitly_load_former_builtins(tmp_path: Path) -> None:
+    package_skills = builtin_skill_dirs()[0].parent
+    legacy_paths = tuple(
+        package_skills / name
+        for name in ("mobe-ops", "comm-type", "zen-mobe", "stc", "ste100")
+    )
+    assert all((path / "SKILL.md").is_file() for path in legacy_paths)
+    _write_manifest(
+        tmp_path,
+        {
+            "version": 1,
+            "plugins": [
+                {"name": path.name, "kind": "skill", "path": str(path)}
+                for path in legacy_paths
+            ],
+        },
+    )
+    manifest = load_manifest(tmp_path)
+    for plan in (claude_plan(manifest), pi_plan(manifest)):
+        assert plan.skill_dirs == (*builtin_skill_dirs(), *legacy_paths)
+        assert plan.skipped == ()
+    assert [plugin.name for plugin in codex_plan(manifest).skipped] == [
+        path.name for path in legacy_paths
+    ]
 
 
 def test_full_manifest_produces_per_harness_plans(tmp_path: Path) -> None:
@@ -276,8 +302,12 @@ def test_materialized_claude_skill_plugin_shape(tmp_path: Path) -> None:
     assert produced == target
     meta = json.loads((target / ".claude-plugin" / "plugin.json").read_text())
     assert meta["name"] == "mobe"
-    assert (target / "skills" / "mobe-ops" / "SKILL.md").exists()
-    assert (target / "skills" / "my-skill" / "SKILL.md").read_text().endswith("body\n")
+    skills = target / "skills"
+    assert {directory.name for directory in skills.iterdir()} == {"mobe-agent", "my-skill"}
+    assert (skills / "my-skill" / "SKILL.md").read_text().endswith("body\n")
+    builtin = builtin_skill_dirs()[0]
+    for relative in ("SKILL.md", "references/pac.md", "references/orgfs.md"):
+        assert (skills / "mobe-agent" / relative).read_bytes() == (builtin / relative).read_bytes()
 
     # Re-materializing over the same target (a crashed earlier launch's
     # leftovers) must replace, not fail or merge stale payloads.
@@ -297,7 +327,7 @@ def test_launch_cleanup_removes_the_materialized_skill_plugin(tmp_path: Path) ->
     config_path.write_text("{}", encoding="utf-8")
     target = state_dir / f"{config_path.stem}-skills"
     materialize_claude_skill_plugin(builtin_skill_dirs(), target)
-    assert (target / "skills" / "mobe-ops" / "SKILL.md").exists()
+    assert (target / "skills" / "mobe-agent" / "SKILL.md").exists()
 
     cleanup_launch_resources(config_path)
 
@@ -347,7 +377,7 @@ def test_generated_plugin_is_loadable_by_the_real_claude_binary(tmp_path: Path) 
     )
 
     assert completed.returncode == 0, completed.stderr
-    assert "mobe-ops" in completed.stdout, completed.stdout
+    assert "mobe-agent" in completed.stdout, completed.stdout
 
 
 @pytest.mark.skipif(

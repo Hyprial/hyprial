@@ -1,11 +1,14 @@
 ---
 name: mobe-ops
-description: mobe(mobe)完整能力面索引与运维操作:adapter 生命周期(创建App/add/pin/路由)、daemon 诊断与恢复、PAC workflow 派单、agent/worker 管理、消息排障。凡是要对 mobe 做任何操作、或要回答"mobe 能不能做 X"时使用——先查本索引和 --help,再下结论。
+description: 显式选用的 mobe 运维参考。涵盖 daemon、adapter、组织网络、GUI、PAC 和 agent 管理，也保留消息 CLI 排障命令。
 ---
 
-# mobe-ops:能力面索引与运维
+# mobe-ops 能力面索引与运维
 
-## 第零条纪律(本 skill 存在的原因)
+此路径保留给显式选择 `mobe-ops` 的配置。操作员可在现有 harness 选用公开 `mobe` 技能。
+受管会话的消息结算、PAC 请求和 OrgFS 交接见 [mobe-agent](../mobe-agent/SKILL.md)。
+
+## 查询当前命令
 
 **凭记忆断言"mobe 没有这个能力"之前,必须先枚举命令面**:
 
@@ -340,7 +343,7 @@ stderr 只输出 `moved: mobe <旧参数>  →  mobe <新参数>` 一行。
 - 节点默认独立临时 worker，显式 worker 键共享上下文，owner 全 URI 显式借用已有 actor。
 - 图结束回收所属 worker；借用对象不被接管或停止。完成是显式 flag，不解释回复文本。
 - on_failure 为 terminate（默认整图失败回收）、continue（独立分支继续）或 hold（等待负责人处理）。
-- 相对 timeout 在派图时确定固定截止，等待依赖计入预算；不自动顺延或重试。报告需显式节点。
+- 相对 timeout 从节点首次请求起算，活动、重放和重新请求都不延长截止；显式 deadline 是绝对截止。报告需显式节点。
 - routine format 2 显式选择 mode: scheduled/source。定时模式串行、跳过重叠与错过周期，source 模式按任务 UUID 去重。
 - routine 默认创建并持有常驻协调 agent，也可执行工作；rm 回收自己拥有的 actor，pause 不回收。
 - `mobe routine pause <name>` 停止新派单。已接纳的任务沿用原 request ID 和截止时间，暂停或 daemon 重启后仍可提交结果。正常调度中对同一在途图按 8–60 秒退避复查，暂停期间至多每分钟复查一次。worker 离线或读取失败时保留原图，以 PAC 的终态和原截止为准；`resume` 从下一个调度时段继续，跳过暂停期间错过的时段。
@@ -594,10 +597,8 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
 - `mobe message inbox <actor> [--json]` — 人查看某个本机 actor 的收件箱(待处理消息 +
   系统通知,含正文)。发件箱看 `mobe message outbox list --actor <actor> [--json]`(它发出、仍在
   排队的消息)。**只读**:不取走、不 ack、不清通知,
-  agent 之后照样收到。⛔ 不要拿 MCP 的 harness_read 或 daemon 的 message.pending.list 来"看一眼":
-  后者每次调用都会清掉该 actor 的系统通知。
-- MCP 会话内:harness_whoami/read/reply/ack/send/targets;
-  **回入站消息用 harness_reply(回复+消费一步),新话题才用 mobe message send;新话题不是回复**
+  agent 之后照样收到。MCP 的 `harness_read` 和 daemon 的 `message.pending.list` 会记录投递已读，
+  运维排查使用上面的只读 inbox 命令。会话内处理投递参见 [mobe-agent](../mobe-agent/SKILL.md)。
 - **发消息:summary、回复**(2026-10-15 硬切后;2026-11-21 起发送不再经 link 闸门):
   0. 给飞书里的人发文字或文件:发 `--to user:<owner>`,由你所在 cell 的 `on: "user"` 连接选 chat。
      `route:<adapter>:<route>` 地址已退役,发给它报 `UNSUPPORTED_TARGET`(见
@@ -624,8 +625,8 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
          看某个 agent 的视角加 `--on-behalf-of <agent>`。`message send --conversation` 仍是旧
          `conversationId`,不是 `c.` id。
      - `mobe agent top`:显示进程指标与待投递队列计数 `Q`。
-  3. 收到的消息:上下文里只有发送者、意图、messageId、summary、正文字节数;正文用 `mobe message read`
-     或 `harness_read_body` 取。
+  3. 单条投递只显示摘要时，用 `mobe message read` 或 `harness_read_body` 取正文。批次处理按
+     [受管会话指南](../mobe-agent/SKILL.md) 中的 inline 和 spill 说明。
   4. 回复规则:只有带 reply-to 的消息才是回复(`mobe message reply`、`harness_reply`)。对请求方再 `message send`
      一条新消息不是回复:原请求仍未闭合;`message send` 返回 `openRequestsFrom`
      时 CLI 会在 stderr 提示。载体(pi、codex、claude、headless)不会在轮末替你回复(不承诺自动回复)
@@ -634,12 +635,8 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
      (不可读或不存在);`MESSAGE_REPLY_UNAVAILABLE`(reply 的原请求已闭合或不存在:用 message ack 结算你这侧的行,
      若仍要对话另发新消息);保留名 `dispatch-coordinator`、`_turn-hooks` 不能注册为 agent
      (`INVALID_AGENT_NAME`)。
-  6. MCP:`harness_send(to, summary, message)`,`to` 可为数组;`harness_reply(messageId, summary,
-     message)`;`harness_read` 返回 summary 与 bodyBytes;`harness_read_body(messageId)` 取正文。
-     读一个会话的历史(尤其是群:没被唤醒的成员靠它补看错过的消息):
-     `harness_read(conversationId=<g.… 或 c.…>, mode=tail|older|after, cursor, limit)`,
-     往前翻用上一页的 `nextOlderCursor`,配 `mode=older`;它只读不结算任何消息。
-     只有群的当前成员能读群历史,其他人(含已被移出的)报 `CONVERSATION_NOT_MEMBER`。
+  6. 通过会话历史补看未获唤醒的群消息时，向前翻页用 `mode=older` 和上一页的 `nextOlderCursor`。
+     只有群的当前成员能读群历史，其他人（含已被移出的）报 `CONVERSATION_NOT_MEMBER`。
   7. 群聊（`g.…`）唤醒与 @（mention）规则（2026-11-21 裁定）:
      - 一条群消息**只唤醒 `mentions` 里列出的 agent 成员**，不论作者是人还是 agent；没有 `@` 任何人的消息照常写入群历史但不唤醒任何人。
      - **群内 `reply` 默认 `@` 被回复消息的作者**：经 `mobe message reply` 或 `harness_reply` 在群内回复时，daemon 会默认把被回复消息的作者记入 `mentions`（仅当该作者仍是当前 `agent` 成员且不是自己时；回复人类 owner、回复自己或原发件人已移出群时不加）。可再用 `--mention <成员名或a.id>`（`harness_reply` 为 `mentions`）追加其他成员，或用 `--no-mention`（`harness_reply` 为 `noMention=true`）取消默认的 `@`；两个 agent 互相用 `reply` 回复会持续互相唤醒（无跳数上限），需要停止追问时请传 `--no-mention` / `noMention=true`：
@@ -663,14 +660,10 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
   报 `reason: caller-not-authenticated` 说明这次调用没带会话凭证(不是由 `mobe claude`
   或 daemon 启动的会话),与路径无关:任何文件都不能附带。
   ⚠️ MCP 的 harness_send / harness_reply 只能发文字,**不能**据此认为飞书只能收文字;要发文件就用上面的 CLI。
-- **orgfs 导入/导出本地文件**(`orgfs_import`/`orgfs_export`、`mobe org fs import/export`)守同一条
-  **路径规则**:源文件和导出目标都必须是 workspace 或会话工作目录下的**绝对路径**,
-  mobe home 与 daemon 状态目录一律拒绝(`ATTACHMENT_PATH_REFUSED`)。导出不会覆盖已存在的文件,
-  要覆盖显式传 `overwrite=true`(CLI `--overwrite`),否则报 `reason: exists`。
-- **注入只含 summary;每条收到的消息都带 `from` 与 `to`**(harness_read 行、headless worker
-  注入首行 `[Harness Network message from <from> to <to> …]`、pi 附着注入都一样;首行格式不变,
-  正文用 `mobe message read` 取)。经 adapter 来的消息(任何种类的 adapter 都一样)`from`
-  是 adapter 地址(如 `adapter:lark:<名>`,回复走它),说话的平台账号在 `origin.sender`:
+- OrgFS 本地文件导入和导出见 [OrgFS 交接](../mobe-agent/references/orgfs.md)。导出遇到已有文件会返回
+  `reason: exists`。
+- 每条收到的消息都带 `from` 与 `to`。经 adapter 来的消息的 `from` 是 adapter 地址
+  （如 `adapter:lark:<名>`，回复走它），说话的平台账号在 `origin.sender`：
   `platformId`(平台账号 id)、`displayName`(adapter 自己观测到的显示名,可能为空);
   `origin.chatKind` 是 `dm` 或 `group`,另有 `platformMessageId`、`platformCreatedAt`。
   提示行写作 `<显示名或账号 id> (via <adapter 地址>, account <账号 id>)`。
@@ -682,10 +675,10 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
   `user list --json` 输出 `{"rows": [...]}`,每行是一个人(`userKey`、`kind`、`owner`、名字)。
   mobe 不记录谁拥有哪个 IM 账号:没有 `user bind|unbind|whois|bindings`,
   人员登记也不影响入站消息的说话人呈现。
-- 会话的 mobe MCP/技能面由 `mobe agent start` 启动时从 MOBE_HOME 统一注入,
-  不依赖启动目录的本地注册;额外 MCP server / skill / 扩展在
-  `$MOBE_HOME/plugins/plugins.json` 声明,按 harness 能力注入
-  (claude: --mcp-config/--plugin-dir;codex: -c mcp_servers.*;pi: --skill/-e)。
+- 受管会话按 harness 能力装配 mobe MCP 和技能。现有 Claude 和 Pi 技能计划默认装配
+  `mobe-agent`。额外 MCP server、skill 和扩展仍由 `$MOBE_HOME/plugins/plugins.json` 声明，
+  按 harness 能力注入（Claude `--mcp-config` / `--plugin-dir`，Codex `-c mcp_servers.*`，
+  Pi `--skill` / `-e`）。
 
 ## 深挖入口
 
