@@ -1,0 +1,37 @@
+name: magpie-accounts
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/magpie-accounts.yml'
+      - 'src/mobe/core/edge/adapters/provider/magpie/**'
+      - 'src/mobe/core/edge/api/request_catalog/provider_accounts/**'
+      - 'scripts/verify/check_magpie_create_only.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: '0.11.7'
+      - name: Install the locked environment
+        run: uv sync --locked --python 3.12 --extra test
+      - name: Test against the pinned CLI in a disposable home
+        env:
+          MAGPIE_RELEASE: '0.1.5692'
+          MAGPIE_SHA256: e3c7e2bb8a6e00c546d6d0bee533b3ddf5a85db0f1ba4c848a52484f086562b7
+        run: |
+          set -euo pipefail
+          dest=$(mktemp -d "${RUNNER_TEMP}/magpie-release.XXXXXXXX")
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://github.com/yetone/magpie-releases/releases/download/v${MAGPIE_RELEASE}/magpie-cli-linux-amd64" -o "$dest/magpie"
+          printf '%s  %s\n' "$MAGPIE_SHA256" "$dest/magpie" | sha256sum --check
+          chmod 700 "$dest/magpie"
+          uv run --locked --no-sync python -I scripts/verify/check_magpie_create_only.py "$dest/magpie"
