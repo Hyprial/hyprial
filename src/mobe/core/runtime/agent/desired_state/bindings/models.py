@@ -141,8 +141,36 @@ class Configuration:
         return result
 
 
+@dataclass(frozen=True, slots=True)
+class LogicalConfiguration:
+    model: str
+    harness: str
+    mode: str
+    intent_digest: str
+
+    @classmethod
+    def from_json(cls, value: object) -> Self:
+        raw = record(value, ("schemaVersion", "model", "harness", "mode", "intentDigest"))
+        if type(raw["schemaVersion"]) is not int or raw["schemaVersion"] != 2:
+            invalid()
+        model, harness, mode = (text(raw[key]) for key in ("model", "harness", "mode"))
+        if not model.isprintable() or harness not in DECLARED_HARNESSES or mode not in ("interactive", "headless"):
+            invalid()
+        return cls(model, harness, mode, digest(raw["intentDigest"]))
+
+    def to_json(self):
+        return {"schemaVersion": 2, "model": self.model, "harness": self.harness,
+                "mode": self.mode, "intentDigest": self.intent_digest}
+
+
+def stored_configuration(value) -> Configuration | LogicalConfiguration:
+    if isinstance(value, dict) and "schemaVersion" in value:
+        return LogicalConfiguration.from_json(value)
+    return Configuration.from_json(value)
+
+
 def request_digest(
-    agent_id: str, member_id: str, expected_revision: int, config: Configuration,
+    agent_id: str, member_id: str, expected_revision: int, config: Configuration | LogicalConfiguration,
     coordination=None,
 ) -> str:
     return sha256(
@@ -165,7 +193,7 @@ class Binding:
     member_id: str
     binding_ref: str
     binding_revision: int
-    configuration: Configuration
+    configuration: Configuration | LogicalConfiguration
     operation_id: str
 
     def to_json(self) -> dict[str, object]:
@@ -200,7 +228,7 @@ class Binding:
             text(raw["memberId"]),
             text(raw["bindingRef"]),
             integer(raw["bindingRevision"], 1),
-            Configuration.from_json(raw["configuration"]),
+            stored_configuration(raw["configuration"]),
             text(raw["operationId"]),
         )
 
@@ -256,7 +284,7 @@ class Operation:
     request_digest: str
     expected_revision: int
     binding_ref: str
-    candidate: Configuration
+    candidate: Configuration | LogicalConfiguration
     phase: str = "prepared"
     result_revision: int | None = None
     coordination: Coordination | None = None
@@ -301,7 +329,7 @@ class Operation:
             digest(raw["requestDigest"]),
             integer(raw["expectedRevision"]),
             text(raw["bindingRef"]),
-            Configuration.from_json(raw["candidate"]),
+            stored_configuration(raw["candidate"]),
             text(raw["phase"]),
             raw["resultRevision"],
             Coordination.from_json(raw["coordination"]) if "coordination" in raw else None,
