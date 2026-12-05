@@ -22,6 +22,8 @@ from mobe.kernel import (
     ipc_errors,
 )
 
+from .wire import ORG_ACTOR_TIMEOUT_ERROR
+
 JsonObject = dict[str, Any]
 
 _ORG = {"type": "string", "minLength": 1}
@@ -317,6 +319,7 @@ def _error(code: str, data: Mapping[str, Any] | None = None, description: str = 
 
 _INVITE_ERRORS = (
     _error(ipc_errors.INVALID_ARGUMENT, description="no data"),
+    ORG_ACTOR_TIMEOUT_ERROR,
     _error("INVITE_MALFORMED", description="not an accepted invite form"),
     _error("INVITE_VERSION_UNSUPPORTED", description="the link carries a v1 invitation"),
     _error("INVITE_DIGEST_MISMATCH", description="the embedded workflow digest does not match"),
@@ -347,6 +350,7 @@ _INVITE_ERRORS = (
 
 _REMOVAL_ERRORS = (
     _error(ipc_errors.INVALID_ARGUMENT, description="no data"),
+    ORG_ACTOR_TIMEOUT_ERROR,
     _error("ORG_ACTION_NOT_AUTHORIZED", description="the owner policy denies this removal"),
     _error("ambiguous-space", _AMBIGUOUS_SPACE_DATA, "more than one space carries the org name"),
     _error("unknown-space", _UNKNOWN_SPACE_DATA, "the org space disappeared"),
@@ -488,6 +492,7 @@ ORG_DELETE_SPEC = MethodSpec(
     result_schema=_DELETE_RESULT,
     errors=(
         _error(ipc_errors.INVALID_ARGUMENT, description="no data"),
+        ORG_ACTOR_TIMEOUT_ERROR,
         _error("ORG_ACTION_NOT_AUTHORIZED", description="only the owner may delete"),
         _error(ipc_errors.ORG_ALREADY_DELETED, description="the org is already deleted on this home"),
         _error("REMOVAL_CONFIRMATION_STALE", description="the preview changed; confirm again"),

@@ -44,6 +44,7 @@ from mobe.core.domain.cells.kinds.org.cell_actor.sync import (
     retire_owner_org_cell,
     upsert_owner_org_member,
 )
+from mobe.core.domain.cells.kinds.org.network.binding import is_unknown_org_space
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from mobe.kernel import (
     ActorSpec,
@@ -113,6 +114,7 @@ class OrgCellActor:
         self._guard = threading.RLock()
         self._fallback_lock = threading.RLock()
         self._running_thread_id: int | None = None
+        self._active_calls = 0
         self._closed = False
         self._retired = False
         self._cell: Any = None
@@ -134,6 +136,7 @@ class OrgCellActor:
         spec = ActorSpec(
             name=f"{ORG_CELL_ACTOR_GROUP}-{self._org}",
             handler_factory=lambda: self._receive,
+            undelivered_sink=self._settle_undelivered,
             mailbox_capacity=128,
             supervision_profile=STATE_AUTHORITY,
             group=ORG_CELL_ACTOR_GROUP,
@@ -153,28 +156,39 @@ class OrgCellActor:
             self._running_thread_id = None
             message.done.set()
 
+    @staticmethod
+    def _settle_undelivered(message: object, reason: str) -> None:
+        if isinstance(message, _RunCommand):
+            message.error = OrgNetworkError(
+                "unavailable", f"org cell actor could not deliver command: {reason}",
+            )
+            message.done.set()
+
     def _dispatch(self, fn: Callable[[], Any]) -> Any:
         with self._guard:
             if self._closed:
-                raise OrgNetworkError(
-                    "ORG_ACTOR_CLOSED",
-                    f"org cell actor for {self._org!r} is closed",
-                    {"org": self._org},
-                )
+                raise self._closed_error()
             if self._running_thread_id == threading.get_ident():
                 return fn()
             cell = self._cell
-        if cell is None:
-            with self._fallback_lock:
-                return fn()
+            self._active_calls += 1
+        try:
+            if cell is None:
+                with self._fallback_lock:
+                    return fn()
+            return self._run_command(cell, fn)
+        finally:
+            with self._guard:
+                self._active_calls -= 1
+
+    def _closed_error(self) -> OrgNetworkError:
+        return OrgNetworkError("unavailable", f"org cell actor for {self._org!r} is closed")
+
+    def _run_command(self, cell: Any, fn: Callable[[], Any]) -> Any:
         cmd = _RunCommand(fn=fn)
         admission = cell.tell(cmd)
         if admission is AdmissionResult.CLOSED:
-            raise OrgNetworkError(
-                "ORG_ACTOR_CLOSED",
-                f"org cell actor for {self._org!r} is closed",
-                {"org": self._org},
-            )
+            raise self._closed_error()
         if admission is AdmissionResult.OVERLOADED:
             raise OrgNetworkError(
                 "ORG_ACTOR_BUSY",
@@ -183,7 +197,7 @@ class OrgCellActor:
             )
         if not cmd.done.wait(timeout=self._call_timeout_s):
             raise OrgNetworkError(
-                "ORG_ACTOR_TIMEOUT",
+                ipc_errors.ORG_ACTOR_TIMEOUT,
                 f"org cell actor for {self._org!r} did not respond in time",
                 {"org": self._org, "timeoutSeconds": self._call_timeout_s},
             )
@@ -461,13 +475,28 @@ class OrgCellActor:
 
         return self._dispatch(_op)
 
-    def org_network(self) -> dict[str, Any]:
+    def org_network(self, *, claim_missing: Callable[[], bool] | None = None) -> dict[str, Any]:
+        caller = threading.get_ident()
+
         def _op() -> dict[str, Any]:
-            result = self._service_factory().network(self._org)
+            try:
+                result = self._service_factory().network(self._org)
+            except Exception as error:
+                if claim_missing is not None and caller != threading.get_ident() and is_unknown_org_space(error, self._org):
+                    self._fence_missing_network(claim_missing)
+                raise
             self._refresh_snapshot()
             return result
 
         return self._dispatch(_op)
+
+    def _fence_missing_network(self, claim: Callable[[], bool]) -> None:
+        """Fence the last borrow while its rejected network command still owns the executor."""
+        with self._guard:
+            if self._closed or self._active_calls != 1 or self._cell is None:
+                return
+            if self._running_thread_id == threading.get_ident() and not self._cell.snapshot().queued and claim():
+                self._closed = True
 
     def org_publish_self(self) -> bool:
         def _op() -> bool:
@@ -619,16 +648,29 @@ class OrgCellActor:
 
         return self._dispatch(_op)
 
+    def begin_idle_retirement(self) -> bool:
+        """Close admission for maintenance only while no command owns this actor."""
+        with self._guard:
+            if self._active_calls:
+                return False
+            if self._cell is not None:
+                snapshot = self._cell.snapshot()
+                if snapshot.queued or snapshot.in_flight:
+                    return False
+            self._closed = True
+            return True
+
     def close(self) -> bool:
         with self._guard:
-            if self._closed:
-                return True
             self._closed = True
             cell = self._cell
-            self._cell = None
         if cell is None:
             return True
-        return bool(cell.stop(timeout=self._stop_timeout_s))
+        if not cell.drain(timeout=self._stop_timeout_s).complete:
+            return False
+        with self._guard:
+            self._cell = None
+        return True
 
 
 __all__ = [

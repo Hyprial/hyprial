@@ -31,6 +31,7 @@ from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daem
 from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
 from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.support.runtime.environment import UNIT_USER_ID
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine
 
 OWNER = "op"
 NODE = "node-1"
@@ -230,7 +231,8 @@ def enable_routines(app: DaemonApplication, state_dir: Path) -> None:
             return 0
 
     service = RoutineService(
-        pac=Pac(), alarm=object(), state_dir=state_dir
+        pac=Pac(), alarm=object(), state_dir=state_dir,
+        load_authored=load_authored_routine,
     )
     app._routine_service = RoutineServiceAdapter(service)
 
@@ -249,6 +251,7 @@ def enable_routine_coordinator(app: DaemonApplication, state_dir: Path) -> None:
             if app._pac_graph_authority is not None
             else None
         ),
+        load_authored=load_authored_routine,
     )
     app._routine_coordinator = RoutineCoordinatorAdapter(coordinator)
 
@@ -352,6 +355,7 @@ def legacy_home_template(agent: Any) -> tuple[str, str]:
     name = f"agent-home-setup-{digest}"
     text = render_template(
         "agent-home-setup", owner=agent.uri, escalate_to=f"user:{agent.owner}", name=name,
+        tier_launches=TIER_LAUNCHES,
     )
     return name, text
 

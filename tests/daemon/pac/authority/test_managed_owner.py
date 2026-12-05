@@ -15,6 +15,7 @@ from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
 from mobe.core.app.daemon_wiring import daemon_dependencies
+from tests.support.pac import load_authored_workflow
 
 
 class Sender:
@@ -85,7 +86,7 @@ def world(tmp_path, monkeypatch, request):
                  if request.param == "authority" else None)
     service = GraphWorkflowService(state_dir=state, owner=app.owner, machine=app.node_id,
                                    sender=Sender(), start_thread=authority is not None,
-                                   graph_authority=authority, agent_reader=app.agents.current)
+                                   graph_authority=authority, agent_reader=app.agents.current, load_authored=load_authored_workflow)
     app._workflow_service = service
     app._pac_graph_authority = authority
     store = PacGraphStore(service.database)

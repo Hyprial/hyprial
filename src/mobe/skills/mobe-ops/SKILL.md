@@ -343,6 +343,7 @@ stderr 只输出 `moved: mobe <旧参数>  →  mobe <新参数>` 一行。
 - 相对 timeout 在派图时确定固定截止，等待依赖计入预算；不自动顺延或重试。报告需显式节点。
 - routine format 2 显式选择 mode: scheduled/source。定时模式串行、跳过重叠与错过周期，source 模式按任务 UUID 去重。
 - routine 默认创建并持有常驻协调 agent，也可执行工作；rm 回收自己拥有的 actor，pause 不回收。
+- `mobe routine pause <name>` 停止新派单。已接纳的任务沿用原 request ID 和截止时间，暂停或 daemon 重启后仍可提交结果。正常调度中对同一在途图按 8–60 秒退避复查，暂停期间至多每分钟复查一次。worker 离线或读取失败时保留原图，以 PAC 的终态和原截止为准；`resume` 从下一个调度时段继续，跳过暂停期间错过的时段。
 - routine 的 `launch` 决定其常驻协调 agent 的运行时；省略时 schema 默认 `{tier: fast}`，会解析成 fast 档第一候选 **codex/gpt-5.6-luna**，而不是所属 agent 的 harness/model。注册自驱 routine 时必须显式写与所属 agent 一致的 `launch`（字段与 CLI 的 `--provider/--model` 同名同义；如 `launch: {harness: claude, provider: deepseek, model: deepseek-flash}`，`tier` 与显式 harness/provider/model 二选一）。`routine add --template` 没有 launch 参数，需用带 `launch` 的 routine YAML 执行 `routine add <file>`，或注册后用 `routine set <name> <file>` 替换。
 - `mobe workflow list [--all]` / `mobe routine list [--all]`：不加 --json 时输出人读的表格。agent 默认只看到自己派的（或自己拥有的），加 --all 看本节点全部，不需要额外授权；主人在终端里直接运行，默认就能看到全部。--json 每行带 `lastProgressAtMs`（该图最新一条 journal 事件的时间；显式心跳命令 `workflow progress` 尚未提供，计划中，见 #1210）、`currentNode {nodeId,state}`（按依赖顺序第一个未完成的节点）（workflow），以及 `lastDispatchAtMs`、`lastOutcome`（routine）。判断是不是卡住，看这两个字段，别只看 state=running。
 - `mobe workflow gc --dry-run [REPO ...] [--all]`：只读检查本机 Git worktree；目录或其 gitdir 链接已丢失、有未提交文件或有未推送提交都算 leftover。它只为已合并且干净、且 24 小时内没有活动的树建议 remove(刚从 origin/dev 新建、还在被 worker 用的树看起来和已完成的一样，所以按该树自己的 index/HEAD 修改时间排除)，建议前会提示先确认没人在用；只为 git 标记为 prunable 的树建议 prune；默认同时按 origin/HEAD、origin/dev、origin/main 判断是否已合并，不会执行这些命令。
@@ -427,7 +428,7 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
   — 经 daemon 网络把本机 agent 连同 home 与会话迁到另一个节点：本机停止并导出，目标恢复同一会话，
   成功后本机的 agent 与 home 被移除。`--to` 是目标的 node id（对方 daemon 的 `MOBE_NODE_ID`，未设置时为对方 home 里 `node-id` 文件的值），
   不是 SSH 主机名，也没有 host 解析。只允许在同一用户 owner 的主机之间迁移。只迁已有 agent home、headless、harness 为 claude/codex/pi、无 pinned adapter、
-  cwd 未设置或为 `<home>/workspace` 的 agent；没有 home 的先 `agent ensure-home`。以该 agent 为执行主体的 routine（含已停用的）随 agent 迁移：本机先暂停原本启用的 routine 并等在途任务
+  cwd 未设置或为 `<home>/workspace` 的 agent；缺少 home 时，源端预检和 readiness 会给出 `mobe agent start <harness> --name <agent> --headless`。用该命令按原身份准备 home，再重试检查。以该 agent 为执行主体的 routine（含已停用的）随 agent 迁移：本机先暂停原本启用的 routine 并等在途任务
   结束（上限 120 s，超时为 `TELEPORT_IN_FLIGHT_TIMEOUT`，agent 与 routine 原样恢复），目标先以暂停状态创建（YAML 里指向源 agent 的 URI 改写为目标 agent），
   commit 后只恢复原本启用的；成功后本机的 routine 与 agent 一并删除。先用 `--dry-run` 看预检与目标检查结果（不改动任何一侧）；正式执行须 `--yes`，
   交互终端可改为确认提示，`--json` 或非终端无 `--yes` 返回 `CONFIRMATION_REQUIRED`。这是唯一的迁移命令；旧的 SSH 迁移链路已移除。

@@ -522,11 +522,11 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
             return None
         return self.agents.local_actor(actor)
 
-    def _prepare_managed_agent_home(self, agent: Agent | None) -> None:
+    def _prepare_managed_agent_home(self, agent: Agent | None):
         if agent is None or agent_custody(agent) == CUSTODY_EXTERNAL:
             return
         try:
-            self._agent_registry.ensure_home(agent.actor, expected_entity_token=agent.entity_token)
+            return self._agent_registry.ensure_home(agent.actor, expected_entity_token=agent.entity_token)
         except AgentHomeError as error:
             raise DaemonRequestError(AgentError.code, str(error)) from error
         except AgentError as error:

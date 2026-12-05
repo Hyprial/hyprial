@@ -25,8 +25,8 @@ from mobe.kernel import (
     canonical_user_uri,
     local_ipc_stream_server_base,
     parse_orgfs_uri)
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.config import WebServiceConfig, _prepare_unix_socket, _validate_config
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity import (
+from mobe.core.edge.services.orgfs_web.webserver.config import WebServiceConfig, _prepare_unix_socket, _validate_config
+from mobe.core.edge.services.orgfs_web.webserver.identity import (
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,
     ConnInfo,
@@ -40,7 +40,7 @@ from mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity import
     identity_from_nodekey,
     read_proxy_v2_header,
 )
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.ipc import (
+from mobe.core.edge.services.orgfs_web.webserver.ipc import (
     DirectoryNodeKeyResolver,
     OrgfsIpcError,
     _CONTENT_PENDING,

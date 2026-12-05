@@ -13,7 +13,7 @@ from typing import Any
 
 from tests.kernel.ipc.local_ipc.memory_backend import MemoryPipeBackend
 
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.ipc import (
+from mobe.core.edge.services.orgfs_web.webserver.ipc import (
     DirectoryNodeKeyResolver,
     daemon_request,
 )

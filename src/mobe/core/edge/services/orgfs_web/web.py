@@ -36,6 +36,8 @@ from mobe.kernel import (
     orgfs_web_url,
     parse_orgfs_uri)
 
+__all__ = ["with_human_web_urls"]
+
 #: The ``settings.json`` section/field spelling the design's
 #: ``orgfs.web_host`` config key.
 ORGFS_WEB_SETTINGS_KEY = "orgfs"

@@ -285,10 +285,16 @@ the public flag. See `docs/reference/harness-model-providers.md` for persistence
 and resume semantics; no workflow `launch.effort` field is introduced.
 
 Declare launch: {tier: fast|strong|super} or an explicit harness/provider/model
-selection. The provider field is a model vendor. Selection is static: no
-availability probe, profile mark or silent fallback changes it. Plan shows the
-selected launch. Give concurrent writers separate worktrees and explicit cwd
-values; process isolation does not isolate a shared filesystem.
+selection. The provider field is a model vendor. The authoring CLI or daemon
+uses the first declared candidate in the exact `launch.tier`. Selection is
+static: no availability probe, profile mark or silent fallback changes it.
+Plan shows the selected launch. A PAC node's `requires.tier` sets a minimum
+tier for candidate selection. When you specify harness/provider/model directly,
+supply a combination supported by the launch runtime. Ordinary workflow and routine
+plans preserve these values, and the runtime validates them at startup.
+Expansion preview and completion check explicit selections before applying
+the trusted tier ceiling. Give concurrent writers separate worktrees and
+explicit cwd values because process isolation does not isolate a shared filesystem.
 
 Pick the tier per node by its role (the owner's model principle):
 execution nodes (implement, test, fix) on `fast` (kimi / glm / deepseek);

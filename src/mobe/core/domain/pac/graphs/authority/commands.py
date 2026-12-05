@@ -132,18 +132,16 @@ class WorkflowTick:
 @dataclass(frozen=True, slots=True)
 class ProbeWorkflow:
     correlation_id: str
-    yaml_text: str
     sender: str
     operation_key: str
     routine_name: str | None
     task_key: str | None
-    spec: WorkflowSpec | None = None
+    spec: WorkflowSpec
 
 
 @dataclass(frozen=True, slots=True)
 class StartWorkflow:
     correlation_id: str
-    yaml_text: str
     sender: str
     operation_key: str
     routine_name: str | None
@@ -151,7 +149,7 @@ class StartWorkflow:
     machine: str
     local_owner: str
     at: int
-    spec: WorkflowSpec | None = None
+    spec: WorkflowSpec
 
 
 @dataclass(frozen=True, slots=True)
