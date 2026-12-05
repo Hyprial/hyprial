@@ -64,6 +64,11 @@ def _application(tmp_path: Path, *configured: str) -> DaemonApplication:
             home / "secrets" / f"{name}.json",
             {"appSecret": f"secret-{name}"},
         )
+    return open_adapter_application(tmp_path, home, state)
+
+
+def open_adapter_application(tmp_path: Path, home: Path, state: Path) -> DaemonApplication:
+    """Open existing configuration with an isolated platform worker."""
     script = tmp_path / "fake_worker.py"
     script.write_text(textwrap.dedent(_FAKE_WORKER), encoding="utf-8")
     app = DaemonApplication(

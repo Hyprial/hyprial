@@ -15,3 +15,5 @@ UC09 人工演练需要分别核对已投递、本机或远端无法确认推送
 复演命令为 `uv run pytest -q tests/integration/upgrades/user_cell`。测试通过现行 daemon 的发送、队列和历史记录路径取样，推送端使用仓内的隔离 gateway。账号、设备和授权用合成的既有记录初始化，另外写入一条已撤销授权来核对有效集合。真实用户 home、真实远端设备和真实 IM 网络留待后续对应切片验收。
 
 改名后的新投递使用 `mobe:send:` 派生消息 ID。同一个合成操作在原样本中的消息 ID 是 `9f11a202-be4b-5d84-bdd8-b0a4b3adbb87`，新盘点中为 `8051c145-b351-52ed-9955-1aae3457504f`。UC09 对照已落盘历史时按原回执中的 ID 查询。
+
+UC09 的逐机盘点表、冷备命令、三类样本签收和回退条件见[旧安装转向 User Cell 的人工切换](../../guides/user-cell-manual-cutover.md)。
