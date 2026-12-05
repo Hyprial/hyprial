@@ -7,7 +7,7 @@
 
 ### mesh of beings — the organization layer for Agents and humans
 
-Built with ❤️ by [Hyprial](https://www.hyprial.com/)
+Built with ❤️ by [the mobe team](https://www.hyprial.com/)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](LICENSE)
@@ -17,11 +17,13 @@ Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 **English** · [简体中文](docs/i18n/README.zh-CN.md)
 
 [Website](https://www.hyprial.com/) ·
-[Quickstart](https://www.hyprial.com/quickstart/) ·
+[Quickstart][web-quickstart] ·
 [Documentation](docs/README.md) ·
 [Changelog](CHANGELOG.md)
 
 </div>
+
+[web-quickstart]: https://www.hyprial.com/quickstart/
 
 ## ✨ What is mobe?
 
@@ -221,7 +223,7 @@ lists the commands and the steps that still need a person; the
 [Lark App onboarding guide](docs/guides/lark-app-onboarding.md) covers App creation and
 permissions.
 
-The [full quickstart](https://www.hyprial.com/quickstart/) also covers the Pi + DeepSeek route,
+The [full quickstart][web-quickstart] also covers the Pi + DeepSeek route,
 connecting Lark, and sending your first message. To join an existing network, follow the
 [onboarding checklist](docs/guides/onboarding-checklist.md).
 

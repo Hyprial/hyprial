@@ -10,7 +10,9 @@ SKILL = ROOT / "skills/mobe"
 def test_readme_selects_the_public_skill_from_the_public_repository():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "](skills/mobe/SKILL.md)" in readme
-    assert "npx skills add Hyprial/mobe --skill mobe" in readme
+    source = re.search(r"^git clone https://github\.com/([^/]+/mobe)\.git$", readme, re.M)
+    assert source
+    assert f"npx skills add {source[1]} --skill mobe" in readme
 
 
 def test_public_skill_has_a_distinct_name_and_a_portable_reference_tree():

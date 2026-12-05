@@ -7,25 +7,31 @@
 
 If `mobe version` succeeds, use that install. If mobe is not on `PATH` but `uv tool list` shows mobe, reopen the terminal or ask the user before using `uv tool update-shell` to configure their shell. Do not reinstall over a working copy to fix a PATH problem. If an older product or a placeholder package is present, do not treat it as a working mobe CLI or migrate its state without direction.
 
+## Find the official source
+
+Use the public GitHub repository the user selected when they added this skill. For a project install with `npx skills`, look in the project-root `skills-lock.json` at `skills.mobe.source`; a GitHub source is an `OWNER/mobe` repository name. Confirm it's the official repository from the user's original install command or selector output; a lock file alone is not proof of origin. If the skill was copied without that provenance, ask for the official repository URL rather than guessing from a registry or search result. Open the repository's README **Installation** section in the browser. No source checkout is needed.
+
 ## Install only from a published mobe release
 
-Use the [official installation instructions](https://github.com/Hyprial/mobe#-installation). The installer and its wheel are published separately from this skill. Before running the installer, check that the script and the release track's `SHA256SUMS` are for `mobe`, not an older product name. Use the stable track unless the user explicitly chooses another published mobe track. If the public script still installs the old CLI or there is no mobe wheel for this host in the manifest, report installation as blocked. Do not substitute the PyPI placeholder, run a legacy installer, or assume a Git tag has been updated.
+The README's installation section gives the official platform installer URLs and links to the stable `SHA256SUMS`. The installer and its wheel are published separately from this skill. Use the stable track unless the user explicitly chooses another published mobe track. Before running anything, check that there is a `mobe` wheel for your platform in the manifest, not a wheel for an older CLI. If there is no matching mobe wheel or the public script still installs the previous CLI, report installation as blocked. Do not substitute a placeholder package or legacy installer, or assume a Git tag has been updated.
 
-macOS and Linux, after checking the [stable manifest](https://dl.hyprial.com/wheel/stable/SHA256SUMS):
+In a new temporary directory, download the exact platform script linked by the README instead of piping it directly to a shell. Set `installer_url` (POSIX) or `$InstallerUrl` (PowerShell) to the corresponding URL from that section first.
+
+macOS and Linux:
 
 ```sh
-curl -fsSLo mobe-install.sh https://dl.hyprial.com/install.sh
+curl -fsSLo mobe-install.sh "$installer_url"
 ```
 
-Save it in a new temporary directory. Inspect the script, then run `sh ./mobe-install.sh` only if it is the mobe installer and the user approved installation.
+Inspect it, then run `sh ./mobe-install.sh` only if it is the mobe installer and the user approved installation.
 
-Windows x64, in PowerShell, after checking the same manifest:
+Windows x64, in PowerShell:
 
 ```powershell
-Invoke-WebRequest -Uri 'https://dl.hyprial.com/install.ps1' -OutFile 'mobe-install.ps1' -ErrorAction Stop
+Invoke-WebRequest -Uri $InstallerUrl -OutFile 'mobe-install.ps1' -ErrorAction Stop
 ```
 
-Save it in a new temporary directory. Inspect it, then run `& .\mobe-install.ps1` with the user's approval. Do not change execution policy to bypass a refusal. Download to a new file and do not run a stale file after a download error.
+Inspect it, then run `& .\mobe-install.ps1` with the user's approval. Do not change execution policy to bypass a refusal. On either platform, do not proceed after a download error.
 
 The mobe installer verifies the wheel digest and uses uv to install it. Check the installer exit code and confirm with `mobe version` in a new terminal. Installation does not initialize the home or sign the user in.
 

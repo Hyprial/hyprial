@@ -22,4 +22,4 @@ Use a signed-in, serving mobe home and an existing agent that can respond. Confi
    Re-read and reconcile if the revision changed. Verify the association, not just that a cell write returned successfully.
 5. Have the user send another approved test message from Lark. Verify that the intended agent received it and that the reply appeared in the same Lark chat. An authorized test message, not a successful App registration, scope check, or mock, is the evidence for a round trip. If Lark approval, instructions for the installed version, or a real test chat is missing, report the blocked step.
 
-For platform-side App creation and troubleshooting, see the [Lark App onboarding guide](https://github.com/Hyprial/mobe/blob/dev/docs/guides/lark-app-onboarding.md).
+For platform-side App creation and troubleshooting, open `docs/guides/lark-app-onboarding.md` in the public mobe repository identified in [Setup and diagnostics](setup.md#find-the-official-source).
