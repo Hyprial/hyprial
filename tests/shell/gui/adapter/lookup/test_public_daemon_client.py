@@ -3,7 +3,7 @@
 import pytest
 
 from mobe.kernel import DaemonRequestError
-from mobe.shell import daemon_request, daemon_request_once
+from mobe.gui.adapter.operations.client import daemon_request, daemon_request_once
 
 
 def test_public_ports_select_restore_aware_or_single_attempt_client(monkeypatch):
