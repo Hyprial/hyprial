@@ -518,9 +518,11 @@ def _run_interactive_start(
     # process by the Popen fake above.
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: None)
 
-    result = CliRunner().invoke(
-        _cli_root_app,
-        ["agent", "start", "claude", "--name", name, "--cwd", str(tmp_path), "--json"],
+    from mobe.cli.commands.common.services import get_services
+
+    result = get_services()._start_interactive_claude(
+        name=name, nickname=None, cwd=tmp_path, resume=None, runtime_args=(),
+        model_provider=None, model=None, json_output=True,
     )
     return result, observed
 
@@ -530,9 +532,7 @@ def test_start_claude_normalizes_bare_name_to_canonical_actor(
 ) -> None:
     result, observed = _run_interactive_start(monkeypatch, tmp_path, ACTOR)
 
-    assert result.exit_code == 0, result.output
-    payload = json.loads(result.stdout)
-    assert payload["actor"] == CANONICAL
+    assert result["actor"] == CANONICAL
     server_args = observed["config"]["mcpServers"]["mobe"]["args"]
     # The launch persists the bare name; the daemon mints the canonical URI
     # per call (owner change must never strand a running channel: #352).
@@ -548,9 +548,7 @@ def test_start_claude_accepts_already_canonical_name(
 ) -> None:
     result, observed = _run_interactive_start(monkeypatch, tmp_path, CANONICAL)
 
-    assert result.exit_code == 0, result.output
-    payload = json.loads(result.stdout)
-    assert payload["actor"] == CANONICAL
+    assert result["actor"] == CANONICAL
     server_args = observed["config"]["mcpServers"]["mobe"]["args"]
     # A four-segment --name is valid input but reduces to its short name on
     # the persisted side: the config and argv never freeze a derived address.

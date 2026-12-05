@@ -373,6 +373,10 @@
    "covered": false,
    "reason": "Agent lifecycle, credential and launch surface; S3 adds Agent.cell_id internally only. agent.create/list/get/resolve are recorded as the canary for that change."
   },
+  "agent.tui.attach": {
+   "covered": false,
+   "reason": "The golden harness has no operator terminal to attach. tests/daemon/harnesses/interactive/member_channel/test_attach_catalog.py covers the operator check and all three result states, and tests/daemon/ipc/platform/test_tty_handoff.py exercises the TTY handoff."
+  },
   "agent.unblock": {
    "covered": false,
    "reason": "Agent lifecycle, credential and launch surface; S3 adds Agent.cell_id internally only. agent.create/list/get/resolve are recorded as the canary for that change."

@@ -19,10 +19,12 @@ from .vocabulary import (  # noqa: F401
 from .store import (  # noqa: F401
     _EffectReceipt,
     _InjectedManagerCrash,
+    _LifecycleReservation,
     _LifecycleStore,
     _RECOVER_FAULT_EVENT_EVERY,
     _RECOVER_FAULT_EVENT_MIN_INTERVAL_S,
     _ReceiptRetirement,
+    _reservation_digest,
     backfill_domain_attested_effects,
 )
 from .process import (  # noqa: F401

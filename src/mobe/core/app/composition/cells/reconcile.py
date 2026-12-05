@@ -519,6 +519,8 @@ class AppMemberEffectPort(OwnMemberEffects, MemberEffectPort):
                 if refusal is not None:
                     return self._completion(intent, None, "POLICY_NOT_ACKNOWLEDGED", refusal)
         live_digest = self._digest_of(intent, spec, live_spec, live_policy)
+        if live_digest is None:
+            return self._completion(intent, None, "MEMBER_NOT_READY", "Member terminal snapshot is unavailable")
         if adopted and live_digest != spec.config_digest:
             _log(
                 self._app,
@@ -707,7 +709,11 @@ class AppMemberEffectPort(OwnMemberEffects, MemberEffectPort):
         spec: DesiredMemberSpec,
         live_spec: Any,
         policy_digest: str | None,
-    ) -> str:
+    ) -> str | None:
+        if not live_spec.headless and live_spec.harness == "claude":
+            from mobe.core.app.terminals.members import live_terminal_digest
+
+            return live_terminal_digest(self._app, intent.agent_id, live_spec.member or live_spec.name)
         return live_member_digest(
             self._app,
             agent_id=intent.agent_id,

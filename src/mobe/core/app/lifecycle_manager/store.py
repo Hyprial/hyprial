@@ -35,6 +35,17 @@ from .vocabulary import (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class _LifecycleReservation:
+    operation: LifecycleOperation
+    state: LifecycleState
+    request_digest: str
+
+
+def _reservation_digest(payload: str) -> str:
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
 class _InjectedManagerCrash(BaseException):
     pass
 
@@ -213,7 +224,7 @@ class _LifecycleStore:
 
     def reserve(self, operation: LifecycleOperation) -> tuple[bool, LifecycleState]:
         payload = _operation_json(operation)
-        digest = hashlib.sha256(payload.encode()).hexdigest()
+        digest = _reservation_digest(payload)
         with self._state_db.transaction() as db:
             row = db.execute(
                 "SELECT request_digest, state FROM lifecycle_operations WHERE operation_id = ?",
@@ -323,6 +334,18 @@ class _LifecycleStore:
         if row is None:
             raise KeyError(operation_id)
         return _operation_from_json(str(row[0]))
+
+    def load_reservation(self, operation_id: str) -> _LifecycleReservation:
+        with self._state_db.read() as db:
+            row = db.execute(
+                "SELECT request_json, state, request_digest FROM lifecycle_operations WHERE operation_id = ?",
+                (operation_id,),
+            ).fetchone()
+        if row is None:
+            raise KeyError(operation_id)
+        return _LifecycleReservation(
+            _operation_from_json(str(row[0])), LifecycleState(str(row[1])), str(row[2]),
+        )
 
     def state(self, operation_id: str) -> LifecycleState:
         with self._state_db.read() as db:

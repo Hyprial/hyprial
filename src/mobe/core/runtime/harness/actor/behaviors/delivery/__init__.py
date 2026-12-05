@@ -806,7 +806,10 @@ class _DeliveryBehavior(_DeliveryGateMixin):
                     drain_complete=(
                         not outcome.errors
                         and not remaining
-                        and (self._io is None or self._io.in_flight <= 1)
+                        and (
+                            self._io is None
+                            or not self._io.has_other_unprocessed(event.processed_receipt)
+                        )
                     ),
                 )
             )

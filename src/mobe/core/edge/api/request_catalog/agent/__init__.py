@@ -66,6 +66,7 @@ JsonObject = dict[str, Any]
 
 PARTIAL_MIGRATED_METHODS = frozenset(
     {
+        "agent.tui.attach",
         "agent.list",
         "agent.resolve",
         "agent.secret.list",

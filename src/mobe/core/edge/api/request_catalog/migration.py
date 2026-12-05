@@ -56,6 +56,7 @@ MIGRATED_METHODS = frozenset(
         'adapter.status',
         'adapter.stop',
         'agent.attach',
+        'agent.tui.attach',
         'agent.cell.get',
         'agent.cell.update',
         'agent.create',

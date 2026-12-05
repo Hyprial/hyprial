@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 import pytest
 from mobe.kernel.impl.contracts.ports import PortAdmission
@@ -473,7 +474,8 @@ def test_coordinator_stale_recovery_does_not_requeue_active_operation(tmp_path, 
     try:
         assert coordinator.submit(operation) is PortAdmission.ACCEPTED
         assert _settles(lambda: coordinator.stats()["active"] == 1)
-        coordinator._deliver(Recovered((operation,)))
+        snapshot = coordinator._store.load_reservation(operation.operation_id)
+        coordinator._deliver(Recovered((snapshot,)))
         assert processed.wait(2)
         assert coordinator.stats()["pending"] == 0
         assert coordinator.stats()["custody"] == 1
@@ -486,7 +488,7 @@ def test_coordinator_stale_recovery_cannot_resurrect_terminal_custody(tmp_path, 
     from mobe.core.app.lifecycle.lifecycle_coordinator import Recovered, _Mailbox
 
     router = CorrelationEventRouter()
-    ports = _CompletionPorts(router)
+    ports = _CompletionPorts(router, block_effect_token="done:forward:0")
     coordinator = LifecycleCoordinator(tmp_path / "terminal.sqlite3", LifecyclePorts(ports, ports, ports, ports), router, actor_host=actor_host)
     operation = LifecycleOperation.create("done", _spec())
     processed, release = threading.Event(), threading.Event()
@@ -504,50 +506,223 @@ def test_coordinator_stale_recovery_cannot_resurrect_terminal_custody(tmp_path, 
 
     try:
         assert coordinator.submit(operation) is PortAdmission.ACCEPTED
+        snapshot = coordinator._store.load_reservation(operation.operation_id)
+        assert snapshot.state is LifecycleState.RUNNING
+        ports.release.set()
         assert coordinator.wait("done", 2).state is LifecycleState.COMPLETED
         assert _settles(lambda: coordinator.stats()["custody"] == 0)
         monkeypatch.setattr(_Mailbox, "__call__", observe)
         monkeypatch.setattr(coordinator._effects_engine, "advance", hold_duplicate)
-        coordinator._deliver(Recovered((operation,)))
+        coordinator._deliver(Recovered((snapshot,)))
         assert processed.wait(2)
         assert coordinator.stats()["custody"] == 0
         assert coordinator.stats()["active"] == coordinator.stats()["pending"] == 0
     finally:
+        ports.release.set()
         release.set()
         assert coordinator.drain(3)
 
 
 def test_coordinator_late_reservation_ack_does_not_requeue_recovered_work(tmp_path, monkeypatch, actor_host):
+    _assert_recovered_work_observed(tmp_path, monkeypatch, actor_host, reply_times_out=False)
+
+
+def test_coordinator_observes_recovered_work_after_reservation_reply_times_out(tmp_path, monkeypatch, actor_host):
+    _assert_recovered_work_observed(tmp_path, monkeypatch, actor_host, reply_times_out=True)
+
+
+def _assert_recovered_work_observed(tmp_path, monkeypatch, actor_host, *, reply_times_out):
     from mobe.core.app.lifecycle.lifecycle_coordinator import ReservationCompleted
+    from mobe.core.app.lifecycle.observation.operations import PendingOperation
 
     router = CorrelationEventRouter()
     ports = _CompletionPorts(router, block_effect_token="reserve:forward:0")
-    coordinator = LifecycleCoordinator(tmp_path / "reserve.sqlite3", LifecyclePorts(ports, ports, ports, ports), router, completion_timeout=0.03, actor_host=actor_host)
+    operation = LifecycleOperation.create("reserve", _spec())
+    fence_reads: list[str] = []
+    fence = ("original-instance",)
+
+    def read_fence(actor: str) -> tuple:
+        fence_reads.append(actor)
+        return fence
+
+    coordinator = LifecycleCoordinator(
+        tmp_path / "reserve.sqlite3", LifecyclePorts(ports, ports, ports, ports),
+        router, completion_timeout=0.03, observation_fence=read_fence, actor_host=actor_host,
+        reservation_timeout=0.05 if reply_times_out else 10.0,
+    )
     entered, release = threading.Event(), threading.Event()
     deliver = coordinator._deliver
     answers = []
+    expected = (PendingOperation(operation.target.actor, fence, "starting"),)
 
     def hold_reservation(command):
         if isinstance(command, ReservationCompleted):
             entered.set()
-            assert release.wait(3)
+            release.wait(5)
         deliver(command)
 
     monkeypatch.setattr(coordinator, "_deliver", hold_reservation)
-    submitter = threading.Thread(target=lambda: answers.append(coordinator.submit(LifecycleOperation.create("reserve", _spec()))))
+    submitter = threading.Thread(target=lambda: answers.append(coordinator.submit(operation)))
     try:
         submitter.start()
         assert entered.wait(2)
+        if reply_times_out:
+            submitter.join(2)
+            assert answers == [PortAdmission.ACCEPTED]
+        else:
+            assert submitter.is_alive()
         coordinator.recover()
         assert _settles(lambda: coordinator.stats()["active"] == 1)
+        assert coordinator.stats()["reserving"] == 1
+        assert coordinator.read_run_operations() == expected
+        fence = ("replacement-instance",)
         release.set()
         submitter.join(2)
         assert answers == [PortAdmission.ACCEPTED]
+        assert _settles(lambda: coordinator.stats()["reserving"] == 0)
         assert coordinator.stats()["pending"] == 0
         assert coordinator.stats()["custody"] == 1
+        assert coordinator.read_run_operations() == expected
+        assert fence_reads == [operation.target.actor]
+        ports.release.set()
+        assert coordinator.wait(operation.operation_id, TERMINAL_WAIT_SECONDS).state is LifecycleState.COMPLETED
+        assert _settles(lambda: coordinator.stats()["custody"] == 0)
+        assert coordinator.read_run_operations() == ()
     finally:
         release.set()
         ports.release.set()
+        submitter.join(2)
+        assert coordinator.drain(3)
+
+
+def test_coordinator_recovery_does_not_observe_a_conflicting_reservation(tmp_path, monkeypatch, actor_host):
+    router = CorrelationEventRouter()
+    ports = _CompletionPorts(router, block_effect_token="conflict:forward:0")
+    spec = _spec()
+    durable = LifecycleOperation.create(
+        "conflict", replace(spec, harness=replace(spec.harness, idle_timeout_seconds=0.0)),
+    )
+    conflicting = LifecycleOperation.create(
+        "conflict", replace(spec, harness=replace(spec.harness, idle_timeout_seconds=-0.0)),
+    )
+    assert durable == conflicting
+    fence_reads: list[str] = []
+
+    def read_fence(actor: str) -> tuple:
+        fence_reads.append(actor)
+        return ("current-instance",)
+
+    coordinator = LifecycleCoordinator(
+        tmp_path / "conflict.sqlite3", LifecyclePorts(ports, ports, ports, ports),
+        router, observation_fence=read_fence, actor_host=actor_host, reservation_timeout=10.0,
+    )
+    entered, release = threading.Event(), threading.Event()
+    reserve = coordinator._store.reserve
+    errors: list[LifecycleOperationConflict] = []
+
+    def hold_reservation(operation):
+        entered.set()
+        release.wait(5)
+        return reserve(operation)
+
+    def submit_conflict():
+        try:
+            coordinator.submit(conflicting)
+        except LifecycleOperationConflict as error:
+            errors.append(error)
+
+    monkeypatch.setattr(coordinator._store, "reserve", hold_reservation)
+    submitter = threading.Thread(target=submit_conflict)
+    try:
+        submitter.start()
+        assert entered.wait(2)
+        assert reserve(durable) == (True, LifecycleState.RUNNING)
+        coordinator.recover()
+        assert _settles(lambda: coordinator.stats()["active"] == 1)
+        assert coordinator.stats()["reserving"] == 1
+        assert coordinator.read_run_operations() == ()
+        assert fence_reads == []
+        release.set()
+        submitter.join(2)
+        assert len(errors) == 1
+        ports.release.set()
+        assert coordinator.wait(durable.operation_id, TERMINAL_WAIT_SECONDS).state is LifecycleState.COMPLETED
+    finally:
+        release.set()
+        ports.release.set()
+        submitter.join(2)
+        assert coordinator.drain(3)
+
+
+@pytest.mark.parametrize("recovery_first", [False, True], ids=["ack-first", "recovery-first"])
+def test_coordinator_retry_of_interrupted_operation_does_not_capture_a_new_fence(
+    tmp_path, monkeypatch, actor_host, recovery_first,
+):
+    from mobe.core.app.lifecycle.lifecycle_coordinator import ReservationCompleted, _StepEffects
+    from mobe.core.app.lifecycle_manager import _LifecycleStore
+    from mobe.core.app.state_db import StateDatabase
+
+    path = tmp_path / "interrupted.sqlite3"
+    store = _LifecycleStore(StateDatabase(path))
+    operation = LifecycleOperation.create("interrupted", _spec())
+    assert store.reserve(operation) == (True, LifecycleState.RUNNING)
+    release_scan = threading.Event()
+    release_effect = threading.Event()
+    entered, release_ack = threading.Event(), threading.Event()
+    recover_loop = LifecycleCoordinator._recover_loop
+    advance = _StepEffects.advance
+    deliver = LifecycleCoordinator._deliver
+    fence_reads: list[str] = []
+    answers = []
+
+    def hold_scan(owner):
+        release_scan.wait(5)
+        recover_loop(owner)
+
+    def hold_effect(owner, operation_id):
+        release_effect.wait(5)
+        return advance(owner, operation_id)
+
+    def hold_ack(owner, command):
+        if isinstance(command, ReservationCompleted):
+            entered.set()
+            release_ack.wait(5)
+        deliver(owner, command)
+
+    def read_fence(actor: str) -> tuple:
+        fence_reads.append(actor)
+        return ("new-instance",)
+
+    monkeypatch.setattr(LifecycleCoordinator, "_recover_loop", hold_scan)
+    monkeypatch.setattr(_StepEffects, "advance", hold_effect)
+    monkeypatch.setattr(LifecycleCoordinator, "_deliver", hold_ack)
+    router = CorrelationEventRouter()
+    ports = _CompletionPorts(router)
+    coordinator = LifecycleCoordinator(
+        path, LifecyclePorts(ports, ports, ports, ports), router, journal_store=store,
+        observation_fence=read_fence, reservation_timeout=10.0, actor_host=actor_host,
+    )
+    submitter = threading.Thread(target=lambda: answers.append(coordinator.submit(operation)))
+    try:
+        submitter.start()
+        assert entered.wait(2)
+        assert coordinator.result(operation.operation_id).state is LifecycleState.COMPENSATING
+        if recovery_first:
+            coordinator.recover()
+        else:
+            release_ack.set()
+        assert _settles(lambda: coordinator.stats()["active"] == 1)
+        assert coordinator.read_run_operations() == ()
+        assert fence_reads == []
+        release_ack.set()
+        submitter.join(2)
+        assert answers == [PortAdmission.ACCEPTED]
+        assert coordinator.read_run_operations() == ()
+        assert fence_reads == []
+    finally:
+        release_scan.set()
+        release_effect.set()
+        release_ack.set()
         submitter.join(2)
         assert coordinator.drain(3)
 

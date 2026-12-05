@@ -41,6 +41,7 @@ class JournalQuery(StrEnum):
     RUNTIME_RECEIPTS = "read_runtime_receipts"
     START_FAILURES = "read_start_failures"
     LOAD = "load"
+    LOAD_RESERVATION = "load_reservation"
     STATE = "state"
     EFFECT_DONE = "effect_done"
     EFFECT_RECEIPT = "effect_receipt"
