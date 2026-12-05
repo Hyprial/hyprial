@@ -69,6 +69,7 @@ from mobe.identity import (
 from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 from mobe.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
+from tests.daemon.orgfs.runtime_state.support import eventually
 from mobe.core.app.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
@@ -613,8 +614,11 @@ def test_holder_offline_after_join_returns_no_holder_online_under_actor_timeout(
     log = LogRecorder()
     invitee.service._log = log
     try:
-        actor = ipc._org_actors(invitee.app).for_org(ORG)
+        actors = ipc._org_actors(invitee.app)
+        actor = actors.for_org(ORG)
         actor._call_timeout_s = 1.5
+        cell = actor._cell
+        assert cell is not None
         started = time.monotonic()
         with pytest.raises(DaemonRequestError) as exc_info:
             invitee.accept()
@@ -629,12 +633,25 @@ def test_holder_offline_after_join_returns_no_holder_online_under_actor_timeout(
         pending = {(row["spaceId"], row["doc"]) for row in log.named("org.join.body-pending")}
         assert (owner_org.acl_id, ACL_POLICY_DOC) in pending
         assert ((owner_org.directory_id, ORG_META_DOC) in pending) is directory_held
-        assert invitee.journal()["state"] == "partial"
-        assert invitee.journal()["missingStep"] == "space-bound"
+        partial = invitee.journal()
+        assert partial["state"] == "partial"
+        assert partial["missingStep"] == "space-bound"
         assert invitee.own_device_rows() == []
+
+        def assert_reclaimed() -> None:
+            actors.reconcile()
+            assert invitee.actor_hosts.host_for("org-cell").find("org-cell", ORG) is None
+
+        eventually(assert_reclaimed, timeout=2)
+        replacement = actors.for_org(ORG)
+        assert replacement._cell is not None and replacement._cell.handle != cell.handle
+        assert replacement.snapshot().role is None
+        assert invitee.journal() == partial
         with pytest.raises(DaemonRequestError) as replay_exc:
             invitee.accept()
         assert replay_exc.value.code == "INVITE_CONSUMED"
+        assert invitee.journal() == partial
+        assert invitee.own_device_rows() == []
     finally:
         if dir_gate is not None:
             dir_gate.open()

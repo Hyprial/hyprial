@@ -112,6 +112,10 @@ class LinkedReplicas:
         return self._nodes[id(fs)][1]
 
     def join(self, fs: Any, space_id: str) -> SpaceInfo:
+        existing = next((space for space in fs.spaces() if space.space_id == space_id), None)
+        if existing is not None:
+            self._guarded(lambda: self.settle(space_id))
+            return existing
         peer, peer_node = self._peer(fs)
         if not _holds(peer, space_id):
             raise OrgFsError("no-holder-online", {"spaceId": space_id})

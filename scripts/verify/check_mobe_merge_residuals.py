@@ -52,6 +52,8 @@ Decision record (owner Allen, 2026-12-03, scripts/rename/README.md, deliverable 
 - Allowances are given by specific path and spelling, never by shape. The
   earlier guard made that structural with ``_literals``; here it is the data
   model: a key is an exact string.
+- The exact device client ID is infrastructure: issuer 上固定的 public client ID
+  （BetterAuth issuer 仓库 AGENTS.md）. Case changes, prefixes and suffixes still fail.
 - Binary is whatever holds a NUL byte and is skipped, counted, and never
   matched; any other file must decode as UTF-8, or the gate fails. A file it
   cannot read is not a file it has checked.
@@ -97,6 +99,7 @@ OLD_NAME = re.compile(
 _ORGANIZATION_SHARED_SECRET = re.compile(
     rf"(?<!\w){re.escape(_STEM.upper())}_DEEPSEEK_API_KEY(?!\w)"
 )
+_ISSUER_DEVICE_CLIENT = re.compile(rf"(?<![\w.-]){re.escape(_STEM)}-cli(?![\w.-])")
 OLD_SPELLINGS: tuple[str, ...] = (
     OLD_PRODUCT,
     OLD_PRODUCT.capitalize(),
@@ -405,7 +408,10 @@ def scan(
                         )
                     )
                 continue
-            if not exempt and is_organization_shared_secret_at(text, match.start()):
+            if not exempt and (
+                is_organization_shared_secret_at(text, match.start())
+                or _ISSUER_DEVICE_CLIENT.match(text, match.start())
+            ):
                 continue
             key = (relative, spelling)
             seen[key] += 1

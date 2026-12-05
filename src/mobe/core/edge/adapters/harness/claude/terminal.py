@@ -21,7 +21,6 @@ from mobe.kernel import (
     write_private_file_atomic,
 )
 
-_MCP_ENTRY = "mobe.core.edge.api.mcp.entry"
 _MANAGED_OPTIONS = frozenset({
     "--allowed-tools", "--allowedTools", "--dangerously-load-development-channels",
     "--dangerously-skip-permissions", "--disallowed-tools", "--disallowedTools",
@@ -77,14 +76,17 @@ def _options(spec: HarnessLaunchSpec) -> tuple[str, ...]:
     )
 
 
-def _settings(recovery: Path, turns: Path, allow: Sequence[str], deny: Sequence[str]) -> dict:
+def _settings(
+    recovery: Path, turns: Path, allow: Sequence[str], deny: Sequence[str],
+    *, mcp_module: str, turn_pulse_module: str,
+) -> dict:
     recover = {"type": "command", "command": sys.executable, "args": [
-        "-m", _MCP_ENTRY, "claude-channel-recover", "--signal-path", str(recovery),
+        "-m", mcp_module, "claude-channel-recover", "--signal-path", str(recovery),
     ]}
 
     def pulse(path: Path) -> dict:
         return {"type": "command", "command": sys.executable, "args": [
-            "-m", "mobe.core.app.turn_pulse", "--signal-dir", str(path),
+            "-m", turn_pulse_module, "--signal-dir", str(path),
         ], "timeout": 5}
 
     return {
@@ -111,6 +113,8 @@ def prepare_claude_terminal(
     cwd: Path,
     mobe_home: Path,
     state_dir: Path,
+    mcp_module: str,
+    turn_pulse_module: str,
     allowed_tools: Sequence[str],
     disallowed_tools: Sequence[str],
     plugin_dirs: Sequence[Path] = (),
@@ -144,14 +148,17 @@ def prepare_claude_terminal(
         recovery, turns = directory / "recover", directory / "turns"
         ref = directory / "session-ref"
         args = [
-            "-m", _MCP_ENTRY, "claude-channel", "--actor", actor or agent_id, "--member", member,
+            "-m", mcp_module, "claude-channel", "--actor", actor or agent_id, "--member", member,
             "--member-relay", str(relay), "--session-ref", session_ref, "--cwd", str(cwd),
             "--command", str(executable), "--recovery-signal", str(recovery),
             "--turn-signal-dir", str(turns),
         ]
         server = {"type": "stdio", "command": sys.executable, "args": args, "env": state_env}
         write_private_file_atomic(config, json.dumps({"mcpServers": {"mobe": server}}).encode(), exclusive=True)
-        policy = _settings(recovery, turns, allowed_tools, disallowed_tools)
+        policy = _settings(
+            recovery, turns, allowed_tools, disallowed_tools,
+            mcp_module=mcp_module, turn_pulse_module=turn_pulse_module,
+        )
         write_private_file_atomic(settings, json.dumps(policy).encode(), exclusive=True)
         write_private_file_atomic(ref, session_ref.encode(), exclusive=True)
         argv = (

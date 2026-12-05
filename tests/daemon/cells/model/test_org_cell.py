@@ -193,6 +193,20 @@ def test_valid_child_org_cell_accepts_parent_and_inherited_tailnet() -> None:
     assert decode(encode(cell)) == cell
 
 
+def test_org_member_may_have_zero_devices_but_requires_devices_field() -> None:
+    params = _valid_org_params()
+    params["org.members"][ALICE_REF]["devices"] = []
+    cell = _valid_org_cell(params=params)
+
+    assert decode(encode(cell)) == cell
+
+    raw = json.loads(encode(cell))
+    del raw["params"]["org.members"][ALICE_REF]["devices"]
+    with pytest.raises(CellError) as raised:
+        from_document(raw)
+    assert raised.value.code == "invalid-cell"
+
+
 @pytest.mark.parametrize(
     "overrides",
     [
@@ -305,7 +319,6 @@ def test_invalid_org_top_level_or_members_are_rejected(overrides: dict[str, Any]
         lambda p: p["org.members"][ALICE_REF].update({"joinedAtMs": True}),
         lambda p: p["org.members"][ALICE_REF].update({"joinedAtMs": -1}),
         lambda p: p["org.members"][ALICE_REF].update({"invitedBy": "alice"}),
-        lambda p: p["org.members"][ALICE_REF].update({"devices": []}),
         lambda p: p["org.members"][ALICE_REF].update({"address": "10.0.0.1"}),
         lambda p: p["org.members"][ALICE_REF]["devices"][0].update({"deviceUid": "bad"}),
         lambda p: p["org.members"][ALICE_REF]["devices"][0].update({"keyId": "k1", "publicKey": None}),

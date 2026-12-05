@@ -19,6 +19,7 @@ def prepare(tmp_path, *, member="editor", resume=None, args=(), **options):
         mode="resume" if resume else "fresh", config_digest="config-a",
         carrier_endpoint=tmp_path / f"{uuid4()}.sock", executable=tmp_path / "claude",
         cwd=tmp_path, mobe_home=tmp_path, state_dir=tmp_path / "state",
+        mcp_module="fixture.channel", turn_pulse_module="fixture.pulse",
         allowed_tools=("mcp__mobe__harness_read",), disallowed_tools=("Bash",),
     )
     if overrides := options.pop("spec_changes", None):
@@ -61,7 +62,14 @@ def test_fresh_launch_pins_member_channel_and_authored_policy(tmp_path, monkeypa
     settings_file = Path(argv[argv.index("--settings") + 1])
     settings = json.loads(settings_file.read_bytes())
     assert settings["permissions"] == {"allow": ["mcp__mobe__harness_read"], "deny": ["Bash"]}
-    assert set(settings["hooks"]) == {"SessionStart", "UserPromptSubmit", "Stop", "StopFailure"}
+    assert args[:3] == ["-m", "fixture.channel", "claude-channel"]
+    expected_hooks = {
+        "SessionStart": "fixture.channel", "StopFailure": "fixture.channel",
+        "UserPromptSubmit": "fixture.pulse", "Stop": "fixture.pulse",
+    }
+    assert {event: groups[0]["hooks"][0]["args"][:2] for event, groups in settings["hooks"].items()} == {
+        event: ["-m", module] for event, module in expected_hooks.items()
+    }
     assert "ambient-test-value" not in repr((argv, launch.environment, mcp, settings))
     assert str(relay) not in repr((argv, launch.environment, launch))
     assert launch.directory == Path(argv[argv.index("--mcp-config") + 1]).parent
