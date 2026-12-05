@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mobe · Agent 设置 · 模型 provider（v4.1 细化稿）</title>
+<!--
+  研发补齐，待产品规范设计（DEV-UI-001）。
+  基于设计师 v4 原件 mobe-prototype-v4.html 的「Agent 设置」页细化，视觉 token 沿用 v4。
+  只用演示数据：不连接 daemon、不调用模型网关、不保存或发送任何 Key。
+  数据形状按 contract/daemon-request/openapi.json 中 user.provider.* 的结果编写；
+  页面行为与接线说明见同目录上一级的 provider-settings.md。
+-->
+<style>
+:root{--ground:#fafbf6;--ground-2:#f2f4ea;--hover:#e9ecdf;--sel:#e3e6d8;--card:#fff;--ink:#17131f;--ink-2:#4b4857;--ink-3:#6f6b7a;--line:rgba(23,19,31,.08);--lime:#d7f279;--jade:#14804a;--red:#d91d35;--amber:#9a5b00;
+--edge:0 1px 2px rgba(23,19,31,.06),inset 0 0 0 1px rgba(23,19,31,.08);--float:0 20px 40px rgba(15,15,15,.10),0 4px 8px rgba(15,15,15,.06),inset 0 0 0 1px rgba(23,19,31,.06);
+--font-ui:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(23,19,31,.45);outline-offset:2px}
+.demo-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 16px;background:#17131f;color:#fafbf6;font-size:13px}
+.demo-bar select{background:#2a2535;color:#fafbf6;border:0;border-radius:8px;padding:4px 8px}
+.demo-bar label{display:inline-flex;align-items:center;gap:6px}
+.demo-tag{background:var(--lime);color:#17131f;border-radius:6px;padding:1px 8px;font-weight:600}
+.page{max-width:1020px;margin:auto;padding:20px 32px 80px}
+.head{display:flex;align-items:center;gap:10px}.head h1{margin:0;font-size:22px;font-weight:600;flex:1}
+.btn{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--edge);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn.primary{background:var(--ink);color:#fafbf6;box-shadow:none}.btn.primary:hover{background:#2a2535}
+.btn.plain{box-shadow:none;background:transparent}.btn.plain:hover{background:var(--hover)}
+.btn.danger{color:var(--red)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:4px;margin:16px 0 4px}.tab{height:36px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:var(--ink-3);font-size:14px}
+.tab[aria-selected=true]{background:var(--ink);color:#fafbf6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:16px}
+.sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sec-head h2{margin:0;font-size:17px;font-weight:600}.sub{margin:4px 0 0;color:var(--ink-3);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;margin-top:16px;font-size:14px}
+.banner .dot{width:10px;height:10px;border-radius:9px;flex:none;margin-top:7px}
+.banner.ok{background:#eef6ec}.banner.ok .dot{background:var(--jade)}
+.banner.warn{background:#fbf1df}.banner.warn .dot{background:var(--amber)}
+.banner.err{background:#fbe9ea}.banner.err .dot{background:var(--red)}
+.banner strong{display:block}.banner p{margin:2px 0 0;color:var(--ink-2)}
+
+ul.list{list-style:none;margin:14px 0 0;padding:0}
+.prov{border-top:1px solid var(--line)}.prov:first-child{border-top:0}
+.prov-sum{display:flex;align-items:center;gap:12px;padding:14px 0}
+.tile{width:36px;height:36px;border-radius:11px;background:var(--ground-2);display:inline-flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.prov-name{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.prov-name strong{font-weight:600}.prov-name small{color:var(--ink-3);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;background:var(--ground-2);color:var(--ink-2);white-space:nowrap}
+.chip.on::before{content:"";width:6px;height:6px;border-radius:9px;background:var(--jade)}
+.chip.off::before{content:"";width:6px;height:6px;border-radius:9px;background:var(--ink-3)}
+.chip.grant{background:#ecebfa;color:#3c3489}
+.creds{margin:0 0 14px 48px;padding:4px 14px;border-radius:14px;background:var(--ground)}
+.cred{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line);font-size:14px}.cred:first-child{border-top:0}
+.cred .what{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.cred .what small{color:var(--ink-3);font-size:12px}
+.mono{font-family:var(--font-mono);font-size:13px;overflow-wrap:anywhere}
+.more{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 4px}
+.empty{padding:28px 8px;text-align:center;color:var(--ink-3)}
+.wire{display:none;font-family:var(--font-mono);font-size:11px;color:#3c3489;background:#ecebfa;border-radius:6px;padding:0 6px;margin-left:6px;white-space:nowrap}
+body.show-wire .wire{display:inline-block}
+.shade{position:fixed;inset:0;z-index:10;background:rgba(20,24,20,.25)}
+.dialog{position:fixed;z-index:11;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));max-height:88dvh;overflow:auto;background:var(--card);border-radius:22px;padding:24px;box-shadow:var(--float)}
+.dialog h3{margin:0 0 4px;font-size:18px}.dialog .sub{margin-bottom:14px}
+.field{display:block;margin-top:14px;font-size:14px;font-weight:500}
+.field small{display:block;font-weight:400;color:var(--ink-3);font-size:12px;margin-top:4px}
+.input{width:100%;min-height:44px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--ground-2);margin-top:8px;width:max-content;max-width:100%}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--ink-2)}.seg button[aria-pressed=true]{background:var(--card);box-shadow:var(--edge);color:var(--ink);font-weight:500}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.pick button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left}
+.pick button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pick small{display:block;color:var(--ink-3);font-size:11px}
+.device{margin-top:16px;padding:18px;border-radius:16px;background:var(--ground-2);text-align:center}
+.code{font-family:var(--font-mono);font-size:30px;letter-spacing:.12em;font-weight:600;margin:6px 0}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--ink-2);font-size:14px;text-align:left}
+.status{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--ground-2);font-size:14px}
+.status.err{background:#fbe9ea;color:#7a1e27}.status.ok{background:#eef6ec;color:#0f5c36}.status.warn{background:#fbf1df;color:#6b3f00}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--ink-2)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--ink-3);border-right-color:transparent;border-radius:99px;animation:spin .8s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:20;background:var(--ink);color:#fafbf6;padding:10px 20px;border-radius:999px;font-size:14px;box-shadow:var(--float);max-width:calc(100vw - 32px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:759px){.page{padding:14px 14px 80px}.card{padding:16px}.creds{margin-left:0}.btn{min-height:44px}
+.dialog{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:92dvh;border-radius:22px 22px 0 0;padding:20px 16px max(20px,env(safe-area-inset-bottom))}
+.code{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="demo-bar" role="region" aria-label="演示控制">
+  <span class="demo-tag">演示数据</span><span>研发补齐，待产品规范设计 · DEV-UI-001 · 不连接 daemon，不保存 Key</span>
+  <label>场景 <select id="scenario" aria-label="演示场景">
+    <option value="normal">已配置（网关运行中）</option>
+    <option value="empty">还没有 provider</option>
+    <option value="unavailable">模型账号服务不可用</option>
+    <option value="refused">当前身份无权管理 provider</option>
+    <option value="unsupported">平台不支持模型网关</option>
+    <option value="unknown">上次操作结果未知</option>
+  </select></label>
+  <label><input type="checkbox" id="wire"> 显示接线说明</label>
+</div>
+<div id="app"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<script>
+const CATALOG = [
+  { id: 'anthropic', name: 'Anthropic', kinds: ['subscription', 'api-key'], note: 'Claude 订阅或 API Key' },
+  { id: 'openai', name: 'OpenAI', kinds: ['subscription', 'api-key'], note: 'ChatGPT 订阅或 API Key' },
+  { id: 'deepseek', name: 'DeepSeek', kinds: ['api-key'], note: 'API Key' },
+  { id: 'kimi-coding', name: 'Kimi Code', kinds: ['api-key'], note: 'API Key' },
+  { id: 'moonshotai', name: 'Moonshot AI', kinds: ['api-key'], note: 'API Key' },
+  { id: 'google', name: 'Google', kinds: ['subscription', 'api-key'], note: 'Gemini 订阅或 API Key' }
+];
+const SEED = () => ({
+  providers: [
+    { provider: 'anthropic', enabled: true, accounts: [{ accountId: 'chen@example.test', enabled: true }], keys: [] },
+    { provider: 'deepseek', enabled: true, accounts: [], keys: [{ keyId: 'deepseek-1', enabled: true }, { keyId: 'deepseek-2', enabled: false }] },
+    { provider: 'grant-alice-magpie', enabled: true, accounts: [], keys: [{ keyId: 'grant.in4b6cfo', enabled: true }], grantFrom: 'alice' }
+  ]
+});
+const S = { scenario: 'normal', tab: 'providers', data: SEED(), open: { anthropic: true }, dialog: null, toast: '', unknown: false };
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const wire = (m) => '<span class="wire">' + m + '</span>';
+const nameOf = (id) => (CATALOG.find((p) => p.id === id) || {}).name || id;
+const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+let tT, pollT;
+function say(t) { $('#live').textContent = t; }
+function toast(t) { clearTimeout(tT); S.toast = t; say(t); render(); tT = setTimeout(() => { S.toast = ''; render(); }, 2800); }
+
+function gatewayBanner() {
+  if (S.scenario === 'unsupported') return '<div class="banner err" role="alert"><span class="dot"></span><div><strong>这台设备暂不支持模型网关</strong><p>mobe 通过本机模型网关（Magpie）调用模型。当前平台还没有可用的网关后台服务，所以这台设备上的 Agent 暂时不能调用模型。</p><div class="actions" style="margin-top:10px"><button class="btn plain" data-a="help">了解原因</button></div></div></div>';
+  if (S.scenario === 'unavailable') return '<div class="banner err" role="alert"><span class="dot"></span><div><strong>模型账号服务不可用</strong><p>无法读取本机模型网关里的 provider。网关可能还没安装或没在运行；mobe 会在需要时尝试启动它。' + wire('SERVICE_UNAVAILABLE') + '</p><div class="actions" style="margin-top:10px"><button class="btn" data-a="refresh">重新检查</button></div></div></div>';
+  if (S.scenario === 'refused') return '<div class="banner warn" role="alert"><span class="dot"></span><div><strong>当前身份不能管理 provider</strong><p>只有本机登录的所有者可以查看和修改模型账号。' + wire('CALLER_NOT_AUTHORIZED') + '</p></div></div>';
+  return '<div class="banner ok"><span class="dot"></span><div><strong>模型网关运行中</strong><p>所有 Agent 共用下面的账号和 Key。Key 由本机模型网关保管，mobe 不保存、也不显示 Key。</p></div></div>';
+}
+function unknownBanner() {
+  if (!S.unknown) return '';
+  return '<div class="banner warn" role="alert"><span class="dot"></span><div><strong>上次操作结果未知</strong><p>已暂停重复提交。请刷新列表，核对是否已经生效后再操作。' + wire('SUBMIT_OUTCOME_UNKNOWN') + '</p><div class="actions" style="margin-top:10px"><button class="btn" data-a="refresh">刷新列表</button></div></div></div>';
+}
+function credRows(p) {
+  const locked = !!p.grantFrom;
+  const acc = p.accounts.map((a) => '<li class="cred"><span class="chip ' + (a.enabled ? 'on' : 'off') + '">' + (a.enabled ? '启用' : '停用') + '</span><span class="what"><span>订阅账号</span><small class="mono">' + esc(a.accountId) + '</small></span>' +
+    (locked ? '' : '<button class="btn plain" data-a="remove" data-p="' + esc(p.provider) + '" data-kind="account" data-id="' + esc(a.accountId) + '">退出' + wire('user.provider.logout') + '</button>') + '</li>').join('');
+  const keys = p.keys.map((k) => '<li class="cred"><span class="chip ' + (k.enabled ? 'on' : 'off') + '">' + (k.enabled ? '启用' : '停用') + '</span><span class="what"><span>API Key</span><small class="mono">' + esc(k.keyId) + '</small></span>' +
+    (locked ? '' : '<button class="btn plain danger" data-a="remove" data-p="' + esc(p.provider) + '" data-kind="key" data-id="' + esc(k.keyId) + '">删除' + wire('user.provider.logout') + '</button>') + '</li>').join('');
+  const kinds = (CATALOG.find((c) => c.id === p.provider) || { kinds: ['api-key'] }).kinds;
+  const more = locked ? '<p class="sub" style="margin:8px 0 6px">这把 Key 由 ' + esc(p.grantFrom) + ' 通过服务授权提供。撤销或过期后会自动移除，这里不能删除。</p>'
+    : '<div class="more">' + (kinds.includes('subscription') ? '<button class="btn" data-a="add" data-p="' + esc(p.provider) + '" data-kind="subscription">再登录一个账号</button>' : '') +
+      (kinds.includes('api-key') ? '<button class="btn" data-a="add" data-p="' + esc(p.provider) + '" data-kind="api-key">再添加一把 Key</button>' : '') + '</div>';
+  return '<ul class="list creds" aria-label="' + esc(nameOf(p.provider)) + ' 的账号与 Key">' + acc + keys + '</ul>' + more;
+}
+function providerList() {
+  if (['unavailable', 'refused', 'unsupported'].includes(S.scenario)) return '<p class="empty">无法显示 provider 列表。</p>';
+  const ps = S.data.providers;
+  if (!ps.length) return '<div class="empty"><p style="margin:0 0 12px">还没有 provider。添加一个订阅账号或 API Key，Agent 就能调用模型。</p><button class="btn primary" data-a="add">添加 provider</button></div>';
+  return '<ul class="list" aria-label="provider 列表">' + ps.map((p) => {
+    const open = !!S.open[p.provider];
+    const counts = [p.accounts.length ? p.accounts.length + ' 个订阅账号' : '', p.keys.length ? p.keys.length + ' 把 Key' : ''].filter(Boolean).join(' · ') || '没有可用的账号或 Key';
+    return '<li class="prov"><div class="prov-sum"><span class="tile" aria-hidden="true">' + esc(nameOf(p.provider)[0].toUpperCase()) + '</span>' +
+      '<span class="prov-name"><strong>' + esc(nameOf(p.provider)) + (p.grantFrom ? ' <span class="chip grant">来自 ' + esc(p.grantFrom) + ' 的服务授权</span>' : '') + '</strong><small><span class="mono">' + esc(p.provider) + '</span> · ' + counts + '</small></span>' +
+      '<span class="chip ' + (p.enabled ? 'on' : 'off') + '">' + (p.enabled ? '启用' : '停用') + '</span>' +
+      '<span class="actions"><button class="btn plain" data-a="toggle" data-p="' + esc(p.provider) + '" aria-expanded="' + open + '">' + (open ? '收起' : '查看') + '</button></span></div>' + (open ? credRows(p) : '') + '</li>';
+  }).join('') + '</ul>';
+}
+function providersTab() {
+  const blocked = ['unavailable', 'refused', 'unsupported'].includes(S.scenario) || S.unknown;
+  return gatewayBanner() + unknownBanner() +
+    '<section class="card" aria-labelledby="p-title"><div class="sec-head"><div><h2 id="p-title">模型 provider' + wire('user.provider.list') + '</h2><p class="sub">订阅账号和 API Key 都在这里管理。同一个 provider 可以有多个账号或多把 Key。</p></div>' +
+    '<div class="actions"><button class="btn" data-a="refresh">刷新</button><button class="btn primary" data-a="add" ' + (blocked ? 'disabled aria-disabled="true"' : '') + '>添加 provider</button></div></div>' + providerList() + '</section>' +
+    '<section class="card" aria-labelledby="m-title"><div class="sec-head"><div><h2 id="m-title">Agent 用哪个模型</h2><p class="sub">在对话的对象面板 → 设置 → 模型 里为每个 Agent 选择。可选模型由本机网关列出，包括 <span class="mono">group/&lt;档位&gt;</span> 这样的分组。' + wire('agent.model.configure') + '</p></div></div></section>';
+}
+function platformTab() {
+  return '<section class="card"><div class="sec-head"><div><h2>平台接入</h2><p class="sub">飞书等外部平台的接入沿用 v4 原件的设计，本稿未改动。' + wire('adapter.*') + '</p></div></div></section>';
+}
+
+function dialogHtml() {
+  const d = S.dialog; if (!d) return '';
+  let body = '';
+  if (d.type === 'add') {
+    const cat = CATALOG.find((c) => c.id === d.provider);
+    const kinds = cat ? cat.kinds : ['api-key', 'subscription'];
+    const kind = kinds.includes(d.kind) ? d.kind : kinds[0];
+    d.kind = kind;
+    const picker = d.fixed ? '' : '<div class="field">Provider' + wire('catalog：待对齐') + '<div class="pick" role="group" aria-label="选择 provider">' + CATALOG.map((c) => '<button data-a="pick" data-p="' + c.id + '" aria-pressed="' + (d.provider === c.id) + '"><span class="tile" aria-hidden="true">' + c.name[0] + '</span><span>' + c.name + '<small>' + c.note + '</small></span></button>').join('') + '</div>' +
+      '<details ' + (d.provider && !cat ? 'open' : '') + '><summary>列表里没有？输入 provider 名</summary><label class="field">Provider 名<input class="input mono" id="customName" value="' + esc(cat ? '' : (d.provider || '')) + '" autocomplete="off" spellcheck="false"><small>以字母或数字开头，只含字母、数字、点、下划线和短横线，最多 128 个字符。名字以本机网关支持的为准。</small></label></details></div>';
+    const seg = kinds.length > 1 ? '<div class="field">接入方式<div class="seg" role="group" aria-label="接入方式">' + kinds.map((k) => '<button data-a="kind" data-kind="' + k + '" aria-pressed="' + (kind === k) + '">' + (k === 'subscription' ? '订阅登录' : 'API Key') + '</button>').join('') + '</div></div>' : '';
+    let form = '';
+    if (kind === 'api-key') {
+      form = '<label class="field">API Key<input class="input mono" id="secret" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="secretHelp"><small id="secretHelp">只交给本机模型网关保存。mobe 不保存、不显示，提交后输入框立即清空。</small></label>' +
+        (d.fixed ? '' : '') + '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="asNew" ' + (d.asNew ? 'checked' : '') + '> 作为新的一把 Key 添加，保留已有的 Key' + wire('new: true') + '</label>' +
+        (d.status ? '<div class="status ' + d.status.tone + '" role="status">' + d.status.text + '</div>' : '') +
+        '<div class="foot"><button class="btn" data-a="close">取消</button><button class="btn primary" data-a="saveKey" ' + (d.busy ? 'disabled' : '') + '>' + (d.busy ? '<span class="spin"></span> 保存中' : '保存') + wire('user.provider.login kind=api-key') + '</button></div>';
+    } else {
+      const f = d.flow;
+      let flow = '';
+      if (!f) flow = '<p class="sub" style="margin-top:12px">点「开始登录」后，会给出一个网址和一段验证码。在浏览器打开网址、输入验证码并确认授权即可。</p>';
+      else if (f.state === 'installing') flow = '<div class="status" role="status"><span class="spin"></span> 正在准备登录组件…' + wire('state=installing') + '</div>';
+      else if (f.state === 'waiting') flow = '<div class="device"><div class="sub" style="margin:0">在浏览器中输入这段验证码</div><div class="code" aria-label="验证码 ' + esc(f.userCode.split('').join(' ')) + '">' + esc(f.userCode) + '</div>' +
+        '<div class="actions" style="justify-content:center"><button class="btn" data-a="copyCode">复制验证码</button><button class="btn primary" data-a="openUrl">打开登录网址</button></div>' +
+        '<ol class="steps"><li>打开 <span class="mono">' + esc(f.verificationUrl) + '</span></li><li>登录 ' + esc(nameOf(d.provider)) + ' 账号，输入上面的验证码</li><li>完成后这里会自动更新，不用关闭窗口</li></ol></div>' +
+        '<div class="status" role="status"><span class="spin"></span> 等待你在浏览器里完成授权…' + wire('login.status 轮询') + '</div>' +
+        '<details><summary>浏览器跳到 localhost 打不开？</summary><label class="field">把浏览器地址栏里的完整网址粘贴到这里<input class="input mono" id="callbackUrl" type="password" autocomplete="off" spellcheck="false"><small>这个网址里含有一次性授权信息，只交给本机网关，提交后清空。</small></label><div class="foot" style="justify-content:flex-start"><button class="btn" data-a="callback">提交网址' + wire('user.provider.login.callback') + '</button></div></details>';
+      else if (f.state === 'done') flow = '<div class="status ok" role="status">已登录 ' + esc(nameOf(d.provider)) + '。新账号已加入列表。</div>';
+      else if (f.state === 'failed') flow = '<div class="status err" role="alert">登录没有完成。可以重新开始；如果反复失败，检查网关是否开启了订阅账号发现。</div>';
+      else if (f.state === 'canceled') flow = '<div class="status warn" role="status">已取消登录，没有添加账号。</div>';
+      const live = f && (f.state === 'installing' || f.state === 'waiting');
+      flow += (d.status ? '<div class="status ' + d.status.tone + '" role="status">' + d.status.text + '</div>' : '');
+      form = flow + '<div class="foot">' + (live ? '<button class="btn" data-a="cancelLogin">取消登录' + wire('user.provider.login.cancel') + '</button>' : '<button class="btn" data-a="close">' + (f && f.state === 'done' ? '完成' : '关闭') + '</button>') +
+        (!f || f.state === 'failed' || f.state === 'canceled' ? '<button class="btn primary" data-a="beginLogin" ' + (d.busy ? 'disabled' : '') + '>' + (f ? '重新开始' : '开始登录') + wire('user.provider.login kind=subscription') + '</button>' : '') + '</div>';
+    }
+    body = '<h3 id="dlg-title">' + (d.fixed ? (kind === 'subscription' ? '再登录一个 ' : '再添加一把 ') + esc(nameOf(d.provider)) + (kind === 'subscription' ? ' 账号' : ' Key') : '添加 provider') + '</h3><p class="sub">所有 Agent 共用这里添加的账号和 Key。</p>' + picker + (d.provider ? seg + form : '<div class="foot"><button class="btn" data-a="close">取消</button></div>');
+  } else if (d.type === 'remove') {
+    const p = S.data.providers.find((x) => x.provider === d.provider);
+    const others = p.accounts.length + p.keys.length - 1;
+    const enabledOthers = p.accounts.filter((x) => x.enabled && x.accountId !== d.id).length + p.keys.filter((x) => x.enabled && x.keyId !== d.id).length;
+    body = '<h3 id="dlg-title">' + (d.kind === 'account' ? '退出这个订阅账号？' : '删除这把 Key？') + '</h3><p class="sub"><span class="mono">' + esc(d.id) + '</span> · ' + esc(nameOf(d.provider)) + '</p>' +
+      '<p>' + (enabledOthers > 0 ? '使用 ' + esc(nameOf(d.provider)) + ' 的 Agent 会改用其余 ' + enabledOthers + ' 个已启用的账号或 Key。' : others > 0 ? '其余账号或 Key 都已停用。网关会拒绝删除正在使用的最后一把 Key，请先启用另一把。' : '这是 ' + esc(nameOf(d.provider)) + ' 下唯一的账号或 Key，删除后 Agent 将不能调用它的模型。') + '</p>' +
+      (d.status ? '<div class="status ' + d.status.tone + '" role="alert">' + d.status.text + '</div>' : '') +
+      '<div class="foot"><button class="btn" data-a="close">取消</button><button class="btn primary" data-a="confirmRemove" ' + (d.busy ? 'disabled' : '') + '>' + (d.kind === 'account' ? '退出账号' : '删除 Key') + '</button></div>';
+  }
+  return '<div class="shade" data-a="close"></div><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">' + body + '</div>';
+}
+
+function render() {
+  const keep = document.activeElement && document.activeElement.id;
+  document.body.classList.toggle('show-wire', $('#wire').checked);
+  $('#app').innerHTML = '<main class="page"><div class="head"><button class="btn plain" data-a="noop" aria-label="返回">←</button><h1>Agent 设置</h1></div>' +
+    '<div class="tabs" role="tablist" aria-label="设置分类"><button class="tab" role="tab" aria-selected="' + (S.tab === 'providers') + '" data-a="tab" data-id="providers">模型 provider</button><button class="tab" role="tab" aria-selected="' + (S.tab === 'platform') + '" data-a="tab" data-id="platform">平台接入</button></div>' +
+    (S.tab === 'providers' ? providersTab() : platformTab()) + '</main>' + dialogHtml() + (S.toast ? '<div class="toast">' + esc(S.toast) + '</div>' : '');
+  if (keep) { const el = document.getElementById(keep); if (el) el.focus(); }
+}
+function setScenario(v) {
+  S.scenario = v; S.unknown = v === 'unknown'; S.dialog = null;
+  S.data = v === 'empty' ? { providers: [] } : SEED();
+  render();
+}
+function upsert(provider, kind, id) {
+  let p = S.data.providers.find((x) => x.provider === provider);
+  if (!p) { p = { provider, enabled: true, accounts: [], keys: [] }; S.data.providers.push(p); }
+  if (kind === 'account') p.accounts.push({ accountId: id, enabled: true }); else p.keys.push({ keyId: id, enabled: true });
+  S.open[provider] = true;
+}
+function beginLogin() {
+  const d = S.dialog; d.status = null; d.flow = { state: 'installing' }; render();
+  clearTimeout(pollT);
+  pollT = setTimeout(() => { if (S.dialog !== d) return; d.flow = { state: 'waiting', operationId: 'op-' + Date.now(), userCode: 'MOBE-7Q4K', verificationUrl: 'https://example.test/device' }; render(); say('请在浏览器中输入验证码'); }, 900);
+}
+function finishLogin(ok) {
+  const d = S.dialog; if (!d || !d.flow) return;
+  d.flow = { state: ok ? 'done' : 'failed' };
+  if (ok) upsert(d.provider, 'account', 'demo-' + (S.data.providers.reduce((n, p) => n + p.accounts.length, 0) + 1) + '@example.test');
+  render();
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const a = el.dataset.a, d = S.dialog;
+  if (a === 'tab') { S.tab = el.dataset.id; return render(); }
+  if (a === 'toggle') { S.open[el.dataset.p] = !S.open[el.dataset.p]; return render(); }
+  if (a === 'refresh') { S.unknown = false; if (['unavailable'].includes(S.scenario)) return toast('模型账号服务仍不可用'); return toast('已刷新'); }
+  if (a === 'add') { S.dialog = { type: 'add', provider: el.dataset.p || null, fixed: !!el.dataset.p, kind: el.dataset.kind || null, asNew: !!el.dataset.p }; render(); return; }
+  if (a === 'pick') { d.provider = el.dataset.p; d.kind = null; d.flow = null; d.status = null; return render(); }
+  if (a === 'kind') { d.kind = el.dataset.kind; d.flow = null; d.status = null; return render(); }
+  if (a === 'close') { if (d && d.flow && ['installing', 'waiting'].includes(d.flow.state)) return; clearTimeout(pollT); S.dialog = null; return render(); }
+  if (a === 'saveKey') {
+    const custom = $('#customName'); if (custom && custom.value.trim()) d.provider = custom.value.trim();
+    const input = $('#secret'); const v = input.value; input.value = '';
+    d.asNew = $('#asNew').checked;
+    if (!NAME_OK.test(d.provider || '')) { d.status = { tone: 'err', text: 'Provider 名不符合格式。' }; return render(); }
+    if (!v || /\s/.test(v)) { d.status = { tone: 'err', text: '请粘贴一把完整的 Key（不含空格或换行）。' }; return render(); }
+    d.busy = true; d.status = null; render();
+    return setTimeout(() => {
+      d.busy = false;
+      if (v === 'bad') { d.status = { tone: 'err', text: '模型服务拒绝了这把 Key。请核对后重试。' }; return render(); }
+      if (v === 'dup' && !d.asNew) { d.status = { tone: 'err', text: '这个 provider 已经有 Key。要保留旧 Key，请勾选「作为新的一把 Key 添加」。' }; return render(); }
+      if (v === 'unknown') { S.dialog = null; S.unknown = true; return render(); }
+      const p = S.data.providers.find((x) => x.provider === d.provider);
+      upsert(d.provider, 'key', d.provider + '-' + ((p ? p.keys.length : 0) + 1));
+      S.dialog = null; toast('Key 已交给本机网关保存');
+    }, 700);
+  }
+  if (a === 'beginLogin') return beginLogin();
+  if (a === 'copyCode') return toast('已复制验证码');
+  if (a === 'openUrl') { toast('演示：不打开外部网站'); return setTimeout(() => finishLogin(true), 1800); }
+  if (a === 'callback') { const i = $('#callbackUrl'); const v = i.value; i.value = ''; if (!/^https?:\/\//.test(v)) { d.status = { tone: 'err', text: '请粘贴完整网址（以 http:// 或 https:// 开头）。' }; return render(); } return finishLogin(true); }
+  if (a === 'cancelLogin') { clearTimeout(pollT); d.flow = { state: 'canceled' }; return render(); }
+  if (a === 'remove') { S.dialog = { type: 'remove', provider: el.dataset.p, kind: el.dataset.kind, id: el.dataset.id }; return render(); }
+  if (a === 'confirmRemove') {
+    const p = S.data.providers.find((x) => x.provider === d.provider);
+    const inUse = p.keys.filter((k) => k.enabled);
+    if (d.kind === 'key' && inUse.length === 1 && inUse[0].keyId === d.id && p.accounts.length === 0 && p.keys.length > 1) { d.status = { tone: 'err', text: '这是正在使用的最后一把 Key。请先启用另一把，再删除它。' }; return render(); }
+    if (d.kind === 'account') p.accounts = p.accounts.filter((x) => x.accountId !== d.id); else p.keys = p.keys.filter((x) => x.keyId !== d.id);
+    if (!p.accounts.length && !p.keys.length) S.data.providers = S.data.providers.filter((x) => x !== p);
+    S.dialog = null; return toast(d.kind === 'account' ? '已退出账号' : '已删除 Key');
+  }
+  if (a === 'help') return toast('见 provider-settings.md §3.1');
+  if (a === 'noop') return toast('演示页：返回不可用');
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.dialog) { const c = document.querySelector('.dialog [data-a=close], .dialog [data-a=cancelLogin]'); if (c) c.click(); } });
+$('#scenario').addEventListener('change', (e) => setScenario(e.target.value));
+$('#wire').addEventListener('change', render);
+render();
+</script>
+</body>
+</html>
