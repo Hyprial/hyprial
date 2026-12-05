@@ -678,7 +678,7 @@ class ImportRatchetTests(unittest.TestCase):
         assert kinds == ["ledger-growth"], kinds
 
 
-PRE_LAYOUT_EXCEPTION_DIGEST = "de8395c3ed027678b98a52bd08ba250290f4c161c16da2c3405c8ff8ef17d937"
+PRE_LAYOUT_EXCEPTION_DIGEST = "c606932aa5d70058c5d8bcf96b1a613cfe4a38f654e10e4e38eaf6f8ceafd79b"
 RENAME_MERGE_PARENT = "0ca475467e"
 PRE_RENAME_REFS = ("HEAD^1", "origin/dev", RENAME_MERGE_PARENT)
 

@@ -315,6 +315,14 @@
       "condition": "no direct use; _org_context_documents forwards ipc_errors to org/context/commands.py solely for INVALID_ARGUMENT and TransientDaemonError; no other forwarded store, parse, validate or adopt helpers, function calls, local validation policy, authorization, persistence, lifecycle orchestration or new request authorized"
     },
     {
+      "path": "src/mobe/cli/commands/agent/home.py",
+      "module": "mobe.kernel",
+      "symbol": "DaemonRequestError",
+      "count": 1,
+      "category": "protocol",
+      "condition": "catch only daemon agent.ensure-home request failure for the existing per-actor CLI error rendering; no local home business or batch strategy authorized"
+    },
+    {
       "path": "src/mobe/cli/output/errors.py",
       "module": "mobe.identity",
       "symbol": "PacError",

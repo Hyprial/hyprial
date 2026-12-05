@@ -92,7 +92,7 @@ EXCEPTIONS_VERSION = 1
 PRE_RENAME_EXCEPTION_DIGEST = "ab5af63c88a8b6f2040ff7881a0de3e880ee19d1a75f6f613da6f77dd0a7a010"
 # Reviewed digest of the exact bootstrap/offline/protocol/CLI input-output exception manifest.
 # Updating the manifest without updating this anchor fails closed.
-REVIEWED_EXCEPTION_DIGEST = "42fecb6743c31d2174cee9bff4d2fc764979cde84ad332cbb89c8543c7950069"
+REVIEWED_EXCEPTION_DIGEST = "366a54dcc60e473d178369e5ff09e451e613d7dd8aeeead873824330e3e1d7e9"
 PRE_LAYOUT_BASE_LEDGER_SHA256 = "cdea74c4c5cf78d1ba659c8219bdc61a175ec3f6c2b68305ba649e51a62cd1d2"
 PRE_RENAME_BASE_LEDGER_SHA256 = "50c231f6b572b4142298f54b36591dc6a321f8eb71135c58794a5295ab42d982"
 RENAME_RULES_RELATIVE_PATH = "scripts/rename/impl/rules.py"

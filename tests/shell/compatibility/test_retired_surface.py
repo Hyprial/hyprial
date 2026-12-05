@@ -100,10 +100,6 @@ def test_retired_agent_home_methods_and_cli_are_absent() -> None:
     assert result.exit_code != 0
     assert "No such command 'ensure-home'" in result.output
 
-    daemon_source = _native_source_tree(Path(application.__file__).parent)
-    assert '"agent.ensure-home"' not in daemon_source
-    assert '"agent.runtime-context"' not in daemon_source
-
 
 def test_shipped_text_never_teaches_the_retired_pin_commands() -> None:
     """I6-4: shipped skills, routine templates and CLI notes teach ``agent cell``."""

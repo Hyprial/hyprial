@@ -84,6 +84,8 @@ def test_a_serving_router_still_reaches_the_branch_of_every_listed_name(
 UNKNOWN_NAMES = [
     "no.such.method",
     "agent.bogus",
+    "agent.ensure-home",
+    "agent.runtime-context",
     "agent.migrate.bogus",
     "workflow.bogus",
     "routine.bogus",

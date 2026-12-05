@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedFrom": {
     "inventory": "docs/reference/cli-command-inventory.json",
-    "inventorySha256": "4d32985b8a159e4675bd394eedae340900692c49f9694e52286169682115f196",
+    "inventorySha256": "e1ab379debd02ac9baae22b07cad19fd031d9d9e9e92446ec784aeb19fee9d41",
     "refs": {
       "dev": "6c38f71f9bf5bc5b10230b4c0351d4d1aa043eba",
       "guiInit": "0fe92dda00123dd3eccca382547d6cb0cf1498ae",
@@ -12,10 +12,10 @@
     "callbackSource": "current registered Typer callbacks via inspect.unwrap: module, __name__, co_firstlineno"
   },
   "counts": {
-    "entries": 217,
-    "visible": 213,
+    "entries": 218,
+    "visible": 214,
     "hidden": 4,
-    "leaves": 213,
+    "leaves": 214,
     "executableGroups": 4,
     "families": 23,
     "capabilities": {
@@ -27,9 +27,9 @@
       "method-spec": 5,
       "presentation": 2
     },
-    "callbackResolved": 217,
+    "callbackResolved": 218,
     "callbackUnknown": 0,
-    "callbackEvidenceLines": 217
+    "callbackEvidenceLines": 218
   },
   "methodSpecCatalog": [
     {
@@ -1638,6 +1638,36 @@
       ],
       "implementationOwner": "C",
       "dependencies": [
+        "agent.ensure-home",
+        "agent.home-census",
+        "agent.list",
+        "agent.migrate.execute",
+        "agent.migrate.preflight",
+        "agent.migrate.rollback",
+        "agent.readiness",
+        "routine.list"
+      ],
+      "nextAction": "UNRESOLVED method consumer: trace handler/schema/owner before assigning a MethodSpec"
+    },
+    {
+      "path": "agent ensure-home",
+      "family": "agent",
+      "hidden": false,
+      "kind": "leaf",
+      "callback": {
+        "module": "mobe.cli.commands.agent.home",
+        "symbol": "agent_ensure_home",
+        "line": 128
+      },
+      "sourceEvidence": [
+        "3e507c63fe1ac4500b50a02c65795533ed526d44:src/mobe/cli/commands/agent/home.py#L128"
+      ],
+      "currentCapabilities": [
+        "legacy-ipc"
+      ],
+      "implementationOwner": "C",
+      "dependencies": [
+        "agent.ensure-home",
         "agent.home-census",
         "agent.list",
         "agent.migrate.execute",
@@ -2106,6 +2136,7 @@
       ],
       "implementationOwner": "C",
       "dependencies": [
+        "agent.ensure-home",
         "agent.home-census",
         "agent.list",
         "agent.migrate.execute",
@@ -2134,6 +2165,7 @@
       ],
       "implementationOwner": "C",
       "dependencies": [
+        "agent.ensure-home",
         "agent.home-census",
         "agent.list",
         "agent.migrate.execute",
@@ -2162,6 +2194,7 @@
       ],
       "implementationOwner": "C",
       "dependencies": [
+        "agent.ensure-home",
         "agent.home-census",
         "agent.list",
         "agent.migrate.execute",
@@ -2190,6 +2223,7 @@
       ],
       "implementationOwner": "C",
       "dependencies": [
+        "agent.ensure-home",
         "agent.home-census",
         "agent.list",
         "agent.migrate.execute",

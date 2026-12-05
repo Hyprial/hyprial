@@ -131,8 +131,10 @@ def test_a_business_method_without_an_account_is_not_ready_and_never_dispatched(
         assert by_name["agent.list"]["state"] == "not-ready"
         assert by_name["agent.list"]["callable"] is False
         assert by_name["agent.list"]["reason"] == "ACCOUNT_REQUIRED"
-        status, unknown = post(server, "no.such.method")
-        assert status == 404 and unknown["code"] == "METHOD_NOT_FOUND"
+        for name in ("no.such.method", "agent.ensure-home", "agent.runtime-context"):
+            assert name not in by_name
+            status, unknown = post(server, name)
+            assert status == 404 and unknown["code"] == "METHOD_NOT_FOUND"
     finally:
         server.shutdown()
         host.close()

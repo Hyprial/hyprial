@@ -125,23 +125,6 @@ def agent_readiness(
     services.runtime.execute(operation, json_output=json_output)
 
 
-def _agent_running_status(services: Any) -> dict[str, bool]:
-    """Actor -> has-live-binding, from the ordinary agent list read."""
-
-    listing = services.runtime.request("agent.list", {})
-    if not isinstance(listing, dict) or not isinstance(listing.get("agents"), list):
-        raise services.CliError(
-            "INVALID_RESPONSE", "agent.list must return agents"
-        )
-    status: dict[str, bool] = {}
-    for row in listing["agents"]:
-        if not isinstance(row, dict):
-            continue
-        actor = row.get("actor")
-        if isinstance(actor, str):
-            status[actor] = row.get("status") not in (None, "offline")
-    return status
-
 def _migration_manifest(path: Path) -> JsonObject:
     services = get_services()
     try:

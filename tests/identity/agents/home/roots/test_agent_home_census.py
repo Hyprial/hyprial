@@ -90,13 +90,7 @@ def _tree_snapshot(*roots: Path) -> dict[str, tuple[object, ...]]:
 
 
 def _ensure_home(app: DaemonApplication, actor: str) -> dict[str, object]:
-    receipt = app._agent_registry.ensure_home(actor)  # noqa: SLF001
-    return {
-        "ok": True,
-        "actor": actor,
-        "agent": app.agents.require(actor).uri,
-        "home": receipt.to_json(),
-    }
+    return app._agent_registry.ensure_home(actor).to_json()
 
 
 def _runtime_projection(
@@ -232,15 +226,8 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     assert [(row["uri"], row["homeProvisioned"]) for row in census_before] == [
         (original.uri, False),
     ]
-    result = _ensure_home(app, "migrate-me")
-
-    assert result["ok"] is True
-    assert result["actor"] == "migrate-me"
-    assert result["agent"] == app.agents.require("migrate-me").uri
-    assert result["agent"] == (
-        f"agent:owner:node-1:{app.agents.require('migrate-me').agent_id}"
-    )
-    receipt = result["home"]
+    receipt = _ensure_home(app, "migrate-me")
+    assert app.agents.require("migrate-me").uri == original.uri
     assert receipt["actor"] == "migrate-me"
     assert receipt["entityToken"] == original.entity_token
     assert receipt["status"] == "ready"
@@ -265,7 +252,7 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
 
     # Idempotent: a second call validates and returns the same receipt.
     again = _ensure_home(app, "migrate-me")
-    assert again["home"] == receipt
+    assert again == receipt
     census = app.handle("agent.home-census", {})
     rows = {row["actor"]: row for row in census["agents"]}
     assert rows["migrate-me"]["homeProvisioned"] is True
@@ -330,10 +317,8 @@ def test_ensure_home_creates_an_empty_readable_secret_store(
     app.agents.create("store-me", cwd=str(tmp_path / "external"), preferred_harness="pi")
     _strip_home_and_row(app, home, "store-me")
 
-    result = _ensure_home(app, "store-me")
-
-    assert result["ok"] is True
-    agent_root = Path(result["home"]["path"])
+    receipt = _ensure_home(app, "store-me")
+    agent_root = Path(receipt["path"])
     store_path = agent_root / "secrets.sqlite"
     metadata = store_path.lstat()
     assert stat.S_ISREG(metadata.st_mode)
@@ -356,7 +341,7 @@ def test_ensure_home_rerun_keeps_existing_secret_rows_and_events(
     app.agents.create("keeper", cwd=str(tmp_path / "external"), preferred_harness="pi")
     _strip_home_and_row(app, home, "keeper")
     first = _ensure_home(app, "keeper")
-    agent_root = Path(first["home"]["path"])
+    agent_root = Path(first["path"])
     store = AgentSecretStore(agent_root)
     store.set(
         service="forgejo",
@@ -372,8 +357,7 @@ def test_ensure_home_rerun_keeps_existing_secret_rows_and_events(
 
     again = _ensure_home(app, "keeper")
 
-    assert again["ok"] is True
-    assert again["home"] == first["home"]
+    assert again == first
     reopened = AgentSecretStore(agent_root, read_only=True)
     assert reopened.list() == rows
     assert reopened.history() == events
@@ -385,7 +369,7 @@ def test_ensure_home_materialises_a_missing_store_on_an_active_home(
     """An already-ready home is repaired, not just validated.
 
     Homes provisioned before the store existed keep their active receipt;
-    ensure-home is the operator's repair path, so it must create the store
+    the internal registry repair must create the store
     without re-provisioning or touching the home tree.
     """
 
@@ -397,9 +381,8 @@ def test_ensure_home_materialises_a_missing_store_on_an_active_home(
     assert not (agent_root / "secrets.sqlite").exists()
     before = _tree_snapshot(agent_root)
 
-    result = _ensure_home(app, "active")
+    _ensure_home(app, "active")
 
-    assert result["ok"] is True
     assert agent_secret_store_exists(home, "active") is True
     after = _tree_snapshot(agent_root)
     assert set(after) - set(before) == {f"{agent_root.name}/secrets.sqlite"}
@@ -427,9 +410,8 @@ def test_ensure_home_leaves_a_store_written_before_it_untouched(
     rows = store.list()
     events = store.history()
 
-    result = _ensure_home(app, "early")
+    _ensure_home(app, "early")
 
-    assert result["ok"] is True
     reopened = AgentSecretStore(agent_root, read_only=True)
     assert reopened.list() == rows
     assert reopened.history() == events
@@ -689,7 +671,7 @@ def test_ensure_home_survives_a_daemon_rebuild(
     second._presence = _NoPresence()  # type: ignore[assignment]
     try:
         again = _ensure_home(second, "survivor")
-        assert again["home"] == provisioned["home"]
+        assert again == provisioned
         census = second.handle("agent.home-census", {})
         rows = {row["actor"]: row for row in census["agents"]}
         assert rows["survivor"]["homeProvisioned"] is True
