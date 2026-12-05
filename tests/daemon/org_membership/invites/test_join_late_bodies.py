@@ -230,6 +230,30 @@ def _released(thread: threading.Thread, box: dict[str, Any], gates: tuple[SyncGa
     return box["result"]
 
 
+def _holder_leaves_on_body_query(
+    network: FakeNetwork, holder: str, space_id: str
+) -> threading.Event:
+    """Drop the holder when it first receives a body query."""
+    left = threading.Event()
+    lock = threading.Lock()
+    for index, (node, expression, handler) in enumerate(tuple(network.handlers)):
+        if node != holder or "/org/fs3/sync/" not in expression:
+            continue
+
+        def serving(key_expr: str, payload: bytes, _handler: Any = handler) -> list[Any]:
+            if space_id in str(key_expr) and _asks_for_body(space_id, payload):
+                with lock:
+                    should_leave = not left.is_set()
+                    left.set()
+                if should_leave:
+                    network.forget(holder)
+                    return []
+            return _handler(key_expr, payload)
+
+        network.handlers[index] = (node, expression, serving)
+    return left
+
+
 def _spy_await_text(runtime: OrgFsRuntime) -> list[tuple[str, float]]:
     calls: list[tuple[str, float]] = []
     original = runtime.await_text
