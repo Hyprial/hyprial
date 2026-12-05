@@ -87,7 +87,7 @@ def validate(report, finish):
 def ask(policy, content):
     key = os.getenv('DEEPSEEK_API_KEY')
     if not key:
-        raise ValueError('HYPRIAL_DEEPSEEK_API_KEY is unavailable to this repository')
+        raise ValueError('DEEPSEEK_API_KEY is unavailable to this repository')
     payload = {'model': os.getenv('DEEPSEEK_MODEL') or 'deepseek-flash',
                'response_format': {'type': 'json_object'}, 'max_tokens': MAX_TOKENS,
                'thinking': {'type': 'enabled'},
