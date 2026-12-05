@@ -372,4 +372,10 @@ NATIVE_ORIGINS_PART = {
     "core/runtime/agent/model_binding/__init__.py": ("binding", ("new-module: Agent Runtime binding package (#154 S1)",)),
     "core/runtime/agent/model_binding/coordinator.py": ("resident", ("src/mobe/core/app/application/model_binding/configure/coordinator.py",)),
     "core/runtime/agent/model_binding/logical.py": ("resident", ("new-module: logical model selection and launch admission (#154 S1)",)),
+    "core/app/terminals/supervisor/observations.py": ("resident", ("new-module: member terminal supervisor observations (ae3c6851ac)",)),
+    "core/edge/adapters/harness/claude/interface.py": ("binding", ("new-module: Claude terminal preparation interface (ae3c6851ac)",)),
+    "core/edge/adapters/harness/claude/terminal.py": ("resident", ("new-module: Claude terminal launch preparation (ae3c6851ac)",)),
+    "core/runtime/harness/terminal/__init__.py": ("resident", ("new-module: member terminal lifecycle package (ae3c6851ac)",)),
+    "core/runtime/harness/terminal/recovery.py": ("resident", ("new-module: member terminal recovery decisions (ae3c6851ac)",)),
+    "core/runtime/ports/member_terminal.py": ("resident", ("new-module: member terminal observation types (ae3c6851ac)",)),
 }

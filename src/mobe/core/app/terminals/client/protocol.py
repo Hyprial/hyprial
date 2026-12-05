@@ -189,15 +189,28 @@ def parse_terminal(value: Mapping[str, Any]) -> TerminalRecord:
     )
 
 
+def parse_terminal_list(value: Mapping[str, Any]) -> tuple[TerminalRecord, ...]:
+    items = value.get("terminals")
+    if not isinstance(items, list):
+        raise HcTransportError("hc enumeration is missing its terminal array")
+    records = []
+    for item in items:
+        if not isinstance(item, Mapping) or not all(
+            isinstance(item.get(key), str) and item[key] for key in ("address", "state")
+        ):
+            raise HcTransportError("hc enumeration contains an invalid terminal")
+        try:
+            records.append(parse_terminal(item))
+        except (KeyError, TypeError, ValueError, OverflowError) as error:
+            raise HcTransportError("hc enumeration contains an invalid terminal") from error
+    return tuple(records)
+
+
 def parse_snapshot(value: Mapping[str, Any]) -> SubscribeSnapshot:
     return SubscribeSnapshot(
         seq=int(value.get("seq", 0)),
         channel=value.get("channel") if isinstance(value.get("channel"), str) else None,
-        terminals=tuple(
-            parse_terminal(item)
-            for item in value.get("terminals", ())
-            if isinstance(item, Mapping)
-        ),
+        terminals=parse_terminal_list(value),
     )
 
 
