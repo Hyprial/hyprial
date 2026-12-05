@@ -15,10 +15,10 @@ Decision notes (cell model OC1b, contract OC0 §2.2, §2.3, §4.2):
 - ``params`` accepts only the closed set of ``org.*`` keys and rejects any
   non-``org.*`` key, network address, tailnet public key or invite token.
 - ``org.members`` keys match ``members[].ref`` exactly, usernames satisfy
-  ``is_person_name`` and are unique across uids, and each member has at
-  least one ``d.<32hex>`` device entry with ``deviceUid`` unique across all
-  members and ``keyId``/``publicKey`` either both non-empty strings or both
-  ``None``.
+  ``is_person_name`` and are unique across uids, and each member has a
+  ``devices`` list, possibly empty. Device entries have a ``d.<32hex>``
+  ``deviceUid`` unique across all members and ``keyId``/``publicKey`` either
+  both non-empty strings or both ``None``.
 """
 
 from __future__ import annotations
@@ -176,8 +176,8 @@ def _validate_members_param(
         if not isinstance(invited_by, str) or not is_user_id_segment(invited_by):
             raise _invalid(f"org.members[{uid!r}].invitedBy must be a u.<sub> user id")
         devices = entry["devices"]
-        if not isinstance(devices, (list, tuple)) or not devices:
-            raise _invalid(f"org.members[{uid!r}].devices must be a non-empty list")
+        if not isinstance(devices, (list, tuple)):
+            raise _invalid(f"org.members[{uid!r}].devices must be a list")
         for index, device in enumerate(devices):
             _validate_device(
                 device, seen_devices, seen_public_keys,

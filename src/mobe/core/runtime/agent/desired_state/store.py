@@ -476,7 +476,18 @@ class DesiredStateStore(
 
         return self._mark_harness_status(harness, name, member, "stopped")
 
-    def _mark_harness_status(self, harness: str, name: str, member: str | None, status: str) -> bool:
+    def shelve_terminal_launch(self, spec: HarnessLaunchSpec, resource_token: str) -> bool:
+        """Stop only the interactive launch observed before reading its terminal."""
+        if spec.headless or spec.status != "running" or not resource_token:
+            return False
+        return self._mark_harness_status(
+            spec.harness, spec.name, spec.member, "stopped", expected=(spec, resource_token)
+        )
+
+    def _mark_harness_status(
+        self, harness: str, name: str, member: str | None, status: str,
+        *, expected: tuple[HarnessLaunchSpec, str] | None = None,
+    ) -> bool:
         with self._lock:
             state = self.load()
             harnesses = {
@@ -487,6 +498,12 @@ class DesiredStateStore(
             current = harnesses.get(key)
             if current is None or current.name != name:
                 return False
+            if expected is not None:
+                observed, token = expected
+                resource = _resource_map(state).get(("harness", f"harness:{harness}:{key.member}"))
+                if (current != observed or resource is None or not resource.active
+                        or resource.resource_token != token or harness_receipt_in_flight(state, resource)):
+                    return False
             if current.status == status:
                 return True
             harnesses[key] = updated_spec = replace(current, status=status)
