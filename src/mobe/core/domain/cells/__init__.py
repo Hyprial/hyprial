@@ -6,3 +6,11 @@ The public faces are ``cells.model``, ``cells.permissions``, ``cells.codec``
 and ``cells.ports``; the runtime lives in ``cells.runtime`` and is composed by
 ``composition.cells``.
 """
+
+__all__ = ["new_run_ledger"]
+
+
+def new_run_ledger():
+    from .observability.projection import RunLedger
+
+    return RunLedger()

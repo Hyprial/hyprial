@@ -240,6 +240,11 @@ def test_identity_and_inbox_remain_bound(isolated):
         ("orgfs.read", {"node": "/host/secret"}, "METHOD_NOT_FOUND"),
         ("secrets.list", {}, "METHOD_NOT_FOUND"),
         ("session.register", {}, "METHOD_NOT_FOUND"),
+        ("agent.member.carrier.hello", {}, "METHOD_NOT_FOUND"),
+        ("agent.member.turn.started", {}, "METHOD_NOT_FOUND"),
+        ("agent.member.turn.ended", {}, "METHOD_NOT_FOUND"),
+        ("agent.member.turn.refresh", {}, "METHOD_NOT_FOUND"),
+        ("agent.tui.attach", {}, "METHOD_NOT_FOUND"),
         ("lifecycle.start", {}, "METHOD_NOT_FOUND"),
         ("message.delegate", {}, "METHOD_NOT_FOUND"),
         ("worker.channel.request", {}, "METHOD_NOT_FOUND"),
@@ -402,24 +407,29 @@ def test_half_frame_deadline_and_close_revoke_connections(isolated):
         relay.start()
 
 
-def test_limit_and_unknown_payloads_leave_channel_usable(isolated, monkeypatch):
+@pytest.mark.parametrize(
+    "value",
+    (
+        pytest.param([], id="array"),
+        pytest.param(None, id="null"),
+        pytest.param({**frame(), "version": True}, id="boolean-version"),
+        pytest.param({**frame(), "id": []}, id="invalid-id"),
+        pytest.param({**frame(), "params": []}, id="invalid-params"),
+        pytest.param({**frame(), "extra": 1}, id="unknown-field"),
+    ),
+)
+def test_limit_and_unknown_payloads_leave_channel_usable(isolated, monkeypatch, value):
     _, _, relay, binding = isolated
     import mobe.core.runtime.harness.turn_delivery.channel.worker_relay as module
 
     monkeypatch.setattr(module, "MAX_FRAME_BYTES", 4096)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:
+        peer.settimeout(6)
         peer.connect(str(relay.socket_path))
         peer.sendall(b"x" * 4097)
-        assert json.loads(peer.recv(4096))["error"]["code"] == "PAYLOAD_TOO_LARGE"
-    for value in (
-        [],
-        None,
-        {**frame(), "version": True},
-        {**frame(), "id": []},
-        {**frame(), "params": []},
-        {**frame(), "extra": 1},
-    ):
-        assert "error" in request(relay.socket_path, value)
+        with peer.makefile("rb") as stream:
+            assert json.loads(stream.readline())["error"]["code"] == "PAYLOAD_TOO_LARGE"
+    assert "error" in request(relay.socket_path, value)
     assert _result_payload(request(relay.socket_path, frame()))["actor"] == binding.actor != ACTOR
 
 

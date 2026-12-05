@@ -63,6 +63,15 @@ def _run_claude_channel(args: argparse.Namespace) -> int:
         serve_channel_stdio,
     )
 
+    from .channel.member import MemberReportClient
+
+    if (args.member is None) != (args.member_relay is None):
+        raise SystemExit("--member and --member-relay must be supplied together")
+    reports = None
+    if args.member is not None:
+        reports = MemberReportClient(
+            args.member, args.member_relay, token=os.environ.pop("MOBE_MEMBER_REPORT_TOKEN", "")
+        )
     state_dir = _state_dir()
 
     async def run() -> None:
@@ -79,6 +88,7 @@ def _run_claude_channel(args: argparse.Namespace) -> int:
             turn_signal_dir=args.turn_signal_dir,
             owner_pid=args.owner_pid,
             owner_identity=args.owner_identity,
+            member_reports=reports,
         )
 
     # stdout belongs exclusively to the MCP stdio wire.
@@ -156,6 +166,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "claude-channel", help="Run one Claude Code-owned stdio Channel server."
     )
     claude.add_argument("--actor", required=True)
+    claude.add_argument("--member")
+    claude.add_argument("--member-relay", type=Path)
     claude.add_argument("--session-ref", required=True)
     claude.add_argument("--cwd", type=Path)
     claude.add_argument("--command", action="append")

@@ -58,6 +58,12 @@ def test_fresh_launch_pins_member_channel_and_authored_policy(tmp_path, monkeypa
     assert args[args.index("--member-relay") + 1] == str(relay)
     assert args[args.index("--session-ref") + 1] == launch.session_ref
     assert mcp["env"]["MOBE_HOME"] == str(tmp_path)
+    import hashlib
+
+    credential = mcp["env"]["MOBE_MEMBER_REPORT_TOKEN"]
+    assert len(credential) == 64
+    assert (launch.directory / "member-report.sha256").read_bytes() == hashlib.sha256(credential.encode()).digest()
+    assert credential not in repr((launch, argv, launch.environment, args))
     assert "--owner-pid" not in args and "--owner-identity" not in args
     settings_file = Path(argv[argv.index("--settings") + 1])
     settings = json.loads(settings_file.read_bytes())
