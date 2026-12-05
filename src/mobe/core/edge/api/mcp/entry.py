@@ -67,7 +67,11 @@ def _run_claude_channel(args: argparse.Namespace) -> int:
 
     if (args.member is None) != (args.member_relay is None):
         raise SystemExit("--member and --member-relay must be supplied together")
-    reports = MemberReportClient(args.member, args.member_relay) if args.member is not None else None
+    reports = None
+    if args.member is not None:
+        reports = MemberReportClient(
+            args.member, args.member_relay, token=os.environ.pop("MOBE_MEMBER_REPORT_TOKEN", "")
+        )
     state_dir = _state_dir()
 
     async def run() -> None:

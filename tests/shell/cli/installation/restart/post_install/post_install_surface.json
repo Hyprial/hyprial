@@ -162,7 +162,7 @@
     "mobe.kernel.impl.contracts.daemon.daemon_launch",
     "mobe.kernel.impl.contracts.ports"
   ],
-  "primedModuleCount": 452,
+  "primedModuleCount": 453,
   "primedModules": [
     "mobe",
     "mobe.biz",
@@ -477,6 +477,7 @@
     "mobe.core.edge.api.mcp.channel",
     "mobe.core.edge.api.mcp.channel.adapter",
     "mobe.core.edge.api.mcp.channel.loops",
+    "mobe.core.edge.api.mcp.channel.member",
     "mobe.core.edge.api.mcp.channel.notifier",
     "mobe.core.edge.api.mcp.channel.ownership",
     "mobe.core.edge.api.mcp.channel.session",

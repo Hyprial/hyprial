@@ -1,4 +1,6 @@
+import hashlib
 import os
+import secrets
 from dataclasses import replace
 
 import pytest
@@ -59,9 +61,13 @@ def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path):
         for member in ("editor", "reviewer"):
             binding = MemberCarrierBinding("agent-a", member, member, "same-session", pid, process_birth_identity(pid))
             path = tmp_path / member
-            relay = stack.enter_context(MemberCarrierRelay(path, binding, current=lambda b=binding: b, daemon_epoch="epoch"))
+            token = secrets.token_hex(32)
+            relay = stack.enter_context(MemberCarrierRelay(
+                path, binding, current=lambda b=binding: b, daemon_epoch="epoch",
+                token_digest=hashlib.sha256(token.encode()).digest(),
+            ))
             request = UnixDaemonConnection(path)._request_sync
-            identity = {**IDENTITY, "member": member, "sessionRef": binding.session_ref}
+            identity = {**IDENTITY, "member": member, "sessionRef": binding.session_ref, "reportToken": token}
             request(HELLO, {**identity, **HANDSHAKE}, None)
             clients.append((relay, request, {**identity, "reportId": "same-run", "daemonEpoch": "epoch"}))
         editor, reviewer = clients
@@ -70,9 +76,31 @@ def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path):
         assert reviewer[0].reports.snapshot().open_count == 0
         with pytest.raises(DaemonRequestRejected) as failure:
             editor[1](START, reviewer[2], None)
-        assert failure.value.code == ipc_errors.SESSION_SUPERSEDED
+        assert failure.value.code == ipc_errors.CALLER_NOT_AUTHORIZED
         reviewer[1](START, reviewer[2], None)
         assert reviewer[0].reports.snapshot().open_count == 1
+
+
+def test_reporter_replacement_waits_for_previous_process_to_end(tmp_path, monkeypatch):
+    from mobe.core.app.terminals import carrier
+
+    token = secrets.token_hex(32)
+    bound = carrier.MemberCarrierBinding("agent-a", "editor", "launch", "session-a", 10, "parent")
+    relay = carrier.MemberCarrierRelay(
+        tmp_path / "relay", bound, current=lambda: bound, daemon_epoch="epoch",
+        token_digest=hashlib.sha256(token.encode()).digest(),
+    )
+    identities = {10: "parent", 11: "first", 12: "second"}
+    monkeypatch.setattr(carrier, "process_parent_pid", lambda _: 10)
+    monkeypatch.setattr(carrier, "process_birth_identity", identities.get)
+    monkeypatch.setattr(carrier, "_read_report", lambda _: {
+        "version": 1, "id": None, "method": HELLO,
+        "params": {**IDENTITY, **HANDSHAKE, "reportToken": token},
+    })
+    assert relay._response(None, 11)["result"]["ready"]
+    assert relay._response(None, 12)["error"]["code"] == ipc_errors.CALLER_NOT_AUTHORIZED
+    del identities[11]
+    assert relay._response(None, 12)["result"]["ready"]
 
 
 def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
@@ -84,15 +112,20 @@ def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
     )
     current = bound
     path = tmp_path / "carrier.sock"
+    token = secrets.token_hex(32)
+    verifier = hashlib.sha256(token.encode()).digest()
     relay = MemberCarrierRelay(
-        path, bound, current=lambda: current, daemon_epoch="daemon-a"
+        path, bound, current=lambda: current, daemon_epoch="daemon-a", token_digest=verifier
     )
     client = UnixDaemonConnection(path)
 
     def call(method, **changes):
-        return client._request_sync(method, {**IDENTITY, **changes}, None)
+        return client._request_sync(method, {**IDENTITY, "reportToken": token, **changes}, None)
 
     with relay:
+        with pytest.raises(DaemonRequestRejected) as failure:
+            client._request_sync(HELLO, {**IDENTITY, **HANDSHAKE}, None)
+        assert failure.value.code == ipc_errors.CALLER_NOT_AUTHORIZED
         with pytest.raises(DaemonRequestRejected) as failure:
             call(HELLO, **HANDSHAKE, member="wrong")
         assert failure.value.code == ipc_errors.SESSION_SUPERSEDED
@@ -125,7 +158,7 @@ def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
             call(HELLO, **HANDSHAKE)
         assert failure.value.code == ipc_errors.SESSION_SUPERSEDED
     with MemberCarrierRelay(
-        path, bound, current=lambda: bound, daemon_epoch="daemon-b"
+        path, bound, current=lambda: bound, daemon_epoch="daemon-b", token_digest=verifier
     ):
         with pytest.raises(DaemonRequestRejected) as failure:
             call(START, daemonEpoch="daemon-a", reportId="survived")
@@ -138,7 +171,7 @@ def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
         process_identity=process_birth_identity(os.getpid()),
     )
     with MemberCarrierRelay(
-        path, foreign, current=lambda: foreign, daemon_epoch="daemon-b"
+        path, foreign, current=lambda: foreign, daemon_epoch="daemon-b", token_digest=verifier
     ):
         with pytest.raises(DaemonRequestRejected) as failure:
             call(HELLO, **HANDSHAKE)
