@@ -94,7 +94,7 @@ class NetworkProfile:
 
     ``client_id`` is the public OIDC client id ``mobe login`` presents to
     that issuer (D-U2-1) — public, not a secret, fine to commit; the
-    built-in default carries app-mobe's real id below.
+    built-in default carries the mobe client's id below.
 
     ``invite_base_url`` is the https host of the invite landing page used
     to render ``https://<host>/join#v2.<payload>`` invite links (tailnet
@@ -124,7 +124,7 @@ class NetworkProfile:
 DEFAULT_PROFILE = NetworkProfile(
     org="mobe",
     issuer="https://auth.hyprial.ai",
-    client_id="2cdd1defc1a0e219fafb",
+    client_id="mobe",
 )
 
 

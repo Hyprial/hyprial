@@ -12,7 +12,7 @@ const ENV = {
   MOBE_STAGING_ACCOUNTS_JSON: JSON.stringify({ origin: STAGING, accounts: [ACCOUNT] }),
 };
 const AUD = '2cdd1defc1a0e219fafb';
-const CLIENT = 'hyprial-cli';
+const CLIENT = 'mobe';
 const SCOPE = 'openid profile offline_access';
 const DEVICE_CODE = 'synthetic-private-device-code';
 const USER_CODE = 'synthetic-private-user-code';
