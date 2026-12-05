@@ -47,8 +47,8 @@ def test_public_dispatch_cannot_report(method, origin):
         METHOD_REGISTRY.invoke(
             object(), method, IDENTITY, trusted_message_origin=origin
         )
-    assert failure.value.code == ipc_errors.CALLER_NOT_AUTHORIZED
-    assert not METHOD_REGISTRY.get(method).spec.http_exposed
+    assert failure.value.code == ipc_errors.METHOD_NOT_FOUND
+    assert METHOD_REGISTRY.get(method) is None
 
 
 def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path):

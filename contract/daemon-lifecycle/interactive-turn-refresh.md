@@ -14,9 +14,18 @@ Owner-path regressions, including real application reconstruction, are in
 
 ## Daemon-managed Claude members
 
-Each managed member sends `agent.member.carrier.hello` through the private local relay for its launch. The relay checks the connecting process's parent against the terminal process and its birth identity, and checks the current launch binding before accepting a report. The handshake carries `actor`, `member`, `sessionRef`, `producerEpoch`, build and protocol versions, and capabilities. Its response supplies `daemonEpoch`, `ready`, and `refreshRequired`.
+Each managed member has a private local relay bound to one terminal launch. The daemon verifies the peer and current launch binding before dispatch. `actor`, `member` and `sessionRef` must match that binding. `sessionRef` identifies the model session, which can span multiple launches.
 
-`agent.member.turn.started`, `agent.member.turn.ended`, and `agent.member.turn.refresh` use that confirmed epoch. A surviving carrier repeats the handshake after daemon replacement and publishes its current `openRuns` with its next sequence. Repeated sequences return `stale_sequence`. A superseded producer cannot change the member's ledger. The four declarations are IPC-only, and their closed schemas exclude `channelLeaseToken`. The generated schemas are in `contract/daemon-request/openapi.json`.
+The executable parameter and result schemas for the four wire names belong to `REPORT_REGISTRY` in `src/mobe/core/edge/api/request_catalog/agent/member/__init__.py`. Their audience is the carrier bound to that launch. The closed schemas exclude `channelLeaseToken`.
+
+| Report | Effect |
+| --- | --- |
+| `agent.member.carrier.hello` | The carrier identifies its process generation with `producerEpoch` and reports its build, protocol version and capabilities. The daemon returns its own `daemonEpoch`, `ready` and `refreshRequired`. |
+| `agent.member.turn.started` | Records one start per `reportId` for the member. A duplicate returns the recorded time. |
+| `agent.member.turn.ended` | Records one end per ID in `reportIds`. Replaying an end leaves the turn count unchanged. |
+| `agent.member.turn.refresh` | A surviving carrier repeats hello after daemon replacement and reports its current `openRuns` against the confirmed epoch. Duplicate or older `seq` returns `applied: false` and `stale_sequence`. A superseded producer cannot update the ledger. |
+
+Public Daemon Request dispatch, including bootstrap, returns `METHOD_NOT_FOUND` for these names. `agent.tui.attach` remains a System API method for the local operator over IPC. `session.turn.refresh` remains in the public catalog with its existing lease semantics. The private relay tests in `tests/daemon/harnesses/interactive/member_channel/` exercise member isolation, duplicate receipts and recovery after a daemon epoch change.
 
 ## Legacy session declaration
 

@@ -47,11 +47,11 @@ def _admit(app, params, *, trusted_message_origin=None):
         )
 
 
-def _handle(method, app, params, *, trusted_message_origin=None):
-    return app.report(method, params)
+def _handle(handler, app, params, *, trusted_message_origin=None):
+    return handler(app, params)
 
 
-def _binding(suffix, fields, result, optional=()):
+def _binding(suffix, handler, fields, result, optional=()):
     method = "agent.member." + suffix
     spec = MethodSpec(
         name=method,
@@ -75,12 +75,13 @@ def _binding(suffix, fields, result, optional=()):
         confirmation="none",
         idempotency=IdempotencySpec(mode="safe", scope="member-launch"),
     )
-    return BoundMethod(spec, partial(_handle, method), preauthorize=_admit)
+    return BoundMethod(spec, partial(_handle, handler), preauthorize=_admit)
 
 
-BINDINGS = (
+_BINDINGS = (
     _binding(
         "carrier.hello",
+        MemberCarrierReports.hello,
         {
             "channelBuildVersion": _TEXT,
             "channelProtocolVersion": _INT,
@@ -92,12 +93,14 @@ BINDINGS = (
     ),
     _binding(
         "turn.started",
+        MemberCarrierReports.turn_started,
         {"daemonEpoch": _TEXT, "reportId": _TEXT, "deliveryId": _TEXT},
         _object({**_CONFIRM, "startedAtMs": _INT}),
         ("deliveryId",),
     ),
     _binding(
         "turn.ended",
+        MemberCarrierReports.turn_ended,
         {
             "daemonEpoch": _TEXT,
             "reportIds": {
@@ -114,6 +117,7 @@ BINDINGS = (
     ),
     _binding(
         "turn.refresh",
+        MemberCarrierReports.turn_refresh,
         {
             k: _REFRESH[k]
             for k in ("daemonEpoch", "schemaVersion", "seq", "openRuns", "capabilities")
@@ -121,4 +125,4 @@ BINDINGS = (
         SESSION_TURN_REFRESH_SPEC.result_schema,
     ),
 )
-REPORT_REGISTRY = MethodRegistry.from_bindings(BINDINGS)
+REPORT_REGISTRY = MethodRegistry.from_bindings(_BINDINGS)
