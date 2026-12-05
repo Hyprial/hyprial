@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { verifyJwt } from '../../edge/model-gateway/src/jwt.ts';
 import { identityFromClaims } from '../../edge/model-gateway/src/identity.ts';
 
-const CLIENT_ID = 'hyprial-cli';
+const CLIENT_ID = 'mobe';
 const GATEWAY_AUDIENCE = '2cdd1defc1a0e219fafb';
 const LOGIN_SCOPE = 'openid profile offline_access';
 const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';

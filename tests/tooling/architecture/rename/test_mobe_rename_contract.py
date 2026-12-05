@@ -382,6 +382,27 @@ def test_issuer_device_client_id_is_allowed_only_as_an_exact_identifier(monkeypa
     assert [finding.line for finding in findings] == [2, 3, 4, 5]
 
 
+def test_skills_add_allows_only_the_exact_public_repository_argument(monkeypatch) -> None:
+    org = OLD_LOWER.capitalize()
+    repo = f"{org}/mobe"
+    samples = [
+        f"npx skills add {repo} --skill mobe",
+        f'  npx skills add "{repo}"',
+        f"npx skills add {org}",
+        f"npx skills add {org}/other",
+        f"npx skills add {OLD_LOWER}/mobe",
+        f"npx skills add {repo}/packages",
+        f"npx skills add {repo}-preview",
+        f"npx skills add --repo {repo}",
+        f"echo npx skills add {repo}",
+        f"https://github.com/{repo}",
+    ]
+    monkeypatch.setattr(rename_gate, "_tracked_scope", lambda tree: (["fixture.md"], "fixture"))
+    monkeypatch.setattr(rename_gate, "_read_bytes", lambda path, tree: "\n".join(samples).encode())
+    findings, _ = rename_gate.scan(None, {"files": {}, "spans": {}, "released": {}})
+    assert [finding.line for finding in findings] == list(range(3, 11))
+
+
 def test_the_repository_gate_passes_and_did_scan() -> None:
     """Exit 0 alone would also be the exit of a gate that read nothing."""
 

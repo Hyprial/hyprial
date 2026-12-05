@@ -7,6 +7,7 @@ import pytest
 from mobe.core.app.terminals.acquisition.lock import HcLock, HcTargetSpec
 from mobe.core.app.terminals.client.rpc import HcClient
 from mobe.core.app.terminals.supervisor.supervisor import PrivateCoreSupervisor
+from mobe.core.runtime.ports import MemberTerminalKey
 from tests.daemon.terminals.fake_hc.server import FakeHcServer
 
 
@@ -73,6 +74,11 @@ def test_first_terminal_starts_private_core_and_subscribes(tmp_path: Path) -> No
         )
         assert terminal.labels["mobe.agent"] == "agent-1"
         assert terminal.labels["mobe.member"] == "member-1"
+        assert len(terminal.labels["mobe.launch_id"]) == 32
+        assert terminal.labels["mobe.hc_version"] == "0.1.22"
+        (observed,) = supervisor.member_snapshot(MemberTerminalKey("agent-1", "member-1", "tui"))
+        assert observed.launch_id == terminal.labels["mobe.launch_id"]
+        assert observed.core_id == HcClient(endpoint).hello().core.id
         launch_env = calls[0][1][1]
         assert "ANTHROPIC_API_KEY" not in launch_env
         assert launch_env["HC_SESSION"].startswith("mobe-")
