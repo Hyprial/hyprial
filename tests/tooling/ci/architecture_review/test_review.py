@@ -58,7 +58,7 @@ def test_workflow_never_executes_the_pr_or_uses_its_workflow_artifacts():
 
 
 @pytest.mark.parametrize(('status', 'expected'), [('aligned', 'success'), ('new-decision', 'failure'), ('split-required', 'failure'), ('unavailable', 'error')])
-def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(monkeypatch, tmp_path, status, expected):
+def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(monkeypatch, tmp_path, capsys, status, expected):
     import json
 
     pull = {'state': 'open', 'base': {'ref': 'dev', 'sha': 'b' * 40}, 'head': {'sha': SHA}, 'number': 1}
@@ -90,6 +90,10 @@ def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(mo
         assert review.main() == int(status != 'aligned')
     assert [p['state'] for p in posted] == ['pending', expected]
     assert posted[-1]['description'].endswith('explanation requested') == (status == 'new-decision')
+    if status != 'unavailable':
+        logged = capsys.readouterr().out
+        assert (tmp_path / 'summary').read_text() in logged
+        assert ('src/a.py:1 example' in logged) == (status != 'aligned')
 
 
 @pytest.mark.parametrize(('paths', 'expected'), [
@@ -166,3 +170,28 @@ def test_empty_output_is_retried_once_then_fails(monkeypatch):
                 review.ask('policy', 'content')
         else:
             assert review.ask('policy', 'content') == expected
+
+
+def test_request_leaves_room_for_reasoning_within_the_job_timeout(monkeypatch):
+    import io
+    import json
+    import re
+    from pathlib import Path
+
+    sent = {}
+    valid = {'status': 'aligned', 'summary': 'Local refactor.', 'findings': []}
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'k')
+
+    def fake_urlopen(req, timeout):
+        sent['payload'] = json.loads(req.data)
+        sent['timeout'] = timeout
+        return io.BytesIO(json.dumps({'choices': [_choice(json.dumps(valid))]}).encode())
+
+    monkeypatch.setattr(review, 'urlopen', fake_urlopen)
+    review.ask('policy', 'content')
+    payload = sent['payload']
+    assert payload['thinking'] == {'type': 'enabled'}
+    assert payload['max_tokens'] >= 64_000
+    workflow = Path(__file__).resolve().parents[4] / '.github/workflows/architecture-review.yml'
+    minutes = int(re.search(r'timeout-minutes:\s*(\d+)', workflow.read_text()).group(1))
+    assert sent['timeout'] * review.ATTEMPTS < minutes * 60 - 60

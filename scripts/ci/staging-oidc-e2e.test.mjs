@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { signForTest } from '../../edge/model-gateway/src/jwt.ts';
 import { runChecks } from './staging-oidc-e2e.mjs';
 
 const PRODUCTION = 'https://auth.example.test';
@@ -11,28 +10,22 @@ const ENV = {
   MOBE_STAGING_ISSUER: STAGING,
   MOBE_STAGING_ACCOUNTS_JSON: JSON.stringify({ origin: STAGING, accounts: [ACCOUNT] }),
 };
-const AUD = '2cdd1defc1a0e219fafb';
-const CLIENT = 'hyprial-cli';
+const CLIENT = 'mobe';
 const SCOPE = 'openid profile offline_access';
 const DEVICE_CODE = 'synthetic-private-device-code';
 const USER_CODE = 'synthetic-private-user-code';
 const COOKIE = 'session=synthetic-private-cookie';
-const keys = await crypto.subtle.generateKey({
-  name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048,
-  publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256',
-}, true, ['sign', 'verify']);
-const jwk = { ...await crypto.subtle.exportKey('jwk', keys.publicKey), kid: 'test-key' };
+const ACCESS_TOKEN = 'synthetic-private-opaque-access-token';
+const REFRESH_TOKEN = 'synthetic-private-refresh-token';
+const ID_TOKEN = 'synthetic-private-id-token';
+const SUBJECT = 'synthetic-private-subject';
+const USERINFO_PATH = '/api/auth/oauth2/userinfo';
 
 async function fixture({
-  overrides = {}, verified = true, changeSignature = false, cloudflare = false, deviceResponse,
+  verified = true, cloudflare = false, deviceResponse,
+  userinfoEndpoint = STAGING + USERINFO_PATH,
+  userinfoResponse = Response.json({ sub: SUBJECT, email: ACCOUNT.email }),
 } = {}) {
-  const signed = await signForTest({
-    iss: STAGING, aud: [AUD], sub: 'synthetic-subject', tokenType: 'access-token',
-    owner: 'synthetic-org/team', exp: Math.floor(Date.now() / 1000) + 120,
-    ...overrides,
-  }, keys.privateKey, jwk.kid);
-  const [header, payload, signature] = signed.split('.');
-  const token = changeSignature ? `${header}.${payload}.${signature[0] === 'A' ? 'B' : 'A'}${signature.slice(1)}` : signed;
   const calls = [];
   const waits = [];
   let polls = 0;
@@ -44,8 +37,8 @@ async function fixture({
       assert.equal(options.method, 'GET');
       if (cloudflare && origin === STAGING) return new Response('Error code: 1010', { status: 403 });
       return Response.json({ issuer: origin, device_authorization_endpoint: `${origin}/api/auth/device/code`,
-        token_endpoint: `${origin}/api/auth/oauth2/token`, userinfo_endpoint: `${origin}/api/auth/oauth2/userinfo`,
-        jwks_uri: `${origin}/api/auth/jwks` });
+        token_endpoint: `${origin}/api/auth/oauth2/token`,
+        userinfo_endpoint: origin === STAGING ? userinfoEndpoint : origin + USERINFO_PATH });
     }
     assert.equal(origin, STAGING);
     switch (pathname) {
@@ -78,58 +71,60 @@ async function fixture({
         polls++;
         if (polls === 1) return Response.json({ error: 'authorization_pending' }, { status: 400 });
         if (polls === 2) return Response.json({ error: 'slow_down' }, { status: 400 });
-        return Response.json({ access_token: token, refresh_token: 'synthetic-private-refresh' });
-      case '/api/auth/jwks':
+        return Response.json({ access_token: ACCESS_TOKEN, refresh_token: REFRESH_TOKEN, id_token: ID_TOKEN });
+      case USERINFO_PATH:
+        assert.equal(options.method, 'GET');
+        assert.equal(options.body, undefined);
+        assert.equal(new Headers(options.headers).get('authorization'), `Bearer ${ACCESS_TOKEN}`);
         assert.equal(options.headers.cookie, undefined);
-        return Response.json({ keys: [jwk] });
+        return userinfoResponse;
       default:
         assert.fail('unexpected request');
     }
   }
   const result = await runChecks(ENV, fetcher, async ms => { waits.push(ms); });
   for (const secret of [ACCOUNT.email, ACCOUNT.password, DEVICE_CODE, USER_CODE, COOKIE,
-    'synthetic-subject', 'synthetic-org', token, 'synthetic-private-refresh']) {
+    SUBJECT, ACCESS_TOKEN, REFRESH_TOKEN, ID_TOKEN]) {
     assert.ok(!result.summary.includes(secret), 'summary contains a private value');
   }
   return { ...result, calls, waits };
 }
 
-test('validates discovery and a signed staging access token with redacted output', async () => {
+test('validates the opaque staging access token via UserInfo with redacted output', async () => {
   const { ok, summary, calls, waits } = await fixture();
   assert.equal(ok, true, summary);
   assert.match(summary, /IMAP — OUT OF SCOPE/);
-  assert.match(summary, /gateway claims — PASS \(iss, aud, sub, tokenType, owner\)/);
+  assert.match(summary, /Staging device login — PASS/);
+  assert.match(summary, /Staging UserInfo — PASS \(sub\)/);
   assert.deepEqual(calls.filter(([origin]) => origin === PRODUCTION), [
     [PRODUCTION, '/.well-known/openid-configuration'],
   ]);
+  assert.deepEqual(calls.filter(([, path]) => path === USERINFO_PATH), [[STAGING, USERINFO_PATH]]);
+  assert.deepEqual(calls.at(-1), [STAGING, USERINFO_PATH]);
   assert.deepEqual(waits, [1000, 1000, 6000]);
 });
 
-for (const [overrides, reason] of [
-  [{ iss: PRODUCTION }, 'iss mismatch'],
-  [{ aud: 'wrong-client' }, 'aud mismatch'],
-  [{ sub: '' }, 'sub rejected'],
-  [{ tokenType: 'refresh-token' }, 'tokenType rejected'],
-  [{ owner: '', org: 'unused-fallback' }, 'organization claim rejected'],
+for (const [label, payload, status, reason] of [
+  ['missing sub', { email: ACCOUNT.email }, 200, 'sub rejected'],
+  ['empty sub', { sub: '' }, 200, 'sub rejected'],
+  ['whitespace sub', { sub: ' ' }, 200, 'sub rejected'],
+  ['non-string sub', { sub: 123 }, 200, 'sub rejected'],
+  ['rejected access token', { sub: SUBJECT, error_description: ACCESS_TOKEN }, 401, 'request rejected'],
 ]) {
-  test(`fails for ${reason}`, async () => {
-    const { ok, summary } = await fixture({ overrides });
+  test(`fails UserInfo for ${label} after a successful token exchange`, async () => {
+    const { ok, summary, calls } = await fixture({ userinfoResponse: Response.json(payload, { status }) });
     assert.equal(ok, false);
-    assert.ok(summary.includes(`gateway claims — FAIL (${reason})`), summary);
+    assert.match(summary, /Staging device login — PASS/);
+    assert.ok(summary.includes(`Staging UserInfo — FAIL (${reason})`), summary);
+    assert.deepEqual(calls.at(-1), [STAGING, USERINFO_PATH]);
   });
 }
-
-test('rejects a valid-looking token with a modified signature', async () => {
-  const { ok, summary } = await fixture({ changeSignature: true });
-  assert.equal(ok, false);
-  assert.match(summary, /gateway claims — FAIL \(JWT signature or format rejected\)/);
-});
 
 test('identifies an unverified test account and stops before approval and token exchange', async () => {
   const { ok, summary, calls } = await fixture({ verified: false });
   assert.equal(ok, false);
   assert.match(summary, /email unverified for tester-1/);
-  assert.match(summary, /gateway claims — NOT RUN/);
+  assert.match(summary, /Staging UserInfo — NOT RUN/);
   assert.deepEqual(calls.at(-1), [STAGING, '/api/auth/get-session']);
 });
 
@@ -193,16 +188,12 @@ test('reports HTTP metadata for a non-JSON response without printing its content
   assert.match(summary, /endpoint did not return JSON/);
 });
 
-test('reports verified public audiences, redacts others, and keeps the gateway audience required', async () => {
-  const { ok, summary } = await fixture({ overrides: { aud: [CLIENT, STAGING, USER_CODE] } });
+test('rejects an out-of-origin UserInfo endpoint during staging discovery', async () => {
+  const { ok, summary, calls } = await fixture({ userinfoEndpoint: PRODUCTION + USERINFO_PATH });
   assert.equal(ok, false);
-  assert.ok(summary.includes(`Verified aud=[${CLIENT}, ${STAGING}, [redacted]]; expected gateway aud=${AUD}`));
-  assert.match(summary, /gateway claims — FAIL \(aud mismatch\)/);
-});
-
-test('does not report audiences from a token with an invalid signature', async () => {
-  const { summary } = await fixture({ changeSignature: true, overrides: { aud: CLIENT } });
-  assert.doesNotMatch(summary, /Verified aud=/);
+  assert.match(summary, /Staging discovery — FAIL \(userinfo_endpoint mismatch\)/);
+  assert.match(summary, /Staging UserInfo — NOT RUN/);
+  assert.equal(calls.length, 2);
 });
 
 test('refuses duplicate production and staging issuers before making a request', async () => {

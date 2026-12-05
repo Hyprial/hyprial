@@ -14,9 +14,8 @@ Decision notes (phase A, S3):
 - ``private_space`` creates the home only for the local OrgFS author, and
   only when a write needs it; reading never creates a space.
 - Only spaces named ``mobe-home`` are probed for the tag, so org
-  directory spaces never cost a metadata read.  Positive home tags are
-  remembered per space id; an untagged ``mobe-home`` is re-checked each
-  call because the tag is written just after creation.
+  directory spaces never cost a metadata read. Each use checks the current
+  owner-only membership, including when recovering an untagged home.
 - A crash between ``create_space`` and the tag write leaves an untagged
   ``mobe-home`` owned by the author; ``private_space`` tags and adopts
   it (lowest space id first) instead of creating another.
@@ -63,11 +62,11 @@ from typing import Any
 
 from mobe.core.domain.cells.model import CellScope
 from mobe.core.domain.cells.ports import SpaceRef
-from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.interface import (
+    OWNER_HOME_KIND, OWNER_HOME_NAME, OrgFsError, SpaceInfo,
+)
 from mobe.identity import org_from_space_name
 
-OWNER_HOME_KIND = "mobe-owner-home"
-OWNER_HOME_NAME = "mobe-home"
 HOME_CREATE_WAIT_S = 10.0
 
 _HOME_LOCKS: weakref.WeakKeyDictionary[Any, threading.Lock] = weakref.WeakKeyDictionary()
@@ -96,7 +95,6 @@ class CellSpaces:
     ) -> None:
         self._fs = fs
         self._left_orgs = left_orgs
-        self._homes: set[str] = set()
 
     def read_spaces(self) -> tuple[SpaceRef, ...]:
         refs = list(self.org_spaces().values())
@@ -114,6 +112,9 @@ class CellSpaces:
             return tuple(orgs[org] for org in sorted(orgs))
         chosen = orgs.get(scope.org)
         return () if chosen is None else (chosen,)
+
+    def document_replica(self, space_id: str, node_id: str, version: str, content: str) -> str | None:
+        return self._fs.document_replica(space_id, node_id, version, content)
 
     def org_spaces(self) -> dict[str, SpaceRef]:
         """Live org name -> its one directory space."""
@@ -140,16 +141,21 @@ class CellSpaces:
                 continue
             if info.name != OWNER_HOME_NAME:
                 continue
-            if info.space_id not in self._homes:
-                try:
-                    meta = self._fs.space_meta(info.space_id)
-                except OrgFsError:
-                    continue
-                if meta.get("kind") != OWNER_HOME_KIND:
-                    continue
-                self._homes.add(info.space_id)
+            if not self._matches_home(info, OWNER_HOME_KIND):
+                continue
             homes.append(SpaceRef(info.space_id, info.owner, "owner-home"))
         return tuple(sorted(homes, key=lambda ref: ref.space_id))
+
+    def _matches_home(self, info: SpaceInfo, kind: str | None) -> bool:
+        try:
+            return (
+                self._fs.space_meta(info.space_id).get("kind") == kind
+                and {row.user for row in self._fs.members(info.space_id)} == {info.owner}
+            )
+        except OrgFsError as error:
+            if error.code == "unknown-space":
+                return False
+            raise
 
     def private_space(self, owner: str) -> SpaceRef | None:
         """The owner-home write target; created for the local author on demand."""
@@ -173,12 +179,11 @@ class CellSpaces:
             return homes[0]
         orphans = sorted(
             (info for info in self._fs.spaces()
-             if info.owner == owner and info.name == OWNER_HOME_NAME),
+             if info.owner == owner and info.name == OWNER_HOME_NAME and self._matches_home(info, None)),
             key=lambda info: info.space_id,
         )
         info = orphans[0] if orphans else self._fs.create_space(OWNER_HOME_NAME)
         self._fs.update_space_meta(info.space_id, {"kind": OWNER_HOME_KIND})
-        self._homes.add(info.space_id)
         return SpaceRef(info.space_id, info.owner, "owner-home")
 
 
