@@ -44,8 +44,8 @@ from mobe.core.domain.cells.kinds.org.cell_actor.sync import (
     retire_owner_org_cell,
     upsert_owner_org_member,
 )
+from mobe.core.domain.cells.kinds.org.network.binding import is_unknown_org_space
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
-from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.kernel import (
     ActorSpec,
     AdmissionResult,
@@ -481,13 +481,8 @@ class OrgCellActor:
         def _op() -> dict[str, Any]:
             try:
                 result = self._service_factory().network(self._org)
-            except OrgFsError as error:
-                if (
-                    error.code == "unknown-space"
-                    and error.details.get("org") == self._org
-                    and claim_missing is not None
-                    and caller != threading.get_ident()
-                ):
+            except Exception as error:
+                if claim_missing is not None and caller != threading.get_ident() and is_unknown_org_space(error, self._org):
                     self._fence_missing_network(claim_missing)
                 raise
             self._refresh_snapshot()
