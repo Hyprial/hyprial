@@ -1,32 +1,15 @@
 ---
 name: zen-mobe
-description: >
-  Decide what a mobe communication must contain, by type. Concerns content and
-  structure, not language. Use with stc (Chinese wording) or ste100 (English wording):
-  this skill decides what to say, those decide how to say it.
+description: Optional guide for classifying a communication by what the recipient should do and choosing what to include in the message.
 ---
 
-# zen-mobe：表达什么
+# zen-mobe 沟通意图与结构
 
-本 skill 管**内容与结构**。措辞交给 stc（中文）或 ste100（英文）。
+在下面的标题中，选出最符合接收方读完后需要采取的首要动作的一项，再按对应骨架写作。若无法确定首要动作，先澄清。中文措辞可另选 `stc`，英文措辞可另选 `asd-ste100`。
 
-与另两个 skill 的分工：
+## 按接收方动作选择正文骨架
 
-```
-comm-type     判断这是哪一类沟通，只输出标签
-zen-mobe   按标签给出骨架：必须包含哪几块（本文件）
-stc / ste100  如何用中文或英文把这个骨架写成句子
-```
-
-## 第一步：先拿到类型
-
-不得自行判类型。用 comm-type，拿一个标签。没有标签时先判，不得猜骨架。
-
-## 第二步：按类型取骨架
-
-七个类型，每类一个必须包含的块清单。缺块即不合格。
-
-### ask 请对方回答
+### ask 请对方回答问题或补充事实
 
 ```
 必须含：目标链 / 查过什么 / 最小可复现输入 / 约束 / 不确定性许可
@@ -51,7 +34,7 @@ stc / ste100  如何用中文或英文把这个骨架写成句子
 ### tell 只告知
 
 ```
-必须含：发生了什么 / 影响谁 / 是否需要对方动作（要就写“不需要”）
+必须含：发生了什么 / 影响谁 / 明确对方无需行动
 ```
 
 不得：留开放结尾（“有问题随时说”）。那会把 tell 变成 ask。
@@ -84,7 +67,7 @@ stc / ste100  如何用中文或英文把这个骨架写成句子
 
 不得：只写“不行”。撤回时必须写“它误伤了什么”，否则下一次没人知道该不该重试。
 
-### incident 事故通报
+### incident 请对方立即采取或停止一个动作
 
 ```
 必须含：现象（可观测的）/ 已确认与未确认分开 / 影响面 / 现在要对方做什么或不做什么
@@ -105,14 +88,14 @@ stc / ste100  如何用中文或英文把这个骨架写成句子
 ## 与其他 skill 的边界
 
 ```
-本 skill 不判断语言风格、不用词、句子长度 —— 那是 stc / ste100 的事
+语言风格、用词和句子长度由选用的 stc 或 asd-ste100 决定
 本 skill 不判断该不该发 —— 那是发出方的事
 本 skill 不保证内容正确 —— 只保证该说的块都在
 ```
 
 ## 来源
 
-调研见 `hq/notes/communication-principles-research-20261027.md`。主要依据：
+分类和骨架整理自以下写作参考：
 
 ```
 anthropic internal-comms    类型决定结构，类型不匹配时先问不猜
