@@ -88,14 +88,7 @@ from mobe.core.domain.cells.model import Cell
 from mobe.core.domain.cells.model import is_authority
 from mobe.core.domain.cells.ports import CellIdentity, CellRuntimePort
 from mobe.core.domain.cells.reconcile import CellReconcileCoordinator
-from mobe.core.domain.cells.runtime import (
-    CACHE_FILENAME,
-    CellCache,
-    CellRuntime,
-    cell_cache_identity_conflict,
-    create_cell_cache,
-    read_cell_cache_identity,
-)
+from mobe.core.domain.cells.runtime import CellRuntime
 from mobe.core.app.composition.cells.agents import attach_agent_cells
 from mobe.core.app.composition.cells.reconcile import (
     AppLocalMemberFacts,
@@ -104,7 +97,8 @@ from mobe.core.app.composition.cells.reconcile import (
 )
 from mobe.core.app.composition.cells.spaces import CellSpaces
 from mobe.core.edge.services.forwarding.membership.hardening.left_orgs import read_left_orgs
-from mobe.identity import IdentityRecordError, normalize_issuer, read_home_binding
+from mobe.core.app.onboarding.lifecycle.user_cell import matches_home_binding
+from mobe.core.domain.cells.interface import CellRuntimeUnavailable, open_identity_cache
 from mobe.kernel import canonical_user_uri
 
 CELL_RUNTIME_CLOSE_TIMEOUT_S = 5.0
@@ -114,15 +108,6 @@ CELL_ACTOR_HOST_OWNER = "cell-actors"
 CELL_RECONCILE_HOST_OWNER = "cell-reconcile"
 _LOCK_GUARD = threading.Lock()
 UID_MISSING = "authority-uid-missing"
-
-
-class CellRuntimeUnavailable(Exception):
-    """Composition refused: no uid, or a cell cache of another identity."""
-
-    def __init__(self, reason: str, keys: str = "") -> None:
-        super().__init__(reason if not keys else f"{reason}:{keys}")
-        self.reason = reason
-        self.keys = keys
 
 
 def _retry_lock(app: Any) -> threading.Lock:
@@ -233,33 +218,6 @@ def _compose_lock(app: Any) -> threading.Lock:
     return lock
 
 
-def _open_cache(state_dir: Path, identity: CellIdentity) -> CellCache:
-    conflict = cell_cache_identity_conflict(
-        state_dir, authority=identity.authority, issuer=identity.issuer, writer=identity.writer
-    )
-    if conflict is not None:
-        raise CellRuntimeUnavailable(conflict.reason, conflict.keys_csv)
-    path = state_dir / CACHE_FILENAME
-    if read_cell_cache_identity(state_dir) == "absent":
-        create_cell_cache(
-            path, authority=identity.authority, issuer=identity.issuer, writer=identity.writer
-        )
-    return CellCache(path)
-
-
-def _matches_home_binding(home: Path, authority: str, issuer: str, writer: str) -> bool:
-    if not issuer.strip():
-        return False
-    try:
-        binding = read_home_binding(home, pinned_only=True)
-    except IdentityRecordError:
-        return False
-    return (
-        binding is not None and authority == "user:u." + binding.user_id
-        and normalize_issuer(issuer) == binding.issuer and writer == "user:" + binding.owner
-    )
-
-
 def _compose(app: Any) -> CellRuntime:
     authority = local_cell_authority(app)
     fs = app._require_orgfs_runtime().facade
@@ -268,9 +226,9 @@ def _compose(app: Any) -> CellRuntime:
     writer = local_author(app, fs)
     identity = CellIdentity(
         authority=authority, issuer=issuer, writer=writer,
-        home_bound=_matches_home_binding(home, authority, issuer, writer),
+        home_bound=matches_home_binding(home, authority, issuer, writer),
     )
-    cache = _open_cache(Path(app.state_dir), identity)
+    cache = open_identity_cache(Path(app.state_dir), identity)
     try:
         runtime = CellRuntime(
             fs=fs,
