@@ -42,6 +42,8 @@ retired by I6-5b (member allow/deny moved into cell member reconcile).
 request_catalog/adapter/routes/compat.py and compat_examples.py were retired with the
 adapter.route-config.* twin (F1a, 2026-11-23).
 inbox_surface/send_targets/route.py was retired with the route: send front door (I4b, 2026-11-24).
+The Casdoor group sync, account invite pickup, and superseded membership catalog modules were
+retired in #166. Explicit OrgFS invite and join retain their live declarations.
 """
 HISTORICAL_ROWS = frozenset(
     {
@@ -263,6 +265,20 @@ HISTORICAL_ROWS = frozenset(
         "daemon/impl/orgfs/storage/store/snapshots.py",
         "daemon/impl/orgfs/storage/store/vocabulary.py",
         "daemon/impl/orgfs/document/structured.py",
+        "daemon/impl/org/membership/invites/__init__.py",
+        "daemon/impl/org/membership/invites/account.py",
+        "daemon/impl/org/membership/invites/flight.py",
+        "daemon/impl/org/membership/invites/journal.py",
+        "daemon/impl/org/membership/invites/recovery.py",
+        "daemon/impl/org/membership/invites/service.py",
+        "daemon/impl/org/network/casdoor/__init__.py",
+        "daemon/impl/org/network/casdoor/client.py",
+        "daemon/impl/org/network/casdoor/membership.py",
+        "daemon/impl/org/network/casdoor/sync.py",
+        "daemon/impl/org/network/casdoor/webhook.py",
+        "daemon/impl/request_catalog/org/membership/examples.py",
+        "daemon/impl/request_catalog/org/membership/invites.py",
+        "daemon/impl/request_catalog/org/membership/join.py",
     }
 )
 
