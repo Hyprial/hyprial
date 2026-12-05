@@ -180,10 +180,10 @@ def test_start_claude_missing_resume_does_not_write_agent(
 ) -> None:
     calls: list[str] = []
 
-    def daemon_request(method: str, *_args: Any, **_kwargs: Any) -> dict[str, Any]:
+    def daemon_request(method: str, params=None, **_kwargs: Any) -> dict[str, Any]:
         calls.append(method)
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
         raise AssertionError(method)
 
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))

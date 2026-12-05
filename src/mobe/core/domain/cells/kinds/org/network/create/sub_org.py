@@ -15,7 +15,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -25,6 +25,7 @@ import uuid
 from mobe.core.edge.services.forwarding.membership.hardening.left_orgs import read_left_orgs
 from mobe.core.domain.cells.kinds.org.network.binding import resolve_org_directory_space
 from mobe.core.domain.cells.kinds.org.network.lifecycle.authority import authority_devices
+from mobe.core.domain.cells.kinds.org.network.policy import roles_from_space
 from mobe.core.domain.cells.kinds.org.network.state import (
     inspect_org_create_intent,
     org_create_intent,
@@ -816,10 +817,14 @@ def sub_org_removal(
     self_leave: bool,
     operation_id: str | None,
     device_ids: list[str] | None,
+    member_seat: Callable[[], dict] | None = None,
 ) -> dict[str, Any]:
     """Perform confirmed sub-org member removal or leave without revoking shared parent tailnet."""
 
     from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+
+    if device_ids or (not confirmed and device_ids is not None):
+        raise OrgNetworkError(ipc_errors.INVALID_ARGUMENT, "Manage network devices in the root org.")
 
     target_owner = user.removeprefix("user:")
     op_dir = Path(home) / "state" / "sub-org-removal"
@@ -848,13 +853,16 @@ def sub_org_removal(
             "requiresConfirmation": True,
             "tailnetUnchanged": True,
         }
-        op_path.write_text(json.dumps(preview, sort_keys=True), encoding="utf-8")
+        stored = preview if member_seat is None else {**preview, "_memberSeat": member_seat()}
+        op_path.write_text(json.dumps(stored, sort_keys=True), encoding="utf-8")
         return preview
 
     if (
         saved is None
         or saved.get("phase") != "pending-confirmation"
+        or saved.get("deviceIds") != []
         or operation_id != saved.get("operationId")
+        or (member_seat is not None and saved.get("_memberSeat") != member_seat())
     ):
         raise OrgNetworkError(
             "REMOVAL_CONFIRMATION_STALE",
@@ -908,7 +916,16 @@ def list_orgs_payload(service: Any) -> dict[str, Any]:
         else {}
     )
     for org in orgs:
-        space = service._find_space(org_space_name(org))
+        space = service._require_space(org)
+        try:
+            roles = roles_from_space(
+                service._fs, space.space_id, space.owner, member_modes=("ro", "rw"),
+            )
+        except (OrgFsError, ValueError) as error:
+            raise OrgFsError(
+                "unavailable",
+                {"spaceId": space.space_id, "message": "directory membership unavailable"},
+            ) from error
         try:
             devices = len(service._store.list_devices(org))
         except (OrgFsError, ValueError) as error:
@@ -916,25 +933,19 @@ def list_orgs_payload(service: Any) -> dict[str, Any]:
                 "warn", "org", "org.list.directory-failed", org=org, detail=str(error)
             )
             devices = 0
-        tailnet_id = (
-            effective_tailnet_id(
-                service._fs, service._home, org, space_id=space.space_id
-            )
-            if space is not None
-            else None
+        tailnet_id = effective_tailnet_id(
+            service._fs, service._home, org, space_id=space.space_id
         )
         parent_org, _ = sub_org_binding(
-            service._fs, service._home, org, space_id=space.space_id if space else None
+            service._fs, service._home, org, space_id=space.space_id
         )
         row: dict[str, Any] = {
             "org": org,
-            "spaceId": space.space_id if space is not None else None,
-            "role": service._role_of(org),
+            "spaceId": space.space_id,
+            "role": roles.get(service._owner),
             "devices": devices,
             "state": service._org_state(org),
-            "authorityDevice": (
-                authority.get(tailnet_id) if tailnet_id is not None else None
-            ),
+            "authorityDevice": authority.get(tailnet_id),
         }
         if parent_org is not None:
             row["parent"] = parent_org

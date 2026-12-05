@@ -254,3 +254,22 @@ def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
     finally:
         svc.close()
         assert workflow.close()
+
+def test_enabled_graph_poll_backs_off_and_ignores_uncertain_reads(case, monkeypatch):
+    record = start(case)[0]
+    reads = []
+
+    def disconnected(**_):
+        reads.append(case.clock.now_ms)
+        raise OSError("worker session disconnected")
+
+    monkeypatch.setattr(case.pac, "status", disconnected)
+    for elapsed in range(0, 60_000, 1_000):
+        case.clock.now_ms = 60_000 + elapsed
+        observed_tick(case)
+        wait_for(lambda: case.svc._projection.cycle_for_routine("actor-routine") is None)
+    assert case.svc.status(name="actor-routine")["inFlight"] == [record]
+    assert case.svc.status(name="actor-routine")["outcomes"] == []
+    assert 2 <= len(reads) <= 4
+    assert reads[-1] - reads[-2] > reads[1] - reads[0]
+    assert case.pac.closed == []

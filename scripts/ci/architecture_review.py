@@ -18,6 +18,9 @@ DOCS = ('docs/design/architecture-boundaries-2026-12-03.md',
 WAIVABLE = {'needs-context', 'new-decision', 'misaligned'}
 PRODUCT_ROOT = 'src/mobe/'
 LIMIT = 110_000
+MAX_TOKENS = 64_000
+REQUEST_TIMEOUT = 240
+ATTEMPTS = 2
 PROMPT = '''Review this PR in Chinese against the trusted base-branch policy, in order:
 1. What problem is solved? Is a new mechanism necessary? Could existing capability be reused?
    Identify implicit assumptions in security/compatibility code; cite evidence rather than inventing threats.
@@ -86,14 +89,38 @@ def ask(policy, content):
     if not key:
         raise ValueError('DEEPSEEK_API_KEY is unavailable to this repository')
     payload = {'model': os.getenv('DEEPSEEK_MODEL') or 'deepseek-flash',
-               'response_format': {'type': 'json_object'}, 'max_tokens': 3000,
+               'response_format': {'type': 'json_object'}, 'max_tokens': MAX_TOKENS,
+               'thinking': {'type': 'enabled'},
                'messages': [{'role': 'system', 'content': PROMPT + '\n' + policy},
                             {'role': 'user', 'content': content}]}
     req = Request('https://api.deepseek.com/chat/completions', data=json.dumps(payload).encode(),
                   headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
-    with urlopen(req, timeout=150) as response:
-        choice = json.load(response)['choices'][0]
-    return validate(json.loads(choice['message']['content']), choice['finish_reason'])
+    for attempt in range(ATTEMPTS):
+        with urlopen(req, timeout=REQUEST_TIMEOUT) as response:
+            choice = json.load(response)['choices'][0]
+        try:
+            return parse(choice)
+        except EmptyOutput:
+            if attempt == ATTEMPTS - 1:
+                raise
+
+
+class EmptyOutput(ValueError):
+    """The model finished without any JSON text."""
+
+
+def parse(choice):
+    finish = choice.get('finish_reason')
+    if finish != 'stop':
+        raise ValueError(f'Model output unfinished (finish_reason={finish!r})')
+    text = ((choice.get('message') or {}).get('content') or '').strip()
+    if not text:
+        raise EmptyOutput('Model returned empty content')
+    try:
+        report = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ValueError(f'Model output is not JSON: {error.msg}') from None
+    return validate(report, finish)
 
 
 def explanation(body, sha, *, author, commenter, state, awaiting):
@@ -189,10 +216,12 @@ def main():
     try:
         report = report_for(pull, files)
         rendered = json.dumps(report, ensure_ascii=False, indent=2)
+        text = f'### PR #{number} · `{sha}`\n\n' + '\n'.join('    ' + line for line in rendered.splitlines()) + '\n'
+        if report['status'] in WAIVABLE:
+            text += f'\nPR author: comment on the PR with a reason on the next line:\n\n    /architecture-review accept {sha}\n    <why this PR must do this>\n'
         with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
-            summary.write(f'### PR #{number} · `{sha}`\n\n' + '\n'.join('    ' + line for line in rendered.splitlines()) + '\n')
-            if report['status'] in WAIVABLE:
-                summary.write(f'\nPR author: comment on the PR with a reason on the next line:\n\n    /architecture-review accept {sha}\n    <why this PR must do this>\n')
+            summary.write(text)
+        print(text, flush=True)
         status = report['status']
         publish(pull, 'success' if status == 'aligned' else 'failure', marker if status in WAIVABLE else status, run_url)
         return int(status != 'aligned')

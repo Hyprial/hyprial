@@ -102,6 +102,7 @@ from mobe.core.domain.cells.ports import (
     HealthHook,
     IndexHook,
     SpaceRef,
+    UserCellStorageStatus,
     WriterBindings,
 )
 from mobe.core.domain.cells.persistence.cache import CellCache
@@ -201,6 +202,25 @@ class CellRuntime:
     def dirty(self) -> frozenset[str]:
         with self._lock:
             return frozenset(self._dirty)
+
+    def storage_status(self, cell_id: str) -> UserCellStorageStatus | None:
+        with self._lock:
+            cell = self._cells.get(cell_id)
+            if cell is None or cell.kind != "user":
+                return None
+            return UserCellStorageStatus(cell.revision, self._cache.replica_node(cell))
+
+    def _observe_user_replica(self) -> None:
+        with self._lock:
+            cells = self._index.of_kind("user")
+        for cell in cells:
+            if cell.cell_id in self.dirty() or self._cache.replica_node(cell) is not None:
+                continue
+            for space_id, (node_id, version) in self._cache.copies(cell.cell_id).items():
+                peer = self._spaces.document_replica(space_id, node_id, version, encode(cell))
+                if peer is not None:
+                    self._cache.record_replica(cell, peer)
+                    break
 
     def ensure(self, spec: CellSpec) -> Cell:
         derived = spec.binding.derive(spec.kind, self._authority)
@@ -350,6 +370,7 @@ class CellRuntime:
                 writer_of = self._pass_writer_of()
                 self._flush(writer_of)
                 changed = self._refresh(writer_of)
+                self._observe_user_replica()
             except Exception as error:  # noqa: BLE001 - a pass never kills the runtime
                 self._log("warn", "cell.pass_failed", errorType=type(error).__name__,
                           detail=str(error)[:300])

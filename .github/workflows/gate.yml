@@ -7,8 +7,8 @@
 #   layered test selection, no artifact mount.
 # - GitHub-hosted runners only. No self-hosted runner is registered to this
 #   repository (plan W3), so nothing here may assume one.
-# - Triggers are pull_request and push to dev and main. pull_request_target is
-#   never used: a fork's code must not run with this repository's token.
+# - Pushes run on dev and main. Pull requests also run on intg/mobe-0.5.5.5.
+#   Fork code runs only under pull_request with this repository's read token.
 #   pull_request names its activity types: opening, pushing to and reopening a
 #   pull request start a run; the omitted types (edited, assigned, unassigned,
 #   labeled, unlabeled, review_requested, review_request_removed) change
@@ -85,7 +85,7 @@ name: gate
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [dev, main]
+    branches: [dev, main, intg/mobe-0.5.5.5]
   push:
     branches: [dev, main]
 
