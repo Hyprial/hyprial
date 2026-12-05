@@ -39,7 +39,7 @@ import threading
 import time
 from collections.abc import Callable, Mapping
 from typing import Any
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage, InboxPort
 from mobe.kernel import parse_agent_uri
@@ -93,8 +93,18 @@ class InboxTurnHookInvoker:
         """Submit one handler request without waiting for or reading its reply."""
 
         del timeout_seconds
-        message = self._request(handler, event, exchange_id=uuid4().hex)
-        submitted = self._port.submit(message)
+        event_id = event.get("eventId")
+        if isinstance(event_id, str) and event_id:
+            identity = json.dumps(["mobe:turn-hook-notify", event_id, handler], separators=(",", ":"))
+            message = self._request(handler, event, exchange_id=uuid5(NAMESPACE_URL, identity).hex)
+            submitted = self._port.submit(
+                message, correlation_id=f"inbox:turn-hook-notify:{message.message_id}"
+            )
+            if not submitted.accepted and submitted.code == "TARGET_OFFLINE":
+                return
+        else:
+            message = self._request(handler, event, exchange_id=uuid4().hex)
+            submitted = self._port.submit(message)
         if not submitted.accepted:
             raise RuntimeError(submitted.code or "hook request was rejected")
 

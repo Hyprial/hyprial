@@ -3,7 +3,7 @@
 Design §3 (unified hooks): subscribe to ``turn.completed``/``turn.failed`` and
 write ``<home>/state/recaps.jsonl`` exactly as the retired turn-hook service
 did - one neutral record per turn, append-only, redaction inherited from the
-kernel event payload, never on the delivery pump's thread.  The record stays
+kernel event payload. Stable member events are durable on return. The record stays
 schema 1 so existing logs and the ``recentRecaps`` reader keep reading it.
 """
 
@@ -65,13 +65,22 @@ class RecapHookConsumer:
         del options  # recap writing is uniform; no per-entry options yet
         if event.event not in RECAP_EVENTS or event.actor is None:
             return
+        payload = event.payload
+        event_id = payload.get("eventId")
+        stable = isinstance(event_id, str) and bool(event_id)
         home = self._home(event.actor)
         if home is None:
+            if stable:
+                raise RuntimeError("agent recap home is unavailable")
             return
-        payload: Mapping[str, Any] = event.payload
         record: dict[str, Any] = {"schemaVersion": 1, "event": "turn"}
         for field in _RECORD_FIELDS:
             record[field] = payload[field]
+        if stable:
+            for field in ("eventId", "member", "launchId", "reportId"):
+                record[field] = payload[field]
+            self._writer.append(home, record)
+            return
         self._writer.enqueue(
             RecapWrite(
                 home=home,
