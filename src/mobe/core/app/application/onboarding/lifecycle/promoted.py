@@ -41,6 +41,7 @@ def install_serving_port(
     port = ServingOnboardingGateway(
         operations=runtime.operation_service,
         home=runtime.home,
+        state_dir=runtime.state_dir,
         complete_initialize=completed,
         promotion_operation_id=runtime.claimed_operation_id,
         request_stop=lambda: application._request_stop("auth-logout"),
