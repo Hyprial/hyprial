@@ -443,6 +443,7 @@ class DaemonApplication(
         self._runtime: DaemonEventBridge | None = None
         self._cell_delivery: Any | None = None
         self._dispatch_cadence: BoundedCadence[ReconcileSummary] | None = None
+        self._member_turn_cadence: BoundedCadence[None] | None = None
         self._forwarding_cadence: BoundedCadence[None] | None = None
         self._forwarding_reconcile_requests = self._new_forwarding_reconcile_requests()
         self._session_route_coordinator: SessionRouteCoordinator | None = None
