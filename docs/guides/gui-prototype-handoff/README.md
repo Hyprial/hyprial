@@ -15,6 +15,7 @@
 1. [MVP 必要流程与页面补齐](mvp-required-flows.md)：M1–M5 定义用户路径、页面缺口、状态及验收；本轮优先模型凭证 → 校验 → Squire → 聊天。
 2. [原型交付与 Agent 实施规范](prototype-contract.md)：N1–N8 定义所有权、稳定 hooks、demo/live 隔离、平台能力、交付包和自检。
 3. [变更记录](CHANGELOG.md)：规范变更、兼容性及版本追溯。
+4. [研发 UI 补齐台账](development-ui-register.md)：按 N1.1 登记的研发先行补齐项（DEV-UI-xxx）及其交接状态。
 
 本文档是产品需求与交付约定，不宣称后端能力已实现，也不替代运行时的安全授权。瑞华维护原型视觉与交互，接入方维护桥接、CLI/服务能力、凭证存储、平台适配与原生验收。
 
