@@ -31,6 +31,10 @@ MemberMode = Literal["ro", "rw"]
 ChangeKind = Literal["created", "modified", "moved", "removed", "restored"]
 
 
+OWNER_HOME_KIND = "mobe-owner-home"
+OWNER_HOME_NAME = "mobe-home"
+
+
 class OrgFsError(Exception):
     """A stable, wire-compatible orgfs error."""
 
@@ -190,6 +194,8 @@ class OrgFs(Protocol):
     def join(self, space_id: str, *, timeout: float | None = None) -> SpaceInfo: ...
 
     def resolve(self, space_id: str, path: str) -> tuple[NodeInfo, ...]: ...
+
+    def document_replica(self, space_id: str, node_id: str, version: str, content: str) -> str | None: ...
 
     def stat(self, space_id: str, node: NodeRef) -> NodeInfo: ...
 

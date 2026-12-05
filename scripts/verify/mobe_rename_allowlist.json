@@ -2457,14 +2457,6 @@
         "count": 3
       }
     },
-    "src/mobe/core/app/invites/casdoor.py": {
-      "hyprial": {
-        "categories": [
-          "company_domain"
-        ],
-        "count": 1
-      }
-    },
     "src/mobe/core/app/invites/shortlink.py": {
       "hyprial": {
         "categories": [
@@ -3024,14 +3016,6 @@
           "forgejo_history"
         ],
         "count": 2
-      }
-    },
-    "tests/shell/invites/test_casdoor.py": {
-      "hyprial": {
-        "categories": [
-          "company_domain"
-        ],
-        "count": 1
       }
     },
     "tests/shell/invites/test_invite_short_cli.py": {

@@ -58,7 +58,7 @@ def test_workflow_never_executes_the_pr_or_uses_its_workflow_artifacts():
 
 
 @pytest.mark.parametrize(('status', 'expected'), [('aligned', 'success'), ('new-decision', 'failure'), ('split-required', 'failure'), ('unavailable', 'error')])
-def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(monkeypatch, tmp_path, status, expected):
+def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(monkeypatch, tmp_path, capsys, status, expected):
     import json
 
     pull = {'state': 'open', 'base': {'ref': 'dev', 'sha': 'b' * 40}, 'head': {'sha': SHA}, 'number': 1}
@@ -90,6 +90,10 @@ def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(mo
         assert review.main() == int(status != 'aligned')
     assert [p['state'] for p in posted] == ['pending', expected]
     assert posted[-1]['description'].endswith('explanation requested') == (status == 'new-decision')
+    if status != 'unavailable':
+        logged = capsys.readouterr().out
+        assert (tmp_path / 'summary').read_text() in logged
+        assert ('src/a.py:1 example' in logged) == (status != 'aligned')
 
 
 @pytest.mark.parametrize(('paths', 'expected'), [
@@ -128,3 +132,66 @@ def test_pr_without_product_change_passes_without_calling_the_model(monkeypatch,
     assert review.main() == 0
     assert [p['state'] for p in posted] == ['success']
     assert 'review not needed' in posted[0]['description']
+
+
+def _choice(content, finish='stop'):
+    return {'finish_reason': finish, 'message': {'content': content}}
+
+
+def test_empty_or_unfinished_model_output_is_reported_precisely():
+    import json
+
+    valid = {'status': 'aligned', 'summary': 'Local refactor.', 'findings': []}
+    assert review.parse(_choice(json.dumps(valid))) == valid
+    for content in ('', '   ', None):
+        with pytest.raises(review.EmptyOutput):
+            review.parse(_choice(content))
+    with pytest.raises(ValueError, match="finish_reason='length'"):
+        review.parse(_choice('{"status"', 'length'))
+    with pytest.raises(ValueError, match='not JSON'):
+        review.parse(_choice('```json\n{}\n```'))
+
+
+def test_empty_output_is_retried_once_then_fails(monkeypatch):
+    import io
+    import json
+
+    valid = {'status': 'aligned', 'summary': 'Local refactor.', 'findings': []}
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'k')
+    for replies, expected in (([_choice(''), _choice(json.dumps(valid))], valid), ([_choice(''), _choice('')], None)):
+        calls = iter(replies)
+
+        def fake_urlopen(_req, timeout):
+            return io.BytesIO(json.dumps({'choices': [next(calls)]}).encode())
+
+        monkeypatch.setattr(review, 'urlopen', fake_urlopen)
+        if expected is None:
+            with pytest.raises(review.EmptyOutput):
+                review.ask('policy', 'content')
+        else:
+            assert review.ask('policy', 'content') == expected
+
+
+def test_request_leaves_room_for_reasoning_within_the_job_timeout(monkeypatch):
+    import io
+    import json
+    import re
+    from pathlib import Path
+
+    sent = {}
+    valid = {'status': 'aligned', 'summary': 'Local refactor.', 'findings': []}
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'k')
+
+    def fake_urlopen(req, timeout):
+        sent['payload'] = json.loads(req.data)
+        sent['timeout'] = timeout
+        return io.BytesIO(json.dumps({'choices': [_choice(json.dumps(valid))]}).encode())
+
+    monkeypatch.setattr(review, 'urlopen', fake_urlopen)
+    review.ask('policy', 'content')
+    payload = sent['payload']
+    assert payload['thinking'] == {'type': 'enabled'}
+    assert payload['max_tokens'] >= 64_000
+    workflow = Path(__file__).resolve().parents[4] / '.github/workflows/architecture-review.yml'
+    minutes = int(re.search(r'timeout-minutes:\s*(\d+)', workflow.read_text()).group(1))
+    assert sent['timeout'] * review.ATTEMPTS < minutes * 60 - 60

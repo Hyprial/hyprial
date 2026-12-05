@@ -292,9 +292,8 @@ settings。`profile use` 不持久化机器级选择指针。issuer/client id �
 
 ### 登录与设备准备
 
-`mobe login` 通过当前 profile 的 OIDC issuer 授权，默认使用 `https://auth.hyprial.ai`。
-成功后写入 owner、身份字段与
-`homeAccount`，写入 refresh token，并调用 `mobe-tailcat` 确保设备 key/公开设备记录存在。
+`mobe login` 通过当前 profile 的 OIDC issuer 授权。运行 `mobe profile show` 查看当前 issuer。
+成功后写入 owner、身份字段与 `homeAccount`，写入 refresh token，并调用 `mobe-tailcat` 确保设备 key/公开设备记录存在。
 命令选项以当前 CLI 为准：
 
 ```sh

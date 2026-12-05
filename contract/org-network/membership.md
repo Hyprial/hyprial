@@ -74,9 +74,15 @@ replica decides from `(doc id, author)` alone, never from the body.
   file returns `DAEMON_NOT_READY` without selecting a fallback.
 - `org.list` emits `kind=work`, `current` per row, and top-level
   `notices`; it retains `orgs`, `leftOrgs` and the nullable `authorityDevice`
-  on every row. An empty `orgs: []` list is legal and normal. It remains a
-  read-only HTTP method. An unavailable current selection is shown as
-  unselected with a notice without changing local settings; a subsequent
+  on every row. An empty `orgs: []` list is legal and normal. `role` comes from
+  the directory space identified by the row's `spaceId`. The directory owner
+  is `owner`, and `ro` and `rw` seats are both displayed as `member`. This
+  display role carries no write permission. A successful lookup with no seat
+  returns `role: null`. If the directory membership table cannot be read,
+  the request returns `unavailable` with `data.spaceId`. Multiple directory
+  spaces with the same name at selection time return `ambiguous-space`.
+  `org.list` remains a read-only HTTP method. An unavailable current selection
+  is shown as unselected with a notice without changing local settings; a subsequent
   context command or work shortcut calls `org.resolve` to perform the durable
   repair.
 - A change logs `org.current.changed` with `previous`, `current` and

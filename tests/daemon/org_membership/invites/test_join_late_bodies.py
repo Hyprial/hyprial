@@ -36,7 +36,7 @@ from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuar
 from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
 from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
-from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError, SpaceInfo
 from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.core.edge.adapters.storage.replicated_spaces.sync import FrameError, SyncRequest, decode_request, encode_request
 from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import CATALOG_DOC_IDS
@@ -49,8 +49,9 @@ from mobe.identity import (
     role_grants_from_document,
 )
 from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
-from mobe.kernel import ORGFS_CONTENT_PENDING
+from mobe.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
+from tests.daemon.orgfs.runtime_state.support import eventually
 from mobe.core.app.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
@@ -178,32 +179,6 @@ def _install_gates(session: Any, gates: tuple[SyncGate, ...]) -> None:
         return original(key_expr, payload, **kwargs)
 
     session.query = query
-
-
-def _holder_leaves_on_body_query(
-    network: FakeNetwork, holder: str, space_id: str
-) -> threading.Event:
-    """Drop ``holder`` from the network when it first receives a body query."""
-
-    left = threading.Event()
-    lock = threading.Lock()
-    for index, (node, expression, handler) in enumerate(tuple(network.handlers)):
-        if node != holder or "/org/fs3/sync/" not in expression:
-            continue
-
-        def serving(key_expr: str, payload: bytes, _handler: Any = handler) -> list[Any]:
-            if space_id in str(key_expr) and _asks_for_body(space_id, payload):
-                with lock:
-                    should_leave = not left.is_set()
-                    left.set()
-                if should_leave:
-                    left.set()
-                    network.forget(holder)
-                    return []
-            return _handler(key_expr, payload)
-
-        network.handlers[index] = (node, expression, serving)
-    return left
 
 
 def _call_held_in_body_wait(
@@ -544,6 +519,64 @@ def test_cli_join_followed_immediately_by_policy_allows_and_network(
     finally:
         dir_gate.open()
         acl_gate.open()
+        invitee.close()
+
+
+def test_partial_join_survives_actor_reclamation(
+    tmp_path: Path, owner_org: OwnerOrg, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An ACL join failure leaves the directory joined and the explicit link consumed."""
+
+    dir_gate = SyncGate(owner_org.directory_id)
+    invitee = InviteeNode(tmp_path, owner_org, gates=(dir_gate,), join_timeout_seconds=0.0)
+    fs = invitee.runtime.facade
+    join_space = fs.join
+
+    def join_with_unavailable_acl(space_id: str, *, timeout: float | None = None) -> SpaceInfo:
+        if space_id == owner_org.acl_id:
+            raise OrgFsError("no-holder-online", {"spaceId": space_id})
+        return join_space(space_id, timeout=timeout)
+
+    def joined_spaces() -> set[str]:
+        return {space.space_id for space in fs.spaces()}
+
+    monkeypatch.setattr(fs, "join", join_with_unavailable_acl)
+    try:
+        actors = ipc._org_actors(invitee.app)
+        actor = actors.for_org(ORG)
+        actor._call_timeout_s = 1.5
+        cell = actor._cell
+        assert cell is not None
+        started = time.monotonic()
+        with pytest.raises(DaemonRequestError) as failure:
+            invitee.join()
+        assert time.monotonic() - started < 1.3
+        assert failure.value.code == "no-holder-online"
+        assert failure.value.data == {"spaceId": owner_org.acl_id}
+        partial = joined_spaces()
+        assert partial == {owner_org.directory_id}
+        members = fs.members(owner_org.directory_id)
+        assert any(member.user == f"user:{INVITEE}" for member in members)
+        assert invitee.own_device_rows() == []
+
+        def assert_reclaimed() -> None:
+            actors.reconcile()
+            assert invitee.actor_hosts.host_for("org-cell").find("org-cell", ORG) is None
+
+        eventually(assert_reclaimed, timeout=2)
+        replacement = actors.for_org(ORG)
+        assert replacement._cell is not None and replacement._cell.handle != cell.handle
+        assert replacement.snapshot().role is None
+        assert joined_spaces() == partial
+        assert fs.members(owner_org.directory_id) == members
+        with pytest.raises(DaemonRequestError) as replay:
+            invitee.join()
+        assert replay.value.code == "INVITE_CONSUMED"
+        assert joined_spaces() == partial
+        assert fs.members(owner_org.directory_id) == members
+        assert invitee.own_device_rows() == []
+    finally:
+        dir_gate.open()
         invitee.close()
 
 

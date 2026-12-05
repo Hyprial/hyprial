@@ -111,6 +111,10 @@ def find_org_space(fs: OrgFs, name: str) -> Any | None:
     return matches[0] if matches else None
 
 
+def is_unknown_org_space(error: Exception, org: str) -> bool:
+    return isinstance(error, OrgFsError) and error.code == "unknown-space" and error.details.get("org") == org
+
+
 def require_org_space(service: Any, org: str) -> Any:
     name = org_space_name(org)
     space = find_org_space(service._fs, name)

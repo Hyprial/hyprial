@@ -124,6 +124,27 @@ def test_batch_one_registry_and_profiles() -> None:
             assert spec.confirmation == "none"
 
 
+def test_org_remove_device_receipt_fields_are_optional_and_closed() -> None:
+    specs = {spec.name: spec for spec, *_ in ORG_BINDINGS}
+    remove = Draft202012Validator(specs["org.remove"].result_schema)
+    leave = Draft202012Validator(specs["org.leave"].result_schema)
+    base = _RESULTS["org.remove"]
+    receipt = {
+        **base,
+        "selectedDeviceIds": ["node-b"],
+        "remainingDeviceIds": [],
+        "membershipAction": "preserved",
+    }
+
+    assert remove.is_valid(base)
+    assert remove.is_valid(receipt)
+    assert not remove.is_valid({**receipt, "unexpected": True})
+    assert not remove.is_valid({**receipt, "selectedDeviceIds": []})
+    assert not remove.is_valid({**receipt, "remainingDeviceIds": [""]})
+    assert not remove.is_valid({**receipt, "membershipAction": "removed"})
+    assert not leave.is_valid(receipt)
+
+
 def test_delete_declares_the_lifecycle_and_sidecar_codes() -> None:
     spec = next(spec for spec, *_ in ORG_BINDINGS if spec.name == "org.delete")
     codes = {error.code: error for error in spec.errors}

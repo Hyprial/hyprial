@@ -67,6 +67,18 @@ whitespace and other separators remain invalid. `org.join` declares the
 join error vocabulary, including the typed legacy OrgFS details map.
 No undeclared error is accepted.
 
+### Organization actor wait timeout
+
+`org.create`, `org.delete`, `org.execute`, `org.invite`, `org.invites.accept`,
+`org.join`, `org.leave`, `org.network`, `org.remove`, and `org.repair` can return
+`ORG_ACTOR_TIMEOUT` when an organization actor accepts a command but does not
+complete it within the caller's wait budget. The error data is
+`{"timeoutSeconds": <positive number>}`. When exposed over HTTP, the error
+uses status 504 with `dispatch=dispatched` because the daemon returned a typed
+reply. The command may still run or already have made changes. Check the
+operation's current state before deciding whether to submit it again.
+`ORG_ACTOR_TIMEOUT` is part of the frozen IPC error code set (负责人 2026-12-05 批准).
+
 ### Missing Agent runtime executable
 
 `agent.start` returns `HARNESS_BINARY_MISSING` when a fresh Claude, Codex or Pi

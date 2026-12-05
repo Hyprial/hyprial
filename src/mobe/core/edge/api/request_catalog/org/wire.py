@@ -67,10 +67,22 @@ EMPTY_ERROR_DATA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
+ORG_ACTOR_TIMEOUT_ERROR = MethodError(
+    ipc_errors.ORG_ACTOR_TIMEOUT,
+    {
+        "type": "object",
+        "properties": {"timeoutSeconds": {"type": "number", "exclusiveMinimum": 0}},
+        "required": ["timeoutSeconds"],
+        "additionalProperties": False,
+    },
+    description="The organization actor did not finish within the wait budget. The operation outcome is unknown.",
+)
+
 #: ``org.create`` and ``org.repair`` share one error surface: repair resumes
 #: the same create path, so it can raise every create error.
 CREATE_ERRORS = (
     MethodError(ipc_errors.INVALID_ARGUMENT, description="no data"),
+    ORG_ACTOR_TIMEOUT_ERROR,
     MethodError(
         "invalid-argument",
         EMPTY_ERROR_DATA,

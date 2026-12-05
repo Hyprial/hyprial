@@ -142,6 +142,7 @@ from .wire import (
     AMBIGUOUS_SPACE_DATA as _AMBIGUOUS_SPACE_DATA,
     CREATE_ERRORS as _ORG_CREATE_ERRORS,
     EMPTY_PARAMS as _EMPTY_PARAMS,
+    ORG_ACTOR_TIMEOUT_ERROR,
     UNAVAILABLE_DATA as _UNAVAILABLE_DATA,
     UNKNOWN_SPACE_DATA as _UNKNOWN_SPACE_DATA,
 )
@@ -499,7 +500,10 @@ _ORG_LIST_ERRORS = (
     MethodError(
         "unavailable",
         _UNAVAILABLE_DATA,
-        description="orgfs is closing or a space authority is not available",
+        description=(
+            "the directory membership table could not be read, orgfs is closing, "
+            "or a space authority is not available"
+        ),
     ),
 )
 
@@ -755,7 +759,7 @@ ORG_INVITE_SPEC = MethodSpec(
     owner="daemon.org",
     params_schema=_INVITE_PARAMS,
     result_schema=_ORG_INVITE_RESULT,
-    errors=_ORG_INVITE_ERRORS,
+    errors=_ORG_INVITE_ERRORS + (ORG_ACTOR_TIMEOUT_ERROR,),
     mode="unary",
     mutates=True,
     retry="never",
@@ -771,7 +775,7 @@ ORG_JOIN_SPEC = MethodSpec(
     owner="daemon.org",
     params_schema=_JOIN_PARAMS,
     result_schema=_ORG_JOIN_RESULT,
-    errors=_ORG_JOIN_ERRORS,
+    errors=_ORG_JOIN_ERRORS + (ORG_ACTOR_TIMEOUT_ERROR,),
     mode="unary",
     mutates=True,
     retry="never",

@@ -1,7 +1,8 @@
 """Device selection with real OrgFS/journal and an explicit sidecar double.
 
 OC3 keeps membership authority in the org-cell roster. Selected-device removal
-preserves both OrgFS memberships; last-device removal deletes both of them.
+preserves both OrgFS memberships even when it revokes the final device.
+Unfiltered removal clears both memberships even when no active devices remain.
 """
 # ruff: noqa: F811
 import json
@@ -57,8 +58,6 @@ def test_selected_device_preserves_durable_group_directory_and_acl(runtime, home
 @pytest.mark.parametrize('devices,selection,code', [
     (('b1', 'b2'), ['absent'], 'DEVICE_NOT_FOUND'),
     (('b1', 'b2'), ['b1', 'absent'], 'DEVICE_NOT_FOUND'),
-    (('b1',), ['b1'], 'LAST_DEVICE_REFUSED'),
-    (('b1', 'b2'), ['b1', 'b2'], 'LAST_DEVICE_REFUSED'),
     (('b1', 'b2'), [], 'INVALID_ARGUMENT'),
     (('b1', 'b2'), 'b1', 'INVALID_ARGUMENT'),
     (('b1', 'b2'), [''], 'INVALID_ARGUMENT'),
@@ -71,8 +70,6 @@ def test_invalid_selection_has_no_membership_or_journal_mutation(runtime, home, 
         service.remove(ORG, USER, device_ids=selection)
     assert refused.value.code == code
     print(json.dumps({'selection': selection, 'code': refused.value.code, 'message': str(refused.value)}))
-    if code == 'LAST_DEVICE_REFUSED':
-        assert 'last active device' in str(refused.value)
     assert json.dumps(table, sort_keys=True) == before
     assert_member(runtime, home)
     assert not list((home / 'tailnet/removals').glob('*.json'))
@@ -88,17 +85,21 @@ def test_selected_device_must_be_active_and_owned_by_user(runtime, home):
     assert_member(runtime, home)
 
 
-def test_last_device_is_rechecked_at_confirmation(runtime, home):
-    service, table = setup(runtime, home)
-    preview = service.remove(ORG, USER, device_ids=['b1'])
-    table['members']['b2']['state'] = 'tombstone'
-    table['revision'] += 1
-    with pytest.raises(OrgNetworkError) as refused:
-        service.remove(ORG, USER, confirmed=True, **confirmation(preview))
-    assert refused.value.code == 'LAST_DEVICE_REFUSED'
-    assert table['members']['b1']['state'] == 'active'
+@pytest.mark.parametrize('devices', [('b1',), ('b1', 'b2')])
+def test_removing_all_selected_devices_preserves_seat_until_explicit_exit(runtime, home, devices):
+    service, table = setup(runtime, home, devices)
+    preview = service.remove(ORG, USER, device_ids=list(devices))
+    assert preview['remainingDeviceIds'] == []
+    result = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
+    assert result['phase'] == 'complete'
+    assert result['membershipAction'] == 'preserved'
+    assert all(table['members'][device]['state'] == 'tombstone' for device in devices)
     assert_member(runtime, home)
-    assert not any(op == 'member-revoke' for op, _ in runtime.membership_sidecar.calls)
+    full = service.remove(ORG, USER)
+    assert full['deviceIds'] == []
+    done = service.remove(ORG, USER, confirmed=True, **confirmation(full))
+    assert done['phase'] == 'complete'
+    assert_member(runtime, home, False)
 
 
 def test_selection_change_supersedes_confirmation(runtime, home):
@@ -234,7 +235,10 @@ def test_help_explains_selected_and_default_removal():
                                 env={'COLUMNS': '180', 'TERM': 'dumb'})
     assert result.exit_code == 0
     plain = ' '.join(result.stdout.split())
-    for text in ('--device', 'repeatable', 'retain user memberships', '--yes', 'last active device', 'Without this option'):
+    for text in (
+        '--device', 'repeatable', 'retain user memberships', '--yes',
+        'Selecting the last active device also retains membership', 'Without this option',
+    ):
         assert text in plain
 
 
