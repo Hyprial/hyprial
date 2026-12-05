@@ -7,6 +7,7 @@ from typing import Any
 from functools import partial
 
 from mobe.core.domain.cells.kinds.org.membership.context import for_app
+from ..wire import UNAVAILABLE_DATA
 from . import schemas
 
 from mobe.core.edge.api.ipc.params import JsonObject
@@ -37,6 +38,11 @@ CONTEXT_BINDINGS = tuple(
             MethodError(ipc_errors.INVALID_ARGUMENT, schemas.SELECTION_ERROR),
             MethodError(ipc_errors.ORG_REQUIRED, schemas.SELECTION_ERROR),
             MethodError(ipc_errors.DAEMON_NOT_READY),
+            MethodError(
+                "unavailable",
+                UNAVAILABLE_DATA,
+                description="the organization directory membership table could not be read",
+            ),
         ),
         mode="unary",
         mutates=True,

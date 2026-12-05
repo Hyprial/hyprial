@@ -64,6 +64,7 @@ STATUS_BY_CODE: Mapping[str, int] = {
     ipc_errors.DAEMON_NOT_READY: 503,
     ipc_errors.DAEMON_DISCONNECTED: 503,
     ipc_errors.IPC_TIMEOUT: 504,
+    ipc_errors.ORG_ACTOR_TIMEOUT: 504,
     "INVALID_RESPONSE": 502,
     "IPC_RESPONSE_TOO_LARGE": 502,
     ipc_errors.DAEMON_ERROR: 500,

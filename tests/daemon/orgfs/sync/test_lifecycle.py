@@ -36,29 +36,50 @@ def _close(*nodes) -> None:
         node.close()
 
 
-def test_close_discards_queued_broadcasts_then_never_calls_the_host(bus: Bus) -> None:
+def test_close_discards_queued_broadcasts_then_never_calls_the_host(bus: Bus, monkeypatch) -> None:
     a = make_node(bus, "node-a")
     b = make_node(bus, "node-b")
-    gate = threading.Event()
-    b.host.block = gate
-    for index in range(10):
-        a.host.write_text(f"doc-{index}", "x")
-    threading.Timer(0.2, gate.set).start()
-    b.sync.close(timeout=5.0)
-    assert sum(1 for name, _doc in b.host.calls if name == "apply_remote") == 1
-    assert b.sync.ingress_dropped == 19
-    b.host.closed = True
-    a.host.write_text("doc-late", "late")
-    assert not bus.sessions["node-b"].query(KeySpace().orgfs3_sync(SPACE, "node-b"), b"{}")
-    a.sync.schedule_sync_from("node-b")
-    settle(a)
-    assert b.host.callbacks_after_close == 0
-    assert b.sync.schedule_sync_from("node-a") is False
-    b.sync.publish("doc-x", b"\x00\x00", b"\x00")
-    b.sync.request_content("doc-x")
-    b.sync.maintain(time.monotonic())
-    assert b.host.callbacks_after_close == 0
-    a.sync.close()
+    entered = threading.Event()
+
+    class ApplyRelease(threading.Event):
+        def wait(self, timeout: float | None = None) -> bool:
+            entered.set()
+            return super().wait(timeout)
+
+    release = ApplyRelease()
+    b.host.block = release
+    drain = b.sync._ingress_guard.wait_for
+
+    def release_on_drain(predicate, timeout=None):
+        assert b.sync._ingress_closing
+        release.set()
+        return drain(predicate, timeout)
+
+    monkeypatch.setattr(b.sync._ingress_guard, "wait_for", release_on_drain)
+    try:
+        for index in range(10):
+            a.host.write_text(f"doc-{index}", "x")
+        assert entered.wait(5.0)
+        b.sync.close(timeout=5.0)
+        assert sum(1 for name, _doc in b.host.calls if name == "apply_remote") == 1
+        assert b.sync.ingress_dropped == 19
+        b.host.closed = True
+        a.host.write_text("doc-late", "late")
+        assert not bus.sessions["node-b"].query(KeySpace().orgfs3_sync(SPACE, "node-b"), b"{}")
+        a.sync.schedule_sync_from("node-b")
+        settle(a)
+        assert b.host.callbacks_after_close == 0
+        assert b.sync.schedule_sync_from("node-a") is False
+        b.sync.publish("doc-x", b"\x00\x00", b"\x00")
+        b.sync.request_content("doc-x")
+        b.sync.maintain(time.monotonic())
+        assert b.host.callbacks_after_close == 0
+    finally:
+        release.set()
+        try:
+            b.sync.close(timeout=5.0)
+        finally:
+            a.sync.close(timeout=5.0)
 
 
 def test_close_raises_when_the_deadline_passes_with_work_in_flight(bus: Bus) -> None:
