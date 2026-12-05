@@ -121,7 +121,6 @@ class DeliveryCustodyLifecycleMixin:
             service_options=service_options,
         )
         self._create_submission_receipts()
-        member_turns.initialize(self._service._db)
         self._refresh_projection()
     def __call__(self, command: object) -> None:
         try:

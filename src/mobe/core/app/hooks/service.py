@@ -618,8 +618,8 @@ class DaemonHookService:
         try:
             value = json.loads(path.read_text("utf-8"))
             config, dependencies = self._parse_configuration(actor, value)
-        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as error:
-            if require_read and isinstance(error, OSError):
+        except (OSError, ValueError) as error:
+            if require_read:
                 raise
             self._log_config_invalid(actor, error)
             config = None

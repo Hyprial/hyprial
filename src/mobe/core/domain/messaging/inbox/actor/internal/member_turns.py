@@ -7,24 +7,6 @@ from uuid import NAMESPACE_URL, uuid5
 from mobe.core.domain.messaging.inbox.contracts.ports import CompleteMemberTurnsCommand
 
 
-def initialize(db: sqlite3.Connection) -> None:
-    db.executescript("""
-        CREATE TABLE IF NOT EXISTS member_turn_completions (
-            sequence INTEGER PRIMARY KEY,
-            actor TEXT NOT NULL, member TEXT NOT NULL, launch_id TEXT NOT NULL,
-            report_id TEXT NOT NULL, event_id TEXT NOT NULL UNIQUE,
-            turn_number INTEGER NOT NULL, at_ms INTEGER NOT NULL, started_at_ms INTEGER,
-            phase TEXT NOT NULL, delivery_id TEXT NOT NULL,
-            acknowledged INTEGER NOT NULL DEFAULT 0,
-            UNIQUE(actor, member, launch_id, report_id),
-            UNIQUE(actor, member, launch_id, turn_number)
-        );
-        CREATE INDEX IF NOT EXISTS pending_member_turns_by_sequence
-            ON member_turn_completions(sequence) WHERE acknowledged = 0;
-        CREATE TABLE IF NOT EXISTS reply_reminder_receipts (event_id TEXT PRIMARY KEY NOT NULL);
-    """)
-
-
 def _launch_count(db: sqlite3.Connection, scope: tuple[str, str, str]) -> int:
     return db.execute(
         """SELECT COALESCE(MAX(turn_number), 0) FROM member_turn_completions
