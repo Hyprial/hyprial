@@ -15,8 +15,8 @@ pi          unsupported            ``--skill`` / ``--extension``
 ==========  =====================  ==========================================
 
 The manifest lives at ``$MOBE_HOME/plugins/plugins.json``; relative payload
-paths resolve inside ``$MOBE_HOME/plugins/``.  A missing manifest is an empty
-manifest: every launch still carries the built-in mobe usage skill.
+paths resolve inside ``$MOBE_HOME/plugins/``. With an empty or missing
+manifest, Claude and Pi plans still include the packaged mobe-agent skill.
 
 Injection planning is pure (no subprocess, no daemon); the CLI launchers ask
 for a per-harness plan and splice it into their argv. Harness support derives
@@ -152,17 +152,12 @@ class PiPlan:
 
 
 def builtin_skill_dirs() -> tuple[Path, ...]:
-    """Packaged skills shipped with every install, in stable order.
+    """Return the managed default or raise FileNotFoundError for an incomplete install."""
 
-    Each directory under ``skills/`` that carries a ``SKILL.md`` is a skill the
-    product owns and injects. Adding a directory here is the whole of the
-    distribution step: it rides the wheel and every harness plan picks it up.
-    """
-
-    root = Path(__file__).resolve().parents[2] / "skills"
-    return tuple(
-        sorted(path for path in root.iterdir() if (path / "SKILL.md").is_file())
-    )
+    directory = Path(__file__).resolve().parents[2] / "skills" / "mobe-agent"
+    if not (directory / "SKILL.md").is_file():
+        raise FileNotFoundError("missing packaged skill mobe-agent/SKILL.md. Reinstall mobe.")
+    return (directory,)
 
 
 def manifest_path(home: Path) -> Path:
