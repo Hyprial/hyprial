@@ -162,7 +162,7 @@
     "mobe.kernel.impl.contracts.daemon.daemon_launch",
     "mobe.kernel.impl.contracts.ports"
   ],
-  "primedModuleCount": 452,
+  "primedModuleCount": 453,
   "primedModules": [
     "mobe",
     "mobe.biz",
@@ -437,6 +437,7 @@
     "mobe.core.domain.cells.kinds.user.device.tailnet.workflow",
     "mobe.core.domain.cells.kinds.user.device.transport_credential",
     "mobe.core.domain.cells.kinds.user.device.transport_storage",
+    "mobe.core.domain.cells.kinds.user.identity_mode",
     "mobe.core.domain.cells.kinds.user.onboarding",
     "mobe.core.domain.cells.kinds.user.onboarding.home_binding",
     "mobe.core.domain.cells.kinds.user.onboarding.identity_record",
