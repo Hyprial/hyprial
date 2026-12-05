@@ -11,6 +11,7 @@
 | [DELIVERY.md](DELIVERY.md) | N7 交付说明：版本、入口、适用平台、已知缺口、验证步骤 |
 | [actions.md](actions.md) | N2 稳定动作表：每个动作对应的契约方法或「无」 |
 | [provider-settings.md](provider-settings.md) | 模型 provider 页的实施细节：状态、方法、错误码文案、秘密处理、代码去留、待对齐问题 |
+| [gaps.md](gaps.md) | 除 provider 页外的功能缺口清单（G-xx），以及每项如何核对代码、出方案、与开发者确认、交设计师讨论 |
 | `prototype/mobe-prototype-v4*.html` | 设计师原件，未改一个字节 |
 | `prototype/provider-settings-v4.1.html` | 研发补齐的 provider 页细化稿（DEV-UI-001，待产品规范设计） |
 
@@ -126,6 +127,8 @@ v4 的 provider 部分依赖的方法，按 [Magpie 设计](../provider-magpie-2
 BLOCKED：真实 daemon + Magpie、Contract Mock 下的新页面、原生壳与真机。
 
 ## 6. 下一步
+
+按 [gaps.md §2](gaps.md#2-每一项的处理流程) 的流程逐项推进，状态记在 [gaps.md §1](gaps.md#1-缺口清单)。
 
 1. 请设计师确认 §3.1 的命名、§3.2 的单组织规则、§3.3 的吉祥物位置，并在下一版原件里吸收 provider 页细化稿。
 2. provider-settings.md §9 的 Q1–Q4 需要 daemon 一侧给出方法（网关状态、provider 清单、授权来源、网关模型清单），由 Magpie 线排期。

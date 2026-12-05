@@ -12,7 +12,7 @@
 | 模式 | 全部是演示：数据存于浏览器 `localStorage`（键前缀 `mobe-v4-`），不连接 daemon。v4.1 不写任何存储 |
 | 动作表 | [actions.md](actions.md) |
 | 相对上一版的变化 | [README.md §2](README.md#2-v4-的主要变化) |
-| 已知缺口 | [README.md §3](README.md#3-检查结论)、[provider-settings.md §9](provider-settings.md#9-待对齐问题) |
+| 已知缺口 | [README.md §3](README.md#3-检查结论)、[gaps.md §1](gaps.md#1-缺口清单)、[provider-settings.md §9](provider-settings.md#9-待对齐问题) |
 
 ## 验证步骤
 
