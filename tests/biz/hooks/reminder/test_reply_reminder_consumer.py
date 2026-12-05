@@ -382,6 +382,17 @@ def test_a4_reminded_ids_evict_fifo_and_actors_do_not_cross_suppress() -> None:
     assert len(port.posts) == 258
 
 
+def test_late_member_start_does_not_overwrite_an_ordinary_reminder_window():
+    port = _Port()
+    consumer = ReplyReminderConsumer(port)
+    consumer.observe(_started(started_at_ms=100))
+    consumer.observe(_event("turn.started", payload={
+        **_payload(started_at_ms=150), "member": "worker", "launchId": "launch", "reportId": "report",
+    }))
+    consumer.observe(_completed(ended_at_ms=200))
+    assert port.queries[0]["fetched_since_ms"] == 100
+
+
 def test_stable_reminder_propagates_storage_failures_and_retries_the_captured_window():
     class Port(_Port):
         def post_reply_reminder(self, actor, request_ids, text, *, event_id):
