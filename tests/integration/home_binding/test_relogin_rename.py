@@ -96,10 +96,30 @@ def _surface() -> Surface:
     return Surface("home-binding", "host-control", "view", "generation-1")
 
 
-def _seed_business_tree(home: Path, owner: str = PRIMARY_OWNER) -> list[Path]:
+def _seed_business_tree(home: Path, *, issuer: str, owner: str = PRIMARY_OWNER) -> list[Path]:
+    from mobe.core.domain.cells.model import Cell, CellBinding, CellScope
+    from mobe.core.domain.cells.runtime import CACHE_FILENAME, CellCache, create_cell_cache
+    from mobe.kernel import canonical_user_uri, subject_cell_id
+
     seeded: list[Path] = []
     for db in LEGACY_BUSINESS_DATABASES:
-        seeded.append(populate_legacy_item(home, f"state/{db}", f"db-{db}".encode()))
+        if db == CACHE_FILENAME:
+            path = home / "state" / db
+            subject = "u." + PRIMARY_UID
+            authority = canonical_user_uri(subject)
+            create_cell_cache(path, authority=authority, issuer=issuer, writer=canonical_user_uri(owner))
+            cache = CellCache(path)
+            try:
+                cache.put(Cell(
+                    cell_id=subject_cell_id("user", subject), kind="user", authority=authority,
+                    scope=CellScope.owner(), binding=CellBinding.subject(subject),
+                    params={"user.issuer": issuer}, revision=2,
+                ), dirty=False)
+            finally:
+                cache.close()
+            seeded.append(path)
+        else:
+            seeded.append(populate_legacy_item(home, f"state/{db}", f"db-{db}".encode()))
     for filename in LEGACY_BUSINESS_TEXT_FILES:
         seeded.append(
             populate_legacy_item(home, f"state/{filename}", f"text-{filename}".encode())
@@ -142,6 +162,7 @@ def _make_gateway(home: Path, service: OperationService, issuer: str) -> Serving
     return ServingOnboardingGateway(
         operations=service,
         home=home,
+        state_dir=home / "state",
         identity_reader=read_identity_snapshot,
         device_reader=read_device_record,
         profile_resolver=lambda _home: AuthProfile(issuer, CLIENT_ID),
@@ -336,14 +357,14 @@ def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username
 
     monkeypatch.delenv("MOBE_OWNER", raising=False)
     serving_home = create_home(tmp_path, "serving-home")
-    seeded = _seed_business_tree(serving_home)
-    service = OperationService.open(tmp_path / "operations")
+    service = OperationService.open(serving_home / "state" / "operations")
     surface = _surface()
     context = CallContext(surface=surface, phase="serving", caller="local-operator")
     config = FakeOidcConfig(
         pending_polls=0, sub=PRIMARY_UID, preferred_username=RENAMED_OWNER
     )
     with fake_oidc(config) as server:
+        seeded = _seed_business_tree(serving_home, issuer=server.issuer)
         write_settings_json(
             serving_home,
             {
@@ -378,12 +399,13 @@ def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username
             status = gateway.status(context)
             assert status["owner"] == PRIMARY_OWNER
             assert status["username"] == RENAMED_OWNER
+            assert status["userCell"]["localRevision"] == 2
             assert snapshot_bytes(seeded) == before
         finally:
             gateway.close()
 
         boot_home = create_home(tmp_path, "boot-home")
-        boot_seeded = _seed_business_tree(boot_home)
+        boot_seeded = _seed_business_tree(boot_home, issuer=server.issuer)
         write_settings_json(
             boot_home,
             {
@@ -432,6 +454,7 @@ def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username
             status = runtime.status(authenticated_context)
             assert status["owner"] == PRIMARY_OWNER
             assert status["username"] == RENAMED_OWNER
+            assert status["userCell"]["localRevision"] == 2
             assert snapshot_bytes(boot_seeded) == boot_before
             assert (
                 runtime.get_operation(authenticated_context, "op-boot-rename").account_owner
@@ -536,16 +559,17 @@ def test_serving_relogin_binds_a_logged_in_pre_l3_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The KP-121 workaround: daemon relogin on a logged-in home without ``homeAccount``."""
+    from mobe.core.domain.cells.runtime import CACHE_FILENAME
 
     monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path, "pre-l3-home")
-    seeded = _seed_business_tree(home)
-    service = OperationService.open(tmp_path / "operations")
+    service = OperationService.open(home / "state" / "operations")
     context = CallContext(surface=_surface(), phase="serving", caller="local-operator")
     config = FakeOidcConfig(
         pending_polls=0, sub=PRIMARY_UID, preferred_username=PRIMARY_OWNER
     )
     with fake_oidc(config) as server:
+        seeded = _seed_business_tree(home, issuer=server.issuer)
         write_settings_json(
             home,
             {
@@ -573,6 +597,8 @@ def test_serving_relogin_binds_a_logged_in_pre_l3_home(
             op = gateway.get(context, operation_id=begun["operationId"])["operation"]
             assert op["state"] == "authenticated"
             assert op["owner"] == PRIMARY_OWNER
+            assert gateway.status(context)["userCell"]["localRevision"] == 2
+            assert not (tmp_path / CACHE_FILENAME).exists()
         finally:
             gateway.close()
 

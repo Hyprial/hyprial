@@ -2,7 +2,7 @@ import { appendFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const CLIENT_ID = 'hyprial-cli';
+const CLIENT_ID = 'mobe';
 const LOGIN_SCOPE = 'openid profile offline_access';
 const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 const DISCOVERY_PATHS = {
