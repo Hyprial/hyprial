@@ -213,7 +213,6 @@ MIGRATED_FAMILIES = frozenset({"daemon", "identity", "orgfs", "user", "userKey"}
 ROUTER_ONLY_METHODS = frozenset(
     {
         'agent.config.rebind',
-        'agent.ensure-home',
         'agent.get',
         'agent.grant',
         'agent.grants',
@@ -225,7 +224,6 @@ ROUTER_ONLY_METHODS = frozenset(
         'agent.restore-threshold',
         'agent.resume.restore',
         'agent.revoke',
-        'agent.runtime-context',
         'agent.runtime-launch.acquire',
         'agent.runtime-launch.custody',
         'agent.runtime-launch.release',

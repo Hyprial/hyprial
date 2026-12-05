@@ -483,7 +483,7 @@ rollback。未决 submission 存在时须继续使用支持此契约的 worker �
 
 ### 3.8 Agent runtime launch custody（全 actor 改造）
 
-`agent.runtime-context` 仍由 daemon 解析 Agent home。交互式 Codex 调用可带
+`agent.runtime-launch.acquire` 由 daemon 解析 Agent home。交互式 Codex 调用可带
 `credentialPreflight: true` 与可选 `modelProvider`；原生 OpenAI 路径会在
 runtime-home 物化与 Codex preparer 之前检查有效凭据，并以
 `CODEX_CREDENTIAL_MISSING` 及结构化 `reason/path/remediation` 拒绝。
@@ -504,7 +504,7 @@ runtime-home 物化与 Codex preparer 之前检查有效凭据，并以
 `secretEnvironment` 是唯一允许凭据值跨越 Agent runtime IPC 的响应字段：daemon
 在 incarnation 与 grant revision 都通过 acquire fence 后解析完整 grant inventory，CLI
 仅将该映射合入该 lease 下启动的 child environment。该值不进入
-`agent.runtime-context`、custody/recovery 视图、argv、CLI 自身环境、日志或持久化状态；
+准备阶段 projection、custody/recovery 视图、argv、CLI 自身环境、日志或持久化状态；
 `secretGrants` 仅包含 `[grantId, revision]` 非秘密元数据。旧 daemon 缺少字段时 CLI
 按空映射处理。
 

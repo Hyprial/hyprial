@@ -163,10 +163,6 @@
    "covered": false,
    "reason": "Phase B S8 method added after G0; it has no pre-change behaviour to pin. Covered by tests/daemon/attach (registry-invoked flow, idempotency, refusals, OrgFS down) and tests/integration/cli/attach (real daemon and CLI end to end)."
   },
-  "agent.ensure-home": {
-   "covered": false,
-   "reason": "Agent lifecycle, credential and launch surface; S3 adds Agent.cell_id internally only. agent.create/list/get/resolve are recorded as the canary for that change."
-  },
   "agent.get": {
    "covered": true,
    "coverage": "result",
@@ -314,10 +310,6 @@
    "reason": "Agent lifecycle, credential and launch surface; S3 adds Agent.cell_id internally only. agent.create/list/get/resolve are recorded as the canary for that change."
   },
   "agent.revoke": {
-   "covered": false,
-   "reason": "Agent lifecycle, credential and launch surface; S3 adds Agent.cell_id internally only. agent.create/list/get/resolve are recorded as the canary for that change."
-  },
-  "agent.runtime-context": {
    "covered": false,
    "reason": "Agent lifecycle, credential and launch surface; S3 adds Agent.cell_id internally only. agent.create/list/get/resolve are recorded as the canary for that change."
   },

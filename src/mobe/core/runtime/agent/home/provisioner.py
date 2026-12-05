@@ -382,7 +382,7 @@ class AgentHomeProvisioner:
     def ensure_secret_store(self, receipt: HomeReceipt) -> Path:
         """Materialise the empty per-agent secret store for one ready home.
 
-        ``agent ensure-home`` promises a home the credential commands can use
+        managed ``agent start --headless`` promises a home the credential commands can use
         immediately; the store is created here (0600, empty schema) instead
         of waiting for the first ``secret set``, so a ready receipt and a
         missing store cannot disagree.  Opening an existing store is

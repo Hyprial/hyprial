@@ -411,13 +411,15 @@ def test_t16_daemon_runtime_context_rpc_is_nonsecret_and_legacy_is_explicit(
             },
         )
         configured = app.handle(
-            "agent.runtime-context",
+            "agent.runtime-launch.acquire",
             {
-                "name": "configured",
-                "harness": "codex",
-                "cwd": str(tmp_path / "work"),
+                "launch": {
+                    "name": "configured",
+                    "harness": "codex",
+                    "cwd": str(tmp_path / "work"),
+                }
             },
-        )
+        )["projection"]
         assert configured["mode"] == "agent-home-p2"
         serialized = json.dumps(configured, sort_keys=True)
         assert "entityToken" not in serialized
@@ -425,13 +427,15 @@ def test_t16_daemon_runtime_context_rpc_is_nonsecret_and_legacy_is_explicit(
         assert "privateEnv" not in serialized
 
         claude = app.handle(
-            "agent.runtime-context",
+            "agent.runtime-launch.acquire",
             {
-                "name": "configured",
-                "harness": "claude",
-                "cwd": str(tmp_path / "work"),
+                "launch": {
+                    "name": "configured",
+                    "harness": "claude",
+                    "cwd": str(tmp_path / "work"),
+                }
             },
-        )
+        )["projection"]
         native_root = Path(str(claude["nativeRoot"]))
         session_root = Path(str(claude["sessionRoot"]))
         assert (native_root / "settings.json").read_text(encoding="utf-8") == "{}\n"
@@ -440,9 +444,14 @@ def test_t16_daemon_runtime_context_rpc_is_nonsecret_and_legacy_is_explicit(
 
         app.agents.create("legacy")
         legacy = app.handle(
-            "agent.runtime-context",
-            {"name": "legacy", "harness": "codex"},
-        )
-        assert legacy == {"ok": True, "mode": "legacy", "environment": {}}
+            "agent.runtime-launch.acquire",
+            {"launch": {"name": "legacy", "harness": "codex"}},
+        )["projection"]
+        assert legacy == {
+            "ok": True,
+            "mode": "legacy",
+            "environment": {},
+            "agentHome": str(tmp_path / "daemon-home" / "agents" / "legacy"),
+        }
     finally:
         app.agents.close()

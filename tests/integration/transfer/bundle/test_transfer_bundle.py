@@ -83,7 +83,7 @@ def test_export_then_validate_roundtrip(tmp_path: Path) -> None:
 def test_export_never_carries_the_agent_secret_store(tmp_path: Path) -> None:
     """The per-agent credential DB, its key and SQLite sidecars stay home.
 
-    ``agent ensure-home`` now materialises an empty ``secrets.sqlite``; a
+    managed agent start now materialises an empty ``secrets.sqlite``; a
     bundle that carried it would ship plaintext credentials to another host
     and plant a root-level entry the landing topology refuses.
     """

@@ -17,7 +17,7 @@ frozen projection. A Pi setter could create an unplanned `settings.json` at
 - after chmod, `native projection drifted after publication: settings.json`.
 
 The publication manifest does not record mode. Chmod cannot fix an extra file
-or changed content. `ensure-home` validates home custody; it does not repair
+or changed content. The managed start path validates home custody; it does not repair
 projections. Start still refuses drift after the loader upgrade.
 
 Readiness now validates the existing projection for the current source revision.

@@ -6,7 +6,7 @@
 ## 0. 范围决定
 
 - `--to HOST` 的值直接作为目标 **node id**（`MOBE_NODE_ID`，缺省为主机名）。仓库里没有 host→node 的解析器，首版不新建；目标是否存在由 prepare 是否有应答判定。
-- 只迁移已有 agent home、headless、harness 属于 `claude`/`codex`/`pi` 的 agent。没有 agent home 的 worker 在源侧预检拒绝，提示先运行 `mobe agent ensure-home`。
+- 只迁移已有 agent home、headless、harness 属于 `claude`/`codex`/`pi` 的 agent。没有 agent home 的 worker 在源侧预检拒绝，提示先通过 `mobe agent start <harness> --name <agent> --headless` 让 daemon 准备同一身份的 home。
 - agent 的 cwd 必须是其 home 内的 `workspace`（或未设置）。外部 cwd 的 agent 拒绝；旧链路单独 rsync 工作树的做法不保留。目标侧 cwd 一律取落地后 home 的 `workspace`。
 - 带 pinned adapter 的 agent 拒绝，提示先解除 pin；首版不迁移 pin。
 - 不迁移未读 inbox；源侧沿用现有“保留 inbox 行”的移除语义。

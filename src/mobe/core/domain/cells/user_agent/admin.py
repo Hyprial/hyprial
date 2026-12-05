@@ -88,14 +88,12 @@ HANDLER_REFUSED = frozenset({
 
 LEGACY_TARGET_PARAMS: Mapping[str, str] = {
     "agent.config.rebind": "name",
-    "agent.ensure-home": "name",
     "agent.grant": "actor",
     "agent.migrate.execute": "agent",
     "agent.migrate.preflight": "agent",
     "agent.migrate.rollback": "agent",
     "agent.restore-policy": "name",
     "agent.resume.restore": "name",
-    "agent.runtime-context": "name",
     "agent.unblock": "name",
 }
 """Legacy router methods refused for the user agent, and the param naming it."""

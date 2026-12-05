@@ -106,9 +106,9 @@ def secret_app(tmp_path: Path) -> tuple[DaemonApplication, Path]:
 
 def _context(app: DaemonApplication, actor: str, cwd: Path) -> dict[str, object]:
     result = app.handle(
-        "agent.runtime-context",
-        {"name": actor, "harness": "codex", "cwd": str(cwd)},
-    )
+        "agent.runtime-launch.acquire",
+        {"launch": {"name": actor, "harness": "codex", "cwd": str(cwd)}},
+    )["projection"]
     assert result["mode"] == "agent-home-p2"
     return result
 
