@@ -10,6 +10,17 @@ All notable changes to mobe are documented here.
 > 单版本详细发布说明归档于 [docs/notes/changelog/](docs/notes/changelog/)
 > （如 [CHANGELOG-v0.4.2.dev7.md](docs/notes/changelog/CHANGELOG-v0.4.2.dev7.md)）。
 
+## [0.5.5.5] - 2026-12-05
+
+### Changed
+
+- 首个使用 `mobe` 包名与命令的正式版本候选。产品命令、服务名、网络协议和环境变量同时变更。旧节点与新节点须分开组网。完整的新旧名称对照见[改名与兼容性设计](docs/design/product-rename-mobe-2026-12-03.md#4-新旧名称对照)。
+
+### Upgrade notes
+
+- 迁移前保留旧 home 的独立备份。使用旧命令停止 daemon；若已注册系统服务，先用旧命令的 `daemon service uninstall` 卸载服务。通过 uv 安装的旧工具，可按[旧版卸载步骤](docs/design/product-rename-mobe-2026-12-03.md#首个正式版本的卸载与安装)执行对应命令。
+- 正式发布后可用 `uv tool install mobe==0.5.5.5` 全新安装。新命令使用 `~/.mobe` 或 `MOBE_HOME`，旧配置、收件箱和凭据需要保留在旧 home。运行 `mobe init`、`mobe login`，按新环境重新配置各节点。安装与轨道选择见[wheel 分发指南](docs/guides/wheel-distribution.md)。
+
 ## [0.5.5.4] - 2026-11-08
 
 > 发布准备，尚未正式发布。internal 暂时冻结；完整候选与五平台 native wheel 验收完成后再确定正式发布日期。见 [发布准备记录](docs/guides/release-0.5.5.4-preparation.md)。
