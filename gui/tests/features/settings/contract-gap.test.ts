@@ -24,7 +24,7 @@ describe('daemon request HTTP projection gap', () => {
   // The count pin forces every new HTTP exposure through review: bump it only
   // together with the approved-method list below.
   it('pins the integrated HTTP-exposed method count', () => {
-    expect(operations).toHaveLength(124);
+    expect(operations).toHaveLength(126);
     expect([...ids].sort()).toEqual([...httpExposed].sort());
     expect(ids.has('management.adapter.remove.preview')).toBe(true);
     expect(ids.has('management.adapter.remove')).toBe(true);
@@ -146,7 +146,7 @@ describe('daemon request HTTP projection gap', () => {
     ]) {
       expect(ids.has(method), method).toBe(false);
     }
-    expect(document['x-mobe-methods']).toHaveLength(171);
+    expect(document['x-mobe-methods']).toHaveLength(173);
     expect(declared.size).toBe(document['x-mobe-methods'].length);
     expect(declared.has('org.personal.ensure')).toBe(false);
     expect(declared.has('agent.rename')).toBe(true);

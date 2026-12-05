@@ -69,8 +69,8 @@ No undeclared error is accepted.
 
 ### Organization actor wait timeout
 
-`org.create`, `org.delete`, `org.execute`, `org.invite`, `org.invites.accept`,
-`org.join`, `org.leave`, `org.network`, `org.remove`, and `org.repair` can return
+`org.create`, `org.delete`, `org.execute`, `org.invite`, `org.join`,
+`org.leave`, `org.network`, `org.remove`, and `org.repair` can return
 `ORG_ACTOR_TIMEOUT` when an organization actor accepts a command but does not
 complete it within the caller's wait budget. The error data is
 `{"timeoutSeconds": <positive number>}`. When exposed over HTTP, the error
