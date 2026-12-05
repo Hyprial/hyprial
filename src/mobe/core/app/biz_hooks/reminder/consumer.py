@@ -84,6 +84,8 @@ class ReplyReminderConsumer:
             self._observe_stable(actor, event, event_id)
             return
         if event.event == "turn.started":
+            if event.payload.get("member") is not None:
+                return
             state = self._state(actor)
             state.started_at_ms = self._millis(event, "startedAtMs")
         elif event.event == "turn.failed":
