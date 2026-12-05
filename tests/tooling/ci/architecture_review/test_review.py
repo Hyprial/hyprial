@@ -166,3 +166,28 @@ def test_empty_output_is_retried_once_then_fails(monkeypatch):
                 review.ask('policy', 'content')
         else:
             assert review.ask('policy', 'content') == expected
+
+
+def test_request_leaves_room_for_reasoning_within_the_job_timeout(monkeypatch):
+    import io
+    import json
+    import re
+    from pathlib import Path
+
+    sent = {}
+    valid = {'status': 'aligned', 'summary': 'Local refactor.', 'findings': []}
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'k')
+
+    def fake_urlopen(req, timeout):
+        sent['payload'] = json.loads(req.data)
+        sent['timeout'] = timeout
+        return io.BytesIO(json.dumps({'choices': [_choice(json.dumps(valid))]}).encode())
+
+    monkeypatch.setattr(review, 'urlopen', fake_urlopen)
+    review.ask('policy', 'content')
+    payload = sent['payload']
+    assert payload['thinking'] == {'type': 'enabled'}
+    assert payload['max_tokens'] >= 64_000
+    workflow = Path(__file__).resolve().parents[4] / '.github/workflows/architecture-review.yml'
+    minutes = int(re.search(r'timeout-minutes:\s*(\d+)', workflow.read_text()).group(1))
+    assert sent['timeout'] * review.ATTEMPTS < minutes * 60 - 60
