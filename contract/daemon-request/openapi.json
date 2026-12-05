@@ -49142,6 +49142,11 @@
                       ],
                       "owner": "user:alice@example.test",
                       "phase": "bootstrap",
+                      "userCell": {
+                        "cellId": "c.oy6rf2dbkbaoc66o2k2vupqroa",
+                        "localRevision": 1,
+                        "replication": "pending"
+                      },
                       "username": "user:alice@example.test"
                     },
                     {
@@ -49487,6 +49492,32 @@
                       ],
                       "type": "string"
                     },
+                    "userCell": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cellId": {
+                          "pattern": "^c[.][a-z2-7]{26}$",
+                          "type": "string"
+                        },
+                        "localRevision": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "replication": {
+                          "enum": [
+                            "pending",
+                            "confirmed"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "cellId",
+                        "localRevision",
+                        "replication"
+                      ],
+                      "type": "object"
+                    },
                     "username": {
                       "maxLength": 320,
                       "minLength": 1,
@@ -49682,6 +49713,11 @@
               ],
               "owner": "user:alice@example.test",
               "phase": "bootstrap",
+              "userCell": {
+                "cellId": "c.oy6rf2dbkbaoc66o2k2vupqroa",
+                "localRevision": 1,
+                "replication": "pending"
+              },
               "username": "user:alice@example.test"
             }
           },
@@ -127481,6 +127517,32 @@
             ],
             "type": "string"
           },
+          "userCell": {
+            "additionalProperties": false,
+            "properties": {
+              "cellId": {
+                "pattern": "^c[.][a-z2-7]{26}$",
+                "type": "string"
+              },
+              "localRevision": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "replication": {
+                "enum": [
+                  "pending",
+                  "confirmed"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "cellId",
+              "localRevision",
+              "replication"
+            ],
+            "type": "object"
+          },
           "username": {
             "maxLength": 320,
             "minLength": 1,
@@ -127557,6 +127619,11 @@
             ],
             "owner": "user:alice@example.test",
             "phase": "bootstrap",
+            "userCell": {
+              "cellId": "c.oy6rf2dbkbaoc66o2k2vupqroa",
+              "localRevision": 1,
+              "replication": "pending"
+            },
             "username": "user:alice@example.test"
           }
         },
