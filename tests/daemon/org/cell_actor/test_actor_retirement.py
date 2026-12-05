@@ -38,10 +38,10 @@ def test_prune_leaves_request_between_lookup_and_admission(actors, monkeypatch):
     entered, release = Event(), Event()
     network = OrgCellActor.org_network
 
-    def delayed_network(actor):
+    def delayed_network(actor, **kwargs):
         entered.set()
         assert release.wait(4)
-        return network(actor)
+        return network(actor, **kwargs)
 
     monkeypatch.setattr(OrgCellActor, "org_network", delayed_network)
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -229,10 +229,10 @@ def test_request_racing_shutdown_returns_declared_unavailable(actors, monkeypatc
         reached.set()
         assert release.wait(4)
 
-    def delayed_network(target):
+    def delayed_network(target, **kwargs):
         assert target is actor
         pause()
-        return network(target)
+        return network(target, **kwargs)
 
     def delayed_tell(target, command):
         assert target is cell

@@ -45,6 +45,7 @@ from mobe.core.domain.cells.kinds.org.cell_actor.sync import (
     upsert_owner_org_member,
 )
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.kernel import (
     ActorSpec,
     AdmissionResult,
@@ -474,13 +475,33 @@ class OrgCellActor:
 
         return self._dispatch(_op)
 
-    def org_network(self) -> dict[str, Any]:
+    def org_network(self, *, claim_missing: Callable[[], bool] | None = None) -> dict[str, Any]:
+        caller = threading.get_ident()
+
         def _op() -> dict[str, Any]:
-            result = self._service_factory().network(self._org)
+            try:
+                result = self._service_factory().network(self._org)
+            except OrgFsError as error:
+                if (
+                    error.code == "unknown-space"
+                    and error.details.get("org") == self._org
+                    and claim_missing is not None
+                    and caller != threading.get_ident()
+                ):
+                    self._fence_missing_network(claim_missing)
+                raise
             self._refresh_snapshot()
             return result
 
         return self._dispatch(_op)
+
+    def _fence_missing_network(self, claim: Callable[[], bool]) -> None:
+        """Fence the last borrow while its rejected network command still owns the executor."""
+        with self._guard:
+            if self._closed or self._active_calls != 1 or self._cell is None:
+                return
+            if self._running_thread_id == threading.get_ident() and not self._cell.snapshot().queued and claim():
+                self._closed = True
 
     def org_publish_self(self) -> bool:
         def _op() -> bool:

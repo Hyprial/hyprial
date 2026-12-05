@@ -114,10 +114,47 @@ class OrgCellActorRegistry:
             with self._changed:
                 entry.users -= 1
 
-    def evict(self, org: str) -> bool:
+    def read_network(self, org: str) -> dict[str, Any]:
+        """Retire a lone missing-space read without mistaking other work for its native tail."""
+        actor = None
+        retirement = None
+        active = True
+
+        def claim() -> bool:
+            nonlocal retirement
+            with self._changed:
+                entry = self._actors.get(org)
+                if (not active or self._closed or entry is None or entry.actor is not actor
+                        or entry.users != 1 or entry.closing):
+                    return False
+                entry.closing = True
+                retirement = entry
+                return True
+
+        try:
+            with self.use_org(org) as actor:
+                try:
+                    result = actor.org_network(claim_missing=claim)
+                except BaseException:
+                    with self._changed:
+                        active = False
+                    raise
+        except BaseException as error:
+            try:
+                if retirement is not None:
+                    self._complete_retirement(org, retirement)
+                elif actor is not None:
+                    self.prune_if_unowned(org, expected=actor)
+            except Exception as cleanup_error:
+                error.add_note(f"Org actor retirement failed: {type(cleanup_error).__name__}")
+            raise
+        self.prune_if_unowned(org, expected=actor)
+        return result
+
+    def evict(self, org: str, *, expected: OrgCellActor | None = None) -> bool:
         with self._changed:
             entry = self._actors.get(org)
-            if entry is None or entry.users or entry.closing:
+            if entry is None or entry.users or entry.closing or (expected is not None and entry.actor is not expected):
                 return False
             entry.closing = True
         closed = entry.closed
@@ -155,7 +192,7 @@ class OrgCellActorRegistry:
             yield
         finally:
             if initiate and entry is not None:
-                self._complete_leave_retirement(org, entry)
+                self._complete_retirement(org, entry)
             elif entry is not None:
                 with self._changed:
                     self._changed.wait_for(
@@ -163,7 +200,7 @@ class OrgCellActorRegistry:
                         timeout=DEFAULT_STOP_TIMEOUT_S,
                     )
 
-    def _complete_leave_retirement(self, org: str, entry: _Entry) -> None:
+    def _complete_retirement(self, org: str, entry: _Entry) -> None:
         if self._drain_entry(org, entry):
             self._finish_close(org, entry, closed=True, retired=True)
             return
@@ -194,7 +231,7 @@ class OrgCellActorRegistry:
                     if not self._closed:
                         self._deferred.append((org, entry))
 
-    def prune_if_unowned(self, org: str) -> bool:
+    def prune_if_unowned(self, org: str, *, expected: OrgCellActor | None = None) -> bool:
         """Evict *org* unless it is a live local org space owned or joined by this node."""
 
         live = set(list_live_org_names(self._app))
@@ -202,7 +239,7 @@ class OrgCellActorRegistry:
             ownership = org_ownership(self._app, org)
             if ownership.space_id is not None and ownership.role is not None:
                 return False
-        return self.evict(org)
+        return self.evict(org, expected=expected)
 
     def reconcile(self) -> dict[str, OrgCellActorSnapshot]:
         """Synchronize actors to current live local orgs; never keeps unknown or left ones."""

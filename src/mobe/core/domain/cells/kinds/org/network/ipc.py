@@ -588,17 +588,13 @@ def ipc_org_network(app: Any, params: JsonObject) -> dict:
     actors = _org_actors(app) if org is not None else None
     try:
         if org is not None and actors is not None:
-            with actors.use_org(org) as actor:
-                result = actor.org_network()
+            result = actors.read_network(org)
         else:
             result = _request_service(app).network(org)
     except OrgFsError as error:
         raise _translate(error) from error
     except (InviteError, OrgNetworkError, ValueError) as error:
         raise _translate(error) from error
-    finally:
-        if org is not None and actors is not None:
-            actors.prune_if_unowned(org)
     sync = getattr(app, "_casdoor_membership_sync", None)
     # Owner side only (design §3): casdoorOnly, last sync time, last error.
     result["casdoorSync"] = (
