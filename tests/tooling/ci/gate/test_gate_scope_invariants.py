@@ -204,6 +204,22 @@ def test_invariant_3_both_required_checks_always_appear():
     assert gate_job(TREE)["if"] == "always()"
 
 
+@pytest.mark.parametrize("workflow", [GATE, HYGIENE, "windows-smoke.yml"])
+def test_release_integration_pr_runs_the_existing_checks(workflow):
+    """A base edit triggers hygiene. Pushing to the head or reopening runs code checks."""
+
+    events = on(TREE[workflow])
+    pull_request = events["pull_request"]
+    assert set(pull_request["branches"]) == {"dev", "main", "intg/mobe-0.5.5.5"}
+    default_actions = {"opened", "synchronize", "reopened"}
+    expected_actions = default_actions | {"edited"} if workflow == HYGIENE else default_actions
+    assert set(pull_request.get("types", default_actions)) == expected_actions
+    if workflow == HYGIENE:
+        assert "push" not in events
+    else:
+        assert set(events["push"]["branches"]) == {"dev", "main"}
+
+
 def add_prep_job(needs: bool) -> Mutator:
     """critic2 S1: a ``prep`` job skipped on edited, which ``pr-hygiene`` may depend on."""
 
