@@ -11,6 +11,10 @@ from mobe.core.domain.messaging.inbox.contracts.api  import (
 )
 from mobe.core.domain.messaging.inbox.contracts.ports  import (
     AcceptCustodyCommand,
+    AckMemberTurnCommand,
+    CompleteMemberTurnsCommand,
+    CompleteReplyReminderCommand,
+    MemberTurnsCompleted,
     AcknowledgeCompleted,
     AcknowledgeMessageCommand,
     AdmittedDispatchableCommand,
@@ -72,6 +76,7 @@ from ..internal import (
     _PendingDispatch,
     _ProjectionState,
 )
+from ..internal import member_turns
 from ..worker import DeliveryIoWorker
 
 class DeliveryCustodyLifecycleMixin:
@@ -320,6 +325,31 @@ class DeliveryCustodyLifecycleMixin:
                 "retire_outbox_receipt",
                 retired,
             )
+            return
+        if isinstance(command, CompleteMemberTurnsCommand):
+            ended, count, added = member_turns.complete(self._service._db, command)
+            version = self._committed_version() if added else self._version
+            self._publish(MemberTurnsCompleted(
+                command.correlation_id, self._generation, version, ended, count, added,
+            ))
+            return
+        if isinstance(command, AckMemberTurnCommand):
+            exists, changed = member_turns.acknowledge(self._service._db, command.event_id)
+            if changed:
+                self._committed_version()
+            self._publish_bool(command.correlation_id, "ack_member_turn", exists)
+            return
+        if isinstance(command, CompleteReplyReminderCommand):
+            with self._service._db as db:
+                inserted = db.execute(
+                    "INSERT INTO reply_reminder_receipts(event_id) VALUES (?) ON CONFLICT DO NOTHING",
+                    (command.event_id,),
+                ).rowcount
+                if inserted and command.notice is not None:
+                    self._service._persist_system_notice_locked(command.notice, allow_replay=True)
+            if inserted:
+                self._committed_version()
+            self._publish_bool(command.correlation_id, "complete_reply_reminder", True)
             return
         if isinstance(command, ReceiveSystemNoticeCommand):
             received = self._service.receive_system_notice(

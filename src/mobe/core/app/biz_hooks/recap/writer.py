@@ -6,8 +6,8 @@
 Moved verbatim from the retired ``turn_delivery`` turn-hook service (H2 of the
 unified-hooks design): one background writer thread, a bounded queue, per-path
 append locks, ``0600`` files and ``fsync`` per line.  Behaviour guarded by the
-design-turn-hooks-recap §7 suite is unchanged: append-only, one record per
-enqueued item, never on the caller's thread, drained by ``close``.
+design-turn-hooks-recap §7 suite is unchanged for ordinary turns. Stable
+member events instead append and fsync on the caller's thread, once per ID.
 """
 
 from __future__ import annotations
@@ -20,7 +20,9 @@ import time
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, BinaryIO, Callable, Mapping
+
+from mobe.kernel import ProcessFileLock, fsync_directory
 
 DEFAULT_RECAP_QUEUE_SIZE = 256
 RECAP_OVERFLOW_LOG_INTERVAL_SECONDS = 60.0
@@ -52,8 +54,6 @@ class RecapWriter:
             raise ValueError("recap_queue_size must be positive")
         self._logger = logger
         self._monotonic = monotonic
-        self._append_locks: dict[Path, threading.Lock] = {}
-        self._append_locks_lock = threading.Lock()
         self._writes: "queue.Queue[RecapWrite]" = queue.Queue(maxsize=queue_size)
         self._writer: threading.Thread | None = None
         self._writer_lock = threading.Lock()
@@ -175,17 +175,49 @@ class RecapWriter:
     def _append(self, home: Path, value: Mapping[str, Any]) -> None:
         path = home / "state" / "recaps.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        with self._append_locks_lock:
-            lock = self._append_locks.setdefault(path, threading.Lock())
         encoded = (
             json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
         ).encode()
-        with lock:
-            descriptor = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o600)
-            with os.fdopen(descriptor, "ab", closefd=True) as target:
-                target.write(encoded)
+        event_id = value.get("eventId")
+        with ProcessFileLock(path.with_suffix(".lock")) as lock:
+            lock.acquire(timeout=5.0)
+            descriptor = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
+            with os.fdopen(descriptor, "r+b") as target:
+                if not _prepare_append(target, event_id):
+                    target.write(encoded)
                 target.flush()
                 os.fsync(target.fileno())
+            if event_id:
+                fsync_directory(path.parent)
+                fsync_directory(home)
+
+
+def _prepare_append(target: BinaryIO, event_id: str | None) -> bool:
+    """Discard any uncommitted tail; locate a stable receipt among complete rows."""
+
+    size = target.seek(0, os.SEEK_END)
+    if not size:
+        return False
+    if not event_id:
+        target.seek(-1, os.SEEK_END)
+        if target.read(1) == b"\n":
+            return False
+    target.seek(0)
+    found = False
+    complete_bytes = 0
+    for line in target:
+        if not line.endswith(b"\n"):
+            target.seek(complete_bytes)
+            target.truncate()
+            break
+        complete_bytes += len(line)
+        if event_id and not found:
+            try:
+                row = json.loads(line)
+            except (ValueError, UnicodeDecodeError):
+                continue
+            found = isinstance(row, dict) and row.get("eventId") == event_id
+    return found
 
 
 def recent_recaps(home: Path, count: int) -> list[object]:
@@ -195,17 +227,16 @@ def recent_recaps(home: Path, count: int) -> list[object]:
         return []
     path = home / "state" / "recaps.jsonl"
     try:
-        with path.open(encoding="utf-8") as source:
+        with path.open("rb") as source:
             lines = tuple(deque(source, maxlen=count))
-    except FileNotFoundError:
-        return []
-    except (OSError, UnicodeError):
+    except OSError:
         return []
     values: list[object] = []
     for line in lines:
         try:
-            values.append(json.loads(line))
-        except json.JSONDecodeError:
+            if line.endswith(b"\n"):
+                values.append(json.loads(line))
+        except (json.JSONDecodeError, UnicodeDecodeError):
             continue
     return values
 

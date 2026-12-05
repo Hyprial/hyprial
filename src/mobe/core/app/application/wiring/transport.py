@@ -620,6 +620,7 @@ class _WiringTransportMixin:
             ),
             consumers=hook_consumers,
             handler_notifier=hook_invoker.notify,
+            member_turn_inbox=inbox,
             logger=self._log,
         )
         delivery_hooks = wire_delivery_hooks(

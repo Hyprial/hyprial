@@ -20,6 +20,7 @@ NATIVE_ORIGINS_PART = {
     "core/domain/cells/kinds/user/impl/selection.py": ("resident", ("new-module: registered receiving device projection",)),
     "core/edge/adapters/storage/user_delivery/handoff.py": ("resident", ("new-module: durable receiver fences and outgoing attempts",)),
     "core/domain/cells/kinds/user/impl/document.py": ("resident", ("new-module: user cell validation and home identity admission",)),
+    "core/domain/cells/kinds/user/impl/devices.py": ("resident", ("new-module: signed User Cell device membership registry (UC06)",)),
     "core/domain/cells/kinds/user/interface.py": ("resident", ("new-module: public user cell validation and admission contract",)),
     "daemon/impl/cells/observability/__init__.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
     "daemon/impl/cells/observability/model.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
@@ -384,5 +385,5 @@ NATIVE_ORIGINS_PART = {
     "core/runtime/harness/terminal/__init__.py": ("resident", ("new-module: member terminal lifecycle package (ae3c6851ac)",)),
     "core/runtime/harness/terminal/recovery.py": ("resident", ("new-module: member terminal recovery decisions (ae3c6851ac)",)),
     "core/runtime/ports/member_terminal.py": ("resident", ("new-module: member terminal observation types (ae3c6851ac)",)),
-    "core/domain/cells/kinds/user/impl/devices.py": ("resident", ("new-module: signed User Cell device membership registry (UC06)",)),
+    "core/domain/messaging/inbox/actor/internal/member_turns.py": ("resident", ("new-module: inbox writer for member completion receipts (37610facc0)",)),
 }

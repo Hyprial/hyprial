@@ -13,6 +13,8 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from mobe.biz import RecapHookConsumer
 from mobe.core.app.api import HarnessResultStatus, delivery_prompt
 from mobe.core.app.api import HarnessDelivery
@@ -165,6 +167,63 @@ def test_unresolvable_home_is_logged_and_skipped(tmp_path: Path) -> None:
 
     assert [name for name, _fields in logs] == ["hooks.recap_home_error"]
     assert consumer.close(1.0)
+
+
+def test_stable_recap_finishes_before_return_and_repairs_a_torn_tail(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    event = _synthetic_event("turn.completed")
+    identity = dict(eventId="evt-1", member="worker", launchId="launch", reportId="rep")
+    event = replace(event, payload={**event.payload, **identity})
+    path = tmp_path / "state" / "recaps.jsonl"
+    path.parent.mkdir()
+    path.write_bytes(b'{"prior":true}\n{"eventId":"evt-1","body":"\xe2')
+    initial = RecapHookConsumer(home_for_actor=lambda _: tmp_path)
+    assert initial.recent_recaps(RECIPIENT, 2) == [{"prior": True}]
+    monkeypatch.setattr(initial._writer, "enqueue", lambda _: pytest.fail("queued stable receipt"))
+    initial.observe(event, {})
+    lines = path.read_bytes().splitlines()
+    prior, record = map(json.loads, lines)
+    assert prior == {"prior": True}
+    assert all(record[k] == v for k, v in identity.items())
+    first = path.read_bytes()
+    replacement = RecapHookConsumer(home_for_actor=lambda _: tmp_path)
+    replacement.observe(replace(event, seq=99), {})
+    assert path.read_bytes() == first
+    assert replacement.close(1)
+    assert initial.close(1)
+
+
+def test_stable_recap_retries_a_failed_fsync_without_a_second_record(tmp_path, monkeypatch):
+    import os
+    from dataclasses import replace
+
+    event = _synthetic_event("turn.failed")
+    event = replace(event, payload={**event.payload, "eventId": "one", "member": "m",
+                                    "launchId": "launch", "reportId": "report"})
+
+    def unavailable(_fd):
+        raise OSError("flush failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "fsync", unavailable)
+        with pytest.raises(OSError, match="flush failed"):
+            RecapHookConsumer(home_for_actor=lambda _: tmp_path).observe(event, {})
+        with pytest.raises(OSError, match="flush failed"):
+            RecapHookConsumer(home_for_actor=lambda _: tmp_path).observe(event, {})
+    replacement = RecapHookConsumer(home_for_actor=lambda _: tmp_path)
+    replacement.observe(event, {})
+    assert [r["eventId"] for r in replacement.recent_recaps(RECIPIENT, 3)] == ["one"]
+
+
+def test_stable_recap_missing_home_is_not_a_receipt():
+    from dataclasses import replace
+
+    consumer = RecapHookConsumer(home_for_actor=lambda _: None)
+    event = _synthetic_event("turn.completed")
+    event = replace(event, payload={**event.payload, "eventId": "evt"})
+    with pytest.raises(RuntimeError, match="home"):
+        consumer.observe(event, {})
 
 
 def test_recent_recaps_serves_the_intercept_reader_and_skips_torn_lines(

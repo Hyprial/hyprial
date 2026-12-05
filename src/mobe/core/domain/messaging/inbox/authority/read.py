@@ -110,6 +110,26 @@ class InboxReadProjection:
         with self._connect() as connection:
             return query(connection)
 
+    def pending_member_turns(self) -> list[dict[str, object]]:
+        with self._connect() as db:
+            return [dict(row) for row in db.execute(
+                """SELECT sequence AS seq, actor, member, launch_id AS launchId, report_id AS reportId,
+                          event_id AS eventId, at_ms AS atMs, started_at_ms AS startedAtMs,
+                          phase, delivery_id AS deliveryId FROM member_turn_completions
+                   WHERE acknowledged = 0 ORDER BY sequence"""
+            )]
+
+    def member_completed_start_times(self, actor, member, launch_id, report_ids) -> dict[str, int]:
+        if not report_ids:
+            return {}
+        placeholders = ','.join('?' for _ in report_ids)
+        with self._connect() as db:
+            return dict(db.execute(
+                f"""SELECT report_id, COALESCE(started_at_ms, at_ms) FROM member_turn_completions
+                    WHERE actor = ? AND member = ? AND launch_id = ? AND report_id IN ({placeholders})""",
+                (actor, member, launch_id, *report_ids),
+            ))
+
     @staticmethod
     def _message(row: sqlite3.Row) -> InboxMessage:
         return stored_message(row)

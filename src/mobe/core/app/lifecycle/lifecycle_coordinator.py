@@ -34,7 +34,7 @@ from mobe.core.app.lifecycle_manager  import (
     LifecycleOperationConflict,
     LifecyclePorts, LifecycleProcessManager, LifecycleResult, LifecycleState,
     LifecycleStepFailed, LifecycleStepUnresolved,
-    _LifecycleStore, _Step, _plan,
+    _LifecycleReservation, _LifecycleStore, _Step, _operation_json, _plan, _reservation_digest,
 )
 from mobe.core.app.lifecycle_manager.steps import _command
 from mobe.core.app.state_db  import StateDatabase
@@ -86,7 +86,7 @@ class DomainCompleted:
 
 @dataclass(frozen=True, slots=True)
 class Recovered:
-    operations: tuple[LifecycleOperation, ...]
+    reservations: tuple[_LifecycleReservation, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -419,27 +419,29 @@ class _Mailbox:
         with owner._condition:
             if isinstance(command, BeginOperation):
                 if owner._closing:
-                    owner._incoming.discard(command.request_id)
+                    owner._incoming.pop(command.request_id, None)
                     owner._answer_locked(command.request_id, PortAdmission.CLOSING)
                 else:
                     try:
                         owner._effects.put_nowait(_ReserveWork(command.operation, command.request_id))
                     except Full:
-                        owner._incoming.discard(command.request_id)
+                        owner._incoming.pop(command.request_id, None)
                         owner._overloaded += 1
                         owner._answer_locked(command.request_id, PortAdmission.OVERLOADED)
                     else:
                         owner._reserving += 1
             elif isinstance(command, ReservationCompleted):
                 owner._reserving -= 1
-                owner._incoming.discard(command.request_id)
+                owner._incoming.pop(command.request_id, None)
                 if command.error_code is not None:
                     error = owner._reply_errors.pop(command.request_id)
                     owner._answer_locked(command.request_id, error)
                 else:
                     assert command.state is not None
                     if command.state in {LifecycleState.RUNNING, LifecycleState.COMPENSATING}:
-                        owner._retain_operation_locked(command.operation, observe=True)
+                        owner._retain_operation_locked(
+                            command.operation, observe=command.state is LifecycleState.RUNNING,
+                        )
                         owner._dispatch_locked()
                     owner._answer_locked(command.request_id, PortAdmission.ACCEPTED)
             elif isinstance(command, DomainCompleted):
@@ -459,13 +461,19 @@ class _Mailbox:
                             owner._held.difference_update(_resources(operation))
                 owner._dispatch_locked()
             elif isinstance(command, Recovered):
-                for operation in command.operations:
+                for reservation in command.reservations:
+                    operation = reservation.operation
                     if (
                         operation.operation_id not in owner._owned
                         and len(owner._owned) + len(owner._incoming) >= owner._capacity
                     ):
                         break
-                    owner._retain_operation_locked(operation)
+                    owner._retain_operation_locked(
+                        operation, observe=(
+                            reservation.state is LifecycleState.RUNNING
+                            and reservation.request_digest in owner._incoming.values()
+                        ),
+                    )
                 owner._dispatch_locked()
             else:
                 raise TypeError(type(command).__name__)
@@ -521,7 +529,7 @@ class LifecycleCoordinator:
         self._observation_fence = observation_fence
         self._operation_observations: dict[str, tuple] = {}
         self._owned: set[str] = set()
-        self._incoming: set[str] = set()
+        self._incoming: dict[str, str] = {}
         self._running: set[str] = set()
         self._reserving = 0
         self._held: set[str] = set()
@@ -619,17 +627,18 @@ class LifecycleCoordinator:
             if len(self._owned) + len(self._incoming) >= self._capacity:
                 self._overloaded += 1
                 return PortAdmission.OVERLOADED
-            self._incoming.add(request_id)
+            request_digest = _reservation_digest(_operation_json(operation))
+            self._incoming[request_id] = request_digest
             self._answers[request_id] = answer
         admission = self._cell.tell(BeginOperation(operation, request_id))
         if admission is AdmissionResult.OVERLOADED:
             with self._condition:
-                self._incoming.discard(request_id)
+                self._incoming.pop(request_id, None)
                 self._answers.pop(request_id, None)
             return PortAdmission.OVERLOADED
         if admission is not AdmissionResult.ACCEPTED:
             with self._condition:
-                self._incoming.discard(request_id)
+                self._incoming.pop(request_id, None)
                 self._answers.pop(request_id, None)
             return PortAdmission.CLOSING
         try:
@@ -638,12 +647,12 @@ class LifecycleCoordinator:
             with self._condition:
                 self._answers.pop(request_id, None)
             try:
-                reserved = self._store.load(operation.operation_id)
+                reserved = self._store.load_reservation(operation.operation_id)
             except Exception:
                 raise LifecycleReservationOutcomeUnknown(
                     operation.operation_id
                 ) from None
-            if reserved != operation:
+            if reserved.request_digest != request_digest:
                 raise LifecycleOperationConflict(
                     f"operationId {operation.operation_id!r} was reused with a different request"
                 )
@@ -660,8 +669,8 @@ class LifecycleCoordinator:
             answer.put_nowait(outcome)
 
     def recover(self) -> None:
-        operations = tuple(self._store.load(item) for item in self._store.pending())
-        self._cell.tell(Recovered(operations))
+        reservations = tuple(self._store.load_reservation(item) for item in self._store.pending())
+        self._cell.tell(Recovered(reservations))
 
     def result(self, operation_id: str) -> LifecycleResult:
         return self._store.result(operation_id)
@@ -821,13 +830,13 @@ class LifecycleCoordinator:
                         0, self._capacity - len(self._owned) - len(self._incoming)
                     )
                     owned = frozenset(self._owned)
-                operations = tuple(
-                    self._store.load(item)
+                reservations = tuple(
+                    self._store.load_reservation(item)
                     for item in self._store.pending()
                     if item not in owned
                 )[:available]
-                if operations:
-                    self._deliver(Recovered(operations))
+                if reservations:
+                    self._deliver(Recovered(reservations))
             except (OSError, sqlite3.OperationalError) as error:
                 with self._condition:
                     self._last_error = f"recover: {type(error).__name__}: {error}"

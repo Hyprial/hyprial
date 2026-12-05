@@ -9,6 +9,8 @@ events and a recording fake port, so no bus or inbox is needed.
 from __future__ import annotations
 
 from types import MappingProxyType
+
+import pytest
 from typing import Any
 
 from mobe.core.app.biz_hooks.reminder import (
@@ -378,6 +380,41 @@ def test_a4_reminded_ids_evict_fifo_and_actors_do_not_cross_suppress() -> None:
     consumer.observe(_completed(actor=A, delivery_id="id-0", seq=9001))
     assert port.posts[-1][1] == ("id-0",)
     assert len(port.posts) == 258
+
+
+def test_late_member_start_does_not_overwrite_an_ordinary_reminder_window():
+    port = _Port()
+    consumer = ReplyReminderConsumer(port)
+    consumer.observe(_started(started_at_ms=100))
+    consumer.observe(_event("turn.started", payload={
+        **_payload(started_at_ms=150), "member": "worker", "launchId": "launch", "reportId": "report",
+    }))
+    consumer.observe(_completed(ended_at_ms=200))
+    assert port.queries[0]["fetched_since_ms"] == 100
+
+
+def test_stable_reminder_propagates_storage_failures_and_retries_the_captured_window():
+    class Port(_Port):
+        def post_reply_reminder(self, actor, request_ids, text, *, event_id):
+            assert event_id == "stable"
+            return super().post_reply_reminder(actor, request_ids, text)
+
+    port = Port()
+    port.default = ("d1",)
+    consumer = ReplyReminderConsumer(port)
+    consumer.observe(_started(started_at_ms=199))
+    event = _event("turn.completed", payload={**_payload(), "eventId": "stable", "reminderSinceMs": None})
+    port.query_error = OSError("query failure")
+    with pytest.raises(OSError, match="query failure"):
+        consumer.observe(event)
+    port.query_error = None
+    port.post_result = False
+    with pytest.raises(RuntimeError, match="rejected"):
+        consumer.observe(event)
+    port.post_result = True
+    consumer.observe(event)
+    assert port.posts[-1][1] == ("d1",)
+    assert all(query["fetched_since_ms"] is None for query in port.queries)
 
 
 def test_reply_reminder_events_are_the_design_names() -> None:
