@@ -13,7 +13,8 @@ ignored is not; a committed tree is checked on its own.
 - The layout proof uses the original JSON bytes from #168. Its pre-layout
   allowlist and map come from 8e7a4ea872d98fa5f84cc433f77e3f3ec4b64992. The
   migrated allowlist comes from a399b668e6d303b7d7ede695f0a5914213c36f48.
-  Gzip stores these historical bytes for shallow checkouts. The live
+  Base64-wrapped gzip preserves the historical bytes in UTF-8 test data for
+  shallow checkouts and the documentation reference scanner. The live
   allowlist can shrink independently of these snapshots.
 - This file spells no old name, for the reason the gate gives in its own
   header.  ``OLD`` and its relatives are assembled here and pinned to the
@@ -22,6 +23,7 @@ ignored is not; a committed tree is checked on its own.
 
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import importlib.util
@@ -107,9 +109,14 @@ def test_every_allowlisted_path_is_a_file_the_gate_scans() -> None:
 @pytest.fixture
 def reviewed_layout_snapshots() -> dict[str, bytes]:
     fixtures = Path(__file__).with_name("fixtures") / "reviewed-layout"
+    filenames = {
+        "pre-layout-allowlist": "pre-layout-allowlist.json.gz.b64",
+        "core-layout-map": "core-layout-map.json.gz.b64",
+        "post-layout-allowlist": "post-layout-allowlist.json.gz.b64",
+    }
     return {
-        name: gzip.decompress((fixtures / f"{name}.json.gz").read_bytes())
-        for name in ("pre-layout-allowlist", "core-layout-map", "post-layout-allowlist")
+        name: gzip.decompress(base64.b64decode((fixtures / filename).read_bytes()))
+        for name, filename in filenames.items()
     }
 
 

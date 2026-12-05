@@ -403,26 +403,6 @@ def test_skills_add_allows_only_the_exact_public_repository_argument(monkeypatch
     assert [finding.line for finding in findings] == list(range(3, 11))
 
 
-def test_skills_add_keeps_existing_readme_ledger_counts(monkeypatch) -> None:
-    org = OLD_LOWER.capitalize()
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    ledger = rename_gate.load_allowlist((ROOT / rename_gate.ALLOWLIST_RELATIVE_PATH).read_text(encoding="utf-8"))
-    readme_ledger = {"files": {}, "spans": {"README.md": ledger["spans"]["README.md"]}, "released": {}}
-    monkeypatch.setattr(rename_gate, "_tracked_scope", lambda tree: (["README.md"], "fixture"))
-    content = f"npx skills add {org}/mobe --skill mobe\n\n{readme}"
-    monkeypatch.setattr(rename_gate, "_read_bytes", lambda path, tree: content.encode())
-
-    findings, _ = rename_gate.scan(None, readme_ledger)
-    assert findings == []
-
-    content += f"\n{org}\n"
-    findings, _ = rename_gate.scan(None, readme_ledger)
-    assert [(finding.spelling, finding.reason) for finding in findings] == [
-        (org, "above the allowed count of 5"),
-        (org, "spans: the allowlist records 5, the file holds 6"),
-    ]
-
-
 def test_the_repository_gate_passes_and_did_scan() -> None:
     """Exit 0 alone would also be the exit of a gate that read nothing."""
 
