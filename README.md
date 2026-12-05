@@ -7,7 +7,7 @@
 
 ### mesh of beings — the organization layer for Agents and humans
 
-Built with ❤️ by [the mobe team](https://www.hyprial.com/)
+Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](LICENSE)
