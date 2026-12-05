@@ -482,11 +482,10 @@ def _run_interactive_start(
     def daemon_request(
         method: str, params: dict[str, Any] | None = None, *, timeout: float = 15.0
     ) -> dict[str, Any]:
-        if method == "agent.runtime-context":
-            # The real daemon returns this exact shape for an unconfigured
-            # identity (DaemonApplication.handle); this fixture must not let
-            # its generic ps response masquerade as a runtime-context reply.
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and params and "launch" in params:
+            return {
+                "projection": {"mode": "legacy", "environment": {}},
+            }
         response: dict[str, Any] = {
             "daemon": {"running": True, "nodeId": NODE, "owner": OWNER}
         }

@@ -90,4 +90,6 @@ def test_holder_socket_length_is_checked_before_start(
 def test_private_config_is_written_under_secure_core_config(tmp_path: Path) -> None:
     path = write_private_hc_config(tmp_path)
     assert path == tmp_path / "state" / "hc" / "core" / "config" / "herdr-core" / "config.toml"
-    assert "enabled = false" in path.read_text(encoding="utf-8")
+    import tomllib
+
+    assert tomllib.loads(path.read_text(encoding="utf-8"))["notes"] is False

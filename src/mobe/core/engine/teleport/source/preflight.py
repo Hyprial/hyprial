@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from shlex import quote
 
 from mobe.core.engine.teleport.source.errors import TeleportRunError
 from mobe.core.engine.teleport.source.ports import RoutineRef, SourceAgent
@@ -36,17 +37,17 @@ def _is_workspace(cwd: Path, home: Path) -> bool:
 def check_agent(agent: SourceAgent, *, to: str, node_id: str) -> None:
     """Refuse an agent or target that cannot take part in a teleport."""
 
-    if agent.home is None:
-        raise _unsupported(
-            f"agent {agent.name!r} has no agent home; run "
-            f"`mobe agent ensure-home {agent.name}` first"
-        )
     if not agent.headless:
         raise _unsupported(f"agent {agent.name!r} is not a headless worker")
     if agent.harness not in SUPPORTED_HARNESSES:
         raise _unsupported(
             f"harness {agent.harness!r} cannot be teleported; supported: "
             + ", ".join(SUPPORTED_HARNESSES)
+        )
+    if agent.home is None:
+        raise _unsupported(
+            f"agent {agent.name!r} has no agent home; run "
+            f"`mobe agent start {quote(agent.harness)} --name {quote(agent.name)} --headless` first, then retry teleport"
         )
     if agent.adapter_bindings is None:
         raise _unsupported(
