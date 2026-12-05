@@ -152,3 +152,11 @@ PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 
 | 发布指南 | #267 | #151、#266 |
 
 送审时 dev 的线上规则要求至少 1 个批准审查及成功的 `gate` 检查，仓库自动合并功能处于关闭状态。新的 PR 正在运行各自的检查。正式候选、发布工作流派发、R2 写入和 PyPI 审批均待合入后执行。
+
+### 集成分支接管 · 2026-12-05
+
+根据仓库的 intg-workflow 和负责人裁定，从 dev 的 `3038cbe712e4c72737370a81a1654e64e17fb4cd` 建立 `intg/mobe-0.5.5.5`，初始提交为 `5a2b5a82`。[总集成 PR #284](https://github.com/Hyprial/mobe/pull/284) 以 Draft 跟踪八个工作包。GitHub 已逐项读回 #260 至 #267 的新 base 为该集成分支。每个 PR 保留原编号、提交及审查记录，依赖次序见上表。#259 和 #151 继续分别提交给 dev；本次核查时两者的 gate 均成功，仍需受保护分支要求的独立批准，已请求 Hyprial/dev 和 Hyprial/prod 审查。
+
+此前以 dev 为 base 时，#261、#262、#263、#265、#267 的 gate 失败，[送审时检查记录](https://github.com/Hyprial/mobe/pull/266#issuecomment-7436746087) 保存了当时的结论。在集成分支上逐个核对新 head 和新 base 的 pull_request 运行。子 PR 的结构门、模块门及相对 origin/dev 的残留门仍逐项执行。最终准备就绪后，集成负责人交由独立质检验收并合入 dev。
+
+GitHub environments API 在本次接管时返回 pypi 环境的 protection_rules 为空。正式上传前由仓库管理员配置负责人为 Required reviewer，发布执行人复核环境规则并记录审批。正式候选 SHA、正式 tag、三处分发的五行摘要和跨平台公网安装证据均待实际运行后登记。
