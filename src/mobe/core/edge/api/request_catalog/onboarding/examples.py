@@ -132,6 +132,11 @@ STATUS_EXAMPLES = MethodExampleSet(
                 "authenticated": True,
                 "owner": OWNER,
                 "username": OWNER,
+                "userCell": {
+                    "cellId": "c.oy6rf2dbkbaoc66o2k2vupqroa",
+                    "localRevision": 1,
+                    "replication": "pending",
+                },
                 "deviceReady": False,
                 "initialized": False,
                 "operations": [
