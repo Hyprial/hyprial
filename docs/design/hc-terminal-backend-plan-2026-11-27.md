@@ -225,6 +225,19 @@
 
 ### S5：Claude 交互 connector、`agent.tui.attach` 与成员级 turn / carrier 生命周期
 
+2026-12-05 裁定：四个成员报告沿用原名，只进入成员私有 relay registry。`agent.tui.attach` 继续经本机 operator IPC 提供。验收按调用方划分：
+
+| 完整性规则 | 受众与判据 |
+| --- | --- |
+| 公共迁移集合、agent 精确方法清单、user-agent 管理分类 | 均对公共 registry 做全集核对。`daemon.catalog` 和 OpenAPI `x-mobe-methods` 含 attach，排除四个私有报告。 |
+| HTTP 与 GUI 生成契约 | 只生成可经 HTTP 调用的方法。attach 和四个报告均无 HTTP 路径。 |
+| bootstrap | 已知但尚不可调用的 attach 返回 `ACCOUNT_REQUIRED`；私有名与其他未知名返回 `METHOD_NOT_FOUND`。 |
+| golden manifest | 逐项分类公共 registry、IPC 统计集合与显式消息方法。`covered` 表示有录制快照；私有报告由成员通道测试覆盖。 |
+| 注册扫描、私有 registry 与 worker 信封 | 注册扫描继续阻止新增旧分发分支。四个私有绑定直接选择各自的处理函数。普通 worker 仍按既有 15 项白名单准入。 |
+| 发布兼容性 | 相对 dev 的已发布公共契约比较方法、参数和结果；本片只新增 attach。旧 `session.turn.refresh` 继续发布。 |
+
+发布核对（2026-12-05）：`origin/dev` 的 `3038cbe712` 和历史发布提交 `801fb4a051` 均声明 `session.turn.refresh`。当前可见 dev 历史中四个成员名没有命中；功能分支的 `70f2d14da7` 含四名。核对了 origin 的 29 个标签和 Forgejo 的 54 个标签，其中分别有 4 个和 8 个携带公共 OpenAPI 快照，均只有旧 refresh。其余标签缺该路径。GitHub 的 internal、nightly、stable release 所列 wheel 版本分别指向 `04d1e56`、`c3a1857`、`c3a1857`；这两个源码提交的契约也只有旧 refresh。该核对覆盖可取得的 Git 快照和 release 元数据，未逐个验证历史二进制包。
+
 - **目标与成果**：打通第一个完整的 hc 交互式成员：daemon 在私有 core 中以 `terminal.run`（直接 `argv`、`keep=False`）启动 Claude TUI；CLI `agent start` 在 TTY 下立即 attach，并提供 `mobe agent tui attach` 重连与漂移跟随（P10）；实现 `agent.member.carrier.hello` 与 `agent.member.turn.{started,ended,refresh}`；实现 daemon 有序停止与孤儿进程回收双豁免（C7）、daemon 重启接管（4.3）、终端基础设施丢失自动带 `session_ref` 重拉（4.4，R7）、TUI 终止（无论退出码/信号）立即清理 hc 终端记录但保留启动行与 `session_ref` 并标为 `stopped` / `restart_pending` 等待用户显式 `agent start` 手动恢复（4.5，R23）、配置与策略漂移 `DRAIN_AND_RESTART`（4.6，R15、P13、P18）以及 issue #2 同名收尾成对用例（10.2）。
 - **前置依赖**：`S3`、`S4` 已合入 `intg/hc-terminal-backend`；本片新增请求与 CLI 子命令获负责人确认。
 - **精确文件清单**：
