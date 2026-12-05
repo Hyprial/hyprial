@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.delivery.retention import BODY_COLUMNS
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.delivery.retention import BODY_COLUMNS
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )

@@ -10,10 +10,10 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.agent.cell import cell_app
-from mobe.shell.impl.cli.commands.common import support as cli_support
-from mobe.shell.impl.cli.commands.common.root import app as root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.agent.cell import cell_app
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as root_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 class _FakeDaemon:

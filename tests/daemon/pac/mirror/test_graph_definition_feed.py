@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from mobe.daemon.impl.pac.contracts.workflow import load_workflow_text
-from mobe.daemon.impl.pac.storage.definitions import (
+from mobe.core.domain.pac.contracts.workflow import load_workflow_text
+from mobe.core.domain.pac.storage.definitions import (
     definition_size,
     definitions_after,
     digests_after,
@@ -17,8 +17,9 @@ from mobe.daemon.impl.pac.storage.definitions import (
     read_definition_text,
     register_definition_sink,
 )
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.daemon.impl.pac.workflows.graphs import compile_workflow
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.workflows.graphs import compile_workflow
+from tests.support.pac import TIER_LAUNCHES
 
 USER = "user:alice"
 
@@ -27,7 +28,8 @@ def _spec(name: str = "work"):
     return load_workflow_text(
         yaml.safe_dump(
             {"version": 2, "name": name, "nodes": [{"id": "build", "task": "implement"}]}
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
 
 

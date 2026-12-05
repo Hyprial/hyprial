@@ -8,10 +8,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from tests.support.pac import TIER_LAUNCHES
 
 DOC = """
 version: 1
@@ -38,9 +39,9 @@ def routine_file(tmp_path: Path) -> Path:
 def plan_daemon(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
     from mobe.kernel import RequestPortError, DaemonRequestError
-    from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
+    from mobe.core.app.daemon_wiring.routines import routine_text_loader
 
     app = SimpleNamespace(_routine_text_loader=routine_text_loader)
 
@@ -172,7 +173,7 @@ def test_plan_delegates_validation_to_daemon(monkeypatch, routine_file: Path) ->
     calls = []
     plan = {
         "name": "cli-routine", "mode": "source", "role": "dispatch", "actor": None,
-        "actorOwnership": "routine", "launch": load_routine(routine_file).launch, "overlap": None, "missedPeriods": None,
+        "actorOwnership": "routine", "launch": load_routine(routine_file, tier_launches=TIER_LAUNCHES).launch, "overlap": None, "missedPeriods": None,
         "intervalSeconds": 900.0, "source": {"kind": "taskwarrior", "filter": "+selfdrive -blocked"},
         "routes": [{"tag": "route:self", "kind": "self", "value": "self"}],
         "defaultRoute": "escalate", "limits": {"maxInFlight": 3, "circuitBreaker": {

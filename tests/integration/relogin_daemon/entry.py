@@ -10,8 +10,8 @@ ROOT = os.environ.get("Z2_REPO_ROOT")
 if ROOT:
     sys.path.insert(0, ROOT)
 
-from mobe.daemon.impl.application.onboarding import account_lifecycle  # noqa: E402
-from mobe.daemon.impl.application.onboarding.provisioning import (  # noqa: E402
+from mobe.core.app.application.onboarding import account_lifecycle  # noqa: E402
+from mobe.core.app.application.onboarding.provisioning import (  # noqa: E402
     DeviceProvisioningError,
 )
 from mobe.identity import (  # noqa: E402
@@ -24,7 +24,7 @@ from mobe.identity import (  # noqa: E402
 
 OWNER = "z2-owner@example.test"
 ISSUER = "https://issuer.example.test"
-UID = "uid-z2-owner-001"
+UID = "13ab67c4-de53-4d3e-a3c1-98d46be110fc"
 
 
 class _ServingIdentity:
@@ -36,7 +36,11 @@ class _ServingIdentity:
     def poll_public(self, operation_id: str) -> IdentityPublicState:
         if os.environ.get("L2_HOLD") == "1":
             return IdentityPublicState(operation_id, "pending")
+        from tests.daemon.onboarding.wire.wire_support import commit_test_account
+
         uid = os.environ.get("L2_COMMIT_UID", UID)
+        if uid == UID:
+            commit_test_account(self.home, owner=OWNER, issuer=ISSUER, user_id=uid, username=OWNER)
         return IdentityPublicState(
             operation_id,
             "committed",

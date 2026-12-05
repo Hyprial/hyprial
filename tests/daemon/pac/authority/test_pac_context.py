@@ -11,16 +11,16 @@ import pytest
 from jsonschema import Draft202012Validator, ValidationError
 from typer.testing import CliRunner
 
-import mobe.daemon.impl.pac.graphs.subscription as subscription
-from mobe.daemon.impl.pac.views.context import node_context
+import mobe.core.domain.pac.graphs.subscription as subscription
+from mobe.core.domain.pac.views.context import node_context
 from mobe.identity import PacError
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
 from tests.support.pac.builders import build_allen_graph, principal_uri
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SCHEMA = Path(__file__).resolve().parents[4] / 'contract/pac/events/schema.json'
 
@@ -40,7 +40,7 @@ def demo_context():
 
 def test_demo_input_refs_are_available_when_pm_confirm_2_is_notified(demo_context, monkeypatch):
     from types import SimpleNamespace
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     store, gid, _ = demo_context
     app = SimpleNamespace(state_dir=store.path.parent, owner="allen", node_id="test-node")
@@ -186,7 +186,7 @@ def test_context_is_read_only_and_does_not_read_reference_bodies_or_inbox(demo_c
         return original_open(path, *args, **kwargs)
 
     from types import SimpleNamespace
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     app = SimpleNamespace(state_dir=store.path.parent, owner="allen", node_id="test-node")
     monkeypatch.setattr(Path, "open", guard_open)

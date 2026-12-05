@@ -3,10 +3,11 @@ from __future__ import annotations
 import sqlite3
 from types import SimpleNamespace
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.biz.impl.routine.execution.service import RoutineFacade, RoutineService
-from mobe.biz.impl.routine.storage.store import RoutineRow, RoutineSnapshot
-from mobe.biz.impl.routine.templates import render_template
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.pac.routine.execution.service import RoutineFacade, RoutineService
+from mobe.core.domain.pac.routine.storage.store import RoutineRow, RoutineSnapshot
+from mobe.core.domain.pac.routine.templates import render_template
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine
 
 
 class _RoutineList:
@@ -83,6 +84,7 @@ def test_startup_reads_desired_state_once_for_all_coordinators() -> None:
 
 def test_corrupt_projection_is_explicit_instead_of_aborting_the_read() -> None:
     facade = object.__new__(RoutineFacade)
+    facade._load_authored = load_authored_routine
     projection = facade._projection_of(
         RoutineSnapshot(
             routine=RoutineRow(
@@ -107,11 +109,12 @@ def test_corrupt_projection_is_explicit_instead_of_aborting_the_read() -> None:
 def test_invalid_stored_routine_is_visible_removable_and_does_not_hide_siblings(
     tmp_path,
 ) -> None:
-    service = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path)
+    service = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path, load_authored=load_authored_routine)
     text = render_template(
         "selfdrive",
         owner="agent:test:isolated:coordinator",
         escalate_to="user:test",
+        tier_launches=TIER_LAUNCHES,
     )
     healthy = text.replace("name: selfdrive", "name: healthy").replace(
         "agent:test:isolated:coordinator",
@@ -207,7 +210,7 @@ def test_routine_coordinator_uses_shared_matrix_resolver(monkeypatch) -> None:
         calls.append(tier)
         return choice
 
-    monkeypatch.setattr("mobe.daemon.impl.dispatch.matrix.resolve", resolve)
+    monkeypatch.setattr("mobe.core.domain.messaging.dispatch.matrix.resolve", resolve)
     app.handle = lambda method, params: {
         "actor": "agent:test:isolated:coordinator",
         "operation": params["operationId"],

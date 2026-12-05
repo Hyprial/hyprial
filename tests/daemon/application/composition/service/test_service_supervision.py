@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.operations.service import supervisor as service_module
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import supervisor as service_module
+from mobe.core.app.operations.service import (
     USER_BUS_ADDRESS_UNREACHABLE_REASON,
     USER_BUS_UNAVAILABLE_REASON,
     ServiceCommandError,
@@ -513,7 +513,7 @@ def test_daemon_run_waits_instead_of_failing_when_the_lock_is_busy(
     waiting-for-lock on every poll and only fail when nothing answers.
     """
 
-    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.cli.commands.daemon import commands as daemon_commands
     from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
 
     attempts = {"count": 0}
@@ -602,9 +602,10 @@ def test_session_bus_environment_leaves_absent_socket_alone(
 
 
 def test_systemd_no_session_reports_enable_linger(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
     manager = _systemd_manager(
+        tmp_path,
         lambda command: subprocess.CompletedProcess(
             tuple(command), 5, "", "Failed to connect to user scope bus"
         )
@@ -621,11 +622,12 @@ def test_systemd_no_session_reports_enable_linger(
 
 
 def test_systemd_explicit_address_unreachable_does_not_suggest_linger(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
     # An explicit DBUS_SESSION_BUS_ADDRESS that points nowhere is a different
     # fault: lingering cannot fix it, so the message must not claim it would.
     manager = _systemd_manager(
+        tmp_path,
         lambda command: subprocess.CompletedProcess(
             tuple(command), 1, "", "Failed to connect to bus: No such file or directory"
         )
@@ -668,16 +670,16 @@ def test_user_bus_state_classifies_without_reading_output(tmp_path: Path) -> Non
     assert user_bus_state({"XDG_RUNTIME_DIR": str(runtime)}) == "ready"
 
 
-def _systemd_manager(runner):
+def _systemd_manager(home, runner):
     return ServiceManager(
         ServiceConfig(
             executable=Path("/opt/mobe/bin/mobe"),
-            home=Path("/home/mobe"),
-            mobe_home=Path("/home/mobe/.mobe"),
-            state_dir=Path("/home/mobe/.mobe/state"),
+            home=home,
+            mobe_home=home / ".mobe",
+            state_dir=home / ".mobe" / "state",
         ),
         platform="systemd",
-        service_home=Path("/home/mobe"),
+        service_home=home,
         runner=runner,
         uid=1000,
         username="mobe",
@@ -748,11 +750,15 @@ def test_exit_four_with_a_loaded_fragment_is_still_a_manager_failure(
     a real FragmentPath in the show output is not "not loaded"."""
 
     monkeypatch.setattr(service_module, "user_bus_state", lambda *a, **k: "ready")
+    unit = tmp_path / ".config" / "systemd" / "user" / "mobe.service"
+    unit.parent.mkdir(parents=True)
+    unit.write_text("[Service]\n", encoding="utf-8")
     manager = _systemd_manager(
+        tmp_path,
         lambda command: completed(
             tuple(command),
             4,
-            "LoadState=loaded\nFragmentPath=/home/mobe/.config/systemd/user/mobe.service\n",
+            f"LoadState=loaded\nFragmentPath={unit}\n",
             "Einheit konnte nicht gefunden werden.",
         )
     )
@@ -763,10 +769,16 @@ def test_exit_four_with_a_loaded_fragment_is_still_a_manager_failure(
     assert getattr(error.value, "reason", None) == "manager-command-failed"
 
 
+@pytest.mark.parametrize("installed", [False, True], ids=["missing-unit", "unloaded-unit"])
 def test_exit_four_without_any_fragment_output_reports_not_loaded(
-    tmp_path: Path,
+    tmp_path: Path, installed: bool,
 ) -> None:
+    unit = tmp_path / ".config" / "systemd" / "user" / "mobe.service"
+    if installed:
+        unit.parent.mkdir(parents=True)
+        unit.write_text("[Service]\n", encoding="utf-8")
     manager = _systemd_manager(
+        tmp_path,
         lambda command: completed(
             tuple(command),
             4,
@@ -777,8 +789,9 @@ def test_exit_four_without_any_fragment_output_reports_not_loaded(
 
     status = manager.status()
 
+    assert status.unit_path == unit
     assert status.loaded is False
-    assert status.installed is False
+    assert status.installed is installed
 
 
 def test_a_derived_home_addresses_its_own_unit_everywhere(tmp_path: Path) -> None:

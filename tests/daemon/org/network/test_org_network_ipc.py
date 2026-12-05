@@ -19,10 +19,12 @@ from tests.support.tailnet_membership import confirm_ipc_removal
 
 from mobe.identity import DirectoryDevice
 from mobe.kernel import DaemonRequestError
-from mobe.daemon.impl.correlation.bounded_cadence import BoundedCadence
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.app.correlation.bounded_cadence import BoundedCadence
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.adapters.storage.replicated_spaces.api import MemberInfo, OrgFsError, SpaceInfo
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_create,
     ipc_org_delete,
     ipc_org_execute,
@@ -33,7 +35,7 @@ from mobe.daemon.impl.org.network.ipc import (
     ipc_org_network,
     ipc_org_remove,
 )
-from mobe.identity.impl.device import (
+from mobe.core.domain.cells.kinds.user.device import (
     DeviceRecord,
     address_path,
     write_device_record,
@@ -178,7 +180,7 @@ def test_ipc_org_network_presence_cannot_remove_orgfs_devices(app: _FakeApp) -> 
 def test_directory_discovery_quarantines_invalid_version_across_service_builds(
     app: _FakeApp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network import directory as directory_module
+    from mobe.core.domain.cells.kinds.org.network import directory as directory_module
 
     clock = [100.0]
     monkeypatch.setattr(directory_module.time, "monotonic", lambda: clock[0])
@@ -324,6 +326,90 @@ def test_ipc_org_list_reports_the_created_org(app: _FakeApp) -> None:
     assert item["state"] == "active"
 
 
+@pytest.mark.parametrize("role", ["owner", "member", None])
+def test_ipc_org_list_distinguishes_unreadable_membership(
+    app: _FakeApp, monkeypatch: pytest.MonkeyPatch, role: str | None,
+) -> None:
+    created = ipc_org_create(app, {"org": "group-acme"})
+    space_id = created["spaceId"]
+    facade = app._runtime.facade
+    if role != "owner":
+        app.owner = "bob@example"
+    if role == "member":
+        facade.invite(space_id, f"user:{app.owner}", "rw")
+
+    listing = ipc_org_list(app, {})
+    assert listing["leftOrgs"] == []
+    assert listing["orgs"][0]["spaceId"] == space_id
+    assert listing["orgs"][0]["role"] == role
+    assert listing["orgs"][0]["state"] == "active"
+    members = facade.members
+
+    def unavailable(target: str) -> tuple[MemberInfo, ...]:
+        if target == space_id:
+            raise OrgFsError("unavailable")
+        return members(target)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(facade, "members", unavailable)
+        with pytest.raises(DaemonRequestError) as raised:
+            ipc_org_list(app, {})
+        assert raised.value.code == "unavailable"
+        assert raised.value.data == {"spaceId": space_id}
+        with pytest.raises(DaemonRequestError) as public_error:
+            METHOD_REGISTRY.invoke(app, "org.list", {})
+        assert public_error.value.code == raised.value.code
+        assert public_error.value.data == raised.value.data
+
+    assert ipc_org_list(app, {}) == listing
+
+
+def test_ipc_org_list_projects_roles_from_the_selected_space(
+    app: _FakeApp, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    space_id = ipc_org_create(app, {"org": "group-acme"})["spaceId"]
+    facade = app._runtime.facade
+    same_name = facade.create_space("group-acme")
+    app.owner = "bob@example"
+    facade.invite(same_name.space_id, f"user:{app.owner}", "rw")
+    snapshot = facade.spaces()
+    show_duplicate = False
+    list_devices = OrgFsDirectoryStore.list_devices
+
+    def spaces() -> tuple[SpaceInfo, ...]:
+        others = tuple(space for space in snapshot if space != same_name)
+        return (same_name, *others) if show_duplicate else others
+
+    def reveal_duplicate(store: OrgFsDirectoryStore, org: str) -> list[DirectoryDevice]:
+        nonlocal show_duplicate
+        devices = list_devices(store, org)
+        show_duplicate = True
+        return devices
+
+    monkeypatch.setattr(facade, "spaces", spaces)
+    monkeypatch.setattr(OrgFsDirectoryStore, "list_devices", reveal_duplicate)
+    row = ipc_org_list(app, {})["orgs"][0]
+    assert row["spaceId"] == space_id
+    assert row["role"] is None
+
+    with pytest.raises(DaemonRequestError) as ambiguous:
+        ipc_org_list(app, {})
+    assert ambiguous.value.code == "ambiguous-space"
+
+
+def test_ipc_org_list_includes_read_only_members_without_granting_writes(app: _FakeApp) -> None:
+    created = ipc_org_create(app, {"org": "group-acme"})
+    facade = app._runtime.facade
+    facade.invite(created["spaceId"], "user:bob@example", "ro")
+    app.owner = "bob@example"
+
+    with pytest.raises(DaemonRequestError) as denied:
+        ipc_org_leave(app, {"org": "group-acme"})
+    assert denied.value.code == "ORG_ACTION_NOT_AUTHORIZED"
+
+    assert ipc_org_list(app, {})["orgs"][0]["role"] == "member"
+
+
 def test_ipc_authority_leave_refuses_without_changing_local_state(app: _FakeApp) -> None:
     ipc_org_create(app, {"org": "group-acme"})
     for confirmed in (False, True):
@@ -378,7 +464,7 @@ def test_ipc_org_join_and_execute_publish_no_identity_binding(
     app._publish_identity_binding = publish
 
     with patch(
-        "mobe.daemon.impl.org.network.ipc._build_service"
+        "mobe.core.domain.cells.kinds.org.network.ipc._build_service"
     ) as build_service:
         getattr(build_service.return_value, service_method).return_value = {
             "org": "group-acme",
@@ -425,7 +511,7 @@ def test_ipc_org_invite_replies_before_the_forwarding_reconcile(
     it is still held, and the reconcile must still run on the daemon's
     forwarding cadence and settle with its own ``org.invite.reconcile`` event.
     """
-    from mobe.daemon.impl.application.netendpoints.reconcile_requests import (
+    from mobe.core.app.application.netendpoints.reconcile_requests import (
         ForwardingReconcileRequests,
     )
 
@@ -486,8 +572,8 @@ def test_ipc_org_invite_bounds_the_sidecar_call_and_keeps_its_code(app: _FakeApp
     sidecar code (timeout or the sidecar's own refusal) must reach the reply
     as `code`, never flattened.
     """
-    from mobe.daemon.impl.forwarding.policy import REQUEST_MEMBERSHIP_WAIT_SECONDS
-    from mobe.daemon.impl.org.network.ipc import _build_service
+    from mobe.core.edge.services.forwarding.policy import REQUEST_MEMBERSHIP_WAIT_SECONDS
+    from mobe.core.domain.cells.kinds.org.network.ipc import _build_service
     from mobe.kernel import ipc_errors
 
     ipc_org_create(app, {"org": "group-acme"})

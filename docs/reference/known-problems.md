@@ -167,8 +167,18 @@
 | KP-179 | 登出不从组织目录撤下本设备的加密公钥 | 接受（不属于服务授权这次改动） |
 | KP-180 | 授权人身份来自 OrgFS「作者等于路径主体」规则，作者没有签名 | 接受（与 `devices` 段同等强度） |
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
+| KP-182 | E2E-015 本机工作流的首个受管节点在接收任务前到期 | 待查 |
+| KP-183 | `test_smoke_cleanup.py::test_a_pid_that_cannot_be_signalled_is_reported_left_and_the_others_are_still_stopped` 本机全量偶发一次：`assert len(others) >= 2` 实得 1 | 观察（确认 1 次；原因未知；空闲与超载下都没有复现，不凭猜测改断言或时限） |
+| KP-184 | `test_enforcement_faults.py` 的 `…ends_within_a_bound[a-derivation-stuck-on-the-push-of-that-port]` 偶发失败：最后一条断言 `fault_file.exists() is False`（与同文件其余用例一起跑时约 12%–23%，单独跑约 2%） | 已修复（#152，`70d5b5d1fa`，等待本次武装的故障被消费） |
+| KP-185 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
+| KP-195 | 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度 | 延后（本轮只放行公共仓库作为 `npx skills add` 的仓库参数） |
+| KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
+| KP-210 | 双节点会话读取测试中，第二节点显式加入并推进一个扫描周期后，会话列表偶发为空 | 暂不修，根因 UNKNOWN，保留断言并在复现时取证 |
+| KP-211 | POSIX 上只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录 | 待修；用 bwrap 提供假 passwd 和假 home，保留保护检查 |
+| KP-240 | 无限重试预算测试在固定时间窗内可能只观察到两次重启 | 观察（t1rd 已裁定 #162 单次 CI 时序波动；不为转绿放宽断言或盲目重跑） |
+| KP-241 | CLI group help 用例主体通过后，isolated-mobe-home teardown 偶发 ENOTEMPTY | 待修（core-restructure 线；#233 与 #221 各观察到一次） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -190,7 +200,7 @@
 
 ## KP-003 dev 全仓 ruff 存量问题
 
-- 现象：在 dev 上运行 `ruff check .`，报 508 条（56 个文件）：497 条 F811（测试中重复定义 fixture），11 条 F821（`src/mobe/shell/impl/cli/commands/routine/commands.py`，`spec` 未定义）。
+- 现象：在 dev 上运行 `ruff check .`，报 508 条（56 个文件）：497 条 F811（测试中重复定义 fixture），11 条 F821（`src/mobe/cli/commands/routine/commands.py`，`spec` 未定义）。
 - 影响：不影响产品运行。F821 是误报：外层函数只做了 `spec: RoutineSpec` 的类型声明，内层 `operation` 通过 `nonlocal` 赋值，`render` 在赋值之后才执行。
 - 规避：交付时对改动文件运行 ruff；全仓 ruff 的存量问题不算本次回归。
 - 决定：不阻塞，在 0.5.5.4 清理（F811 合并重复 fixture；F821 改写法，消除误报）。
@@ -290,6 +300,8 @@
 
 ## KP-018 受限 macOS 全量验证的基线失败与超时
 
+- 2026-12-04，RD02（PR #159） 与前置基线 `57d0ce0f` 在 macOS 隔离目录分别运行 `uv run pytest tests/daemon/onboarding/first_login/test_first_login_wait.py`，结果均为 10 passed、3 failed。三项均在夹具 `leftovers()` 枚举 `/proc/self/fd` 时收到 `FileNotFoundError`。macOS 的这三项保留 FAIL，首次登录的文件描述符验收交给具备 procfs 的 Linux 环境。RD02 执行者负责关联该提交的 CI 结果。
+- 同一轮在两侧复跑，`tests/tooling/ci/acquisition/test_ci_ensure_uv.py` 各 1 passed、6 failed，`tests/tooling/ci/uv_resilience/test_download_retries.py::test_uv_archive_download_is_retried_and_the_digest_check_is_not` 均为 FAIL。这些缓存、重试和摘要断言使用 Linux 归档，安装脚本在 Darwin 按平台拒绝该缓存路径。对应验收交给 Linux CI。
 - 现象：在冻结基线 `89de5d013fbcd28e0521ff25dd7589c5ae36703f` 与 Claude resume 候选上回放同一 78 个失败/错误 ID，基线 41 failed / 37 passed / 1 teardown error；修正本轮九项新增失败后的候选为 42 failed / 36 passed / 1 teardown error。额外的 Lark authorization cleanup 用例单独重复后两侧均报 `authorization worker cleanup is unconfirmed`。
 - 影响：候选完整运行在收集 18500 项后按时限中断，留下部分 66 failed / 18315 passed / 39 skipped / 7 xfailed / 2 xpassed / 14 errors；不是完整全量结论。共同失败还包含 Codex 子进程提前退出、ps 与 /var/tmp 权限拒绝、hosted preexec 失败、CLI org remove --device 快照漂移、membership removal 的 IPC 字符串常量、CI/build context 清单等。会话注册超时的顺序/负载原因未定。
 - 规避：只在自建 home、短 pytest 根和 loopback NO_PROXY 中回放；保留原始失败与每项 skipped/error。需要允许对应本机操作的执行环境继续验证；沙箱外复测未获批准，不跳过、不放松断言来宣告通过。
@@ -321,7 +333,7 @@
 
 ## KP-021 post-install profile 调用差异：CI 风险未验
 
-- 现象：精确断言 `tests/shell/cli/installation/restart/post_install/test_post_install_fence.py::test_every_profiled_function_rejects_a_new_lazy_import_under_m2[mobe.daemon.impl.autoupdate.alert:record_alert_outcome-child-exited]` 在候选默认调用两次出现原有 90 秒 `subprocess.TimeoutExpired`；未改 dev 自有环境单跑 1 passed/3.78s，base 源码配 candidate 项目环境 1 passed/4.04s，candidate 源码配 base 项目环境 1 passed/4.18s。两环境包名/版本集合无差分。
+- 现象：精确断言 `tests/shell/cli/installation/restart/post_install/test_post_install_fence.py::test_every_profiled_function_rejects_a_new_lazy_import_under_m2[mobe.core.app.autoupdate.alert:record_alert_outcome-child-exited]` 在候选默认调用两次出现原有 90 秒 `subprocess.TimeoutExpired`；未改 dev 自有环境单跑 1 passed/3.78s，base 源码配 candidate 项目环境 1 passed/4.04s，candidate 源码配 base 项目环境 1 passed/4.18s。两环境包名/版本集合无差分。
 - 影响与边界：候选自有环境显式 `PYTHONPATH=.../dev-tree/src` 得 1 passed/3.60s；经 CI 同一 `pytest_subprocess_environment`、无 PYTHONPATH 的本机调用也得 1 passed/3.76s。因此未设 PYTHONPATH 不是充分触发条件，根因仍 UNKNOWN；不能归为已证既有红或已证本 PR 回归。真实 Linux/Python 3.12 CI 未验，本机为 macOS/Python 3.14.2。
 - 规避：保持 CI 风险未验，不把本地通过、单跑通过或字节一致当放行证据。生产调用环境未读取、结论 UNKNOWN。
 - 决定：独立待立项；不在 journal validity hotfix 中改产品、断言或测试阈值。CI 恢复后的第一道门是在 PR 最终 head、真实 Linux/Python 3.12、shard 同一安全环境和 python -m pytest 形态下先跑此精确断言。合并前须取得该真实 CI 读数，或由合并权人显式接受风险；不预测其必然失败。
@@ -392,7 +404,7 @@
 
 ## KP-028 message thread/history 协议错误词汇与 import ratchet 尚未对齐
 
-- 现象：`check_request_contracts.py` 的 importRatchet 子门拒绝 `src/mobe/shell/impl/cli/commands/message/threads/history.py` 与 `reader.py` 各自新增的 `from mobe.kernel import ipc_errors`；每个文件各有 `base-import-edge-growth` 和 `new-cli-backend-import`，共四项违规。`legacyMethods` 子门可独立通过，但汇总门仍为 FAIL。
+- 现象：`check_request_contracts.py` 的 importRatchet 子门拒绝 `src/mobe/cli/commands/message/threads/history.py` 与 `reader.py` 各自新增的 `from mobe.kernel import ipc_errors`；每个文件各有 `base-import-edge-growth` 和 `new-cli-backend-import`，共四项违规。`legacyMethods` 子门可独立通过，但汇总门仍为 FAIL。
 - 影响：这是当前集成基线的架构准入债务，不是 #2268 单路由检查器引入的问题，也不是已证明的运行时故障。冻结基线 `cb99e39e87844cc197ea3da4f9a9baf01e1f7214` 在独立 worktree 的实跑与 #2268 集成树得到完全相同的四项违规；`a9f06ff14a1da4bf2505ede4d1baf102a1bb7278` 两处代码仍相同。不能把焦点测试通过报告为整个 request-contract 门通过。
 - 依据：`fb0e53fa2aedbb868518345af1811ce4bf28a174` 为修复 canonical IPC error literal 门引入两条 import；history 使用 `INVALID_ARGUMENT`，reader 使用 `TARGET_NOT_FOUND`、`AMBIGUOUS_TARGET`，后续 `3178f32d4` 还用 `TransientDaemonError` 保持 `agent.resolve` 失败时的旧别名回退。基线实测见 [#2268 集成证据](../notes/dev-first-single-route-2026-11-08/README.md) 与同目录 `baseline-import-ratchet.json`。
 - 修复：保留公开错误常量、typed transient 捕获和既有回退语义，按既有 `protocol` exception 机制仅为这两个精确路径登记一条 `ipc_errors` 词汇依赖，并同步 reviewed digest 与 `reader.py` 文件头；没有改回字符串、隐藏 re-export、扩大 import baseline 或增加业务 helper/request path。
@@ -602,7 +614,7 @@
 - 规避：前端预览明确使用隔离 mock；正式 GUI 检查整段方法可用性后才发写请求，只有 authoritative initialized + serving 才显示完成。不要自动改写初始化标记。
 - 决定更新（2026-11-12）：Owner 已明确授权真实接线。当前集成工作树补充 foreground lifecycle owner、HTTP 排空、连续锁移交、ready 回执和 GUI generation 重开；隔离真实 HTTP/daemon/Tailcat 循环已通过，身份提交为受控端口。外部账号注册/登录与人工全旅程仍 UNKNOWN，未将此项关闭。
 - 现场补充（2026-11-13，`33ec5390e`）：4181 隔离演示环境使用 macOS 长临时目录，IPC socket 路径 110 字节；人工初始化在 ipc-server 阶段报 `AF_UNIX path too long`，backend 退出后 GUI supervisor 关闭页面服务。已将同一隔离环境迁到短路径（socket 48 字节），保留账号、设备与数据，真实 daemon ping 和 GUI health 恢复。后续普通 daemon 重启仍暴露恢复缺口：`onboarding.status` 返回 authenticated=true/deviceReady=true/initialized=false/phase=serving/nextActions=[initialize]，但 serving 不开放 initialize；旧 initialize 回执为 unknown。不能把重启/端口可访问视为初始化完成，不能改写回执。当前以用户显式退出本机登录→重新登录→初始化重新进入引导；本次人工循环待验证。后续需定义跨进程失败恢复和页面提示，不能直接放开 serving initialize 或自动重放写请求。证据见 [4181 恢复记录](https://code.hyprial.com/HyprialOS/hyprial/src/commit/51f7efd1898251e5ac04ca331a9514c8cca2e51d/docs/notes/gui-demo-4181-recovery-2026-11-13/README.md)。
-- 依据：`src/mobe/daemon/impl/application/onboarding/gui_host.py`、`service.py`、`runtime.py`；[统一旅程对账](../design/gui-v0.1-method-plan-2026-11-13.md)。最新 dev 39 个 host/gateway 测试 PASS 只证明已声明的边界。
+- 依据：`src/mobe/core/app/application/onboarding/gui_host.py`、`service.py`、`runtime.py`；[统一旅程对账](../design/gui-v0.1-method-plan-2026-11-13.md)。最新 dev 39 个 host/gateway 测试 PASS 只证明已声明的边界。
 - 指针（2026-11-15）：跨进程未知回执的自动恢复在 [daemon 先行设计](../design/daemon-first-init-login-decoupling-2026-11-15.md) 的 Z-3 中安排（serving 启动完成当前 owner 的非终态 initialize 回执，待 owner 决定 OD-Z4）；GUI 子进程内嵌 daemon 的问题见 KP-064。本条状态不变。
 - Z-3 实现（2026-11-16，owner 决定：serving 启动自动补完，不改契约）：`lifecycle/recovery.py` 在 serving 就绪后于独立线程中完成当前 owner（identityMode 为 casdoor）的 promoting/unknown initialize 回执；owner 已提交但设备未登记或 initialize 从未开始时，daemon 内部完成设备登记与 initialize。`device.ensure` 与 `initialize` 仍只对 bootstrap 外部调用者开放，`request_catalog`、OpenAPI 未改动。任何异常只记日志、不改状态、不阻塞 serving 与 ready；失败后 `onboarding.status` 仍为 `initialized:false`/`deviceReady:false`，下次 serving 启动重试（同进程内不重试）。另一 owner 的回执与设备记录不被触碰；`accepted` 回执被跳过（状态机不允许 accepted→completed，日志重整已将死写者的 accepted 转为 unknown）。
 - Z-3 实测（2026-11-16，native 引擎、隔离 home、`tests/integration/daemon_recovery`，受控身份与受控 provisioner，三次连续运行均 4 passed）：promoting 被杀→重启 initialized、回执 completed：PASS；authenticated 之后 initialize 之前被杀→重启自动补完（device ready、initialize completed），外部调用 `onboarding.device.ensure`/`onboarding.initialize` 仍返回 `CALLER_NOT_AUTHORIZED`：PASS；provisioner 失败→状态如实、下次启动重试成功：PASS；kill 后 owner 被改写→回执未被触碰：PASS。移除恢复启动后前三行红。真实 issuer 与真实 Tailcat sidecar 未接触：BLOCKED（需公网 issuer 与已构建 sidecar；该路径不得在测试中伪造）；损坏的操作日志无法在真实进程中单独驱动（serving 装配本身先打不开日志而拒绝启动），仅有单元覆盖。
@@ -619,7 +631,7 @@
 - 影响：用户可以查看开关和计划，不能在 GUI 改自动升级开关；计划存在不代表自动升级已开启。
 - 规避：保持只读，不从状态读取触发升级。现有 CLI `mobe config set autoUpgrade true/false` 是配置能力，本轮没有执行。
 - 决定：按用户 2026-11-12 要求记录，后续确认升级旅程再做 GUI 设置，不顺带加入本轮登录/初始化开发。
-- 依据：`src/mobe/daemon/impl/autoupdate/__init__.py`、`gui/src/features/settings/impl/UpgradeStatusSection.tsx`、统一旅程对账。
+- 依据：`src/mobe/core/app/autoupdate/__init__.py`、`gui/src/features/settings/impl/UpgradeStatusSection.tsx`、统一旅程对账。
 - 负责人：GUI 设备页及 daemon 自动升级维护者。
 
 
@@ -875,9 +887,9 @@
 - 影响：CI push 1 次（`f1a4caf86` 的 shard 2）；本地 10 次运行 2 次失败。推断真实的短 owner 名也可能因随机 id 而无法迁移，未在真实数据上验证。
 - 规避：重新生成 id 后可能通过；不是可靠规避。
 - 决定：待修。测试先改用不会出现在 base32 字母表中的 owner 字面量；产品是否把残留判定收紧到地址段由 daemon 维护者决定，不为通过而放宽重写。
-- 依据：[dev 红色基线 2026-11-15](dev-red-baseline-2026-11-15.md) F6；`src/mobe/daemon/impl/owner_migration/planning.py` 的 `LIKE` 查询与 `old in rewritten` 判定。
+- 依据：[dev 红色基线 2026-11-15](dev-red-baseline-2026-11-15.md) F6；`src/mobe/core/app/owner_migration/planning.py` 的 `LIKE` 查询与 `old in rewritten` 判定。
 - 负责人：daemon owner migration 维护者。
-- 状态更新（L3，2026-11-23）：已关闭。L3 删除了整个 `src/mobe/daemon/impl/owner_migration/`（含 `planning.py` 的 `LIKE` 查询与子串残留判定）和 `test_owner_migration_relocated_session_refreshes_and_reads_as_same_session`；代码中不再有任何 owner 自动改写，换账号改为离线处理（`docs/guides/migration-account-binding.md`）。
+- 状态更新（L3，2026-11-23）：已关闭。L3 删除了整个 `src/mobe/core/app/owner_migration/`（含 `planning.py` 的 `LIKE` 查询与子串残留判定）和 `test_owner_migration_relocated_session_refreshes_and_reads_as_same_session`；代码中不再有任何 owner 自动改写，换账号改为离线处理（`docs/guides/migration-account-binding.md`）。
 
 ## KP-073 CI 上 daemon 类子进程在预算内未就绪
 
@@ -1013,8 +1025,8 @@
 - 限制变化（Z-6c，2026-11-18，#2946，修复候选）：`rotated_config` 的换端口与每个阶段一个监听器的做法已删除，initialize 与 logout 在同一子进程、同一 endpoint 上原地换主体（新 bearer 与 generation，旧 bearer 401）；“转发前只做一次 ping 校验，不是原子栅栏”仍成立，换主体本身由一个不可变绑定的单次替换保证不跨主体分发。
 - 限制变化（Z-7 A1，#2963，修复候选）：Z-6b 条目里留给 Z-7 的 `serve_external`、`nativeHost` 与 `bootstrap/response.py` 已删除，同一 PR 还删除了 `request_http bootstrap`（无主 home 上的 HTTP 登录进程）、`BootstrapHttpHost` 与终端登录循环 `launch_bootstrap_daemon`；`daemon run --bootstrap` 选项仍被接受、不再产生效果（删除该选项另行处理）。
 - 状态变化（2026-11-19）：已修复，代码在 dev。#2916（Z-6a）、#2927（Z-6pre）、#2933（Z-6b）、#2946（Z-6c）与 #2963（Z-7 A1）均已合入，上文各“修复候选”行中的“待 CI/合入验收”不再适用。仍保留的限制：转发前只做一次 ping 校验，不是原子栅栏。未验证（UNKNOWN）：浏览器侧、真实 OIDC、macOS 与原生壳。
-- 2026-11-19 更新（#2822 步骤 1–4，#2985、#2995、#2996 已合入）：daemon driver 下 `request_http` 由会话 host 在自己的进程内提供，`mobe gui` 只起一个 Python 子进程，不再有独立的 `local-gui` 子进程（`python -m mobe.shell.impl.request_http serve` 作为独立入口仍在，仍接受 `local-gui` 配置，是否保留待 owner 决定）。上文各行里“子进程转发”“子进程附着”所描述的行为由该 host 进程承担；原地换主体的规则不变：新主体有新 bearer 与新 generation，旧 bearer 被拒，只是 bearer 在进程内由 watcher 交给 host，不再经过独立 endpoint，也不再写 `server.json`。启动记录的 `backend_pid` 为 `null`、`backend_endpoint` 为空串。上面的旧文字保留，描述 #2822 之前的行为。
-- 2026-11-20 状态变化（owner 批准）：`python -m mobe.shell.impl.request_http serve` 现在拒绝 `local-gui` 配置，以既有的 `CONFIG_INVALID` 退出码 2 退出，只服务 `local-operator`；前台的 GUI serve（`serve_gui`）已删除，`local-gui` 主体只由会话 host 在自己的进程内提供。上面 2026-11-19 更新里“仍接受 `local-gui` 配置，是否保留待 owner 决定”已不再成立。同批删除了 request_http 配置的 `transport` 块，配置文件里残留的 `transport` 键现在按未知键拒绝（`CONFIG_INVALID`，退出码 2）。
+- 2026-11-19 更新（#2822 步骤 1–4，#2985、#2995、#2996 已合入）：daemon driver 下 `request_http` 由会话 host 在自己的进程内提供，`mobe gui` 只起一个 Python 子进程，不再有独立的 `local-gui` 子进程（`python -m mobe.core.edge.api.request_http serve` 作为独立入口仍在，仍接受 `local-gui` 配置，是否保留待 owner 决定）。上文各行里“子进程转发”“子进程附着”所描述的行为由该 host 进程承担；原地换主体的规则不变：新主体有新 bearer 与新 generation，旧 bearer 被拒，只是 bearer 在进程内由 watcher 交给 host，不再经过独立 endpoint，也不再写 `server.json`。启动记录的 `backend_pid` 为 `null`、`backend_endpoint` 为空串。上面的旧文字保留，描述 #2822 之前的行为。
+- 2026-11-20 状态变化（owner 批准）：`python -m mobe.core.edge.api.request_http serve` 现在拒绝 `local-gui` 配置，以既有的 `CONFIG_INVALID` 退出码 2 退出，只服务 `local-operator`；前台的 GUI serve（`serve_gui`）已删除，`local-gui` 主体只由会话 host 在自己的进程内提供。上面 2026-11-19 更新里“仍接受 `local-gui` 配置，是否保留待 owner 决定”已不再成立。同批删除了 request_http 配置的 `transport` 块，配置文件里残留的 `transport` 键现在按未知键拒绝（`CONFIG_INVALID`，退出码 2）。
 
 ## KP-084 bootstrap daemon 上 `mobe daemon restart` 失败
 
@@ -1088,7 +1100,7 @@
 - 影响：登出后 home 里可能残留旧 owner 的设备记录；其他 owner 登录时 `deviceReady` 因 owner 不符保持 false，恢复遇到他人设备记录会整体跳过。未观测到数据损坏，也没有真实 issuer/Tailcat 下的复现，竞态本身 UNKNOWN。
 - 规避：logout 后重新登录前不依赖该设备记录；必要时手工清理设备记录。
 - 决定：待观察，不在 Z-3 内扩大范围；需要 identity 的 logout 与 provisioning 共享事务锁才能根治。
-- 依据：`src/mobe/daemon/impl/application/onboarding/lifecycle/recovery.py` 文件头决策块。
+- 依据：`src/mobe/core/app/application/onboarding/lifecycle/recovery.py` 文件头决策块。
 - 负责人：daemon onboarding 维护者。
 - 更新（2026-11-16，验证复核，上文保留）：竞态本身严重度低。恢复在 provisioning 后重读 owner，owner 已变则不推进任何回执，故不存在为其他 owner 完成的回执；被中断时遗留的 pending 设备回执在下次启动由日志重整为 unknown。provisioning 是本地 `genkey` 子进程（15 秒上限），不访问网络，窗口很短。上文“恢复遇到他人设备记录会整体跳过”已不成立：现在恢复与 bootstrap `device.ensure` 一样为当前 owner 重新登记旧记录。残留的仅是已登出后可能多出一份旧 owner 的设备记录，登录新 owner 时会被改写。
 
@@ -1192,7 +1204,7 @@
 - 影响：第 1 条只在 GUI 打开期间用 CLI 登出时出现；GUI 内的登出走 daemon 的 `auth.logout`，daemon 在同一进程回到 bootstrap（Z-2、Z-6pre），不受影响。第 2 条 GUI 停留在不可用的页面，直到 daemon 回来；页面在 `CATALOG_STALE` 之后显示什么未在浏览器中验证（UNKNOWN）。daemon 仍活着但没在预算内回来曾是 `GUI_LOGOUT_DRAIN_TIMEOUT`（Z-6c 修复候选已删除该错误码，见下方修复候选）。
 - 规避：第 1 条再次运行 `mobe gui`（启动器会先确保 daemon）；第 2 条 `mobe daemon start`（或重新运行 `mobe gui`）。要在 GUI 打开时登出，用 GUI 内的登出。
 - 决定：登记；修复是让 CLI `logout` 经 `auth.logout` 由 daemon 自己完成（daemon 先行方案 §4.3，目前不在任何 PR 行里），尚未排期。Z-6b 按其计划 Q2 的推荐答案接受第 1 条的行为；第 2 条的“停着但请求失败”是既有行为，不在本条修。
-- 依据：[daemon 先行方案](../design/gui-single-launch-plans-2026-11-15/daemon-first.md) §4.3 与 Z-6b 一行（Z-6b 计划 Q2）；`src/mobe/shell/impl/cli/commands/login/commands.py` 的进程内 logout；`tests/shell/request_http/bootstrap/test_gui_forwarding_loop.py::test_a_child_whose_daemon_is_gone_stays_until_stopped_and_never_hosts`。macOS 真实运行未验证（UNKNOWN）。
+- 依据：[daemon 先行方案](../design/gui-single-launch-plans-2026-11-15/daemon-first.md) §4.3 与 Z-6b 一行（Z-6b 计划 Q2）；`src/mobe/cli/commands/login/commands.py` 的进程内 logout；`tests/shell/request_http/bootstrap/test_gui_forwarding_loop.py::test_a_child_whose_daemon_is_gone_stays_until_stopped_and_never_hosts`。macOS 真实运行未验证（UNKNOWN）。
 - 负责人：daemon-first 线。
 - 修复候选：CLI `logout` 改走 `auth.logout`（尚无 PR）；第 2 条的 `CATALOG_STALE` 消息文案应另行更正（尚无 PR）。
 - 修复候选（Z-6c，2026-11-18，分支 `feat/z6c-rebind-in-place`，PR #2946，未经 CI）：第 1 条在子进程一侧不再出现（真实进程测试里 CLI logout 之后子进程保持打开，daemon 以 bootstrap 回来后原地换主体；但 CLI `logout` 自身要在 `DAEMON_STOP_SURVIVOR` 修复之后才能完成，见下一条）：`reopen` 等 daemon 不设期限，`GUI_LOGOUT_DRAIN_TIMEOUT` 与重开期限处的 `BACKEND_UNAVAILABLE` 退出已删除，终端 `mobe logout` 之后子进程保持打开、请求答 503 `DAEMON_UNAVAILABLE`，daemon 以 bootstrap 回来后原地换主体（同一 endpoint 与进程，新 bearer 与 generation）；真实进程测试 `tests/integration/gui_principal_change/test_daemon_absent.py`。第 2、3 条：serving 宿主不再回落到本地投影，daemon 静默时答 `DAEMON_UNAVAILABLE`，`CATALOG_STALE` 只剩真正的契约漂移，其消息不再建议重启进程；第 4 条由同一文件里的真实进程测试固定（同一 daemon 的 serving 重启沿用 bearer，bootstrap 转发子进程在新 epoch 下换 bearer 且 endpoint 不变）。CLI `logout` 仍不经 `auth.logout`。页面在 `DAEMON_UNAVAILABLE` 时显示什么、macOS 与原生壳均未实测（UNKNOWN）。
@@ -1201,7 +1213,7 @@
 
 - 状态变化（2026-11-19）：#2946（Z-6c）已合入 dev。上文“现象”一节描述的是 Z-6b 之后、Z-6c 之前的行为，现状如下：第 1 条（终端 `mobe logout`）子进程保持打开，请求答 503 `DAEMON_UNAVAILABLE`，没有 `GUI_LOGOUT_DRAIN_TIMEOUT`，重开阶段不再有等待期限（`bootstrap/gui.py` 文件头：`reopen` 等 daemon 不设期限）；第 2、3 条答 `DAEMON_UNAVAILABLE`，`CATALOG_STALE` 只剩真正的契约漂移；第 4 条 daemon 回来后同一子进程恢复，同一 daemon 的 serving 重启沿用 bearer，bootstrap 转发子进程在新 epoch 下换 bearer 且 endpoint 不变；启动器启动的 daemon 在退出后由启动器进程回收（`common/daemon_start.py`）。仍未做：CLI `logout` 经 `auth.logout` 由 daemon 自己完成；`_stopped_process` 对由其他长寿命父进程启动、已退出未回收的 daemon 仍判为存活。未验证（UNKNOWN）：页面在 `DAEMON_UNAVAILABLE` 时的显示、macOS 与原生壳。
 - 2026-11-19 更新（#2822 步骤 1–4，#2985、#2995、#2996 已合入）：daemon driver 下不再有独立的 `request_http` 子进程，上述“子进程”的行为（保持打开、答 `DAEMON_UNAVAILABLE`、原地恢复）由会话 host 进程承担，GUI 进程在 daemon 消失期间同样保持打开、请求答 503 `DAEMON_UNAVAILABLE`；上面各条里“子进程”“endpoint”的说法描述 #2822 之前的行为，不改写。
-- 2026-11-20 状态变化：`serve_gui` 已删除，`python -m mobe.shell.impl.request_http serve` 拒绝 `local-gui` 配置（`CONFIG_INVALID`，退出码 2），上文“现象”里的 `serve_gui`/`reopen` 描述的前台 GUI serve 不再存在，该行为只由会话 host 承担。“依据”里引用的测试 `test_a_child_whose_daemon_is_gone_stays_until_stopped_and_never_hosts` 已改名为 `test_a_host_whose_daemon_is_gone_stays_until_stopped_and_never_hosts`（`tests/shell/request_http/bootstrap/test_gui_forwarding_loop.py`）。
+- 2026-11-20 状态变化：`serve_gui` 已删除，`python -m mobe.core.edge.api.request_http serve` 拒绝 `local-gui` 配置（`CONFIG_INVALID`，退出码 2），上文“现象”里的 `serve_gui`/`reopen` 描述的前台 GUI serve 不再存在，该行为只由会话 host 承担。“依据”里引用的测试 `test_a_child_whose_daemon_is_gone_stays_until_stopped_and_never_hosts` 已改名为 `test_a_host_whose_daemon_is_gone_stays_until_stopped_and_never_hosts`（`tests/shell/request_http/bootstrap/test_gui_forwarding_loop.py`）。
 - 2026-11-21 状态变化（L1，分支 `refactor/logout-via-auth-logout`，待 CI/合入）：终端 `mobe logout` 不再在进程内停 daemon、取身份锁或删凭据，只向 daemon 发一次 `auth.logout`（没有 daemon 时先启动），与 GUI 内的登出走同一路径：serving daemon 删除登录产物后在同一进程回到 bootstrap，GUI 原地换主体。上文“决定”与“修复候选”里“CLI `logout` 改走 `auth.logout`（尚无 PR）”即此改动；第 1 条只在登出后仍有 owner 解析（`MOBE_OWNER`）、daemon 因而退出时出现，行为同第 2 条。真实进程测试：`tests/integration/daemon_lifecycle/test_same_pid_lifecycle.py::test_the_cli_logout_is_one_daemon_request_and_the_process_returns_to_bootstrap`（dev 源码上以 `DAEMON_STOP_SURVIVOR` 失败，本分支通过）。浏览器、macOS 与原生壳未实测（UNKNOWN）。同一分支随后（cm-l1-fix）改写了两条仍假定 CLI logout 让 daemon 退出的真实进程测试：`gui_principal_change/test_daemon_absent.py::test_a_cli_logout_with_the_gui_open_leaves_the_host_running` 改为验证 GUI 打开时 CLI 登出后同一 daemon 进程回到 bootstrap、宿主（同 pid 与出生标识）原地换成 `anonymous-bootstrap` 主体、旧请求头答 401，并在旧的重开期限之后仍在；`daemon stop` 造成的缺席与恢复仍由同文件前两条固定。`test_launcher_reaps_daemon.py` 改名为 `test_a_cli_logout_keeps_the_launcher_daemon_and_its_stop_is_reaped`：CLI 登出后 daemon 仍是启动器的子进程、同 pid 回到 bootstrap，随后的 `mobe daemon stop` 退出由启动器回收、不留僵尸（`daemon stop` 用 `require_exit=False`，不再出现 `DAEMON_STOP_SURVIVOR`，进程仍在时报告 `survivingPid`）。同时修正 `daemon.stopRequested` 只认 ping phase `serving`、对已完成首轮 reconcile 的 serving daemon（phase `reconciled`）误报 `false` 的缺陷。
 - 2026-11-20 macOS 实测（ad-hoc 包，dev `4297ab4e49`，结果贴在 #2980 评论）：单一宿主进程下停掉 daemon，GUI 不退出，用 CLI 启动的宿主经 HTTP 读到 503 `DAEMON_UNAVAILABLE`，daemon 回来后原地可用；没有再读到 `CATALOG_STALE`，上文“现象”第 2 条的 `CATALOG_STALE` 是改造前的行为。未测：app 页面内此时显示什么（BLOCKED，未能在 app 内读到业务错误）、Finder 首次打开（owner 定现阶段不探查）。
 
@@ -1229,7 +1241,7 @@
 - 影响：匹配上的地址只会被隐藏（listings、targets）、被拒绝派工（`DISPATCH_ROLE_MISMATCH`）和管理（`USER_AGENT_IMMUTABLE`），不授予任何权限；对端可以借此让一个名为 `mobe-user` 的地址被拒绝，但做不了别的。本机上普通 agent 不能取这个名字（所有公开创建与改名入口都拒绝）。
 - 规避：无需规避。
 - 决定：不修（UA1c 评审决定只登记）。
-- 依据：PR #2941；`src/mobe/daemon/impl/user_agent/naming.py` 文件头决策块。
+- 依据：PR #2941；`src/mobe/core/domain/cells/user_agent/naming.py` 文件头决策块。
 - 负责人：用户 agent（UA）线。
 
 ## KP-107 旧版本节点发来的带 role 的消息在入口不被拦截
@@ -1238,7 +1250,7 @@
 - 影响：混合版本期间，旧节点发出的带 role 消息可能进入用户 agent 的收件队列；用户 agent 没有 harness，不会执行它。
 - 规避：升级所有节点。
 - 决定：不修（UA1c 评审决定只登记）。
-- 依据：PR #2941；`src/mobe/daemon/impl/user_agent/naming.py` 文件头决策块。
+- 依据：PR #2941；`src/mobe/core/domain/cells/user_agent/naming.py` 文件头决策块。
 - 负责人：用户 agent（UA）线。
 
 ## KP-108 owner 切换与重新定键之间退出时，旧用户 agent 的冻结名字本 PR 不认领（已关闭）
@@ -1247,7 +1259,7 @@
 - 影响：该机器上名字 `mobe-user` 保持冻结，ensure 回答 `name-frozen`，`ps` 的 `userAgent` 块与 `mobe doctor` 显示该状态；这台机器上没有用户 agent。
 - 规避：本 PR 内无安全的自动规避；需要人工确认后清理账本行。
 - 决定：本 PR 未修（需要记录被销毁 + owner 切换 + 恰在窗口内崩溃三者同时发生）。这个窗口可以关掉，两种做法任选其一：(1) 把账本行的重新定键放进 owner 改写的 plan（`build_plan`/`apply_plan`），与 owner 改写同一次提交；(2) 在 `apply_plan` 之前把旧 owner 持久化，下一次启动据此认出旧派生 id 的账本行。
-- 依据：PR #2941 评审第 2 项与第二轮复核；`src/mobe/daemon/impl/owner_migration/user_agent.py` 文件头决策块（UA4 已删除该模块）。
+- 依据：PR #2941 评审第 2 项与第二轮复核；`src/mobe/core/app/owner_migration/user_agent.py` 文件头决策块（UA4 已删除该模块）。
 - 关闭（UA4，2026-11-19 owner 决定：每台机器上的用户 agent 是独立 agent）：用户 agent 的 id 由注册表像其他 agent 一样随机生成，不再由 owner 派生；owner 切换只由通用 owner 改写移动地址里的 owner 段，id 不变，重新定键步骤（`owner_migration/user_agent.py`）已删除，所以两次提交之间的窗口不再存在。NF1（2026-11-19 owner 决定：不再冻结已销毁 agent 的名字）删除了名字账本与 `name-frozen` 状态：用户 agent 若被内部路径以正向销毁删除（所有公开入口都拒绝销毁它），下一次 ensure 以新 id 重建它。
 - 负责人：用户 agent（UA）线。
 
@@ -1284,7 +1296,7 @@
 - 影响：同一 `(issuer, userId)` 下即便上游 `preferred_username` 改名，也保留绑定 `owner` 并仅更新 `settings.username` 与 GUI 显示名；不同 uid 且存在遗留业务数据时在写入前以 `IDENTITY_CONFLICT` 拒绝，换账号需使用独立 `MOBE_HOME` 或按 `docs/guides/migration-account-binding.md` 离线清理。
 - 规避：无需 `--switch-account` / `--dry-run`。同 uid 复登直接运行 `mobe login`；跨账号隔离使用独立 `MOBE_HOME`。
 - 决定：已关闭。L2 收回 daemon `auth.relogin`，L3 落盘单 home 绑定与清理 closure。真实 issuer、真实 Tailcat、macOS 与原生壳全旅程仍为 UNKNOWN/BLOCKED。
-- 依据：`src/mobe/identity/impl/onboarding/home_binding.py`、`src/mobe/identity/impl/onboarding/credentials/flow.py`、`docs/guides/migration-account-binding.md` 与 `tests/identity/onboarding/home_binding/`、`tests/integration/home_binding/`。
+- 依据：`src/mobe/core/domain/cells/kinds/user/onboarding/home_binding.py`、`src/mobe/core/domain/cells/kinds/user/onboarding/credentials/flow.py`、`docs/guides/migration-account-binding.md` 与 `tests/identity/onboarding/home_binding/`、`tests/integration/home_binding/`。
 - 负责人：登录 / 身份维护者与 daemon onboarding 维护者。
 
 ## KP-113 pin 了 adapter 的 agent 发给用户的消息不推送到 IM
@@ -1357,7 +1369,7 @@
 
 ## KP-120a `MOBE_OWNER` 设置时，已登出的 home 上 `mobe logout` 答 `DAEMON_NOT_READY`
 
-- 现象：`mobe logout` 只发一次 `auth.logout`（L1）。调用环境里设置了 `MOBE_OWNER`、home 里已没有登录（无 `secrets/login.json`、settings 无 Casdoor owner）时，命令启动或找到的 daemon 以环境里的 owner 进入 serving，但 `_assemble_onboarding` 只在公开身份快照有 owner 时装配账号端口（`src/mobe/daemon/impl/application/onboarding/__init__.py`），于是 `auth.logout` 以 `DAEMON_NOT_READY`（"onboarding services are not assembled"）拒绝，命令退出 1。同一设置下第一次登出（还有登录时）正常完成，daemon 随后退出而不回到 bootstrap。
+- 现象：`mobe logout` 只发一次 `auth.logout`（L1）。调用环境里设置了 `MOBE_OWNER`、home 里已没有登录（无 `secrets/login.json`、settings 无 Casdoor owner）时，命令启动或找到的 daemon 以环境里的 owner 进入 serving，但 `_assemble_onboarding` 只在公开身份快照有 owner 时装配账号端口（`src/mobe/core/app/application/onboarding/__init__.py`），于是 `auth.logout` 以 `DAEMON_NOT_READY`（"onboarding services are not assembled"）拒绝，命令退出 1。同一设置下第一次登出（还有登录时）正常完成，daemon 随后退出而不回到 bootstrap。
 - 影响：只出现在以环境变量固定 owner 的 home（测试、e2e、黑盒契约夹具）上重复登出；没有 `MOBE_OWNER` 的 home 第二次登出走 bootstrap 的空 home 幂等路径，返回 `not-logged-in`。dev 上的旧 CLI 在进程内判定、此情形返回 `not-logged-in`，所以这是 L1 的行为变化。
 - 规避：登出时不设置 `MOBE_OWNER`（`contract/cli-blackbox/run.py` 的登出检查即如此）；或在已无登录时不再登出。
 - 决定：待 owner 决定。可选做法：serving daemon 在没有账号端口时也对空 home 的 `auth.logout` 答完成回执，或保持现状只登记；L1 不擅自扩大到 serving 装配逻辑。
@@ -1379,7 +1391,7 @@
 - 影响：所有升级前处于登录态的老 home，在新版本上重新登录过一次之前都处于此风险；用户须手工编辑 `settings.json` 才能回到原账号。升级后先在登录态重新登录一次的 home 不受影响（登录态下绑定从现有 `identityIssuer`/`userId`/`owner` 读出，重新登录即写入 `homeAccount`）。
 - 规避：升级后先以同一账号执行一次 `mobe login`，确认 `settings.json` 出现 `homeAccount` 后再登出。已经被拒的：`mobe daemon stop` 并确认停止，核对 `state/identity/user-keys/*/key.json` 的 `casdoorSub` 等于错误 `data.loginUserId` 后，在 `settings.json` 补写 `homeAccount`（`issuer`、`userId` 取自错误 `data`，`owner` 取自 `key.json`），再 `mobe login`。步骤见 `docs/guides/migration-account-binding.md` 第 2 节结论与第 5 节。
 - 决定：接受，不修。协调者 2026-11-23 选定选项 2：不在登出时从现有登录字段自动写入 `homeAccount`，遵守「不写迁移代码、不做自动改写」原则；以迁移说明、CHANGELOG 警告与本条登记代替。
-- 依据：L3 critic 报告 P1-2（隔离 home 探针：登录 → 去掉 `homeAccount` → 放入 `state/agents.sqlite3` → `remove_logout_artifacts` → 同 uid 登录，得 `HOME_ACCOUNT_CONFLICT`、`reason=home-binding-missing`）；`src/mobe/identity/impl/onboarding/credentials/flow.py` 未绑定分支；`identity/impl/onboarding/logout.py`。
+- 依据：L3 critic 报告 P1-2（隔离 home 探针：登录 → 去掉 `homeAccount` → 放入 `state/agents.sqlite3` → `remove_logout_artifacts` → 同 uid 登录，得 `HOME_ACCOUNT_CONFLICT`、`reason=home-binding-missing`）；`src/mobe/core/domain/cells/kinds/user/onboarding/credentials/flow.py` 未绑定分支；`identity/impl/onboarding/logout.py`。
 - 负责人：登录线（L3）。
 
 ## KP-122 cell 成员 reconcile 一次有界漂移重启后停在 FAILED，及其余边界
@@ -1395,7 +1407,7 @@
 - 影响：只有声明了 `cell.members` 的 cell 受影响；内置模板与未声明成员的 cell 仍由 daemon 恢复负责，不受影响。卡住时快照如实显示 `FAILED`，但实际运行的进程与文档不一致，且仍然接收工作。
 - 规避：把文档改回与运行中进程一致的规格（成员回到 READY、清除重启标记，之后的修改恢复正常），或者重启 daemon（标记只在内存中，每次开机允许一次重启）；退役 cell 之前，先手动停掉该成员的 harness。
 - 决定：暂缓（defer）。I6-2 只修了 critic V5 的 P1-A（kind 不一致导致一个成员同时跑两个 harness）和 P2-3（漂移重启中的重新启动没有写入 journal）。是否在新 revision 改变期望摘要时清除重启标记、退役时是否对 `FAILED` 槽位补发停止、是否改成先起后停，留给 cell 模型线后续切片（I6-4 起）决定。
-- 依据：I6-2 critic V5 报告的 P2-1、P2-2、P2-4、P2-5、P2-6、P2-7（基于 `_World` 夹具的 14 个探针）；`src/mobe/daemon/impl/composition/cells/reconcile.py` 文件头的决策块。
+- 依据：I6-2 critic V5 报告的 P2-1、P2-2、P2-4、P2-5、P2-6、P2-7（基于 `_World` 夹具的 14 个探针）；`src/mobe/core/app/composition/cells/reconcile.py` 文件头的决策块。
 - 状态更新（I6-5 合入 I6-2，2026-11-24，integration critic P2-5）：
   - 范围扩大：上文「只有声明了 `cell.members` 的 cell 受影响、内置模板不受影响」已不成立。I6-5 的 registrar 把 `managed-worker` 模板规则写进每个 claude agent 自己成员的声明，所以**每个 claude agent** 都在本条范围内。
   - kind 不一致分两种：agent 自己的成员（以 agent URI 命名、即 `mobe agent start` 启动的那个 harness）拒绝（`OWN_MEMBER_HARNESS_MISMATCH`），什么都不停、什么都不启动，cell 为 `degraded`，直到文档改回或用 `mobe agent start --harness` 切换；上文「每次开机替换一次」只适用于非自己的声明成员。
@@ -1408,7 +1420,7 @@
 
 ## KP-123 Windows 提升权限进程下 `mkdir(0o700)` 目录被判 `unsafe-acl`
 
-- 现象：CPython 3.12.4+（gh-118486）在 Windows 上对 `os.mkdir(path, 0o700)` 写入受保护的 DACL `D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;OW)`。提升权限的进程（管理员 PowerShell、内置 Administrator、关闭 UAC 的管理员账户）新建对象的默认 owner 是 `BUILTIN\Administrators`，不是用户本人。这样建出的目录没有当前用户 ACE，`OWNER RIGHTS` 又只在 owner 等于当前用户时才计为当前用户可读，`private_metadata_violation` 返回 `unsafe-acl`。被 `secure_private_directory(create=True)` 建出并 harden 的 home 与 state 不受影响；之后用普通 `mkdir(mode=0o700)` 建、随后被校验的目录受影响，例如 `src/mobe/daemon/impl/onboarding/first_run_attempt.py:791`（`FIRST_RUN_STORE_UNAVAILABLE`）与 `src/mobe/identity/impl/user_key/store.py:61`（`USER_KEY_QUARANTINED`）。这些目录下新建的文件继承同一 DACL，owner 同样是 Administrators。
+- 现象：CPython 3.12.4+（gh-118486）在 Windows 上对 `os.mkdir(path, 0o700)` 写入受保护的 DACL `D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;OW)`。提升权限的进程（管理员 PowerShell、内置 Administrator、关闭 UAC 的管理员账户）新建对象的默认 owner 是 `BUILTIN\Administrators`，不是用户本人。这样建出的目录没有当前用户 ACE，`OWNER RIGHTS` 又只在 owner 等于当前用户时才计为当前用户可读，`private_metadata_violation` 返回 `unsafe-acl`。被 `secure_private_directory(create=True)` 建出并 harden 的 home 与 state 不受影响；之后用普通 `mkdir(mode=0o700)` 建、随后被校验的目录受影响，例如 `src/mobe/core/app/onboarding/first_run_attempt.py:791`（`FIRST_RUN_STORE_UNAVAILABLE`）与 `src/mobe/core/domain/cells/kinds/user/user_key/store.py:61`（`USER_KEY_QUARANTINED`）。这些目录下新建的文件继承同一 DACL，owner 同样是 Administrators。
 - 影响：只有 Windows、Python 3.12.4 及以后、且进程处于提升状态。bootstrap 在 admission 通过后的下一个私有目录上失败。此前在提升状态下运行失败而留下的 home，其 `state\` 已存在，launcher 不改写，仍被拒。非提升进程不受影响；POSIX 不受影响。
 - 规避：用非提升的 shell 运行 mobe。真机验收须记录 `whoami /groups` 的输出，确认 `BUILTIN\Administrators` 不是 enabled 状态。已被提升进程建坏的 home 换一个新目录重新 `mobe init`。
 - 决定：暂不修（PR `fix/windows-bootstrap-private-acl` 只登记）。待真机证据确认提升状态下的实际 owner 与失败点后再定方案；候选是把这些 `mkdir` 改为创建后 harden，或在 owner 为 Administrators/SYSTEM 且当前令牌已启用该组时把对应 ACE 计为可读。
@@ -1418,16 +1430,16 @@
 
 ## KP-124 Windows 上启动记录的 `handoff_note` 仍称「private 0600 file」
 
-- 现象：`mobe gui --no-open --json` 的启动记录里，`handoff_note` 在所有平台上都是同一句「Open the absolute URL in this private 0600 file. The host removes it after the launch grant is consumed or expires; Ctrl-C also removes it.」（`src/mobe/shell/impl/gui/install/report.py:99-100`），人读输出的 `open` 行也打印它。Windows 没有 mode 位，交接文件的私有性靠运行时目录的账号私有访问（DACL），不是 0600。契约 `contract/cli/gui-startup-record.v1.json` 的 `consumerChecks` 已按平台分别说明，但其 Windows 形态示例的 `handoff_note` 与 POSIX 示例保持同一句缩写，照 host 的现状写「0600」。
+- 现象：`mobe gui --no-open --json` 的启动记录里，`handoff_note` 在所有平台上都是同一句「Open the absolute URL in this private 0600 file. The host removes it after the launch grant is consumed or expires; Ctrl-C also removes it.」（`src/mobe/gui/install/report.py:99-100`），人读输出的 `open` 行也打印它。Windows 没有 mode 位，交接文件的私有性靠运行时目录的账号私有访问（DACL），不是 0600。契约 `contract/cli/gui-startup-record.v1.json` 的 `consumerChecks` 已按平台分别说明，但其 Windows 形态示例的 `handoff_note` 与 POSIX 示例保持同一句缩写，照 host 的现状写「0600」。
 - 影响：只是说明文字不准确。`handoff_path`、交接文件的内容与访问控制、launcher 的解析都不受影响；`handoff_note` 不在 `startupRecord.required` 内，consumer 不应解析它。在 Windows 上读启动记录或契约示例的人会看到与实际机制不符的「0600」说法。
 - 规避：Windows 上以契约 `consumerChecks` 与 `contract/cli/README.md` 的 `--no-open` 条目为准，忽略 `handoff_note` 里的「0600」。
 - 决定：暂不修（登记）。修改 host 文案属于 `src/` 改动，不在放宽 `handoff_path` pattern 的契约 PR 范围内；`handoff_note` 按 `contract/cli/README.md` 可以改写而不升版本，后续在 Windows 可移植性线改为不含 mode 的平台中性说法，并同步契约示例。
-- 依据：`fix/windows-handoff-path-contract` 的 critic 审查 S2（2026-11-23）；`src/mobe/shell/impl/gui/install/report.py:99-100`；Windows 真机上的实际输出未实测（UNKNOWN）。
+- 依据：`fix/windows-handoff-path-contract` 的 critic 审查 S2（2026-11-23）；`src/mobe/gui/install/report.py:99-100`；Windows 真机上的实际输出未实测（UNKNOWN）。
 - 负责人：Windows 可移植性线。
 
 ## KP-125 同一 adapter 被两个 agent 的 cell 声明时，写入不拒绝，路由读作“未绑定”
 
-- 现象：adapter 绑定写在 agent cell 文档的 `role: "adapter"` 成员里（I6-4）。`agent.cell.update` 写入时不检查别的 agent 的 cell 是否已声明同一 adapter。路由索引发现两份声明时按冲突 fail-closed（`src/mobe/daemon/impl/cells/adapter_routing/index.py` 的 `status="conflict"`），但对外只表现为未绑定：`adapter.list` 的 `agent` 为 `null`，入站发送者收到“没有绑定的 agent”。
+- 现象：adapter 绑定写在 agent cell 文档的 `role: "adapter"` 成员里（I6-4）。`agent.cell.update` 写入时不检查别的 agent 的 cell 是否已声明同一 adapter。路由索引发现两份声明时按冲突 fail-closed（`src/mobe/core/domain/cells/adapter_routing/index.py` 的 `status="conflict"`），但对外只表现为未绑定：`adapter.list` 的 `agent` 为 `null`，入站发送者收到“没有绑定的 agent”。
 - 影响：一次误写就会让原来已绑定 agent 的入站流量停下，且没有明确提示冲突。写入只允许本机运维者（local-operator），路由不会把消息投给错误的 agent。
 - 规避：改绑前先用 `mobe adapter list` 确认该 adapter 当前绑定的 agent，并从旧 agent 的 cell 去掉该成员再写新 agent；`adapter.list` 出现 `agent: null` 而 cell 里明明声明了该 adapter 时，检查是否有第二个 agent 也声明了它。
 - 决定：延后。下一片在 `adapter.list` 或 `agent.cell.update` 里公开冲突状态（索引已计算 `status="conflict"`），属于小的契约增补。
@@ -1445,7 +1457,7 @@
 
 ## KP-127 `agent.cell.get` 的受众包含 `bound-agent`，可读其他 agent 的 cell 文档
 
-- 现象：`agent.cell.get` 的受众是 `local-operator` 与 `bound-agent`（`src/mobe/daemon/impl/request_catalog/agent/cell/specs.py`）；`agent.cell.update` 只有 `local-operator`。任何已绑定的 agent 都能读取其他 agent 的 cell：成员、adapter 名字与权限列表。不含凭据。
+- 现象：`agent.cell.get` 的受众是 `local-operator` 与 `bound-agent`（`src/mobe/core/edge/api/request_catalog/agent/cell/specs.py`）；`agent.cell.update` 只有 `local-operator`。任何已绑定的 agent 都能读取其他 agent 的 cell：成员、adapter 名字与权限列表。不含凭据。
 - 影响：同一 owner 下 agent 之间可见彼此的组织结构；写入没有放宽。
 - 规避：无。
 - 决定：延后，待 owner 确认 `agent.cell.get` 的预期受众；没有找到写明受众的设计文本。
@@ -1454,7 +1466,7 @@
 
 ## KP-128 Lark 入站在 daemon 不可用超过 120 秒重试预算后记为 `forward-retry-exhausted` 死信，需要手工恢复
 
-- 现象：I6-4 让 daemon 的 cell 运行时不可用时 `adapter.list` 返回 `DAEMON_NOT_READY`。Lark worker 对它按瞬时错误重试，有界：`_transient_retry_budget` 默认 120 秒，指数退避（`src/mobe/daemon/impl/adapters/lark/inbound/pipeline.py`）。超过预算后该入站消息记为 `forward-retry-exhausted`，正文保留，发送者收到注明 `DAEMON_NOT_READY` 的“未送达”回复。`src/` 里没有代码自动调用 `recover_message`（`inbound/reconcile.py`）。
+- 现象：I6-4 让 daemon 的 cell 运行时不可用时 `adapter.list` 返回 `DAEMON_NOT_READY`。Lark worker 对它按瞬时错误重试，有界：`_transient_retry_budget` 默认 120 秒，指数退避（`src/mobe/core/edge/adapters/platform/lark/inbound/pipeline.py`）。超过预算后该入站消息记为 `forward-retry-exhausted`，正文保留，发送者收到注明 `DAEMON_NOT_READY` 的“未送达”回复。`src/` 里没有代码自动调用 `recover_message`（`inbound/reconcile.py`）。
 - 影响：短于 120 秒的不可用不会产生死信；更长的不可用会留下需要手工恢复的消息。与现有 `DAEMON_RESTORING` 的行为一致，消息不会记为 `no-target`。
 - 规避：daemon 恢复后对 `forward-retry-exhausted` 的消息手工执行恢复。
 - 决定：延后。自动恢复与预算调整由后续切片处理。
@@ -1463,7 +1475,7 @@
 
 ## KP-129 cell 运行时组合失败期间，本机 agent 发给 owner 的消息被拒绝
 
-- 现象：cell 运行时组合失败后（日志 `cell.runtime_unavailable`，`app._cell_runtime_failed_at` 已设），`recording_available` 为假，发给 `user:<owner>` 的消息不再入队，只走推送（`src/mobe/daemon/impl/user_agent/local_target.py`）。推送路径上读不到发送方的 cell，本机每个 agent（绑定 adapter 的与未绑定的都一样）都落在契约 i7-0 v2 §3.2 第 6 行：`message.send` 以 `USER_DELIVERY_UNAVAILABLE` 失败，`send.user_push` 带 `pushSkipped: "cell-unavailable"`，不转交 user-proxy（`send_targets/user.py` 的 `_hand_off_unqueued`）。不是本机 agent 的发送者（operator 等）仍转交 user-proxy。I7a（2026-11-24）起 user-proxy 交接已删除：operator 等发送者改由 user agent cell 推送，组合失败时同样读不到 user agent cell，也以 `USER_DELIVERY_UNAVAILABLE` 失败（`pushSkipped: "cell-unavailable"`）。
+- 现象：cell 运行时组合失败后（日志 `cell.runtime_unavailable`，`app._cell_runtime_failed_at` 已设），`recording_available` 为假，发给 `user:<owner>` 的消息不再入队，只走推送（`src/mobe/core/domain/cells/user_agent/local_target.py`）。推送路径上读不到发送方的 cell，本机每个 agent（绑定 adapter 的与未绑定的都一样）都落在契约 i7-0 v2 §3.2 第 6 行：`message.send` 以 `USER_DELIVERY_UNAVAILABLE` 失败，`send.user_push` 带 `pushSkipped: "cell-unavailable"`，不转交 user-proxy（`send_targets/user.py` 的 `_hand_off_unqueued`）。不是本机 agent 的发送者（operator 等）仍转交 user-proxy。I7a（2026-11-24）起 user-proxy 交接已删除：operator 等发送者改由 user agent cell 推送，组合失败时同样读不到 user agent cell，也以 `USER_DELIVERY_UNAVAILABLE` 失败（`pushSkipped: "cell-unavailable"`）。
 - 影响：持续到组合成功为止；daemon 每 `COMPOSE_RETRY_S`（30 秒）重试一次，瞬时原因（如 OrgFS 一时不可用）消失后的下一次重试即自动恢复。`cache-identity-mismatch`、持续的 `cache-unreadable` 与 `authority-uid-missing` 需要人工修复，在那之前本机所有 agent 发给 owner 的消息一直失败。消息没有入队，也不进对话记录；发送方收到错误，可用同一个 key 重发。workflow 报告把该错误码视为可重试并保留（`delivery/sends.py` 的 `_REPORT_RETRYABLE`），重试上限未核实（UNKNOWN）。
 - 规避：按 `docs/guides/migration-cell-authority-uid.md` 第 4 节处理日志中的 `reason`（移走冲突的 `state/cells.sqlite3` 三文件，或补齐 uid 后重启 daemon）；`docs/guides/migration-im-push-by-agent-binding.md` 第 3 节第 7 条写明了操作员视角的现象与恢复。
 - 决定：接受。读不到 cell 时不猜测绑定、不选聊天、不退回 user-proxy，是契约 §3.2 第 6 行与 §3.4 的明确规定，失败是闭合且有日志的。它收窄了设计 §10.0 关于 owner 消息照常入队的承诺，需告知 owner。
@@ -1472,7 +1484,7 @@
 
 ## KP-130 「本机运维者」不是硬边界：agent 自己的 shell 可读写 user agent cell
 
-- 现象：I7a 起 `agent.cell.get` / `agent.cell.update` 在允许清单内接受 user agent cell，受众是本机运维者（`src/mobe/daemon/impl/application/actors/cell_admin/service.py` 的 `_local_operator`）。运维者判定由 `_identity_binding_operator`（`src/mobe/daemon/impl/ipc/router.py`）给出，其 docstring 已写明：agent 自己的 shell 运行 CLI 时算未验证的运维者。daemon 能识别的调用方（worker origin、`actor`/`sessionRef`、已登记的交互 peer）会被拒绝，识别不了的进程不会。
+- 现象：I7a 起 `agent.cell.get` / `agent.cell.update` 在允许清单内接受 user agent cell，受众是本机运维者（`src/mobe/core/app/application/actors/cell_admin/service.py` 的 `_local_operator`）。运维者判定由 `_identity_binding_operator`（`src/mobe/core/edge/api/ipc/router.py`）给出，其 docstring 已写明：agent 自己的 shell 运行 CLI 时算未验证的运维者。daemon 能识别的调用方（worker origin、`actor`/`sessionRef`、已登记的交互 peer）会被拒绝，识别不了的进程不会。
 - 影响：这样的进程可以读 user agent cell，并改写其 adapter 成员与 `user` 连接，从而改变 owner 副本推往哪些聊天（只能是本机已配置的 adapter）。与 I7a 之前对任何普通 agent cell 执行 `agent.cell.update` 的强度相同；同一进程本来也能直接读磁盘上的 `channels.json`。
 - 规避：无；不要把「只有本机运维者」读成硬边界。
 - 决定：接受（继承的限制，I7a 只扩大了它的作用面）。
@@ -1498,7 +1510,7 @@
 
 ## KP-133 `agent tiers probe` 在 CLI 进程里跑探测，绕过 daemon 请求（两行受审例外）
 
-- 现象：S3c 起 `mobe agent tiers probe` 直接导入 `mobe.daemon:probe_capabilities`，在 CLI 进程内运行 harness 探测并写 `state/runtime-capabilities.json`，不发任何 daemon 请求。daemon-request 架构门因此在 `src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py` 报 `backend-import` 与 `command-without-request` 各一行，登记在 `scripts/ci/check_daemon_request_architecture.py` 的 `REVIEWED_CLI_EXCEPTIONS`（各以 1 为上限，内容由测试固定）。
+- 现象：S3c 起 `mobe agent tiers probe` 直接导入 `mobe.daemon:probe_capabilities`，在 CLI 进程内运行 harness 探测并写 `state/runtime-capabilities.json`，不发任何 daemon 请求。daemon-request 架构门因此在 `src/mobe/cli/commands/agent/runtime/tiers.py` 报 `backend-import` 与 `command-without-request` 各一行，登记在 `scripts/ci/check_daemon_request_architecture.py` 的 `REVIEWED_CLI_EXCEPTIONS`（各以 1 为上限，内容由测试固定）。
 - 影响：运行能力缓存有两个写者进程（daemon 的 provider-auth 标记与 CLI 的显式探测），只靠文件锁协调；先读后写不在锁内，并发时 CLI 的探测可能覆盖 daemon 刚写的账号标记。没有可用的 daemon 方法替代：契约里没有运行探测或读写运行能力的方法。
 - 规避：避免在 daemon 处理 provider-auth 故障/恢复的同时运行 `agent tiers probe`；被覆盖时重跑一次 probe。
 - 决定：暂留为债。退出条件：新增 daemon 方法 `agent.tiers.probe`（探测可能持续 `timeout × 组合数` 秒，需流式或作业形态；记录视图由读方法提供），daemon 成为缓存唯一写者，届时删除这两行例外及 `dispatch.py` 余下的后端行。新增方法是新的已发布面，需 owner 批准。
@@ -1508,14 +1520,14 @@
 ## KP-134 Windows 上 Pi agent 起不来：SDK 包根探测失败，绕过后 worker 在生成 session ID 时退出
 
 - 现象：Windows 11 第二轮真机验收（dev @ 14d37d8142，PR #3106 评论）中，DeepSeek key 已写入 agent secret store 并授权，worker environment receipt 显示 grant 已投影；未带 `--approve` 时按预期返回 `PI_P2_LAUNCH_UNTRUSTED`。带上批准后有两处失败：
-  1. SDK 包根探测：npm 全局安装在 Windows 上把 `pi` 装成 `%APPDATA%\npm\pi.cmd` 一类的 shim，SDK 包在旁边的 `node_modules\@earendil-works\pi-coding-agent`。`find_pi_package_root`（`src/mobe/daemon/impl/harnesses/pi/loader.py`）只沿 `shutil.which` 结果的父目录向上找 `package.json`，shim 的父目录链上没有该包，于是报「Pi SDK package root not found」。此原因按阅读代码推断，真机只观察到探测失败，未逐步核对。
+  1. SDK 包根探测：npm 全局安装在 Windows 上把 `pi` 装成 `%APPDATA%\npm\pi.cmd` 一类的 shim，SDK 包在旁边的 `node_modules\@earendil-works\pi-coding-agent`。`find_pi_package_root`（`src/mobe/core/edge/adapters/harness/pi/loader.py`）只沿 `shutil.which` 结果的父目录向上找 `package.json`，shim 的父目录链上没有该包，于是报「Pi SDK package root not found」。此原因按阅读代码推断，真机只观察到探测失败，未逐步核对。
   2. 用临时 shim 绕过探测后，Pi SDK worker 实际启动，但在 Node `Crypto.getRandomValues` 生成 session ID 时退出，未进入模型请求。具体原因未定位（UNKNOWN）；mobe 的 Pi 资源（`resources/*.ts`、`pi_controlled_loader.mjs`）使用 `node:crypto` 的 `randomUUID`，失败点可能在 SDK 自身或 worker 的 Node 运行环境。
 - 影响：只有 Windows。登录后无法在 Windows 上运行 Pi agent；Linux 与 macOS 不受影响。
 - 规避：无可用规避（绕过探测后仍在第 2 步失败）。
 - 决定：待修。复现线索：Windows 11、npm 全局安装 `@earendil-works/pi-coding-agent`，`mobe agent start` 一个 Pi agent（带 `--approve`）；worker 日志见 `<MOBE_HOME>\state\logs\workers\<agent>.jsonl`。修复方向：探测时识别 npm `.cmd`/`.ps1` shim 并解析到 `node_modules` 下的包根；再按 worker 日志定位 `getRandomValues` 失败的调用栈与 Node 版本。
-- 状态更新（2026-11-24，PR #3139）：第 1 点代码已修，Windows 未实测（UNKNOWN）。`find_pi_package_root` 在父目录链之后再检查命令所在目录下的 `node_modules/@earendil-works/pi-coding-agent`（仍校验包名，不做更大范围搜索，不读 npm 配置）；回归测试 `tests/daemon/harnesses/pi/configuration/launch_trust/test_pi_sdk_package_root.py` 在 Linux 上修复前红、修复后绿。第 2 点未处理：读代码发现 worker 子进程环境词表 `BASE_CHILD_ENVIRONMENT_NAMES`（`src/mobe/identity/impl/agents/home/environment.py`）不含 `SYSTEMROOT` 等 Windows 系统变量，可能是 Node 取随机数失败的原因（推断，未验证）；是否扩充该词表待 owner 裁定。
+- 状态更新（2026-11-24，PR #3139）：第 1 点代码已修，Windows 未实测（UNKNOWN）。`find_pi_package_root` 在父目录链之后再检查命令所在目录下的 `node_modules/@earendil-works/pi-coding-agent`（仍校验包名，不做更大范围搜索，不读 npm 配置）；回归测试 `tests/daemon/harnesses/pi/configuration/launch_trust/test_pi_sdk_package_root.py` 在 Linux 上修复前红、修复后绿。第 2 点未处理：读代码发现 worker 子进程环境词表 `BASE_CHILD_ENVIRONMENT_NAMES`（`src/mobe/core/runtime/agent/home/environment.py`）不含 `SYSTEMROOT` 等 Windows 系统变量，可能是 Node 取随机数失败的原因（推断，未验证）；是否扩充该词表待 owner 裁定。
 - 状态更新（2026-11-25，PR #69）：两点都在 runner 上取得实测。GitHub 托管 Windows runner（Windows Server、管理员账户，作业运行在该账户的交互式会话里，进程链在 `services.exe` 之下、标准句柄是管道、没有控制台窗口；不是 Windows 11 真机），运行 https://github.com/Hyprial/mobe/actions/runs/45601792986（提交 f7dc519b2b），工作流 `.github/workflows/windows-followup.yml`，`npm install -g @earendil-works/pi-coding-agent@0.85.1` 后运行 `scripts/verify/windows_followup_probe.py`，Node 20.20.2、22.23.5、24.22.3 各一次。第 1 点：`pi` 解析为 npm 前缀目录下的 `pi.cmd`，只沿父目录查找（修复前的逻辑）找不到包根，`find_pi_package_root` 返回 `<npm 前缀>\node_modules\@earendil-works\pi-coding-agent`，三个 Node 版本结果相同。第 2 点：`whitelist_replacement_environment` 过滤 runner 环境后只剩 `PATH`。在这个只有 `PATH` 的环境下，Node 22 与 24 启动即以退出码 134 结束（`Assertion failed: ncrypto::CSPRNG(nullptr, 0)`，`node -e` 取随机数与运行 Pi 的 CLI `--version` 相同）；只加回 `SYSTEMROOT` 两者都通过，单独加回 `WINDIR`、`COMSPEC`、`PATHEXT`、`TEMP`、`TMP` 中任一个都不通过。Node 20 在只有 `PATH` 的环境下取随机数正常（Pi 0.85.1 的 CLI 在 Node 20 下任何环境都以退出码 1 结束，与本问题无关）。读代码确认真实启动路径不会补上 `SYSTEMROOT`：`compose_worker_child_launch` 只取 `BASE_CHILD_ENVIRONMENT_NAMES` 中的名字，唯一会复制这些系统变量的 `native_profile_environment` 没有调用方。所测的是 Node 能否启动；一次真实的 worker 会话（启动 shell、写临时文件）没有运行，其余五个名字是否需要未测。真机上的现象是 worker 启动后在 `Crypto.getRandomValues` 处退出，与此处的启动即断言不同，两者是否同一原因仍是推断，取决于真机的 Node 版本，未知。子进程环境词表是冻结表，未改动，待 owner 裁定。未在 Windows 11 真机复测。
-  读代码另发现两处同类问题，均未改、未实测：`src/mobe/identity/impl/provider_auth/helper.py` 的 `find_pi_package_root` 假设 `<root>/dist/bundle/cli.js`，在 shim 布局下返回 `None`，Pi OAuth 类 provider 的重新登录会得到 spawn error；`loader.py` 中 workspace 信任根的 `st_mode & 0o077` 检查在 Windows 上恒为非零，不带 `--approve` 的 workspace 范围启动会被拒绝。
+  读代码另发现两处同类问题，均未改、未实测：`src/mobe/core/edge/adapters/provider/provider_auth/helper.py` 的 `find_pi_package_root` 假设 `<root>/dist/bundle/cli.js`，在 shim 布局下返回 `None`，Pi OAuth 类 provider 的重新登录会得到 spawn error；`loader.py` 中 workspace 信任根的 `st_mode & 0o077` 检查在 Windows 上恒为非零，不带 `--approve` 的 workspace 范围启动会被拒绝。
 - 状态更新（2026-11-26，PR #69）：第 1 点状态改为“已修复（GitHub 托管 Windows runner 验证；真机未测）”，依据是上一条的修复前后对比：只沿父目录查找时找不到包根，修复后找到，三个 Node 版本结果相同。回归测试 `test_pi_sdk_package_root.py` 里 POSIX 符号链接布局的用例原先按裸名在 `PATH` 上找 npm 的 bin，Windows 的 `PATHEXT` 查找找不到无扩展名的文件；现在直接以符号链接本身的路径作为命令，仍覆盖符号链接解析和向上查找，账户不能建符号链接时跳过并写明原因。该文件在 runner 上的结果见 KP-135 的 2026-11-26 更新。第 2 点状态不变。
 - 依据：PR #3106 第二轮真机验收评论（2026-11-24）第 4 项；跟进 WIP PR `fix/windows-followup-pi-and-dev-build`。
 - 负责人：Windows 可移植性线。
@@ -1524,11 +1536,11 @@
 
 - 现象：Windows 11 第二轮真机验收（dev @ 14d37d8142）中，源码树上的开发安装有两个问题：
   1. 在 PowerShell 中执行 `MOBE_BUILD_NATIVE=1 uv sync --extra test --reinstall-package mobe` 报 `WinError 193`。构建钩子 `_build_editable_native`（`src/mobe/gui_build_hook.py:331`）以 `subprocess.run([str(script)])` 直接执行 `scripts/build/build_native_engine.sh`，Windows 不能把 `.sh` 当可执行文件启动。
-  2. editable 构建在 `CustomBuildHook.initialize` 里走 `_verify_editable_native` 后直接返回，不调用 `_stage_tailcat()`，所以 `uv sync --reinstall-package mobe` 之后源码树里没有 `_bin\mobe-tailcat.exe`。`locate_tailcat_sidecar`（`src/mobe/daemon/impl/network/tailcat/binary.py:103`）只查 `MOBE_TAILCAT_BINARY`、wheel 内 `mobe\_bin` 与 `<MOBE_HOME>\bin`，有意不查 `PATH`；首次设备注册因此返回 `DEVICE_ENSURE_FAILED`。
+  2. editable 构建在 `CustomBuildHook.initialize` 里走 `_verify_editable_native` 后直接返回，不调用 `_stage_tailcat()`，所以 `uv sync --reinstall-package mobe` 之后源码树里没有 `_bin\mobe-tailcat.exe`。`locate_tailcat_sidecar`（`src/mobe/core/edge/adapters/transport/network/tailcat/binary.py:103`）只查 `MOBE_TAILCAT_BINARY`、wheel 内 `mobe\_bin` 与 `<MOBE_HOME>\bin`，有意不查 `PATH`；首次设备注册因此返回 `DEVICE_ENSURE_FAILED`。
 - 影响：只影响 Windows 上从源码做 editable 开发安装；wheel 安装不受影响（wheel 构建会 stage sidecar）。第 2 点的 editable 跳过 sidecar 与平台无关，但 POSIX 开发者通常另有 sidecar 来源，本次只在 Windows 真机上观察到。
 - 规避：在 Git Bash 中执行 native 构建；把版本校验通过的 Windows sidecar 放进 `<MOBE_HOME>\bin`，或用 `MOBE_TAILCAT_BINARY` 指定。真机验收以此完成了 device provisioning。
 - 决定：待修。修复方向：Windows 上经 `bash` 调用构建脚本（或提供 PowerShell 等价脚本），并在 editable 构建时给出 sidecar 的来源或明确提示。
-- 状态更新（2026-11-24，PR #3139）：第 1 点代码已修，Windows 未实测（UNKNOWN）。editable 的 native 构建改为构建钩子在进程内调用 `src/mobe/shell/impl/packaging/native_editable.py` 的 `build_editable`，不再执行 `.sh`；暂存文件名取自解释器的扩展后缀（Windows 为 `actors.pyd`）；`scripts/build/build_native_engine.sh` 的默认路径委托给同一入口。Linux 实测（[redacted]，x86_64，提交 cf3741dcc2，2026-11-24）：`MOBE_BUILD_NATIVE=1 uv sync --extra test --reinstall-package mobe` 退出码 0，随后 `from mobe._core import actors` 导入 `src/mobe/_core/actors.abi3.so`、`ENGINE_ABI_VERSION` 为 1；切片提交 f829121fa9 上直接运行该脚本同样通过（输出未入库）。预计的限制（推断，未实测）：Windows 上 daemon 正加载 `actors.pyd` 时重建会因文件占用失败，需先停 daemon。第 2 点（editable 不 stage sidecar）未处理，待 owner 裁定。
+- 状态更新（2026-11-24，PR #3139）：第 1 点代码已修，Windows 未实测（UNKNOWN）。editable 的 native 构建改为构建钩子在进程内调用 `src/mobe/cli/packaging/native_editable.py` 的 `build_editable`，不再执行 `.sh`；暂存文件名取自解释器的扩展后缀（Windows 为 `actors.pyd`）；`scripts/build/build_native_engine.sh` 的默认路径委托给同一入口。Linux 实测（[redacted]，x86_64，提交 cf3741dcc2，2026-11-24）：`MOBE_BUILD_NATIVE=1 uv sync --extra test --reinstall-package mobe` 退出码 0，随后 `from mobe._core import actors` 导入 `src/mobe/_core/actors.abi3.so`、`ENGINE_ABI_VERSION` 为 1；切片提交 f829121fa9 上直接运行该脚本同样通过（输出未入库）。预计的限制（推断，未实测）：Windows 上 daemon 正加载 `actors.pyd` 时重建会因文件占用失败，需先停 daemon。第 2 点（editable 不 stage sidecar）未处理，待 owner 裁定。
 - 状态更新（2026-11-25，PR #69）：第 1 点在 runner 上实测通过，两次完整运行结果相同。GitHub 托管 Windows runner（Windows Server、管理员账户，作业运行在该账户的交互式会话里，进程链在 `services.exe` 之下、标准句柄是管道、没有控制台窗口；不是 Windows 11 真机），运行 https://github.com/Hyprial/mobe/actions/runs/45601792986（提交 f7dc519b2b），工作流 `.github/workflows/windows-followup.yml`：同一条命令 `MOBE_BUILD_NATIVE=1 uv sync --locked --python 3.12 --extra test --reinstall-package mobe`（pwsh）在 `dev` 头提交上退出码 1、输出含 `WinError 193`；在本 PR 上退出码 0，随后 `from mobe._core import actors` 导入 `src\mobe\_core\actors.pyd`、`ENGINE_ABI_VERSION` 为 1。未在 Windows 11 真机复测。同一运行中本 PR 新增的三个测试文件 6 failed / 44 passed：`test_editable_build.py` 5 条，其中 4 条报 `Rust 1.93.1 is not available`、1 条报 `WinError 193`，这些用例用 `#!/bin/sh` 脚本充当假的 `rustup`/`cargo`/`rustc`（原因是读测试代码的推断）；`test_pi_sdk_package_root.py` 1 条是 POSIX 符号链接布局的用例。均待修。第 2 点未处理，待 owner 裁定。
 - 状态更新（2026-11-26，PR #69）：第 1 点状态改为“已修复（GitHub 托管 Windows runner 验证；真机未测）”，依据是上一条的修复前后对比：同一条命令在 `dev` 上报 `WinError 193`，在本 PR 上构建并导入 `actors.pyd`。上一条记录的 6 条测试失败已修。`test_editable_build.py` 的假 `cargo`、`rustup`、`rustc` 改为同一个 Python 脚本，配一对 npm 式入口：无扩展名的文件给 POSIX shell，`.cmd` 给 Windows 的 `PATHEXT` 查找；两种入口在所有平台上都写出，由平台自己的查找选一个，测试里没有平台分支。`test_pi_sdk_package_root.py` 的改动见 KP-134。在 GitHub 托管 Windows runner（`windows-latest`，Windows Server 2025 x64；不是 Windows 11 真机）上，本 PR 新增的三个测试文件从 6 failed / 44 passed（运行 https://github.com/Hyprial/mobe/actions/runs/45603339438）变为 0 failed / 50 passed（运行 https://github.com/Hyprial/mobe/actions/runs/45643144561，临时验证分支）；Linux 上同一批测试 116 passed。工作流里两个 pytest 步骤的 `--basetemp` 从 `RUNNER_TEMP` 移到用户目录：移动前后，改动目录里因私有目录检查失败的都是同样 10 条测试（8 条 `FAILED` 报 `agent home unsafe-acl`：`test_pi_provider_credentials.py` 6 条、`test_pi_sdk_required.py` 2 条；2 条 `ERROR` 是两个 headless e2e 的 fixture 起 daemon 时输出 `mobe: unsafe-acl`），移动没有改变这一结果。原因见 KP-123 的 2026-11-26 更新。第 2 点状态不变。
 - 依据：PR #3106 第二轮真机验收评论（2026-11-24）的「sidecar 调查结论」与「其他环境问题」；跟进 WIP PR `fix/windows-followup-pi-and-dev-build`。
@@ -1552,7 +1564,7 @@
 
 ## KP-137 Windows 上 MCP channel 父进程监视用 `os.kill(pid, 0)` 查 owner，实际发出 Ctrl+C
 
-- 现象：修复前（`5201456950`）：`src/mobe/daemon/impl/mcp/channel/loops.py:322 @ 5201456950` 的 `signal_process` 默认值是 `os.kill`，经 `src/mobe/daemon/impl/mcp/channel/ownership.py:310` 以 `signal_process(pid, 0)` 查 owner 进程是否存活；生产路径 `src/mobe/daemon/impl/mcp/channel/session.py:203-208` 调用时同样不传这个参数，走的就是默认值。POSIX 上信号 0 只做存在性检查；Windows 上 Python 把 0 当作 `signal.CTRL_C_EVENT`，这次调用向目标发出控制台 Ctrl+C，而不是探测存活。同一函数在 `signal_process is None` 时已有走 `mobe.kernel` 的 `probe_process` 的分支，只是默认值没有用它。
+- 现象：修复前（`5201456950`）：`src/mobe/core/edge/api/mcp/channel/loops.py:322 @ 5201456950` 的 `signal_process` 默认值是 `os.kill`，经 `src/mobe/core/edge/api/mcp/channel/ownership.py:310` 以 `signal_process(pid, 0)` 查 owner 进程是否存活；生产路径 `src/mobe/core/edge/api/mcp/channel/session.py:203-208` 调用时同样不传这个参数，走的就是默认值。POSIX 上信号 0 只做存在性检查；Windows 上 Python 把 0 当作 `signal.CTRL_C_EVENT`，这次调用向目标发出控制台 Ctrl+C，而不是探测存活。同一函数在 `signal_process is None` 时已有走 `mobe.kernel` 的 `probe_process` 的分支，只是默认值没有用它。
 - 影响：只有 Windows。产品的 owner 存活判定本身仍然成立（调用正常返回，目标进程继续存活），但这次调用不是无害的存在性检查，而是向控制台发 Ctrl+C。信号 0 在 Windows 上的行为在 GitHub 托管 Windows runner 上实测过（https://github.com/Hyprial/mobe/actions/runs/45651791091，x64 与 ARM64 结果一致）：目标不在新进程组里时，与它共用控制台的其他进程收到 `CTRL_C_EVENT`，没有装处理函数的进程被结束；目标在新进程组里启动、或有独立控制台时，其他进程不受影响。被监视的是启动 daemon 的 owner 进程，产品里实际会影响哪些进程取决于 daemon 与 owner 的控制台与进程组布局，这一点没有在产品路径上实测。测试里这条路径的默认参数在模块加载时已绑定原始 `os.kill`，运行期替换 `os.kill` 的拦截桩拦不到它，标 xfail 也照样会发 Ctrl+C，所以它是 Windows 全量测试的前置修复。
 - 规避：无。
 - 决定：先修，不用 xfail，修复：`signal_process` 默认值改为 `None`，走 `probe_process`，不加平台分支；在 `tests/daemon/channels/mcp/lifecycle/supersession/handoff/test_handoff.py` 追加一条修复前失败、修复后通过的测试，证明默认路径不再调用 `os.kill`。合入时以 Linux 验收为准；Windows 上的验收（该文件全部用例出结果、没有归因于它的 worker 自行退出或挂起）要等这个测试文件进入 Windows 的 CI 运行后补做。修完把本条状态改为“已修复（GitHub 托管 Windows runner 验证；真机未测）”，并如实写未测范围。
@@ -1573,9 +1585,9 @@
 ## KP-139 device transport 存储与 tailnet `Slot` 在 Windows 上用 POSIX 模式位判定私有性
 
 - 现象：Windows 上模式位不代表访问控制，GitHub 托管 Windows runner 上实测目录恒报 `0o777`、文件恒报 `0o666`。下列产品代码拿模式位（以及 `st_uid`）做私有性判定：
-  1. `src/mobe/identity/impl/device/transport_storage.py:84-85`：`_secure_directory` 对末级目录比较 `S_IMODE != 0o700`；`:120-127`：`_complete_paths_present` 比较 `st_uid` 与 `S_IMODE != mode`。
-  2. `src/mobe/identity/impl/device/tailnet/runtime/slot.py:61-65`：`_file_safe` 比较 `st_uid != current_uid()` 与 `S_IMODE != mode`；它在读写文件、写后自检、`_existing_target` 以及 `locked()` 前后对 `operation.lock` 的检查中被调用。同文件 `:35` 的 `_directory_safe` 已经用 `private_metadata_violation`。
-- 影响：只有 Windows，两种账户下拦路点不同。标准账户下实测 transport 104 条、tailnet 73 条失败，原因是模式位比较，这是本条要修的对象。管理员账户（提升令牌，即托管 runner 的实际账户）下，全量试跑 https://github.com/Hyprial/mobe/actions/runs/45627738457 分片 1、4 的 163 条 `transport storage directory is unsafe` 全部止于 `transport_storage.py:70` 的描述符检查 `unsafe-acl`（`src/mobe/kernel/impl/manysys/fs/private_access.py:334`，被拒的是测试建的继承目录），没有走到 `:84` 的模式位比较；54 条 `TAILNET_STORAGE_UNSAFE` 全部落在经 `Slot` 存储的两个测试文件里（`tests/identity/devices/tailnet/runtime/test_journal.py` 23 条、`tests/identity/devices/tailnet/authority/test_receipt.py` 31 条），拦路点是锁文件描述符（见 KP-140）。这一点取自管理员账户下的分诊实测，该运行的结果文件里只有这一个错误码、看不到原因（`public_gate` 换掉了底层异常链，`src/mobe/identity/impl/device/tailnet/runtime/schema.py:26-38`）。修完之后 Windows 上转绿多少条未实测；在托管 runner 上，本条单独修完转绿的条数可能是 0，要等测试夹具的私有目录加固与 KP-140 也修完才显出效果。
+  1. `src/mobe/core/domain/cells/kinds/user/device/transport_storage.py:84-85`：`_secure_directory` 对末级目录比较 `S_IMODE != 0o700`；`:120-127`：`_complete_paths_present` 比较 `st_uid` 与 `S_IMODE != mode`。
+  2. `src/mobe/core/domain/cells/kinds/user/device/tailnet/runtime/slot.py:61-65`：`_file_safe` 比较 `st_uid != current_uid()` 与 `S_IMODE != mode`；它在读写文件、写后自检、`_existing_target` 以及 `locked()` 前后对 `operation.lock` 的检查中被调用。同文件 `:35` 的 `_directory_safe` 已经用 `private_metadata_violation`。
+- 影响：只有 Windows，两种账户下拦路点不同。标准账户下实测 transport 104 条、tailnet 73 条失败，原因是模式位比较，这是本条要修的对象。管理员账户（提升令牌，即托管 runner 的实际账户）下，全量试跑 https://github.com/Hyprial/mobe/actions/runs/45627738457 分片 1、4 的 163 条 `transport storage directory is unsafe` 全部止于 `transport_storage.py:70` 的描述符检查 `unsafe-acl`（`src/mobe/kernel/impl/manysys/fs/private_access.py:334`，被拒的是测试建的继承目录），没有走到 `:84` 的模式位比较；54 条 `TAILNET_STORAGE_UNSAFE` 全部落在经 `Slot` 存储的两个测试文件里（`tests/identity/devices/tailnet/runtime/test_journal.py` 23 条、`tests/identity/devices/tailnet/authority/test_receipt.py` 31 条），拦路点是锁文件描述符（见 KP-140）。这一点取自管理员账户下的分诊实测，该运行的结果文件里只有这一个错误码、看不到原因（`public_gate` 换掉了底层异常链，`src/mobe/core/domain/cells/kinds/user/device/tailnet/runtime/schema.py:26-38`）。修完之后 Windows 上转绿多少条未实测；在托管 runner 上，本条单独修完转绿的条数可能是 0，要等测试夹具的私有目录加固与 KP-140 也修完才显出效果。
 - 规避：无。
 - 决定：先修，不用 xfail，修复：无条件调用 `mobe.kernel` 公共面，不写平台分支：删除 `transport_storage.py:84-85`（前一行 `secure_private_directory(create=True)` 默认 `mode=0o700`，返回前已用同一模式做过 `private_metadata_violation`，POSIX 上这是不可达的重复检查；调用方本来就把 `PrivateAccessUnsupported` 包装成同一个公开错误）；`_complete_paths_present` 把 `st_uid` 加模式位比较换成 `private_metadata_violation(path, metadata, mode=mode)`，符号链接、类型与 `st_nlink` 判断保留；`slot._file_safe` 增加 `path` 参数，保留 `S_ISREG` 与 `st_nlink == 1`，以 `private_metadata_violation` 替换 `st_uid` 加模式位比较。公开错误码与消息不变，POSIX 语义不变（属主加精确模式位，`private_access.py:173-178`），Windows 可移植性门禁基线不新增条目。现有用例里 `chmod(0o644)`/`chmod(0o755)` 仍须被拒（如 `tests/identity/devices/tailnet/runtime/test_slot.py:64-66`），作为回归保护。修完后更新本条状态，并如实写 Windows 上实测转绿的条数或未测范围。
 - 依据：上述 runner 运行分片 1、4 的结果文件；GitHub 托管 Windows runner 上标准账户与管理员账户的私有目录分诊实测（https://github.com/Hyprial/mobe/actions/runs/45651791091、https://github.com/Hyprial/mobe/actions/runs/45658042708）；读代码核对上述行号。
@@ -1583,16 +1595,16 @@
 
 ## KP-140 管理员账户下 tailnet `Slot` 的 `operation.lock` 建好后没有加固，私有性检查必然失败
 
-- 现象：`src/mobe/identity/impl/device/tailnet/runtime/slot.py:117-127` 的 `locked()` 里，`operation.lock` 由 `filelock` 以 `mode=0o600` 新建，Windows 上得到受保护的描述符，只有 SYSTEM、Administrators、OWNER RIGHTS 三条访问项。提升令牌下新建对象的默认属主是 `BUILTIN\Administrators`，`OWNER RIGHTS` 不算当前用户可读，随后的 `_file_safe(path.lstat(), 0o600)` 必然失败。GitHub 托管 Windows runner 上实测：管理员账户下 `Slot` 的 `locked()`、`write()`、`read()` 全部报 `TAILNET_STORAGE_UNSAFE`，原因正是锁文件描述符；标准账户下描述符检查通过，失败在模式位比较（即 KP-139）。
+- 现象：`src/mobe/core/domain/cells/kinds/user/device/tailnet/runtime/slot.py:117-127` 的 `locked()` 里，`operation.lock` 由 `filelock` 以 `mode=0o600` 新建，Windows 上得到受保护的描述符，只有 SYSTEM、Administrators、OWNER RIGHTS 三条访问项。提升令牌下新建对象的默认属主是 `BUILTIN\Administrators`，`OWNER RIGHTS` 不算当前用户可读，随后的 `_file_safe(path.lstat(), 0o600)` 必然失败。GitHub 托管 Windows runner 上实测：管理员账户下 `Slot` 的 `locked()`、`write()`、`read()` 全部报 `TAILNET_STORAGE_UNSAFE`，原因正是锁文件描述符；标准账户下描述符检查通过，失败在模式位比较（即 KP-139）。
 - 影响：只有 Windows 管理员账户（提升令牌），包括 GitHub 托管 runner。全量试跑 https://github.com/Hyprial/mobe/actions/runs/45627738457 分片 1、4 的 54 条 `TAILNET_STORAGE_UNSAFE` 的拦路点即此（归因见 KP-139）。
 - 规避：无。
-- 决定：先修，不用 xfail，修复：`locked()` 在 `lock.acquire()` 成功之后、第一次 `_file_safe` 之前，对锁文件调一次 `harden_private_path(path, mode=0o600)`。此刻本进程持有该锁，加固自家锁文件的访问控制表不改变互斥语义；`src/mobe/daemon/impl/provider_keys/storage/local.py:292-299` 对 `.cas.lock` 已是同样做法。这是修正访问控制表，不放宽检查，`_file_safe` 原样保留。它是这几条里唯一要改产品“建完再加固”行为的一处，所以单列；若 owner 认为应归入 KP-123，可整体挪走，不影响 KP-139。修完后更新本条状态，并如实写未测范围。
+- 决定：先修，不用 xfail，修复：`locked()` 在 `lock.acquire()` 成功之后、第一次 `_file_safe` 之前，对锁文件调一次 `harden_private_path(path, mode=0o600)`。此刻本进程持有该锁，加固自家锁文件的访问控制表不改变互斥语义；`src/mobe/core/edge/adapters/provider/provider_key_management/storage/local.py:292-299` 对 `.cas.lock` 已是同样做法。这是修正访问控制表，不放宽检查，`_file_safe` 原样保留。它是这几条里唯一要改产品“建完再加固”行为的一处，所以单列；若 owner 认为应归入 KP-123，可整体挪走，不影响 KP-139。修完后更新本条状态，并如实写未测范围。
 - 依据：GitHub 托管 Windows runner 上管理员账户与标准账户的私有目录分诊实测（https://github.com/Hyprial/mobe/actions/runs/45651791091、https://github.com/Hyprial/mobe/actions/runs/45658042708）；读代码核对上述行号。
 - 负责人：Windows 可移植性线。
 
 ## KP-141 Pi workspace 信任根只看 `st_mode & 0o077`，不查属主，Windows 上这项判定没有意义
 
-- 现象：`src/mobe/daemon/impl/harnesses/pi/loader.py:394` 以 `root.stat().st_mode & 0o077` 判定 workspace 信任根是否私有：只看组与其他用户位，不看属主；Windows 上 `stat` 的模式位不代表访问控制，这项判定没有意义：该式恒为非零（目录模式位为 `0o777`），workspace 范围的信任根会被拒绝（读码推断，未在 GitHub 托管 Windows runner 上实测）。KP-134 的 2026-11-25 更新已记下这处同类问题。
+- 现象：`src/mobe/core/edge/adapters/harness/pi/loader.py:394` 以 `root.stat().st_mode & 0o077` 判定 workspace 信任根是否私有：只看组与其他用户位，不看属主；Windows 上 `stat` 的模式位不代表访问控制，这项判定没有意义：该式恒为非零（目录模式位为 `0o777`），workspace 范围的信任根会被拒绝（读码推断，未在 GitHub 托管 Windows runner 上实测）。KP-134 的 2026-11-25 更新已记下这处同类问题。
 - 影响：POSIX 上属主不是当前用户的目录也可能被当作私有信任根。Windows 上的具体后果是推断，未在全量试跑里分出这一类：`tests/daemon/harnesses/pi/configuration/launch_trust/test_pi_workspace_trust.py:89` 用 `chmod(0o755)` 构造的拒绝用例与接受私有 workspace 的用例不能按预期区分。
 - 规避：无。
 - 决定：先修，不用 xfail，修复：无条件改为 `private_tree_violation(root, metadata) is not None`（`mobe.kernel` 已导出，`src/mobe/kernel/__init__.py:84`）。POSIX 上它正是“属主为当前 uid 且 `S_IMODE & 0o077 == 0`”，模式位语义与原式逐位相同；Windows 上走同一套安全描述符判定。不用 `private_metadata_violation(..., mode=S_IMODE & 0o700)`：那是相等比较，会多拒带 setgid 或 sticky 位的目录（如 `0o2700`）。POSIX 上唯一的变化是新增属主检查（变严），owner 已于 2026-11-26 批准。Windows 可移植性门禁基线不新增条目。修完后更新本条状态，并如实写未测范围。
@@ -1601,7 +1613,7 @@
 
 ## KP-142 Windows 上读 agent 配置项报 `changed while being read`（待探测）
 
-- 现象：`src/mobe/identity/impl/agents/home/config.py:787-815` 的 `_read_regular_file` 报 `config item … changed while being read`。GitHub 托管 Windows runner 全量试跑 https://github.com/Hyprial/mobe/actions/runs/45627738457（管理员账户）分片 1、4 实测 15 条，全在 `tests/identity/agents/configuration/test_agent_config_loading.py`，全部停在 `:814` 的 `len(body) != after.st_size` 或 `st_mtime_ns` 比较（前一道 `:794-798` 的 inode 比较通过）；标准账户下另见 8 条（`test_pi_provider_credentials`、`test_pi_sdk_required`）。
+- 现象：`src/mobe/core/runtime/agent/home/config.py:787-815` 的 `_read_regular_file` 报 `config item … changed while being read`。GitHub 托管 Windows runner 全量试跑 https://github.com/Hyprial/mobe/actions/runs/45627738457（管理员账户）分片 1、4 实测 15 条，全在 `tests/identity/agents/configuration/test_agent_config_loading.py`，全部停在 `:814` 的 `len(body) != after.st_size` 或 `st_mtime_ns` 比较（前一道 `:794-798` 的 inode 比较通过）；标准账户下另见 8 条（`test_pi_provider_credentials`、`test_pi_sdk_required`）。
 - 原因（推断，未实测）：测试用 `Path.write_text(body, encoding="utf-8")` 写源文件，Windows 文本模式把 `\n` 写成 `\r\n`；产品以 `os.open(..., O_RDONLY)` 读原始字节，标志里没有 `O_BINARY` 时 CRT 文本模式把 `\r\n` 折成 `\n`，`len(body)` 就小于 `after.st_size`。
 - 影响：只有 Windows。若推断成立，含 CRLF 的配置项在 Windows 上一律读不出来。
 - 规避：无（推断成立时，配置文件只用 `\n` 换行可以避开，未实测）。
@@ -1904,7 +1916,7 @@
 - 影响：CI 合并门可能间歇失败，且 Lark adapter 的失败计数与退避状态可能被一次尚未完整观测的 `online` 状态清除。
 - 规避：无；不跳过、不放宽断言。
 - 决定：已修复。`LarkWorkerProcess._run_ready` 现在先消费同一读取批次中已完整缓冲的健康行，再解除 `wait_ready()`；测试假 worker 将 `online` 与 `health(streamHealth="stale")` 合并为一次原子管道写入。`handler.py` 保持不变，健康 worker 上线后立即清除失败与重试状态的既有契约仍由 `test_quarantine_retries_then_online_clears_all_failure_state` 固定。另有独立的产品语义候选：健康状态驻留一段时间后再执行 `_clear_failures`，该候选需要单独评审，不在本修复中实现。
-- 依据：`src/mobe/daemon/impl/adapters/lark/worker/process.py` 的 ready 与健康流读取顺序；`src/mobe/daemon/impl/adapters/lark/runtime/effects.py` 的 ready 后观测；本条新增的确定性回归测试与 exit 75 退避测试。
+- 依据：`src/mobe/core/edge/adapters/platform/lark/worker/process.py` 的 ready 与健康流读取顺序；`src/mobe/core/edge/adapters/platform/lark/runtime/effects.py` 的 ready 后观测；本条新增的确定性回归测试与 exit 75 退避测试。
 - 负责人：Lark adapter 生命周期维护者 / CI 稳定性线。
 
 ## KP-175 服务授权没有在两台真实机器、真实 tailnet 与真实 sidecar 二进制上验证过
@@ -1970,6 +1982,41 @@
 - 依据：`docs/guides/service-grants-recipient.md` 第 7 节；`contract/service-grants/README.md`「Limits」。
 - 负责人：service grant 线。
 
+## KP-182 E2E-015 本机工作流的首个受管节点在接收任务前到期
+
+- 现象：在隔离的 macOS home 运行 `uv run python contract/e2e/run-pac-workflow.py`，首图 `isolated-chain` 的 build 节点在 30 秒时以 `pac:deadline-expired` 失败。worker 回执显示已启动并完成原生 thread/start，未观测到 turn/start。watchdog 随后记录该节点工作消息到期。
+- 影响：本机脚本在第一张图退出，后续 routine 断言和串行入口里的跨节点场景无法执行。真实 provider 和其他平台的影响尚待核实。
+- 规避：分别运行 `contract/e2e/run-pac-cross-node.py` 与本机末绑定进程验收来核对对应场景。本机首图仍须沿原入口验证。
+- 决定与依据：待查。RD01 `57d0ce0f`、RD02 `538271a9`、RD03 `add6d7e3` 三次在同一节点以相同原因到期。RD03 单独运行跨节点脚本通过，本机直接验收也观察到自有进程退出、借用进程存活。复验记录见 PR #161。
+- 跟踪：由 #161 作者保留复现和日志，PAC 与本机消息接收路径的根因待定位。
+
+## KP-183 `test_a_pid_that_cannot_be_signalled_is_reported_left_and_the_others_are_still_stopped` 本机全量偶发一次：`assert len(others) >= 2` 实得 1
+
+- 现象：`tests/tooling/release/shell/daemon/test_smoke_cleanup.py` 的这个用例在 hc-intg 收口的全量里失败一次（分支 `intg/hc-terminal-backend` 的 `9e2423ae6a`，`-n 4`）：`AssertionError: the fake app and the second daemon were not seen`，`assert 1 >= 2`，其中 `1 = len([3172548])`。同一轮里同文件的其余用例通过。
+- 影响：只是全量偶发一条红；没有证据表明产品的 smoke 或清理行为有问题（该用例跑的是真实的 `smoke_bundle.py` 与假 app，失败在测试自己的计数断言上）。
+- 规避：重跑该用例或该文件。
+- 决定：观察，不改断言，不加等待。原因未知。
+- 依据：该文件及其目录与 dev 逐字节相同（`git diff --quiet 4996472318 <分支> -- tests/tooling/release/shell/daemon/`）。之后的运行都没有再出现：同一分支 `a7c536bb9a` 的本机全量一次；公开 CI 在 `a7c536bb9a` 上的全量（4 片）一次；空闲时整文件 8 次（每次 10 passed，约 124 秒）；64 个占满 CPU 的进程下该用例 20 次（每次约 45 秒）。「CPU 负载下第二个子进程来不及被看到」这个猜想因此不成立，没有采用。代码里读到的事实：`smoke_bundle.py` 在 `stop_daemon` 等到第一个 daemon 退出之后才第一次调用 `carriers()`，而测试替身每次调用都先记录再抛错，所以计数只来自这一次枚举；它需要在那一次枚举里看到两个进程。哪两个进程、那次少的是哪一个，没有确定。
+- 负责人：CI / 发布维护者。发现于 hc-intg 收口（#112）。下次出现时先保存那次运行的 `evidence["steps"]` 与 ledger 的 `describe()` 输出，再判断。
+
+## KP-184 `test_enforcement_faults.py` 的 unexpose 上界用例偶发失败：`assert daemon.fault_file.exists() is False`
+
+- 现象：`tests/daemon/service_grants/enforcement/wiring/test_enforcement_faults.py::test_an_unexpose_during_a_maintenance_derivation_stuck_in_one_step_ends_within_a_bound[a-derivation-stuck-on-the-push-of-that-port]` 偶发失败。前面的断言都通过（`taken < bound`、wire 上该端口的最后一条命令是 `unexpose`、它之后没有别的命令、grant 的撤销与保留），只有最后一条失败：`AssertionError: assert True is False`，即测试武装的一次性故障文件 `daemon/fault.json` 在用例结束时还在。失败的那次运行明显更短：用例单独计时 1.5 秒对通过时的 10.9 秒，连同同文件的其余用例 41.7 秒对 51 秒，差的正好是一个 sidecar 响应超时。公开 CI 上失败 1 次。
+- 影响：全量偶发一条红，会把无关 PR 的 CI 打红。失败的是测试自己的收尾断言，被测的 unexpose 上界与端口状态在该次运行里都符合预期；读到的失败现场里产品行为也是对的（见依据）。
+- 规避：修复前可重跑该用例、该文件或失败的分片。
+- 决定：已在 #152（`70d5b5d1fa`）修复。两个参数化用例都等这次武装的一次性故障被 sidecar 消费，再开始计时和执行 `unexpose`。修复前，候选修法在一个受控实验里验证过：17 个用例原样重复 40 次，这一条失败 9 次；只把这一条用例的等待换成「故障文件已被 sidecar 消费」、其余不变，再重复 40 次，失败 0 次（每次运行的日志都记有替换生效的标记）。这个替换只用测试进程内的插件完成，没有改仓库里的文件。
+- 依据：相关目录与 dev 逐字节相同（`tests/daemon/service_grants/enforcement/`、`tests/fixtures/network/fake_forwarding_sidecar.py`、`src/mobe/core/domain/cells/service_grants/`、`src/mobe/core/edge/services/forwarding/`，`git diff --quiet origin/dev <分支> -- <路径>`）。与同文件其余 15 个用例和 `test_two_node_conversation_reads.py` 的 1 个一起运行（共 17 个，单进程）：dev 的 `2b9cbf4725` 上 25 次里失败 4 次，`intg/hc-terminal-backend` 的 `99cfec0310` 上 25 次里失败 3 次，同一分支另 40 次里失败 9 次，每次都是这一条用例、这一条断言。单独运行这一条用例 43 次，失败 1 次。失败现场是这样读到的（在仓库之外用一份加了记录的夹具副本，仓库未改）：测试为 PORT 上的 `expose` 武装一次 `drop` 故障，然后调用 `wait_for_wire("expose")`，意思是等派生卡在对 PORT 的下发上；但启动时的重放和前面的 `network.expose` 已经把 `expose`（和 `membership-status`）写进 wire 记录了，所以这一步立刻返回，什么也没有等。接着测试的 `unexpose` 和派生的下发赛跑：派生先认领 PORT，下发才会发出、被故障丢弃、等满响应超时，用例通过；`unexpose` 先进入 `begin_removal`，派生的 `claim_port(PORT)` 返回 `False`，按设计不再下发一个正在撤销的端口，于是那条被丢弃的下发根本没有发出，没有谁去消费故障文件，PORT 在这次运行里没有被下发过，所以它在这个用例里收到的第一条命令就是 `unexpose`；那次现场里 `unexpose` 用了 5 毫秒就完成，端口与 grant 的状态符合预期，报出的失败只有最后这一条断言。两种顺序下产品行为都符合 enforcer 文件头写明的规则（派生不重开列表之后已开始撤销的端口）。同一参数化的另一个用例（`…on-the-roster-read`）的 `wait_for_wire("membership-status")` 出于同样的原因也等不到任何东西，那一条没有见到失败。同两轮 CI 里另有两个用例各失败过一次，原因都没有查，所在目录同样与 dev 逐字节相同：`tests/daemon/conversations/two_node/test_two_node_conversation_reads.py::test_second_node_reads_first_nodes_conversation_only_after_an_explicit_join`（把时钟拨过 sweep 间隔后 `assert cell in _listed(reader)` 得到空集合；它包含在上面那 17 个用例里，本机 170 次里没有复现），`tests/daemon/harnesses/actors/authority/lifecycle/test_lifecycle.py::test_failed_process_stop_is_retained_for_later_full_drain`（第二次 `stop(timeout=1.0)` 之后 `drain_complete` 仍为 `False`；没有在本机重复过）。同一次提交的 CI 重跑第 2 次、第 3 次之后全绿。
+- 负责人：CI / 发布维护者，与服务授权（service grants）强制执行线的维护者。发现于 hc-intg 收口（#112）。
+
+## KP-185 `contract/run-all.sh --isolated-only` 在 dev 上固定红：三条消息命令答 `NODE_ID_NOT_CONFIGURED`，不是 `DAEMON_UNAVAILABLE`
+
+- 现象：`./contract/run-all.sh --isolated-only` 报 `RESULT FAIL 11/14`。失败的是 `isolated message send fails before delivery`、`isolated message ack fails before acknowledgement`、`isolated targets fails before discovery`：runner 期望没有 daemon 的隔离 home 上这三条命令答 `DAEMON_UNAVAILABLE`。2026-12-03 在 dev `4996472318` 上实测，`mobe message send … --json` 与 `mobe message targets --json` 答的是 `NODE_ID_NOT_CONFIGURED`（`node id file is missing: <home>/node-id`），同时在 stderr 打印 `{"event": "daemon-ensure"}`。
+- 影响：跨实现契约入口在本机恒红，不能当作合入门使用；后 10 项之后的校验（wire golden、e2e 场景清单、daemon-lifecycle、http-request、mcp-tools、python-worker）因 `run-all.sh` 的 `set -eu` 根本不执行。`.github/workflows` 里没有 job 运行 `run-all.sh`，所以 dev 上没有任何门拦住它。跳过首段单独运行时还有第二处：`contract/daemon-lifecycle/run.py` 以 `TypeError: DaemonEventBridge.__init__() missing 1 required keyword-only argument: 'cell_delivery'` 退出（dev `4996472318` 同样如此；runner 文件两棵树是同一个 blob，`runtime/bridge.py` 的签名也相同）。其余五项单独运行通过：wire golden（25 个 envelope fixture、34 个 expectation、31 个 coverage tag）、e2e 场景清单（26）、http-request corpus、mcp-tools（29/29）、python-worker（frames=4 negative=14）。
+- 规避：把这几条当作已知红；需要那几项校验时分别运行 `contract/wire/golden/validate.py`、`contract/e2e/validate.py`、`contract/http-request/validate.py`、`contract/mcp-tools/run.py`、`contract/workers/python-worker/validate.py`；`daemon-lifecycle/run.py` 在补上 `cell_delivery` 之前不可用。
+- 决定：待修，不在 #112 内修。#112（hc terminal backend）不涉及消息命令、node id 与 `DaemonEventBridge` 的构造参数；改它等于改变已发布的报错先后（node id 缺失先于 daemon 不可达），需要消息/身份线决定以哪边为准：让 runner 的隔离 home 先有 node id，或让 CLI 先答 `DAEMON_UNAVAILABLE`。`daemon-lifecycle/run.py` 需要随 `cell_delivery` 参数补齐。
+- 依据：`contract/cli-blackbox/run.py` 的 `unavailable_command`（断言 `code == "DAEMON_UNAVAILABLE"`、错误串含 `daemon.sock`）；`docs/guides/migration-im-push-by-agent-binding.md`「node id file」一节；`src/mobe/core/app/runtime/bridge.py` 的 `DaemonEventBridge.__init__`。dev 与 #112 合并树（`cdafa098d3`）逐行相同：黑盒各 11/14，daemon-lifecycle 各以同一 `TypeError` 退出。
+- 负责人：消息/身份线（node id 前置条件的所有者）。发现于 hc-intg 收口（#112）。
+
 ## KP-190 tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名
 
 - 现象：`contract/tailnet-credentials/golden/local-enroll-v1.json` 的四个十六进制字段（`requestHex`、`responseHex`、`businessRejection.requestHex`、`businessRejection.responseHex`）解码后，版本串与签名后的凭据里仍是改名前的产品名，共 6 处：传输版本串在每个字段各 1 处，`responseHex` 里另有凭据版本串与关联版本串各 1 处。同一个文件的明文部分（`association.version`）已是新名。
@@ -1992,7 +2039,101 @@
 
 - 现象：`tests/daemon/application/composition/service/test_service_supervision.py` 的 `_systemd_manager` 给 `ServiceManager` 传的 `service_home` 是写死的 `/home/<旧产品名>`，不是 `tmp_path`。`test_exit_four_without_any_fragment_output_reports_not_loaded` 断言 `status.installed is False`，而 `installed` 的定义是单元文件是否存在于磁盘（`manager.status()` 里 `self.unit_path.is_file()`）。在一台用户名就是这个旧产品名、并且装过旧名 systemd 用户单元的机器上，这个文件真实存在，断言失败。改名把夹具里的字面值换成了新名字，那个目录在现有机器上不存在，测试转绿。
 - 影响：这个测试的结果取决于运行它的机器。旧名下已实测：在一台用户名是旧产品名、旧单元装在 `~/.config/systemd/user/` 下的机器上，dev 基线全量运行里它失败。新名下是推断、未实测（NOT_RUN）：代码路径没有变，在一台用户名是新名字、同样装了新单元的机器上会以同样的方式失败。改名只是把夹具里的字面值换成了新名字，隐患原样保留：`_systemd_manager` 仍然指向一个写死的真实路径，而不是临时目录。受影响的只有经由 `_systemd_manager` 的这一个测试；同文件其它断言 `installed is False` 的测试都以 `tmp_path` 作 `service_home`，不受影响。它只做存在性探测（`is_file()`），不写；`status()` 对外的两条命令都经打桩的 runner，不会真的调用 `systemctl` 或 `loginctl`。
-- 规避：在这类机器上跑这个文件时，把这一次失败当作已知误报；判定时以 `loaded` 与 `status()` 的其余字段为准。
-- 决定：暂不修，不在改名 PR 里修。修法是让 `_systemd_manager` 像 `test_a_derived_home_addresses_its_own_unit_everywhere` 那样接受 `tmp_path`，但它改变的是 dev 上既有测试的夹具，按线归属应由服务管理（service）线或负责人安排，不并入改名。发现于改名前后的全量对比：这一条在 dev 基线上失败、在改名分支上通过，是三个「失败消失」之一，记录在此以免被误读成改名修好了产品缺陷——产品代码没有变，`unit_path()` 一直按传入的 `service_home` 解析，这是对的。
-- 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/daemon/impl/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录。
-- 负责人：rename 线登记；修复归服务管理线，由负责人指派。
+- 规避：修复前可用 `loaded` 与 `status()` 的其余字段判断结果。
+- 决定：#152 记录现象。#112 的 `de940008c5` 已让 `_systemd_manager` 使用 `tmp_path`，并分别覆盖单元文件缺失和存在但未加载。两个参数下 `loaded` 都为 `False`，`installed` 反映测试临时目录中的文件状态。
+- 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/core/app/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录；#112 的 `test_exit_four_without_any_fragment_output_reports_not_loaded`。
+- 负责人：rename 线登记，hc-intg 收口时确认修复随 #112 合入。
+
+## KP-195 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度
+
+- 现象：旧名门按文件和拼写为已有的 GitHub 组织路径计数。#271 的 README 安装命令原本会把大写开头的拼写从 5 处增到 6 处，触发超额与 `STALE` 诊断。
+- 影响：新增或移除合法的 GitHub 仓库引用也可能触发旧名门。
+- 规避：本轮仅在 `npx skills add` 的仓库参数位置免计本仓库的精确路径。已有历史引用继续按 ledger 计数。
+- 决定：全仓规则延期。后续按[术语表中的 GitHub 组织名](../../GLOSSARY.md)全仓免计 `<GitHub organization>/<repo>` 组织路径，同步缩减 ledger 对应条目，正式重算并更新历史布局证明的固定摘要，记录摘要变更对应的规则与理由。
+- 依据：负责人 2026-12-05 裁定沿用现有 GitHub 组织名。#271 README 命令的回归测试覆盖合法参数和普通旧名增长。
+- 负责人：rename 线。
+
+## KP-202 转发的 `workflow.complete` 拒绝结果缺少结构化诊断
+
+- 现象：扩展子节点的显式模型组合无效时，图 origin 以 `PAC_EXPANSION_INVALID` 拒绝。远端 `workflow.expansion.plan` 返回 `data` 中的 `field` 和 `reason`。转发 `workflow.complete` 时，executor outbox 的拒绝结果只保存 `code` 和 `message`，App IPC handler 返回的错误没有 `data`。
+- 影响：转发完成的调用方无法按 `field` 和 `reason` 程序化处理拒绝。错误码和消息仍可用。拒绝不会发布子图、扩展记录或成功回执，现有 grant 可用于修正后重试。
+- 规避：需要结构化诊断时先调用远端 `workflow.expansion.plan`；提交时使用与 harness 兼容的模型组合。
+- 决定：D8 的准入归位沿用现有转发结果格式。结构化字段的传递另行处理。
+- 依据：在 #246 基线 `7e303340c864` 仅叠加回归测试，用 reference ABI 和内存签名传输覆盖两种 graph authority 路径。提交 `launch: {harness: codex, provider: other, model: gpt-5.6-luna}`，远端预览保留 `field=nodes[0].launch`、`reason=syntax`，转发完成丢失两字段。将 provider 改为 `openai` 后重试成功。用例为 `tests/integration/pac/expansion/test_remote.py::test_two_daemon_remote_expansion_is_preflighted_on_origin`。
+- 负责人：Core PAC 和消息分发维护者。
+
+## KP-210 第二节点显式加入后，双节点会话读取测试偶发返回空列表
+
+- 用例 `tests/daemon/conversations/two_node/test_two_node_conversation_reads.py::test_second_node_reads_first_nodes_conversation_only_after_an_explicit_join`。
+- 现象与影响：第二节点显式加入后，`content_arrived` 已返回，冻结时钟下的列表检查通过。推进 `SWEEP_S` 后，第 129 行期望 `conversations.list` 包含第一节点创建的会话，实际取到的 ID 集合为 `set()`，导致 CI 分片失败。第 130 行读取历史的断言尚未执行，历史内容及实际用户影响均为 UNKNOWN。
+- 依据：2026-12-03 的 #112（run `47187028029`，job `144541732531`）与 2026-12-04 的 #244 第二轮（gate `47360794586`，分片 1）均在同一行观察到空集合。同期 dev `5814dfbb07` 的 gate `47356062148` 中此用例通过。
+- 本地对照：在 #244 第二轮合成树 `fcc5980be3` 和同期 dev 上分别以四个 xdist worker 单跑原用例，各 10/10 通过。单用例运行未覆盖 CI 整个分片的调度与负载。
+- 规避与决定：尚无可靠复现或规避方法。按 #244 之前已出现的间歇性失败登记，根因 UNKNOWN，暂不修，保留原断言。下次自然复现时保留该轮分片日志、扫描到的 segment 路径及列表筛选前后的会话 ID，供定位。
+- 负责人：org-cell 线。
+
+## KP-211 只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录
+
+- 现象：在 POSIX 上，`tests/conftest.py` 注册 `ServiceUnitTripwire(real_account_home())`。`real_account_home()` 用 `pwd.getpwuid(os.getuid()).pw_dir` 而非 `HOME` 取账号目录。即使 `HOME`、`XDG_*` 和测试数据都指向临时目录，只要 passwd 指向宿主 home 且该目录可见，pytest 在会话开始、结束时仍会访问其中的 `.config/systemd/user` 和 `Library/LaunchAgents`。`--collect-only` 同样会触发会话钩子。
+- 影响：保护检查枚举服务目录中的文件名，并对匹配的服务单元读取修改时间。这些是宿主用户级配置的元数据；没有证据表明此次检查读取过文件内容或改写过配置。向临时 `HOME` 写入测试结果不能证明这些元数据已隔离。
+- 规避：在 Linux 上用非特权 bwrap 提供假 passwd 和假 home，不挂载真实 home。启动 pytest 前，在该环境内验证当前 UID 解析到假 home，保护检查只能看到假 home 中的测试单元。保留保护检查，不以关闭钩子规避问题。
+- 依据：`tests/support/runtime/environment.py` 中的 `real_account_home()`、`service_unit_snapshot()`、`ServiceUnitTripwire.pytest_sessionstart()` 和 `pytest_sessionfinish()`；#244 第三轮后的本地隔离核查。
+- 决定：本批只登记；测试隔离修复由 core-restructure 线另行处理。此条不用于豁免测试失败。
+- 负责人：core-restructure 线。
+
+## KP-220 pytest shard 1 在 99% 时超时，缺少四个用例的完成记录
+
+- 现象：2026-12-05，#257 在 `2cf148c86d` 上重跑第 1 片，pytest 在 99% 时超过 3180 秒预算，退出码 124。中断 JUnit 记录了 8280 个完成 teardown 的用例（含 25 个跳过）及一个 `ci.gate::shard_interrupted` 错误。对照同 SHA 首次运行的 8284 个用例，缺少以下四个完成记录：
+  - `tests/daemon/orgfs/presence/test_orgfs_holder_catchup.py::test_four_member_sequential_join_converges_by_announce_catch_up_without_f2`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_flag_events_alone_restate_the_expected_flow`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_live_notifications_table_equals_the_fold`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_restatement_uses_only_the_event_stream`
+- 影响：该片只能发布部分 JUnit，gate 报失败。日志无法定位挂在哪个用例、哪个 worker 或哪个执行阶段。
+- 规避：保留两次尝试各自的 JUnit，按用例 ID 对照完成记录。上述四例在首次尝试及 `dev@b4e8290d1a` 均通过，在原 SHA 的隔离环境中与 transfer landing 一起复验为 5/5 通过。尚无稳定复现或已验证的预防措施。
+- 决定：待调查。复发时比对超时预算、退出码、缺失 ID 及 worker 日志。#257 由负责人按两次尝试的合并证据单次放行；首次失败的 landing 在第二次尝试通过。
+- 依据：第 1 片首次 JUnit 产物 `15910392877`，重跑产物 `15918703245`。GitHub Actions run `47466784597`，第 2 次尝试的作业 `145556984594`。
+- 负责人：core-restructure。
+
+## KP-230 OrgFS 加入失败后查询偶发返回 `no-holder-online`
+
+- 测试 ID：`tests/daemon/orgfs/runtime_state/join_crash/test_join_tail.py::test_a_failed_join_leaves_no_sync_registered`。
+- 现象与影响：#285 run `47525459272`，pytest (1)，job `145690913618`。加入失败后，用例期望 `not-a-member`，实际得到 `no-holder-online`，导致该分片失败。
+- 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。
+- 规避：在同一提交重跑失败的 pytest (1) 作业一次，保留两次失败节点清单。
+- 决定：登记为 CI 偶发失败，根因待查。
+- 负责人：core-restructure。
+
+## KP-231 Org Cell 回收测试偶发仍能在快照中看到 actor
+
+- 测试 ID：`tests/daemon/org/cell_actor/test_actor_retirement.py::test_prune_leaves_request_between_lookup_and_admission`。
+- 现象与影响：#285 run `47525459272`，pytest (3)，job `145690913701`。请求已返回，随后检查回收结果时，`registry.snapshots()` 仍含 `group-acme`，导致该分片失败。
+- 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。较早的 #285 run `47519041417` 首轮也出现该节点，同一提交重跑通过。
+- 规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
+- 决定：登记为 CI 偶发失败，根因待查。
+- 负责人：core-restructure。
+
+## KP-232 OrgFS 重启后邀请成员的集成测试偶发报 `no-holder-online`
+
+- 测试 ID：`tests/daemon/orgfs/mesh/test_orgfs_p1_integration.py::test_restart_file_first_then_invite_preserves_member_writes_everywhere`。
+- 现象与影响：#285 run `47525459272`，pytest (3)，job `145690913701`。用例在重启后邀请成员并验证各处写入时抛出 `OrgFsError: no-holder-online: no holder of the space is online`，导致该分片失败。
+- 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。
+- 规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
+- 决定：登记为 CI 偶发失败，根因待查。
+- 负责人：core-restructure。
+
+## KP-240 无限重试预算测试在固定时间窗内可能只观察到两次重启
+
+- 现象：#162 的 CI run `47381690974` attempt 1 pytest (2) 中，`test_budget_zero_keeps_the_infinite_retry_opt_in` 在时间窗内只观察到 2 次重启，而断言要求至少 4 次，出现 `assert 2 >= 4`。
+- 影响：`budget = 0` 的无限重试 opt-in 测试可能在 CI 上偶发误红。该次结果不是产品行为回归的证据；同一代码与测试在授权重试中通过。
+- 规避：出现时保留确切 run、attempt、shard 和失败断言，在同一 SHA 上做独立本地复现，并由负责人裁定是否为时序波动；不要为了取得绿色结果盲目重跑，也不要仅因偶发而放宽重启次数或时间窗断言。
+- 决定：t1rd 接受 #162 这一次为时序波动，并仅授权重跑 pytest (2)。保留本条目供后续进程监管与 CI 维护者评估是否需要独立增强测试的时间测量方式。
+- 依据：失败 run `47381690974` attempt 1 pytest (2) 的 `assert 2 >= 4`；该 PR 未修改测试或 `core/app/processes` 实现；精确 SHA `1ee46c19ee2440af11512a0883e1830c63be810c` 上 12/12 独立本地 pytest 进程通过；授权 attempt-2 job `145225169769` 通过。
+- 负责人：进程监管与 CI 维护者。
+
+## KP-241 CLI isolated-mobe-home teardown 偶发 ENOTEMPTY
+
+- 现象：`tests.shell.cli.surface.test_cli_group_help::test_every_group_prints_help_and_exits_two` 的用例主体通过后，`tests/conftest.py:isolated_mobe_home` 在退出 `TemporaryDirectory` 时偶发 `OSError: [Errno 39] Directory not empty`。无关的 #233 曾出现一次同一失败；#221 的 CI run `47399773281` attempt 1 pytest (2)、job `145274753133` 也出现一次，临时目录为 `/tmp/mobe-unit-pll54shr/state`。
+- 影响：该问题把已经通过断言的用例标为 teardown ERROR，使 gate 变红；现有证据不指向 CLI 产品行为回归。
+- 规避：保留确切 run、attempt、job、JUnit 与临时目录诊断，区分用例主体失败和 fixture teardown 失败，不要为了转绿盲目重跑或放宽清理断言。
+- 决定：由 core-restructure 线调查并修复 isolated-mobe-home 的并发清理问题。#221 的该次候选因 dev 前进而未使用获准的单 shard 重试；刷新后的完整 gate 已通过，但这不证明根因已消除。
+- 依据：#221 run `47399773281` shard 2 的 JUnit teardown ERROR；该用例主体通过，且精确旧候选在 13 次独立本地调用中通过；t1rd 报告 #233 的一次相同失败。
+- 负责人：core-restructure 线。

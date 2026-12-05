@@ -42,7 +42,7 @@ def test_valid_integer_wrong_enrollment_generation_has_a_durable_business_receip
 
 def test_revocation_after_sending_latch_keeps_unknown_in_public_error(tmp_path, monkeypatch):
     from dataclasses import replace
-    from mobe.identity.impl.device.tailnet.authority import service
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import service
     context = LocalContext(tmp_path / "home")
     context.provision()
     operation = prepare(context)
@@ -76,7 +76,7 @@ def test_bad_csr_business_refusal_cannot_later_become_success(tmp_path):
 
 @pytest.mark.parametrize("point", ["BEFORE_COMMIT", "BEFORE_PUBLISH"])
 def test_first_enrollment_transaction_interruption_can_replay_the_original_request(tmp_path, monkeypatch, point):
-    from mobe.identity.impl.device.tailnet.authority import store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import store
     context = LocalContext(tmp_path / "home")
     context.provision()
     operation = prepare(context)
@@ -95,7 +95,7 @@ def test_first_enrollment_transaction_interruption_can_replay_the_original_reque
 
 
 def test_same_operation_with_a_different_route_is_a_conflict(tmp_path):
-    from mobe.identity.impl.device.tailnet.authority.service import local
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority.service import local
     context = LocalContext(tmp_path / "home")
     raw = body(context)
     original = call(context, raw)
@@ -112,8 +112,8 @@ def test_same_operation_with_a_different_route_is_a_conflict(tmp_path):
 @pytest.mark.parametrize("point", ["SENDING", "BEFORE_COMMIT", "BEFORE_PUBLISH", "AFTER_COMMIT", "BEFORE_RECEIVED", "RECEIVED"])
 @pytest.mark.parametrize("exception", [KeyboardInterrupt, SystemExit])
 def test_local_mutation_interrupt_recovers_exact_receipt_and_atomic_image(tmp_path, monkeypatch, point, exception):
-    from mobe.identity.impl.device.tailnet.authority import store
-    from mobe.identity.impl.device.tailnet.runtime import workflow
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import workflow
     context = LocalContext(tmp_path / "home")
     assert call(context, body(context, csr="seed refusal"))[0] == 400
     operation = prepare(context)
@@ -152,7 +152,7 @@ def test_local_mutation_interrupt_recovers_exact_receipt_and_atomic_image(tmp_pa
 
 @pytest.mark.parametrize("point", ["BEFORE_COMMIT", "BEFORE_PUBLISH", "AFTER_COMMIT"])
 def test_business_refusal_is_committed_with_no_current_change_and_replays_exactly(tmp_path, monkeypatch, point):
-    from mobe.identity.impl.device.tailnet.authority import store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import store
     context = LocalContext(tmp_path / "home")
     assert call(context, body(context, csr="seed refusal"))[0] == 400
     rejected = body(context, csr="not a CSR")
@@ -206,7 +206,7 @@ def test_publish_fsync_failure_retains_unknown_then_finds_the_same_committed_rec
 
 
 def test_retired_binding_is_preserved_without_automatic_reregistration(tmp_path):
-    from mobe.identity.impl.device.tailnet.authority.store import Store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority.store import Store
     context = LocalContext(tmp_path / "home")
     first_status, first_raw = call(context, body(context))
     assert first_status == 200
@@ -225,7 +225,7 @@ def test_retired_binding_is_preserved_without_automatic_reregistration(tmp_path)
 
 
 def test_new_process_recovers_exact_local_receipt_after_committed_response_was_lost(tmp_path, monkeypatch):
-    from mobe.identity.impl.device.tailnet.authority import store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import store
     context = LocalContext(tmp_path / "home")
     context.provision()
     operation = prepare(context)
@@ -263,7 +263,7 @@ def test_non_object_response_json_stays_inside_typed_runtime_boundary(tmp_path, 
     import base64
     from hashlib import sha256
     import sqlite3
-    from mobe.identity.impl.device.tailnet.authority import store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import store
     context = LocalContext(tmp_path / "home")
     context.provision()
     operation = prepare(context)
@@ -301,7 +301,7 @@ def test_non_object_response_json_stays_inside_typed_runtime_boundary(tmp_path, 
 
 
 def test_codec_never_settles_503_as_definitive_rejection_even_with_receipt():
-    from mobe.identity.impl.device.tailnet.runtime.schema import receipt
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime.schema import receipt
     value = {"operationId": str(uuid4()), "route": "/v1/tailnet-credentials/enroll", "requestSha256": "a" * 64}
     raw = json.dumps({"version": "mobe.tailnet.transport.v1", "ok": False,
                       "operationId": value["operationId"],

@@ -21,6 +21,13 @@ Decision record (owner Allen, 2026-12-03, scripts/rename/README.md, deliverable 
   request cannot add a name by editing the file in the same commit. An entry
   that no longer matches anything is stale and fails too: it would hide the
   next occurrence of that name in that file.
+- The base of the first post-layout repair already holds moved files with the
+  old ledger, so its diff has no rename records. For that transition alone, a
+  finite reviewed rename proof is keyed by the SHA-256 of both the base ledger
+  and the base's own core layout map. The candidate's map is never consulted.
+  Each proof entry must also be the map's longest-prefix destination; spelling,
+  count and categories cross unchanged. Every other path or count is still new
+  growth, and the proof needs no history beyond the base commit.
 - A base that holds no allowlist is the first seed, and the run passes and
   says so (``base_allowlist=absent(first seed)``). The file has to be added
   once. A base that cannot be read fails: the first version read a ref that
@@ -45,6 +52,11 @@ Decision record (owner Allen, 2026-12-03, scripts/rename/README.md, deliverable 
 - Allowances are given by specific path and spelling, never by shape. The
   earlier guard made that structural with ``_literals``; here it is the data
   model: a key is an exact string.
+- The exact device client ID is infrastructure: issuer 上固定的 public client ID
+  （BetterAuth issuer 仓库 AGENTS.md）. Case changes, prefixes and suffixes still fail.
+- The 2026-12-05 owner ruling keeps the GitHub organization name. Exempt the
+  exact public repository slug as the repository argument to ``npx skills add``.
+  Existing occurrences in other contexts keep their recorded counts.
 - Binary is whatever holds a NUL byte and is skipped, counted, and never
   matched; any other file must decode as UTF-8, or the gate fails. A file it
   cannot read is not a file it has checked.
@@ -57,6 +69,7 @@ Decision record (owner Allen, 2026-12-03, scripts/rename/README.md, deliverable 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -67,6 +80,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWLIST_RELATIVE_PATH = "scripts/verify/mobe_rename_allowlist.json"
+CORE_LAYOUT_RELATIVE_PATH = "scripts/rename/core_layout.json"
 SCHEMA = 1
 CHANGELOG = "CHANGELOG.md"
 _LIVE_SECTION = "## [Unreleased]"
@@ -84,6 +98,14 @@ OLD_PRODUCT = _STEM
 OLD_EARLIER = _EARLIER + "-bridge"
 OLD_NAME = re.compile(
     "(?i)" + re.escape(_STEM) + "|" + re.escape(_EARLIER) + r"[-_ ]bridge"
+)
+_ORGANIZATION_SHARED_SECRET = re.compile(
+    rf"(?<!\w){re.escape(_STEM.upper())}_DEEPSEEK_API_KEY(?!\w)"
+)
+_ISSUER_DEVICE_CLIENT = re.compile(rf"(?<![\w.-]){re.escape(_STEM)}-cli(?![\w.-])")
+_SKILLS_ADD_REPOSITORY = re.compile(
+    rf"(?m)^[ \t]*npx[ \t]+skills[ \t]+add[ \t]+(?P<quote>['\"]?)"
+    rf"(?P<repo>{re.escape(_STEM.capitalize())}/mobe)(?P=quote)(?=[ \t]|\r?$)"
 )
 OLD_SPELLINGS: tuple[str, ...] = (
     OLD_PRODUCT,
@@ -103,6 +125,28 @@ LOCK_FILES = frozenset(
 )
 _LOCK_DIRECTORIES = ("docs/notes/", "docs/evidence/", "gui/evidence/", "scripts/archived/")
 RELEASED_FILES = frozenset({CHANGELOG})
+REVIEWED_LAYOUT_ALLOWLIST_SHA256 = "3153382bc96db45a05d72533b9ce82689402bbdc87afd664c449211678ca69ec"
+REVIEWED_LAYOUT_MAP_SHA256 = "9bf8f76c0ce9ae19be588fa91c33db53bb5e139aa452893028a0a00c236c667d"
+REVIEWED_LAYOUT_RENAMES = {
+    "src/mobe/daemon/impl/autoupdate/__init__.py": "src/mobe/core/app/autoupdate/__init__.py",
+    "src/mobe/daemon/impl/configuration/launchd_jobs.py": "src/mobe/core/app/configuration/launchd_jobs.py",
+    "src/mobe/daemon/impl/configuration/network_profile.py": "src/mobe/core/app/configuration/network_profile.py",
+    "src/mobe/daemon/impl/harnesses/model_provider.py": "src/mobe/core/runtime/harness/model_provider.py",
+    "src/mobe/daemon/impl/model_probe/request.py": "src/mobe/core/runtime/agent/model_probe/request.py",
+    "src/mobe/daemon/impl/operations/service/__init__.py": "src/mobe/core/app/operations/service/__init__.py",
+    "src/mobe/daemon/impl/operations/service/identity.py": "src/mobe/core/app/operations/service/identity.py",
+    "src/mobe/daemon/impl/operations/service/types.py": "src/mobe/core/app/operations/service/types.py",
+    "src/mobe/daemon/impl/request_catalog/org/examples.py": "src/mobe/core/edge/api/request_catalog/org/examples.py",
+    "src/mobe/identity/impl/agents/home/readiness_checks/path_identity.py": "src/mobe/core/runtime/agent/home/readiness_checks/path_identity.py",
+    "src/mobe/identity/impl/agents/runtime/tool_profile/identity.py": "src/mobe/core/domain/cells/kinds/agent/runtime/tool_profile/identity.py",
+    "src/mobe/identity/impl/agents/runtime/tool_profile/profiles.py": "src/mobe/core/domain/cells/kinds/agent/runtime/tool_profile/profiles.py",
+    "src/mobe/identity/impl/device/binding/profile.py": "src/mobe/core/domain/cells/kinds/user/device/binding/profile.py",
+    "src/mobe/identity/impl/device/tailnet/authority/profile.py": "src/mobe/core/domain/cells/kinds/user/device/tailnet/authority/profile.py",
+    "src/mobe/identity/impl/org_directory/invite.py": "src/mobe/core/domain/cells/kinds/org/org_directory/invite.py",
+    "src/mobe/shell/impl/gui/install/resources.py": "src/mobe/gui/install/resources.py",
+    "src/mobe/shell/impl/invites/casdoor.py": "src/mobe/core/app/invites/casdoor.py",
+    "src/mobe/shell/impl/invites/shortlink.py": "src/mobe/core/app/invites/shortlink.py",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,11 +274,68 @@ def _read_bytes(relative: str, tree: str | None) -> bytes | None:
     return completed.stdout if completed.returncode == 0 else None
 
 
+def _layout_destinations(mapping: dict[str, str]) -> dict[str, str]:
+    """Path prefixes from a base module map, longest prefix first."""
+
+    destinations = {
+        f"src/{old.replace('.', '/')}": f"src/{new.replace('.', '/')}"
+        for old, new in mapping.items()
+    }
+    destinations["src/mobe/cli.py"] = "src/mobe/cli/__main__.py"
+    return dict(sorted(destinations.items(), key=lambda item: len(item[0]), reverse=True))
+
+
+def _layout_destination(relative: str, destinations: dict[str, str]) -> str:
+    for old, new in destinations.items():
+        if relative == old or relative.startswith(old + "/") or relative.startswith(old + ".py"):
+            return new + relative[len(old) :]
+    return relative
+
+
+def _reviewed_layout_mapping(base_ref: str, raw_allowlist: bytes) -> dict[str, str] | None:
+    """The anchored map at the base, never the candidate's editable copy."""
+
+    digest = hashlib.sha256(raw_allowlist).hexdigest()
+    if digest != REVIEWED_LAYOUT_ALLOWLIST_SHA256:
+        return None
+    completed = _git("show", f"{base_ref}:{CORE_LAYOUT_RELATIVE_PATH}", check=False)
+    if completed.returncode != 0:
+        raise ValueError(f"{CORE_LAYOUT_RELATIVE_PATH} cannot be read at {base_ref}")
+    if hashlib.sha256(completed.stdout).hexdigest() != REVIEWED_LAYOUT_MAP_SHA256:
+        raise ValueError(f"{CORE_LAYOUT_RELATIVE_PATH} does not match the reviewed base map")
+    try:
+        mapping = json.loads(completed.stdout.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError(f"{CORE_LAYOUT_RELATIVE_PATH} is not valid JSON: {error}") from error
+    if not isinstance(mapping, dict) or not all(
+        isinstance(old, str) and isinstance(new, str) for old, new in mapping.items()
+    ):
+        raise ValueError(f"{CORE_LAYOUT_RELATIVE_PATH} is not a string-to-string map")
+    return mapping
+
+
+def _relocated_base_allowlist(base: dict, mapping: dict[str, str]) -> dict:
+    """Apply the finite reviewed proof after checking every mapped destination."""
+
+    destinations = _layout_destinations(mapping)
+    relocated = json.loads(json.dumps(base))
+    for old, new in REVIEWED_LAYOUT_RENAMES.items():
+        if _layout_destination(old, destinations) != new:
+            raise ValueError(f"reviewed core layout destination disagrees at {old!r}")
+        if old not in base["spans"]:
+            raise ValueError(f"reviewed core layout allowance is missing at {old!r}")
+        if new in relocated["spans"]:
+            raise ValueError(f"core layout allowance collision at {new!r}")
+        relocated["spans"][new] = relocated["spans"].pop(old)
+    return relocated
+
+
 def _base_allowlist(base_ref: str) -> dict | None:
     """The allowlist as it is on ``base_ref``, or ``None`` when it has none.
 
     A ref that does not resolve raises: it is not a base without an allowlist,
-    and treating it as one would skip the comparison.
+    and treating it as one would skip the comparison. The anchored, finite
+    core layout proof is applied before the only-shrinks comparison.
     """
 
     resolved = _git("rev-parse", "--verify", "-q", f"{base_ref}^{{commit}}", check=False)
@@ -248,7 +349,15 @@ def _base_allowlist(base_ref: str) -> dict | None:
         if listed.returncode != 0 or listed.stdout.strip():
             raise ValueError(f"{ALLOWLIST_RELATIVE_PATH} cannot be read at {base_ref}")
         return None
-    return load_allowlist(completed.stdout.decode("utf-8"))
+    base = load_allowlist(completed.stdout.decode("utf-8"))
+    mapping = _reviewed_layout_mapping(base_ref, completed.stdout)
+    return base if mapping is None else _relocated_base_allowlist(base, mapping)
+
+
+def is_organization_shared_secret_at(text: str, start: int) -> bool:
+    """Recognize the GitHub organization's shared secret as a complete identifier."""
+
+    return _ORGANIZATION_SHARED_SECRET.match(text, start) is not None
 
 
 def scan(
@@ -291,6 +400,7 @@ def scan(
         live = live_spans(text, relative)
         released = allowlist["released"].get(relative, {})
         exempt = _is_lock(relative)
+        skills_repositories = {match.start("repo") for match in _SKILLS_ADD_REPOSITORY.finditer(text)}
         for match in OLD_NAME.finditer(text):
             spelling = match.group(0)
             line = text.count("\n", 0, match.start()) + 1
@@ -305,6 +415,12 @@ def scan(
                             "in a released section the allowlist does not record",
                         )
                     )
+                continue
+            if not exempt and (
+                is_organization_shared_secret_at(text, match.start())
+                or _ISSUER_DEVICE_CLIENT.match(text, match.start())
+                or match.start() in skills_repositories
+            ):
                 continue
             key = (relative, spelling)
             seen[key] += 1

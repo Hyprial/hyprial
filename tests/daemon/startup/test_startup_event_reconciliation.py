@@ -67,13 +67,13 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.runtime.ports import HarnessRestoreProjection
 from mobe.kernel import executable_filename, secure_private_directory
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
-import mobe.shell.impl.cli.commands.common.daemon_start as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.cli.commands.common.daemon_start as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[3]
 VENV = ROOT / ".venv"
@@ -92,15 +92,20 @@ def _native_application_source() -> str:
         for name, value in vars(owner).items():
             function = value.__func__ if isinstance(value, staticmethod | classmethod) else value
             if inspect.isfunction(function) and name not in methods:
-                methods[name] = inspect.getsource(function)
+                source = inspect.getsource(function)
+                if name != function.__name__ or not source.startswith((" ", "\t")):
+                    (definition,) = ast.parse(textwrap.dedent(source)).body
+                    if not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        raise RuntimeError(f"Expected method source for {owner.__qualname__}.{name}")
+                    definition.name = name
+                    source = textwrap.indent(ast.unparse(definition), "    ")
+                methods[name] = source
     if not methods:
         raise RuntimeError("Actual DaemonApplication MRO has no native methods")
-    # These are the three exact production Shell callbacks now injected into
-    # the former startup body. Follow their physical code, never waive a call.
-    from mobe.shell.impl.daemon_wiring.routines import (
-        routine_runtime_factory, routine_template_renderer, routine_text_loader,
+    from mobe.core.app.daemon_wiring.routines import (
+        routine_runtime_factory, routine_text_loader,
     )
-    providers = (routine_runtime_factory, routine_template_renderer, routine_text_loader)
+    providers = (routine_runtime_factory, routine_text_loader)
     bindings = _deep_module_daemon_dependencies()
     constructor = ast.parse(inspect.getsource(DaemonApplication)).body
     assignments = [node for owner in constructor for node in ast.walk(owner)
@@ -198,10 +203,6 @@ _STARTUP_EVENT_EXCLUSIONS: dict[str, str] = {
     "upgrade.steps.pending": (
         "pending explicit upgrade work is an operator notice; the daemon remains "
         "ready and startup continues without running the steps"
-    ),
-    "alias.source-unavailable": (
-        "message/PAC/routine input validation degrades one alias lookup to "
-        "outside-domain; it is a request-time warning, not a daemon startup failure"
     ),
     "inbox.batch.spill_sweep_failed": "the actor-private inbox-batch spill cache "
     "is bounded cleanup only; failed sweep does not decide messages or stop startup",

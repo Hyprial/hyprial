@@ -29,21 +29,21 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
     RetryPolicy,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER_A = "owner-a"
 OWNER_B = "owner-b"
@@ -191,7 +191,7 @@ def test_start_claude_config_and_argv_carry_the_bare_name(tmp_path: Path) -> Non
     channels on a dead owner segment after #352.
     """
 
-    from mobe.daemon.impl.mcp import channel as mcp_channel
+    from mobe.core.edge.api.mcp import channel as mcp_channel
 
     state_dir = tmp_path / "state"
     mobe_home = tmp_path / "home"
@@ -213,10 +213,10 @@ def test_start_claude_config_and_argv_carry_the_bare_name(tmp_path: Path) -> Non
     ) -> dict[str, Any]:
         if method == "agent.create":
             return {"ok": True}
-        if method == "agent.runtime-context":
-            # Match the real daemon's explicit unconfigured-agent response;
-            # the catch-all below is the ps fixture, not a context contract.
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and params and "launch" in params:
+            return {
+                "projection": {"mode": "legacy", "environment": {}},
+            }
         response: dict[str, Any] = {
             "daemon": {"running": True, "nodeId": NODE, "owner": OWNER_A}
         }

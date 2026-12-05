@@ -33,7 +33,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import ipc_errors, PortAdmission
 
 REPO_ROOT = Path(__file__).resolve().parents[6]
@@ -67,36 +67,36 @@ _PRODUCER_CALLS = frozenset(
 #: Every producer module the stop/create walks reach for error codes.  The
 #: set is the enumeration's scope; the evidence note lists each file's role.
 _PRODUCER_MODULES = (
-    "daemon/impl/lifecycle/lifecycle_coordinator.py",
-    "daemon/impl/lifecycle/atomic_lifecycle_ports.py",
-    "daemon/impl/lifecycle_manager/process.py",
-    "daemon/impl/lifecycle_manager/store.py",
-    "daemon/impl/composition/events.py",
-    "daemon/impl/composition/domains.py",
-    "daemon/impl/route_registration/io.py",
-    "daemon/impl/harnesses/actor/actor.py",
-    "daemon/impl/harnesses/actor/behaviors/lifecycle.py",
-    "daemon/impl/harnesses/actor/behaviors/desired.py",
-    "daemon/impl/harnesses/actor/behaviors/process_events.py",
-    "daemon/impl/harnesses/actor/behaviors/delivery/__init__.py",
-    "daemon/impl/harnesses/actor/behaviors/delivery/gate.py",
-    "daemon/impl/harnesses/actor/io_port.py",
-    "daemon/impl/harnesses/claude/runtime.py",
-    "daemon/impl/harnesses/pi/loader.py",
-    "daemon/impl/harnesses/codex/app_server.py",
-    "daemon/impl/harnesses/codex/native_env.py",
-    "daemon/impl/application/actors/agents_admin/registry_ops.py",
-    "daemon/impl/application/actors/harness_args/__init__.py",
-    "identity/impl/agents/runtime/context.py",
-    "identity/impl/agents/runtime/secrets.py",
-    "identity/impl/agents/home/native_credential.py",
-    "identity/impl/agents/state/worker_proxy.py",
-    "identity/impl/agents/actor/_core.py",
-    "identity/impl/agents/actor/_generation_ops.py",
-    "identity/impl/agents/actor/_base.py",
-    "identity/impl/agents/registry/_base.py",
-    "identity/impl/agents/state/liveness.py",
-    "kernel/impl/actor_runtime/guardian.py",
+    "core/app/lifecycle/lifecycle_coordinator.py",
+    "core/app/lifecycle/atomic_lifecycle_ports.py",
+    "core/app/lifecycle_manager/process.py",
+    "core/app/lifecycle_manager/store.py",
+    "core/app/composition/events.py",
+    "core/app/composition/domains.py",
+    "core/app/route_registration/io.py",
+    "core/runtime/harness/actor/actor.py",
+    "core/runtime/harness/actor/behaviors/lifecycle.py",
+    "core/runtime/harness/actor/behaviors/desired.py",
+    "core/runtime/harness/actor/behaviors/process_events.py",
+    "core/runtime/harness/actor/behaviors/delivery/__init__.py",
+    "core/runtime/harness/actor/behaviors/delivery/gate.py",
+    "core/runtime/harness/actor/io_port.py",
+    "core/edge/adapters/harness/claude/runtime.py",
+    "core/edge/adapters/harness/pi/loader.py",
+    "core/edge/adapters/harness/codex/app_server.py",
+    "core/edge/adapters/harness/codex/native_env.py",
+    "core/app/application/actors/agents_admin/registry_ops.py",
+    "core/app/application/actors/harness_args/__init__.py",
+    "core/domain/cells/kinds/agent/runtime/context.py",
+    "core/domain/cells/kinds/agent/runtime/secrets.py",
+    "core/runtime/agent/home/native_credential.py",
+    "core/domain/cells/kinds/agent/state/worker_proxy.py",
+    "core/domain/cells/kinds/agent/actor/_core.py",
+    "core/domain/cells/kinds/agent/actor/_generation_ops.py",
+    "core/domain/cells/kinds/agent/actor/_base.py",
+    "core/domain/cells/kinds/agent/registry/_base.py",
+    "core/domain/cells/kinds/agent/state/liveness.py",
+    "core/engine/guardian.py",
 )
 
 #: The typed-raise walk from the registry binding down to the coordinator.
@@ -107,53 +107,58 @@ _PRODUCER_MODULES = (
 #: funnel, ``refuse_reserved_capabilities`` on create) are boundary raises
 #: too, so a code change there fails the guard until declared.
 _BOUNDARY_FUNCTIONS: tuple[tuple[str, str, frozenset[str]], ...] = (
+    ("core/app/terminals/__init__.py", "terminal_errors", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/preflight.py", "check_member", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/orchestrator.py", "start_member", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/rollback.py", "take_snapshots", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/rollback.py", "restore_agent", frozenset({"DaemonRequestError"})),
     (
-        "daemon/impl/request_catalog/agent/lifecycle.py",
+        "core/edge/api/request_catalog/agent/lifecycle.py",
         "agent_stop",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/request_catalog/agent/lifecycle.py",
+        "core/edge/api/request_catalog/agent/start.py",
         "agent_start",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/agent_start/__init__.py",
+        "core/app/application/actors/agent_start/__init__.py",
         "_ipc_agent_start",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_ipc_down",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_run_lifecycle_operation",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_lifecycle_spec",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_ipc_lifecycle_start",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/agents_admin/destroys.py",
+        "core/app/application/actors/agents_admin/destroys.py",
         "_refuse_if_running",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/cells/runtime/agents.py",
+        "core/domain/cells/runtime/agents.py",
         "refuse_external_launch",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/cells/runtime/agents.py",
+        "core/domain/cells/runtime/agents.py",
         "refuse_reserved_capabilities",
         frozenset({"DaemonRequestError"}),
     ),
@@ -164,7 +169,7 @@ _PORT_ADMISSION_CODES = frozenset({"PORT_CLOSING", "PORT_OVERLOADED"})
 #: Modules where an ``ipc_errors.X`` attribute anywhere is a producer code
 #: (the route IO fails commands through locally-bound code variables).
 _MODULE_WIDE_IPC_ERRORS = frozenset(
-    {"daemon/impl/route_registration/io.py"}
+    {"core/app/route_registration/io.py"}
 )
 
 
@@ -280,17 +285,18 @@ def _scan_module(path: Path, module_wide_ipc_errors: bool = False) -> set[str]:
 
 def _scan_boundary(path: Path, function: str, errors: frozenset[str]) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
+    functions = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == function
+    ]
+    assert len(functions) == 1, f"{path}:{function} expected one definition, found {len(functions)}"
     found: set[str] = set()
-    for node in ast.walk(tree):
-        if not (isinstance(node, ast.FunctionDef) and node.name == function):
+    for child in ast.walk(functions[0]):
+        if not isinstance(child, ast.Raise):
             continue
-        for child in ast.walk(node):
-            if not isinstance(child, ast.Raise) or child.exc is None:
-                continue
-            exc = child.exc
-            if isinstance(exc, ast.Call) and _call_name(exc) in errors:
-                if exc.args:
-                    found.update(_resolve_code_expr(exc.args[0]))
+        exc = child.exc
+        if isinstance(exc, ast.Call) and _call_name(exc) in errors and exc.args:
+            found.update(_resolve_code_expr(exc.args[0]))
     return found
 
 
@@ -382,6 +388,13 @@ _INVENTORY: tuple[_CodeFact, ...] = (
     _CodeFact("ACTOR_RESTARTED_UNDELIVERED", "guardian undelivered sink via agent actor _undelivered", "none"),
     _CodeFact("ACTOR_QUARANTINED_UNDELIVERED", "guardian undelivered sink via agent actor _undelivered", "none"),
     _CodeFact("USE_ADAPTER_COMMAND", "agent_start._ipc_agent_start/lifecycle_ops._ipc_lifecycle_start adapter-harness refusal", "none"),
+    _CodeFact("INTERACTIVE_KEY_CONNECTION_UNSUPPORTED", "unified member start admission and recovery", "launch"),
+    _CodeFact("TERMINAL_STILL_FINISHING", "unified member start admission and recovery", "launch"),
+    _CodeFact("TERMINAL_HOST_UNAVAILABLE", "unified member start admission and recovery", "launch"),
+    _CodeFact("TERMINAL_SOCKET_PATH_TOO_LONG", "unified member start admission and recovery", "launch"),
+    _CodeFact("RESUME_AGENT_RESTORE_FAILED", "unified member start admission and recovery", "launch"),
+    _CodeFact("RESUME_SESSION_NOT_FOUND", "unified member start admission and recovery", "launch"),
+    _CodeFact("STRICT_RESUME_FAILED", "unified member start admission and recovery", "launch"),
     _CodeFact("HARNESS_BINARY_MISSING", "agent_start._ipc_agent_start executable preflight before Agent mutation", "none"),
     _CodeFact("TRANSFER_STARTS_HELD", "lifecycle_ops._ipc_lifecycle_start custody-held refusal", "none"),
     _CodeFact("HARNESS_ARGS_INVALID", "application harness-args merge/validation and actor IO preflight", "launch"),
@@ -572,6 +585,13 @@ _START_METHOD = "agent.start"
 _START_ONLY_CODES = frozenset(
     {
         "USE_ADAPTER_COMMAND",
+        "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED",
+        "TERMINAL_STILL_FINISHING",
+        "TERMINAL_HOST_UNAVAILABLE",
+        "TERMINAL_SOCKET_PATH_TOO_LONG",
+        "RESUME_AGENT_RESTORE_FAILED",
+        "RESUME_SESSION_NOT_FOUND",
+        "STRICT_RESUME_FAILED",
         "HARNESS_BINARY_MISSING",
         "TRANSFER_STARTS_HELD",
         "HARNESS_ARGS_INVALID",
@@ -653,8 +673,8 @@ class _Harnesses:
         return ()
 
 def _application(root: Path):
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     app = DaemonApplication(
         state_dir=root,
@@ -691,7 +711,7 @@ class _TerminalManager:
         return PortAdmission.ACCEPTED
 
     def wait(self, operation_id: str, _timeout: float):
-        from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+        from mobe.core.app.lifecycle_manager.vocabulary import (
             LifecycleResult,
             LifecycleState,
         )

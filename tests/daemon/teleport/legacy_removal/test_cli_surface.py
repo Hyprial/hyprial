@@ -14,7 +14,7 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.runtime import entry as cli
 
 
 def _walk(command: click.Command, path: tuple[str, ...] = ()):

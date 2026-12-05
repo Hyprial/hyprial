@@ -27,7 +27,7 @@
 # handler factories through register_native_factory. Never used for wheels.
 #
 # The default (non --free-threaded) path is `native_editable.py build` in
-# src/mobe/shell/impl/packaging/: the same Python entry the editable build
+# src/mobe/cli/packaging/: the same Python entry the editable build
 # hook calls in-process, so a Windows `MOBE_BUILD_NATIVE=1 uv sync` needs
 # no bash (KP-135); it applies the same rustup/rustc toolchain rule as the
 # check below. It stages src/mobe/_core/actors<suffix> (the
@@ -111,5 +111,5 @@ fi
 BUILD_ARGS=()
 [[ "${PROFILE}" == "debug" ]] && BUILD_ARGS+=(--debug)
 [[ "${FEATURES}" == *conformance-handlers* ]] && BUILD_ARGS+=(--conformance)
-uv run --no-project --python 3.12 python src/mobe/shell/impl/packaging/native_editable.py \
+uv run --no-project --python 3.12 python src/mobe/cli/packaging/native_editable.py \
     build "${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}"

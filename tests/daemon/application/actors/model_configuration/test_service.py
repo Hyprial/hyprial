@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.kernel import DaemonRequestError
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from tests.daemon.application.actors.model_binding.test_connection import configured as configured
 from tests.daemon.application.actors.model_binding.test_destroy import app as app
 from tests.identity.agents.home.roots.lifecycle.support import _isolated_environment as _isolated_environment
@@ -94,7 +94,7 @@ def test_revoked_connection_is_not_saved_and_unsupported_combo_is_explicit(confi
 
 
 def test_status_observes_pending_without_reading_secrets_or_changing_state(configured, monkeypatch):
-    from mobe.daemon.impl.application.model_binding.configure import service
+    from mobe.core.app.application.model_binding.configure import service
 
     app, _, _, _, cell = configured
     agent = app.agents.require("worker")

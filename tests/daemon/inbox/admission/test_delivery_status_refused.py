@@ -11,16 +11,16 @@ import sqlite3
 import threading
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
-from mobe.daemon.impl.inbox.links.pull import (
+from mobe.core.domain.messaging.inbox import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.authority.read import InboxReadProjection
+from mobe.core.domain.messaging.inbox.links.pull import (
     DeliveryStatus,
     DeliveryStatusStore,
     HoldReason,
     TerminalState,
     merge_delivery_status,
 )
-from mobe.daemon.impl.inbox.service import ConsumptionState, InboxService
+from mobe.core.domain.messaging.inbox.service import ConsumptionState, InboxService
 from mobe.kernel import ipc_errors
 
 

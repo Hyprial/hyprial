@@ -107,7 +107,7 @@ mobe 把 `controlUrl`（= `profile.control_plane_url`，⛔ `""`）原样放进�
 `profile.control_plane_url`；协议说明 `:27-29` 逐字「`controlUrl` … for headscale, **passed through verbatim**」；
 `tests/test_tsnet_join.py::test_t3_up_payload_is_exact_for_every_kind_and_join` 逐 `kind × join` 断言整条 `up` 载荷、
 `::test_t5_headscale_control_url_flows_through` 断言该 URL 流到 `state/tsnet/node.json` 的 `controlUrl`；
-`src/mobe/cli.py` 的 `--join` 默认 `interactive` 且 help 逐字「interactive or preauthkey (unattended; **either kind**)」）
+`src/mobe/cli/__main__.py` 的 `--join` 默认 `interactive` 且 help 逐字「interactive or preauthkey (unattended; **either kind**)」）
 
 **(b) 自动签发（产品目标，未实现）**：mobe 把短期 Casdoor access token 发给一个受信 enrollment service；该服务验证 Casdoor token，把 Casdoor username 映射为 Headscale user，通过 Headscale REST API 签一次性、短期 preauthkey，客户端只在内存里交给 `tsnet.Server.AuthKey`。Headscale API 的“建 user + 签 key”以及不同 user 的节点隔离已实测；enrollment service 本身、URL、audience、响应协议均不存在，记为 **未核/前置交付**，不得在客户端内置 Headscale API key。（证据：`hq/notes/tsnet-headscale-casdoor-2026-08-26.md` Q1、Q2(B)，`:32-74,120-127`；服务不存在见 `hq/notes/tsnet-poc1-real-sidecar-2026-08-26.md` §B.b）
 
@@ -143,7 +143,7 @@ mobe 把 `controlUrl`（= `profile.control_plane_url`，⛔ `""`）原样放进�
 
 ### 3.2 `mobe init --owner` 的去留
 
-当前 `mobe init --owner` 会在 daemon 启动前调用 `write_settings_owner()`，是 login 尚未实现时的人工引导路径。（证据：`src/mobe/cli.py:3027-3079`）
+当前 `mobe init --owner` 会在 daemon 启动前调用 `write_settings_owner()`，是 login 尚未实现时的人工引导路径。（证据：`src/mobe/cli/__main__.py:3027-3079`）
 
 `mobe login` 发布的同一切换版本中：
 
@@ -153,7 +153,7 @@ mobe 把 `controlUrl`（= `profile.control_plane_url`，⛔ `""`）原样放进�
 
 ### 3.3 `mobe squire setup --owner` 的去留
 
-当前 CLI 要求 `--owner` 并把它传入 `SetupIdentity`；实际代码 **没有** 调用 `write_settings_owner()`。因此 `identity.py:146-147` 所写“squire setup puts it there”与现代码不一致，实施 login 时必须一起校正文档/测试，不能把这句当事实。（证据：`src/mobe/cli.py:7002-7008,7070-7078`；全仓生产调用 `write_settings_owner` 只有 `src/mobe/cli.py:3074-3077`）
+当前 CLI 要求 `--owner` 并把它传入 `SetupIdentity`；实际代码 **没有** 调用 `write_settings_owner()`。因此 `identity.py:146-147` 所写“squire setup puts it there”与现代码不一致，实施 login 时必须一起校正文档/测试，不能把这句当事实。（证据：`src/mobe/cli/__main__.py:7002-7008,7070-7078`；全仓生产调用 `write_settings_owner` 只有 `src/mobe/cli/__main__.py:3074-3077`）
 
 切换后删除 `squire setup --owner`，由命令读取 `resolve_node_owner()` 并传给 `SetupIdentity`。`--owner-key`、`--login-name`、`--machine`、`--machine-key` 继续描述 host 侧 profile/receiver 查找，不替代 owner；`ensure_squire` 继续同时比较 owner 与 machine。（证据：`hq/notes/spec-e2e009-user-identity-2026-09-03.md:10-13`；`src/mobe/management.py:236-259`）
 
@@ -164,9 +164,9 @@ machine 的 slug，`login-name` 取平台（OS）登录名；显式传入且与 
 
 ### 3.4 与同族在飞工作的边界
 
-mcpfix（PR #362）把持久会话身份收成 actor 裸名、每次由 daemon 铸完整 URI；本设计同样只把 owner 裸名写 settings，不会要求 MCP 保存 Casdoor token 或完整 identity URI。（证据：`origin/fix/mcp-actor-by-name` 的 `src/mobe/cli.py` `_interactive_actor_name` 及其“never persist”注释；`store-the-name-not-the-derived-uri.md:15-29`）
+mcpfix（PR #362）把持久会话身份收成 actor 裸名、每次由 daemon 铸完整 URI；本设计同样只把 owner 裸名写 settings，不会要求 MCP 保存 Casdoor token 或完整 identity URI。（证据：`origin/fix/mcp-actor-by-name` 的 `src/mobe/cli/__main__.py` `_interactive_actor_name` 及其“never persist”注释；`store-the-name-not-the-derived-uri.md:15-29`）
 
-h2b-developer installer 的命令挂载改动只触及 app manifest/动态 CLI command mount，不占用 `login` 身份落点或 token store；合并时唯一需做的是确认动态命令冲突集合仍把内置 `login` 视为保留名。（证据：`origin/feat/installer-mount-commands` 的 `src/mobe/cli.py:7344-7487`；该分支尚未进 dev，最终行号待合并后复核）
+h2b-developer installer 的命令挂载改动只触及 app manifest/动态 CLI command mount，不占用 `login` 身份落点或 token store；合并时唯一需做的是确认动态命令冲突集合仍把内置 `login` 视为保留名。（证据：`origin/feat/installer-mount-commands` 的 `src/mobe/cli/__main__.py:7344-7487`；该分支尚未进 dev，最终行号待合并后复核）
 
 ## 4. `auth.hyprial.com` 侧配置
 
@@ -218,7 +218,7 @@ Casdoor 应用/组织/provider 对象在 PostgreSQL，不由本仓文件驱动�
 
 现有节点若 `settings.owner` 已是 Casdoor username（本机目标为 `alicesmith`），login 成功后只更新 credential 并幂等重写同值；URI 不变化、#352 migration 第二次为 0。（证据：`src/mobe/daemon/identity.py:196-231`；`src/mobe/daemon/owner_migration.py:527-558`）
 
-这也是从“手写 owner”到 login 的主路径：先用同一 Casdoor 账号登录，确认返回 username 与当前 owner 完全相同，再移除日常使用 `init --owner`/`squire setup --owner` 的入口。没有额外 data migration。（证据：当前人工落点见 `src/mobe/cli.py:3027-3079`；唯一来源目标见 `hq/notes/spec-e2e009-user-identity-2026-09-03.md:7-13`）
+这也是从“手写 owner”到 login 的主路径：先用同一 Casdoor 账号登录，确认返回 username 与当前 owner 完全相同，再移除日常使用 `init --owner`/`squire setup --owner` 的入口。没有额外 data migration。（证据：当前人工落点见 `src/mobe/cli/__main__.py:3027-3079`；唯一来源目标见 `hq/notes/spec-e2e009-user-identity-2026-09-03.md:7-13`）
 
 ### 5.2 owner 不同的节点
 

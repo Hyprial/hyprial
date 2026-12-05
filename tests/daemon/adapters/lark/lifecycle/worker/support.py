@@ -17,12 +17,12 @@ from typing import Any
 
 import pytest
 
-import mobe.daemon.impl.adapters.lark.worker.entry as lark_worker
-from mobe.daemon.impl.adapters.lark.runtime.health import (
+import mobe.core.edge.adapters.platform.lark.worker.entry as lark_worker
+from mobe.core.edge.adapters.platform.lark.runtime.health import (
     LarkStreamHealthMonitor,
 )
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.adapters.lark.worker.process import (
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.worker.process import (
     LarkWorkerLauncher,
 )
 from mobe.kernel import ChannelConfiguration, LarkGatewayConfig, PersistentConfigStore

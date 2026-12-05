@@ -11,9 +11,9 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.configuration.identity import classify_target_identity
-from mobe.daemon.impl.transport import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.app.configuration.identity import classify_target_identity
+from mobe.core.edge.adapters.transport.transport import (
     KeySpace,
     LivelinessDirectory)
 from mobe.kernel.impl.primitives.uri import TARGET_KIND_HOST

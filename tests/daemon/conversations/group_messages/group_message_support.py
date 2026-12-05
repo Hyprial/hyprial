@@ -18,8 +18,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 from tests.daemon.conversations.group_requests.group_request_support import (
     OWNER,
     GroupDaemon,

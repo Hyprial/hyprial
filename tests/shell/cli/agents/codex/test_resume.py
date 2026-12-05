@@ -9,17 +9,17 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.harnesses import codex
-from mobe.shell.impl.cli.commands.agent.runtime.sessions import (
+from mobe.core.edge.adapters.harness import codex
+from mobe.cli.commands.agent.runtime.sessions import (
     _codex_resume_tui_args,
 )
 
 from .support import THREAD_ID, candidate
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _thread(cwd: Path, *, ready: bool = True) -> dict[str, object]:
@@ -184,8 +184,8 @@ def test_interactive_codex_resume_uses_guarded_commit_without_plain_fallback(
         daemon_calls.append((method, payload))
         if method == "agent.start.preflight":
             return {"ok": True, "resumeCommitGuardVersion": 1}
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
         if method == "session.register_guarded":
@@ -353,16 +353,16 @@ def test_start_interactive_codex_uses_portable_temp_root(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     import tempfile as stdlib_tempfile
-    from mobe.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     short_tmp = Path(stdlib_tempfile.mkdtemp(prefix="cx-t-"))
     observed_sockets: list[Path] = []
     try:
-        def daemon_request(method: str, _params=None, **_kwargs):  # type: ignore[no-untyped-def]
+        def daemon_request(method: str, params=None, **_kwargs):  # type: ignore[no-untyped-def]
             if method == "ps":
                 return {"daemon": {"owner": "op", "nodeId": "node-1"}}
-            if method == "agent.runtime-context":
-                return {"ok": True, "mode": "legacy", "environment": {}}
+            if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+                return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
             return {"ok": True}
 
         class FakeServer:

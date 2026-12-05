@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
-from mobe.daemon.impl.desired_state import DesiredState
+from mobe.core.app.application.actors.lifecycle_ops import _LifecycleOpsMixin
+from mobe.core.runtime.agent.desired_state import DesiredState
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.attach.attach_support import attach
 from tests.support.golden.app import golden_daemon as golden_daemon
@@ -58,9 +58,16 @@ def test_the_daemon_never_launches_an_attached_harness(
     assert _state(app) == before
 
 
-def test_reusing_an_attached_identity_without_a_harness_is_still_allowed(golden_daemon) -> None:
+def test_reusing_an_attached_identity_preserves_external_home_custody(
+    golden_daemon, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     app = golden_daemon().app
     attach(app, "ext")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("external reuse tried to prepare a managed home")
+
+    monkeypatch.setattr(app._agent_registry, "ensure_home", unexpected)
     reused = app.handle("agent.create", {"name": "ext", "existing": "reuse"})
     assert reused["ok"] is True and reused["created"] is False
 

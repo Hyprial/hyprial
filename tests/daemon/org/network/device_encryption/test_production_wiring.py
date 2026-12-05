@@ -20,10 +20,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-import mobe.daemon.impl.org.network.device_key as device_key_module
-from mobe.daemon.impl.org.network.device_key import ensure_encryption_key
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+import mobe.core.domain.cells.kinds.org.network.device_key as device_key_module
+from mobe.core.domain.cells.kinds.org.network.device_key import ensure_encryption_key
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     _build_service,
     ipc_org_create,
     publish_self_for_app,

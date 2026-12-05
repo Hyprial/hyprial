@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.model import CellBinding
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.cells.runtime import (
+from mobe.core.domain.cells.model import CellBinding
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import (
     CellCache,
     CellCacheConflict,
     CellCacheIdentity,
@@ -169,8 +169,9 @@ def test_t_id_4_only_the_create_flow_writes_cache_meta() -> None:
         for path in SRC.rglob("*.py")
         if writes.search(path.read_text(encoding="utf-8"))
     )
-    assert hits == ["daemon/impl/cells/runtime/cache.py"]
-    cache_text = (SRC / "daemon/impl/cells/runtime/cache.py").read_text(encoding="utf-8")
+    cache_path = "core/domain/cells/persistence/cache.py"
+    assert hits == [cache_path], hits
+    cache_text = (SRC / cache_path).read_text(encoding="utf-8")
     create = cache_text[cache_text.index("def create_cell_cache"):]
     before_create = cache_text[: cache_text.index("def create_cell_cache")]
     assert not writes.search(before_create)
@@ -185,8 +186,8 @@ def test_t_id_5_the_check_reads_a_live_cache_without_changing_or_adding_files(
     try:
         fs, _space = org_fs()
         from tests.daemon.cells.runtime.cell_runtime_support import Clock, Log
-        from mobe.daemon.impl.cells.runtime import CellRuntime
-        from mobe.daemon.impl.composition.cells.spaces import CellSpaces
+        from mobe.core.domain.cells.runtime import CellRuntime
+        from mobe.core.app.composition.cells.spaces import CellSpaces
         from tests.daemon.cells.runtime.cell_runtime_support import identity_for
 
         cells = CellRuntime(fs=fs, spaces=CellSpaces(fs), cache=cache,

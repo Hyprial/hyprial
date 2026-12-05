@@ -12,7 +12,7 @@ import inspect
 import textwrap
 from types import SimpleNamespace
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import canonical_agent_uri
 from tests.daemon.routing.failloud.conftest import name_uri
 

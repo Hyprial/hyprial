@@ -2,10 +2,11 @@
 
 import pytest
 
-from mobe.daemon.impl.pac.graphs.authority.expansion import prepare_expansion
+from mobe.core.domain.pac.graphs.authority.expansion import prepare_expansion
 from mobe.identity import PAC_EXPANSION_INVALID, PacError
 
 from .support import PLANNER, parent_graph
+from tests.support.pac import TIER_LAUNCHES
 
 
 def test_invalid_child_leaves_parent_requested_without_publication(tmp_path):
@@ -25,10 +26,11 @@ def test_invalid_child_leaves_parent_requested_without_publication(tmp_path):
             at=200,
             machine="machine",
             local_owner="test",
+            tier_launches=TIER_LAUNCHES,
         )
 
     assert caught.value.code == PAC_EXPANSION_INVALID
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     read = PacGraphStore(database, read_only=True)
     try:

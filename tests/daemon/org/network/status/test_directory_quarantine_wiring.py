@@ -11,16 +11,16 @@ import traceback
 
 import pytest
 
-from mobe.daemon.impl.org.network import directory as directory_module
-from mobe.daemon.impl.org.network.directory import (
+from mobe.core.domain.cells.kinds.org.network import directory as directory_module
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
     network_directory_projection,
 )
-from mobe.daemon.impl.org.network.ipc import _build_service, directory_peers_for_app
-from mobe.daemon.impl.org.network.service import OrgNetworkService
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.ipc import _build_service, directory_peers_for_app
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.identity import DirectoryDevice
 from mobe.kernel import ORGFS_CONTENT_PENDING
 from tests.support.orgfs_fakes.org import LogRecorder

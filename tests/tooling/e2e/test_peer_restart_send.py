@@ -203,8 +203,8 @@ def test_ordinary_accepted_send_never_uses_lookup():
 def test_real_admitted_inbox_command_is_looked_up_without_resubmission(harness):
     import threading
 
-    from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-    from mobe.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
+    from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+    from mobe.core.domain.messaging.inbox.authority.errors import InboxSubmissionOutcomeUnknown
 
     scenario = helper()
     entered = threading.Event()

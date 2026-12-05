@@ -11,13 +11,14 @@ prerequisite of that harness, so it stays.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleState,
@@ -40,7 +41,6 @@ HARNESS_REMOVAL = 5
 # Removal is compare-and-delete on the token this operation created.  The
 # harness is taken over (a newer token) just before the failing step, so the
 # removal changes nothing -- the production shape.
-HARNESS_KEY = "harness:codex:worker"
 
 
 def _coordinator(tmp_path: Path, ports: _CompletionPorts, router, actor_host):  # type: ignore[no-untyped-def]
@@ -56,16 +56,18 @@ def _coordinator(tmp_path: Path, ports: _CompletionPorts, router, actor_host):  
     )
 
 
+@pytest.mark.parametrize("member", ["worker", "editor"], ids=["default-member", "named-member"])
 @pytest.mark.parametrize("build", [_coordinator], ids=["coordinator"])
-def test_a_harness_that_was_not_removed_keeps_its_agent_and_route(tmp_path: Path, build, actor_host) -> None:  # type: ignore[no-untyped-def]
+def test_a_harness_that_was_not_removed_keeps_its_agent_and_route(tmp_path: Path, build, actor_host, member) -> None:  # type: ignore[no-untyped-def]
+    spec = _spec()
+    spec = replace(spec, harness=replace(spec.harness, member=member))
+    key = f"harness:codex:{member}"
     router = CorrelationEventRouter()
-    ports = _ReplaceBeforeFailurePorts(
-        router, fail_at=SESSION_REGISTER, resource_key=HARNESS_KEY
-    )
+    ports = _ReplaceBeforeFailurePorts(router, fail_at=SESSION_REGISTER, resource_key=key)
     manager = build(tmp_path, ports, router, actor_host)
     try:
         assert (
-            manager.submit(LifecycleOperation.create("late", _spec()))
+            manager.submit(LifecycleOperation.create("late", spec))
             is PortAdmission.ACCEPTED
         )
         result = manager.wait("late", TERMINAL_WAIT_SECONDS)
@@ -73,7 +75,7 @@ def test_a_harness_that_was_not_removed_keeps_its_agent_and_route(tmp_path: Path
         assert result.state is LifecycleState.COMPENSATED
         inverses = [type(call).__name__ for call in ports.calls[HARNESS_REMOVAL:]]
         assert inverses == ["RemoveHarnessCommand"], inverses
-        assert ports.current_tokens[HARNESS_KEY] == "external-replacement-token"
+        assert ports.current_tokens[key] == "external-replacement-token"
         # The Agent record and binding the live harness runs under survive.
         assert "agent:worker" in ports.current_tokens
         assert "binding:agent:owner:node:worker" in ports.current_tokens

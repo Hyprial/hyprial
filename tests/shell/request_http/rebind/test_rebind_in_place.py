@@ -20,8 +20,8 @@ import time
 import pytest
 
 from mobe.kernel import canonical_user_uri
-from mobe.shell.impl.request_http.config import server_json_path
-from mobe.shell.impl.request_http.server import RequestHttpServer, StartupRefusal
+from mobe.core.edge.api.request_http.config import server_json_path
+from mobe.core.edge.api.request_http.server import RequestHttpServer, StartupRefusal
 
 from .support import (
     OTHER,
@@ -282,7 +282,7 @@ def test_a_bootstrap_listener_refuses_a_rebind_to_another_principal_kind(tmp_pat
 
 
 def test_a_contract_drift_is_stale_with_text_that_does_not_ask_for_a_restart(tmp_path):
-    from mobe.shell.impl.request_http.errors import HttpFailure
+    from mobe.core.edge.api.request_http.errors import HttpFailure
 
     daemon, gate, server = _serving_server(tmp_path, OWNER)
     try:

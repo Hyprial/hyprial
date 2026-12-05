@@ -16,8 +16,8 @@ from websockets.asyncio.client import connect
 from websockets.asyncio.server import serve
 from websockets.exceptions import InvalidStatus
 
-from mobe.shell.impl.gui.host.app import build_app
-from mobe.shell.impl.gui.host.web.live import LiveOriginError, LiveUpstream, parse_live_origin
+from mobe.gui.host.app import build_app
+from mobe.gui.host.web.live import LiveOriginError, LiveUpstream, parse_live_origin
 from tests.shell.gui.host.relay.test_http_limits import run_server
 from tests.shell.gui.host.support import ORIGIN, Gateway, host_config, run_gateway
 from tests.shell.gui.host.test_process import MODULE, child_env, ready_line, refused, stop
@@ -494,7 +494,7 @@ def test_the_socket_survives_the_read_deadlines_that_bound_an_ordinary_request(m
 
 
 async def _serve(scenario: Any, monkeypatch: pytest.MonkeyPatch, app: Any) -> Any:
-    from mobe.shell.impl.gui.host import __main__ as entry
+    from mobe.gui.host import __main__ as entry
 
     monkeypatch.setattr(entry, "READ_IDLE_SECONDS", 0.4)
     monkeypatch.setattr(entry, "REQUEST_DEADLINE_SECONDS", 0.4)

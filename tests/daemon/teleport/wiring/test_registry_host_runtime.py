@@ -15,7 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
+from mobe.core.edge.adapters.storage.bundle_stream.interface import unpack_stream
 
 from ..stream.samples import stream
 from ..support import teleport
@@ -35,7 +36,7 @@ from ..target.support import (
 )
 from .test_registry_host import _bundle
 
-WIRING = "mobe.daemon.impl.teleport.wiring.target"
+WIRING = "mobe.core.engine.teleport.wiring.target"
 
 _OPENED: list[AgentRegistry] = []
 
@@ -143,7 +144,9 @@ def test_service_receive_over_a_real_registry(tmp_path: Path) -> None:
     down = Recorder(result={"ok": True})
     host, registry, home = _host(tmp_path, launch=launch, down=down)
     receiver = teleport().StagingReceiver(teleport().staging_root(home))
-    service = target().TeleportTargetService(host=host, receiver=receiver)
+    service = target().TeleportTargetService(
+        host=host, receiver=receiver, unpack_stream=unpack_stream
+    )
     packed = _packed(tmp_path)
     service.prepare(prepare_request("op-1"))
     feed(service, "op-1", packed)
@@ -160,7 +163,9 @@ def test_service_undoes_a_failed_start_against_a_real_registry(tmp_path: Path) -
     down = Recorder(result={"ok": True})
     host, registry, home = _host(tmp_path, launch=launch, down=down)
     receiver = teleport().StagingReceiver(teleport().staging_root(home))
-    service = target().TeleportTargetService(host=host, receiver=receiver)
+    service = target().TeleportTargetService(
+        host=host, receiver=receiver, unpack_stream=unpack_stream
+    )
     packed = _packed(tmp_path)
     service.prepare(prepare_request("op-1"))
     feed(service, "op-1", packed)

@@ -37,7 +37,7 @@ Allen 2026-11-07：「坐在电脑前操作 GUI 的那个人」应当以**登录
 ```
 你接手 mobe 的「GUI 操作者 principal 改为 user-proxy」。向 Allen 汇报。
 裁定（Allen 2026-11-07）：「坐在电脑前操作 GUI 的那个人」以登录 daemon 的那个 user 的 user-proxy 指代，
-取代 GUI admission 现在合成的 agent:<owner>:<node>:operator（src/mobe/shell/impl/gui/backend/admission.py:111、:159）。
+取代 GUI admission 现在合成的 agent:<owner>:<node>:operator（src/mobe/gui/backend/admission.py:111、:159）。
 
 0. 仓库与身份
 - 仓库 https://code.hyprial.com/HyprialOS/harness-bridge ，先读 AGENTS.md。
@@ -70,7 +70,7 @@ Allen 2026-11-07：「坐在电脑前操作 GUI 的那个人」应当以**登录
 
 | 位置 | 内容 |
 |---|---|
-| `src/mobe/shell/impl/gui/backend/admission.py:111` | Contract Mock：`canonical_agent_uri(MOCK_OWNER, MOCK_NODE, "operator")`，即 `agent:contract-mock:local:operator`（`MOCK_OWNER`/`MOCK_NODE` 在 `:28-29`） |
+| `src/mobe/gui/backend/admission.py:111` | Contract Mock：`canonical_agent_uri(MOCK_OWNER, MOCK_NODE, "operator")`，即 `agent:contract-mock:local:operator`（`MOCK_OWNER`/`MOCK_NODE` 在 `:28-29`） |
 | `admission.py:159` | 真实 daemon：`canonical_agent_uri(owner, node, "operator")`；owner 来自 `node_owner_or_none`（`:148`），node 来自 `resolve_node_id` |
 | `admission.py:112-117`、`:162-168` | `MOBE_GUI_PRINCIPAL` 可选；给了就必须等于上面合成的值，否则 `GUI_PRINCIPAL_MISMATCH` |
 | `gui/backend/source.py:231-234` | 写 request-http 的 server config：`principal = {kind: "local-operator", owner, actor}` |
@@ -113,7 +113,7 @@ Allen 2026-11-07：「坐在电脑前操作 GUI 的那个人」应当以**登录
 | `gui/server/daemon-request/config.ts:38`、`:56-63`、`:103` | `MOBE_GUI_PRINCIPAL` 必须匹配 `^agent:owner:node:actor$` |
 | `gui/server/daemon-request/proxy.ts:141-145`、`:302-307` | 前者把 `principal{owner,node,actor}` 交给浏览器会话（`sessionResponseBody`）；后者是 Contract Mock catalog 的 `principal`（`kind: 'local-operator'`） |
 | `gui/server/daemon-request/upstream.ts:174`、`:193` | catalog 的 principal 必须与 env 一致，否则 `PRINCIPAL_MISMATCH` |
-| `gui/server/live/process.mjs:7-13`、`src/mobe/shell/impl/gui/live/runtime.py:52-54`、`contract/gui-live/README.md:9`、`contract/e2e/gui_live/run.py:120` | 旧的 live host 路径：`process.mjs` 只要求 `MOBE_GUI_PRINCIPAL` 存在并透传给 Python 子进程，`runtime.py:52-54` 要求它等于 `user:<owner>`（e2e 用 `user:e2e`），**与 daemon-request host 的 agent URI 要求互相矛盾**；是否仍在用未核实 |
+| `gui/server/live/process.mjs:7-13`、`src/mobe/gui/live/runtime.py:52-54`、`contract/gui-live/README.md:9`、`contract/e2e/gui_live/run.py:120` | 旧的 live host 路径：`process.mjs` 只要求 `MOBE_GUI_PRINCIPAL` 存在并透传给 Python 子进程，`runtime.py:52-54` 要求它等于 `user:<owner>`（e2e 用 `user:e2e`），**与 daemon-request host 的 agent URI 要求互相矛盾**；是否仍在用未核实 |
 | `docs/guides/gui-dev-mode.md:323`、`:337-338`、`:371` | `:323` 写明 principal 为 `agent:<owner>:<node>:operator`；`:337-338`、`:371` 写「derived canonical actor」「canonical operator」 |
 
 ### 2.5 GUI 前端（`principalActor` 的消费者）
@@ -197,7 +197,7 @@ Allen 2026-11-07：「坐在电脑前操作 GUI 的那个人」应当以**登录
 - `link_examples/__init__.py:7` 和 openapi 示例同步换掉。
 
 ### 5.6 文档与测试
-- `docs/guides/gui-dev-mode.md:323`、`:337-338`、`:371`；`contract/gui-live/README.md:9`、`contract/e2e/gui_live/run.py:120`、`src/mobe/shell/impl/gui/live/runtime.py:52-54` 的 `user:` 说法要统一。
+- `docs/guides/gui-dev-mode.md:323`、`:337-338`、`:371`；`contract/gui-live/README.md:9`、`contract/e2e/gui_live/run.py:120`、`src/mobe/gui/live/runtime.py:52-54` 的 `user:` 说法要统一。
 - 仍硬编码 `:operator` 的测试：`tests/shell/gui/backend/`（`test_source_*.py`、`test_transport.py`、`test_gui_launcher_seams.py`）、`tests/shell/gui/lifecycle/test_gui_launcher.py`、`test_gui_signals.py`、`tests/shell/request_http/test_*.py`、`tests/integration/request_http/*`、`gui/tests/first-run-browser-contract.mjs:34`、`gui/tests/daemon-request-host/real-daemon-loopback.test.ts:32`、`:361`；示例派生的 `tests/daemon/contract_mock/example_integration/test_link_producers.py:12`（`git grep -c ':operator\b' -- tests gui` 可复跑）。`tests/daemon/application/startup/test_daemon_registration_attribution.py`（owner 段叫 `operator`）、`tests/scripts/test_agent_home_destroy.py`、`tests/shell/cli/agents/test_cli_agent_migration.py`（`user:operator`）、`tests/daemon/identity/test_identity_resolver_ipc.py`（`manual:operator`）里的 `operator` 是别的含义，不要误改。
 
 ## 6. UUID 时代的撞名风险【推断，代码路径已核】
@@ -228,7 +228,7 @@ Allen 2026-11-07：「坐在电脑前操作 GUI 的那个人」应当以**登录
 验证：
 - 单元/结构：`tests/shell/gui/backend`、`tests/shell/request_http`、`tests/integration/request_http`、`gui-unit`、contract-gap 计数；`check_daemon_contract_diff.py --base-ref origin/release/v0.5.5.4`。
 - 回归断言：
-  - `git grep -n '"operator")' -- src/mobe/shell/impl/gui` 为空；
+  - `git grep -n '"operator")' -- src/mobe/gui` 为空；
   - 建一个名为 `operator` 的 agent 后，GUI 的 link 读写不受影响（§6 的反例测试）；
   - 本人 GUI 发出的消息显示为 user（§5.3 先在 live daemon 上复现，再加测试）；
   - principal 变化后 squire agentId 仍能读到。

@@ -8,10 +8,10 @@ import time
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog
 from mobe.kernel import DaemonRequestError, RequestPortError, ipc_errors
-from mobe.shell.impl.request_http.catalog import build_view
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.errors import HttpFailure, retryable
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.errors import HttpFailure, retryable
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 PING = {
     "version": __version__,
@@ -106,6 +106,22 @@ def test_missing_adapter_keeps_domain_404_and_dispatched_stage() -> None:
     assert (missing.status, missing.payload["code"], missing.payload["dispatch"]) == (
         404, ipc_errors.ADAPTER_NOT_FOUND, "dispatched",
     )
+
+
+def test_org_actor_timeout_preserves_data_and_reports_unknown_operation_outcome() -> None:
+    server, _ = _server()
+    route = server._view.routes["org.join"]
+    envelope = server._daemon_failure(
+        RequestPortError("ORG_ACTOR_TIMEOUT", "private details", {"timeoutSeconds": 30.0}),
+        route, "http-1", "org.join",
+    )
+    assert (envelope.status, envelope.payload["code"], envelope.payload["dispatch"]) == (
+        504, "ORG_ACTOR_TIMEOUT", "dispatched",
+    )
+    assert envelope.payload["data"] == {"timeoutSeconds": 30.0}
+    assert "outcome is unknown" in envelope.payload["message"]
+    assert "private details" not in envelope.payload["message"]
+    assert not retryable("ORG_ACTOR_TIMEOUT")
 
 
 def test_timeout_and_unknown_daemon_error_are_unknown() -> None:

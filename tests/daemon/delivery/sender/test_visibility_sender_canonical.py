@@ -10,14 +10,14 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.identity import agent_id_for_entity_token
-from mobe.identity.impl.agents.runtime.grants import CapabilityGrant
-from mobe.identity.impl.agents.runtime.visibility import visible_targets
+from mobe.core.domain.cells.kinds.agent.runtime.grants import CapabilityGrant
+from mobe.core.domain.cells.kinds.agent.runtime.visibility import visible_targets
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.alias_resolver import daemon_alias_resolver
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.inbox import SubmissionResult
-from mobe.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
-from mobe.daemon.impl.orgfs import NodeInfo
+from mobe.core.app.identity.impl.alias_resolver import daemon_alias_resolver
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import SubmissionResult
+from mobe.core.domain.messaging.inbox.authority.errors import InboxSubmissionOutcomeUnknown
+from mobe.core.edge.adapters.storage.replicated_spaces import NodeInfo
 
 
 

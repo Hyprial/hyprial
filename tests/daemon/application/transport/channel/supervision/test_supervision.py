@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from mobe.kernel import CHANNEL_HEARTBEAT_INTERVAL_SECONDS, CHANNEL_LIVENESS_TTL_SECONDS
 from mobe.kernel.impl.contracts.channels.channel import CHANNEL_HEARTBEAT_MISS_BUDGET
-from mobe.daemon.impl.application import DaemonRequestError, _LocalPresence
-from mobe.daemon.impl.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
+from mobe.core.app.application import DaemonRequestError, _LocalPresence
+from mobe.core.app.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
 
 from ..support import (
     FakeInbox,

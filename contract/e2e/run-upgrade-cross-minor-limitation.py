@@ -13,8 +13,10 @@ def expected_failure(code: int, output: str) -> bool:
         and "RESULT PASS E2E-010 old-channel-running" in output
         and any(
             line.startswith("RESULT FAIL E2E-010 upgrade-continuity ")
-            and "No module named" in line
-            and "mobe.identity.impl.identity_transaction" in line
+            and (
+                "No module named 'mobe.core.app.identity_transaction'" in line
+                or "No module named 'mobe.core.app.identity.impl.identity_transaction'" in line
+            )
             and "mobe upgrade --json exited 1" in line
             for line in output.splitlines()
         )

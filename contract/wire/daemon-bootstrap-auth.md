@@ -232,7 +232,7 @@ does not authorize another.
 ## Declaration digest
 
 `declarationDigest` must be byte-identical to the HTTP catalog implementation in
-`src/mobe/shell/impl/request_http/catalog.py:128-142`:
+`src/mobe/core/edge/api/request_http/catalog.py:128-142`:
 
 - project every declared method to exactly these 13 fields, per method, taking
   the declared value (including null) for each:

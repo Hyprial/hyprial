@@ -2433,7 +2433,7 @@
         "count": 1
       }
     },
-    "src/mobe/daemon/impl/autoupdate/__init__.py": {
+    "src/mobe/core/app/autoupdate/__init__.py": {
       "hyprial": {
         "categories": [
           "reverse_dns"
@@ -2441,7 +2441,7 @@
         "count": 1
       }
     },
-    "src/mobe/daemon/impl/configuration/launchd_jobs.py": {
+    "src/mobe/core/app/configuration/launchd_jobs.py": {
       "hyprial": {
         "categories": [
           "historical_label"
@@ -2449,7 +2449,7 @@
         "count": 1
       }
     },
-    "src/mobe/daemon/impl/configuration/network_profile.py": {
+    "src/mobe/core/app/configuration/network_profile.py": {
       "hyprial": {
         "categories": [
           "company_domain"
@@ -2457,15 +2457,7 @@
         "count": 3
       }
     },
-    "src/mobe/daemon/impl/harnesses/model_provider.py": {
-      "hyprial": {
-        "categories": [
-          "company_domain"
-        ],
-        "count": 2
-      }
-    },
-    "src/mobe/daemon/impl/model_probe/request.py": {
+    "src/mobe/core/app/invites/casdoor.py": {
       "hyprial": {
         "categories": [
           "company_domain"
@@ -2473,7 +2465,15 @@
         "count": 1
       }
     },
-    "src/mobe/daemon/impl/operations/service/__init__.py": {
+    "src/mobe/core/app/invites/shortlink.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "src/mobe/core/app/operations/service/__init__.py": {
       "hyprial": {
         "categories": [
           "reverse_dns"
@@ -2481,7 +2481,7 @@
         "count": 2
       }
     },
-    "src/mobe/daemon/impl/operations/service/identity.py": {
+    "src/mobe/core/app/operations/service/identity.py": {
       "hyprial": {
         "categories": [
           "reverse_dns"
@@ -2489,7 +2489,7 @@
         "count": 2
       }
     },
-    "src/mobe/daemon/impl/operations/service/types.py": {
+    "src/mobe/core/app/operations/service/types.py": {
       "hyprial": {
         "categories": [
           "reverse_dns"
@@ -2497,23 +2497,7 @@
         "count": 1
       }
     },
-    "src/mobe/daemon/impl/request_catalog/org/examples.py": {
-      "hyprial": {
-        "categories": [
-          "company_domain"
-        ],
-        "count": 5
-      }
-    },
-    "src/mobe/identity/impl/agents/home/readiness_checks/path_identity.py": {
-      "hyprial": {
-        "categories": [
-          "company_domain"
-        ],
-        "count": 1
-      }
-    },
-    "src/mobe/identity/impl/agents/runtime/tool_profile/identity.py": {
+    "src/mobe/core/domain/cells/kinds/agent/runtime/tool_profile/identity.py": {
       "hyprial": {
         "categories": [
           "company_domain"
@@ -2521,7 +2505,7 @@
         "count": 2
       }
     },
-    "src/mobe/identity/impl/agents/runtime/tool_profile/profiles.py": {
+    "src/mobe/core/domain/cells/kinds/agent/runtime/tool_profile/profiles.py": {
       "hyprial": {
         "categories": [
           "company_domain",
@@ -2530,7 +2514,7 @@
         "count": 5
       }
     },
-    "src/mobe/identity/impl/device/binding/profile.py": {
+    "src/mobe/core/domain/cells/kinds/org/org_directory/invite.py": {
       "hyprial": {
         "categories": [
           "company_domain"
@@ -2538,7 +2522,7 @@
         "count": 1
       }
     },
-    "src/mobe/identity/impl/device/tailnet/authority/profile.py": {
+    "src/mobe/core/domain/cells/kinds/user/device/binding/profile.py": {
       "hyprial": {
         "categories": [
           "company_domain"
@@ -2546,10 +2530,50 @@
         "count": 1
       }
     },
-    "src/mobe/identity/impl/org_directory/invite.py": {
+    "src/mobe/core/domain/cells/kinds/user/device/tailnet/authority/profile.py": {
       "hyprial": {
         "categories": [
           "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/edge/api/request_catalog/org/examples.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 5
+      }
+    },
+    "src/mobe/core/runtime/agent/home/readiness_checks/path_identity.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/runtime/agent/model_probe/request.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/runtime/harness/model_provider.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "src/mobe/gui/install/resources.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
         ],
         "count": 1
       }
@@ -2575,37 +2599,12 @@
         "count": 1
       }
     },
-    "src/mobe/shell/impl/gui/install/resources.py": {
-      "Hyprial": {
-        "categories": [
-          "github_org"
-        ],
-        "count": 1
-      }
-    },
-    "src/mobe/shell/impl/invites/casdoor.py": {
-      "hyprial": {
-        "categories": [
-          "company_domain"
-        ],
-        "count": 1
-      }
-    },
-    "src/mobe/shell/impl/invites/shortlink.py": {
-      "hyprial": {
-        "categories": [
-          "company_domain"
-        ],
-        "count": 2
-      }
-    },
     "src/mobe/skills/mobe-ops/SKILL.md": {
       "Hyprial": {
         "categories": [
-          "company_model_service",
           "github_org"
         ],
-        "count": 2
+        "count": 1
       },
       "hyprial": {
         "categories": [

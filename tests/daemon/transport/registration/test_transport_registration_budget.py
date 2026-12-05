@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.transport.api import TransportSample
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
-from mobe.daemon.impl.transport.session_actor import TransportSessionAuthority
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport.session_actor import TransportSessionAuthority
 
 
 class Registration:

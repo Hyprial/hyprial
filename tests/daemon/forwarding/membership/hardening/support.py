@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.org.network.create import write_default_acl_policy
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.create import write_default_acl_policy
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.identity import address_path
-from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 
 OWNER = 'alice'

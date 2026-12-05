@@ -1,6 +1,6 @@
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 from ..support import (
     AGENT,
@@ -8,6 +8,7 @@ from ..support import (
     service as service,
     start,
 )
+from tests.support.pac import load_authored_workflow
 
 
 def test_deadline_is_fixed_and_not_extended_by_ticks(service):
@@ -238,6 +239,7 @@ def test_slow_notification_io_cannot_delay_a_graph_deadline(tmp_path):
         machine="machine",
         sender=SlowSender(),
         clock_ms=lambda: clock[0],
+        load_authored=load_authored_workflow,
     )
     try:
         graph = start(

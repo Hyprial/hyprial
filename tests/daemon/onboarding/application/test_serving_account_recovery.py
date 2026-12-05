@@ -10,31 +10,31 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     SERVING_PERMIT_SECONDS,
     ServingRelogin,
     classify_startup,
     observe_account,
     startup_decision,
 )
-from mobe.daemon.impl.application.onboarding.errors import (
+from mobe.core.app.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from mobe.daemon.impl.application.onboarding.service import (
+from mobe.core.app.application.onboarding.service import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.onboarding.operations import journal
-from mobe.daemon.impl.onboarding.operations import OperationService
-from mobe.daemon.impl.onboarding.operations.journal import (
+from mobe.core.app.onboarding.operations import journal
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.core.app.onboarding.operations.journal import (
     OPERATION_STORE_CORRUPT,
     OperationReceiptError,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
     Surface,
 )
-from mobe.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     REGISTRATION_UNAVAILABLE,
 )
 from mobe.identity import (
@@ -170,6 +170,7 @@ class Harness:
         self.gateway = ServingOnboardingGateway(
             operations=self.service,
             home=self.home_dir,
+            state_dir=tmp_path,
             complete_initialize=complete,
             promotion_operation_id=claim,
             identity_reader=self.home.read,
@@ -400,6 +401,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             complete_initialize=lambda: None,
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )
@@ -407,6 +409,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             promotion_operation_id="",
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )
@@ -414,6 +417,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             promotion_operation_id="op-initialize-1",
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )
@@ -421,6 +425,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             complete_initialize=lambda: None,
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )
@@ -676,6 +681,7 @@ def test_relogin_refuses_a_bootstrap_operator_surface(tmp_path):
 def test_relogin_coordinator_requires_a_committed_owner(tmp_path):
     coordinator = ServingRelogin(
         home=tmp_path / "home",
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: IdentitySnapshot(),
         identity_factory=FakeIdentity,
@@ -696,6 +702,7 @@ def test_relogin_coordinator_holds_lock_across_committed_poll_until_close(tmp_pa
     home.mkdir()
     coordinator = ServingRelogin(
         home=home,
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: expected,
         identity_factory=lambda: identity,
@@ -739,6 +746,7 @@ def test_relogin_coordinator_releases_lock_on_non_committed_poll_and_verify_erro
         lock = FakeLock()
         coordinator = ServingRelogin(
             home=home,
+            state_dir=tmp_path / "state",
             profile_resolver=lambda _home: PROFILE,
             identity_reader=lambda _home: expected,
             identity_factory=lambda: identity,
@@ -759,6 +767,7 @@ def test_relogin_coordinator_releases_lock_on_non_committed_poll_and_verify_erro
     failing_lock = FakeLock()
     failing_coordinator = ServingRelogin(
         home=home,
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: expected,
         identity_factory=lambda: failing_identity,
@@ -774,6 +783,7 @@ def test_relogin_coordinator_releases_lock_on_non_committed_poll_and_verify_erro
     conflict_lock = FakeLock()
     conflict_coordinator = ServingRelogin(
         home=home,
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: expected,
         identity_factory=lambda: conflict_identity,

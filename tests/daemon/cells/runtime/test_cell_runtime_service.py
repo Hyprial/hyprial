@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.model import CellBinding, CellError, CellMember, CellScope
-from mobe.daemon.impl.cells.ports import CellRuntimePort, CellSpec
+from mobe.core.domain.cells.model import CellBinding, CellError, CellMember, CellScope
+from mobe.core.domain.cells.ports import CellRuntimePort, CellSpec
 from mobe.kernel import keyed_cell_id, mint_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import ORG, org_fs, runtime

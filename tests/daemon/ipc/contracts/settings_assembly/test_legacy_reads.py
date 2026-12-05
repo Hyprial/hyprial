@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
-from mobe.daemon.impl.upgrade import upgrade_step_status
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.app.upgrade import upgrade_step_status
 from mobe.kernel import DaemonRequestError
 
 
@@ -31,7 +31,7 @@ def app(tmp_path):
 
 @pytest.mark.parametrize('params', [{}, {'metadata': {'nested': [None, True, 42, 'x']}}, {'owner': 'ignored'}])
 def test_registered_maintenance_reads_keep_legacy_params_and_result(app, monkeypatch, params):
-    from mobe.daemon.impl.upgrade.steps import mcp_entry
+    from mobe.core.app.upgrade.steps import mcp_entry
 
     monkeypatch.setattr(mcp_entry, 'legacy_processes', lambda: [])
     assert app.handle('autoupdate.status', params) == app._ipc_autoupdate_status()

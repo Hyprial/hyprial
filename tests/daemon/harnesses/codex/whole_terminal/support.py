@@ -16,7 +16,7 @@ from pathlib import Path
 
 import websockets
 
-from mobe.daemon.impl.harnesses.codex.transport import open_app_server_connection
+from mobe.core.edge.adapters.harness.codex.transport import open_app_server_connection
 
 THREAD_ID = "thread-whole-terminal"
 ACTOR = "agent:op:node-1:codex-whole-terminal"
@@ -298,7 +298,7 @@ class RecordingDaemon:
 def carrier_app_server(socket_path: Path, *, cwd: Path):
     """A real app-server object that also reports the PID a carrier expects."""
 
-    from mobe.daemon.impl.harnesses.codex import CodexInteractiveAppServer
+    from mobe.core.edge.adapters.harness.codex import CodexInteractiveAppServer
 
     class _CarrierServer(CodexInteractiveAppServer):
         pid = 4242

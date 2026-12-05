@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from mobe.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+from mobe.core.app.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -145,7 +145,7 @@ def test_remove_while_daemon_online_clears_registry_and_view() -> None:
         assert not (home / "secrets" / "lark-feishu.json").exists()
         assert _cli(environment, "adapter", "list")["adapters"] == []
 
-        from mobe.identity.impl.agents import AgentRegistry
+        from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
         registry = AgentRegistry(
             home / "agents.sqlite3",

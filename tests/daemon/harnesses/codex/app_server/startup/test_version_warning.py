@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from mobe.daemon.impl.harnesses.codex import CodexAppServerClient
+from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
 from mobe.kernel.impl.log import Logger
 
 from ..support import spec

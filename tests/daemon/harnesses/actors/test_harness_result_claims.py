@@ -4,11 +4,11 @@ import threading
 import time
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.app.composition import CorrelatedDomainEvents, HarnessPortClient
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.runtime.ports import ClaimHarnessResultsCommand
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import ClaimHarnessResultsCommand
 from tests.daemon.harnesses.actors.authority.support import _envelope, _steer_envelope
 
 
@@ -64,8 +64,8 @@ class _Launcher:
 
 def test_steer_routes_to_the_live_process_and_reports_acceptance() -> None:
     """The actor seam: facade.steer reaches the live process's own steer."""
-    from mobe.daemon.impl.api import HarnessDelivery
-    from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
+    from mobe.core.app.api import HarnessDelivery
+    from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -100,7 +100,7 @@ def test_steer_port_client_reaches_the_live_actor_process() -> None:
     This pins the port object the live graph actually passes, over the real
     actor, through to the live process's native steer.
     """
-    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.core.app.api import HarnessDelivery
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -126,7 +126,7 @@ def test_steer_port_client_reaches_the_live_actor_process() -> None:
 
 
 def test_claim_retains_delivery_fence_after_native_drain() -> None:
-    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.core.app.api import HarnessDelivery
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -160,7 +160,7 @@ def test_claim_retains_delivery_fence_after_native_drain() -> None:
 
 
 def test_late_claim_completion_replays_without_releasing_offer_fence() -> None:
-    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.core.app.api import HarnessDelivery
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -193,7 +193,7 @@ def test_late_claim_completion_replays_without_releasing_offer_fence() -> None:
 
 
 def test_bounded_claim_drains_only_admitted_results() -> None:
-    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.core.app.api import HarnessDelivery
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -226,8 +226,8 @@ def test_bounded_claim_drains_only_admitted_results() -> None:
 
 
 def test_old_claim_settlement_does_not_clear_replacement_reservation() -> None:
-    from mobe.daemon.impl.api import HarnessDelivery
-    from mobe.daemon.impl.harnesses.actor import _DeliveryReservation
+    from mobe.core.app.api import HarnessDelivery
+    from mobe.core.runtime.harness.actor import _DeliveryReservation
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -254,7 +254,7 @@ def test_old_claim_settlement_does_not_clear_replacement_reservation() -> None:
 
 
 def test_confirmed_stop_waits_for_inflight_claim_before_reopening_offer() -> None:
-    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.core.app.api import HarnessDelivery
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -291,7 +291,7 @@ def test_confirmed_stop_waits_for_inflight_claim_before_reopening_offer() -> Non
 def test_batch_dispatch_reserves_every_member() -> None:
     """A batch reservation is keyed by every member, not only its delivery id."""
 
-    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.core.app.api import HarnessDelivery
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()
@@ -321,7 +321,7 @@ def test_batch_dispatch_reserves_every_member() -> None:
 def test_claimed_batch_survives_worker_removal_and_restart() -> None:
     """A claimed batch stays fenced even when its unclaimed siblings are released."""
 
-    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.core.app.api import HarnessDelivery
 
     launcher = _Launcher()
     events = CorrelatedDomainEvents()

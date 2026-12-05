@@ -1,8 +1,20 @@
 # Provider-key daemon methods (IPC, r3)
 
+## Model account requests
+
+`user.provider.list` returns the gateway's provider IDs, account and key references, and their enabled state. Use `user.provider.login` with `kind=api-key` and a write-only `secret` to add one key, or `kind=subscription` to begin sign-in. `user.provider.login.status` reads progress by `operationId`. `user.provider.login.callback` accepts the write-only callback URL. `user.provider.login.cancel` acknowledges a cancellation request, including one for an absent operation. Use `user.provider.logout` with `provider` and exactly one of `keyId` or `accountId`. The daemon confirms removal by reading the gateway again. A refusal to remove the last key in use is reported as `MODEL_CONFIGURATION_CONFLICT`. `user.provider.rotate` has retired.
+
+API key login adds the key to an existing provider or creates the requested Magpie preset with its first key. An unknown ID returns `TARGET_NOT_FOUND`. For create-only login, set the optional `new` boolean to `true`. If the ID exists, the daemon returns `MODEL_CONFIGURATION_CONFLICT` before sending the key. Subscription login does not accept `new`.
+
+The daemon holds one lock across the catalog check and save. Magpie's UI, CLI and another home can write concurrently outside that lock and create a `-2` copy. If the returned directory cannot confirm a single addition at the requested ID, the daemon reports `SUBMIT_OUTCOME_UNKNOWN`. Inspect the directory before retrying. The minimum supported Magpie version for this flow and the version pinned in its Linux integration check is `0.1.5692`.
+
+The current schemas and examples are in `contract/daemon-request/openapi.json`. The r3 user-method rows below record the superseded wire contract. The agent grant methods and their backing storage still serve existing agent launches pending D3.
+
+## Historical r3 contract
+
 Source of truth: `docs/design/provider-key-contract-freeze-2026-11-03.md` §5 (MethodSpec),
 §5.3 (GUI admission), §7.2 (errors), HQ rulings F-1 and F-9. This page records what the
-daemon declares in `mobe.daemon.impl.provider_keys.ipc` (`PROVIDER_KEY_BINDINGS`) and
+daemon declares in `mobe.core.edge.adapters.provider.provider_key_management.ipc` (`PROVIDER_KEY_BINDINGS`) and
 what `contract/daemon-request/openapi.json` (`x-mobe-methods`) exports. Record and
 envelope formats are in `contract/identity/provider-keys.md`.
 
@@ -111,7 +123,7 @@ persisted in `H/settings.json` as the camelCase section `providerKeys` with key
 {"providerKeys": {"authority": "owner-keys"}}
 ```
 
-One reader, `mobe.daemon.impl.provider_keys.storage.gate.authority`, serves the seven
+One reader, `mobe.core.edge.adapters.provider.provider_key_management.storage.gate.authority`, serves the seven
 methods, managed-worker launch injection and the legacy `agent.secret.*` adapter. It is read
 on every use, never cached, and has no environment override and no writer.
 

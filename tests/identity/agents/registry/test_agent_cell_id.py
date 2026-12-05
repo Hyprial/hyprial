@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from mobe.identity.impl.agents import Agent
+from mobe.core.domain.cells.kinds.agent import Agent
 from mobe.kernel import is_cell_id_segment, subject_cell_id
 
 

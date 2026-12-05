@@ -6,77 +6,11 @@
 #   scoped_process_birth_marker, terminate_fenced_process).
 """Explicit shared contracts and primitives for the five-domain architecture."""
 
+from typing import TYPE_CHECKING
+
 import mobe.kernel.impl.contracts.channels.worker_channel as _worker_channel
 import mobe.kernel.impl.manysys.interface as manysys
 
-from mobe.kernel.impl.actor_runtime import (
-    ActorEvent,
-    ActorEventKind,
-    ActorHandle,
-    ActorState,
-    DrainReport,
-    ExpectedActorError,
-    STATE_AUTHORITY,
-)
-from mobe.kernel.impl.actor_runtime.contracts import (
-    ActorSpec,
-    AdmissionResult,
-)
-from mobe.kernel.impl.actor_runtime.effects import (
-    EffectCompleted,
-    EffectLane,
-    EffectRequest,
-)
-from mobe.kernel.impl.actor_runtime.policies import (
-    DEFAULT_POLICIES,
-    EXTERNAL_IO,
-    PROCESS_LIFECYCLE,
-    SupervisionPolicy,
-)
-from mobe.kernel.impl.actor_runtime.port import (
-    ActorCell,
-    ActorEngine,
-    ActorEngineConfig,
-    ActorHost,
-    ActorPoolSpec,
-    ActorSpawnRefused,
-    ActorSpawner,
-    create_actor_host,
-    create_engine,
-)
-from mobe.kernel.impl.actor_runtime.scheduler import (
-    GenerationScheduler,
-)
-from mobe.kernel.impl.hooks import (
-    DEFAULT_LANE_QUEUE,
-    EVENT_NAMES,
-    GRAPH_END_STATES,
-    HOOK_EVENT_SCHEMA_VERSION,
-    HOOKS_CONFIG_NAME,
-    INTERCEPT_EVENT_NAMES,
-    GraphEndState,
-    HookBus,
-    HookEvent,
-    HookInterceptPort,
-    HookEventPublisher,
-
-    HookRegistration,
-    HooksConfig,
-    InterceptDecision,
-    InterceptRequest,
-    LaneProjection,
-    ObserverHook,
-    delivery_event_payload,
-    graph_closed_event_payload,
-
-    redact_turn_excerpt,
-    safe_turn_identifier,
-    safe_turn_tool_names,
-    turn_event_payload,
-    usage_refreshed_payload,
-    worker_cleanup_complete_event_payload,
-
-)
 from mobe.kernel.impl.configuration.home import (
     child_state_environment,
     configured_mobe_home,
@@ -212,6 +146,7 @@ from mobe.kernel.impl.contracts.execution.session import (
     SESSION_CARRIER_SOURCES,
     session_fetch_params,
 )
+from mobe.kernel.impl.contracts.execution.worker_session import read_worker_session_claim
 from mobe.kernel.impl.contracts.pac_gc import (
     PAC_GC_INTERVAL_SECONDS,
     PAC_GC_JITTER_RATIO,
@@ -262,13 +197,6 @@ from mobe.kernel.impl.facts.lifecycle_vocab import (
     LifecycleMutationRequest,
     MutationProvenance,
 )
-from mobe.kernel.impl.facts.pac_dispatch_vocab import (
-    DEADLINE_NODE,
-    operation_key,
-    STATE_DONE,
-    STATE_ESCALATED,
-    WORK_NODE,
-)
 from mobe.kernel.impl.facts.tier_vocab import (
     _candidate,
     build_probe_command,
@@ -299,6 +227,7 @@ from mobe.kernel.impl.manysys.interface import (
     LocalIpcPeer,
     LocalIpcStream,
     ManagedHarnessProcess,
+    cleanup_private_hc_runtime_dirs,
     OwnedProcessGroup,
     PROCESS_FORCE_KILL_SECONDS,
     PROCESS_FORCE_TERM_SECONDS,
@@ -312,6 +241,7 @@ from mobe.kernel.impl.manysys.interface import (
     apply_private_umask,
     bind_current_process_to_parent,
     connect_local_ipc,
+    create_relative_file_symlink,
     create_owned_process_group,
     current_uid,
     darwin_group_has_live_members,
@@ -319,9 +249,11 @@ from mobe.kernel.impl.manysys.interface import (
     deliver_main_termination,
     executable_filename,
     file_modes_are_significant,
+    user_service_manager,
     fsync_directory,
     harden_private_path,
     hidden_subprocess_kwargs,
+    host_hc_release_target,
     host_machine_identifier,
     inspect_private_file,
     is_directory_link,
@@ -335,6 +267,7 @@ from mobe.kernel.impl.manysys.interface import (
     local_ipc_stream_server_base,
     lock_exclusive,
     loopback_inbound_supported,
+    mark_executable,
     native_profile_environment,
     open_descriptor_count,
     open_private_file,
@@ -342,6 +275,7 @@ from mobe.kernel.impl.manysys.interface import (
     path_is_reparse,
     posix_metadata_enforced,
     posix_runtime_bus_dir,
+    posix_runtime_dir_environment,
     private_access_supported,
     private_config_file_violation,
     private_metadata_violation,
@@ -359,6 +293,7 @@ from mobe.kernel.impl.manysys.interface import (
     spawn_kwargs,
     terminate_fenced_process,
     terminate_process_tree,
+    unregister_macos_app_bundle,
     unlink_directory_link,
     unlock,
     windows_process_identity,
@@ -384,6 +319,12 @@ from mobe.kernel.impl.primitives.managed_harness import (
     MANAGED_HARNESS_VERSION,
     activated_managed_harness_command,
     find_managed_harness_binary,
+    hc_bin_root,
+    hc_core_root,
+    hc_core_socket_path,
+    hc_session_name,
+    hc_state_root,
+    hc_version_root,
     managed_harness_activation_path,
     managed_harness_binary,
     managed_harness_root,
@@ -440,22 +381,28 @@ __all__ = [
     "StdinStopWatcher",
     "apply_private_umask",
     "bind_current_process_to_parent",
+    "cleanup_private_hc_runtime_dirs",
     "darwin_process_start_time",
     "deliver_main_termination",
     "executable_filename",
     "file_modes_are_significant",
+    "host_hc_release_target",
+    "user_service_manager",
     "host_machine_identifier",
     "is_directory_link",
     "link_directory",
     "manysys",
+    "mark_executable",
     "open_descriptor_count",
     "posix_runtime_bus_dir",
+    "posix_runtime_dir_environment",
     "probe_process_group_or_pid",
     "process_cpu_sample",
     "process_parent_pid",
     "scoped_process_birth_marker",
     "spawn_detached_daemon",
     "terminate_fenced_process",
+    "unregister_macos_app_bundle",
     "unlink_directory_link",
     "_candidate",
     "ActorCell",
@@ -498,6 +445,7 @@ __all__ = [
     "configured_mobe_home",
     "configured_harness_state_dir",
     "connect_local_ipc",
+    "create_relative_file_symlink",
     "LocalIpcListener",
     "LocalIpcPeer",
     "LocalIpcStream",
@@ -523,7 +471,6 @@ __all__ = [
     "daemon_socket_absent",
     "daemon_socket_path",
     "DangerousArg",
-    "DEADLINE_NODE",
     "DEFAULT_GIT_URL",
     "default_mobe_home",
     "darwin_group_has_live_members",
@@ -607,6 +554,12 @@ __all__ = [
     "MANAGED_HARNESS_VERSION",
     "activated_managed_harness_command",
     "find_managed_harness_binary",
+    "hc_bin_root",
+    "hc_core_root",
+    "hc_core_socket_path",
+    "hc_session_name",
+    "hc_state_root",
+    "hc_version_root",
     "managed_harness_activation_path",
     "managed_harness_binary",
     "managed_harness_root",
@@ -668,7 +621,6 @@ __all__ = [
     "MutationProvenance",
     "OFFICIAL_GIT_URL",
     "ObserverHook",
-    "operation_key",
     "ORGFS_CONTENT_PENDING",
     "ORGFS_URI_PREFIX",
     "orgfs_web_url",
@@ -710,6 +662,7 @@ __all__ = [
     "private_metadata_violation",
     "private_tree_violation",
     "read_private_file",
+    "read_worker_session_claim",
     "secure_private_directory",
     "write_private_file_atomic",
     "hidden_subprocess_kwargs",
@@ -745,8 +698,6 @@ __all__ = [
     "short_actor_name",
     "stamp_std_streams",
     "STATE_AUTHORITY",
-    "STATE_DONE",
-    "STATE_ESCALATED",
     "SupervisionPolicy",
     "SupportLevel",
     "TARGET_KIND_AGENT",
@@ -770,7 +721,6 @@ __all__ = [
     "validate_method_example_set",
     "validate_method_example_sets",
     "windows_process_identity",
-    "WORK_NODE",
     "WorkerBinding",
     "WorkerChannelError",
     "worker_cleanup_complete_event_payload",
@@ -802,6 +752,130 @@ SettleHint = _worker_channel.SettleHint
 def load_native() -> object:
     """Load the staged native engine; the backend module stays unimported until asked."""
 
-    from mobe.kernel.impl.actor_runtime.backends.native import load_native as _load
+    from mobe.core.engine.backends.native import load_native as _load
 
     return _load()
+
+
+if TYPE_CHECKING:
+    from mobe.core.engine import ActorEvent as ActorEvent
+    from mobe.core.engine import ActorEventKind as ActorEventKind
+    from mobe.core.engine import ActorHandle as ActorHandle
+    from mobe.core.engine import ActorState as ActorState
+    from mobe.core.engine import DrainReport as DrainReport
+    from mobe.core.engine import ExpectedActorError as ExpectedActorError
+    from mobe.core.engine import STATE_AUTHORITY as STATE_AUTHORITY
+    from mobe.core.engine.contracts import ActorSpec as ActorSpec
+    from mobe.core.engine.contracts import AdmissionResult as AdmissionResult
+    from mobe.core.engine.effects import EffectCompleted as EffectCompleted
+    from mobe.core.engine.effects import EffectLane as EffectLane
+    from mobe.core.engine.effects import EffectRequest as EffectRequest
+    from mobe.core.engine.policies import DEFAULT_POLICIES as DEFAULT_POLICIES
+    from mobe.core.engine.policies import EXTERNAL_IO as EXTERNAL_IO
+    from mobe.core.engine.policies import PROCESS_LIFECYCLE as PROCESS_LIFECYCLE
+    from mobe.core.engine.policies import SupervisionPolicy as SupervisionPolicy
+    from mobe.core.engine.port import ActorCell as ActorCell
+    from mobe.core.engine.port import ActorEngine as ActorEngine
+    from mobe.core.engine.port import ActorEngineConfig as ActorEngineConfig
+    from mobe.core.engine.port import ActorHost as ActorHost
+    from mobe.core.engine.port import ActorPoolSpec as ActorPoolSpec
+    from mobe.core.engine.port import ActorSpawnRefused as ActorSpawnRefused
+    from mobe.core.engine.port import ActorSpawner as ActorSpawner
+    from mobe.core.engine.port import create_actor_host as create_actor_host
+    from mobe.core.engine.port import create_engine as create_engine
+    from mobe.core.engine.scheduler import GenerationScheduler as GenerationScheduler
+    from mobe.kernel.impl.hooks import DEFAULT_LANE_QUEUE as DEFAULT_LANE_QUEUE
+    from mobe.kernel.impl.hooks import EVENT_NAMES as EVENT_NAMES
+    from mobe.kernel.impl.hooks import GRAPH_END_STATES as GRAPH_END_STATES
+    from mobe.kernel.impl.hooks import HOOK_EVENT_SCHEMA_VERSION as HOOK_EVENT_SCHEMA_VERSION
+    from mobe.kernel.impl.hooks import HOOKS_CONFIG_NAME as HOOKS_CONFIG_NAME
+    from mobe.kernel.impl.hooks import INTERCEPT_EVENT_NAMES as INTERCEPT_EVENT_NAMES
+    from mobe.kernel.impl.hooks import GraphEndState as GraphEndState
+    from mobe.kernel.impl.hooks import HookBus as HookBus
+    from mobe.kernel.impl.hooks import HookEvent as HookEvent
+    from mobe.kernel.impl.hooks import HookInterceptPort as HookInterceptPort
+    from mobe.kernel.impl.hooks import HookEventPublisher as HookEventPublisher
+    from mobe.kernel.impl.hooks import HookRegistration as HookRegistration
+    from mobe.kernel.impl.hooks import HooksConfig as HooksConfig
+    from mobe.kernel.impl.hooks import InterceptDecision as InterceptDecision
+    from mobe.kernel.impl.hooks import InterceptRequest as InterceptRequest
+    from mobe.kernel.impl.hooks import LaneProjection as LaneProjection
+    from mobe.kernel.impl.hooks import ObserverHook as ObserverHook
+    from mobe.kernel.impl.hooks import delivery_event_payload as delivery_event_payload
+    from mobe.kernel.impl.hooks import graph_closed_event_payload as graph_closed_event_payload
+    from mobe.kernel.impl.hooks import redact_turn_excerpt as redact_turn_excerpt
+    from mobe.kernel.impl.hooks import safe_turn_identifier as safe_turn_identifier
+    from mobe.kernel.impl.hooks import safe_turn_tool_names as safe_turn_tool_names
+    from mobe.kernel.impl.hooks import turn_event_payload as turn_event_payload
+    from mobe.kernel.impl.hooks import usage_refreshed_payload as usage_refreshed_payload
+    from mobe.kernel.impl.hooks import worker_cleanup_complete_event_payload as worker_cleanup_complete_event_payload
+
+_ENGINE_AND_HOOK_EXPORTS = {
+    'ActorEvent': ('mobe.core.engine', 'ActorEvent'),
+    'ActorEventKind': ('mobe.core.engine', 'ActorEventKind'),
+    'ActorHandle': ('mobe.core.engine', 'ActorHandle'),
+    'ActorState': ('mobe.core.engine', 'ActorState'),
+    'DrainReport': ('mobe.core.engine', 'DrainReport'),
+    'ExpectedActorError': ('mobe.core.engine', 'ExpectedActorError'),
+    'STATE_AUTHORITY': ('mobe.core.engine', 'STATE_AUTHORITY'),
+    'ActorSpec': ('mobe.core.engine.contracts', 'ActorSpec'),
+    'AdmissionResult': ('mobe.core.engine.contracts', 'AdmissionResult'),
+    'EffectCompleted': ('mobe.core.engine.effects', 'EffectCompleted'),
+    'EffectLane': ('mobe.core.engine.effects', 'EffectLane'),
+    'EffectRequest': ('mobe.core.engine.effects', 'EffectRequest'),
+    'DEFAULT_POLICIES': ('mobe.core.engine.policies', 'DEFAULT_POLICIES'),
+    'EXTERNAL_IO': ('mobe.core.engine.policies', 'EXTERNAL_IO'),
+    'PROCESS_LIFECYCLE': ('mobe.core.engine.policies', 'PROCESS_LIFECYCLE'),
+    'SupervisionPolicy': ('mobe.core.engine.policies', 'SupervisionPolicy'),
+    'ActorCell': ('mobe.core.engine.port', 'ActorCell'),
+    'ActorEngine': ('mobe.core.engine.port', 'ActorEngine'),
+    'ActorEngineConfig': ('mobe.core.engine.port', 'ActorEngineConfig'),
+    'ActorHost': ('mobe.core.engine.port', 'ActorHost'),
+    'ActorPoolSpec': ('mobe.core.engine.port', 'ActorPoolSpec'),
+    'ActorSpawnRefused': ('mobe.core.engine.port', 'ActorSpawnRefused'),
+    'ActorSpawner': ('mobe.core.engine.port', 'ActorSpawner'),
+    'create_actor_host': ('mobe.core.engine.port', 'create_actor_host'),
+    'create_engine': ('mobe.core.engine.port', 'create_engine'),
+    'GenerationScheduler': ('mobe.core.engine.scheduler', 'GenerationScheduler'),
+    'DEFAULT_LANE_QUEUE': ('mobe.kernel.impl.hooks', 'DEFAULT_LANE_QUEUE'),
+    'EVENT_NAMES': ('mobe.kernel.impl.hooks', 'EVENT_NAMES'),
+    'GRAPH_END_STATES': ('mobe.kernel.impl.hooks', 'GRAPH_END_STATES'),
+    'HOOK_EVENT_SCHEMA_VERSION': ('mobe.kernel.impl.hooks', 'HOOK_EVENT_SCHEMA_VERSION'),
+    'HOOKS_CONFIG_NAME': ('mobe.kernel.impl.hooks', 'HOOKS_CONFIG_NAME'),
+    'INTERCEPT_EVENT_NAMES': ('mobe.kernel.impl.hooks', 'INTERCEPT_EVENT_NAMES'),
+    'GraphEndState': ('mobe.kernel.impl.hooks', 'GraphEndState'),
+    'HookBus': ('mobe.kernel.impl.hooks', 'HookBus'),
+    'HookEvent': ('mobe.kernel.impl.hooks', 'HookEvent'),
+    'HookInterceptPort': ('mobe.kernel.impl.hooks', 'HookInterceptPort'),
+    'HookEventPublisher': ('mobe.kernel.impl.hooks', 'HookEventPublisher'),
+    'HookRegistration': ('mobe.kernel.impl.hooks', 'HookRegistration'),
+    'HooksConfig': ('mobe.kernel.impl.hooks', 'HooksConfig'),
+    'InterceptDecision': ('mobe.kernel.impl.hooks', 'InterceptDecision'),
+    'InterceptRequest': ('mobe.kernel.impl.hooks', 'InterceptRequest'),
+    'LaneProjection': ('mobe.kernel.impl.hooks', 'LaneProjection'),
+    'ObserverHook': ('mobe.kernel.impl.hooks', 'ObserverHook'),
+    'delivery_event_payload': ('mobe.kernel.impl.hooks', 'delivery_event_payload'),
+    'graph_closed_event_payload': ('mobe.kernel.impl.hooks', 'graph_closed_event_payload'),
+    'redact_turn_excerpt': ('mobe.kernel.impl.hooks', 'redact_turn_excerpt'),
+    'safe_turn_identifier': ('mobe.kernel.impl.hooks', 'safe_turn_identifier'),
+    'safe_turn_tool_names': ('mobe.kernel.impl.hooks', 'safe_turn_tool_names'),
+    'turn_event_payload': ('mobe.kernel.impl.hooks', 'turn_event_payload'),
+    'usage_refreshed_payload': ('mobe.kernel.impl.hooks', 'usage_refreshed_payload'),
+    'worker_cleanup_complete_event_payload': ('mobe.kernel.impl.hooks', 'worker_cleanup_complete_event_payload'),
+}
+
+
+def __getattr__(name: str):
+    try:
+        module, symbol = _ENGINE_AND_HOOK_EXPORTS[name]
+    except KeyError:
+        raise AttributeError(name) from None
+    from importlib import import_module
+
+    value = getattr(import_module(module), symbol)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

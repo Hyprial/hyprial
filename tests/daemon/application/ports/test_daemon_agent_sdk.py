@@ -13,7 +13,7 @@ from tests.daemon.harnesses.agent_sdk.driver.support import (
     wait_for_results as wait_for_streaming_results,
 )
 
-from mobe.daemon.impl import (
+from mobe.core.app import (
     DaemonEventBridge,
     DesiredStateStore,
     HarnessDelivery,
@@ -21,16 +21,16 @@ from mobe.daemon.impl import (
     HarnessResultStatus,
     ManagedHarnessRuntime,
 )
-from mobe.daemon.impl.api import delivery_prompt
+from mobe.core.app.api import delivery_prompt
 from mobe.kernel import canonical_agent_uri
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from mobe.daemon.impl.inbox.batch import (
+from mobe.core.domain.messaging.inbox.batch import (
     BatchBounds,
     BatchRow,
     BatchSelection,

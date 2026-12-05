@@ -39,7 +39,7 @@ def _write(root: Path, relative: str, source: str) -> None:
 def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     _write(
         root,
-        "src/mobe/daemon/impl/ipc/router.py",
+        "src/mobe/core/edge/api/ipc/router.py",
         """
         class _IpcDispatchMixin:
             def handle(self):
@@ -48,7 +48,7 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     )
     _write(
         root,
-        "src/mobe/daemon/impl/application/send.py",
+        "src/mobe/core/app/application/send.py",
         """
         class SendMixin:
             def _ipc_send(self):
@@ -59,7 +59,7 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     )
     _write(
         root,
-        "src/mobe/daemon/impl/transport/zenoh/transport.py",
+        "src/mobe/core/edge/adapters/transport/transport/zenoh/transport.py",
         """
         class ZenohTransport:
             def put(self, key, payload):
@@ -69,7 +69,7 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     if add_new_path:
         _write(
             root,
-            "src/mobe/daemon/impl/application/extra.py",
+            "src/mobe/core/app/application/extra.py",
             """
             class ExtraMixin:
                 def _ipc_send(self):
@@ -78,13 +78,22 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
         )
         _write(
             root,
-            "src/mobe/daemon/impl/transport/session_actor.py",
+            "src/mobe/core/edge/adapters/transport/transport/session_actor.py",
             """
             class TransportSessionAuthority:
                 def query(self, key, payload):
                     return None
             """,
         )
+
+
+def test_core_without_ipc_root_fails(tmp_path: Path) -> None:
+    (tmp_path / "src/mobe/core").mkdir(parents=True)
+
+    report = GATE.scan(tmp_path, baseline=frozenset())
+
+    assert report["status"] == "FAIL"
+    assert {row["kind"] for row in report["violations"]} == {"missing-ipc-root"}
 
 
 def test_transitive_ipc_to_transport_path_is_reported(tmp_path: Path) -> None:
@@ -133,7 +142,14 @@ def test_checked_in_baseline_keeps_repository_gate_green() -> None:
     report = json.loads(completed.stdout)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert report["status"] == "PASS"
-    assert report["knownViolationCount"] > 0
+    assert report["ipcRoots"] == ["mobe.core.edge.api.ipc.router._IpcDispatchMixin.handle"]
+    assert report["configuredBoundaryCount"] >= 47
+    baseline = json.loads(BASELINE.read_text())["violations"]
+    assert report["knownViolationCount"] == len(baseline) > 0
+
+    applied = {row["fingerprint"]: row for row in GATE.scan(ROOT)["knownViolations"]}
+    for row in baseline:
+        assert row["boundarySite"] == applied[row["fingerprint"]]["boundarySite"]
 
 
 def test_retired_discord_heartbeat_alias_is_not_baselined() -> None:
@@ -150,8 +166,8 @@ def test_retired_discord_heartbeat_alias_is_not_baselined() -> None:
 
 def test_discord_heartbeat_still_reaches_its_transport() -> None:
     import asyncio
-    from mobe.daemon.impl.adapters.discord.components import HeartbeatSupervisor
-    from mobe.daemon.impl.adapters.discord.provider import DiscordGatewayRuntime
+    from mobe.core.edge.adapters.platform.discord.components import HeartbeatSupervisor
+    from mobe.core.edge.adapters.platform.discord.provider import DiscordGatewayRuntime
 
     calls = []
     runtime = DiscordGatewayRuntime.__new__(DiscordGatewayRuntime)
@@ -178,15 +194,23 @@ def test_discord_heartbeat_still_reaches_its_transport() -> None:
 
 def test_send_and_lookup_remain_visible_to_network_gate() -> None:
     """Pin both real registry bindings and their scanner-resolved handler edges."""
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-    from mobe.daemon.impl.request_catalog.daemon.message_lookup import message_send_lookup
-    from mobe.daemon.impl.request_catalog.message.send.specs import message_send
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.daemon.message_lookup import message_send_lookup
+    from mobe.core.edge.api.request_catalog.message.send.specs import message_send
 
     functions, imports, errors = GATE._load(ROOT)
     assert not errors
     by_short_name: dict[str, set[str]] = defaultdict(set)
     for name in functions:
         by_short_name[name.rsplit(".", 1)[-1]].add(name)
+    ipc_root = functions["mobe.core.edge.api.ipc.router._IpcDispatchMixin.handle"]
+    ipc_edges = GATE._resolve_calls(
+        ipc_root, functions=functions, imports=imports, by_short_name=by_short_name,
+    )
+    assert ipc_edges & by_short_name["invoke"] == {
+        "mobe.core.edge.api.request_catalog.registry.MethodRegistry.invoke"
+    }
+
     for method, handler, short_name in (
         ("message.send", message_send, "_ipc_message_send"),
         ("message.send.lookup", message_send_lookup, "_ipc_message_send_lookup"),
@@ -207,7 +231,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
 
     _write(
         tmp_path,
-        "src/mobe/daemon/impl/ipc/router.py",
+        "src/mobe/core/edge/api/ipc/router.py",
         """
         class _IpcDispatchMixin:
             def handle(self):
@@ -216,7 +240,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     )
     _write(
         tmp_path,
-        "src/mobe/daemon/impl/dispatch/remote/__init__.py",
+        "src/mobe/core/domain/messaging/dispatch/remote/__init__.py",
         """
         class RemoteWorkflow:
             def admit(self):
@@ -225,7 +249,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     )
     _write(
         tmp_path,
-        "src/mobe/daemon/impl/dispatch/remote/wire.py",
+        "src/mobe/core/domain/messaging/dispatch/remote/wire.py",
         """
         class RemoteWire:
             def call(self):
@@ -235,7 +259,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     for index in range(9):
         _write(
             tmp_path,
-            f"src/mobe/daemon/impl/other/unrelated_{index}.py",
+            f"src/mobe/core/app/other/unrelated_{index}.py",
             f"""
             class Unrelated{index}:
                 def admit(self):
@@ -245,7 +269,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     report = GATE.scan(tmp_path, baseline=frozenset())
     assert report["status"] == "FAIL"
     assert [row["caller"] for row in report["violations"]] == [
-        "mobe.daemon.impl.dispatch.remote.RemoteWorkflow.admit"
+        "mobe.core.domain.messaging.dispatch.remote.RemoteWorkflow.admit"
     ]
 
 
@@ -283,26 +307,21 @@ def _rename_rules():
     return module
 
 
-def _renamed_fingerprint(row: dict[str, str], rules) -> str:
-    """The fingerprint of one pre-rename row once its three names are renamed."""
+def _moved_name(name: str, layout: dict[str, str]) -> str:
+    prefix = max(
+        (old for old in layout if name == old or name.startswith(old + ".")),
+        key=len,
+    )
+    return layout[prefix] + name[len(prefix):]
 
-    root, _ = rules.apply_rules(row["root"])
-    caller, _ = rules.apply_rules(row["caller"])
-    boundary, _ = rules.apply_rules(row["boundary"])
-    return GATE._fingerprint(root, caller, boundary)
 
+def test_the_baseline_fingerprints_follow_the_reviewed_renames() -> None:
+    """Keep the 17 anchors through the product rename and #163 core layout move.
 
-def test_the_baseline_fingerprints_are_the_renamed_pre_renamed_ones() -> None:
-    """Decision (2026-12-03, product rename): the 17 anchors are kept as a pair.
-
-    The fingerprints in ``96196fd1d8`` were recomputed without review.  A
-    fingerprint is the digest of three names that all hold the package name,
-    so each of the 17 moved with the rename.  The previous fingerprints stay
-    here as the pre-rename anchor.  Where a pre-rename baseline is at hand,
-    every one of its rows renamed through the rename's rules must give the
-    fingerprint of the current row in the same place, with no row added or
-    lost.  A shallow runner without such an object checks the current file
-    against itself and its digests against the anchor instead of skipping.
+    The fingerprints in ``96196fd1d8`` were recomputed without review.  Where
+    pre-rename history is available, apply both mappings to each original
+    identity in order.  Shallow runners still check the count and digests,
+    and the live repository test checks that each identity is reachable.
     """
 
     rules = _rename_rules()
@@ -330,10 +349,7 @@ def test_the_baseline_fingerprints_are_the_renamed_pre_renamed_ones() -> None:
     if pre_renamed is None:
         return
     assert tuple(row["fingerprint"] for row in pre_renamed) == PRE_RENAME_FINGERPRINTS
-    assert [
-        _renamed_fingerprint(row, rules) for row in pre_renamed
-    ] == list(current_fingerprints)
+    layout = json.loads((ROOT / "scripts/rename/core_layout.json").read_text())
     for old, new in zip(pre_renamed, current, strict=True):
-        assert old["fingerprint"] != new["fingerprint"]
-        for key in ("root", "caller", "boundary", "boundarySite"):
-            assert rules.apply_rules(old[key])[0] == new[key]
+        for key in ("root", "caller", "boundary"):
+            assert _moved_name(rules.apply_rules(old[key])[0], layout) == new[key]

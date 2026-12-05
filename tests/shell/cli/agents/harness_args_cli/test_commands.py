@@ -11,11 +11,10 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.agent.runtime import start as start_module
-from mobe.shell.impl.cli.commands.common import support as cli_support
-from mobe.shell.impl.cli.commands.common.root import app as root_app
-from mobe.shell.impl.cli.commands.common.services import get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as root_app
+from mobe.cli.commands.common.services import get_services
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def _get_result(harness_args: dict[str, list[str]] | None = None) -> dict[str, Any]:
@@ -371,7 +370,6 @@ def test_start_ignore_reaches_fast_and_lifecycle_requests(
 ) -> None:
     daemon = _Daemon()
     _install(monkeypatch, daemon)
-    monkeypatch.setattr(start_module.shutil, "which", lambda _name: "/test/bin/claude")
     (tmp_path / "home").mkdir()
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
 
@@ -386,15 +384,10 @@ def test_start_ignore_reaches_fast_and_lifecycle_requests(
 
     assert fast.exit_code == 0, fast.output
     assert lifecycle.exit_code == 0, lifecycle.output
-    fast_params = next(
-        params for method, params in daemon.calls if method == "agent.start"
-    )
-    lifecycle_params = next(
-        params for method, params in daemon.calls if method == "lifecycle.start"
-    )
-    assert fast_params["ignoreStoredHarnessArgs"] is True
-    assert lifecycle_params["ignoreStoredHarnessArgs"] is True
-    assert "--ignore-stored-args" not in lifecycle_params["args"]
+    assert [method for method, _ in daemon.calls] == ["agent.start", "agent.start"]
+    for _, params in daemon.calls:
+        assert params["ignoreStoredHarnessArgs"] is True
+        assert "--ignore-stored-args" not in params.get("args", ())
 
 
 def test_start_without_new_flag_stays_compatible_with_new_daemon(
@@ -402,7 +395,6 @@ def test_start_without_new_flag_stays_compatible_with_new_daemon(
 ) -> None:
     daemon = _Daemon()
     _install(monkeypatch, daemon)
-    monkeypatch.setattr(start_module.shutil, "which", lambda _name: "/test/bin/claude")
     (tmp_path / "home").mkdir()
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
 
@@ -420,7 +412,6 @@ def test_start_ignore_translates_old_daemon_schema_refusal(
 ) -> None:
     daemon = _Daemon(old_start=True)
     _install(monkeypatch, daemon)
-    monkeypatch.setattr(start_module.shutil, "which", lambda _name: "/test/bin/claude")
     (tmp_path / "home").mkdir()
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
 

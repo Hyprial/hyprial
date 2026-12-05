@@ -7,21 +7,14 @@ import pytest
 from jsonschema import Draft202012Validator
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.commands.message.observe.trajectory as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.message.observe.trajectory as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 STATUS_QUERY = (
     Path(__file__).resolve().parents[4]
-    / "src"
-    / "mobe"
-    / "daemon"
-    / "impl"
-    / "application"
-    / "messaging"
-    / "delivery"
-    / "status_queries.py"
+    / "src/mobe/core/app/application/messaging/delivery/status_queries.py"
 )
 
 
@@ -253,6 +246,7 @@ def test_trajectory_marks_unknown_and_both_terminal_statuses_completed(
 
     assert unknown["nodes"][-1]["state"] == "unknown"
     assert unknown["nodes"][-1]["event"] == "message.status.unknown"
+    assert "error" not in unknown["nodes"][-1]["details"]
     assert expired["nodes"][-1]["state"] == "completed"
     assert expired["nodes"][-1]["event"] == "message.status.expired"
     assert "observedState" not in expired["nodes"][-1]["details"]["record"]

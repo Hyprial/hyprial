@@ -10,14 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.common.transport import HttpEffectState
-from mobe.daemon.impl.adapters.discord import (
+from mobe.core.edge.adapters.platform.common.transport import HttpEffectState
+from mobe.core.edge.adapters.platform.discord import (
     DiscordEndpointPolicy,
     DiscordGatewayRuntime,
     DiscordGatewayTransport,
     discord_nonce,
 )
-from mobe.daemon.impl.adapters.contracts import freeze_json_v1
+from mobe.core.edge.adapters.platform.contracts import freeze_json_v1
 
 from .support import (
     Credentials,

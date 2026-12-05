@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.identity.impl.agents.runtime.secrets import SecretGrant, SecretSource
+from mobe.core.domain.cells.kinds.agent.runtime.secrets import SecretGrant, SecretSource
 
 
 def _grant(*, source: SecretSource, environment_name: str) -> SecretGrant:

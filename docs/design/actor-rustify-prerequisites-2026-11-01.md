@@ -142,7 +142,7 @@ event tuple = (kind, actor_id, name, generation, command_type|None, code|None, d
 
 ## 3. 去持有与门禁
 
-- **定义**：只有 `src/mobe/kernel/impl/actor_runtime/**` 与显式列名的组合根文件可以 import/构造 `ActorRuntime`、`ActorEngine`、`ActorGuardian`、`create_actor_host`、`create_engine`。组合根候选：`daemon/impl/application/wiring/*`、`daemon/impl/composition/domains.py`、CLI/MCP/worker 进程入口、`kernel/impl/log/__init__.py`。哪些进程实例化这 60 个 owner：**UNKNOWN**，P1 盘点。业务只经构造参数拿 `ActorSpawner`。
+- **定义**：只有 `src/mobe/core/engine/**` 与显式列名的组合根文件可以 import/构造 `ActorRuntime`、`ActorEngine`、`ActorGuardian`、`create_actor_host`、`create_engine`。组合根候选：`daemon/impl/application/wiring/*`、`daemon/impl/composition/domains.py`、CLI/MCP/worker 进程入口、`kernel/impl/log/__init__.py`。哪些进程实例化这 60 个 owner：**UNKNOWN**，P1 盘点。业务只经构造参数拿 `ActorSpawner`。
 - **门禁（P4）**：`tests/support/gates/actor_boundary_gate.py` 新增 AST 规则 `engine-holding`；清单 `tests/actor_engine_holding_exemptions.json`（shrinking-only，初始 64 条）；测试内手抄独立 recall 名单防扫描器失明；PAC Protocol `ActorRuntime` 改名 `PacWorkerRuntime` 消除重名。
 - **收尾（P8）**：清单归零后删除，`mobe.kernel` 不再导出 `ActorRuntime`/`GenerationScheduler`。
 - 现有 3 条 legacy 豁免（AgentRegistry/DaemonApplication/InboxService）针对锁式 owner，与引擎持有无关，建议不纳入（D10）。

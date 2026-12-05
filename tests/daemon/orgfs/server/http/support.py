@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.orgfs.webserver import (
+from mobe.core.edge.services.orgfs_web.webserver import (
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,
     PROXY_V2_IDENTITY_TLV_TYPE,

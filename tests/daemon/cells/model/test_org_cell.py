@@ -7,8 +7,8 @@ from typing import Any, get_args
 
 import pytest
 
-from mobe.daemon.impl.cells.codec import decode, encode, from_document, to_document, verify
-from mobe.daemon.impl.cells.model import (
+from mobe.core.domain.cells.codec import decode, encode, from_document, to_document, verify
+from mobe.core.domain.cells.model import (
     CELL_KINDS,
     EAGER_KINDS,
     Cell,
@@ -20,7 +20,7 @@ from mobe.daemon.impl.cells.model import (
     CellScope,
     default_scope,
 )
-from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.core.domain.cells.ports import CellSpec
 from mobe.kernel import keyed_cell_id, subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, authority_for, uid_for
 
@@ -108,10 +108,10 @@ def test_agent_cell_encode_golden_bytes() -> None:
     assert encode(cell) == expected
 
 
-def test_cell_kinds_are_converged_to_agent_and_org() -> None:
-    assert CELL_KINDS == frozenset({"agent", "org"})
+def test_registered_cell_kinds_and_default_scopes() -> None:
+    assert CELL_KINDS == frozenset({"agent", "org", "user"})
     assert EAGER_KINDS == CELL_KINDS
-    assert set(get_args(CellKind)) == {"agent", "org"}
+    assert set(get_args(CellKind)) == {"agent", "org", "user"}
     assert default_scope("agent") == CellScope.of_org()
     with pytest.raises(CellError) as raised:
         default_scope("org")
@@ -191,6 +191,20 @@ def test_valid_child_org_cell_accepts_parent_and_inherited_tailnet() -> None:
         )
     )
     assert decode(encode(cell)) == cell
+
+
+def test_org_member_may_have_zero_devices_but_requires_devices_field() -> None:
+    params = _valid_org_params()
+    params["org.members"][ALICE_REF]["devices"] = []
+    cell = _valid_org_cell(params=params)
+
+    assert decode(encode(cell)) == cell
+
+    raw = json.loads(encode(cell))
+    del raw["params"]["org.members"][ALICE_REF]["devices"]
+    with pytest.raises(CellError) as raised:
+        from_document(raw)
+    assert raised.value.code == "invalid-cell"
 
 
 @pytest.mark.parametrize(
@@ -305,7 +319,6 @@ def test_invalid_org_top_level_or_members_are_rejected(overrides: dict[str, Any]
         lambda p: p["org.members"][ALICE_REF].update({"joinedAtMs": True}),
         lambda p: p["org.members"][ALICE_REF].update({"joinedAtMs": -1}),
         lambda p: p["org.members"][ALICE_REF].update({"invitedBy": "alice"}),
-        lambda p: p["org.members"][ALICE_REF].update({"devices": []}),
         lambda p: p["org.members"][ALICE_REF].update({"address": "10.0.0.1"}),
         lambda p: p["org.members"][ALICE_REF]["devices"][0].update({"deviceUid": "bad"}),
         lambda p: p["org.members"][ALICE_REF]["devices"][0].update({"keyId": "k1", "publicKey": None}),

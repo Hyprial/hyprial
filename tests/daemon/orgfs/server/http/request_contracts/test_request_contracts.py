@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.orgfs import webserver
-from mobe.daemon.impl.forwarding.membership.projection import owner_for_key
-from mobe.daemon.impl.orgfs.webserver import (
+from mobe.core.edge.services.orgfs_web import webserver
+from mobe.core.edge.services.forwarding.membership.projection import owner_for_key
+from mobe.core.edge.services.orgfs_web.webserver import (
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,
     PROXY_V2_IDENTITY_TLV_TYPE,
@@ -23,7 +23,7 @@ from mobe.daemon.impl.orgfs.webserver import (
     check_config,
     parse_listen,
 )
-from mobe.daemon.impl.orgfs.webserver import identity as identity_owner
+from mobe.core.edge.services.orgfs_web.webserver import identity as identity_owner
 
 from ..support import (
     BLOB_BYTES,
@@ -774,9 +774,9 @@ def test_fs_web_check_cli(tmp_path: Path):
     # command families register as import side effects of runtime.entry.
     # Importing only the empty root module makes this test pass or fail based
     # on whether an earlier test happened to import the entry.
-    import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+    import mobe.cli.runtime.entry  # noqa: F401
 
-    from mobe.shell.impl.cli.commands.common.root import app
+    from mobe.cli.commands.common.root import app
 
     cert_path, key_path = _write_self_signed_cert(tmp_path / "ok")
     runner = CliRunner()

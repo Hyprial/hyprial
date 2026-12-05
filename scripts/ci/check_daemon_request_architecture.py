@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# - The two pinned legacy ledgers are the original Core projection base and
+#   its #112 revision, which deletes two CLI start findings before projection.
 """Fail closed when CLI, GUI adapter, or Native code grows daemon-request drift.
 
 The gate treats BFF and adapter processes as clients. It checks declared method
@@ -81,11 +83,14 @@ DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 BASELINE_RELATIVE_PATH = "scripts/ci/daemon-request-architecture-baseline.json"
 REVIEWED_BASELINE_SHA256 = "37a29315ac33988c74e004f00e402256bb71342398d30a5aff3c1e06007ba4eb"
 FIRST_SEED_BASES = frozenset({"dev", "main"})
-PYTHON_ROOTS = (
-    "src/mobe/shell/impl/cli/commands",
-    "src/mobe/shell/impl/gui/live",
-    "src/mobe/shell/impl/gui/adapter",
-    "src/mobe/shell/impl/gui/backend/onboarding",
+PRE_CORE_BASELINE_SHA256 = frozenset({
+    "bd1dc4706bb02837668021147d68b36fb6dd0d58d4811d35201ff34ebc11be52",
+    "02a29395823a22ed6fb46faa95bf725a2c7a1e712c88accd9214bfc90ec5a701",
+})
+PYTHON_ROOTS = ("src/mobe/cli/commands", "src/mobe/gui/adapter")
+_PRE_CORE_CLIENT_ROOTS = (
+    ("src/mobe/shell/impl/cli/commands/", "src/mobe/cli/commands/"),
+    ("src/mobe/shell/impl/gui/adapter/", "src/mobe/gui/adapter/"),
 )
 NATIVE_ROOT = "clients/native"
 BACKEND_HEADS = ("mobe.daemon", "mobe.biz", "mobe.identity", "mobe.kernel.impl")
@@ -109,9 +114,9 @@ REVIEWED_NATIVE_EXCEPTIONS: dict[tuple[str, str, str], int] = {
     ("native-process-invocation", "clients/native/launcher/src/platform/windows.rs", NATIVE_PROCESS_PATTERN): 1,
 }
 REVIEWED_CLI_EXCEPTIONS: dict[tuple[str, str, str], int] = {
-    ("backend-import", "src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py", "mobe.daemon:probe_capabilities"): 1,
-    ("command-without-request", "src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py", "tiers.py"): 1,
-    ("backend-import", "src/mobe/shell/impl/cli/commands/config/settings.py", "mobe.daemon:write_model_binding_operation_limit"): 1,
+    ("backend-import", "src/mobe/cli/commands/agent/runtime/tiers.py", "mobe.daemon:probe_capabilities"): 1,
+    ("command-without-request", "src/mobe/cli/commands/agent/runtime/tiers.py", "tiers.py"): 1,
+    ("backend-import", "src/mobe/cli/commands/config/settings.py", "mobe.daemon:write_model_binding_operation_limit"): 1,
 }
 
 
@@ -137,11 +142,10 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
         ["git", "-C", str(root), *args],
         capture_output=True,
-        text=True,
         check=False,
     )
 
@@ -173,29 +177,39 @@ def _baseline_document(findings: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _baseline_counts(raw: bytes, *, project_pre_core: bool = False) -> dict[tuple[str, str, str], int]:
+    document = json.loads(raw.decode("utf-8"))
+    if not isinstance(document, dict) or document.get("version") != 1:
+        raise ValueError("baseline version must be 1")
+    rows = document["findings"]
+    if not isinstance(rows, list):
+        raise ValueError("findings must be an array")
+    counts: dict[tuple[str, str, str], int] = {}
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or set(row) != {"kind", "path", "subject", "count"}:
+            raise ValueError(f"invalid finding #{index}")
+        kind, path, subject = row["kind"], row["path"], row["subject"]
+        count = row["count"]
+        if not all(isinstance(value, str) and value for value in (kind, path, subject)):
+            raise ValueError(f"invalid finding key #{index}")
+        if isinstance(count, bool) or not isinstance(count, int) or count <= 0:
+            raise ValueError(f"invalid finding count #{index}")
+        if project_pre_core:
+            for previous, current in _PRE_CORE_CLIENT_ROOTS:
+                if path.startswith(previous):
+                    path = current + path.removeprefix(previous)
+                    break
+        key = (kind, path, subject)
+        if key in counts:
+            raise ValueError(f"duplicate finding {key}")
+        counts[key] = count
+    return counts
+
+
 def _load_baseline(path: Path) -> dict[tuple[str, str, str], int]:
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(document, dict) or document.get("version") != 1:
-            raise ValueError("baseline version must be 1")
-        raw = document["findings"]
-        if not isinstance(raw, list):
-            raise ValueError("findings must be an array")
-        result: dict[tuple[str, str, str], int] = {}
-        for index, row in enumerate(raw):
-            if not isinstance(row, dict) or set(row) != {"kind", "path", "subject", "count"}:
-                raise ValueError(f"invalid finding #{index}")
-            key = (row["kind"], row["path"], row["subject"])
-            count = row["count"]
-            if not all(isinstance(value, str) and value for value in key):
-                raise ValueError(f"invalid finding key #{index}")
-            if isinstance(count, bool) or not isinstance(count, int) or count <= 0:
-                raise ValueError(f"invalid finding count #{index}")
-            if key in result:
-                raise ValueError(f"duplicate finding {key}")
-            result[key] = count
-        return result
-    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+        return _baseline_counts(path.read_bytes())
+    except (OSError, KeyError, TypeError, ValueError) as error:
         raise ValueError(f"cannot read baseline {path}: {error}") from error
 
 
@@ -208,12 +222,11 @@ def _load_git_baseline(root: Path, ref: str) -> dict[tuple[str, str, str], int] 
     result = _git(root, "show", f"{ref}:{BASELINE_RELATIVE_PATH}")
     if result.returncode != 0:
         raise ValueError(f"cannot read {BASELINE_RELATIVE_PATH} from {ref}")
-    temporary = root / ".daemon-request-architecture-base.json"
+    raw = result.stdout
     try:
-        temporary.write_text(result.stdout, encoding="utf-8")
-        return _load_baseline(temporary)
-    finally:
-        temporary.unlink(missing_ok=True)
+        return _baseline_counts(raw, project_pre_core=hashlib.sha256(raw).hexdigest() in PRE_CORE_BASELINE_SHA256)
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"cannot read baseline from {ref}: {error}") from error
 
 
 def _catalog(root: Path) -> set[str]:

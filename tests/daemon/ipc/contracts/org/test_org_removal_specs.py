@@ -14,8 +14,8 @@ import pytest
 
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 _EXPECTED = (
@@ -127,6 +127,27 @@ def test_batch_one_registry_and_profiles() -> None:
             assert spec.confirmation == "none"
 
 
+def test_org_remove_device_receipt_fields_are_optional_and_closed() -> None:
+    specs = {spec.name: spec for spec, *_ in ORG_BINDINGS}
+    remove = Draft202012Validator(specs["org.remove"].result_schema)
+    leave = Draft202012Validator(specs["org.leave"].result_schema)
+    base = _RESULTS["org.remove"]
+    receipt = {
+        **base,
+        "selectedDeviceIds": ["node-b"],
+        "remainingDeviceIds": [],
+        "membershipAction": "preserved",
+    }
+
+    assert remove.is_valid(base)
+    assert remove.is_valid(receipt)
+    assert not remove.is_valid({**receipt, "unexpected": True})
+    assert not remove.is_valid({**receipt, "selectedDeviceIds": []})
+    assert not remove.is_valid({**receipt, "remainingDeviceIds": [""]})
+    assert not remove.is_valid({**receipt, "membershipAction": "removed"})
+    assert not leave.is_valid(receipt)
+
+
 def test_delete_declares_the_lifecycle_and_sidecar_codes() -> None:
     spec = next(spec for spec, *_ in ORG_BINDINGS if spec.name == "org.delete")
     codes = {error.code: error for error in spec.errors}
@@ -151,7 +172,7 @@ def test_delete_declares_the_lifecycle_and_sidecar_codes() -> None:
 def test_each_removal_handler_forwards_to_its_ipc_entry(
     monkeypatch: pytest.MonkeyPatch, method: str
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     calls: list[tuple[str, dict[str, Any]]] = []
 
@@ -219,7 +240,7 @@ def test_revision_refresh_and_audit_accept_the_real_journal_shape() -> None:
 def test_execute_keeps_no_holder_and_not_a_member_data(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     for code, data in (
         ("no-holder-online", {"spaceId": "space-x"}),
@@ -246,7 +267,7 @@ def test_execute_keeps_no_holder_and_not_a_member_data(
 def test_removal_keeps_casdoor_and_supervisor_error_codes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     for method in ("org.leave", "org.remove"):
         for code in ("CASDOOR_GROUP_WRITE_FAILED", "AUTHORITY_UNREACHABLE"):

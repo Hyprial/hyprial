@@ -31,7 +31,7 @@ from mobe.identity import (
     invite_views,
     select_invites,
 )
-from mobe.shell.impl.invites.pending import InvitePickupError, run_pending
+from mobe.core.app.invites.pending import InvitePickupError, run_pending
 from tests.shell.invites.fakes import FakeCasdoor
 
 DEVICE_ID = "node-a"

@@ -26,7 +26,7 @@ from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e im
     IsolatedHarness,
 )
 from tests.support.runtime._tmp import mobe_test_tmp_root
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk
 from mobe.kernel import secure_private_directory
 
 
@@ -100,7 +100,7 @@ def test_restart_before_periodic_sync_resumes_established_native_ref(
     command = [
         sys.executable,
         "-c",
-        "from mobe.daemon.impl.runtime.reconcile import _BridgeReconcileMixin; "
+        "from mobe.core.app.runtime.reconcile import _BridgeReconcileMixin; "
         "_BridgeReconcileMixin._sync_harness_session_refs = lambda self: None; "
         "from mobe.cli import main; main()",
         "daemon",

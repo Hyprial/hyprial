@@ -14,9 +14,9 @@ import urllib.request
 import pytest
 
 from mobe.kernel import harden_private_path
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend.admission import SourceAdmission
-from mobe.shell.impl.gui.backend.lifecycle import _wait_for_http
+from mobe.gui import launcher
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.backend.lifecycle import _wait_for_http
 
 
 class FakeProcess:

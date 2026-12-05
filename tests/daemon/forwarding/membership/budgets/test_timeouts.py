@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.forwarding.authority import ForwardingControllerAuthority
-from mobe.daemon.impl.forwarding.controller import ForwardingSidecarController
-from mobe.daemon.impl.forwarding.membership import wire
-from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
-from mobe.daemon.impl.org.network.ipc import _translate
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.services.forwarding.authority import ForwardingControllerAuthority
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.membership import wire
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
+from mobe.core.domain.cells.kinds.org.network.ipc import _translate
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
 
 
 def fake_wire(monkeypatch, durations):
@@ -85,7 +85,7 @@ def test_actor_passes_requested_budget_to_wire(actor_host):
 
 
 def test_expired_queued_command_is_not_sent_to_sidecar(monkeypatch):
-    from mobe.daemon.impl.forwarding import authority
+    from mobe.core.edge.services.forwarding import authority
 
     owner = object.__new__(ForwardingControllerAuthority)
     owner._guard = threading.Lock()
@@ -103,7 +103,7 @@ def test_expired_queued_command_is_not_sent_to_sidecar(monkeypatch):
 def test_ipc_actor_wire_complete_three_proxy_exchanges(
     monkeypatch, tmp_path, actor_host, actor
 ):
-    from mobe.daemon.impl.org.network.ipc import _request_service
+    from mobe.core.domain.cells.kinds.org.network.ipc import _request_service
 
     controller = fake_wire(monkeypatch, {"invite-redeem": [20, 20], "member-announce": [20]})
     controller.close = lambda: None

@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import textwrap
 
-from mobe.daemon.impl.adapters.worker.process import AdapterWorkerLauncher, WorkerLaunchSpec
+from mobe.core.edge.adapters.platform.worker.process import AdapterWorkerLauncher, WorkerLaunchSpec
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[4]
 def test_worker_launch_invoke_and_drained_close(tmp_path: Path) -> None:
     script = textwrap.dedent(
         """
-        from mobe.daemon.impl.adapters.worker.entry import main
+        from mobe.core.edge.adapters.platform.worker.entry import main
 
         class Driver:
             def start(self):

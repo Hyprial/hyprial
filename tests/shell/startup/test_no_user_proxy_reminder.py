@@ -15,9 +15,9 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import DaemonLaunchResult, ipc_errors
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER = "allen"
 RETIRED = "SQUIRE_USER_PROXY_NOT_CONFIGURED"
@@ -43,7 +43,7 @@ def _codes(result: dict[str, Any]) -> list[str]:
 def test_init_on_a_running_daemon_has_no_user_proxy_reminder(
     home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.shell.impl.cli.commands.init import init as init_module
+    from mobe.cli.commands.init import init as init_module
 
     monkeypatch.setattr(_cli_get_services(), "_daemon_probe", lambda timeout: {"daemon": SERVING})
     result = init_module._complete_initialization(
@@ -56,7 +56,7 @@ def test_init_on_a_running_daemon_has_no_user_proxy_reminder(
 def test_init_that_launches_the_daemon_has_no_user_proxy_reminder(
     home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.shell.impl.cli.commands.init import init as init_module
+    from mobe.cli.commands.init import init as init_module
 
     def unavailable(timeout: float) -> dict[str, Any]:
         raise ipc_errors.DaemonUnavailableError("not running")
@@ -76,8 +76,8 @@ def test_init_that_launches_the_daemon_has_no_user_proxy_reminder(
 def test_first_login_has_no_user_proxy_reminder(
     home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from mobe.shell.impl.cli.commands.login import aftercare, commands as login_commands
-    from mobe.shell.impl.cli.commands.login import first_login
+    from mobe.cli.commands.login import aftercare, commands as login_commands
+    from mobe.cli.commands.login import first_login
 
     monkeypatch.setattr(
         first_login, "run_first_login", lambda **_kwargs: {"ok": True, "daemon": dict(SERVING)}

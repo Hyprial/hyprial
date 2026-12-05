@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application.actors.agents_admin.adapters import (
+from mobe.core.app.application.actors.agents_admin.adapters import (
     _AdapterAdminMixin,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_quarantine_schedule_survives_cli_json_and_human_output(monkeypatch):
@@ -83,7 +83,7 @@ def test_adapter_add_without_existing_app_parameters_uses_onboarding(
 
 def test_adapter_downgrade_is_offline_and_has_stable_json(tmp_path, monkeypatch):
     from tests.daemon.desired_state.test_adapter_rollback import seed
-    from mobe.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence
 
     state = tmp_path / "state"
     state.mkdir()

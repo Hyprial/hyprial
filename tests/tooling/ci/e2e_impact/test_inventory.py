@@ -42,11 +42,11 @@ def test_every_real_scenario_has_valid_coverage_and_automatic_dependencies() -> 
 def test_real_boundary_selection_is_specific() -> None:
     rows = json.loads((ROOT / REGISTRY).read_text())["scenarios"]
     examples = {
-        "src/mobe/shell/impl/cli/commands/message/outbox.py": {"E2E-001", "E2E-017"},
-        "src/mobe/biz/impl/routine/execution/service.py": {"E2E-016"},
-        "src/mobe/daemon/impl/pac/views/changed.py": {"E2E-015", "E2E-016", "E2E-018", "E2E-020"},
+        "src/mobe/cli/commands/message/outbox.py": {"E2E-001", "E2E-017"},
+        "src/mobe/core/domain/pac/routine/execution/service.py": {"E2E-016"},
+        "src/mobe/core/domain/pac/views/changed.py": {"E2E-015", "E2E-016", "E2E-018", "E2E-020"},
         "sidecar/mobe-tailcat/internal/membership/runtime.go": {"E2E-001", "E2E-025", "E2E-029", "E2E-030", "E2E-033"},
-        "src/mobe/daemon/impl/service_grants/service.py": {"E2E-033"},
+        "src/mobe/core/domain/cells/service_grants/service.py": {"E2E-033"},
     }
     for path, expected in examples.items():
         actual = {row["id"] for row in rows if any(fnmatchcase(path, pattern) for pattern in row["covers"])}

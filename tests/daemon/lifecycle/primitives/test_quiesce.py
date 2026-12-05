@@ -60,7 +60,7 @@ class _Source:
 
 
 def _quiesce(source: _Source):
-    from mobe.daemon.impl.lifecycle.primitives import quiesce_agent
+    from mobe.core.app.lifecycle.primitives import quiesce_agent
 
     return quiesce_agent(
         resolve_spec=source.resolve_spec,
@@ -88,7 +88,7 @@ def test_quiesce_syncs_refs_then_stops_the_fresh_spec_and_returns_the_proof() ->
 
 
 def test_quiesce_result_type_is_exported_with_the_unit() -> None:
-    from mobe.daemon.impl.lifecycle.primitives import Quiescence
+    from mobe.core.app.lifecycle.primitives import Quiescence
 
     result = _quiesce(_Source())
 

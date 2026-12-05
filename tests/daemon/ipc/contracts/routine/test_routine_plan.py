@@ -14,12 +14,13 @@ from typer.testing import CliRunner
 
 from mobe.biz import RoutineSchemaError, load_routine
 from mobe.kernel import RequestPortError, daemon_request, ipc_errors
-from mobe.shell.impl.cli.commands.common import support as cli_support
-from mobe.shell.impl.cli.commands.common.root import app as cli_app
-from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as cli_app
+from mobe.core.app.daemon_wiring.routines import routine_text_loader
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 from tests.integration.service_connect.test_service_connect_integration import _IdleRuntime
 from tests.shell.cli.workflows.test_cli_routine import DOC
+from tests.support.pac import TIER_LAUNCHES
 
 
 @pytest.fixture()
@@ -57,7 +58,7 @@ def test_plan_real_socket_cli_matches_old_output(plan_socket, monkeypatch, tmp_p
     plan = json.loads(result.stdout)
     assert plan["ok"] is True
     assert plan["plan"]["name"] == "cli-routine"
-    assert plan["plan"]["launch"] == load_routine(file).launch
+    assert plan["plan"]["launch"] == load_routine(file, tier_launches=TIER_LAUNCHES).launch
     assert plan["plan"]["launch"] is not None
     assert plan["plan"]["source"] == {"kind": "taskwarrior", "filter": "+selfdrive -blocked"}
     text = CliRunner().invoke(cli_app, ["routine", "plan", str(file)])
@@ -74,7 +75,7 @@ def test_bad_yaml_keeps_multiline_label_and_missing_file_is_local(plan_socket, m
     bad = tmp_path / "bad.yaml"
     bad.write_text("version: 2\nname: [", encoding="utf-8")
     with pytest.raises(RoutineSchemaError) as old:
-        load_routine(bad)
+        load_routine(bad, tier_launches=TIER_LAUNCHES)
     with pytest.raises(RequestPortError) as remote:
         _request(plan_socket, bad.read_text(encoding="utf-8"), str(bad))
     assert remote.value.code == "ROUTINE_SCHEMA_ERROR"
@@ -94,7 +95,7 @@ def test_nonfinite_duration_preserves_existing_projection(plan_socket, tmp_path,
     file = tmp_path / "number.yaml"
     text = DOC.replace("15m", value)
     file.write_text(text, encoding="utf-8")
-    old = load_routine(file).interval_seconds
+    old = load_routine(file, tier_launches=TIER_LAUNCHES).interval_seconds
     current = _request(plan_socket, text, str(file))["plan"]["intervalSeconds"]
     assert (math.isnan(old) and math.isnan(current)) or old == current
 
@@ -180,7 +181,7 @@ def test_oversize_ipc_response_is_rejected():
      "routine: daily — every 60s, source scheduled filter ''"),
 ])
 def test_other_source_modes_preserve_json_and_text(plan_socket, monkeypatch, tmp_path, yaml_text, source, first_line):
-    from mobe.daemon.impl.request_catalog.routine.plan_examples import _JOURNAL, _SCHEDULED
+    from mobe.core.edge.api.request_catalog.routine.plan_examples import _JOURNAL, _SCHEDULED
 
     text = _JOURNAL if yaml_text == "pac-journal" else _SCHEDULED
     path = tmp_path / "routine.yaml"
@@ -230,7 +231,7 @@ def test_diagnostic_label_is_not_opened_and_restore_gate_is_retained(plan_socket
 
 
 def test_published_success_examples_match_real_daemon(plan_socket):
-    from mobe.daemon.impl.request_catalog.routine.plan_examples import EXAMPLES
+    from mobe.core.edge.api.request_catalog.routine.plan_examples import EXAMPLES
     from mobe.kernel import example_to_json
 
     for case in EXAMPLES[0].cases:

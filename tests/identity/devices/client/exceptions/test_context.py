@@ -4,7 +4,7 @@ import inspect
 
 import pytest
 
-from mobe.identity.impl.device.client import http
+from mobe.core.domain.cells.kinds.user.device.client import http
 from mobe.identity.interface import ClientTlsMaterial, DeviceTransportClient
 
 from . import support as s

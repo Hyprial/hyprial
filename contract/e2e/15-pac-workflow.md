@@ -16,20 +16,18 @@ fixture. This is CLI/daemon/protocol evidence, not real model/provider evidence.
 
 The gate covers graph plan/run/inspect, dependency-triggered workers, authenticated
 explicit completion, graph-close reclamation, operation-key replay, daemon
-restart, the legacy write barrier, and SQLite integrity. Routine removal first
-proves that removing the sole coordinator binding is refused with
-`ROUTINE_LAST_BINDING`, then binds a replacement routine and proves that removing
-the owning routine reclaims its coordinator process. Negative and policy
-cells additionally live in tests/daemon/pac/workflows/runtime/graph_service/ and
- tests/daemon/pac/workflows/cutover/test_pac_workflow_cutover.py. The runner retains its isolated evidence
+restart, the legacy write barrier, and SQLite integrity. Removing the sole routine reclaims the
+coordinator process it owns. Removing a routine that borrows a worker keeps that
+worker running. Negative and policy cells additionally live in
+`tests/daemon/pac/workflows/runtime/graph_service/` and
+`tests/daemon/pac/workflows/cutover/test_pac_workflow_cutover.py`. The runner retains its isolated evidence
 path and stops its owned daemon on every exit path.
 
 Fixture authors read each created agent's official `a.<id>` URI from the agent
 registry rather than constructing a URI from its display name. Passive channel
 fixtures use the current channel protocol and lease heartbeats; a rejected or
 stale binding remains a failed assertion.
-The routine status retains its declarative `produces` spelling. A replacement
-that borrows its coordinator uses the issued address from the public registry.
+The routine status retains its declarative `produces` spelling.
 
 Managed graph owners retain their logical roster spelling. The native-failure
 assertion instead selects the official actor from that worker's environment

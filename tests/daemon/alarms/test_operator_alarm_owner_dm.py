@@ -17,13 +17,13 @@ from typing import Any
 import pytest
 
 from mobe.daemon import Alarm, AlarmResult
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.messaging.operator_alarm import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.operator_alarm import (
     OperatorAlarmDelivery,
 )
-from mobe.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.kernel import HarnessLaunchSpec
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 
 class _Emitter:

@@ -2,10 +2,10 @@ import pytest
 import yaml
 import time
 import threading
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from mobe.daemon.impl.pac.storage.store import default_database_path
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import default_database_path
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
 
 from ..support import (
     AGENT,
@@ -16,6 +16,7 @@ from ..support import (
     service as service,
     start,
 )
+from tests.support.pac import load_authored_workflow
 
 
 def test_workflow_failure_mutation_runs_on_graph_writer(tmp_path, monkeypatch):
@@ -26,6 +27,7 @@ def test_workflow_failure_mutation_runs_on_graph_writer(tmp_path, monkeypatch):
     service = GraphWorkflowService(
         state_dir=state_dir, owner="test", machine="machine", sender=sender,
         start_thread=True, delivery_receipt=authority, graph_authority=authority,
+        load_authored=load_authored_workflow,
     )
     threads: list[str] = []
     original = service._fail_direct
@@ -64,6 +66,7 @@ def test_pruned_request_is_fenced_and_failed_on_graph_writer(tmp_path, monkeypat
     service = GraphWorkflowService(
         state_dir=state_dir, owner="test", machine="machine", sender=sender,
         start_thread=True, delivery_receipt=authority, graph_authority=authority,
+        load_authored=load_authored_workflow,
     )
     threads: list[str] = []
     original = service._record_request_pruned_direct
@@ -201,6 +204,7 @@ def test_replay_and_restart_use_same_graph_and_message(service):
         sender=sender,
         clock_ms=svc.clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         assert start(other, nodes) == graph
@@ -231,6 +235,7 @@ def test_implicit_operation_key_replays_same_graph_after_service_restart(service
         sender=sender,
         clock_ms=svc.clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         replay = reopened.start(yaml_text=document, sender=USER)["graphId"]
@@ -305,7 +310,7 @@ def test_failure_policy_is_applied_and_alert_survives_close(service, policy, exp
 
 
 def test_delivery_binding_exists_before_transport_and_is_revoked_on_close(service):
-    from mobe.daemon.impl.pac.contracts.delivery import delivery_current
+    from mobe.core.domain.pac.contracts.delivery import delivery_current
 
     svc, _, clock = service
     graph = start(svc, [{"id": "work", "task": "work", "owner": AGENT}])

@@ -9,7 +9,7 @@ from uuid import NAMESPACE_URL, uuid5
 import pytest
 
 from tests.daemon.adapters.lark.outbound.test_lark_submission_outcome_unknown import make_rig as make_rig
-from mobe.daemon.impl.adapters.lark.state.records import DeadLetter
+from mobe.core.edge.adapters.platform.lark.state.records import DeadLetter
 
 
 def test_valid_receipt_then_local_settlement_failure_is_not_terminal(make_rig, monkeypatch):
@@ -83,7 +83,7 @@ def test_unrelated_or_invalid_receipt_never_retires_frozen_custody(make_rig, mis
 
 @pytest.mark.parametrize("recovery", ["manual", "automatic"])
 def test_frozen_request_recovers_without_audit_history_or_platform_body(make_rig, monkeypatch, recovery):
-    from mobe.daemon.impl.adapters.lark.state import store as state_module
+    from mobe.core.edge.adapters.platform.lark.state import store as state_module
     rig = make_rig(phase="before-commit")
     rig.message = replace(rig.message, create_time="1000")
     assert rig.adapter.handle_inbound(rig.message).ack_error == "SubmitOutcomeUnknownError"
@@ -129,8 +129,8 @@ def _freeze_without_ipc(rig, monkeypatch, messages):
 
 
 def test_pending_replay_keeps_order_and_failure_budget_survives_rebuild(make_rig, monkeypatch):
-    from mobe.daemon.impl.adapters.lark import LarkAdapter, LarkStateStore, HarnessReceipt
-    from mobe.daemon.impl.adapters.lark.inbound import reconcile as adapter_module
+    from mobe.core.edge.adapters.platform.lark import LarkAdapter, LarkStateStore, HarnessReceipt
+    from mobe.core.edge.adapters.platform.lark.inbound import reconcile as adapter_module
     from mobe.kernel import ipc_errors
     rig = make_rig(phase="unblocked")
     good = replace(rig.message, event_id="evt-good", message_id="om_z_good")
@@ -167,8 +167,8 @@ def test_pending_replay_keeps_order_and_failure_budget_survives_rebuild(make_rig
 def test_recovery_deadline_returns_while_poison_is_held_then_bounded_retries_ungate(make_rig, monkeypatch):
     import threading
     import time
-    from mobe.daemon.impl.adapters.lark import HarnessReceipt
-    from mobe.daemon.impl.adapters.lark.inbound import reconcile as adapter_module
+    from mobe.core.edge.adapters.platform.lark import HarnessReceipt
+    from mobe.core.edge.adapters.platform.lark.inbound import reconcile as adapter_module
     from mobe.kernel import ipc_errors
     rig = make_rig(phase="unblocked")
     good = replace(rig.message, event_id="evt-good", message_id="om_z_good")

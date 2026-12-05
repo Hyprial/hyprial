@@ -106,7 +106,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import set_default_registry
+from mobe.core.domain.cells.kinds.agent import set_default_registry
 from mobe.kernel import secure_private_directory
 from mobe.kernel.impl.primitives.node_identity import mint_node_id
 
@@ -114,7 +114,7 @@ from mobe.kernel.impl.primitives.node_identity import mint_node_id
 # first import mid-suite is not mistaken for a leak.  Importing the daemon
 # package pulls in lark_oapi.ws.client, whose module-level
 # ``asyncio.new_event_loop()`` owns a permanent socketpair.
-import mobe.daemon.impl.application  # noqa: F401  (import side effect: one-time fds)
+import mobe.core.app.application  # noqa: F401  (import side effect: one-time fds)
 
 from tests.support.runtime.environment import UNIT_USER_ID  # noqa: E402
 _TMP_PATH_STASH = pytest.StashKey[Path]()
@@ -301,8 +301,8 @@ def own_daemon_application(request):  # type: ignore[no-untyped-def]
     """Give one test explicit ownership of a real daemon composition root."""
 
     def own(
-        app: mobe.daemon.impl.application.DaemonApplication,
-    ) -> mobe.daemon.impl.application.DaemonApplication:
+        app: mobe.core.app.application.DaemonApplication,
+    ) -> mobe.core.app.application.DaemonApplication:
         def close() -> None:
             app._close()
             app._close_home_lease()
@@ -325,8 +325,8 @@ def _warm_zenoh_runtime() -> None:
     """
 
     try:
-        from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
-        from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport
+        from mobe.core.edge.adapters.transport.transport.zenoh.config import ZenohConfig
+        from mobe.core.edge.adapters.transport.transport.zenoh.transport import ZenohTransport
     except Exception:
         return
     # The connection tier only opens when a session genuinely connects, and

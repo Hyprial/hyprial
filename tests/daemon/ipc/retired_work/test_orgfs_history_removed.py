@@ -19,16 +19,16 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
-from mobe.daemon.impl import orgfs
-from mobe.daemon.impl.application.messaging import orgfs_bridge
-from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from mobe.daemon.impl.orgfs import api as orgfs_api
-from mobe.daemon.impl.orgfs.api import OrgFs
-from mobe.daemon.impl.orgfs.docs import LocalOrgFs
-from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from mobe.shell.impl.cli.commands.fs.commands import fs_app
+from mobe.core.edge.adapters.storage import replicated_spaces as orgfs
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.adapters.storage.replicated_spaces import api as orgfs_api
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.cli.commands.fs.commands import fs_app
 
 _KEPT_METHODS = ("orgfs.restore", "orgfs.trash")
 

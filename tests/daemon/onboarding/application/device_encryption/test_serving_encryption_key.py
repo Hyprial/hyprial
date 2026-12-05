@@ -25,15 +25,15 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.application.onboarding.lifecycle import (
+from mobe.core.app.application.onboarding.lifecycle import (
     ServingRecovery,
     recovery as recovery_module,
 )
-from mobe.daemon.impl.onboarding.operations import OperationService, journal
-from mobe.daemon.impl.org.network.device_key import ensure_encryption_key
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.domain.cells.kinds.org.network.device_key import ensure_encryption_key
 from mobe.identity import (
     DeviceRecord,
     IdentitySnapshot,
@@ -158,6 +158,7 @@ class KeyHome:
         return ServingOnboardingGateway(
             operations=self.service,
             home=self.dir,
+            state_dir=self.state,
             identity_reader=lambda _home: self.identity,
             device_reader=lambda _home: self.device,
             journal_reader=lambda root: journal.read_journal(root),

@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from mobe.daemon.impl.desired_state.store import DesiredStateStore
+from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
 from mobe.kernel import DesiredStateError, HarnessLaunchSpec
 
 

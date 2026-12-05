@@ -18,7 +18,7 @@ import logging
 import pytest
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import _AdmissionGate
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import _AdmissionGate
 
 
 def test_a_repeat_delivery_is_refused_as_already_reserved() -> None:
@@ -100,7 +100,7 @@ def test_refusal_reaches_the_log(caplog: pytest.LogCaptureFixture) -> None:
     code and nowhere an operator can read it.
     """
 
-    from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
+    from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime
 
     runtime = TurnRuntime(
         name="admission-log-probe",
@@ -111,7 +111,7 @@ def test_refusal_reaches_the_log(caplog: pytest.LogCaptureFixture) -> None:
         io_failure_decision=lambda *_a, **_k: None,
     )
     try:
-        from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+        from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import (
             EnqueueTurnCommand,
             TurnDeliveryProjection,
         )

@@ -358,7 +358,7 @@ def test_a_new_operation_cannot_skip_an_unresolved_one(tmp_path: Path) -> None:
 def test_mutation_removing_uri_cardinality_check_accepts_duplicates(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from mobe.identity.impl.device import transport_credential as credential_module
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as credential_module
     from mobe.identity.interface import validate_enrollment_response
 
     staged = _staged(tmp_path)
@@ -401,7 +401,7 @@ def test_mutation_removing_jcs_digest_check_accepts_a_foreign_uri(
 ) -> None:
     import hashlib
 
-    from mobe.identity.impl.device.binding import profile
+    from mobe.core.domain.cells.kinds.user.device.binding import profile
     from mobe.identity.interface import validate_enrollment_response
 
     staged = _staged(tmp_path)
@@ -438,7 +438,7 @@ def test_mutation_removing_jcs_digest_check_accepts_a_foreign_uri(
 def test_mutation_emitting_a_second_request_turns_the_single_request_witness_red(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from mobe.identity.impl.device.client import http as client_http
+    from mobe.core.domain.cells.kinds.user.device.client import http as client_http
 
     staged = _staged(tmp_path)
     data = support.certificate_data()

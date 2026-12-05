@@ -3,7 +3,6 @@
 from __future__ import annotations
 from tests.support.runtime.environment import home_with_node_id
 import json
-import shutil
 import signal
 from pathlib import Path
 from typing import Any
@@ -14,11 +13,11 @@ from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_start_claude_interactive_fails_if_channel_never_registers(
@@ -86,7 +85,7 @@ def test_start_claude_interactive_resume_reuses_target_session(
     state_dir = tmp_path / "state"
     claude_root = tmp_path / "claude"
     resume_id = "11111111-2222-3333-4444-555555555555"
-    from mobe.daemon.impl.transfer.archive.session_files import (
+    from mobe.core.engine.transfer.archive.session_files import (
         claude_project_dir_name,
     )
 
@@ -181,10 +180,10 @@ def test_start_claude_missing_resume_does_not_write_agent(
 ) -> None:
     calls: list[str] = []
 
-    def daemon_request(method: str, *_args: Any, **_kwargs: Any) -> dict[str, Any]:
+    def daemon_request(method: str, params=None, **_kwargs: Any) -> dict[str, Any]:
         calls.append(method)
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
         raise AssertionError(method)
 
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
@@ -398,9 +397,6 @@ def test_start_claude_headless_remains_daemon_managed(
         return {"ok": True, "id": "claude:batch"}
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    # Deterministic command pinning (task D): the registration resolves the
-    # harness binary to an absolute path at `mobe agent start` time.
-    monkeypatch.setattr(shutil, "which", lambda name: f"/fake/bin/{name}")
     result = CliRunner().invoke(
         _cli_root_app,
         [
@@ -420,29 +416,5 @@ def test_start_claude_headless_remains_daemon_managed(
     )
 
     assert result.exit_code == 0, result.output
-    # Decision A5: the headless path creates the agent through agent.create
-    # too, so both entry points share one identity owner. The lifecycle.start
-    # payload itself is unchanged (wire keys, "provider" included).
-    assert calls == [
-        (
-            "agent.create",
-            {
-                "name": "batch",
-                "existing": "reuse",
-                "harness": "claude",
-                "runtime": "headless",
-                "cwd": str(tmp_path.resolve()),
-            },
-        ),
-        (
-            "lifecycle.start",
-            {
-                "provider": "claude",
-                "name": "batch",
-                "headless": True,
-                "args": ["--model", "haiku"],
-                "cwd": str(tmp_path.resolve()),
-                "command": ["/fake/bin/claude"],
-            },
-        ),
-    ]
+    assert calls == [("agent.start", {"name": "batch", "harness": "claude", "mode": "headless",
+                                     "args": ["--model", "haiku"], "cwd": str(tmp_path.resolve())})]

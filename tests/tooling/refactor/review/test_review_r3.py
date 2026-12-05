@@ -41,7 +41,7 @@ class ScopeDenyByDefaultTests(unittest.TestCase):
         "external/anything.py",
     ]
     WRITABLE = [
-        "src/mobe/cli.py",
+        "src/mobe/cli/__main__.py",
         "tests/test_x.py",
         "scripts/ci/step.sh",
         "contract/e2e/run.py",
@@ -88,47 +88,59 @@ class WriterContainmentTests(RepoFixture):
 class DynamicImportGateTests(RepoFixture):
     LAYERS = {
         "roots": ["src/mobe"],
-        "layer_order": ["kernel", "biz"],
-        "layer_of_module": {"mobe.kernel": "kernel", "mobe.biz": "biz"},
+        "layer_order": ["kernel", "app"],
+        "layer_of_module": {"mobe.kernel": "kernel", "mobe.core.app": "app"},
     }
 
     def _check(self, code):
         self.write("src/mobe/kernel/__init__.py", "")
-        self.write("src/mobe/biz/__init__.py", "")
-        self.write("src/mobe/biz/impl/__init__.py", "")
-        self.write("src/mobe/biz/impl/work.py", "value = 1\n")
+        self.write("src/mobe/core/app/__init__.py", "")
+        self.write("src/mobe/core/app/work.py", "value = 1\n")
         self.write("src/mobe/kernel/use.py", code)
-        return verify_module.check_boundary_direction(self.root, self.LAYERS)
+        report = verify_module.check_boundary_direction(self.root, self.LAYERS)
+        self.assertEqual(report["product_files_covered"], 4, report)
+        return report
+
+    def _assert_reverse_import(self, report):
+        self.assertEqual(report["status"], verify_module.FAILED, report)
+        self.assertEqual(report["pending_dynamic_refs"], [], report)
+        self.assertEqual(report["cross_layer_edges"], 1, report)
+        self.assertEqual(
+            [(row.get("path"), row.get("import_kind"), row.get("target")) for row in report["violations"]],
+            [("src/mobe/kernel/use.py", "dynamic", "mobe.core.app.work")],
+            report,
+        )
 
     def test_aliased_dynamic_reverse_import_fails(self):
         report = self._check(
-            "from importlib import import_module as load\nload('mobe.biz.impl.work')\n"
+            "from importlib import import_module as load\nload('mobe.core.app.work')\n"
         )
-        self.assertEqual(report["status"], verify_module.FAILED, report)
-        self.assertTrue(
-            any(v["target"] == "mobe.biz.impl.work" for v in report["violations"]),
-            report["violations"],
-        )
+        self._assert_reverse_import(report)
 
     def test_literal_dynamic_reverse_import_fails_not_pending_pass(self):
         report = self._check(
-            "import importlib\nimportlib.import_module('mobe.biz.impl.work')\n"
+            "import importlib\nimportlib.import_module('mobe.core.app.work')\n"
         )
-        self.assertEqual(report["status"], verify_module.FAILED, report)
-        self.assertTrue(any(v.get("import_kind") == "dynamic" for v in report["violations"]))
+        self._assert_reverse_import(report)
 
     def test_nonliteral_local_constant_is_propagated(self):
         report = self._check(
-            "import importlib\nname = 'mobe.biz.impl.work'\nimportlib.import_module(name)\n"
+            "import importlib\nname = 'mobe.core.app.work'\nimportlib.import_module(name)\n"
         )
-        self.assertEqual(report["status"], verify_module.FAILED, report)
+        self._assert_reverse_import(report)
 
     def test_unresolvable_internal_dynamic_blocks(self):
         report = self._check(
             "import importlib\n\ndef go(name):\n    return importlib.import_module(name)\n"
         )
         self.assertEqual(report["status"], verify_module.BLOCKED, report)
-        self.assertTrue(report["pending_dynamic_refs"])
+        self.assertEqual(report["violations"], [], report)
+        self.assertEqual(report["cross_layer_edges"], 0, report)
+        self.assertEqual(
+            [(row["path"], row["target"], row["lead"]) for row in report["pending_dynamic_refs"]],
+            [("src/mobe/kernel/use.py", None, True)],
+            report,
+        )
         # BLOCKED must not satisfy acceptance
         self.assertNotEqual(report["status"], verify_module.PASSED)
 
@@ -247,7 +259,7 @@ class CrossStageTests(RepoFixture):
         )
         self.write(
             "src/mobe/agents/user.py",
-            "import mobe.daemon.impl.desired\n\nx = mobe.daemon.impl.desired.LaunchSpec\n",
+            "import mobe.core.app.desired\n\nx = mobe.core.app.desired.LaunchSpec\n",
         )
         self.head = self.commit_all()
 

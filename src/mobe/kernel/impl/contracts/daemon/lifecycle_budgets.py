@@ -1,6 +1,6 @@
 """Lifecycle operation timeouts, shared by the daemon and the CLI.
 
-These live in the contract layer, not in ``mobe.daemon.impl.lifecycle_manager``,
+These live in the contract layer, not in ``mobe.core.app.lifecycle_manager``,
 because the CLI needs them to size its ``mobe agent stop`` IPC wait and importing the
 daemon package from the CLI startup path adds ~1.2 s to every invocation
 (guarded by ``test_importing_the_cli_does_not_drag_in_the_daemon_package``).

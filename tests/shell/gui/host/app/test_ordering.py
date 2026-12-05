@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from mobe.shell.impl.gui.host.session import SESSION_COOKIE, SessionStore, random_token
+from mobe.gui.host.session import SESSION_COOKIE, SessionStore, random_token
 from tests.shell.gui.host.support import (
     GRANT,
     FakeClock,

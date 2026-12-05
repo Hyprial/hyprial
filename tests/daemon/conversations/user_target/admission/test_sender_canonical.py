@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.user_agent import local_user_agent_address
+from mobe.core.domain.cells.user_agent import local_user_agent_address
 from mobe.kernel import DaemonRequestError, agent_uri_actor, ipc_errors
 from tests.daemon.conversations.bypass.bypass_support import origin_of, queue_rows, stored
 from tests.daemon.conversations.user_target.user_target_support import (

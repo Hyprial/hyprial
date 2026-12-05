@@ -15,10 +15,11 @@ import tempfile
 import time
 
 from mobe.daemon import ensure_device_key
-from mobe.daemon.impl.forwarding.controller import ForwardingSidecarController
-from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.identity import address_path, device_key_path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -31,7 +32,7 @@ GROUP = 'mobe/' + ORG
 
 
 def run(binary, relay_binary):
-    with tempfile.TemporaryDirectory(prefix='hr-device-', dir='/private/tmp') as directory:
+    with tempfile.TemporaryDirectory(prefix='hr-device-') as directory:
         root = Path(directory)
         env = {key: value for key, value in os.environ.items()
                if not key.startswith(('MOBE_', 'HARNESS_'))
@@ -71,7 +72,7 @@ def run(binary, relay_binary):
 
             def service():
                 return OrgNetworkService(fs=runtime.facade, home=homes[0], node_id='a1', owner=OWNER,
-                                         casdoor=SQLiteGroups(groups_path),
+                                         casdoor=SQLiteGroups(groups_path), invalid_devices=InvalidDeviceQuarantine(),
                                          membership_request=controllers[0].membership_request,
                                          read_own_address=lambda: address_path(homes[0]).read_text().strip())
 
@@ -103,7 +104,7 @@ def run(binary, relay_binary):
             assert Path(done['result']['backupPath']).is_file()
             after = read()
             assert after == {'devices': {'a1': 'active', 'b1': 'tombstone', 'b2': 'active'},
-                             'casdoorProtocolGroup': 'member', 'directoryMember': True, 'aclMember': True}
+                             'casdoorProtocolGroup': before['casdoorProtocolGroup'], 'directoryMember': True, 'aclMember': True}
             runtime.close()
             runtime = None
             for controller in controllers:
@@ -117,7 +118,7 @@ def run(binary, relay_binary):
             errors = {}
             for name, devices, expected in (
                 ('notFound', ['absent'], 'DEVICE_NOT_FOUND'),
-                ('lastDevice', ['b2'], 'LAST_DEVICE_REFUSED'),
+                ('inactive', ['b1'], 'DEVICE_NOT_FOUND'),
             ):
                 try:
                     service().remove(ORG, USER, device_ids=devices)
@@ -127,10 +128,18 @@ def run(binary, relay_binary):
                 else:
                     raise AssertionError('selection was silently accepted: ' + name)
             assert read() == after
+            last = service().remove(ORG, USER, device_ids=['b2'])
+            last_done = service().remove(ORG, USER, confirmed=True,
+                                         operation_id=last['operationId'], device_ids=last['deviceIds'])
+            assert last_done['phase'] == 'complete' and last_done['remainingDeviceIds'] == []
+            assert last_done['membershipAction'] == 'preserved'
+            without_devices = read()
+            assert without_devices['devices']['b2'] == 'tombstone'
+            assert without_devices['directoryMember'] and without_devices['aclMember']
             full = service().remove(ORG, USER)
             full_done = service().remove(ORG, USER, confirmed=True,
                                          operation_id=full['operationId'], device_ids=full['deviceIds'])
-            assert full_done['deviceIds'] == ['b2']
+            assert full_done['deviceIds'] == [] and full_done['phase'] == 'complete'
             unfiltered = read()
             assert unfiltered == {'devices': {'a1': 'active', 'b1': 'tombstone', 'b2': 'tombstone'},
                                   'casdoorProtocolGroup': 'not-member', 'directoryMember': False, 'aclMember': False}

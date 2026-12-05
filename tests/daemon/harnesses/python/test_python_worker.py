@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.python_worker import _python_worker as worker
-from mobe.daemon.impl.harnesses.python_worker._python_worker import WorkerError, parse_payload
+from mobe.core.edge.adapters.harness.python_worker import _python_worker as worker
+from mobe.core.edge.adapters.harness.python_worker._python_worker import WorkerError, parse_payload
 
 
 def test_jev_payload_rejects_unknown_question_fields() -> None:
@@ -40,7 +40,7 @@ def test_jev_worker_emits_ready_and_decode_error_without_a_credential() -> None:
         [
             sys.executable,
             "-m",
-            "mobe.daemon.impl.harnesses.python_worker._python_worker",
+            "mobe.core.edge.adapters.harness.python_worker._python_worker",
             "--kind",
             "jev",
         ],
@@ -129,7 +129,7 @@ def test_worker_starts_from_a_non_source_cwd_and_restarts(tmp_path: Path) -> Non
     hashes: list[str] = []
     for _ in range(2):
         process = subprocess.Popen(
-            [sys.executable, "-m", "mobe.daemon.impl.harnesses.python_worker._python_worker", "--kind", "jev"],
+            [sys.executable, "-m", "mobe.core.edge.adapters.harness.python_worker._python_worker", "--kind", "jev"],
             cwd=tmp_path,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -156,7 +156,7 @@ def test_worker_fails_closed_when_cwd_shadows_package_names(tmp_path: Path) -> N
         if name in {"PATH", "HOME", "LANG", "SYSTEMROOT"}
     }
     process = subprocess.run(
-        [sys.executable, "-m", "mobe.daemon.impl.harnesses.python_worker._python_worker", "--kind", "jev"],
+        [sys.executable, "-m", "mobe.core.edge.adapters.harness.python_worker._python_worker", "--kind", "jev"],
         cwd=tmp_path,
         input=b"",
         capture_output=True,
@@ -190,8 +190,8 @@ def _jev_spec():
 
 
 def test_a_worker_that_never_readies_says_so_in_the_log() -> None:
-    from mobe.daemon.impl.harnesses.protocol.common import HarnessStartError
-    from mobe.daemon.impl.harnesses.python_worker import PythonHarnessProcess
+    from mobe.core.runtime.harness.protocol.common import HarnessStartError
+    from mobe.core.edge.adapters.harness.python_worker import PythonHarnessProcess
 
     events = _Events()
     with pytest.raises(HarnessStartError):
@@ -212,7 +212,7 @@ def test_a_worker_that_never_readies_says_so_in_the_log() -> None:
 def test_a_started_worker_logs_how_long_ready_took(tmp_path: Path) -> None:
     """readyAfterMs is always logged for a started worker."""
 
-    from mobe.daemon.impl.harnesses.python_worker import PythonHarnessProcess
+    from mobe.core.edge.adapters.harness.python_worker import PythonHarnessProcess
 
     home = tmp_path / "isolated-home"
     home.mkdir()
@@ -228,7 +228,7 @@ def test_a_started_worker_logs_how_long_ready_took(tmp_path: Path) -> None:
     process = PythonHarnessProcess(
         _jev_spec(),
         command=(
-            sys.executable, "-m", "mobe.daemon.impl.harnesses.python_worker._python_worker",
+            sys.executable, "-m", "mobe.core.edge.adapters.harness.python_worker._python_worker",
             "--kind", "jev",
         ),
         env=env,
@@ -243,7 +243,7 @@ def test_a_started_worker_logs_how_long_ready_took(tmp_path: Path) -> None:
 
 
 def test_the_worker_emit_time_is_read_from_its_stderr_marker() -> None:
-    from mobe.daemon.impl.harnesses.python_worker import _ready_emitted_at_ms
+    from mobe.core.edge.adapters.harness.python_worker import _ready_emitted_at_ms
 
     assert _ready_emitted_at_ms(b"noise\nmobe-worker-ready-emitted-at-ms 1790400000123\n") == 1790400000123
     assert _ready_emitted_at_ms(b"nothing here\n") is None
@@ -251,7 +251,7 @@ def test_the_worker_emit_time_is_read_from_its_stderr_marker() -> None:
 
 
 def test_the_default_ready_budget_covers_the_observed_production_start() -> None:
-    from mobe.daemon.impl.harnesses.python_worker import (
+    from mobe.core.edge.adapters.harness.python_worker import (
         PYTHON_WORKER_STARTUP_TIMEOUT_SECONDS_DEFAULT,
     )
 

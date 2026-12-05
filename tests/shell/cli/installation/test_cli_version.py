@@ -10,9 +10,9 @@ import pytest
 
 from mobe import __version__
 
-import mobe.daemon.impl.updates as updates
-from mobe.daemon.impl.updates import installation as installation_module
-import mobe.shell.impl.cli.commands.meta.commands as _cli_owner_1
+import mobe.core.app.updates as updates
+from mobe.core.app.updates import installation as installation_module
+import mobe.cli.commands.meta.commands as _cli_owner_1
 
 
 def test_declared_distribution_and_runtime_versions_match() -> None:

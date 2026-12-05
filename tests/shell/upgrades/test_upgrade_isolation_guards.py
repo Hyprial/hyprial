@@ -38,16 +38,16 @@ from typing import Any
 import pytest
 
 
-import mobe.daemon.impl.updates as updates
-from mobe.daemon.impl.autoupdate import LOG_FILENAME, InProcessAutoUpdateScheduler
+import mobe.core.app.updates as updates
+from mobe.core.app.autoupdate import LOG_FILENAME, InProcessAutoUpdateScheduler
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.upgrade.autoupdate as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.upgrade.autoupdate as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 GIT_SOURCE = "ssh://git@example.test/mobe.git"
 

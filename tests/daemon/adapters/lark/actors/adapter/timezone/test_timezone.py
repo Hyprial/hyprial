@@ -6,9 +6,9 @@ from datetime import timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from mobe.daemon.impl.adapters.lark import ActorTarget, LarkStateStore
-from mobe.daemon.impl.adapters.lark.inbound.commands import _local_timezone, _time_in, _timezone
-from mobe.daemon.impl.adapters.lark.inbound import commands as lark_adapter_commands
+from mobe.core.edge.adapters.platform.lark import ActorTarget, LarkStateStore
+from mobe.core.edge.adapters.platform.lark.inbound.commands import _local_timezone, _time_in, _timezone
+from mobe.core.edge.adapters.platform.lark.inbound import commands as lark_adapter_commands
 
 from ..support import (
     actor as actor,

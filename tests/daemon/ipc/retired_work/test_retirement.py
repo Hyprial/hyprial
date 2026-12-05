@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 

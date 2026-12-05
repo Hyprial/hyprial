@@ -12,11 +12,21 @@ from pathlib import Path
 import mobe
 
 SOURCE = Path(mobe.__file__).parent
-PROVIDER_GRANT_FILES = (
-    "daemon/impl/application/actors/agents_admin/provider_credential.py",
-    "daemon/impl/harnesses/model_provider.py",
-    "shell/impl/cli/commands/agent/provider/grant_key.py",
-)
+PROVIDER_GRANT_SITES = {
+    "cli/commands/agent/provider/grant_key.py": ("agent_provider_grant_key", "services.runtime.request"),
+    "core/app/application/actors/agents_admin/provider_credential.py": (
+        "handle_provider_login", "application._handle_agent",
+    ),
+    "core/app/application/actors/agents_admin/registry_ops.py": (
+        "_handle_agent", "GrantAgentSecretCommand",
+    ),
+    "core/domain/cells/kinds/agent/registry/secret_grants/__init__.py": (
+        "grant_secret", "self._db.execute",
+    ),
+    "core/edge/adapters/provider/provider_key_management/legacy.py": ("_grant", "service.allow"),
+    "core/edge/adapters/provider/provider_key_management/ops/grants.py": ("allow", "commit"),
+    "core/runtime/harness/model_provider.py": ("pi_provider_environment", "require_deepseek_key"),
+}
 
 
 def _squire_branches(source: str) -> list[int]:
@@ -43,12 +53,18 @@ def test_the_scan_finds_a_synthetic_squire_branch() -> None:
 
 
 def test_provider_key_grants_have_no_squire_special_case() -> None:
-    found = {
-        relative: _squire_branches((SOURCE / relative).read_text(encoding="utf-8"))
-        for relative in PROVIDER_GRANT_FILES
-    }
+    found = {}
+    for relative, (function, callee) in PROVIDER_GRANT_SITES.items():
+        source = (SOURCE / relative).read_text(encoding="utf-8")
+        assert any(
+            isinstance(call, ast.Call) and ast.unparse(call.func) == callee
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, ast.FunctionDef) and node.name == function
+            for call in ast.walk(node)
+        ), f"{relative} must implement {function} with a call to {callee}"
+        found[relative] = _squire_branches(source)
 
-    assert found == {relative: [] for relative in PROVIDER_GRANT_FILES}
+    assert found == {relative: [] for relative in PROVIDER_GRANT_SITES}
 
 
 RETIRED_OWNER_DM_NAMES = (
@@ -109,6 +125,6 @@ def test_no_owner_dm_port_or_squire_code_remains_in_product_code() -> None:
 
 
 def test_user_wake_paths_carry_no_squire_prefix() -> None:
-    from mobe.daemon.impl.application.messaging.delivery import wake
+    from mobe.core.app.application.messaging.delivery import wake
 
     assert wake.WAKE_PATH_PREFIX == "user."

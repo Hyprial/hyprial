@@ -9,18 +9,18 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.ipc.server as ipc_server
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.core.edge.api.ipc.server as ipc_server
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
-from mobe.daemon.impl.application import DaemonApplication,_LocalPresence
-from mobe.daemon.impl.correlation.correlation import CompletionReceipt, CorrelationEventRouter
+from mobe.core.app.application import DaemonApplication,_LocalPresence
+from mobe.core.app.correlation.correlation import CompletionReceipt, CorrelationEventRouter
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.network.route_ports import DropRouteCommand
-from mobe.daemon.impl.route_registration import (
+from mobe.core.edge.adapters.transport.network.route_ports import DropRouteCommand
+from mobe.core.app.route_registration import (
     RouteRegistrationIo,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,

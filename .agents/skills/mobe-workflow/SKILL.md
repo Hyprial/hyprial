@@ -87,27 +87,9 @@ nodes:
 mobe workflow plan task.yaml --json
 mobe workflow run task.yaml --operation-key <stable-business-key> --yes --json
 mobe workflow inspect <graph-id> --json
-mobe workflow complete <graph-id> <node-id> --request-id <current-request> --reason-ref <evidence>
-mobe workflow fail <graph-id> <node-id> --request-id <current-request> --reason-ref <failure-evidence>
 ```
 
-A daemon-managed worker without a shell (for example a claude-tier Agent SDK
-worker) uses its mobe tools `workflow_complete` / `workflow_fail`
-with the same graphId, nodeId, requestId and reasonRef. Either path completes
-only the caller's own node.
-
-To hand back the result itself, not only a reference, add `--output-text
-<result>` (tools: `outputText`). It is stored with the current request, shown
-by `workflow inspect` / `inspect --node`, and carried in the notice to the graph
-sender. A worker that cannot write files should put its verdict there, not
-`harness_send` it to the graph's dispatcher, which nobody reads. The cap is
-65,536 UTF-8 bytes; larger text is refused, never truncated. `reasonRef` stays
-required and may point at it as `output:<node>`.
-
-Every PAC notification (graph notices, routine tasks and remote offers) now
-carries a `summary`; the notice's `summary` is what the worker sees first. Read
-the full task text with `harness_read_body` (or `mobe message read <messageId>`)
-before acting.
+For the worker's success and failure receipts, see the [PAC request reference](../../../src/mobe/skills/mobe-agent/references/pac.md). It covers the current request, evidence and inline output.
 
 The default failure policy terminates the whole graph and reclaims owned
 workers. Explicit alternatives are continue (independent branches) and hold
@@ -285,10 +267,16 @@ the public flag. See `docs/reference/harness-model-providers.md` for persistence
 and resume semantics; no workflow `launch.effort` field is introduced.
 
 Declare launch: {tier: fast|strong|super} or an explicit harness/provider/model
-selection. The provider field is a model vendor. Selection is static: no
-availability probe, profile mark or silent fallback changes it. Plan shows the
-selected launch. Give concurrent writers separate worktrees and explicit cwd
-values; process isolation does not isolate a shared filesystem.
+selection. The provider field is a model vendor. The authoring CLI or daemon
+uses the first declared candidate in the exact `launch.tier`. Selection is
+static: no availability probe, profile mark or silent fallback changes it.
+Plan shows the selected launch. A PAC node's `requires.tier` sets a minimum
+tier for candidate selection. When you specify harness/provider/model directly,
+supply a combination supported by the launch runtime. Ordinary workflow and routine
+plans preserve these values, and the runtime validates them at startup.
+Expansion preview and completion check explicit selections before applying
+the trusted tier ceiling. Give concurrent writers separate worktrees and
+explicit cwd values because process isolation does not isolate a shared filesystem.
 
 Pick the tier per node by its role (the owner's model principle):
 execution nodes (implement, test, fix) on `fast` (kimi / glm / deepseek);
@@ -326,61 +314,11 @@ Dispatch new tasks through workflow/routine, not by sending a second copy of
 an accepted task as a chat message. Resume/replay uses the original operation
 key and graph facts; a slow reply is not evidence of failed acceptance.
 
-## End conversations without acknowledgement loops
+## Handle worker messages during repository tasks
 
-Reading a pending message does not consume it. Use `harness_reply` only when
-the peer needs an actual correlated response, because every reply publishes a
-new delivery to that peer. For a terminal `reply` or `event` that needs no
-response, call `harness_ack` with its `messageId`; from a trusted local shell,
-use `mobe message ack --from <local-agent> <message-id>`. Ack-only advances the durable
-consumer position without publishing another Harness message.
+Use the [mobe-agent inbox guide](../../../src/mobe/skills/mobe-agent/SKILL.md) (`src/mobe/skills/mobe-agent/SKILL.md` in this checkout) to read and settle each delivery. If this skill was copied out of the checkout, use the session's `mobe-agent` skill or the `skills/mobe-agent/SKILL.md` resource in the installed Python package. The entry links to its adjacent PAC reference.
 
-Never send a courtesy reply merely to dequeue a message. In particular, when
-two agents have completed a goodbye or shutdown handshake, the recipient
-acknowledges the terminal reply and stops. `harness_read` is safe for
-inspection but must be followed by either a required reply or ack-only before
-the delivery leaves the queue.
-
-Only `harness_reply` / `mobe message reply` closes a request. Sending a new message
-to the requester is not a reply: it leaves that request open and the new message
-counts against your window, so the request keeps occupying the requester's
-window too. A carrier never replies for the worker at end of turn; an injected
-request left unanswered comes back as a system reminder in the next turn.
-
-## Keep an interactive session's inbox drained
-
-Mail to an interactive (MCP pull) session counts as taken only when the
-session calls `harness_read`. By default it expires 12 hours after it reaches the
-holder (`DEFAULT_HOLD_TTL_MS`, overridable with `MOBE_HOLD_TTL_MS`), and
-the inbox watchdog alerts the owner at 6 hours with the default policy. Unlike a headless worker,
-whose accepted deliveries renew their deadline while it works, an
-interactive session has no renewal while it is busy: a long turn that never
-reads loses its mail. Therefore every interactive session:
-
-- schedules a periodic drain every 5–10 minutes (a cron or loop that calls
-  `harness_read` and replies to or acks every pending item);
-- reads the inbox between long steps, not only at the end of a turn;
-- runs any command that can take minutes (a test gate, a CI wait, an
-  `until` loop) in the background rather than as one foreground tool call,
-  so channel notifications can arrive while it runs.
-
-A channel notification is a wake-up, not the message. On every notification call
-`harness_read` once and handle the whole batch it returns, in displayed order:
-`harness_read` / `mobe message batch` answer with one `inbox-batch-v1`
-response (`message.pending.batch`) whose `delivery.text` is the complete batch:
-every item's metadata, priority class and **full body**. Inject that text as-is
-— do not reformat it and do not call `harness_read_body` for an item whose body
-is already inline. When `delivery.mode == "spill"`, read the one
-`delivery.spillPath` file with your normal file tool; the notice itself carries
-no body prefix. Then reply or ack every listed `messageId` separately
-(`reply` for `expectedAction: reply`, otherwise `ack`): 每个 ID 必须显式
-`harness_reply` 或 `harness_ack`, and one batch read never settles anything by
-itself. A workflow item still needs its explicit `workflow complete` / `fail`
-command/tool; the inbox ack for that item is a separate step and an ordinary
-Harness reply does not complete the graph.
-
-One accepted notification carries the batch; count changes and timers do not
-produce more copies while a turn is consuming it.
+If your interactive session polls for messages, check the inbox between long steps and keep test gates and CI waits in the background. Its hold TTL defaults to 12 hours (`MOBE_HOLD_TTL_MS`), and the watchdog alerts the owner at 6 hours under the default policy. An interactive session does not get the working-delivery renewals available to a headless worker.
 
 ## Inspect system-notice health without consuming notices
 

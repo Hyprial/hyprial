@@ -45,11 +45,11 @@ def _checkout(tmp_path: Path) -> Path:
     script = root / "scripts/build/build_native_engine.sh"
     shutil.copy2(source_root / "scripts/build/build_native_engine.sh", script)
     script.chmod(0o755)
-    native_engine = root / "src/mobe/shell/impl/packaging/native_engine.py"
+    native_engine = root / "src/mobe/cli/packaging/native_engine.py"
     native_engine.parent.mkdir(parents=True)
-    shutil.copy2(source_root / "src/mobe/shell/impl/packaging/native_engine.py", native_engine)
+    shutil.copy2(source_root / "src/mobe/cli/packaging/native_engine.py", native_engine)
     shutil.copy2(
-        source_root / "src/mobe/shell/impl/packaging/native_editable.py",
+        source_root / "src/mobe/cli/packaging/native_editable.py",
         native_engine.with_name("native_editable.py"),
     )
     return root

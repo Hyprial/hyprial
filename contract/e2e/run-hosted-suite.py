@@ -20,14 +20,17 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-BOOTSTRAP_MODULES = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
+BOOTSTRAP_MODULES = ("cli.runtime.entry", "core.app.application", "core.domain.cells.kinds.agent.registry")
+PRE_CORE_BOOTSTRAP_MODULES = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
 LEGACY_BOOTSTRAP_MODULES = ("cli", "daemon.application", "daemon.owner_migration", "agents.registry")
+BOOTSTRAP_LAYOUTS = (BOOTSTRAP_MODULES, PRE_CORE_BOOTSTRAP_MODULES, LEGACY_BOOTSTRAP_MODULES)
 
 
 def bootstrap_modules(tree):
-    """Select one complete physical source layout; never retry individual imports."""
-    native_entry = Path(tree) / "src/mobe/shell/impl/cli/runtime/entry.py"
-    return BOOTSTRAP_MODULES if native_entry.is_file() else LEGACY_BOOTSTRAP_MODULES
+    """Select one source layout from the CLI entry path."""
+    source = Path(tree) / "src/mobe"
+    return next((modules for modules in BOOTSTRAP_LAYOUTS[:-1]
+                 if (source / (modules[0].replace(".", "/") + ".py")).is_file()), LEGACY_BOOTSTRAP_MODULES)
 # Per-tree budgets; the whole hosted job has 20 minutes (mock-model-harness-e2e.yml).
 # Each run_bounded may add REAP_TIMEOUT for reaping: at most 150+10+60+10 = 230 s
 # per tree, 460 s for both, plus the census walks and any uninterruptible spawn.
@@ -357,7 +360,7 @@ def tree_problems(name, report):
         problems.append(f"{name}: probe interpreter flags differ from the daemon's")
     bootstrap = probe.get("bootstrap")
     selected = bootstrap_modules(report["tree"]) if report.get("tree") else next(
-        (core for core in (BOOTSTRAP_MODULES, LEGACY_BOOTSTRAP_MODULES)
+        (core for core in BOOTSTRAP_LAYOUTS
          if isinstance(bootstrap, dict) and set(bootstrap) == set(core)), ()
     )
     if not selected or not isinstance(bootstrap, dict) or set(bootstrap) != set(selected):

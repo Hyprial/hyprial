@@ -7,12 +7,12 @@ import pytest
 
 from mobe.identity import SecretResolver, SecretSource
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
-from mobe.daemon.impl.application.model_binding.admission import intent_digest, pin
-from mobe.daemon.impl.application.netendpoints.endpoints import (
+from mobe.core.app.application.model_binding.admission import intent_digest, pin
+from mobe.core.app.application.netendpoints.endpoints import (
     compose_daemon_worker_launch,
 )
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.harnesses.pi.bindings.errors import PiModelBindingError
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.edge.adapters.harness.pi.bindings.errors import PiModelBindingError
 from .test_destroy import app as app
 from tests.identity.agents.home.roots.lifecycle.support import (
     _isolated_environment as _isolated_environment,
@@ -21,7 +21,7 @@ from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 
 
 @pytest.fixture
-def configured(app):
+def configured(app, monkeypatch):
     agent = app.agents.require("worker")
     resolver = SecretResolver(app.mobe_home, app._agent_registry)
     resolver.configure_model_connection(
@@ -55,7 +55,7 @@ def configured(app):
         members=(CellMember(agent.uri, "harness"),),
         params={"cell.members": {agent.uri: {"kind": "pi", "model": "hy4-flash"}}},
     )
-    app._cell_runtime = SimpleNamespace(
+    runtime = SimpleNamespace(
         lookup=lambda _id: cell, identity=SimpleNamespace(authority=cell.authority)
     )
     store = app.desired_state.model_binding_store
@@ -73,8 +73,10 @@ def configured(app):
     channel = SimpleNamespace(
         actor=agent.uri, runtime_context=None, identity_environment=lambda: {}
     )
-    spec = pin(app, HarnessLaunchSpec("pi", "worker", True))
-    return app, resolver, channel, spec, cell
+    with monkeypatch.context() as patch:
+        patch.setattr(app, "_cell_runtime", runtime)
+        spec = pin(app, HarnessLaunchSpec("pi", "worker", True))
+        yield app, resolver, channel, spec, cell
 
 
 def compose(configured, spec=None):
@@ -169,9 +171,9 @@ def test_changed_cell_model_refuses_without_credential_read(configured, monkeypa
 def test_cell_facts_before_first_start_include_binding_and_model(
     configured, monkeypatch
 ):
-    from mobe.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
-    from mobe.daemon.impl.cells.reconcile.effects import resolve_member_desired_spec
-    from mobe.daemon.impl.cells.structure import parse_structure
+    from mobe.core.app.composition.cells.reconcile import AppLocalMemberFacts
+    from mobe.core.domain.cells.reconcile.effects import resolve_member_desired_spec
+    from mobe.core.domain.cells.structure import parse_structure
 
     app, _, _, spec, cell = configured
     agent = app.agents.require("worker")
@@ -195,9 +197,9 @@ def test_cell_facts_before_first_start_include_binding_and_model(
 
 
 def test_grant_revocation_does_not_become_cell_configuration_drift(configured, monkeypatch):
-    from mobe.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
-    from mobe.daemon.impl.cells.reconcile.effects import resolve_member_desired_spec
-    from mobe.daemon.impl.cells.structure import parse_structure
+    from mobe.core.app.composition.cells.reconcile import AppLocalMemberFacts
+    from mobe.core.domain.cells.reconcile.effects import resolve_member_desired_spec
+    from mobe.core.domain.cells.structure import parse_structure
 
     app, _, _, _, cell = configured
     agent = app.agents.require("worker")

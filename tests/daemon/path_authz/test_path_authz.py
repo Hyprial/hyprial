@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.path_authz import (
+from mobe.core.edge.api.path_authz import (
     REASON_CHANGED,
     REASON_EMPTY,
     REASON_MOBE_HOME,
@@ -28,7 +28,7 @@ from mobe.daemon.impl.path_authz import (
     read_authorized_file,
     session_policy,
 )
-from mobe.daemon.impl.path_authz import policy as policy_module
+from mobe.core.edge.api.path_authz import policy as policy_module
 
 _LIMIT = 1024
 

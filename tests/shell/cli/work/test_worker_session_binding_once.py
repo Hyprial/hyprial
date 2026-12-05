@@ -5,14 +5,15 @@ from __future__ import annotations
 import pytest
 
 from mobe.identity import WorkerSessionBinding
-from mobe.shell.impl.cli.commands.common.support import _message_claim_params
-import mobe.shell.impl.cli.runtime.entry as entry
+from mobe.cli.commands.common.support import _message_claim_params
+from mobe.cli.commands.common import support
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def test_resolved_binding_is_reused_without_a_second_read(monkeypatch: pytest.MonkeyPatch) -> None:
     binding = WorkerSessionBinding("agent:o:n:worker", "session-1")
     monkeypatch.setattr(
-        entry,
+        support,
         "worker_session_binding",
         lambda: (_ for _ in ()).throw(AssertionError("must not re-read a supplied binding")),
     )
@@ -26,7 +27,7 @@ def test_lazy_callers_still_resolve_once(monkeypatch: pytest.MonkeyPatch) -> Non
     binding = WorkerSessionBinding("agent:o:n:worker", "session-1")
     calls: list[int] = []
     monkeypatch.setattr(
-        entry,
+        support,
         "worker_session_binding",
         lambda: calls.append(1) or binding,
     )

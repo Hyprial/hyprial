@@ -22,20 +22,20 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from mobe.daemon import daemon_catalog, daemon_openapi
-from mobe.daemon.impl.request_catalog.org import (
+from mobe.core.edge.api.request_catalog.org import (
     ORG_BINDINGS,
     ORG_FETCH_SPEC,
     ORG_LIST_SPEC,
     org_fetch,
     org_list,
 )
-from mobe.daemon.impl.request_catalog.registry import (
+from mobe.core.edge.api.request_catalog.registry import (
     METHOD_REGISTRY,
     MIGRATED_FAMILIES,
     MethodRegistry,
 )
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.catalog import build_view
 
 PING = {
     "version": "test",
@@ -282,7 +282,7 @@ def test_org_fetch_result_rejects_undeclared_shapes(result: dict[str, Any]) -> N
 
 
 def test_org_list_handler_forwards_to_the_real_ipc_entry(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     calls: list[tuple[Any, dict[str, Any]]] = []
 
@@ -335,7 +335,7 @@ def test_declared_org_fetch_errors_keep_their_code_and_data() -> None:
 
 
 def test_org_list_network_fallback_survives_the_registry(monkeypatch: pytest.MonkeyPatch) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     def failing(app: Any, params: dict[str, Any]) -> dict[str, Any]:
         raise DaemonRequestError("ORG_NETWORK_ERROR", "orgfs failed")
@@ -417,13 +417,9 @@ def test_ambiguous_space_data_accepts_every_real_producer_shape() -> None:
 def test_the_legacy_router_does_not_shadow_the_declared_org_methods() -> None:
     router = (
         Path(__file__).resolve().parents[5]
-        / "src"
-        / "mobe"
-        / "daemon"
-        / "impl"
-        / "ipc"
-        / "router.py"
+        / "src/mobe/core/edge/api/ipc/router.py"
     ).read_text(encoding="utf-8")
+    assert 'if method == "routine.add":' in router
     assert '"org.list": "ipc_org_list"' not in router
     assert 'if method == "org.fetch"' not in router
     for name in ("org.create", "org.invite", "org.join"):

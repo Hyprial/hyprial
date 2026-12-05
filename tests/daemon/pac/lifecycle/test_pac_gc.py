@@ -10,20 +10,21 @@ from typing import Any
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from mobe.identity.impl.agents import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 from mobe.kernel import PAC_GC_INTERVAL_SECONDS
-from mobe.daemon.impl.pac.actors.gc import PacGc
-from mobe.daemon.impl.pac.graphs.edits import close_graph
-from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.doctor.commands as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.graphs.edits import close_graph
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.doctor.commands as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.cell_runtime import RegistryCellRuntime
+from tests.support.pac import load_authored_workflow
 
 
 USER = "user:test"
@@ -69,6 +70,7 @@ def _service(tmp_path: Path) -> GraphWorkflowService:
         machine="machine",
         sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
 
 
@@ -489,7 +491,7 @@ def test_cli_preview_and_help_inventory(monkeypatch: Any) -> None:
     # The read-only worktree advice has its own suite; keep this test on the
     # daemon preview it exists to pin.
     monkeypatch.setattr(
-        "mobe.shell.impl.cli.commands.workflow.misc.collect_worktree_reports",
+        "mobe.cli.commands.workflow.misc.collect_worktree_reports",
         lambda repos, base=None: [],
     )
 

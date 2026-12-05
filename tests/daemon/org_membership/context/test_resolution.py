@@ -4,9 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network import ipc
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError
+from tests.daemon.org.cell_actor.test_org_cell_actor import joined_org as joined_org
 
 A = "group-a"
 B = "group-b"
@@ -26,6 +28,43 @@ def context_app(tmp_path, monkeypatch):
 
 def call(app, method, **params):
     return METHOD_REGISTRY.invoke(app, method, params)
+
+
+@pytest.mark.parametrize("side", ["owner", "replica"])
+def test_context_reports_unreadable_directory_without_writing_current(joined_org, monkeypatch, side):
+    owner, replica, org, space_id = joined_org
+    app = owner if side == "owner" else replica
+    assert call(app, "org.use", org=org)["current"] == org
+    assert call(app, "org.resolve", org=org)["spaceId"] == space_id
+    current = app.mobe_home / "state/org/current.json"
+    original_contents = current.read_bytes()
+    original_stat = current.stat()
+    fs = app._require_orgfs_runtime().facade
+    members = fs.members
+
+    def unavailable(requested):
+        if requested == space_id:
+            raise OrgFsError("unavailable", {"spaceId": space_id})
+        return members(requested)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(fs, "members", unavailable)
+        for method, params in (
+            ("org.list", {}),
+            ("org.use", {"org": org}),
+            ("org.use", {"clear": True}),
+            ("org.resolve", {"org": org}),
+            ("org.resolve", {}),
+        ):
+            with pytest.raises(DaemonRequestError) as error:
+                call(app, method, **params)
+            assert (error.value.code, error.value.data) == ("unavailable", {"spaceId": space_id}), method
+            assert current.read_bytes() == original_contents
+            stat = current.stat()
+            assert (stat.st_ino, stat.st_mtime_ns) == (original_stat.st_ino, original_stat.st_mtime_ns)
+
+    assert call(app, "org.resolve")["spaceId"] == space_id
+    assert call(app, "org.use", clear=True)["current"] is None
 
 
 def test_current_explicit_clear_and_ambiguity(context_app):

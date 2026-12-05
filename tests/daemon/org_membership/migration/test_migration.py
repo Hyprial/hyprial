@@ -6,15 +6,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.orgfs.docs import LocalOrgFs
-from mobe.daemon.impl.upgrade import STEPS, run_upgrade_steps
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
+from mobe.core.app.upgrade import STEPS, run_upgrade_steps
 
 OWNER = "owner@example"
 
 
 def implementation():
     assert any(step.id == "org-membership-v1" and step.repeatable for step in STEPS)
-    return importlib.import_module("mobe.daemon.impl.org.membership.migration.apply")
+    return importlib.import_module("mobe.core.domain.cells.kinds.org.membership.migration.apply")
 
 
 def fixture(tmp_path, *, node="node", fs=None, with_work_context=True):
@@ -103,9 +103,9 @@ def test_context_ambiguity_is_reported_not_guessed(tmp_path, case):
 
 
 def test_methodspec_upgrade_surface_and_target_home(tmp_path, monkeypatch):
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
     assert "upgrade.steps.run" in METHOD_REGISTRY and "upgrade.steps.status" in METHOD_REGISTRY
-    module = importlib.import_module("mobe.daemon.impl.request_catalog.upgrade.methods")
+    module = importlib.import_module("mobe.core.edge.api.request_catalog.upgrade.methods")
     seen = []
     monkeypatch.setattr(module, "run_upgrade_steps", lambda state, **kw: seen.append(kw) or {"steps": [], "pending": []})
     app = SimpleNamespace(state_dir=tmp_path / "state", mobe_home=tmp_path / "target")

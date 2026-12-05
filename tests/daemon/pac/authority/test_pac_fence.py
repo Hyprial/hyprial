@@ -24,11 +24,11 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "acme"
 MACHINE = "mobe-node"
@@ -135,7 +135,7 @@ def graph(app: DaemonApplication) -> tuple[DaemonApplication, PacGraphStore, str
                 brief_ref=f"r#{node_id}",
                 expect_version=version,
             )["version"]
-        from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge
+        from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge
 
         add_edge(
             store,

@@ -27,8 +27,8 @@ import threading
 from functools import wraps
 from typing import Any, Callable
 
-from mobe.daemon.impl.orgfs.api import OrgFsError, SpaceInfo
-from mobe.daemon.impl.orgfs.membership import Accepted, vector_covers
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError, SpaceInfo
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, vector_covers
 
 _PULL_ROUNDS = 32
 _PENDING_BATCH = 256
@@ -112,6 +112,10 @@ class LinkedReplicas:
         return self._nodes[id(fs)][1]
 
     def join(self, fs: Any, space_id: str) -> SpaceInfo:
+        existing = next((space for space in fs.spaces() if space.space_id == space_id), None)
+        if existing is not None:
+            self._guarded(lambda: self.settle(space_id))
+            return existing
         peer, peer_node = self._peer(fs)
         if not _holds(peer, space_id):
             raise OrgFsError("no-holder-online", {"spaceId": space_id})

@@ -25,7 +25,10 @@ import pytest
 
 SUITE = Path(__file__).resolve().parents[4] / 'contract/e2e/run-hosted-suite.py'
 INVITE = Path(__file__).resolve().parents[4] / 'contract/e2e/run-hosted-registry.py'
-BOOTSTRAP_MODULES = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
+BOOTSTRAP_MODULES = ("cli.runtime.entry", "core.app.application", "core.domain.cells.kinds.agent.registry")
+CLI_ENTRY = "cli/runtime/entry.py"
+APPLICATION = "core/app/application/__init__.py"
+REGISTRY = "core/domain/cells/kinds/agent/registry/__init__.py"
 # The fake venv's site-packages, named after the interpreter that runs the tests.
 SITE = f"lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages"
 
@@ -43,15 +46,12 @@ def _load_suite() -> Any:
 
 
 def _fake_tree(root: Path) -> Path:
-    """A minimal build tree: BOOTSTRAP's four modules under src/mobe, one dependency in .venv."""
+    """A minimal core build tree with one dependency in .venv."""
     src = root / "src" / "mobe"
-    for rel in ("__init__.py", "cli.py", "identity/__init__.py", "identity/impl/__init__.py",
-                "identity/impl/agents/__init__.py", "identity/impl/agents/registry.py",
-                "daemon/__init__.py", "daemon/impl/__init__.py", "daemon/impl/application.py",
-                "shell/__init__.py", "shell/impl/__init__.py", "shell/impl/cli/runtime/__init__.py", "shell/impl/cli/runtime/entry.py"):
+    for rel in ("__init__.py", "cli/__init__.py", "cli/__main__.py", CLI_ENTRY, APPLICATION, REGISTRY):
         path = src / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("import sample_dep\nVALUE = sample_dep.VALUE\n" if rel == "shell/impl/cli/runtime/entry.py" else "VALUE = 1\n")
+        path.write_text("import sample_dep\nVALUE = sample_dep.VALUE\n" if rel == CLI_ENTRY else "VALUE = 1\n")
     # The venv's site directory is named after the interpreter it links to, not a
     # fixed 3.12: the fake interpreter below is whatever runs the tests.
     site = root / ".venv" / SITE
@@ -126,12 +126,12 @@ def test_stale_bytecode_is_detected_as_source_compile(tmp_path: Path) -> None:
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
     report = suite.warm_tree(tree)
-    target = tree / "src/mobe/daemon/impl/application.py"
+    target = tree / "src/mobe" / APPLICATION
     target.write_text("VALUE = 2  # edited after compileall\n")
     os.utime(target, (time.time() + 10, time.time() + 10))
     probe = suite.import_probe(tree)
     assert _pyc(target).exists(), "the cache is still present..."
-    assert probe["bootstrap"]["daemon.impl.application"]["compiledFromSource"], "...but stale, so source compiles"
+    assert probe["bootstrap"]["core.app.application"]["compiledFromSource"], "...but stale, so source compiles"
     assert probe["sourceCompiles"] >= 1
     report["import"] = probe
     assert not suite.precompile_verdict({"new": report, "old": report})["effective"]
@@ -141,13 +141,13 @@ def test_wrong_magic_bytecode_is_detected_as_source_compile(tmp_path: Path) -> N
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
     suite.warm_tree(tree)
-    cache = _pyc(tree / "src/mobe/identity/impl/agents/registry.py")
+    cache = _pyc(tree / "src/mobe" / REGISTRY)
     data = bytearray(cache.read_bytes())
     data[0:4] = b"\x00\x00\x0d\x0a"
     cache.write_bytes(bytes(data))
     probe = suite.import_probe(tree)
     assert probe["cachePresent"] == probe["modulesInTree"]
-    assert probe["bootstrap"]["identity.impl.agents.registry"]["compiledFromSource"]
+    assert probe["bootstrap"]["core.domain.cells.kinds.agent.registry"]["compiledFromSource"]
     assert probe["sourceCompiles"] == 1
 
 
@@ -156,13 +156,13 @@ def test_runtime_compile_of_a_module_file_is_not_a_source_fallback(tmp_path: Pat
     is not the loader falling back to source and must not count as one."""
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
-    (tree / "src/mobe/identity/impl/agents/registry.py").write_text(
+    (tree / "src/mobe" / REGISTRY).write_text(
         "import ast\nast.parse(open(__file__).read(), __file__)\n"
         "compile(open(__file__).read(), __file__, 'exec', ast.PyCF_ONLY_AST)\nVALUE = 1\n")
     report = suite.warm_tree(tree)
     probe = report["import"]
     assert probe["sourceCompiles"] == 0
-    assert probe["runtimeCompiledPaths"] == [str((tree / "src/mobe/identity/impl/agents/registry.py").resolve())]
+    assert probe["runtimeCompiledPaths"] == [str((tree / "src/mobe" / REGISTRY).resolve())]
     assert suite.precompile_verdict({"new": report, "old": report})["effective"]
 
 
@@ -196,7 +196,7 @@ def test_inherited_cache_prefix_and_optimize_do_not_leak(tmp_path: Path, monkeyp
     monkeypatch.setenv("PYTHONOPTIMIZE", "2")
     report = suite.warm_tree(tree)
     assert not (tmp_path / "elsewhere").exists()
-    assert _pyc(tree / "src/mobe/cli.py").exists()
+    assert _pyc(tree / "src/mobe/cli/__main__.py").exists()
     assert report["import"]["sourceCompiles"] == 0 and report["import"]["optimize"] == 0
 
 
@@ -359,7 +359,7 @@ def test_modules_imported_before_the_audit_hook_are_not_counted_as_bytecode(tmp_
     site = tree / ".venv" / SITE
     (site / "preload.pth").write_text(
         "import importlib; [importlib.import_module('mobe.' + n) for n in "
-        "('shell.impl.cli.runtime.entry', 'daemon.impl.application', 'identity.impl.agents.registry')]\n")
+        f"{BOOTSTRAP_MODULES!r}]\n")
     probe = suite.import_probe(tree)
     assert probe["status"] == "ok"
     assert probe["cachePresent"] == 0
@@ -377,7 +377,7 @@ def test_modules_imported_before_the_audit_hook_are_not_counted_as_bytecode(tmp_
     lambda r: r["new"]["import"].__setitem__("bootstrap", {}),              # EMPTY_BOOTSTRAP
     lambda r: r["new"]["import"].__setitem__("sourceCompiles", None),       # null is not zero
     lambda r: r["new"]["import"].pop("modulesInTree"),                      # KeyError before
-    lambda r: r["new"]["import"]["bootstrap"].pop("identity.impl.agents.registry"),  # a module missing
+    lambda r: r["new"]["import"]["bootstrap"].pop("core.domain.cells.kinds.agent.registry"),  # a module missing
     lambda r: r["old"].__setitem__("import", "garbage"),                    # wrong type
     lambda r: r["new"]["import"].__setitem__("bytecodeAdopted", 0),         # nothing adopted
 ])

@@ -34,7 +34,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from mobe.identity.impl.user_key import binding as product
+from mobe.core.domain.cells.kinds.user.user_key import binding as product
 
 FIXTURE = Path(__file__).with_name("bindings.json")
 AUDIENCE = "mobe-user-key"

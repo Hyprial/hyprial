@@ -7,8 +7,9 @@ from time import thread_time_ns
 
 import yaml
 
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 USER = "user:tick-test"
 WORKER = "agent:tick-test:machine:worker"
@@ -28,6 +29,7 @@ def build_scale(path, graph_count=700, notification_count=2000, steps=1):
     service = GraphWorkflowService(
         state_dir=path, owner="tick-test", machine="machine", sender=sender,
         clock_ms=lambda: clock[0], start_thread=False,
+        load_authored=load_authored_workflow,
     )
     text = yaml.safe_dump({
         "version": 2, "name": "tick-scale", "on_failure": "terminate",

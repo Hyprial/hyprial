@@ -33,6 +33,9 @@ from pathlib import Path
 
 import pytest
 
+from scripts.verify import check_mobe_merge_residuals as rename_gate
+from scripts.verify.check_mobe_merge_residuals import is_organization_shared_secret_at
+
 ROOT = Path(__file__).resolve().parents[4]
 TOOL = ROOT / "scripts" / "rename"
 sys.path.insert(0, str(TOOL))
@@ -169,7 +172,10 @@ def test_live_python_uses_only_the_new_environment_prefix() -> None:
         relative = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8")
         for prefix in OLD_ENV_PREFIXES:
-            if prefix in text:
+            if any(
+                not is_organization_shared_secret_at(text, match.start())
+                for match in re.finditer(re.escape(prefix), text)
+            ):
                 if relative in _ENV_PREFIX_ALLOWANCES:
                     allowed_seen.append(relative)
                 else:
@@ -359,6 +365,42 @@ def test_live_contract_has_no_unclassified_old_product_names() -> None:
     assert parse_errors == []
     assert len(texts) > 0
     assert positive_controls > 0
+
+
+def test_issuer_device_client_id_is_allowed_only_as_an_exact_identifier(monkeypatch) -> None:
+    client_id = f"{OLD_LOWER}-cli"
+    samples = [
+        f"client_id = '{client_id}'",
+        f"client_id = '{client_id}-preview'",
+        f"client_id = 'other-{client_id}'",
+        f"client_id = '{client_id.upper()}'",
+        f"client_id = '{client_id}.example'",
+    ]
+    monkeypatch.setattr(rename_gate, "_tracked_scope", lambda tree: (["fixture.mjs"], "fixture"))
+    monkeypatch.setattr(rename_gate, "_read_bytes", lambda path, tree: "\n".join(samples).encode())
+    findings, _ = rename_gate.scan(None, {"files": {}, "spans": {}, "released": {}})
+    assert [finding.line for finding in findings] == [2, 3, 4, 5]
+
+
+def test_skills_add_allows_only_the_exact_public_repository_argument(monkeypatch) -> None:
+    org = OLD_LOWER.capitalize()
+    repo = f"{org}/mobe"
+    samples = [
+        f"npx skills add {repo} --skill mobe",
+        f'  npx skills add "{repo}"',
+        f"npx skills add {org}",
+        f"npx skills add {org}/other",
+        f"npx skills add {OLD_LOWER}/mobe",
+        f"npx skills add {repo}/packages",
+        f"npx skills add {repo}-preview",
+        f"npx skills add --repo {repo}",
+        f"echo npx skills add {repo}",
+        f"https://github.com/{repo}",
+    ]
+    monkeypatch.setattr(rename_gate, "_tracked_scope", lambda tree: (["fixture.md"], "fixture"))
+    monkeypatch.setattr(rename_gate, "_read_bytes", lambda path, tree: "\n".join(samples).encode())
+    findings, _ = rename_gate.scan(None, {"files": {}, "spans": {}, "released": {}})
+    assert [finding.line for finding in findings] == list(range(3, 11))
 
 
 def test_the_repository_gate_passes_and_did_scan() -> None:

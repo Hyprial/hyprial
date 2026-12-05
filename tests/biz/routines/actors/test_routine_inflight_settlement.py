@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from mobe.biz.impl.routine.execution.source import SourceTask
-from mobe.biz.impl.routine.contracts.ports import RoutineTimerCompleted
-from mobe.daemon.impl.application.actors.routines import _RoutinesMixin
+from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.core.domain.pac.routine.execution.source import SourceTask
+from mobe.core.domain.pac.routine.contracts.ports import RoutineTimerCompleted
+from mobe.core.app.application.actors.routines import _RoutinesMixin
 from tests.biz.routines.actors.test_routine_actor_registry import (
     Alarm,
     Clock,
@@ -16,6 +16,7 @@ from tests.biz.routines.actors.test_routine_actor_registry import (
     VALID,
     wait_for,
 )
+from tests.support.pac import load_authored_routine, load_authored_workflow
 
 
 @pytest.fixture
@@ -30,6 +31,7 @@ def case(tmp_path):
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _: list(tasks),
         event_sink=events.append,
+        load_authored=load_authored_routine,
     )
     result = SimpleNamespace(svc=svc, clock=clock, pac=pac, tasks=tasks, events=events)
     try:
@@ -96,6 +98,7 @@ def test_running_graph_still_blocks_set_while_add_succeeds(case):
     assert rejected.value.code == "ROUTINE_BUSY"
     assert case.svc.status(name="actor-routine")["inFlight"] == [record]
     case.pac.statuses[record["runId"]]["state"] = "done"
+    case.clock.now_ms += 60_000
     case.svc.submit_timer()
     wait_for(lambda: not case.svc.status(name="actor-routine")["inFlight"])
     wait_for(lambda: case.svc._projection.cycle_for_routine("actor-routine") is None)
@@ -117,7 +120,7 @@ def test_settling_one_source_task_keeps_other_running_record(case):
 
 
 def test_status_only_poll_preserves_consecutive_source_errors(case, monkeypatch):
-    from mobe.biz.impl.routine.execution.source import SourceTransientError
+    from mobe.core.domain.pac.routine.execution.source import SourceTransientError
 
     start(case, VALID)
 
@@ -172,6 +175,7 @@ def test_settlement_survives_restart_with_paused_dirty_record(case, tmp_path, te
         pac=case.pac, alarm=Alarm(), state_dir=tmp_path,
         clock_ms=lambda: case.clock.now_ms,
         event_sink=case.events.append,
+        load_authored=load_authored_routine,
     )
     case.svc.submit_timer()
     wait_for(lambda: not case.svc.status(name="actor-routine")["inFlight"])
@@ -183,10 +187,10 @@ def test_settlement_survives_restart_with_paused_dirty_record(case, tmp_path, te
 
 @pytest.mark.parametrize("exit_path", ["completed", "failed", "timeout", "cancelled"])
 def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
-    from mobe.biz.impl.routine.execution.pac_dispatch import PacRoutineDispatch
-    from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.routine.execution.pac_dispatch import PacRoutineDispatch
+    from mobe.core.domain.pac.graphs.reactor import PacReactor
+    from mobe.core.domain.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     clock = Clock()
     actor = "agent:o:n:duty"
@@ -198,6 +202,7 @@ def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="o", machine="n", sender=Sender(),
         clock_ms=lambda: clock.now_ms, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     pac = PacRoutineDispatch(
         state_dir=tmp_path, workflow=workflow, deliver=lambda **_: True,
@@ -206,6 +211,7 @@ def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
     svc = RoutineService(
         pac=pac, alarm=Alarm(), state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
+        load_authored=load_authored_routine,
     )
     try:
         svc.add(yaml_text=SCHEDULED, owner=actor)
@@ -248,3 +254,22 @@ def test_real_pac_exit_paths_clear_paused_inflight(tmp_path, exit_path):
     finally:
         svc.close()
         assert workflow.close()
+
+def test_enabled_graph_poll_backs_off_and_ignores_uncertain_reads(case, monkeypatch):
+    record = start(case)[0]
+    reads = []
+
+    def disconnected(**_):
+        reads.append(case.clock.now_ms)
+        raise OSError("worker session disconnected")
+
+    monkeypatch.setattr(case.pac, "status", disconnected)
+    for elapsed in range(0, 60_000, 1_000):
+        case.clock.now_ms = 60_000 + elapsed
+        observed_tick(case)
+        wait_for(lambda: case.svc._projection.cycle_for_routine("actor-routine") is None)
+    assert case.svc.status(name="actor-routine")["inFlight"] == [record]
+    assert case.svc.status(name="actor-routine")["outcomes"] == []
+    assert 2 <= len(reads) <= 4
+    assert reads[-1] - reads[-2] > reads[1] - reads[0]
+    assert case.pac.closed == []

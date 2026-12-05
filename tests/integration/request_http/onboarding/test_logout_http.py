@@ -13,16 +13,16 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.onboarding.operations import journal
-from mobe.daemon.impl.onboarding.operations.service import (
+from mobe.core.app.onboarding.operations import journal
+from mobe.core.app.onboarding.operations.service import (
     ControllerIdentity,
     OperationService,
 )
-from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from mobe.daemon.impl.request_catalog.onboarding.handlers import auth_logout
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
+from mobe.core.edge.api.request_catalog.onboarding.handlers import auth_logout
 from mobe.identity import IdentitySnapshot
 from mobe.kernel import DaemonRequestError, ipc_errors
 
@@ -109,6 +109,7 @@ class _Harness:
         self.gateway = ServingOnboardingGateway(
             operations=self.service,
             home=self.home,
+            state_dir=tmp_path,
             identity_reader=lambda _home: IdentitySnapshot(
                 owner=OWNER, mode="casdoor", issuer=ISSUER
             ),
@@ -217,6 +218,7 @@ def test_a_reconciled_receipt_projects_unknown_and_is_not_replayed(
     gateway = ServingOnboardingGateway(
         operations=service,
         home=harness.home,
+        state_dir=tmp_path,
         identity_reader=lambda _home: IdentitySnapshot(
             owner=OWNER, mode="casdoor", issuer=ISSUER
         ),

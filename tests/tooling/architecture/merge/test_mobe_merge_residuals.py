@@ -10,9 +10,12 @@ ignored is not; a committed tree is checked on its own.
 - Each case runs the real gate on a small Git repository of its own.  A test
   that re-implemented the gate's decision would prove only that two copies
   agree, so the controls run the same command again with one byte changed.
-- The allowlist of a case is written by the case.  The repository's own
-  allowlist is not read here: whether it covers the real tree is the question
-  of the rename contract test.
+- The layout proof uses the original JSON bytes from #168. Its pre-layout
+  allowlist and map come from 8e7a4ea872d98fa5f84cc433f77e3f3ec4b64992. The
+  migrated allowlist comes from a399b668e6d303b7d7ede695f0a5914213c36f48.
+  Base64-wrapped gzip preserves the historical bytes in UTF-8 test data for
+  shallow checkouts and the documentation reference scanner. The live
+  allowlist can shrink independently of these snapshots.
 - This file spells no old name, for the reason the gate gives in its own
   header.  ``OLD`` and its relatives are assembled here and pinned to the
   gate's spellings by a case of their own, so the two cannot drift apart.
@@ -20,6 +23,9 @@ ignored is not; a committed tree is checked on its own.
 
 from __future__ import annotations
 
+import base64
+import gzip
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -100,6 +106,59 @@ def test_every_allowlisted_path_is_a_file_the_gate_scans() -> None:
         assert all((ROOT / relative).is_file() for relative in allowlist[section])
 
 
+@pytest.fixture
+def reviewed_layout_snapshots() -> dict[str, bytes]:
+    fixtures = Path(__file__).with_name("fixtures") / "reviewed-layout"
+    filenames = {
+        "pre-layout-allowlist": "pre-layout-allowlist.json.gz.b64",
+        "core-layout-map": "core-layout-map.json.gz.b64",
+        "post-layout-allowlist": "post-layout-allowlist.json.gz.b64",
+    }
+    return {
+        name: gzip.decompress(base64.b64decode((fixtures / filename).read_bytes()))
+        for name, filename in filenames.items()
+    }
+
+
+def _assert_reviewed_layout_proof(snapshots: dict[str, bytes]) -> None:
+    guard = _guard_module()
+    digests = {
+        "pre-layout-allowlist": guard.REVIEWED_LAYOUT_ALLOWLIST_SHA256,
+        "core-layout-map": guard.REVIEWED_LAYOUT_MAP_SHA256,
+        "post-layout-allowlist": "ccdf33b6e440bf473b4b490284d54638b111538fe9afabee43a76aa68fb943df",
+    }
+    for name, expected in digests.items():
+        assert hashlib.sha256(snapshots[name]).hexdigest() == expected, f"snapshot digest mismatch: {name}"
+
+    base = guard.load_allowlist(snapshots["pre-layout-allowlist"].decode("utf-8"))
+    mapping = json.loads(snapshots["core-layout-map"])
+    migrated = guard.load_allowlist(snapshots["post-layout-allowlist"].decode("utf-8"))
+    relocated = guard._relocated_base_allowlist(base, mapping)
+
+    assert len(guard.REVIEWED_LAYOUT_RENAMES) == 18
+    for old, new in guard.REVIEWED_LAYOUT_RENAMES.items():
+        assert old not in migrated["spans"]
+        assert migrated["spans"][new] == base["spans"][old]
+    assert relocated == migrated
+
+
+def test_reviewed_layout_proof_matches_anchored_blobs_and_migrated_ledger(
+    reviewed_layout_snapshots: dict[str, bytes],
+) -> None:
+    """Every one of the 18 entries crosses with its exact spelling, count and categories."""
+    _assert_reviewed_layout_proof(reviewed_layout_snapshots)
+
+
+@pytest.mark.parametrize("snapshot", ["pre-layout-allowlist", "core-layout-map", "post-layout-allowlist"])
+def test_reviewed_layout_proof_rejects_tampered_snapshot(
+    snapshot: str, reviewed_layout_snapshots: dict[str, bytes],
+) -> None:
+    reviewed_layout_snapshots[snapshot] += b"\n"
+
+    with pytest.raises(AssertionError, match=f"snapshot digest mismatch: {snapshot}"):
+        _assert_reviewed_layout_proof(reviewed_layout_snapshots)
+
+
 def test_an_allowance_is_an_exact_path_and_spelling_never_a_shape() -> None:
     """A key that could match a family would make the allowlist a pattern table."""
 
@@ -153,6 +212,21 @@ def _allow(guard: object, root: Path, **sections: dict) -> None:
     _write(root, ALLOWLIST_RELATIVE, json.dumps(data))
 
 
+def _core_layout(root: Path) -> None:
+    """Overlapping prefixes prove that relocation uses the longest module prefix."""
+
+    _write(
+        root,
+        "scripts/rename/core_layout.json",
+        json.dumps(
+            {
+                "mobe.daemon.impl": "mobe.core.app",
+                "mobe.daemon.impl.harnesses": "mobe.core.runtime.harness",
+            }
+        ),
+    )
+
+
 def test_no_directory_is_outside_the_scope(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -179,7 +253,7 @@ def test_unknown_untracked_native_source_is_scanned_and_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     guard, _ = _workspace_guard(tmp_path, monkeypatch)
-    relative = "src/mobe/daemon/impl/new_owner.py"
+    relative = "src/mobe/core/app/new_owner.py"
     _write(tmp_path, relative, f"# {OLD}.never-considered/v1\n")
 
     assert guard.main([]) == 1
@@ -188,6 +262,35 @@ def test_unknown_untracked_native_source_is_scanned_and_rejected(
     assert "scanned_files=3 " in output
     assert "decoded_files=2 " in output
     assert "residues=1" in output
+
+
+def test_exact_organization_secret_is_classified_separately(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    guard, _ = _workspace_guard(tmp_path, monkeypatch)
+    relative = "ci.yml"
+    secret = f"{OLD_UPPER}_DEEPSEEK_API_KEY"
+    _write(tmp_path, relative, f"token: ${{{{ secrets.{secret} }}}}\n")
+
+    assert guard.main([]) == 0
+    assert "residues=0 failures=0" in capsys.readouterr().out
+
+    lookalikes = (
+        f"{OLD_UPPER}_OTHER_API_KEY",
+        f"{secret}_OTHER",
+        f"PREFIX_{secret}",
+        f"{OLD.capitalize()}_DEEPSEEK_API_KEY",
+    )
+    with (tmp_path / relative).open("a", encoding="utf-8") as stream:
+        stream.write("\n".join(lookalikes) + "\n")
+
+    assert guard.main([]) == 1
+    output = capsys.readouterr().out
+    residues = [line for line in output.splitlines() if line.startswith("RESIDUE ")]
+    assert residues == [
+        f"RESIDUE {relative}:{line} {spelling}: not in the allowlist"
+        for line, spelling in enumerate((OLD_UPPER, OLD_UPPER, OLD_UPPER, OLD.capitalize()), start=2)
+    ]
 
 
 def test_deleted_tracked_source_is_not_worktree_scope(
@@ -437,6 +540,118 @@ def test_a_count_may_not_rise_against_the_base_branch(
 
     assert guard.main(["--base-ref", base]) == 1
     assert f"GROWTH spans['docs/kept.md']['{OLD}'] rose from 1 to 2" in (
+        capsys.readouterr().out
+    )
+
+
+def _post_layout_base(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[object, str, str, str]:
+    """Commit A with old paths, B after the move, then anchor B's reviewed proof."""
+
+    guard, _ = _workspace_guard(tmp_path, monkeypatch)
+    old = "src/mobe/daemon/impl/harnesses/model_provider.py"
+    new = "src/mobe/core/runtime/harness/model_provider.py"
+    _core_layout(tmp_path)
+    _write(tmp_path, old, f"company = {OLD!r}\n")
+    _counted(guard, tmp_path, old, OLD, 1)
+    _commit(tmp_path, "A: old layout and ledger")
+
+    (tmp_path / new).parent.mkdir(parents=True)
+    subprocess.run(["git", "mv", old, new], cwd=tmp_path, check=True)
+    base = _commit(tmp_path, "B: moved file with the old ledger")
+    monkeypatch.setattr(
+        guard,
+        "REVIEWED_LAYOUT_ALLOWLIST_SHA256",
+        hashlib.sha256((tmp_path / ALLOWLIST_RELATIVE).read_bytes()).hexdigest(),
+    )
+    monkeypatch.setattr(
+        guard,
+        "REVIEWED_LAYOUT_MAP_SHA256",
+        hashlib.sha256((tmp_path / guard.CORE_LAYOUT_RELATIVE_PATH).read_bytes()).hexdigest(),
+    )
+    monkeypatch.setattr(guard, "REVIEWED_LAYOUT_RENAMES", {old: new})
+    _counted(guard, tmp_path, new, OLD, 1)
+    return guard, old, new, base
+
+
+def test_a_post_layout_base_inherits_only_the_reviewed_allowance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """C changes only the ledger; B has no rename left for the candidate diff."""
+
+    guard, _old, new, base = _post_layout_base(tmp_path, monkeypatch)
+
+    assert guard.main(["--base-ref", base]) == 0
+    assert "base_allowlist=present" in capsys.readouterr().out
+
+    _write(tmp_path, new, f"replacement = 'changed'\none = {OLD!r}\ntwo = {OLD!r}\n")
+    _counted(guard, tmp_path, new, OLD, 2)
+
+    assert guard.main(["--base-ref", base]) == 1
+    assert f"GROWTH spans[{new!r}][{OLD!r}] rose from 1 to 2" in capsys.readouterr().out
+
+
+def test_candidate_prefix_copy_and_same_named_replacement_stay_new_growth(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The candidate map is not authority; copies and replacements cannot inherit."""
+
+    guard, _old, new, base = _post_layout_base(tmp_path, monkeypatch)
+    copied = new.replace("model_provider.py", "copied_provider.py")
+    replacement = new.replace("model_provider.py", "replacement.py")
+    _write(tmp_path, copied, f"company = {OLD!r}\n")
+    _write(tmp_path, replacement, f"entirely = 'different'\ncompany = {OLD!r}\n")
+    subprocess.run(["git", "add", copied, replacement], cwd=tmp_path, check=True)
+    mapping_path = tmp_path / guard.CORE_LAYOUT_RELATIVE_PATH
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    mapping["mobe.daemon.impl.harnesses.model_provider"] = (
+        "mobe.core.runtime.harness.copied_provider"
+    )
+    mapping_path.write_text(json.dumps(mapping), encoding="utf-8")
+    _allow(
+        guard,
+        tmp_path,
+        spans={
+            new: {OLD: {"count": 1, "categories": ["company_domain"]}},
+            copied: {OLD: {"count": 1, "categories": ["company_domain"]}},
+            replacement: {OLD: {"count": 1, "categories": ["company_domain"]}},
+        },
+    )
+
+    assert guard.main(["--base-ref", base]) == 1
+    output = capsys.readouterr().out
+    assert f"GROWTH spans[{copied!r}][{OLD!r}] is not in the base allowlist" in output
+    assert f"GROWTH spans[{replacement!r}][{OLD!r}] is not in the base allowlist" in output
+    assert "BASE " not in output
+
+
+def test_a_mapped_destination_without_a_git_rename_is_still_new_growth(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A layout prefix alone never turns an unrelated new allowance into an old one."""
+
+    guard, _ = _workspace_guard(tmp_path, monkeypatch)
+    old = "src/mobe/daemon/impl/harnesses/model_provider.py"
+    new = "src/mobe/core/runtime/harness/model_provider.py"
+    _core_layout(tmp_path)
+    _write(tmp_path, old, f"company = {OLD!r}\n")
+    _counted(guard, tmp_path, old, OLD, 1)
+    base = _commit(tmp_path, "base with the old layout")
+
+    _write(tmp_path, new, f"company = {OLD!r}\n")
+    subprocess.run(["git", "add", new], cwd=tmp_path, check=True)
+    _allow(
+        guard,
+        tmp_path,
+        spans={
+            old: {OLD: {"count": 1, "categories": ["company_domain"]}},
+            new: {OLD: {"count": 1, "categories": ["company_domain"]}},
+        },
+    )
+
+    assert guard.main(["--base-ref", base]) == 1
+    assert f"GROWTH spans[{new!r}][{OLD!r}] is not in the base allowlist" in (
         capsys.readouterr().out
     )
 

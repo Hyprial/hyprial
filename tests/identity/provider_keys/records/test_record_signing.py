@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.provider_keys import models
+from mobe.core.edge.adapters.provider.provider_keys import models
 from mobe.kernel import ipc_errors
 from record_vectors import (
     AGENT, ENVELOPE_PURPOSE, GRANT_PURPOSE, OWNER, RECIPIENT_PRIVATE, RECORD_PURPOSE, grant_payload,
@@ -214,7 +214,7 @@ def test_record_digest_matches_e1_grant_digest(core, signer):
 
 
 def test_signature_is_checked_before_any_schema_read(core, owner_key, monkeypatch):
-    from mobe.identity.impl.provider_keys import records
+    from mobe.core.edge.adapters.provider.provider_keys import records
     seen = []
     monkeypatch.setattr(records, "_validate", lambda payload: seen.append(payload))
     forged = raw_sign(RECORD_PURPOSE, key_payload(), private=bytes(range(100, 132)))

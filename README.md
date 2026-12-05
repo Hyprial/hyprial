@@ -17,11 +17,13 @@ Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 **English** · [简体中文](docs/i18n/README.zh-CN.md)
 
 [Website](https://www.hyprial.com/) ·
-[Quickstart](https://www.hyprial.com/quickstart/) ·
+[Quickstart][web-quickstart] ·
 [Documentation](docs/README.md) ·
 [Changelog](CHANGELOG.md)
 
 </div>
+
+[web-quickstart]: https://www.hyprial.com/quickstart/
 
 ## ✨ What is mobe?
 
@@ -79,7 +81,28 @@ The full vocabulary is in [GLOSSARY.md](GLOSSARY.md). The design records start a
 
 ## 📦 Installation
 
+### Use the mobe skill in your existing harness
+
+In the project where you use Claude Code, Codex, or Pi, run:
+
+```bash
+npx skills add Hyprial/mobe --skill mobe
+```
+
+If prompted, select your harness. To choose explicitly, append `--agent`
+followed by `claude-code`, `codex`, or `pi`. Open a new session in that project
+and ask it to use the [mobe skill](skills/mobe/SKILL.md). The skill comes from this
+repository and does not require mobe to be installed first. It helps you check
+for a usable release, install or reuse mobe, and run everyday operations. Adding
+it does not install or sign in to mobe, or configure tools in mobe-managed
+agent sessions.
+
 ### One-line install (recommended)
+
+Before running these commands, check that the installer and the track's
+[`SHA256SUMS`](https://dl.hyprial.com/wheel/stable/SHA256SUMS) are for `mobe`.
+If they still target an older CLI, the mobe wheel is not yet available on that
+track.
 
 macOS and Linux:
 
@@ -128,7 +151,8 @@ off until you run `mobe config set autoUpgrade true`.
 <details>
 <summary>Install from the public repository with uv</summary>
 
-This follows the `internal` track tag on the public release repository:
+This follows the `internal` track tag on the public release repository.
+Use it only once that tag points to a mobe version:
 
 ```bash
 uv tool install git+https://github.com/Hyprial/mobe.git@internal
@@ -199,7 +223,7 @@ lists the commands and the steps that still need a person; the
 [Lark App onboarding guide](docs/guides/lark-app-onboarding.md) covers App creation and
 permissions.
 
-The [full quickstart](https://www.hyprial.com/quickstart/) also covers the Pi + DeepSeek route,
+The [full quickstart][web-quickstart] also covers the Pi + DeepSeek route,
 connecting Lark, and sending your first message. To join an existing network, follow the
 [onboarding checklist](docs/guides/onboarding-checklist.md).
 

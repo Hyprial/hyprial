@@ -8,11 +8,12 @@ from typing import Any
 import yaml
 
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.inbox.links.io import InboxIoDeferred, InboxIoError
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.messaging.inbox.links.io import InboxIoDeferred, InboxIoError
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 CREATOR = "user:creator"
@@ -56,6 +57,7 @@ def _service(
         sender=sender,
         logger=logger,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
 
 
@@ -384,8 +386,8 @@ def test_actorized_drain_routes_permanent_failure_through_the_graph_writer(
     runtime's own direct reactor write, and never be re-sent.
     """
 
-    from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-    from mobe.daemon.impl.pac.storage.store import default_database_path
+    from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+    from mobe.core.domain.pac.storage.store import default_database_path
 
     failure = InboxIoError(
         "the live proxy rejected the notification sender",
@@ -414,6 +416,7 @@ def test_actorized_drain_routes_permanent_failure_through_the_graph_writer(
         logger=service_logger,
         start_thread=False,
         delivery_receipt=authority,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = _start(service, owner=WORKER, operation_key="actorized-alert")
@@ -456,7 +459,7 @@ def test_tick_selection_keeps_undelivered_alerts_without_a_correlated_scan(
     correlated subquery): that cost ~0.65 s CPU per tick in production 0.5.0
     (hq notes/diag-050-daemon-cpu-2026-10-05.md)."""
 
-    from mobe.daemon.impl.pac.workflows.runtime.operations import TICK_GRAPH_SELECT
+    from mobe.core.domain.pac.workflows.runtime.operations import TICK_GRAPH_SELECT
 
     sender = _SelectiveSender(
         [InboxIoDeferred("receipt is not settled")] * 50

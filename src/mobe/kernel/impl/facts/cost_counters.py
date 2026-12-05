@@ -4,7 +4,7 @@ Lives outside ``mobe.daemon`` so the Agent actor (``mobe.agents``) can
 own one without importing the daemon package, whose ``__init__`` imports the
 application and would make the import circular.  What the counters mean --
 the attribution rule and the calibration contract -- is documented once, in
-``mobe.daemon.impl.ipc_stats``.
+``mobe.core.app.ipc_stats``.
 """
 
 from __future__ import annotations

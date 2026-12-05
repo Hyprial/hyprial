@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.org.document import parse_document, serialize_document
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document
 
 ROOT = Path(__file__).resolve().parents[4]
 

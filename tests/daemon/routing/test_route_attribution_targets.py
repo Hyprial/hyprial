@@ -15,14 +15,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.adapters.lark import LarkSdkGateway
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.configuration.identity import write_settings_identity
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.configuration.identity import write_settings_identity
 from mobe.identity import DeviceRecord, write_device_record
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 NODE = "node-1"
 OWNER = "op"
@@ -131,7 +131,7 @@ def _application(
     **_deep_module_daemon_dependencies())
     app._harnesses = object()  # type: ignore[assignment]
     app._presence = _StubPresence()  # type: ignore[assignment]
-    from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+    from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
     app._inbox = InboxService(state / "inbox.sqlite3", MemoryDeliveryTransport())
     # resolve-or-reject (Allen b): the probe sender must be registered.

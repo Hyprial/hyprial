@@ -1,6 +1,7 @@
 """cli_claude_interactive: launch scenarios."""
 
 from __future__ import annotations
+
 import json
 import os
 import sys
@@ -12,12 +13,12 @@ from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
 import pytest
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.mark.parametrize(
@@ -89,7 +90,7 @@ def test_interactive_claude_rejects_invalid_stored_permission_mode(monkeypatch: 
         assert method == "ps"
         return {"daemon": {"running": True, "nodeId": "node-1", "owner": "op"}}
 
-    from mobe.daemon.impl.mcp.channel import ownership as channel_ownership
+    from mobe.core.edge.api.mcp.channel import ownership as channel_ownership
 
     def forbidden_spawn(*_args, **_kwargs):
         raise AssertionError("invalid stored mode must not spawn Claude")
@@ -118,7 +119,7 @@ def test_start_claude_interactive_golden_byte_exact(
 
     import uuid as uuid_module
 
-    from mobe.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     state_dir = tmp_path / "state"
     mobe_home = tmp_path / "home"
@@ -211,7 +212,7 @@ def test_start_claude_interactive_golden_byte_exact(
         "command": sys.executable,
         "args": [
             "-m",
-            "mobe.daemon.impl.mcp.entry",
+            "mobe.core.edge.api.mcp.entry",
             "claude-channel-recover",
             "--signal-path",
             str(recovery_path),
@@ -222,7 +223,7 @@ def test_start_claude_interactive_golden_byte_exact(
         "command": sys.executable,
         "args": [
             "-m",
-            "mobe.biz.impl.turn_pulse",
+            "mobe.core.app.turn_pulse",
             "--signal-dir",
             str(turn_signal_dir),
         ],
@@ -233,7 +234,7 @@ def test_start_claude_interactive_golden_byte_exact(
         "command": sys.executable,
         "args": [
             "-m",
-            "mobe.biz.impl.turn_pulse",
+            "mobe.core.app.turn_pulse",
             "--signal-dir",
             str(turn_signal_dir / "start"),
         ],
@@ -315,7 +316,7 @@ def test_start_claude_interactive_golden_byte_exact(
                 "command": sys.executable,
                 "args": [
                     "-m",
-                    "mobe.daemon.impl.mcp.entry",
+                    "mobe.core.edge.api.mcp.entry",
                     "claude-channel",
                     "--actor",
                     # The bare name only: the daemon mints the canonical URI
@@ -358,7 +359,7 @@ def test_start_claude_interactive_golden_byte_exact(
     assert observed["kwargs"]["cwd"] == tmp_path
     import os as os_module
 
-    from mobe.identity.impl.agents.home.environment import whitelist_replacement_environment
+    from mobe.core.runtime.agent.home.environment import whitelist_replacement_environment
 
     assert observed["kwargs"]["env"] == whitelist_replacement_environment(
         dict(os_module.environ),
@@ -514,7 +515,7 @@ def test_start_claude_interactive_injects_channel_mcp_and_settings(
     assert settings["hooks"]["Stop"][0]["hooks"][0]["timeout"] == 5
     assert settings["hooks"]["Stop"][0]["hooks"][0]["args"][:2] == [
         "-m",
-        "mobe.biz.impl.turn_pulse",
+        "mobe.core.app.turn_pulse",
     ]
     assert settings["hooks"]["Stop"][0]["hooks"][0]["args"][-1].endswith(
         ".turns"
@@ -525,7 +526,7 @@ def test_start_claude_interactive_injects_channel_mcp_and_settings(
     server = observed["config"]["mcpServers"]["mobe"]
     assert server["type"] == "stdio"
     assert server["command"]
-    assert server["args"][:3] == ["-m", "mobe.daemon.impl.mcp.entry", "claude-channel"]
+    assert server["args"][:3] == ["-m", "mobe.core.edge.api.mcp.entry", "claude-channel"]
     # F1: the launch persists the BARE actor name; the daemon mints the
     # canonical URI per call, so an owner change never strands a running
     # channel on a dead owner segment (#352).
@@ -561,7 +562,7 @@ def test_channel_registration_compares_the_official_address() -> None:
     """D12 for the Claude carrier: ``ps`` lists the Channel session at the
     record's id URI, not at a name URI the launcher holds."""
 
-    from mobe.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _channel_registration_confirmed,
     )
 
@@ -679,7 +680,7 @@ def test_runtime_context_notice_is_warned_not_crashed(
     would leak a stderr warning into ``--json`` output.
     """
 
-    from mobe.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _runtime_context_environment,
     )
 
@@ -705,7 +706,7 @@ def test_runtime_context_notice_is_warned_not_crashed(
         ],
     }
     monkeypatch.setattr(
-        _cli_support, "_daemon_request", lambda *_args, **_kwargs: projection
+        _cli_support, "_daemon_request", lambda method, params, **kw: {"projection": projection}
     )
 
     environment = _runtime_context_environment(
@@ -735,7 +736,7 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
     call site would print the notice on stderr under ``--json``.
     """
 
-    from mobe.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _runtime_context_environment as _real_runtime_context_environment,
     )
 
@@ -759,8 +760,8 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
         response: dict[str, Any] = {
             "daemon": {"running": True, "nodeId": "node-1", "owner": "op"}
         }
-        if method == "agent.runtime-context":
-            return {
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            projection = {
                 "ok": True,
                 "mode": "agent-home-p2",
                 "environment": {
@@ -779,6 +780,7 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
                     }
                 ],
             }
+            return {"projection": projection}
         if "session_ref" in observed:
             response["interactiveSessions"] = [
                 {

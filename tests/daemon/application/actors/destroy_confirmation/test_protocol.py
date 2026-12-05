@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError
 from tests.identity.agents.home.roots.lifecycle.support import (
     _application,
@@ -110,12 +110,13 @@ def test_expired_preview_does_not_stop_agent(app, monkeypatch):
 
 @pytest.mark.parametrize('change', ['adapter-binding', 'routine'])
 def test_changed_dependencies_require_new_preview(app, monkeypatch, change):
-    from tests.support.identity.cell_runtime import bind_adapters, registry_cell_runtime
+    from tests.support.identity.cell_runtime import RegistryCellRuntime
 
-    registry_cell_runtime(app)
     preview = call(app, 'agent.destroy.preview', {'name': 'worker'})
     if change == 'adapter-binding':
-        bind_adapters(app, app.agents.require('worker'), ('lark-isolated-test',))
+        cells = RegistryCellRuntime(app.agents)
+        cells.bound[app.agents.require('worker').cell_id] = ('lark-isolated-test',)
+        monkeypatch.setattr(app._cell_runtime, 'lookup', cells.lookup)
     else:
         monkeypatch.setattr(app, '_routines_bound_to', lambda actor: [{'name': 'new', 'registrationId': 'r1'}])
     effects = []
@@ -145,8 +146,8 @@ def test_claimed_failure_replays_without_repeating_effect(app, monkeypatch):
 
 
 def test_gui_confirmation_is_bound_to_admitted_view(app):
-    from mobe.daemon.impl.application.onboarding import admitted_onboarding_context
-    from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+    from mobe.core.app.application.onboarding import admitted_onboarding_context
+    from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
 
     def context(view):
         return CallContext(Surface('home', 'control', view, 'generation'), 'serving', 'local-gui')

@@ -135,6 +135,9 @@ def verify_release(expected_commit: str) -> None:
     actors = importlib.import_module("mobe._core.actors")
     if getattr(actors, "ENGINE_ABI_VERSION", None) != 1:
         raise RuntimeError(f"unexpected ENGINE_ABI_VERSION {getattr(actors, 'ENGINE_ABI_VERSION', None)!r}")
+    if sys.platform == "win32":
+        importlib.import_module("mobe.kernel.impl.manysys.ipc.windows_pipe")
+        importlib.import_module("mobe.kernel.impl.manysys.process.windows_owned_process")
     if not COMMIT_PATTERN.fullmatch(expected_commit):
         raise RuntimeError(f"expected commit must be a 40-char hex sha, got {expected_commit!r}")
     resource = importlib.resources.files("mobe._gui").joinpath("release.json")

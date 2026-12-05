@@ -17,20 +17,20 @@ import pytest
 from jsonschema import Draft202012Validator
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.request_catalog.agent.provider import (
+from mobe.core.edge.api.request_catalog.agent.provider import (
     AGENT_PROVIDER_BINDINGS,
     AGENT_PROVIDER_DEFAULT_SPEC,
     AGENT_PROVIDER_LOGIN_SPEC,
     AGENT_PROVIDER_LOGOUT_SPEC,
     AGENT_PROVIDER_SPECS,
 )
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
 from mobe.identity import AgentError
 from mobe.kernel import DaemonRequestError, export_openapi, ipc_errors
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.runtime import entry as cli
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
+import mobe.cli.runtime.entry  # noqa: F401  (installs the CLI composition)
 from tests.daemon.harnesses.providers.test_daemon_provider_login import (
     ACTOR,
     PAYLOAD,

@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
-from mobe.daemon.impl.composition.ports import LarkPortClient
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.ports import LarkPortClient
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import ChannelConfiguration, DaemonRequestError
 from tests.daemon.adapters.lark.lifecycle.test_lark_lifecycle_guards import _Launcher, _gateway
 from tests.daemon.management.test_management_actor import Harnesses
@@ -21,6 +21,7 @@ from tests.identity.agents.home.roots.lifecycle.support import (
 @pytest.fixture
 def app(tmp_path):
     app = _application(tmp_path)
+    registry_cell_runtime(app)
     app.handle("agent.create", {"name": "worker"})
     config = ChannelConfiguration(gateways=(replace(_gateway("app"), credential_ref="lark-app"),))
     (app.mobe_home / "channels.json").write_text(json.dumps(config.to_json()))
@@ -34,7 +35,6 @@ def app(tmp_path):
     app._lark_client = LarkPortClient(runtime, events)
     app._harnesses = Harnesses()
     app._harnesses.status = lambda: ()
-    registry_cell_runtime(app)
     return app
 
 
@@ -130,8 +130,8 @@ def test_expiry_and_another_epoch_cannot_consume_confirmation(app, monkeypatch):
 
 @pytest.mark.parametrize("committed", [False, True])
 def test_recovery_settles_durable_intent_without_forward_replay(app, committed):
-    from mobe.daemon.impl.operations.adapter_removal.service import AdapterRemovalService, recover_removals
-    from mobe.daemon.impl.operations.adapter_removal.journal import RemovalIntent, RemovalPhase
+    from mobe.core.app.operations.adapter_removal.service import AdapterRemovalService, recover_removals
+    from mobe.core.app.operations.adapter_removal.journal import RemovalIntent, RemovalPhase
 
     service = AdapterRemovalService(app)
     snapshot = service.observe("app")
@@ -156,7 +156,7 @@ def test_recovery_settles_durable_intent_without_forward_replay(app, committed):
 
 @pytest.mark.parametrize("failure", ["admission", "completion"])
 def test_failed_runtime_begin_preserves_files_and_releases_reservation(app, monkeypatch, failure):
-    from mobe.daemon.impl.adapters.lark.runtime.commands import _IoResult
+    from mobe.core.edge.adapters.platform.lark.runtime.commands import _IoResult
 
     runtime = app._adapters
     before = (app.mobe_home / "channels.json").read_bytes()
@@ -187,7 +187,7 @@ def test_failed_runtime_begin_preserves_files_and_releases_reservation(app, monk
 
 
 def test_failed_runtime_finish_keeps_durable_recovery_pending(app, monkeypatch):
-    from mobe.daemon.impl.operations.adapter_removal.journal import AdapterRemovalJournal, RemovalPhase
+    from mobe.core.app.operations.adapter_removal.journal import AdapterRemovalJournal, RemovalPhase
 
     receipt = preview(app)
 

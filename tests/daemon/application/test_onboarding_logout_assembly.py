@@ -19,12 +19,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding import _OnboardingAssemblyMixin
-from mobe.daemon.impl.application.onboarding.account_lifecycle import ServingOnboardingGateway
-from mobe.daemon.impl.application.onboarding.first_run.port import FirstRunAttemptPort
-from mobe.daemon.impl.onboarding.operations import OperationService
-from mobe.daemon.impl.onboarding.operations import journal
-from mobe.daemon.impl.request_catalog.onboarding.handlers import auth_logout
+from mobe.core.app.application.onboarding import _OnboardingAssemblyMixin
+from mobe.core.app.application.onboarding.account_lifecycle import ServingOnboardingGateway
+from mobe.core.app.application.onboarding.first_run.port import FirstRunAttemptPort
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.core.app.onboarding.operations import journal
+from mobe.core.edge.api.request_catalog.onboarding.handlers import auth_logout
 from mobe.identity import inspect_logout_artifacts
 from mobe.kernel import DaemonRequestError, ipc_errors
 
@@ -212,7 +212,7 @@ def test_preinstalled_promoted_gateway_gets_reply_service_without_reopening_jour
     _seed_login(home)
     app = _AssemblyApp(home)
     operations = OperationService.open(tmp_path / "bootstrap-onboarding")
-    gateway = ServingOnboardingGateway(operations=operations, home=home)
+    gateway = ServingOnboardingGateway(operations=operations, home=home, state_dir=tmp_path)
     app.install_onboarding(gateway)
     app._onboarding_serving = True
 

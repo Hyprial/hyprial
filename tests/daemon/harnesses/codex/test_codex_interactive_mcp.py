@@ -20,15 +20,15 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.harnesses.capabilities import support
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+from mobe.core.runtime.harness.capabilities import support
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.api.mcp.api import DaemonRequestRejected
 from mobe.kernel import Capability, SupportLevel, ipc_errors
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 pytestmark = pytest.mark.anyio
 
@@ -85,7 +85,7 @@ async def _thread_tools(
 ) -> AsyncIterator[ClientSession]:
     """What the model in the interactive thread talks to."""
 
-    from mobe.daemon.impl.mcp.entry import SessionRefFileProxy
+    from mobe.core.edge.api.mcp.entry import SessionRefFileProxy
 
     proxy = SessionRefFileProxy(StatelessDaemonProxy(daemon), ref_file, PENDING)
     server = create_mcp_server(proxy, actor=ACTOR, session_ref=PENDING, workflow_tools=True)
@@ -110,8 +110,10 @@ def test_interactive_session_mounts_mobe(
     def daemon_request(method: str, params: dict[str, object] | None = None, **_k: object):
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and params and "launch" in params:
+            return {
+                "projection": {"mode": "legacy", "environment": {}},
+            }
         if method == "session.register":
             seen["file_at_register"] = Path(seen["ref_file"]).exists()
         if method == "message.pending.list":
@@ -153,7 +155,7 @@ def test_interactive_session_mounts_mobe(
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
     monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
     monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
-    from mobe.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: "proc:1")
 
@@ -313,8 +315,10 @@ def _launch(
     def daemon_request(method: str, params: dict[str, object] | None = None, **_k: object):
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and params and "launch" in params:
+            return {
+                "projection": {"mode": "legacy", "environment": {}},
+            }
         if method == "agent.start.preflight":
             return {"ok": True, "resumeCommitGuardVersion": 1}
         if method == "session.register_guarded":
@@ -352,7 +356,7 @@ def _launch(
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
     monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
     monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
-    from mobe.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: "proc:1")
     _cli_get_services()._start_interactive_codex(

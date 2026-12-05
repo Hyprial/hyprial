@@ -183,7 +183,7 @@ GUI 前置安装为 12 packages、0 vulnerabilities。
 3. tests/kernel/platform/test_platform_actor_preservation.py::test_posix_listener_keeps_request_owner_and_reserve_fd
    原文：OSError: AF_UNIX path too long。
 4. tests/tooling/architecture/authority/test_inbox_authority_gate.py::test_current_raw_bypasses_are_exactly_in_the_shrinking_manifest
-   原文：unmanifested inbox bypass: src/mobe/daemon/impl/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
+   原文：unmanifested inbox bypass: src/mobe/core/app/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
 
 当前树另单跑 3 条非版本失败，仍为 3 failed。
 没有据此把全量结果改写成 PASS。

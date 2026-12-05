@@ -67,6 +67,18 @@ whitespace and other separators remain invalid. `org.join` and
 `org.invites.accept` share the existing join error vocabulary, including the
 typed legacy OrgFS details map. No undeclared error is accepted.
 
+### Organization actor wait timeout
+
+`org.create`, `org.delete`, `org.execute`, `org.invite`, `org.invites.accept`,
+`org.join`, `org.leave`, `org.network`, `org.remove`, and `org.repair` can return
+`ORG_ACTOR_TIMEOUT` when an organization actor accepts a command but does not
+complete it within the caller's wait budget. The error data is
+`{"timeoutSeconds": <positive number>}`. When exposed over HTTP, the error
+uses status 504 with `dispatch=dispatched` because the daemon returned a typed
+reply. The command may still run or already have made changes. Check the
+operation's current state before deciding whether to submit it again.
+`ORG_ACTOR_TIMEOUT` is part of the frozen IPC error code set (负责人 2026-12-05 批准).
+
 ### Missing Agent runtime executable
 
 `agent.start` returns `HARNESS_BINARY_MISSING` when a fresh Claude, Codex or Pi
@@ -176,7 +188,7 @@ first target's, so for a single-target send the two agree. The delivery field
 is optional in the schema: a result relayed from a daemon older than this
 change omits it. The derivation is
 `endpoint_key` and `default_conversation_id` in
-`mobe.daemon.impl.conversations.ids`; clients must
+`mobe.core.domain.messaging.conversations.ids`; clients must
 read the id from the response and must not re-derive it.
 
 Over HTTP the stored sender is the server-injected `user:<owner>` (the
@@ -396,7 +408,7 @@ explicit JSON `null`. Serialized contract examples reject an explicit `data:null
 as the OpenAPI error schema does. Error responses require only `code` and `message`.
 
 The cases are declared in
-`src/mobe/daemon/impl/request_catalog/examples.py` and validated against the
+`src/mobe/core/edge/api/request_catalog/examples.py` and validated against the
 owning `MethodSpec` schemas by `export_openapi()`. The current combination
 candidate contains the five Agent methods and 23 cases; the gate passes:
 

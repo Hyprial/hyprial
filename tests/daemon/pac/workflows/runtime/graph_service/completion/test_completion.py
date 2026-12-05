@@ -1,9 +1,9 @@
 import pytest
 from mobe.identity import PacError
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.pac.workflows.outputs import MAX_WORKFLOW_OUTPUT_TEXT_BYTES
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.workflows.outputs import MAX_WORKFLOW_OUTPUT_TEXT_BYTES
 
 from ..support import (
     AGENT,
@@ -13,12 +13,13 @@ from ..support import (
     service as service,
     start,
 )
+from tests.support.pac import load_authored_workflow
 
 
 def test_failure_inline_output_survives_reopen_and_reaches_graph_sender(service):
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.dispatch.workflow_observation import observe_node
+    from mobe.core.domain.messaging.dispatch.workflow_observation import observe_node
 
     svc, sender, _ = service
     graph = start(
@@ -46,6 +47,7 @@ def test_failure_inline_output_survives_reopen_and_reaches_graph_sender(service)
         sender=sender,
         clock_ms=svc.clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         node = reopened.status(run_id=graph)["nodes"][0]
@@ -334,8 +336,8 @@ def test_node_observation_reads_only_correlated_progress_and_never_completes_wor
     service,
 ):
     from types import SimpleNamespace
-    from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent, encode_progress_event
-    from mobe.daemon.impl.dispatch.workflow_observation import observe_node
+    from mobe.core.domain.messaging.inbox.tracking.progress import ProgressEvent, encode_progress_event
+    from mobe.core.domain.messaging.dispatch.workflow_observation import observe_node
 
     svc, _, _ = service
     graph_id = start(svc, [{"id": "work", "owner": AGENT, "task": "work"}])

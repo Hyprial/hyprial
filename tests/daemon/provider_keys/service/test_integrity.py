@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import storage
-from mobe.daemon.impl.provider_keys.api import CAS_ATTEMPTS
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.api import CAS_ATTEMPTS
 from mobe.identity import ProviderKeys
 from mobe.kernel import DaemonRequestError, ipc_errors
 

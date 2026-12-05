@@ -20,20 +20,20 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.application.onboarding.errors import (
+from mobe.core.app.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from mobe.daemon.impl.onboarding.operations import OperationService
-from mobe.daemon.impl.onboarding.operations import journal
-from mobe.daemon.impl.onboarding.operations.journal import (
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.core.app.onboarding.operations import journal
+from mobe.core.app.onboarding.operations.journal import (
     OPERATION_STORE_CORRUPT,
     HandoffRecord,
     OperationReceiptError,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     AUTH_OPERATION_NOT_FOUND,
     CallContext,
@@ -133,6 +133,7 @@ class Harness:
         self.gateway = ServingOnboardingGateway(
             operations=self.service,
             home=self.home,
+            state_dir=tmp_path,
             identity_reader=lambda _home: self.identity,
             device_reader=lambda _home: None,
             journal_reader=journal.read_journal,
@@ -368,7 +369,7 @@ def test_a_dead_writer_reconciles_to_unknown_and_is_not_replayed(
 ) -> None:
     """The acceptance outlives the daemon; a restart never re-runs anything."""
 
-    from mobe.daemon.impl.onboarding.operations.service import ControllerIdentity
+    from mobe.core.app.onboarding.operations.service import ControllerIdentity
 
     dead_writer = ControllerIdentity(pid=999_997, birth_identity="dead-birth")
     monkeypatch.setattr(
@@ -386,6 +387,7 @@ def test_a_dead_writer_reconciles_to_unknown_and_is_not_replayed(
     gateway = ServingOnboardingGateway(
         operations=restarted,
         home=harness.home,
+        state_dir=tmp_path,
         identity_reader=lambda _home: harness.identity,
         device_reader=lambda _home: None,
         journal_reader=journal.read_journal,
@@ -642,7 +644,7 @@ def test_get_still_refuses_an_unknown_operation(tmp_path: Path) -> None:
 def test_every_logout_projection_matches_the_declared_schema(tmp_path: Path) -> None:
     from jsonschema import Draft202012Validator
 
-    from mobe.daemon.impl.request_catalog.onboarding.schemas import (
+    from mobe.core.edge.api.request_catalog.onboarding.schemas import (
         AUTH_GET_RESULT,
     )
 

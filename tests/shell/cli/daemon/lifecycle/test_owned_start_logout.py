@@ -20,15 +20,15 @@ from typer.testing import CliRunner
 
 import mobe.daemon as _daemon_public
 import mobe.identity
-import mobe.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
-import mobe.shell.impl.daemon_wiring.onboarding as _onboarding
-import mobe.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
+import mobe.cli.commands.daemon.commands as _daemon_commands
+import mobe.cli.runtime.entry  # noqa: F401
+import mobe.core.app.daemon_wiring.onboarding as _onboarding
+import mobe.core.app.daemon_wiring.onboarding.launch as _wiring_launch
 from mobe.identity import EXPECTED_IDENTITY_GENERATION_ENV
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.login.flow import credential_path
-from mobe.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.core.app.login.flow import credential_path
+from mobe.core.app.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
 
 OWNED = {"interpreterOwned": True}
 OWNER = "z6pre-owner@example.test"

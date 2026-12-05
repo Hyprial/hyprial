@@ -22,7 +22,7 @@ SPEC = importlib.util.spec_from_file_location("check_node_platform_idioms", SCRI
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 
-PROBE = "src/mobe/daemon/impl/harnesses/pi/resources/probe.ts"
+PROBE = "src/mobe/core/edge/adapters/harness/pi/resources/probe.ts"
 
 
 def rules(source: str) -> list[str]:

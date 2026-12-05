@@ -18,7 +18,8 @@ from pathlib import Path
 
 import yaml
 
-from mobe.biz.impl.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from tests.support.pac import load_authored_routine
 
 OWNER = "user:op"
 ALPHA = "agent:o:n:alpha"
@@ -109,6 +110,7 @@ def make_service(
         clock_ms=clock or Clock(),
         source_query=source or SourceRecorder(),
         binding_key=binding_key,
+        load_authored=load_authored_routine,
     )
 
 

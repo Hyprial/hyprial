@@ -34,8 +34,8 @@ live runtime and parent group. The family never imports `entry` and never uses
 
 ```python
 import typer
-from mobe.shell.impl.cli.output import CliResult
-from mobe.shell.impl.cli.runtime import CliRuntime
+from mobe.cli.output import CliResult
+from mobe.cli.runtime import CliRuntime
 
 
 def register_links(app: typer.Typer, runtime: CliRuntime) -> None:

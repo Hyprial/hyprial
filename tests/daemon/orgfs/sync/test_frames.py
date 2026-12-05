@@ -8,7 +8,7 @@ import json
 from pycrdt import Doc, Text
 import pytest
 
-from mobe.daemon.impl.orgfs.sync import (
+from mobe.core.edge.adapters.storage.replicated_spaces.sync import (
     FrameError,
     ReplyEntry,
     SyncFailure,
@@ -26,7 +26,7 @@ from mobe.daemon.impl.orgfs.sync import (
     encode_update,
     encode_vector,
 )
-from mobe.daemon.impl.orgfs.sync.interface import (
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import (
     ORGFS_PAGE_BYTES,
     SYNC_ENVELOPE_BYTES,
 )
@@ -236,8 +236,8 @@ def test_update_frame_rejects_payload_over_the_envelope_bound() -> None:
 def test_outcome_kind_recognises_the_admission_types_only() -> None:
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.orgfs.membership import Accepted, Pending, Rejected
-    from mobe.daemon.impl.orgfs.sync.interface import outcome_kind
+    from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Pending, Rejected
+    from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import outcome_kind
 
     assert outcome_kind(Accepted()) == "accepted"
     assert outcome_kind(Pending("dependency")) == "pending"

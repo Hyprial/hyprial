@@ -101,7 +101,7 @@ def test_e2e012_desired_session_ref_parser(tmp_path: Path) -> None:
     runner = _runner()
     state = tmp_path / "state"
     state.mkdir()
-    from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
+    from mobe.core.runtime.agent.desired_state import DesiredState, DesiredStateStore
     from mobe.kernel import HarnessLaunchSpec
 
     # The runner reads the desired-state AUTHORITY through its store (#386:

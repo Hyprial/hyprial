@@ -19,7 +19,7 @@ CLI / 其它入口
 daemon IPC（message.send / message.query / progress.list / agent.list …）
       │
       ▼
-Python App Adapter（src/mobe/shell/impl/gui/adapter/chat.py）
+Python App Adapter（src/mobe/gui/adapter/chat.py）
   sessions.list / history / events / send + capabilities.get
       │  AF_UNIX（local-ipc）或 TCP facade
       ▼
@@ -53,9 +53,9 @@ Tauri 命令 app_core_call（app/src-tauri/src/core/mod.rs）
 
 支持面证据：
 
-- 五个操作与 v0 支持矩阵：`src/mobe/shell/impl/gui/adapter/chat.py`
+- 五个操作与 v0 支持矩阵：`src/mobe/gui/adapter/chat.py`
   （`V0_OPERATIONS`、`sessions_list`、`history`、`events`、`send`）。
-- 请求分发与失败闭合：`src/mobe/shell/impl/gui/adapter/host.py`
+- 请求分发与失败闭合：`src/mobe/gui/adapter/host.py`
   （`capabilities.get` … `sessions.history`，未知操作 `unsupported-operation`，
   非确定性失败返回 `unavailable`）。
 - Tauri 注入与传输：`app/src-tauri/src/core/mod.rs`
@@ -65,7 +65,7 @@ Tauri 命令 app_core_call（app/src-tauri/src/core/mod.rs）
   固定调用 `agent create` 与 `start --headless`）。
 - 浏览器端口校验：`src/gui/core/connection.mjs`（仅五个操作、仅三种传输、
   拒绝身份字段）；`src/gui/core/chat.mjs`（发送/重试/不确定态语义）。
-- CLI 入口源码：`src/mobe/shell/impl/cli/commands/agent/admin.py`、
+- CLI 入口源码：`src/mobe/cli/commands/agent/admin.py`、
   `agent/create.py`、`agent/runtime/start.py`、`agent/runtime/down.py`、
   `message/send.py`、`message/reply.py`、`message/ack.py`、
   `log/query.py`、`message/outbox.py`、`message/delivery.py`、

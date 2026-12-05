@@ -16,17 +16,18 @@ from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from mobe.daemon.impl.pac.actors.daemon import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.actors.daemon import (
     DaemonActorRuntime,
     PacActorService,
 )
-from mobe.daemon.impl.pac.actors.gc import PacGc
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 USER = "user:test"
@@ -92,6 +93,7 @@ def _managed(tmp_path: Path):
         sender=NullSender(),
         graph_authority=authority,
         start_thread=True,
+        load_authored=load_authored_workflow,
     )
     graph_id = service.start(
         yaml_text=WORKFLOW, sender=USER, operation_key=uuid4().hex,
@@ -314,6 +316,7 @@ def test_fallback_sweep_admits_attention_and_intentless_closed_workers(
     service = GraphWorkflowService(
         state_dir=state, owner="test", machine="machine", sender=NullSender(),
         clock_ms=lambda: clock[0], start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         attention = service.start(
@@ -398,7 +401,7 @@ class _Application:
 def test_runtime_stop_accepts_the_unmarked_fence_only_for_unmarked_specs(
     monkeypatch,
 ) -> None:
-    import mobe.daemon.impl.pac.actors.daemon as actor_daemon
+    import mobe.core.domain.pac.actors.daemon as actor_daemon
 
     monkeypatch.setattr(actor_daemon, "replace", lambda value, **_kw: value)
     monkeypatch.setattr(

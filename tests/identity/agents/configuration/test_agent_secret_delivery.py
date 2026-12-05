@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentRegistry,
     SecretCustody,
     SecretResolver,
@@ -18,8 +18,8 @@ from mobe.identity.impl.agents import (
     build_complete_child_environment,
 )
 from mobe.identity import AgentSecretStore
-from mobe.identity.impl.agents.actor._core import AgentActor
-from mobe.identity.impl.agents.actor.ports import AgentSecretGrantCompleted, GrantAgentSecretCommand
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentSecretGrantCompleted, GrantAgentSecretCommand
 from mobe.kernel.impl.contracts.ports import PortAdmission
 from tests.support.actor_hosts import new_actor_host
 
@@ -424,7 +424,7 @@ def test_t11_permission_and_io_failures_are_not_folded_into_missing(
         environment_names=("OPENAI_API_KEY",),
         revision=1,
     )
-    from mobe.identity.impl.agents.runtime import secrets as secret_runtime
+    from mobe.core.domain.cells.kinds.agent.runtime import secrets as secret_runtime
 
     original = secret_runtime.read_private_file
 

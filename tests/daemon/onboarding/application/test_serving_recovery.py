@@ -12,21 +12,21 @@ from dataclasses import replace
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
     observe_account,
 )
-from mobe.daemon.impl.application.onboarding.lifecycle import ServingRecovery
-from mobe.daemon.impl.application.onboarding.provisioning import (
+from mobe.core.app.application.onboarding.lifecycle import ServingRecovery
+from mobe.core.app.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from mobe.daemon.impl.onboarding.operations import OperationService, journal
-from mobe.daemon.impl.onboarding.operations.journal import (
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.app.onboarding.operations.journal import (
     JournalState,
     OperationReceiptError,
 )
-from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from mobe.daemon.impl.request_catalog.onboarding.state import StoreSnapshot
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
+from mobe.core.edge.api.request_catalog.onboarding.state import StoreSnapshot
 from mobe.identity import DeviceRecord, IdentitySnapshot
 
 ISSUER = "https://issuer.example.test"
@@ -107,6 +107,7 @@ class Home:
         return ServingOnboardingGateway(
             operations=self.service,
             home=self.dir,
+            state_dir=self.service.root.parent,
             identity_reader=self.read_identity,
             device_reader=lambda _home: self.device,
             journal_reader=lambda root: self.journal_reader(root),

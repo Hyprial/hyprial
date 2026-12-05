@@ -20,32 +20,32 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.messaging.status.views import _StatusViewsMixin
-from mobe.daemon.impl.composition.actors import ActorHostRegistry
-from mobe.daemon.impl.dispatch.admission import dispatch_gate
-from mobe.daemon.impl.org.cell_actor import ensure_org_cell_actors
-from mobe.daemon.impl.org.membership import OrgMembershipStore
-from mobe.daemon.impl.org.network.member_agents import (
+from mobe.core.app.application.messaging.status.views import _StatusViewsMixin
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
+from mobe.core.domain.cells.kinds.org.cell_actor import ensure_org_cell_actors
+from mobe.core.domain.cells.kinds.org.membership import OrgMembershipStore
+from mobe.core.domain.cells.kinds.org.network.member_agents import (
     MemberAgentDirectory,
     chat_targets_for_app,
     publish_for_app,
 )
-from mobe.daemon.impl.orgfs.api import MemberInfo
-from mobe.daemon.impl.teleport.source import SourceAgent
-from mobe.daemon.impl.teleport.wiring.source_export import export_agent_stream
-from mobe.daemon.impl.teleport.stream import unpack_stream
-from mobe.daemon.impl.transfer.archive.envelope import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import MemberInfo
+from mobe.core.engine.teleport.source import SourceAgent
+from mobe.core.engine.teleport.wiring.source_export import export_agent_stream
+from mobe.core.engine.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
-from mobe.daemon.impl.transfer.landing.registry import land_bundle_into_registry
-from mobe.daemon.impl.user_agent import USER_AGENT_NAME, user_agent_capabilities
+from mobe.core.engine.transfer.landing.registry import land_bundle_into_registry
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, user_agent_capabilities
 from mobe.identity import (
     AgentRegistry,
     OrgMembership,
 )
 from mobe.kernel import canonical_user_uri, is_agent_id_segment
 from tests.daemon.org_membership.storage.support import FakeFacade
+from tests.daemon.teleport.stream.samples import unpack_stream
 
 OWNER = "alice@example.test"
 NODE_ID = "node-1"
@@ -131,7 +131,7 @@ def _active_work_space(facade: _DirectoryFacade, org: str) -> Any:
 
 
 def test_exclusion_store_persists_expected_schema_and_validates(tmp_path: Path) -> None:
-    from mobe.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
         OrgAgentExclusion,
         OrgAgentExclusionStore,
         exclusions_path,
@@ -175,8 +175,8 @@ def test_exclusion_store_persists_expected_schema_and_validates(tmp_path: Path) 
 def test_derive_agent_org_labels_follows_owner_membership_for_ordinary_and_user_agents(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network import member_agents
-    from mobe.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.core.domain.cells.kinds.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
         OrgAgentExclusionStore,
         derive_agent_org_labels,
     )
@@ -222,7 +222,7 @@ def test_derive_agent_org_labels_follows_owner_membership_for_ordinary_and_user_
 def test_org_cell_actor_maintains_exclusions_and_republishes_member_agents(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, role_mode: str
 ) -> None:
-    from mobe.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     org_owner = OWNER if role_mode == "owner" else "boss@example.test"
     facade = _DirectoryFacade(owner=org_owner, active_users={OWNER})
@@ -293,8 +293,8 @@ def test_org_cell_actor_maintains_exclusions_and_republishes_member_agents(
 def test_a2_excluded_agent_still_appears_deliverable_in_targets_without_org_label(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network import member_agents
-    from mobe.daemon.impl.org.network.member_agents.exclusions import OrgAgentExclusionStore
+    from mobe.core.domain.cells.kinds.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import OrgAgentExclusionStore
 
     facade = _DirectoryFacade(owner=OWNER)
     space = _active_work_space(facade, "group-team")
@@ -362,7 +362,7 @@ def test_a2_excluded_agent_still_appears_deliverable_in_targets_without_org_labe
 
 
 def test_agent_migration_carries_exclusions_to_target_machine(tmp_path: Path) -> None:
-    from mobe.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
         TRANSFER_EXCLUSIONS_RELPATH,
         OrgAgentExclusionStore,
     )
@@ -456,7 +456,7 @@ def test_explicit_agent_org_membership_surface_is_deleted() -> None:
         assert not hasattr(OrgMembership, removed_identity), removed_identity
 
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("mobe.daemon.impl.org.membership.projection")
+        importlib.import_module("mobe.core.domain.cells.kinds.org.membership.projection")
 
     for removed_store_attr in ("read_agents", "read_agent", "put_agent"):
         assert not hasattr(OrgMembershipStore, removed_store_attr), removed_store_attr
@@ -472,7 +472,7 @@ def _test_agent_id(tag: str, index: int) -> str:
 def test_exclusion_store_two_process_concurrent_add_remove_preserves_updates(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.org.network.member_agents.exclusions import (
+    from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
         OrgAgentExclusion,
         OrgAgentExclusionStore,
         exclusions_path,
@@ -497,7 +497,7 @@ def test_exclusion_store_two_process_concurrent_add_remove_preserves_updates(
     worker_code = (
         "import json, sys, time; "
         "from pathlib import Path; "
-        "from mobe.daemon.impl.org.network.member_agents.exclusions import OrgAgentExclusionStore; "
+        "from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import OrgAgentExclusionStore; "
         "cfg = json.loads(sys.argv[1]); "
         "Path(cfg['ready']).write_text('1', encoding='utf-8'); "
         "go = Path(cfg['go']); "
@@ -565,7 +565,7 @@ def test_exclusion_store_two_process_concurrent_add_remove_preserves_updates(
 def test_exclusion_store_rejects_file_and_directory_symlinks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.core.domain.cells.kinds.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     outside_dir = tmp_path / "outside"
@@ -641,7 +641,7 @@ def test_exclusion_store_rejects_file_and_directory_symlinks(
 
 
 def test_read_carried_exclusions_rejects_symlinks(tmp_path: Path) -> None:
-    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.core.domain.cells.kinds.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     outside = tmp_path / "outside"
@@ -732,7 +732,7 @@ def _patch_post_open_fstat_override(
 def test_exclusion_store_rejects_broad_or_wrong_owner_metadata_on_read_and_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.core.domain.cells.kinds.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
 
@@ -839,7 +839,7 @@ def test_exclusion_store_rejects_broad_or_wrong_owner_metadata_on_read_and_write
 def test_exclusion_store_rejects_unsafe_lock_file_on_read_and_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.core.domain.cells.kinds.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     home = tmp_path / "lock-home"
@@ -908,7 +908,7 @@ def test_exclusion_store_rejects_unsafe_lock_file_on_read_and_write(
 def test_read_carried_exclusions_rejects_broad_wrong_owner_and_hardlinked_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network.member_agents import exclusions as mod
+    from mobe.core.domain.cells.kinds.org.network.member_agents import exclusions as mod
 
     storage_error = mod.OrgAgentExclusionStorageError
     home = tmp_path / "carried-home"

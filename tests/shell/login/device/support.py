@@ -10,11 +10,11 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tests/fixtures'))
 
 
-from mobe.daemon.impl.configuration.network_profile import (
+from mobe.core.app.configuration.network_profile import (
     DEFAULT_PROFILE,
     NetworkProfile,
 )
-from mobe.shell.impl.login.flow import (
+from mobe.core.app.login.flow import (
     CREDENTIAL_VERSION,
     LoginCredential,
     _write_credential,
@@ -115,7 +115,7 @@ _FORBIDDEN = re.compile(
 def _fail_token_polls(monkeypatch, failures: dict[int, BaseException]) -> list[int]:
     """Make chosen token-endpoint polls (1-based) fail at the socket boundary."""
 
-    from mobe.shell.impl.login import oidc
+    from mobe.core.app.login import oidc
 
     real_url_opener = oidc.url_opener
     seen: list[int] = []

@@ -3,9 +3,9 @@
 import ast
 from pathlib import Path
 
-from mobe.daemon.impl.composition.cell_observation import CellObservationView
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport, InboxMessage, DeliveryLifecycle
-from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+from mobe.core.app.composition.cell_observation import CellObservationView
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport, InboxMessage, DeliveryLifecycle
+from mobe.core.app.lifecycle_manager import LifecycleOperation
 from tests.daemon.cells.observability.mount.test_mount import composed as composed, registered, settle
 
 
@@ -59,11 +59,13 @@ def test_mount_reads_preserve_pending_message_sender_grants_and_home(composed, t
 
 
 def test_cell_modules_contain_no_execution_or_business_commands():
-    root = Path(__file__).resolve().parents[5] / "src/mobe/daemon/impl"
+    root = Path(__file__).resolve().parents[5] / "src/mobe/core"
     forbidden = {"ActorSpec", "Thread", "Queue", "Timer", "tell", "send", "receive",
                  "reply", "ack", "spawn", "stop", "kill", "approve", "submit"}
-    for package in (root / "cells/observability", root / "composition/cell_observation"):
-        for path in package.glob("*.py"):
+    for package in (root / "domain/cells/observability", root / "app/composition/cell_observation"):
+        modules = sorted(package.glob("*.py"))
+        assert modules, package
+        for path in modules:
             for node in ast.walk(ast.parse(path.read_text())):
                 if isinstance(node, ast.Call):
                     name = node.func.attr if isinstance(node.func, ast.Attribute) else (

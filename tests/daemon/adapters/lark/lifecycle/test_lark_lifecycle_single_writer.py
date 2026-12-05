@@ -2,13 +2,10 @@
 
 The adapter mutates desired state only through ``LarkDesiredStatePort``.  One
 non-Lark lifecycle compensation is reviewed and allowed:
-``daemon/impl/application/actors/lifecycle_ops.py:440`` in
-``_compensate_replace`` removes the headless intent that the failed switch
-just created.  Its only caller is ``_ipc_lifecycle_start``, which rejects
-``harness == "lark"`` at line 463 before this path, so a Lark adapter cannot
-reach it.  The allowlist is an exact source fragment per file, so any other
-dynamic ``harness`` argument is still refused; the reverse-mutation test
-proves the dynamic form is caught.
+``_compensate_replace`` in ``core/app/application/actors/lifecycle_ops.py``
+removes the headless intent that a failed switch just created.
+``_ipc_lifecycle_start`` rejects Lark before either compensation call site.
+The allowlist admits one occurrence of the exact source fragment in that file.
 """
 
 from __future__ import annotations
@@ -18,24 +15,23 @@ import inspect
 from pathlib import Path
 import textwrap
 
-from mobe.daemon.impl.adapters.lark.runtime.effects import _ProcessEffects
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.application import DaemonApplication
+import pytest
+
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.platform.lark.runtime.effects import _ProcessEffects
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[5] / 'src/mobe'
-APPLICATION = SOURCE_ROOT / 'daemon/impl/application'
+APPLICATION = SOURCE_ROOT / 'core/app/application'
 
 
 _REVIEWED_NON_LARK_MUTATIONS: dict[str, tuple[str, ...]] = {
-    "daemon/impl/application/actors/lifecycle_ops.py": (
+    "core/app/application/actors/lifecycle_ops.py": (
         "self.desired_state.remove_harness(spec.harness, spec.name, member=spec.member)",
     ),
 }
-
-
-def _reviewed_mutation(relative: str, segment: str) -> bool:
-    return segment in _REVIEWED_NON_LARK_MUTATIONS.get(relative, ())
 
 
 def _application_desired_mutations(
@@ -43,6 +39,7 @@ def _application_desired_mutations(
 ) -> tuple[str, ...]:
     dedented = textwrap.dedent(source)
     tree = ast.parse(dedented)
+    remaining = list(_REVIEWED_NON_LARK_MUTATIONS.get(relative, ()))
     found: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
@@ -56,14 +53,17 @@ def _application_desired_mutations(
             and node.func.attr in {"upsert_harness", "remove_harness"}
         ):
             segment = (ast.get_source_segment(dedented, node) or "").strip()
-            if _reviewed_mutation(relative, segment):
+            if segment in remaining:
+                remaining.remove(segment)
                 continue
             found.append(node.func.attr)
     return tuple(found)
 
 
 def test_application_adapter_ipc_has_no_desired_state_second_writer() -> None:
-    for path in sorted(APPLICATION.rglob("*.py")):
+    paths = sorted(APPLICATION.rglob("*.py"))
+    assert paths, f"no application source scanned under {APPLICATION}"
+    for path in paths:
         relative = path.relative_to(SOURCE_ROOT).as_posix()
         source = path.read_text(encoding="utf-8")
         assert _application_desired_mutations(source, relative=relative) == ()
@@ -72,10 +72,17 @@ def test_application_adapter_ipc_has_no_desired_state_second_writer() -> None:
 
 
 def test_reviewed_non_lark_allowlist_matches_exactly_one_line() -> None:
+    compensation = inspect.getsource(DaemonApplication._compensate_replace)
     for relative, fragments in _REVIEWED_NON_LARK_MUTATIONS.items():
         lines = (SOURCE_ROOT / relative).read_text(encoding="utf-8").splitlines()
         for fragment in fragments:
-            assert sum(fragment in line for line in lines) == 1, (relative, fragment)
+            assert sum(line.count(fragment) for line in lines) == 1, (relative, fragment)
+            assert fragment in compensation
+    assert _application_desired_mutations(compensation) == ("remove_harness",)
+
+    with pytest.raises(DaemonRequestError) as refused:
+        DaemonApplication._ipc_lifecycle_start(object(), "lifecycle.start", {"provider": "lark"})
+    assert refused.value.code == ipc_errors.USE_ADAPTER_COMMAND
 
 
 def test_adapter_effect_owns_persistence_and_process_ordering() -> None:

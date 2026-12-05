@@ -35,13 +35,14 @@ from typing import Any
 import pytest
 
 from mobe.biz import RoutineService
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.identity import PAC_PRINCIPAL_UNVERIFIED
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
-from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.core.app.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
+from tests.support.pac import load_authored_routine, load_authored_workflow
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -145,6 +146,7 @@ def app() -> Iterator[DaemonApplication]:
             alarm=_AlarmStub(),
             state_dir=Path(directory) / "routine-state",
             logger=None,
+            load_authored=load_authored_routine,
         )
         workflows = GraphWorkflowService(
             state_dir=Path(directory) / "wf-state",
@@ -152,6 +154,7 @@ def app() -> Iterator[DaemonApplication]:
             machine=NODE,
             sender=_SenderStub(),
             start_thread=False,
+            load_authored=load_authored_workflow,
         )
         application._routine_service = RoutineServiceAdapter(routines)
         application._workflow_service = workflows
@@ -335,7 +338,7 @@ def test_operator_positive_control_still_answers_with_a_selector(
 
 _ROUTER = (
     Path(__file__).resolve().parents[6]
-    / "src" / "mobe" / "daemon" / "impl" / "ipc" / "router.py"
+    / "src/mobe/core/edge/api/ipc/router.py"
 )
 
 

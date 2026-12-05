@@ -117,7 +117,7 @@ def _lines(commands: tuple[tuple[str, bool], ...]) -> list[str]:
 def _read_live_help() -> str:
     from typer.testing import CliRunner
 
-    from mobe.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     result = CliRunner().invoke(cli.app, ["help", "--json"])
     if result.exit_code != 0:
@@ -193,7 +193,7 @@ def _parameter_payload(parameter: object) -> dict[str, object]:
 
 
 def _callback_family(module: str | None) -> str | None:
-    prefix = "mobe.shell.impl.cli.commands."
+    prefix = "mobe.cli.commands."
     if not module or not module.startswith(prefix):
         return None
     family = module[len(prefix) :].split(".", 1)[0]
@@ -236,7 +236,7 @@ def callback_family_problems(commands: list[dict[str, object]]) -> list[str]:
 def inventory_payload(typer_app: object) -> dict[str, object]:
     from typer.main import get_command
 
-    from mobe.shell.impl.cli.inventory import (
+    from mobe.cli.inventory import (
         registered_command_tree,
         registered_root_parameters,
     )
@@ -406,8 +406,8 @@ def main(argv: list[str] | None = None) -> int:
         os.environ["MOBE_HOME"] = str(home)
         os.environ["HARNESS_STATE_DIR"] = str(state)
 
-        from mobe.shell.impl.cli.runtime import entry as cli
-        from mobe.shell.impl.cli.inventory import registered_top_level
+        from mobe.cli.runtime import entry as cli
+        from mobe.cli.inventory import registered_top_level
 
         registered = registered_top_level(cli.app)
         # The human inventory groups visible commands before internal ones;

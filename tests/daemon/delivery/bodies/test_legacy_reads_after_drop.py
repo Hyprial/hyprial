@@ -15,7 +15,7 @@ import time
 from contextlib import closing
 from dataclasses import replace
 
-from mobe.daemon.impl.delivery import (
+from mobe.core.domain.messaging.delivery import (
     MIN_BODY_RETENTION_MS,
     SOURCE_INBOX,
     SOURCE_SENDER_COPY,
@@ -23,8 +23,8 @@ from mobe.daemon.impl.delivery import (
     BodyRef,
     payload_sha256,
 )
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.send_lookup import key_lookup_send, lookup_send
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.send_lookup import key_lookup_send, lookup_send
 from mobe.kernel import DaemonRequestError
 from tests.daemon.delivery.message.test_message_pending_wait import (
     READER,

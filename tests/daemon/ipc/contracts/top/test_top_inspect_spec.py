@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 from tests.daemon.workers.test_worker_relay import isolated as isolated
 from tests.integration.service_connect.test_service_connect_integration import _IdleRuntime
@@ -40,7 +40,7 @@ def test_top_inspect_is_a_safe_ipc_only_registered_read():
 
 def test_process_metrics_are_per_row_and_snapshot_is_not_mutated(monkeypatch):
     from copy import deepcopy
-    from mobe.daemon.impl.operations import top
+    from mobe.core.app.operations import top
 
     snapshot = {"daemon": {}, "actors": [{"pid": 11}, {"pid": None}], "stranded": [], "quota": {}}
     original = deepcopy(snapshot)
@@ -71,7 +71,7 @@ def test_top_inspect_rejects_arbitrary_pid():
 
 def test_ps_timeout_and_os_failure_return_missing_metrics(monkeypatch):
     import subprocess
-    from mobe.daemon.impl.operations import top
+    from mobe.core.app.operations import top
 
     snapshot = {"daemon": {}, "actors": [{"pid": 11}], "stranded": [], "quota": {}}
     for failure in (subprocess.TimeoutExpired("ps", 5), OSError("unavailable")):
@@ -83,7 +83,7 @@ def test_ps_timeout_and_os_failure_return_missing_metrics(monkeypatch):
 
 def test_slow_process_sample_does_not_block_ping(top_socket, monkeypatch):
     import threading
-    from mobe.daemon.impl.operations import top
+    from mobe.core.app.operations import top
     from tests.daemon.workers.test_worker_relay import frame, request
 
     entered = threading.Event()
@@ -132,7 +132,7 @@ def test_real_socket_samples_the_daemon_host_process(top_socket, monkeypatch):
 
 
 def test_restore_refuses_before_sampling(top_socket, monkeypatch):
-    from mobe.daemon.impl.operations import top
+    from mobe.core.app.operations import top
     from tests.daemon.workers.test_worker_relay import frame, request
 
     calls = []
@@ -147,7 +147,7 @@ def test_restore_refuses_before_sampling(top_socket, monkeypatch):
 
 
 def test_formal_error_examples_match_real_socket(top_socket, monkeypatch):
-    from mobe.daemon.impl.request_catalog.registry import daemon_openapi
+    from mobe.core.edge.api.request_catalog.registry import daemon_openapi
     from tests.daemon.workers.test_worker_relay import frame, request
 
     catalog = {entry["name"]: entry for entry in daemon_openapi()["x-mobe-methods"]}

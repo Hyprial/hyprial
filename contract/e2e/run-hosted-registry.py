@@ -214,62 +214,77 @@ def _at01_note(name):
         except Exception:
             pass
 '''
-BOOTSTRAP = PROBE + """
+CORE_MODULES = ("cli.runtime.entry", "core.app.application", "core.domain.cells.kinds.agent.registry")
+PRE_CORE_MODULES = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
+LEGACY_CORE_MODULES = ("cli", "daemon.application", "daemon.owner_migration", "agents.registry")
+CORE_LAYOUTS = (CORE_MODULES, PRE_CORE_MODULES, LEGACY_CORE_MODULES)
+BOOTSTRAP_LAYOUTS = tuple((len(modules), modules) for modules in CORE_LAYOUTS)
+
+BOOTSTRAP = PROBE + f"\nlayouts = {BOOTSTRAP_LAYOUTS!r}\n" + """
 import faulthandler, hashlib, importlib, json, os, signal, time
 from pathlib import Path
-root = Path(os.environ['AT01_SOURCE'])
-stack_dump = open(os.environ['AT01_FAULTHANDLER_EVIDENCE'], 'w')
-faulthandler.register(signal.SIGUSR2, file=stack_dump, all_threads=True)
-loaded = {}
-timing = {}
-source_check = 0.0
-native_layout = (root / 'src/mobe/shell/impl/cli/runtime/entry.py').is_file()
-names = (('shell.impl.cli.runtime.entry', 'daemon.impl.application', 'identity.impl.agents.registry')
-         if native_layout else ('cli', 'daemon.application', 'daemon.owner_migration', 'agents.registry'))
-for name in names:
-    checked = time.perf_counter()
-    provider = root / 'src/mobe' / name.replace('.', '/')
-    candidates = (provider.with_suffix('.py'), provider / '__init__.py')
-    providers = [candidate for candidate in candidates if candidate.is_file()]
-    assert len(providers) == 1, (name, [str(candidate) for candidate in providers])
-    expected_source = providers[0]
-    assert not expected_source.is_symlink(), str(expected_source)
-    assert expected_source.resolve().is_relative_to((root / 'src').resolve()), str(expected_source)
-    source_check += time.perf_counter() - checked
-    wall, cpu = time.perf_counter(), time.process_time()
-    module = importlib.import_module('mobe.' + name)
-    timing[name] = {'wall': time.perf_counter() - wall, 'cpu': time.process_time() - cpu}
-    checked = time.perf_counter()
-    path = Path(module.__file__).resolve()
-    assert path.is_relative_to(root / 'src'), str(path)
-    assert path == expected_source.resolve(), (name, str(path), str(expected_source))
-    loaded[name] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
-    source_check += time.perf_counter() - checked
-Path(os.environ['AT01_IMPORT_EVIDENCE']).write_text(json.dumps(loaded, indent=2))
-if os.environ.get('AT01_TIMING_EVIDENCE'):
-    core = names[:4]
-    try:
-        Path(os.environ['AT01_TIMING_EVIDENCE']).write_text(json.dumps({
-            'modules': timing,
-            'coreWall': sum(timing[n]['wall'] for n in core), 'coreCpu': sum(timing[n]['cpu'] for n in core),
-            'allWall': sum(v['wall'] for v in timing.values()), 'allCpu': sum(v['cpu'] for v in timing.values()),
-            'sourceCheckWall': source_check,
-        }, indent=2))
-    except Exception as error:  # timing is evidence only; the daemon must still start
+
+
+def _run_bootstrap():
+    root = Path(os.environ['AT01_SOURCE'])
+    loaded = {}
+    timing = {}
+    source_check = 0.0
+    core_size, names = next(
+        (layout for layout in layouts[:-1]
+         if (root / 'src/mobe' / (layout[1][0].replace('.', '/') + '.py')).is_file()),
+        layouts[-1],
+    )
+    for name in names:
+        checked = time.perf_counter()
+        provider = root / 'src/mobe' / name.replace('.', '/')
+        candidates = (provider.with_suffix('.py'), provider / '__init__.py')
+        providers = [candidate for candidate in candidates if candidate.is_file()]
+        assert len(providers) == 1, (name, [str(candidate) for candidate in providers])
+        expected_source = providers[0]
+        assert not expected_source.is_symlink(), str(expected_source)
+        assert expected_source.resolve().is_relative_to((root / 'src').resolve()), str(expected_source)
+        source_check += time.perf_counter() - checked
+        wall, cpu = time.perf_counter(), time.process_time()
+        module = importlib.import_module('mobe.' + name)
+        timing[name] = {'wall': time.perf_counter() - wall, 'cpu': time.process_time() - cpu}
+        checked = time.perf_counter()
+        path = Path(module.__file__).resolve()
+        assert path.is_relative_to(root / 'src'), str(path)
+        assert path == expected_source.resolve(), (name, str(path), str(expected_source))
+        loaded[name] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        source_check += time.perf_counter() - checked
+    Path(os.environ['AT01_IMPORT_EVIDENCE']).write_text(json.dumps(loaded, indent=2))
+    if os.environ.get('AT01_TIMING_EVIDENCE'):
+        core = names[:core_size]
         try:
-            import sys
-            print(f'AT01 timing evidence not written: {type(error).__name__}: {error}', file=sys.stderr)
-        except Exception:
-            pass  # reporting the failure is best effort too
-_at01_note('imports-done')
-import mobe.cli
-_at01_note('cli-main')
-mobe.cli.main()
+            Path(os.environ['AT01_TIMING_EVIDENCE']).write_text(json.dumps({
+                'modules': timing,
+                'coreWall': sum(timing[n]['wall'] for n in core), 'coreCpu': sum(timing[n]['cpu'] for n in core),
+                'allWall': sum(v['wall'] for v in timing.values()), 'allCpu': sum(v['cpu'] for v in timing.values()),
+                'sourceCheckWall': source_check,
+            }, indent=2))
+        except Exception as error:
+            try:
+                import sys
+                print(f'AT01 timing evidence not written: {type(error).__name__}: {error}', file=sys.stderr)
+            except Exception:
+                pass
+    _at01_note('imports-done')
+    import mobe.cli
+    _at01_note('cli-main')
+    mobe.cli.main()
+
+
+with open(os.environ['AT01_FAULTHANDLER_EVIDENCE'], 'w') as stack_dump:
+    faulthandler.register(signal.SIGUSR2, file=stack_dump, all_threads=True)
+    try:
+        _run_bootstrap()
+    finally:
+        faulthandler.unregister(signal.SIGUSR2)
 """
 
 
-CORE_MODULES = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
-LEGACY_CORE_MODULES = ("cli", "daemon.application", "daemon.owner_migration", "agents.registry")
 TIMING_TOLERANCE = 1e-6
 CLI_BUDGET = 30
 # Replaceable in tests (virtual time for deadline and diagnostics cases).
@@ -336,7 +351,7 @@ def _read_import_timing(path, imports_path=None):
             isinstance(entry, dict) and is_duration(entry.get("wall")) and is_duration(entry.get("cpu"))
             for entry in modules.values()):
         return dict(empty, note="timing malformed: modules")
-    cores = [core for core in (CORE_MODULES, LEGACY_CORE_MODULES) if set(core) <= set(modules)]
+    cores = [core for core in CORE_LAYOUTS if set(core) <= set(modules)]
     if len(cores) != 1:
         return dict(empty, note="timing malformed: a core module is missing")
     core_modules = cores[0]

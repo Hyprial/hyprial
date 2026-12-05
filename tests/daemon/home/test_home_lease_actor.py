@@ -4,11 +4,11 @@ import time
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import ActorState
-from mobe.kernel.impl.actor_runtime.scheduler import GenerationScheduler
-from mobe.daemon.impl.configuration.home_lease_actor import HomeLeaseAuthority, LeaseExpired
-from mobe.daemon.impl.configuration.home_guard import ActiveDaemonHeartbeat, MOBEHomeInUse
-from mobe.daemon.impl.mcp.channel.ownership import _OwnerProcessStatus
+from mobe.core.engine import ActorState
+from mobe.core.engine.scheduler import GenerationScheduler
+from mobe.core.app.configuration.home_lease_actor import HomeLeaseAuthority, LeaseExpired
+from mobe.core.app.configuration.home_guard import ActiveDaemonHeartbeat, MOBEHomeInUse
+from mobe.core.edge.api.mcp.channel.ownership import _OwnerProcessStatus
 
 
 class _ManualTimer:

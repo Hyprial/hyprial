@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mobe.daemon import daemon_openapi  # noqa: E402
-from mobe.daemon.impl.request_catalog.registry import verify_registry  # noqa: E402
+from mobe.core.edge.api.request_catalog.registry import verify_registry  # noqa: E402
 
 TARGET = ROOT / "contract" / "daemon-request" / "openapi.json"
 

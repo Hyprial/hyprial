@@ -14,8 +14,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.identity.impl.agents.home import effects as effects_module
-from mobe.identity.impl.agents.home.effects import (
+from mobe.core.runtime.agent.home import effects as effects_module
+from mobe.core.runtime.agent.home.effects import (
     AgentHomeEffect,
     AgentHomeEffectLane,
     PrepareRuntimeHome,

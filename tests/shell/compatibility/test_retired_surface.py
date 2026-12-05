@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime import entry as cli
-from mobe.daemon.impl.adapters import lark
-from mobe.daemon.impl import application
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.runtime import entry as cli
+from mobe.core.edge.adapters.platform import lark
+from mobe.core.app import application
+from mobe.cli.commands.common.root import app as _cli_root_app
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -30,7 +30,7 @@ def test_removed_packages_and_future_only_exports_cannot_regrow() -> None:
     assert proto_spec is None or proto_spec.loader is None
     proto_root = ROOT / "src" / "mobe" / "proto"
     assert not tuple(proto_root.glob("*.py"))
-    assert importlib.util.find_spec("mobe.daemon.impl.squire") is None
+    assert importlib.util.find_spec("mobe.core.app.squire") is None
     assert not hasattr(lark, "RoomMirrorPort")
 
 
@@ -50,7 +50,7 @@ def test_retired_irc_channel_cli_and_ipc_are_absent() -> None:
 def test_retired_pin_and_authority_cli_and_ipc_are_absent() -> None:
     """I6-4: adapter pins and the public authority.* surface are retired."""
 
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     for method in (
         "adapter.pin",
@@ -91,16 +91,19 @@ def test_shipped_text_never_teaches_the_retired_pin_commands() -> None:
     retired = re.compile(r"mobe adapter (?:un)?pins?\b|mobe agent authority\b|adapter pin\b")
     shipped = (
         ROOT / "src" / "mobe" / "skills" / "mobe-ops" / "SKILL.md",
-        ROOT / "src" / "mobe" / "biz" / "impl" / "routine" / "templates" / "agent-home-setup.yaml",
-        ROOT / "src" / "mobe" / "daemon" / "impl" / "bootstrap" / "adapter_registration.py",
-        ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "adapter" / "admin.py",
+        ROOT / "src" / "mobe" / "core" / "domain" / "pac" / "routine" / "templates" / "agent-home-setup.yaml",
+        ROOT / "src" / "mobe" / "core" / "app" / "bootstrap" / "adapter_registration.py",
+        ROOT / "src" / "mobe" / "cli" / "commands" / "adapter" / "admin.py",
     )
-    offenders = [
-        f"{path.relative_to(ROOT)}:{number}"
-        for path in shipped
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if retired.search(line)
-    ]
+    offenders = []
+    for path in shipped:
+        source = path.read_text(encoding="utf-8")
+        assert source.strip(), path.relative_to(ROOT)
+        offenders.extend(
+            f"{path.relative_to(ROOT)}:{number}"
+            for number, line in enumerate(source.splitlines(), 1)
+            if retired.search(line)
+        )
     assert offenders == []
 
 
@@ -307,20 +310,21 @@ def test_retired_agent_link_and_message_thread_cli_cannot_regrow() -> None:
         assert result.exit_code == 2, (argv, result.exit_code, result.output)
         assert "moved:" not in (result.stdout or "") + (result.stderr or ""), argv
 
-    link_spec = importlib.util.find_spec("mobe.shell.impl.cli.commands.link")
+    link_spec = importlib.util.find_spec("mobe.cli.commands.link")
     assert link_spec is None or link_spec.loader is None
     assert not tuple((ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "link").glob("*.py"))
-    assert importlib.util.find_spec("mobe.shell.impl.cli.commands.message.threads.thread") is None
+    assert not tuple((ROOT / "src" / "mobe" / "cli" / "commands" / "link").glob("*.py"))
+    assert importlib.util.find_spec("mobe.cli.commands.message.threads.thread") is None
 
 
 def test_retired_link_and_thread_requests_and_contracts_cannot_regrow() -> None:
     """T2b retired ``link.*``, ``threads.*``, link error codes, hooks and facade re-exports."""
 
     import mobe.daemon as daemon_face
-    from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
-    from mobe.daemon.impl.request_catalog.daemon.readiness import READINESS_PROBES
-    from mobe.daemon.impl.request_catalog.migration import MIGRATED_FAMILIES, MIGRATED_METHODS
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+    from mobe.core.edge.api.request_catalog.daemon.readiness import READINESS_PROBES
+    from mobe.core.edge.api.request_catalog.migration import MIGRATED_FAMILIES, MIGRATED_METHODS
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
     from mobe.error import codes
     from mobe.kernel import EVENT_NAMES, ipc_errors
 
@@ -332,9 +336,9 @@ def test_retired_link_and_thread_requests_and_contracts_cannot_regrow() -> None:
     assert "link-service" not in READINESS_PROBES
 
     for module_name in (
-        "mobe.daemon.impl.request_catalog.link",
-        "mobe.daemon.impl.request_catalog.link_examples",
-        "mobe.daemon.impl.request_catalog.threads",
+        "mobe.core.edge.api.request_catalog.link",
+        "mobe.core.edge.api.request_catalog.link_examples",
+        "mobe.core.edge.api.request_catalog.threads",
     ):
         spec = importlib.util.find_spec(module_name)
         assert spec is None or spec.loader is None, module_name
@@ -415,21 +419,21 @@ def test_retired_link_and_thread_requests_and_contracts_cannot_regrow() -> None:
 def test_retired_link_and_thread_packages_cannot_regrow() -> None:
     """T1c removed ``daemon.impl.links``, ``daemon.impl.threads``, and their composition."""
 
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
-    from mobe.daemon.impl.application.wiring import services as wiring_services
-    from mobe.daemon.impl.cells.params import PARAM_REGISTRY
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.application.shutdown import _CLOSE_UNBUDGETED_STEPS
+    from mobe.core.app.application.wiring import services as wiring_services
+    from mobe.core.domain.cells.params import PARAM_REGISTRY
 
     for module_name in (
-        "mobe.daemon.impl.links",
-        "mobe.daemon.impl.links.ports",
-        "mobe.daemon.impl.links.service",
-        "mobe.daemon.impl.threads",
-        "mobe.daemon.impl.threads.ids",
-        "mobe.daemon.impl.threads.service",
-        "mobe.daemon.impl.composition.links",
-        "mobe.daemon.impl.composition.link_spaces",
-        "mobe.daemon.impl.composition.threads",
+        "mobe.core.app.links",
+        "mobe.core.app.links.ports",
+        "mobe.core.app.links.service",
+        "mobe.core.app.threads",
+        "mobe.core.app.threads.ids",
+        "mobe.core.app.threads.service",
+        "mobe.core.app.composition.links",
+        "mobe.core.app.composition.link_spaces",
+        "mobe.core.app.composition.threads",
     ):
         try:
             spec = importlib.util.find_spec(module_name)
@@ -469,12 +473,12 @@ def test_retired_link_ledger_and_admission_cannot_regrow() -> None:
 
     from dataclasses import fields
 
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.dispatch import admission as dispatch_admission
-    from mobe.daemon.impl.inbox.contracts.api import OutboxItem
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.domain.messaging.dispatch import admission as dispatch_admission
+    from mobe.core.domain.messaging.inbox.contracts.api import OutboxItem
 
     try:
-        spec = importlib.util.find_spec("mobe.daemon.impl.inbox.service.link_ledger")
+        spec = importlib.util.find_spec("mobe.core.domain.messaging.inbox.service.link_ledger")
     except ModuleNotFoundError:
         spec = None
     assert spec is None or spec.loader is None
@@ -494,13 +498,13 @@ def test_retired_user_proxy_cli_cannot_regrow() -> None:
 
     from typer.main import get_command
 
-    from mobe.shell.impl.cli.runtime.legacy_paths import MOVED_PREFIXES
+    from mobe.cli.runtime.legacy_paths import MOVED_PREFIXES
 
     root = get_command(_cli_root_app)
     assert "proxy" not in root.commands["user"].commands
     assert "user-proxy" not in root.commands
     assert (("user-proxy",), ("user", "proxy")) not in MOVED_PREFIXES
-    assert importlib.util.find_spec("mobe.shell.impl.cli.commands.squire") is None
+    assert importlib.util.find_spec("mobe.cli.commands.squire") is None
 
     runner = CliRunner()
     for argv in (["user", "proxy", "setup"], ["user", "proxy", "status"]):
@@ -523,17 +527,17 @@ def test_retired_authority_set_packages_cannot_regrow() -> None:
 
     import inspect
 
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
-    from mobe.daemon.impl.application.wiring import services as wiring_services
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.application.shutdown import _CLOSE_UNBUDGETED_STEPS
+    from mobe.core.app.application.wiring import services as wiring_services
 
     for module_name in (
-        "mobe.daemon.impl.authority_set",
-        "mobe.daemon.impl.authority_set.audit",
-        "mobe.daemon.impl.authority_set.store",
-        "mobe.daemon.impl.authority_set.supervisor",
-        "mobe.daemon.impl.authority_service",
-        "mobe.daemon.impl.authority_service.service",
+        "mobe.core.app.authority_set",
+        "mobe.core.app.authority_set.audit",
+        "mobe.core.app.authority_set.store",
+        "mobe.core.app.authority_set.supervisor",
+        "mobe.core.app.authority_service",
+        "mobe.core.app.authority_service.service",
     ):
         try:
             spec = importlib.util.find_spec(module_name)
@@ -559,16 +563,16 @@ def test_retired_route_config_twin_cannot_regrow() -> None:
 
     import json
 
-    from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
     retired = {f"adapter.route-config.{action}" for action in ("list", "candidates", "add", "remove")}
     assert retired.isdisjoint(set(METHOD_REGISTRY.names))
     assert retired.isdisjoint(MIGRATED_METHODS | ROUTER_ONLY_METHODS)
     assert {f"adapter.routes.{action}" for action in ("list", "candidates", "add", "remove")} <= set(METHOD_REGISTRY.names)
     for module_name in (
-        "mobe.daemon.impl.request_catalog.adapter.routes.compat",
-        "mobe.daemon.impl.request_catalog.adapter.routes.compat_examples",
+        "mobe.core.edge.api.request_catalog.adapter.routes.compat",
+        "mobe.core.edge.api.request_catalog.adapter.routes.compat_examples",
     ):
         spec = importlib.util.find_spec(module_name)
         assert spec is None or spec.loader is None, module_name
@@ -580,5 +584,6 @@ def test_retired_route_config_twin_cannot_regrow() -> None:
     flags = {flag for option in rows[0]["options"] for flag in option["flags"]}
     assert "--default" in flags
     assert "--force" not in flags
-    cli_source = (ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "adapter" / "routes.py").read_text(encoding="utf-8")
+    cli_source = (ROOT / "src" / "mobe" / "cli" / "commands" / "adapter" / "routes.py").read_text(encoding="utf-8")
+    assert cli_source.strip()
     assert "\"adapter.route-config." not in cli_source

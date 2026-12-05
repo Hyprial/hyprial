@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import pytest
 import mobe.identity as provider_auth_module
 import mobe.identity as provider_auth_actor_module
-from mobe.identity.impl.agents.actor._core import AgentActor
-from mobe.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     AcquireAgentRuntimeLaunchCommand,
     AgentRuntimeLaunchLeaseCompleted,
     AgentMutationCompleted,
@@ -20,15 +20,15 @@ from mobe.identity.impl.agents.actor.ports import (
     ReleaseAgentRuntimeLaunchCommand,
 )
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.startup import _ContextBoundProviderAuthRunner
-from mobe.daemon.impl.composition import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.startup import _ContextBoundProviderAuthRunner
+from mobe.core.app.composition import (
     AgentSessionDomains,
     CorrelatedDomainEvents,
     DomainCommandError,
 )
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.identity.impl.provider_auth import HelperOutcome
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.edge.adapters.provider.provider_auth import HelperOutcome
 
 from .support import (
     _AgentEvents,
@@ -370,7 +370,7 @@ def test_agent_session_domains_close_preserves_lease_release_then_retries(
         assert order == ["harness.stop", "finalizer.detach"]
         assert application._harnesses is None
         assert domains._domains_closed
-        assert domains.close(0.01)
+        assert domains.close()
         closed = True
     finally:
         if not closed:

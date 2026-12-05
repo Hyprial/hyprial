@@ -13,22 +13,22 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.application.messaging.inbox_surface.queries import (
+from mobe.core.app.application.messaging.inbox_surface.queries import (
     _MessageQueriesMixin,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.envelope import (
+from mobe.core.domain.messaging.inbox.envelope import (
     EnvelopeStampingTransport,
     message_class_of,
     stamp_payload,
 )
-from mobe.daemon.impl.inbox.history import conversation_messages
-from mobe.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.history import conversation_messages
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )

@@ -6,17 +6,17 @@
 
 源码缩写（均相对仓库）：
 
-- `CHAT` = `src/mobe/shell/impl/gui/adapter/chat.py`
-- `HOST` = `src/mobe/shell/impl/gui/adapter/host.py`
-- `ROUTER` = `src/mobe/daemon/impl/ipc/router.py`
-- `SEND` = `src/mobe/daemon/impl/application/messaging/inbox_surface/send.py`
-- `HISTORY` = `src/mobe/daemon/impl/application/messaging/inbox_surface/history/__init__.py`
-- `QUERY` = `src/mobe/daemon/impl/application/messaging/inbox_surface/queries.py`
-- `STATUS` = `src/mobe/daemon/impl/application/messaging/delivery/status_queries.py`
-- `DIRECTORY` = `src/mobe/daemon/impl/application/messaging/status/views.py`
-- `ADAPTER` = `src/mobe/daemon/impl/application/actors/agents_admin/adapters.py`
-- `CALLER` = `src/mobe/daemon/impl/application/messaging/visibility.py`
-- `OLDCLIENT` = `src/mobe/shell/impl/cli/commands/common/support.py`
+- `CHAT` = `src/mobe/gui/adapter/chat.py`
+- `HOST` = `src/mobe/gui/adapter/host.py`
+- `ROUTER` = `src/mobe/core/edge/api/ipc/router.py`
+- `SEND` = `src/mobe/core/app/application/messaging/inbox_surface/send.py`
+- `HISTORY` = `src/mobe/core/app/application/messaging/inbox_surface/history/__init__.py`
+- `QUERY` = `src/mobe/core/app/application/messaging/inbox_surface/queries.py`
+- `STATUS` = `src/mobe/core/app/application/messaging/delivery/status_queries.py`
+- `DIRECTORY` = `src/mobe/core/app/application/messaging/status/views.py`
+- `ADAPTER` = `src/mobe/core/app/application/actors/agents_admin/adapters.py`
+- `CALLER` = `src/mobe/core/app/application/messaging/visibility.py`
+- `OLDCLIENT` = `src/mobe/cli/commands/common/support.py`
 
 ## 方法表
 
@@ -33,14 +33,14 @@
 | 渠道查询：daemon `adapter.list/status/pins` | list `{}`→`{ok,adapters:[...payload,agent]}`；status `{name}`→`{ok,adapter:payload}`；pins `{}`→`{ok,pins:{adapter:agentURI}}`。ADAPTER_NOT_FOUND、INVALID_ARGUMENT。 | 只读本机gateway运行状态/绑定。旧注册点和handler没有新的GUI身份/权限白名单；新网关必须映射可信操作员/授权范围。运行状态≠App scope授权、用户OAuth授权或GUI四步完成。 | 只读重试预算、陈旧投影需新共享标准；无写确认。单靠status/pins不能认定授权成功。 | 注册 `ROUTER:649`、`:651`、`:661`；`ADAPTER:58`、`:69`、`:200`。旧桥HOST没有这些操作。 |
 | “切换渠道”候选之一：daemon `adapter.pin/unpin` | pin `{name,actor}`→`{ok,adapter,actor,previous,changed,pins}`；unpin `{name}`→`{ok,adapter,previous,changed,pins}`。ADAPTER_NOT_FOUND、AGENT_NOT_FOUND、typed PinConflictError.code、INVALID_ARGUMENT。 | 写持久channel→Agent一对一绑定；目标必须本机已存在Agent。含义是“此adapter收到的所有DM转给此Agent”（ADAPTER:237），不是已确认的GUI切换渠道含义或授权接口。旧handler无新GUI操作权限证明。 | 无requestId/idempotencyKey/preview/confirmation-token/CAS字段。重复同pin可changed=false，但这不是覆盖并发变更安全/未知写重试合同。需确认受影响旧Agent/渠道、预览/确认、冲突与对账策略，超时先读pins不自动重写。 | 注册 `ROUTER:657`、`:659`；实现 `ADAPTER:141`、`:181`；本机限制 `:234`。`tests/daemon/application/adapters/test_daemon_adapter_pin.py` 存在未执行。须业务owner确认“切换”确指pin；否则仍缺正式方法。 |
 | 适配器启停：`adapter.start/stop/reload`（辅助，非授权/切换替代） | start/stop `{name}`，reload `{}`；返回 changed/adapter 或 added/updated/removed/removedRunning。ADAPTER_NOT_FOUND、ADAPTER_START_TIMEOUT/ADAPTER_START_FAILED、ADAPTER_RELOAD_FAILED 等。 | 写运行状态/重载配置，不授予Lark权限、不完成Agent渠道选择。GUI是否需要这些方法尚未确认，不扩大dev-03范围。 | 无新GUI预览/确认/幂等字段；start有daemon生命周期deadline，但不是HTTP截止时间定义。未知先读status。 | 注册 `ROUTER:647`、`:653`、`:655`；`ADAPTER:34`、`:79`、`:112`。 |
-| 飞书授权：当前**未定位到可直接复用的授权 daemon RPC** | 旧CLI的 App scopes authorize (`src/mobe/shell/impl/cli/commands/adapter/authorize.py:137`) 直接调用 configured_scope_client/apply_scopes 或交互流程，可能返回 authorizationUrl/manualApprovalRequired；user-auth check/complete (`.../adapter/lark_auth.py:110`、`:186`) 直接调用 reauth.check/complete，属于不同授权对象。不能命名为已有 `adapter.authorize` RPC。 | 授权、凭据与平台外部副作用；App tenant scopes、lark-cli用户凭据、Agent绑定是不同能力。GUI身份/授权范围、redirect/state校验、token保管均须正式网关契约，浏览器不持久化凭据。 | 需新的发起/待用户/查询/取消/过期结果、超时/重试/幂等、用户确认与安全预览定义；不能把CLI stdout、URL生成或点击标记为授权完成。 | `ROUTER:647–662`完整adapter分派无授权RPC，末端未知方法METHOD_NOT_FOUND `:689`；旧HOST已支持列表也无Lark授权。CLI依据 `authorize.py:186`、`:229`，`lark_auth.py:159`、`:207`。源码存在不等于GUI ready。 |
+| 飞书授权：当前**未定位到可直接复用的授权 daemon RPC** | 旧CLI的 App scopes authorize (`src/mobe/cli/commands/adapter/authorize.py:137`) 直接调用 configured_scope_client/apply_scopes 或交互流程，可能返回 authorizationUrl/manualApprovalRequired；user-auth check/complete (`.../adapter/lark_auth.py:110`、`:186`) 直接调用 reauth.check/complete，属于不同授权对象。不能命名为已有 `adapter.authorize` RPC。 | 授权、凭据与平台外部副作用；App tenant scopes、lark-cli用户凭据、Agent绑定是不同能力。GUI身份/授权范围、redirect/state校验、token保管均须正式网关契约，浏览器不持久化凭据。 | 需新的发起/待用户/查询/取消/过期结果、超时/重试/幂等、用户确认与安全预览定义；不能把CLI stdout、URL生成或点击标记为授权完成。 | `ROUTER:647–662`完整adapter分派无授权RPC，末端未知方法METHOD_NOT_FOUND `:689`；旧HOST已支持列表也无Lark授权。CLI依据 `authorize.py:186`、`:229`，`lark_auth.py:159`、`:207`。源码存在不等于GUI ready。 |
 
 ## 当前基线缺失/需确认的新正式契约
 
 1. **A05公共客户端未进入所读e703源码公共面**：`shell/interface.py`、`kernel/interface.py`未发现公开 `daemon_request` 导出；当前HOST仍从 CLI `commands.common.support` 导入 `_daemon_request` (`HOST:195`)，不是用户公告A05新公共接口。不要跨层消费daemon impl，也不要dev-03自行替换此共享HOST；集成人提供A05适用公共入口、签名、版本与落入GUI集成基线的提交。
 2. **HTTP网关未交付**（用户公告）；当前gui仅 `HttpStubOperations` POST `/api/gui/v1/not-wired` (`gui/src/adapters/stub.ts:9`、`:100`)。HOST是旧newline JSON socket bridge，不能当作现有浏览器HTTP API；它的旧AuthGate授权矩阵不是新HTTP身份约束。GUI state/actions/selector接线、可信principal与权限映射、params/result/error envelope、业务白名单仍需共享交付。
 3. **超时和重试是旧客户端事实，不是新GUI策略**：`OLDCLIENT:325`默认IPC roundtrip 15秒（可配，范围0<秒<=300，`:273`）；只对DaemonRestoringError在restore预算内重试 (`:354`)，transport transient不在此循环自动重试。`_daemon_request_once` 每次创建 frame.id (`:371`)，它不是业务idempotencyKey/operationId/messageId；新网关必须明确各ID关联和写超时outcome unknown规则。
-4. **未知发送对账缺口**：现有message.status按权威messageId查，旧AppChatAdapter无sessions.status/按原requestId查受理结果的入口；丢失send ACK时如何从原opaque request/idempotencyKey获得权威messageId尚无已验证GUI合同。不得填入推测字段或客户端按旧UUID算法造ID。旧adapter errors文档允许原key retry或lookup (`src/mobe/shell/impl/gui/adapter/errors.py:41`)，但当前用户任务要求unknown先核对，不授权生产UI直接重发。
+4. **未知发送对账缺口**：现有message.status按权威messageId查，旧AppChatAdapter无sessions.status/按原requestId查受理结果的入口；丢失send ACK时如何从原opaque request/idempotencyKey获得权威messageId尚无已验证GUI合同。不得填入推测字段或客户端按旧UUID算法造ID。旧adapter errors文档允许原key retry或lookup (`src/mobe/gui/adapter/errors.py:41`)，但当前用户任务要求unknown先核对，不授权生产UI直接重发。
 5. **Lark四步正式契约缺口**：chooseAgent身份来自dev-02；auth到底是App scopes、用户OAuth还是已有App选择需明确；switch是adapter.pin还是其他模型需owner确认；result需分别证明授权与渠道绑定权威状态。新网关要给params/result/errors、可信身份权限、读写、每步截止时间/未知结果、重试/幂等、预览确认及实现版本。不可把adapter在线当授权，或把pin成功当完整四步成功。
 6. **验收仍UNKNOWN**：以上均静态定位，无新网关demo request三项证据（页面预期请求、可识别响应、正确状态回写）。待work-developer确认方法表并统一接线后，由隔离测试覆盖正常/失败/unknown/权限拒绝/幂等/部分受理/陈旧读取/授权过期和并发切换；正式链路未通过前GUI send/auth/switch业务请求数保持0。
 

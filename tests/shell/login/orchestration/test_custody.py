@@ -9,21 +9,21 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 from mobe.kernel import DaemonLaunchResult
-from mobe.daemon.impl.configuration.identity import write_settings_owner
-from mobe.identity.impl.identity_transaction import (
+from mobe.core.app.configuration.identity import write_settings_owner
+from mobe.core.app.identity.impl.identity_transaction import (
     EXPECTED_IDENTITY_GENERATION_ENV,
     IdentityTransactionBusy,
     IdentityTransactionLock,
 )
-from mobe.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
+from mobe.core.app.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
 
 from .support import (
     NEW,
     _environment,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_identity_transaction_is_one_os_lock_and_never_handed_over(
@@ -35,7 +35,7 @@ def test_identity_transaction_is_one_os_lock_and_never_handed_over(
     home.mkdir()
     child = (
         "from pathlib import Path; import os, sys; "
-        "from mobe.identity.impl.identity_transaction import "
+        "from mobe.core.app.identity.impl.identity_transaction import "
         "IdentityTransactionBusy, IdentityTransactionLock\n"
         "try:\n"
         "    IdentityTransactionLock.acquire(Path(os.environ['MOBE_HOME']), timeout=0).close()\n"
@@ -109,7 +109,7 @@ def test_direct_daemon_run_holds_identity_lock_until_runtime_ready(
             identity_transaction_stream.close()
             ownership_stream.close()
 
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     monkeypatch.setattr(
         DaemonApplication,
@@ -176,7 +176,7 @@ def _daemon_run_with_generation(
             identity_transaction_stream.close()
             ownership_stream.close()
 
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     def construct(_cls, **_kwargs):
         observations.append("constructed")

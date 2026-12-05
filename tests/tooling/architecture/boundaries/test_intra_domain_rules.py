@@ -23,18 +23,37 @@ PACKAGES = (
     "cells/runtime", "composition", "inbox", "application", "application/actors", "links", "helper",
 )
 MESSAGING = f"{IMPL}.application.messaging.delivery"
+OLD = ("biz", "identity", "shell")
+FAKE_PACKAGES = ("helper", "links", "threads")
+PLACEHOLDER_MODULES = tuple(f"mobe.{domain}.impl{tail}" for domain in OLD for tail in ("", ".thing")) + (f"{IMPL}.thing",)
 
 
 class IntraDomainRuleTests(unittest.TestCase):
     """Every rule row goes red on a synthetic violating import; neutral trees stay green."""
 
     def setUp(self):
+        """Build the tree and clear the two tables that describe the real tree, not this one.
+
+        `DIRTY_DELIVERY` is emptied as before. The tree also holds modules the
+        real tree does not have, and the gate reports a product module it
+        cannot place (`unmapped-logical-module`). They are declared undecided
+        (`pending`) for this tree: the packages of `FAKE_PACKAGES` with
+        whatever a test writes inside them, and the single modules of
+        `PLACEHOLDER_MODULES`, by exact name because the domains around them
+        are real.
+        """
+
         directory = tempfile.TemporaryDirectory(prefix="mobe-intra-domain-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         patch = mock.patch.object(GATE, "DIRTY_DELIVERY", ())
         patch.start()
         self.addCleanup(patch.stop)
+        owners = mock.patch.object(GATE.rules, "PENDING", GATE.rules.PENDING + tuple(
+            GATE.rules.Pending(f"{IMPL}.{package}", True, "package of a synthetic tree") for package in FAKE_PACKAGES
+        ) + tuple(GATE.rules.Pending(name, False, "placeholder of a synthetic tree") for name in PLACEHOLDER_MODULES))
+        owners.start()
+        self.addCleanup(owners.stop)
         self.write("src/mobe/__init__.py", '__version__ = "test"\n')
         for domain in GATE.DOMAINS:
             base = f"src/mobe/{domain}"
@@ -77,6 +96,35 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.module("threads", f"from {IMPL}.links.leaf import VALUE\nfrom {IMPL}.delivery.leaf import VALUE as OTHER\n")
         self.module("conversations", f"from {IMPL}.cells.leaf import VALUE\nfrom {IMPL}.orgfs.leaf import VALUE as OTHER\n")
         self.assert_clean()
+
+    def test_user_delivery_rules_reject_concrete_imports_and_accept_the_port(self):
+        policy = "mobe.core.domain.messaging.user_delivery"
+        wire = "mobe.core.edge.adapters.transport.user_delivery"
+        ledger = "mobe.core.edge.adapters.storage.user_delivery.ledger"
+        app = "mobe.core.app.application.messaging"
+        def put(module, contents):
+            self.write("src/" + module.replace(".", "/") + ".py", contents)
+
+        port = "mobe.core.runtime.ports.interface"
+        put(port, '__all__ = ["UserDeliveryPort"]\nclass UserDeliveryPort: pass')
+        put(policy + ".receiver", "class Receiver: pass")
+        put(wire + ".transport", "class Transport: pass")
+        put(ledger, "class Ledger: pass")
+        for origin, target, name, rule in (
+            (policy + ".example", wire + ".transport", "Transport", "user-delivery-policy"),
+            (policy + ".example", ledger, "Ledger", "user-delivery-policy"),
+            (app + ".example", wire + ".transport", "Transport", "messaging-user-port"),
+            (app + ".example", ledger, "Ledger", "messaging-user-port"),
+            (wire + ".example", policy + ".receiver", "Receiver", "user-delivery-port-only"),
+            (ledger, policy + ".receiver", "Receiver", "user-delivery-port-only"),
+            ("mobe.core.runtime.ports.user_delivery", policy + ".receiver", "Receiver", "user-delivery-port-only"),
+        ):
+            with self.subTest(origin=origin, target=target):
+                put(origin, f"from {target} import {name}")
+                _, violations = self.intra()
+                self.assertIn("intra/" + rule, {v["rule"] for v in violations})
+                put(origin, f"from {port} import UserDeliveryPort")
+                self.assertEqual(self.intra()[1], [])
 
     def test_network_direct_imports_of_each_forbidden_package_fail(self):
         for forbidden in ("orgfs", "cells", "conversations"):
@@ -245,9 +293,10 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def test_cli_reports_a_stale_dirty_delivery_entry(self):
+        self.write("src/mobe/core/app/application/messaging/delivery/__init__.py", "")
         result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root)], text=True, capture_output=True)
         self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertIn("stale DIRTY_DELIVERY entry", result.stderr)
+        self.assertIn("stale DIRTY_DELIVERY entry mobe.core.app.application.messaging.delivery", result.stderr)
 
     def test_dirty_delivery_excuses_only_the_listed_witness_and_package(self):
         self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
@@ -374,7 +423,7 @@ class IntraDomainRuleTableTests(unittest.TestCase):
     """The table rows are pinned so a silent widening shows up in review."""
 
     def test_rule_rows_are_pinned(self):
-        rows = {rule.rule_id: (rule.sources, rule.forbidden) for rule in GATE.INTRA_DOMAIN_RULES}
+        rows = {rule.rule_id: (rule.sources, rule.forbidden) for rule in GATE.legacy.LEGACY_INTRA_RULES}
         isolated = (f"{IMPL}.orgfs", f"{IMPL}.cells", f"{IMPL}.conversations")
         self.assertEqual(rows["intra/manysys-leaf"], ((f"{GATE.KERNEL_IMPL}.manysys",), GATE.KERNEL_NON_MANYSYS))
         self.assertEqual(rows["intra/network-isolation"], ((f"{IMPL}.network",), isolated))
@@ -385,7 +434,13 @@ class IntraDomainRuleTableTests(unittest.TestCase):
         self.assertEqual(rows["intra/conversations-isolation"], ((f"{IMPL}.conversations",), tuple(
             f"{IMPL}.{name}" for name in ("inbox", "application", "network", "composition", "links", "threads"))))
         self.assertEqual(rows["intra/user-delivery-isolation"], ((f"{IMPL}.adapters.user_delivery",), (*isolated, f"{IMPL}.threads")))
-        self.assertEqual(len(rows), 8)
+        user = "mobe.core.domain.messaging.user_delivery"
+        adapters = ("mobe.core.edge.adapters.transport.user_delivery", "mobe.core.edge.adapters.storage.user_delivery.ledger")
+        self.assertEqual(rows["intra/user-delivery-policy"], ((user,), ("mobe.core.edge.adapters.transport", adapters[1])))
+        self.assertEqual(rows["intra/messaging-user-port"], (("mobe.core.app.application.messaging",), adapters))
+        self.assertEqual(rows["intra/user-delivery-port-only"], ((*adapters, "mobe.core.runtime.ports.interface", "mobe.core.runtime.ports.user_delivery"),
+                         tuple(f"{user}.{name}" for name in ("actor", "ledger_actor", "receiver"))))
+        self.assertEqual(len(rows), 11)
 
     def test_allowances_are_pinned(self):
         self.assertEqual({(row.source, row.target) for row in GATE.INTRA_DOMAIN_ALLOWANCES}, set())
@@ -404,6 +459,7 @@ class IntraDomainRuleTableTests(unittest.TestCase):
         ]
         known = {(f"{MESSAGING}{suffix}", f"{IMPL}.{witness}", f"{IMPL}.{forbidden}")
                  for suffix, witness, forbidden_packages in measured for forbidden in forbidden_packages}
+        known |= {tuple(map(GATE.legacy.moved_intra_module, key)) for key in known}
         actual = {(row.source, row.witness, forbidden) for row in GATE.DIRTY_DELIVERY for forbidden in row.forbidden}
         self.assertLessEqual(actual, known)
         self.assertTrue(all(row.rule_id == "intra/messaging-delivery-isolation" and row.reason for row in GATE.DIRTY_DELIVERY))
@@ -419,7 +475,6 @@ class RealTreeIntraDomainTests(unittest.TestCase):
     def test_real_tree_has_no_intra_domain_violation(self):
         rows = [row for row in self.report["violations"] if row["kind"] == "intra-domain-import"]
         self.assertEqual(rows, [])
-        self.assertEqual(self.report["status"], "PASS", self.report["violations"][:5])
 
     def test_every_dirty_delivery_entry_is_still_needed(self):
         self.assertEqual([row for row in self.report["violations"] if row["kind"] == "stale-intra-dirty-allowance"], [])

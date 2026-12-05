@@ -36,6 +36,25 @@ the gate crossed a rename and carries a one-time path for it.
   making the rename pass.  It is now a pair: the pre-rename anchor is kept
   beside the renamed one, and the tests require that the old manifest
   through the rules equals the new one byte for byte.
+
+Decision (2026-12-04, #163 core layout): the CLI root moved to ``mobe.cli``.
+The last ledger under the old CLI root is pinned by SHA-256. Replay changes
+only its consumer paths according to the reviewed ``core_layout.json`` move.
+The reverse check follows backend code into core, and the re-export check
+follows moved shell helpers, including those now under core and GUI.
+
+Decision (2026-12-04, t1rd, #142 M1): Kernel is a CLI dependency. The
+module-boundary gate still enforces its public face. Preserve the reviewed
+legacy ledger and exception bytes, but exclude Kernel from their active
+budgets. Direct Core debt uses exact import identities from the existing
+module-boundary ledger. Exact base comparisons read committed records. For
+an anchored pre-layout ledger, the first published boundary ledger is the
+projected ceiling for the relocated imports.
+
+The #163 kernel face and five core faces each perform one lazy lookup from
+an audited literal export table. Their exact paths join the reviewed public
+faces. The native editable bootstrap runs a literal Python sibling after
+its imports, so that expression resolves to a module like a literal import.
 """
 
 from __future__ import annotations
@@ -53,14 +72,19 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
-CLI_ROOT = "src/mobe/shell/impl/cli"
+CLI_ROOT = "src/mobe/cli"
+PRE_LAYOUT_CLI_ROOT = "src/mobe/shell/impl/cli"
+REEXPORT_ROOTS = (CLI_ROOT, "src/mobe/core", "src/mobe/gui", "src/mobe/shell")
 BACKEND_ROOTS = (
     "src/mobe/kernel",
     "src/mobe/identity",
     "src/mobe/daemon",
     "src/mobe/biz",
+    "src/mobe/core",
 )
-BACKEND_DOMAINS = frozenset({"kernel", "identity", "daemon", "biz"})
+BACKEND_DOMAINS = frozenset({"identity", "daemon", "biz"})
+BOUNDARY_LEDGER_PATH = "scripts/ci/module-boundary-baseline.json"
+FIRST_BOUNDARY_LEDGER = "9d3436687d27670227bfcff105cb29363f86b6b9"
 BASELINE_RELATIVE_PATH = "scripts/ci/import-ratchet-baseline.json"
 BASELINE_VERSION = 1
 EXCEPTIONS_RELATIVE_PATH = "scripts/ci/import-ratchet-exceptions.json"
@@ -68,22 +92,25 @@ EXCEPTIONS_VERSION = 1
 PRE_RENAME_EXCEPTION_DIGEST = "ab5af63c88a8b6f2040ff7881a0de3e880ee19d1a75f6f613da6f77dd0a7a010"
 # Reviewed digest of the exact bootstrap/offline/protocol/CLI input-output exception manifest.
 # Updating the manifest without updating this anchor fails closed.
-REVIEWED_EXCEPTION_DIGEST = "c606932aa5d70058c5d8bcf96b1a613cfe4a38f654e10e4e38eaf6f8ceafd79b"
+REVIEWED_EXCEPTION_DIGEST = "366a54dcc60e473d178369e5ff09e451e613d7dd8aeeead873824330e3e1d7e9"
+PRE_LAYOUT_BASE_LEDGER_SHA256 = "cdea74c4c5cf78d1ba659c8219bdc61a175ec3f6c2b68305ba649e51a62cd1d2"
 PRE_RENAME_BASE_LEDGER_SHA256 = "50c231f6b572b4142298f54b36591dc6a321f8eb71135c58794a5295ab42d982"
 RENAME_RULES_RELATIVE_PATH = "scripts/rename/impl/rules.py"
 EXCEPTION_CATEGORIES = frozenset({"bootstrap", "offline-maintenance", "protocol", "cli-input-output"})
 EXCEPTION_FIELDS = frozenset({"path", "module", "symbol", "count", "category", "condition"})
 ENTRY_FIELDS = frozenset({"path", "module", "symbol", "count"})
 
-#: The three public faces use ``importlib.import_module(module_path)`` over
-#: their literal ``_FACADE_EXPORTS`` table (verified separately by the module
-#: boundary gate).  These exact paths may have a non-literal dynamic call;
-#: every other unresolved dynamic import is a hard violation.
 REVIEWED_DYNAMIC_IMPORT_PATHS = frozenset(
     {
         "src/mobe/biz/interface.py",
+        "src/mobe/core/app/__init__.py",
+        "src/mobe/core/domain/cells/kinds/agent/__init__.py",
+        "src/mobe/core/domain/cells/kinds/org/network/__init__.py",
+        "src/mobe/core/engine/__init__.py",
+        "src/mobe/core/runtime/harness/__init__.py",
         "src/mobe/daemon/interface.py",
         "src/mobe/identity/interface.py",
+        "src/mobe/kernel/interface.py",
     }
 )
 
@@ -125,7 +152,48 @@ def _backend_target(module: str | None, symbol: str | None) -> tuple[str, str | 
     return None
 
 
-def _dynamic_targets(tree: ast.AST) -> tuple[list[str], list[str]]:
+def _literal_sibling_run_path(relative: str, tree: ast.Module, call: ast.Call) -> str | None:
+    """Resolve the editable bootstrap's literal sibling in its import prelude."""
+
+    match call.args[0]:
+        case ast.Call(
+            func=ast.Name(id="str"),
+            args=[ast.Call(
+                func=ast.Attribute(
+                    value=ast.Call(func=ast.Name(id="Path"), args=[ast.Name(id="__file__")], keywords=[]),
+                    attr="with_name",
+                ),
+                args=[ast.Constant(value=str() as filename)],
+                keywords=[],
+            )],
+            keywords=[],
+        ) if filename.endswith(".py") and filename[:-3].isidentifier():
+            stem = filename[:-3]
+        case _:
+            return None
+
+    has_path = False
+    for statement in tree.body:
+        match statement:
+            case ast.Assign(value=value) | ast.Expr(value=value) if value is call:
+                if has_path:
+                    package = _package(relative)
+                    return package if stem == "__init__" else f"{package}.{stem}"
+                break
+            case ast.ImportFrom(module="pathlib", level=0, names=[ast.alias(name="Path", asname=None)]):
+                has_path = True
+            case ast.Import(names=aliases) | ast.ImportFrom(names=aliases):
+                if any((alias.asname or alias.name.split(".")[0]) in {"Path", "str", "__file__", "*"}
+                       for alias in aliases):
+                    break
+            case ast.Expr(value=ast.Constant(value=str())):
+                continue
+            case _:
+                break
+    return None
+
+
+def _dynamic_targets(relative: str, tree: ast.Module) -> tuple[list[str], list[str]]:
     names: dict[str, str] = {"__import__": "__import__"}
     modules: dict[str, str] = {}
     for node in ast.walk(tree):
@@ -153,7 +221,11 @@ def _dynamic_targets(tree: ast.AST) -> tuple[list[str], list[str]]:
             continue
         first = node.args[0]
         if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
-            unresolved.append("<non-literal>")
+            sibling = _literal_sibling_run_path(relative, tree, node) if callable_name == "run_path" else None
+            if sibling is None:
+                unresolved.append("<non-literal>")
+            else:
+                targets.append(sibling)
             continue
         value = first.value
         package = next(
@@ -180,20 +252,20 @@ def _dynamic_targets(tree: ast.AST) -> tuple[list[str], list[str]]:
 
 
 def _scan_imports(
-    relative: str, tree: ast.AST
-) -> tuple[list[tuple[str, str | None]], list[str]]:
-    found: list[tuple[str, str | None]] = []
+    relative: str, tree: ast.Module
+) -> tuple[list[tuple[str, str | None, str]], list[str]]:
+    found: list[tuple[str, str | None, str]] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
             module = _resolve(relative, node.module, node.level)
             for alias in node.names:
-                found.append((module or "", "*" if alias.name == "*" else alias.name))
+                found.append((module or "", alias.name, "from"))
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                found.append((alias.name, None))
-    targets, unresolved = _dynamic_targets(tree)
+                found.append((alias.name, None, "import"))
+    targets, unresolved = _dynamic_targets(relative, tree)
     for target in targets:
-        found.append((target, None))
+        found.append((target, None, "dynamic"))
     return found, unresolved
 
 
@@ -204,17 +276,14 @@ def _is_type_checking(test: ast.AST) -> bool:
 
 
 def _build_reexports(root: Path) -> dict[str, dict[str, tuple[str, str | None]]]:
-    """Module-level shell re-exports resolved through arbitrary shell hops.
+    """Resolve module-level re-exports through CLI and former shell modules.
 
-    Pass one records every module-level ``ImportFrom`` alias (shell or
-    backend).  Pass two resolves an alias chain until it reaches a backend
-    domain symbol; cycles terminate without a false negative.  A CLI import of
-    such a local name is a backend dependency even though its ``ImportFrom``
-    names a shell module.
+    Pass one records the aliases. Pass two resolves chains to the backend
+    domain symbols they expose, with cycle detection.
     """
 
     raw: dict[str, dict[str, tuple[str, str | None]]] = {}
-    for path in sorted((root / "src/mobe/shell").rglob("*.py")):
+    for path in sorted(path for base in REEXPORT_ROOTS for path in (root / base).rglob("*.py")):
         relative = path.relative_to(root).as_posix()
         package = _package(relative)
         module_name = package if path.name == "__init__.py" else f"{package}.{path.stem}"
@@ -268,12 +337,31 @@ def _build_reexports(root: Path) -> dict[str, dict[str, tuple[str, str | None]]]
             reexports[module_name] = resolved
     return reexports
 
+
+def _in_domain(module: str, domain: str) -> bool:
+    return module == f"mobe.{domain}" or module.startswith(f"mobe.{domain}.")
+
+
+def _core_edge(root: Path, path: str, module: str, symbol: str | None) -> Edge | None:
+    if module == "mobe" and symbol == "core":
+        return Edge(path, "mobe.core", None)
+    if not _in_domain(module, "core"):
+        return None
+    if symbol and symbol != "*":
+        child = f"{module}.{symbol}"
+        source = root / "src" / child.replace(".", "/")
+        if source.is_dir() or source.with_suffix(".py").is_file() or source.with_suffix(".pyi").is_file():
+            return Edge(path, child, None)
+    return Edge(path, module, symbol)
+
+
 def scan(
     root: Path,
-) -> tuple[Counter[Edge], list[dict[str, Any]], set[Edge], list[dict[str, Any]]]:
+) -> tuple[Counter[Edge], list[dict[str, Any]], set[Edge], list[dict[str, Any]], Counter[tuple[Edge, str]]]:
     """Count exact CLI→backend edges and collect reverse/dynamic failures."""
 
     counts: Counter[Edge] = Counter()
+    direct: Counter[tuple[Edge, str]] = Counter()
     reexported: set[Edge] = set()
     reexports = _build_reexports(root)
     reverse: list[dict[str, Any]] = []
@@ -292,7 +380,10 @@ def scan(
                 unresolved.append(
                     {"kind": "unresolved-dynamic-import", "path": relative, "target": value}
                 )
-        for module, symbol in imports:
+        for module, symbol, kind in imports:
+            core = _core_edge(root, relative, module, symbol)
+            if core is not None:
+                direct[core, kind] += 1
             target = _backend_target(module, symbol)
             if target is not None:
                 counts[Edge(relative, target[0], target[1])] += 1
@@ -316,7 +407,7 @@ def scan(
                     unresolved.append(
                         {"kind": "unresolved-dynamic-import", "path": relative, "target": value}
                     )
-            for module, symbol in imports:
+            for module, symbol, _kind in imports:
                 target = _resolve(relative, module, 0) if module else None
                 if target == "mobe" and symbol in {"shell", "cli"}:
                     reverse.append(
@@ -328,7 +419,10 @@ def scan(
                         }
                     )
                     continue
-                if target and (target == "mobe.shell" or target.startswith("mobe.shell.")):
+                if target and (
+                    target in {"mobe.shell", "mobe.cli"}
+                    or target.startswith(("mobe.shell.", "mobe.cli."))
+                ):
                     reverse.append(
                         {
                             "kind": "reverse-backend-import",
@@ -337,18 +431,43 @@ def scan(
                             "symbol": symbol,
                         }
                     )
-                if target and target in {"mobe.cli"}:
-                    reverse.append(
-                        {
-                            "kind": "reverse-backend-import",
-                            "path": relative,
-                            "module": target,
-                            "symbol": symbol,
-                        }
-                    )
-    return counts, reverse, reexported, unresolved
+    return counts, reverse, reexported, unresolved, direct
 
 
+def _direct_limits(raw: bytes) -> Counter[tuple[str, str, str]]:
+    """Project exact CLI→Core selectors from the module-boundary ledger."""
+    limits: Counter[tuple[str, str, str]] = Counter()
+    for row in json.loads(raw)["entries"]:
+        source = row["source"]
+        if row["rule"] != "public-face-bypass" or not _in_domain(source, "cli"):
+            continue
+        target, kind = row["forbidden"].removesuffix("]").rsplit(" [", 1)
+        if _in_domain(target.partition(":")[0], "core"):
+            limits[source, target, kind] += row["count"]
+    return limits
+
+
+def _direct_growth(
+    direct: Counter[tuple[Edge, str]], limits: Counter[tuple[str, str, str]], *, base: bool = False
+) -> list[dict[str, Any]]:
+    violations = []
+    seen: Counter[tuple[str, str, str]] = Counter()
+    for (edge, kind), count in direct.items():
+        source = edge.path.removeprefix("src/").removesuffix(".py").replace("/", ".")
+        target = f"{edge.module}:{edge.symbol}" if edge.symbol else edge.module
+        key = source.removesuffix(".__init__"), target, kind
+        limit = limits[key]
+        seen[key] += count
+        if seen[key] > limit:
+            violation = "base-import-edge-growth" if base else (
+                "cli-backend-import-grew" if limit else "new-cli-backend-import"
+            )
+            violations.append({"kind": violation, **_entry(edge, seen[key])})
+    return violations
+
+
+def _active_budget(edges: dict[Edge, int]) -> dict[Edge, int]:
+    return {edge: count for edge, count in edges.items() if not _in_domain(edge.module, "kernel")}
 
 
 def _digest(path: Path) -> str:
@@ -492,14 +611,30 @@ def _base_ledger_text(raw: bytes, root: Path) -> tuple[str, bool]:
     return mapped, True
 
 
-def load_git_baseline(root: Path, ref: str) -> dict[Edge, int]:
-    """Read the ledger from an independent base ref; missing base fails closed."""
-
-    result = subprocess.run(
-        ["git", "-C", str(root), "show", f"{ref}:{BASELINE_RELATIVE_PATH}"],
+def _git_blob(root: Path, ref: str, path: str) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(
+        ["git", "--no-replace-objects", "-C", str(root), "show", f"{ref}:{path}"],
         capture_output=True,
         check=False,
     )
+
+
+def _base_direct_limits(root: Path, ref: str, *, projected: bool) -> Counter[tuple[str, str, str]]:
+    result = _git_blob(root, ref, BOUNDARY_LEDGER_PATH)
+    if result.returncode and projected:
+        result = _git_blob(root, FIRST_BOUNDARY_LEDGER, BOUNDARY_LEDGER_PATH)
+    return Counter() if result.returncode else _direct_limits(result.stdout)
+
+
+def _current_direct_limits(root: Path) -> Counter[tuple[str, str, str]]:
+    path = root / BOUNDARY_LEDGER_PATH
+    return _direct_limits(path.read_bytes()) if path.exists() else Counter()
+
+
+def load_git_baseline(root: Path, ref: str) -> tuple[dict[Edge, int], bool]:
+    """Read the committed ledger and report whether its CLI paths were projected."""
+
+    result = _git_blob(root, ref, BASELINE_RELATIVE_PATH)
     if result.returncode != 0:
         raise ValueError(
             f"cannot read {BASELINE_RELATIVE_PATH} from {ref!r}: "
@@ -507,7 +642,10 @@ def load_git_baseline(root: Path, ref: str) -> dict[Edge, int]:
         )
     try:
         text, _mapped = _base_ledger_text(result.stdout, root)
-        return _baseline_edges(json.loads(text))
+        projected = hashlib.sha256(text.encode("utf-8")).hexdigest() == PRE_LAYOUT_BASE_LEDGER_SHA256
+        if projected:
+            text = text.replace(f'"path":"{PRE_LAYOUT_CLI_ROOT}/', f'"path":"{CLI_ROOT}/')
+        return _baseline_edges(json.loads(text)), projected
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise ValueError(f"base ledger from {ref!r} is not JSON: {error}") from error
 
@@ -538,7 +676,7 @@ def _base_growth(
 
 
 def check(root: Path, baseline_path: Path, *, base_ref: str | None = None) -> dict[str, Any]:
-    current, reverse, reexported, unresolved = scan(root)
+    current, reverse, reexported, unresolved, direct = scan(root)
     try:
         baseline = load_baseline(baseline_path)
     except ValueError as error:
@@ -561,16 +699,25 @@ def check(root: Path, baseline_path: Path, *, base_ref: str | None = None) -> di
                     }
                 ],
             }
-    violations: list[dict[str, Any]] = _exception_problems(dict(current), exceptions, baseline)
-    effective = _without_exceptions(dict(current), exceptions, baseline)
+    try:
+        direct_limits = _current_direct_limits(root) if direct else Counter()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return {"status": "FAIL", "violations": [{"kind": "invalid-boundary-ledger", "detail": str(error)}]}
+    active_baseline = _active_budget(baseline)
+    active_exceptions = _active_budget(exceptions)
+    violations = _exception_problems(current, active_exceptions, active_baseline)
+    effective = _without_exceptions(current, active_exceptions, active_baseline)
     if base_ref is not None:
         try:
-            base = load_git_baseline(root, base_ref)
-        except ValueError as error:
+            base, projected = load_git_baseline(root, base_ref)
+            base_limits = _base_direct_limits(root, base_ref, projected=projected) if direct else Counter()
+        except (OSError, ValueError, KeyError, TypeError) as error:
             return {"status": "FAIL", "violations": [{"kind": "missing-base-ledger", "detail": str(error)}]}
         violations.extend(_base_growth(effective, baseline, base))
+        violations.extend(_direct_growth(direct, base_limits, base=True))
+    violations.extend(_direct_growth(direct, direct_limits))
     for edge, count in sorted(effective.items()):
-        previous = baseline.get(edge)
+        previous = active_baseline.get(edge)
         if previous is None:
             kind = "cli-reexport-bypass" if edge in reexported else "new-cli-backend-import"
             violations.append({"kind": kind, **_entry(edge, count)})
@@ -590,7 +737,7 @@ def check(root: Path, baseline_path: Path, *, base_ref: str | None = None) -> di
                     "baseline": previous,
                 }
             )
-    for edge, previous in sorted(baseline.items()):
+    for edge, previous in sorted(active_baseline.items()):
         if edge not in current:
             violations.append(
                 {
@@ -611,11 +758,18 @@ def check(root: Path, baseline_path: Path, *, base_ref: str | None = None) -> di
 
 
 def write_baseline(root: Path, baseline_path: Path) -> dict[str, Any]:
-    current, reverse, reexported, unresolved = scan(root)
+    current, reverse, reexported, unresolved, direct = scan(root)
     try:
-        exceptions = load_exceptions(root / EXCEPTIONS_RELATIVE_PATH)
+        exceptions = _active_budget(load_exceptions(root / EXCEPTIONS_RELATIVE_PATH))
     except ValueError as error:
         return {"status": "FAIL", "violations": [{"kind": "invalid-exceptions", "detail": str(error)}]}
+    try:
+        direct_limits = _current_direct_limits(root) if direct else Counter()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return {"status": "FAIL", "violations": [{"kind": "invalid-boundary-ledger", "detail": str(error)}]}
+    violations = _direct_growth(direct, direct_limits)
+    if violations:
+        return {"status": "FAIL", "violations": violations}
     try:
         previous = load_baseline(baseline_path) if baseline_path.exists() else {}
     except ValueError as error:
@@ -655,7 +809,13 @@ def write_baseline(root: Path, baseline_path: Path) -> dict[str, Any]:
             "counts. Entries may only leave or shrink; updating this file is a "
             "reviewed decrease, never a new permit."
         ),
-        "edges": [_entry(edge, count) for edge, count in sorted(current.items())],
+        "edges": [
+            _entry(edge, count)
+            for edge, count in sorted({
+                **{edge: count for edge, count in previous.items() if _in_domain(edge.module, "kernel")},
+                **current,
+            }.items())
+        ],
     }
     baseline_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
@@ -673,7 +833,7 @@ def write_baseline(root: Path, baseline_path: Path) -> dict[str, Any]:
         "status": "PASS",
         "wrote": str(baseline_path),
         "edges": len(document["edges"]),
-        "occurrences": sum(current.values()),
+        "occurrences": sum(entry["count"] for entry in document["edges"]),
     }
 
 

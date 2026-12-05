@@ -20,15 +20,15 @@ SRC = ROOT / "src" / "mobe"
 # relative path -> expected number of direct ActorHostRegistry() calls.
 EXPECTED_REGISTRIES: dict[str, int] = {
     # The daemon process entry: one engine for every daemon owner label.
-    "daemon/impl/application/__init__.py": 1,
+    "core/app/application/__init__.py": 1,
     # The offline management CLI process entry (flock-held, no daemon).
-    "daemon/impl/operations/management.py": 1,
+    "core/app/operations/management.py": 1,
     # AgentSessionDomains falls back only when a standalone caller injects none;
     # the daemon path always passes the entry registry.
-    "daemon/impl/composition/domains.py": 1,
+    "core/app/composition/domains.py": 1,
     # Standalone custody fallbacks (docs/CLI/tests), never the daemon path.
-    "daemon/impl/actor_custody/__init__.py": 1,
-    "daemon/impl/orgfs/composition/vocabulary.py": 1,
+    "core/app/actor_custody/__init__.py": 1,
+    "core/edge/adapters/storage/replicated_spaces/composition/vocabulary.py": 1,
 }
 
 
@@ -62,30 +62,30 @@ def test_only_entries_and_standalone_custody_create_a_registry() -> None:
 def test_mutation_new_private_registry_is_red(tmp_path: Path) -> None:
     tree = tmp_path / "mobe"
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    mutant = tree / "daemon" / "impl" / "leaked_owner.py"
+    mutant = tree / "core/app/leaked_owner.py"
     mutant.write_text(
-        "from mobe.daemon.impl.composition.actors import ActorHostRegistry\n"
+        "from mobe.core.app.composition.actors import ActorHostRegistry\n"
         "\n"
         "registry = ActorHostRegistry()\n",
         encoding="utf-8",
     )
     assert _registry_constructions(tree) == {
         **EXPECTED_REGISTRIES,
-        "daemon/impl/leaked_owner.py": 1,
+        "core/app/leaked_owner.py": 1,
     }
 
 
 def test_mutation_attribute_style_construction_is_red(tmp_path: Path) -> None:
     tree = tmp_path / "mobe"
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    mutant = tree / "biz" / "impl" / "leaked_owner.py"
+    mutant = tree / "core/domain/leaked_owner.py"
     mutant.write_text(
-        "from mobe.daemon.impl.composition import actors\n"
+        "from mobe.core.app.composition import actors\n"
         "\n"
         "registry = actors.ActorHostRegistry()\n",
         encoding="utf-8",
     )
     assert _registry_constructions(tree) == {
         **EXPECTED_REGISTRIES,
-        "biz/impl/leaked_owner.py": 1,
+        "core/domain/leaked_owner.py": 1,
     }

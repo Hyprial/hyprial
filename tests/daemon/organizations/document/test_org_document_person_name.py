@@ -16,7 +16,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.org.document import OrgDocumentError, is_person_name, parse_document
+from mobe.core.domain.cells.kinds.org.document import OrgDocumentError, is_person_name, parse_document
 
 
 def _source(publisher: str) -> str:

@@ -37,7 +37,7 @@ SPEC.loader.exec_module(GATE)
 # release/v0.5.5.4, recorded as debt-0.5.5.4; no new code (402 pending
 # Allen's confirmation).
 MAX_BASELINE_FINDINGS = 36
-PROBE = "src/mobe/daemon/impl/probe.py"
+PROBE = "src/mobe/core/app/probe.py"
 
 
 def rules(source: str, path: str = PROBE) -> list[str]:
@@ -236,8 +236,8 @@ def test_platform_seams_are_exempt_but_windows_code_outside_is_always_counted() 
     assert rules(flush) == ["W007"]
 
 
-def _tree(tmp_path: Path, body: str) -> Path:
-    source = tmp_path / PROBE
+def _tree(tmp_path: Path, body: str, path: str = PROBE) -> Path:
+    source = tmp_path / path
     source.parent.mkdir(parents=True)
     source.write_text(body, encoding="utf-8")
     return tmp_path
@@ -266,20 +266,22 @@ def _baseline(root: Path, entries: dict[str, dict[str, object]]) -> None:
 KILLPG = "import os\ndef f():\n    os.killpg(1, 15)\n"
 
 
-def test_a_baselined_finding_passes_and_more_or_a_new_key_is_red(tmp_path: Path) -> None:
-    root = _tree(tmp_path, KILLPG)
-    _baseline(root, {PROBE: {"W002": _entry()}})
+@pytest.mark.parametrize("path", [PROBE, "src/mobe/core/app/autoupdate/__init__.py"])
+def test_a_baselined_finding_passes_and_more_or_a_new_key_is_red(tmp_path: Path, path: str) -> None:
+    root = _tree(tmp_path, KILLPG, path)
+    _baseline(root, {path: {"W002": _entry()}})
     assert GATE.scan(root)["status"] == "PASS"
 
     # The key is (path, rule): a move to another function is not churn ...
-    (root / PROBE).write_text("import os\ndef g():\n    os.killpg(1, 15)\n", encoding="utf-8")
+    source = root / path
+    source.write_text("import os\ndef g():\n    os.killpg(1, 15)\n", encoding="utf-8")
     assert GATE.scan(root)["status"] == "PASS"
     # ... but a second finding under the same key, or a new key, is red.
-    (root / PROBE).write_text(KILLPG + "    os.getpgid(1)\n", encoding="utf-8")
+    source.write_text(KILLPG + "    os.getpgid(1)\n", encoding="utf-8")
     report = GATE.scan(root)
     assert report["status"] == "FAIL"
     assert (report["newFindings"][0]["count"], report["newFindings"][0]["baseline"]) == (2, 1)
-    (root / PROBE).write_text(KILLPG + "    os.kill(1, 0)\n", encoding="utf-8")
+    source.write_text(KILLPG + "    os.kill(1, 0)\n", encoding="utf-8")
     assert [row["rule"] for row in GATE.scan(root)["newFindings"]] == ["W009"]
 
 
@@ -356,7 +358,7 @@ def test_the_base_comparison_rejects_new_keys_and_raised_counts() -> None:
 
 
 def test_first_seed_against_git_base_passes_once_and_locks_thereafter(tmp_path: Path) -> None:
-    other = "src/mobe/daemon/impl/other.py"
+    other = "src/mobe/core/app/other.py"
     root = _tree(tmp_path, KILLPG + "    if not hasattr(os, 'fork'):\n        raise RuntimeError('x')\n")
     (root / other).write_text("import os\ndef g():\n    if os.name == 'nt':\n        raise RuntimeError('x')\n",
                               encoding="utf-8")
@@ -550,9 +552,9 @@ def test_the_fixed_0_5_5_3_4_blockers_stay_out_of_the_baseline() -> None:
 
     keys = set(GATE.load_baseline(ROOT / GATE.BASELINE_RELATIVE_PATH))
     for blocked in [
-        ("src/mobe/shell/impl/cli/commands/common/daemon_start.py", "W004"),
-        ("src/mobe/daemon/impl/upgrade/runner.py", "W007"),
-        ("src/mobe/daemon/impl/upgrade/steps/mcp_entry.py", "W007"),
-        ("src/mobe/shell/impl/request_http/config.py", "W001"),
+        ("src/mobe/cli/commands/common/daemon_start.py", "W004"),
+        ("src/mobe/core/app/upgrade/runner.py", "W007"),
+        ("src/mobe/core/app/upgrade/steps/mcp_entry.py", "W007"),
+        ("src/mobe/core/edge/api/request_http/config.py", "W001"),
     ]:
         assert blocked not in keys, blocked

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
-from mobe.daemon.impl.request_catalog.maintenance.logs import LOG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.maintenance.logs import LOG_BINDINGS
 
 from mobe.kernel import DaemonRequestError
 

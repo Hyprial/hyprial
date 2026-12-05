@@ -17,9 +17,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
 from mobe.kernel import canonical_agent_uri
 from tests.daemon.routing.failloud.conftest import NODE, OWNER, name_uri, send
+from tests.support.pac import TIER_LAUNCHES
 
 UNKNOWN_ID = "a.aaaaaaaaaaaaaaaaaaaaaaaaaa"
 
@@ -170,7 +171,7 @@ def test_interactive_session_without_a_record_delivers(flipped, monkeypatch) -> 
 def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
     import yaml
 
-    from mobe.daemon.impl.pac.contracts.workflow import load_workflow_text
+    from mobe.core.domain.pac.contracts.workflow import load_workflow_text
 
     worker = flipped.agents.require("worker")
     workflow = load_workflow_text(
@@ -181,7 +182,8 @@ def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
                 "escalate_to": name_uri("worker"),
                 "nodes": [{"id": "work", "owner": worker.uri, "task": "work"}],
             }
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     with pytest.raises(DaemonRequestError) as pac:
         flipped._workflow_admit(workflow, "user:op")  # type: ignore[attr-defined]
@@ -196,7 +198,7 @@ def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
 
 
 def _routine_surface():
-    from mobe.daemon.impl.alias_resolver import AliasSurface
+    from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 
     return AliasSurface.ROUTINE
 
@@ -204,7 +206,7 @@ def _routine_surface():
 def test_reply_to_a_retired_sender_fails_loud_and_keeps_the_request(
     flipped,
 ) -> None:
-    from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+    from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 
     driver = flipped.agents.require("driver")
     request = InboxMessage(

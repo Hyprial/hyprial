@@ -17,13 +17,13 @@ so the connect set never changes while members come and go.
 
 from __future__ import annotations
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
-from mobe.shell.impl.cli.commands.common import daemon_start
+from mobe.cli.commands.common import daemon_start
 import pytest
 
-from mobe.daemon.impl.forwarding_config import ForwardingPolicy
-from mobe.daemon.impl.bootstrap.discovery import (
+from mobe.core.app.configuration.impl.forwarding_config import ForwardingPolicy
+from mobe.core.app.bootstrap.discovery import (
     EndpointDiscovery,
     StaticEndpoints,
     ForwardingEndpoints,
@@ -142,7 +142,7 @@ def test_forwarding_backend_close_is_daemon_owned() -> None:
 
 
 def test_daemon_owns_forwarding_backend_through_shutdown(tmp_path, monkeypatch) -> None:
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     # Coexist default: pin the discovery half off so the assertion is about
     # the injected forwarding backend alone.
@@ -172,7 +172,7 @@ def test_peer_change_rebinds_slots_and_needs_no_restart(
     rebinds a slot and leaves the connect set alone -- no session rebuild,
     no ``zenoh.forwarding.changed``, ``restartRequired`` stays False."""
 
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     controller = _SlotController()
@@ -253,7 +253,7 @@ def test_discovery_never_replaces_configuration() -> None:
 def test_a_command_backend_supplies_arbitrary_endpoints(tmp_path) -> None:
     """The escape hatch, and what makes a mesh testable on one machine."""
 
-    from mobe.daemon.impl.bootstrap.discovery import CommandEndpoints
+    from mobe.core.app.bootstrap.discovery import CommandEndpoints
 
     script = tmp_path / "dir.sh"
     script.write_text(
@@ -277,7 +277,7 @@ def test_a_command_backend_supplies_arbitrary_endpoints(tmp_path) -> None:
 def test_a_command_backend_that_fails_stays_silent(command) -> None:
     """Same contract as every other backend: it may not break startup."""
 
-    from mobe.daemon.impl.bootstrap.discovery import CommandEndpoints
+    from mobe.core.app.bootstrap.discovery import CommandEndpoints
 
     assert CommandEndpoints(command).list_reachable_endpoints() == ()
 
@@ -292,7 +292,7 @@ def test_the_switch_defaults_to_on_and_a_typo_still_raises() -> None:
 
     import os
 
-    from mobe.daemon.impl.transport import zenoh_environment_flag
+    from mobe.core.edge.adapters.transport.transport import zenoh_environment_flag
 
     name = "MOBE_TEST_DISCOVERY_FLAG"
     os.environ.pop(name, None)
@@ -315,7 +315,7 @@ def test_the_switch_defaults_to_on_and_a_typo_still_raises() -> None:
 def test_a_node_with_no_configured_endpoints_is_not_isolated_if_discovery_finds_some() -> None:
     """The isolation warning must ask about EFFECTIVE endpoints, not configured ones."""
 
-    from mobe.daemon.impl.bootstrap.discovery import StaticEndpoints, merge_endpoints
+    from mobe.core.app.bootstrap.discovery import StaticEndpoints, merge_endpoints
 
     configured: tuple[str, ...] = ()
     discovered = StaticEndpoints(("tcp/127.0.0.1:7801",)).list_reachable_endpoints()
@@ -328,7 +328,7 @@ def test_a_node_with_no_configured_endpoints_is_not_isolated_if_discovery_finds_
 def test_a_node_with_neither_source_really_is_isolated() -> None:
     """The other direction, so the assertion above cannot pass vacuously."""
 
-    from mobe.daemon.impl.bootstrap.discovery import StaticEndpoints, merge_endpoints
+    from mobe.core.app.bootstrap.discovery import StaticEndpoints, merge_endpoints
 
     effective = merge_endpoints((), StaticEndpoints(()).list_reachable_endpoints())
 
@@ -342,7 +342,7 @@ def test_there_is_no_host_tailnet_to_derive_a_listen_from_any_more() -> None:
     not to an address this process could bind.
     """
 
-    from mobe.daemon.impl import application
+    from mobe.core.app import application
 
     derived = application.DaemonApplication._derive_listen_endpoint(
         object()  # type: ignore[arg-type]
@@ -373,7 +373,7 @@ def test_init_no_longer_writes_endpoints_to_desired_state() -> None:
 
     from pathlib import Path
 
-    source = (Path(__file__).resolve().parents[4] / 'src/mobe/cli.py').read_text()
+    source = (Path(__file__).resolve().parents[4] / 'src/mobe/cli/__main__.py').read_text()
 
     assert "update_zenoh_endpoints(" not in source, (
         "init must not persist zenoh endpoints"
@@ -428,7 +428,7 @@ def test_forwarding_backend_last_poll_records_why_it_failed() -> None:
 
 
 def test_forwarding_status_names_each_peer_and_whether_it_was_dialed(tmp_path) -> None:
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     controller = _SlotController()
     controller.connection_telemetry = {  # type: ignore[attr-defined]
@@ -469,7 +469,7 @@ def test_forwarding_status_names_each_peer_and_whether_it_was_dialed(tmp_path) -
 
 
 def test_forwarding_status_keeps_capability_absent_distinct(tmp_path) -> None:
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     controller = _SlotController()
     controller.connection_telemetry = None  # type: ignore[attr-defined]

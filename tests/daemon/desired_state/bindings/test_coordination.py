@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.desired_state.store import DesiredStateStore
-from mobe.daemon.impl.desired_state.bindings.models import Configuration
+from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
+from mobe.core.runtime.agent.desired_state.bindings.models import Configuration
 from mobe.kernel import DesiredStateError
 from .test_transactions import prepare
 

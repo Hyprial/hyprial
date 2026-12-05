@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellError, CellScope
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.cells.runtime import CellCache, CellRuntime, create_cell_cache
+from mobe.core.domain.cells.model import Cell, CellBinding, CellError, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import CellCache, CellRuntime, create_cell_cache
 from mobe.kernel import subject_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
@@ -91,9 +91,11 @@ def _names(fs: object, space: str, path: str) -> list[str]:
 
 
 def _hits(root: Path, pattern: re.Pattern[str]) -> list[str]:
+    modules = sorted(root.rglob("*.py"))
+    assert modules, root
     return [
         f"{path.relative_to(SRC)}:{number}"
-        for path in sorted(root.rglob("*.py"))
+        for path in modules
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
         if pattern.search(line)
     ]

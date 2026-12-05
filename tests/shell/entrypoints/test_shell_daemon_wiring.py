@@ -8,13 +8,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from tests.support.pac import load_authored_workflow
 
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_upper_composition_uses_only_public_lower_faces():
-    directory = ROOT / "src/mobe/shell/impl/daemon_wiring"
+    directory = ROOT / "src/mobe/core/app/daemon_wiring"
     files = list(directory.glob("*.py"))
     assert files and len([path for path in directory.iterdir() if path.is_file()]) <= 7
     for path in files:
@@ -27,8 +28,8 @@ def test_upper_composition_uses_only_public_lower_faces():
 
 def test_real_composition_symbols_have_canonical_public_bindings():
     from mobe import biz, daemon
-    from mobe.biz.impl.routine.execution.service import RoutineService
-    from mobe.daemon.impl.application.ports import RoutinePortError, RoutineRuntime
+    from mobe.core.domain.pac.routine.execution.service import RoutineService
+    from mobe.core.app.application.ports import RoutinePortError, RoutineRuntime
 
     assert biz.RoutineService is RoutineService
     assert daemon.RoutinePortError is RoutinePortError
@@ -49,7 +50,7 @@ def test_real_composition_symbols_have_canonical_public_bindings():
 def test_service_adapter_preserves_code_data_chain_and_arguments(method, arguments):
     from mobe.biz import RoutineServiceError
     from mobe.daemon import RoutinePortError
-    from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+    from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 
     original = RoutineServiceError("ROUTINE_TEST", "specific detail", (("actor", "x"),))
     calls = []
@@ -69,7 +70,7 @@ def test_service_adapter_preserves_code_data_chain_and_arguments(method, argumen
 
 
 def test_service_close_does_not_invent_success_and_unrelated_errors_propagate():
-    from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+    from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 
     assert RoutineServiceAdapter(SimpleNamespace(close=lambda: None)).close() is None
     original = ValueError("not a routine failure")
@@ -85,7 +86,7 @@ def test_service_close_does_not_invent_success_and_unrelated_errors_propagate():
 def test_coordinator_timeout_is_canonical_and_close_forwards_timeout():
     from mobe.biz import RoutineCoordinatorTimeout
     from mobe.daemon import RoutinePortError, RoutinePortTimeout
-    from mobe.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+    from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
 
     original = RoutineCoordinatorTimeout("operation-17")
     calls = []
@@ -105,7 +106,7 @@ def test_coordinator_timeout_is_canonical_and_close_forwards_timeout():
 
 
 def test_real_usage_factory_never_allocates_collectors_when_disabled_or_isolated(monkeypatch):
-    from mobe.shell.impl.daemon_wiring import usage
+    from mobe.core.app.daemon_wiring import usage
 
     def forbidden():
         raise AssertionError("collector allocated under disabled/isolated startup")
@@ -121,8 +122,8 @@ def test_real_usage_factory_never_allocates_collectors_when_disabled_or_isolated
 
 def test_enabled_factory_constructs_real_usage_authority_without_starting_collectors(monkeypatch):
     from mobe.biz import UsageAuthority
-    from mobe.biz.impl import usage as policy
-    from mobe.shell.impl.daemon_wiring.usage import usage_factory
+    from mobe.core.app.usage import collection as policy
+    from mobe.core.app.daemon_wiring.usage import usage_factory
 
     def forbidden(*arguments, **keywords):
         raise AssertionError("construction read a credential or opened a remote quota endpoint")
@@ -143,7 +144,7 @@ def test_enabled_factory_constructs_real_usage_authority_without_starting_collec
 def test_routine_schema_errors_are_not_leaked_up_the_daemon_port():
     from mobe.biz import RoutineSchemaError
     from mobe.daemon import RoutineSchemaPortError
-    from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
+    from mobe.core.app.daemon_wiring.routines import routine_text_loader
 
     with pytest.raises(RoutineSchemaPortError) as caught:
         routine_text_loader("not: a routine")
@@ -153,9 +154,9 @@ def test_routine_schema_errors_are_not_leaked_up_the_daemon_port():
 
 def test_real_quota_evaluator_does_not_commit_before_daemon_settlement(tmp_path):
     from mobe.biz import QuotaWatchdog
-    from mobe.biz.impl.usage import QuotaWindow, SourceSnapshot
+    from mobe.core.app.usage.collection import QuotaWindow, SourceSnapshot
     from mobe.daemon import QuotaWatchdogDeps
-    from mobe.shell.impl.daemon_wiring.quota import quota_evaluator_factory
+    from mobe.core.app.daemon_wiring.quota import quota_evaluator_factory
 
     deliveries = []
     snapshots = (SourceSnapshot("claude", True, 0, windows=(QuotaWindow("session", "session", 95, 100, 1000),)),)
@@ -176,12 +177,13 @@ def test_real_quota_evaluator_does_not_commit_before_daemon_settlement(tmp_path)
 def test_real_workflow_and_routine_service_factory(tmp_path):
     from mobe.biz import RoutineService
     from mobe.daemon import RoutineRuntimeDeps
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from mobe.shell.impl.daemon_wiring.routines import routine_runtime_factory
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.app.daemon_wiring.routines import routine_runtime_factory
 
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="test", machine="node", sender=lambda notice: True,
         admit=lambda **keywords: None, clock_ms=lambda: 0, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     runtime = None
     try:
@@ -208,8 +210,8 @@ def test_real_workflow_and_routine_service_factory(tmp_path):
 
 def test_allocated_real_service_is_closed_if_coordinator_construction_fails(tmp_path, monkeypatch):
     from mobe.daemon import RoutineRuntimeDeps
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from mobe.shell.impl.daemon_wiring import routines
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.app.daemon_wiring import routines
 
     original = RuntimeError("coordinator construction failed")
     services = []
@@ -229,6 +231,7 @@ def test_allocated_real_service_is_closed_if_coordinator_construction_fails(tmp_
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="test", machine="node", sender=lambda notice: True,
         clock_ms=lambda: 0, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         deps = RoutineRuntimeDeps(
@@ -253,10 +256,10 @@ def test_allocated_real_service_is_closed_if_coordinator_construction_fails(tmp_
 def test_real_coordinator_uses_underlying_service_with_real_pac_authority(tmp_path):
     from mobe.biz import RoutineCoordinator
     from mobe.daemon import RoutineRuntimeDeps
-    from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-    from mobe.daemon.impl.pac.storage.store import default_database_path
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from mobe.shell.impl.daemon_wiring.routines import routine_runtime_factory
+    from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+    from mobe.core.domain.pac.storage.store import default_database_path
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.app.daemon_wiring.routines import routine_runtime_factory
 
     authority = PacGraphAuthority(default_database_path(tmp_path), SimpleNamespace(send=lambda notice: True))
     workflow = None
@@ -265,6 +268,7 @@ def test_real_coordinator_uses_underlying_service_with_real_pac_authority(tmp_pa
         workflow = GraphWorkflowService(
             state_dir=tmp_path, owner="test", machine="node", sender=SimpleNamespace(send=lambda notice: True),
             clock_ms=lambda: 0, graph_authority=authority,
+            load_authored=load_authored_workflow,
         )
         deps = RoutineRuntimeDeps(
             state_dir=tmp_path, mobe_home=tmp_path / "home", owner="test",
@@ -293,7 +297,7 @@ def test_routine_factory_hands_the_binding_key_to_service_and_coordinator(
     tmp_path, monkeypatch,
 ):
     from mobe.daemon import RoutineRuntimeDeps
-    from mobe.shell.impl.daemon_wiring import routines
+    from mobe.core.app.daemon_wiring import routines
 
     received: dict[str, object] = {}
 
@@ -326,7 +330,7 @@ def test_quota_hook_consumer_factory_wraps_the_authority():
     """H4: the shell hands the daemon a biz consumer around its watchdog."""
 
     from mobe.biz import QuotaHookConsumer
-    from mobe.shell.impl.daemon_wiring.quota import quota_hook_consumer_factory
+    from mobe.core.app.daemon_wiring.quota import quota_hook_consumer_factory
 
     class _Watchdog:
         def observe_readings(self): ...

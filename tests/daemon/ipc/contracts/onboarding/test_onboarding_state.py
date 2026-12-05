@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_LOGOUT_SPEC,
     AUTH_RELOGIN_SPEC,
     DEVICE_ENSURE_SPEC,
@@ -26,7 +26,7 @@ from mobe.daemon.impl.request_catalog.onboarding import (
     authorize_call,
     onboarding_status,
 )
-from mobe.daemon.impl.request_catalog.onboarding.schemas import (
+from mobe.core.edge.api.request_catalog.onboarding.schemas import (
     CANCEL_RESULT,
     INITIALIZE_RESULT,
     STATUS_RESULT,

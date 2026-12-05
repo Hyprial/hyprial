@@ -18,7 +18,6 @@ COMMANDS = [
     ["user", "provider", "login", "openai", "--api-key-stdin"],
     ["user", "provider", "list"],
     ["user", "provider", "logout", KEY_ID, "--yes"],
-    ["user", "provider", "rotate", KEY_ID, "--replace-stdin"],
     ["agent", "provider", "allow", "--actor", "pi-a", "--provider", "openai"],
     ["agent", "provider", "revoke", "--actor", "pi-a", "--provider", "openai"],
     ["agent", "provider", "status", "--actor", "pi-a"],
@@ -44,12 +43,11 @@ def test_worker_shell_is_refused_before_ipc(
 
 SECRET_COMMANDS = [
     ["user", "provider", "login", "openai", "--api-key-stdin"],
-    ["user", "provider", "rotate", KEY_ID, "--replace-stdin"],
 ]
 
 
 def _spy_reader(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    from mobe.shell.impl.cli.commands.user import provider as user_provider
+    from mobe.cli.commands.user import provider as user_provider
 
     reads: list[str] = []
 

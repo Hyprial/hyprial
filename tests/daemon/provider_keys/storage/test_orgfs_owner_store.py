@@ -6,12 +6,12 @@ from typing import Any, Iterator
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.docs import LocalOrgFs
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.orgfs.storage.vocabulary import StoreError
-from mobe.daemon.impl.provider_keys import storage
-from mobe.daemon.impl.provider_keys.storage.orgfs import OrgFsOwnerStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.vocabulary import StoreError
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.storage.orgfs import OrgFsOwnerStore
 from mobe.identity import ProviderKeys
 from mobe.kernel import ipc_errors
 

@@ -1,7 +1,7 @@
 """Immutable E2E-004 vocabulary and frozen default values; not credentials."""
 
 from __future__ import annotations
-from mobe.daemon.impl.adapters.lark import ActorTarget
+from mobe.core.edge.adapters.platform.lark import ActorTarget
 
 APP_NAME = "allenwoods-mobe-e2e"
 

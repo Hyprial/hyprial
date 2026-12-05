@@ -12,9 +12,9 @@ import os
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import storage
-from mobe.daemon.impl.provider_keys.api import GRANT_TTL_MS
-from mobe.daemon.impl.provider_keys.ops.marks import HighWater
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.api import GRANT_TTL_MS
+from mobe.core.edge.adapters.provider.provider_key_management.ops.marks import HighWater
 from mobe.identity import ProviderKeys
 from mobe.kernel import DaemonRequestError, ipc_errors
 

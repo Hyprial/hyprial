@@ -8,7 +8,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[4]
-PAC = ROOT / "src/mobe/daemon/impl/pac"
+PAC = ROOT / "src/mobe/core/domain/pac"
 
 
 def test_request_port_error_keeps_presentation_exception_contract():
@@ -47,7 +47,7 @@ def test_leaf_code_is_grouped_by_real_responsibility():
 
 
 def test_owned_modules_meet_limits_and_have_no_upward_imports():
-    owned = [PAC, ROOT / "src/mobe/daemon/impl/dispatch", ROOT / "src/mobe/biz/impl/routine"]
+    owned = [PAC, ROOT / "src/mobe/core/domain/messaging/dispatch", ROOT / "src/mobe/core/domain/pac/routine"]
     for base in owned:
         for directory in [base, *[path for path in base.rglob("*") if path.is_dir() and "__pycache__" not in path.parts]]:
             files = [path for path in directory.iterdir() if path.is_file()]
@@ -85,7 +85,7 @@ def test_overview_uses_shared_request_error_without_cli_import():
 
 
 def test_overview_request_port_recovers_missing_directory_only():
-    from mobe.daemon.impl.pac.views.overview import _ensure_dir
+    from mobe.core.domain.pac.views.overview import _ensure_dir
     from mobe.kernel import RequestPortError
 
     calls = []
@@ -108,9 +108,9 @@ def test_overview_request_port_recovers_missing_directory_only():
 
 def test_overview_resource_loader_targets_its_real_package():
     source = (PAC / "views/overview.py").read_text()
-    assert "resources.files('mobe.daemon.impl.pac.views')" in source
+    assert "resources.files('mobe.core.domain.pac.views')" in source
     from importlib import resources
-    page = resources.files("mobe.daemon.impl.pac.views").joinpath("overview_page.html")
+    page = resources.files("mobe.core.domain.pac.views").joinpath("overview_page.html")
     assert page.read_bytes() == (PAC / "views/overview_page.html").read_bytes()
 
 

@@ -26,11 +26,11 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.messaging import orgfs_bridge
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.transport import TransportSample
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import TransportSample
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.network_owner_context import FunctionPoint, OwnerContextTracer
@@ -113,7 +113,7 @@ def _application(tmp_path, *, actor_host, monkeypatch=None) -> DaemonApplication
         **_deep_module_daemon_dependencies(),
     )
     app._restore_done.set()
-    from mobe.daemon.impl.ipc.ipc_request_owner import IpcRequestOwner
+    from mobe.core.edge.api.ipc.ipc_request_owner import IpcRequestOwner
 
     app._ipc_request_owner = IpcRequestOwner(actor_host=actor_host)
     app.handle = (  # type: ignore[method-assign]
@@ -210,7 +210,7 @@ def test_write_ipc_releases_capacity_while_real_mesh_broadcast_is_black_holed(
 def test_a_burst_with_a_black_holed_mesh_keeps_the_network_queue_bounded(
     tmp_path, monkeypatch, *, actor_host
 ) -> None:
-    from mobe.daemon.impl.orgfs.document.model import (
+    from mobe.core.edge.adapters.storage.replicated_spaces.document.model import (
         _FACADE_NETWORK_EFFECT_CAPACITY,
     )
 
@@ -272,10 +272,10 @@ def test_a_burst_with_a_black_holed_mesh_keeps_the_network_queue_bounded(
 def test_forged_protected_alias_rejects_while_broadcast_is_black_holed(
     tmp_path, monkeypatch, blocked: bool, *, actor_host
 ) -> None:
-    from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+    from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
     from mobe.identity import directory_device_path, protected_directory_doc_id
-    from mobe.identity.impl.org_directory import DirectoryDevice
-    from mobe.daemon.impl.orgfs.membership.contract import Rejected
+    from mobe.core.domain.cells.kinds.org.org_directory import DirectoryDevice
+    from mobe.core.edge.adapters.storage.replicated_spaces.membership.contract import Rejected
     from tests.daemon.orgfs.membership.support import forge_tree_row
 
     app = _application(tmp_path, actor_host=actor_host, monkeypatch=monkeypatch)

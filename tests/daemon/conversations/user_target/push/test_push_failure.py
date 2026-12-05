@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError, LarkSdkError
-from mobe.daemon.impl.application.messaging.inbox_surface.send_targets import user as user_target
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError, LarkSdkError
+from mobe.core.app.application.messaging.inbox_surface.send_targets import user as user_target
 from mobe.kernel import ipc_errors
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import recorded, settle, stored

@@ -3,11 +3,12 @@ import time
 import pytest
 import yaml
 
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.biz.impl.routine.execution.pac_dispatch import PacRoutineDispatch
-from mobe.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
-from mobe.biz.impl.routine.execution.service import RoutineService
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.routine.execution.pac_dispatch import PacRoutineDispatch
+from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine, load_authored_workflow
 
 OWNER = "user:test"
 ACTOR = "agent:test:machine:coordinator"
@@ -73,6 +74,7 @@ def service(state, clock, plane):
         state_dir=state,
         clock_ms=clock,
         source_query=forbidden_query,
+        load_authored=load_authored_routine,
     )
 
 
@@ -100,10 +102,10 @@ def finish(state, graph_id, clock):
 
 
 def test_explicit_scheduled_mode_and_serial_policy():
-    spec = load_routine_text(definition())
+    spec = load_routine_text(definition(), tier_launches=TIER_LAUNCHES)
     assert spec.mode == "scheduled"
     assert spec.role == "dispatch"
-    assert load_routine_text(definition(role="execute")).role == "execute"
+    assert load_routine_text(definition(role="execute"), tier_launches=TIER_LAUNCHES).role == "execute"
     assert spec.limits.max_in_flight == 1
     assert spec.actor == ACTOR
     assert spec.produces is None
@@ -116,7 +118,7 @@ def test_explicit_scheduled_mode_and_serial_policy():
         {"launch": {"tier": "strong"}},
     ):
         with pytest.raises(RoutineSchemaError):
-            load_routine_text(definition(**changes))
+            load_routine_text(definition(**changes), tier_launches=TIER_LAUNCHES)
 
 
 def test_each_period_has_a_new_graph_and_busy_period_is_skipped(tmp_path):
@@ -201,7 +203,7 @@ def test_pause_resume_preserves_phase_and_new_registration_has_new_identity(tmp_
 
 
 def test_production_routine_bridge_uses_fenced_workflow_requests(tmp_path):
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     clock = Clock()
     messages = []
@@ -218,6 +220,7 @@ def test_production_routine_bridge_uses_fenced_workflow_requests(tmp_path):
         sender=Sender(),
         clock_ms=clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     routine = RoutineService(
         pac=PacRoutineDispatch(
@@ -230,6 +233,7 @@ def test_production_routine_bridge_uses_fenced_workflow_requests(tmp_path):
         alarm=Alarm(),
         state_dir=tmp_path,
         clock_ms=clock,
+        load_authored=load_authored_routine,
     )
     try:
         routine.add(yaml_text=definition(), owner=OWNER)
@@ -264,8 +268,8 @@ def test_production_routine_bridge_uses_fenced_workflow_requests(tmp_path):
 
 
 def test_managed_source_replay_uses_uuid_when_idle_description_changes(tmp_path):
-    from mobe.daemon.impl.pac.graphs.reactor import NullSender
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.graphs.reactor import NullSender
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
     from mobe.identity import PacError
 
     workflow = GraphWorkflowService(
@@ -274,6 +278,7 @@ def test_managed_source_replay_uses_uuid_when_idle_description_changes(tmp_path)
         machine="machine",
         sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     bridge = PacRoutineDispatch(
         state_dir=tmp_path,

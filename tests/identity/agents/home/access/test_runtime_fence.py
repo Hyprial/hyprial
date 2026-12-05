@@ -4,8 +4,16 @@ import threading
 
 import pytest
 
-from mobe.identity.impl.agents.registry import AgentEntityConflict
+from mobe.core.domain.cells.kinds.agent.registry import AgentEntityConflict
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
+
+
+def test_managed_home_preparation_refuses_a_superseded_identity(home_owner):
+    registry, _actor, current = home_owner(configured=True)
+    receipt = registry.home_receipt(current.actor)
+    with pytest.raises(AgentEntityConflict):
+        registry.ensure_home(current.actor, expected_entity_token="old-incarnation")
+    assert registry.ensure_home(current.actor, expected_entity_token=current.entity_token) == receipt
 
 
 @pytest.mark.parametrize("configured,harness", [(True, "pi"), (False, "pi"), (True, "jev")])

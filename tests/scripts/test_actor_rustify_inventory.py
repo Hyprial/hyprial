@@ -89,6 +89,10 @@
 #   (orgfs/storage/space_authority.py), the replica authority
 #   (orgfs/storage/replica_authority.py) and the journal mesh ingress actor
 #   (orgfs/mesh.py): actor_spec 60->57, total 79->76. No other kind changes.
+# - Org Cell R5 (2026-12-05) registers the existing undelivered sink added in
+#   311c23045b to org/cell_actor/actor.py. OrgCellActor._settle_undelivered
+#   releases waiters for admitted commands the mailbox could not deliver by
+#   settling them with unavailable: undelivered_sink 11->12, total 76->77.
 """Pins the actor-rustify P1 inventory counts and determinism contract."""
 
 from __future__ import annotations
@@ -122,6 +126,14 @@ EXPECTED_COUNTS = {
     "expected_actor_error": 6,
 }
 EXPECTED_SITE_TOTAL = 76
+
+ADDED_UNDELIVERED_SINK_PATHS = (
+    "src/mobe/core/domain/cells/kinds/org/cell_actor/actor.py",
+)
+ADDED_UNDELIVERED_SINK_COUNT = len(ADDED_UNDELIVERED_SINK_PATHS)
+EXPECTED_COUNTS["undelivered_sink"] += ADDED_UNDELIVERED_SINK_COUNT
+EXPECTED_SITE_TOTAL += ADDED_UNDELIVERED_SINK_COUNT
+
 EFFECT_SITE_KINDS = frozenset(
     {"effect_lane", "effect_lane_generic", "effect_lane_variant"}
 )
@@ -175,16 +187,25 @@ def test_every_site_has_owner_context_and_roles(report: dict[str, object]) -> No
 
 
 def test_undelivered_sink_files_match_p1_scope(report: dict[str, object]) -> None:
-    paths = sorted(
-        {
-            site["path"]
-            for site in report["sites"]
-            if site["kind"] == "undelivered_sink"
-        }
-    )
-    assert len(paths) == 11
-    assert all(path.startswith("src/mobe/daemon/") or
-               path.startswith("src/mobe/identity/") for path in paths)
+    paths = {
+        site["path"]
+        for site in report["sites"]
+        if site["kind"] == "undelivered_sink"
+    }
+    assert paths == {
+        "src/mobe/core/app/processes/process_owner.py",
+        "src/mobe/core/app/state_persistence/authority.py",
+        "src/mobe/core/domain/cells/kinds/agent/actor/_core.py",
+        "src/mobe/core/domain/messaging/inbox/actor/coordinator.py",
+        "src/mobe/core/domain/messaging/user_delivery/actor.py",
+        "src/mobe/core/domain/messaging/user_delivery/ledger_actor.py",
+        "src/mobe/core/domain/pac/graphs/authority/__init__.py",
+        "src/mobe/core/edge/adapters/platform/lark/outbound/gateway.py",
+        "src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py",
+        "src/mobe/core/runtime/harness/actor/actor.py",
+        "src/mobe/core/runtime/harness/session_actor/actor.py",
+        *ADDED_UNDELIVERED_SINK_PATHS,
+    }
 
 
 def test_subscripted_generic_lane_constructions_are_recorded() -> None:
@@ -207,7 +228,7 @@ def test_subscripted_generic_lane_constructions_are_recorded() -> None:
 def test_agent_actor_lanes_come_from_the_injected_host(
     report: dict[str, object],
 ) -> None:
-    path = "src/mobe/identity/impl/agents/actor/_core.py"
+    path = "src/mobe/core/domain/cells/kinds/agent/actor/_core.py"
     assert not [
         site for site in report["sites"]
         if site["path"] == path and site["kind"] == "effect_lane_generic"
@@ -247,7 +268,7 @@ def test_effect_site_extraction_contract(report: dict[str, object]) -> None:
 def test_cross_file_state_effects_is_t2() -> None:
     source = (
         REPO_ROOT
-        / "src/mobe/identity/impl/agents/actor/_generation_ops.py"
+        / "src/mobe/core/domain/cells/kinds/agent/actor/_generation_ops.py"
     ).read_text(encoding="utf-8")
     tree = ast.parse(source)
     aliases: set[str] = set()

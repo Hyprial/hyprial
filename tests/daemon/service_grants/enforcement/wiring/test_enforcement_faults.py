@@ -51,17 +51,17 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.forwarding.controller import _DEFAULT_TIMEOUT as RESPONSE_TIMEOUT
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.service_grants.enforcement import enforcer as enforcer_module
-from mobe.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.core.edge.services.forwarding.controller import _DEFAULT_TIMEOUT as RESPONSE_TIMEOUT
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.service_grants.enforcement import enforcer as enforcer_module
+from mobe.core.domain.cells.service_grants.enforcement.enforcer import (
     DEFAULT_MEMBERSHIP_TIMEOUT as ROSTER_BUDGET,
 )
-from mobe.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.core.domain.cells.service_grants.enforcement.enforcer import (
     DEFAULT_UNEXPOSE_WAIT_SECONDS as UNEXPOSE_WAIT,
 )
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.daemon.impl.orgfs.docs import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,
     BOB_NODE,

@@ -17,15 +17,15 @@ from typing import Any
 import pytest
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.lifecycle_manager import (
     LifecycleKind,
     LifecycleOperation,
     LifecycleResult,
     LifecycleState)
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 OWNER = "alice"
@@ -138,6 +138,9 @@ class _InlineLifecycleManager:
 
     def wait(self, operation_id: str, _timeout: float) -> LifecycleResult:
         return self._results[operation_id]
+
+    def read_runtime_receipts(self):
+        return {}, {}
 
 
 def _application(

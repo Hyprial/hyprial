@@ -1,7 +1,7 @@
 # agent teleport wire 契约（切片 2）
 
 冻结 agent teleport 的 key、帧、chunk 语义与错误码；后续切片只消费，不改这里已冻结的部分。
-实现：`src/mobe/daemon/impl/teleport/`；检查标准见
+实现：`src/mobe/core/engine/teleport/`；检查标准见
 `docs/design/agent-teleport-acceptance.md`「wire 约定」。本契约只描述线上可观察行为。
 
 ## 范围与已知缺口
@@ -167,9 +167,9 @@ X25519 公钥的标准带填充 base64（解码后必须恰为 32 字节且为�
 
 ## 源侧：`teleport.run`（切片 5）
 
-实现：`src/mobe/daemon/impl/teleport/source/`（服务与 `TeleportLink`）、
-`src/mobe/daemon/impl/request_catalog/teleport/`（声明与 handler）、
-`src/mobe/daemon/impl/teleport/wiring/source.py`（接到 daemon 的 registry、lifecycle、routine port）。
+实现：`src/mobe/core/engine/teleport/source/`（服务与 `TeleportLink`）、
+`src/mobe/core/edge/api/request_catalog/teleport/`（声明与 handler）、
+`src/mobe/core/engine/teleport/wiring/source.py`（接到 daemon 的 registry、lifecycle、routine port）。
 
 ### 方法声明
 

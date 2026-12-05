@@ -1,12 +1,13 @@
 # Engine-holding rule (actor-rustify P4, prerequisites 2026-11-01 section 3):
-# - Region: only src/mobe/kernel/impl/actor_runtime/** and the explicit
-#   ENGINE_COMPOSITION_ROOTS may hold the engine.  The allowlist starts empty;
-#   P5 adds each host composition root by path in its own reviewed diff.
+# - Only the actor engine implementation and the explicit composition roots
+#   may hold the engine. #163 relocated the original engine files into
+#   core/engine next to unrelated teleport and transfer packages. The region
+#   follows the original files and subpackages, including the engine port.
 # - Held names are matched by name, not by resolved origin, so a renamed import
 #   path cannot hide a construction: ActorGuardian, GenerationScheduler,
 #   EffectLane (plus every subclass found in the tree and any subscripted form)
 #   and the port objects create_engine, create_actor_host and ActorHost of
-#   mobe.kernel.impl.actor_runtime.port.  P8 removed ActorRuntime, the
+#   mobe.core.engine.port.  P8 removed ActorRuntime, the
 #   compatibility facade, from this list along with the module.  ActorEngine
 #   (a Protocol type) is not held.
 # - Holding means a runtime import of a held name from a mobe module
@@ -59,9 +60,9 @@ PYKKA_MODULE = "pykka"
 # could otherwise point outside the allowlist and dodge the rule.
 ASK_EXEMPTION = frozenset(
     {
-        Path("kernel/impl/actor_runtime/port/cell.py"),
-        Path("kernel/impl/actor_runtime/port/engine.py"),
-        Path("kernel/impl/actor_runtime/backends/abi.py"),
+        Path("core/engine/port/cell.py"),
+        Path("core/engine/port/engine.py"),
+        Path("core/engine/backends/abi.py"),
     }
 )
 
@@ -79,13 +80,13 @@ _RAW_MAILBOX_ATTRIBUTES = frozenset({"actor_inbox", "_actor_inbox"})
 # (PY-BATCH-2026-10-01 foundation: keys follow the five-module layout; the
 # legacy-entry-point semantics per file are unchanged.)
 _LEGACY_DOMAIN_FILES: dict[Path, tuple[str, ...]] = {
-    Path("daemon/impl/adapters/lark/runtime/runtime.py"): ("Supervisor",),
-    Path("identity/impl/agents/registry/_core.py"): ("Registry",),
-    Path("daemon/impl/application/__init__.py"): ("Application",),
-    Path("daemon/impl/runtime/bridge.py"): ("Runtime",),
-    Path("daemon/impl/inbox/service/__init__.py"): ("Service",),
-    Path("biz/impl/routine/execution/service.py"): ("Service",),
-    Path("biz/impl/workflow/service.py"): ("Service",),
+    Path("core/edge/adapters/platform/lark/runtime/runtime.py"): ("Supervisor",),
+    Path("core/domain/cells/kinds/agent/registry/_core.py"): ("Registry",),
+    Path("core/app/application/__init__.py"): ("Application",),
+    Path("core/app/runtime/bridge.py"): ("Runtime",),
+    Path("core/domain/messaging/inbox/service/__init__.py"): ("Service",),
+    Path("core/domain/pac/routine/execution/service.py"): ("Service",),
+    Path("core/domain/pac/workflow/service.py"): ("Service",),
 }
 
 
@@ -461,9 +462,13 @@ def validate_legacy_manifest(src_root: Path, manifest_path: Path) -> list[str]:
 
 
 ENGINE_HOLDING_RULE = "engine-holding"
-ENGINE_REGION = Path("kernel/impl/actor_runtime")
-ENGINE_PACKAGE = "mobe.kernel.impl.actor_runtime"
-ENGINE_PORT_MODULE = "mobe.kernel.impl.actor_runtime.port"
+ENGINE_REGION = Path("core/engine")
+_ENGINE_SUBPACKAGES = frozenset({ENGINE_REGION / "backends", ENGINE_REGION / "port"})
+_ENGINE_FILES = frozenset(ENGINE_REGION / name for name in (
+    "__init__.py", "contracts.py", "effects.py", "guardian.py", "policies.py", "scheduler.py",
+))
+ENGINE_PACKAGE = "mobe.core.engine"
+ENGINE_PORT_MODULE = "mobe.core.engine.port"
 ENGINE_PORT_NAMES = frozenset({"create_engine", "create_actor_host", "ActorHost"})
 ENGINE_HELD_NAMES = (
     frozenset({"ActorGuardian", "GenerationScheduler", "EffectLane"})
@@ -471,8 +476,14 @@ ENGINE_HELD_NAMES = (
 )
 ENGINE_REEXPORT_SURFACES = frozenset({Path("kernel/__init__.py"), Path("kernel/interface.py")})
 ENGINE_COMPOSITION_ROOTS: frozenset[Path] = frozenset(
-    {Path("daemon/impl/composition/actors/__init__.py")}
+    {Path("core/app/composition/actors/__init__.py")}
 )
+
+
+def is_engine_source(relative: Path) -> bool:
+    """Whether a source path belongs to the actor engine implementation."""
+
+    return relative in _ENGINE_FILES or any(relative.is_relative_to(path) for path in _ENGINE_SUBPACKAGES)
 
 
 @dataclass(frozen=True, order=True)
@@ -546,7 +557,12 @@ def _absolute_from(node: ast.ImportFrom, relative: Path) -> str | None:
 
 
 def _in_engine_package(module: str) -> bool:
-    return module == ENGINE_PACKAGE or module.startswith(f"{ENGINE_PACKAGE}.")
+    if module == ENGINE_PACKAGE:
+        return True
+    if not module.startswith(f"{ENGINE_PACKAGE}."):
+        return False
+    path = Path(*module.split(".")[1:])
+    return is_engine_source(path.with_suffix(".py")) or path in _ENGINE_SUBPACKAGES
 
 
 @dataclass(frozen=True)
@@ -556,7 +572,11 @@ class _Source:
     text: str
 
     def mentions(self, names: Iterable[str]) -> bool:
-        return "actor_runtime" in self.text or any(name in self.text for name in names)
+        return (
+            "engine" in self.text
+            or self.relative.is_relative_to(ENGINE_REGION)
+            or any(name in self.text for name in names)
+        )
 
     def tree(self) -> ast.Module:
         return _parse_cached(self.label, self.text)
@@ -604,6 +624,7 @@ def _file_engine_holdings(
     tree: ast.Module,
     names: frozenset[str],
     *,
+    source_modules: set[str],
     reexport_surface: bool,
 ) -> set[EngineHolding]:
     guarded = _type_checking_only(tree)
@@ -639,8 +660,14 @@ def _file_engine_holdings(
                     hold(node, f"{module}.*", "import")
                 elif alias.name in names:
                     hold(node, alias.name, "import")
-                elif not _in_engine_package(module) and _in_engine_package(f"{module}.{alias.name}"):
-                    hold(node, f"{module}.{alias.name}", "import")
+                else:
+                    target = f"{module}.{alias.name}"
+                    if _in_engine_package(target) and (
+                        not _in_engine_package(module)
+                        or module == ENGINE_PACKAGE
+                        or target in source_modules
+                    ):
+                        hold(node, target, "import")
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
@@ -687,9 +714,10 @@ def scan_engine_holdings(
 
     sources = _read_sources(src_root)
     names = engine_held_names(sources)
+    source_modules = {".".join(_module_of(source.relative)) for source in sources if is_engine_source(source.relative)}
     holdings: set[EngineHolding] = set()
     for source in sources:
-        if source.relative.is_relative_to(ENGINE_REGION) or source.relative in composition_roots:
+        if is_engine_source(source.relative) or source.relative in composition_roots:
             continue
         if not source.mentions(names):
             continue
@@ -698,6 +726,7 @@ def scan_engine_holdings(
             source.label,
             source.tree(),
             names,
+            source_modules=source_modules,
             reexport_surface=source.relative in reexport_surfaces,
         )
     return sorted(holdings)
@@ -752,7 +781,7 @@ def validate_engine_allowlists(
     errors = []
     for kind, paths in (("composition root", composition_roots), ("re-export surface", reexport_surfaces)):
         for relative in sorted(paths):
-            if relative.is_relative_to(ENGINE_REGION):
+            if is_engine_source(relative):
                 errors.append(f"engine {kind} {relative} is inside the engine region already")
             elif not (src_root / relative).is_file():
                 errors.append(f"stale engine {kind} allowlist entry: src/mobe/{relative}")

@@ -38,8 +38,8 @@ import json
 import time
 from typing import Any
 
-from mobe.daemon.impl.delivery import WOULD_SUPPRESS_EVENT, ObserveWakeGate
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.delivery import WOULD_SUPPRESS_EVENT, ObserveWakeGate
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 from mobe.kernel import DISPATCH_MESSAGE_PREFIX
 from tests.daemon.acceptance.acceptance_support import capture_logs, send
 from tests.support.golden.app import (

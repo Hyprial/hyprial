@@ -10,7 +10,7 @@ from contextlib import closing
 
 import pytest
 
-from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from tests.daemon.org.network.test_org_lifecycle import (
     BOB, OWNER, _acl_member_users, _member_users, _service, home, runtime,
 )
@@ -87,8 +87,6 @@ def test_selected_device_preserves_durable_group_directory_and_acl(runtime, home
 @pytest.mark.parametrize('devices,selection,code', [
     (('b1', 'b2'), ['absent'], 'DEVICE_NOT_FOUND'),
     (('b1', 'b2'), ['b1', 'absent'], 'DEVICE_NOT_FOUND'),
-    (('b1',), ['b1'], 'LAST_DEVICE_REFUSED'),
-    (('b1', 'b2'), ['b1', 'b2'], 'LAST_DEVICE_REFUSED'),
     (('b1', 'b2'), [], 'INVALID_ARGUMENT'),
     (('b1', 'b2'), 'b1', 'INVALID_ARGUMENT'),
     (('b1', 'b2'), [''], 'INVALID_ARGUMENT'),
@@ -101,8 +99,6 @@ def test_invalid_selection_has_no_membership_or_journal_mutation(runtime, home, 
         service.remove(ORG, USER, device_ids=selection)
     assert refused.value.code == code
     print(json.dumps({'selection': selection, 'code': refused.value.code, 'message': str(refused.value)}))
-    if code == 'LAST_DEVICE_REFUSED':
-        assert 'last active device' in str(refused.value)
     assert json.dumps(table, sort_keys=True) == before
     assert_member(runtime, home)
     assert not list((home / 'tailnet/removals').glob('*.json'))
@@ -118,17 +114,21 @@ def test_selected_device_must_be_active_and_owned_by_user(runtime, home):
     assert_member(runtime, home)
 
 
-def test_last_device_is_rechecked_at_confirmation(runtime, home):
-    service, table, _groups = setup(runtime, home)
-    preview = service.remove(ORG, USER, device_ids=['b1'])
-    table['members']['b2']['state'] = 'tombstone'
-    table['revision'] += 1
-    with pytest.raises(OrgNetworkError) as refused:
-        service.remove(ORG, USER, confirmed=True, **confirmation(preview))
-    assert refused.value.code == 'LAST_DEVICE_REFUSED'
-    assert table['members']['b1']['state'] == 'active'
+@pytest.mark.parametrize('devices', [('b1',), ('b1', 'b2')])
+def test_removing_all_selected_devices_preserves_seat_until_explicit_exit(runtime, home, devices):
+    service, table, _groups = setup(runtime, home, devices)
+    preview = service.remove(ORG, USER, device_ids=list(devices))
+    assert preview['remainingDeviceIds'] == []
+    result = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
+    assert result['phase'] == 'complete'
+    assert result['membershipAction'] == 'preserved'
+    assert all(table['members'][device]['state'] == 'tombstone' for device in devices)
     assert_member(runtime, home)
-    assert not any(op == 'member-revoke' for op, _ in runtime.membership_sidecar.calls)
+    full = service.remove(ORG, USER)
+    assert full['deviceIds'] == []
+    done = service.remove(ORG, USER, confirmed=True, **confirmation(full))
+    assert done['phase'] == 'complete'
+    assert_member(runtime, home, False)
 
 
 def test_selection_change_supersedes_confirmation(runtime, home):
@@ -184,7 +184,7 @@ def test_retry_after_unavailable_revoke_preserves_selection(runtime, home):
 
 
 def test_preview_recovers_a_committed_revoke_whose_reply_was_lost(runtime, home):
-    from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
     service, table, groups = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     original = service._membership_request
@@ -301,7 +301,7 @@ def test_membership_action_trace_positive_and_negative_controls(runtime, home, m
 
 
 def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, home):
-    from mobe.daemon.impl.org.network.ipc import ipc_org_remove
+    from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_remove
     from tests.daemon.org.network.test_org_lifecycle import _IpcApp
     _service0, table, _groups = setup(runtime, home)
     app = _IpcApp(runtime, home, owner=OWNER)
@@ -316,7 +316,7 @@ def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, hom
 
 
 def test_orgfs_and_journal_reopen_preserve_user_memberships(runtime, home):
-    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
     service, _table, _groups = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     done = service.remove(ORG, USER, confirmed=True, **confirmation(preview))

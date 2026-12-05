@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import storage
-from mobe.daemon.impl.provider_keys.storage import receipts
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.storage import receipts
 from mobe.identity import ProviderKeys
 from mobe.kernel.impl.manysys.fs import private_access
 

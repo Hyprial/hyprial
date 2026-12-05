@@ -1,10 +1,8 @@
 """WP8: the shipped skills must teach the send-links surface as implemented.
 
-Two audiences read two files: an operator reads ``mobe-ops`` and a
-dispatcher reads ``mobe-workflow``.  After the hard cut every
-``mobe message send`` needs a ``--summary``, the inbox only shows a summary, and a
-new message is never a reply, so a skill that still teaches the old shape sends
-an agent into a wall.  These tests pin the shape, not the prose.
+The operator reads ``mobe-ops`` and the agent reads ``mobe-agent``. A send
+requires a summary, a batch carries inline or spilled bodies, and settlement
+uses the original message ID. These tests pin the shape and validate CLI flags.
 2026-11-20 (S2b): the packaged squire SKILL template test is gone with the
 template.
 2026-11-21 (T1b): sends no longer pass a link gate, so the skills must not
@@ -22,6 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 OPS = ROOT / "src" / "mobe" / "skills" / "mobe-ops" / "SKILL.md"
 WORKFLOW = ROOT / ".agents" / "skills" / "mobe-workflow" / "SKILL.md"
+MANAGED = OPS.parent.parent / "mobe-agent" / "SKILL.md"
+PAC = MANAGED.parent / "references" / "pac.md"
+SKILLS = (OPS, WORKFLOW, MANAGED, PAC)
 
 RETIRED_GATE_CODES = (
     "LINK_MINTING",
@@ -73,7 +74,7 @@ def _example_arguments(example: str) -> list[list[str]]:
 def _accepted_flags(arguments: list[str]) -> set[str]:
     from typer.testing import CliRunner
 
-    import mobe.shell.impl.cli.runtime.entry as cli
+    import mobe.cli.runtime.entry as cli
 
     result = CliRunner().invoke(cli.app, [*arguments, "--help"])
     assert result.exit_code == 0, (arguments, result.output)
@@ -94,14 +95,14 @@ def test_ops_skill_documents_the_send_links_surface() -> None:
 
 
 def test_skills_no_longer_teach_retired_link_or_thread_cli() -> None:
-    for path in (OPS, WORKFLOW):
+    for path in SKILLS:
         text = path.read_text(encoding="utf-8")
         assert "mobe agent link" not in text, path.name
         assert "mobe message thread" not in text, path.name
 
 
 def test_skills_no_longer_teach_link_gate_holds() -> None:
-    for path in (OPS, WORKFLOW):
+    for path in SKILLS:
         text = path.read_text(encoding="utf-8")
         for code in RETIRED_GATE_CODES:
             assert code not in text, f"{path.name} still teaches the retired gate code {code!r}"
@@ -144,7 +145,22 @@ def test_ops_send_and_reply_examples_carry_a_summary() -> None:
             assert "--summary" in example, f"send/reply example without --summary: {example!r}"
 
 
-def test_workflow_skill_says_pac_notices_carry_a_summary() -> None:
-    text = WORKFLOW.read_text(encoding="utf-8")
+def test_workflow_skill_points_to_managed_batch_and_summary_guidance() -> None:
+    assert MANAGED.relative_to(ROOT).as_posix() in WORKFLOW.read_text(encoding="utf-8")
+    text = MANAGED.read_text(encoding="utf-8")
     assert "summary" in text
     assert "harness_read_body" in text
+    assert "delivery.text" in text
+    assert "delivery.spillPath" in text
+    assert "expected=reply" in text
+    assert "expected=ack" in text
+    assert "harness_reply" in text
+    assert "harness_ack" in text
+    assert "messageId" in text
+
+
+def test_managed_skill_links_to_separate_pac_settlement_guidance() -> None:
+    assert "[PAC](references/pac.md)" in MANAGED.read_text(encoding="utf-8")
+    text = PAC.read_text(encoding="utf-8")
+    for token in ("summary", "workflow_complete", "workflow_fail", "requestId", "reasonRef", "harness_ack"):
+        assert token in text

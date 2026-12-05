@@ -12,13 +12,14 @@ import sys
 from types import SimpleNamespace
 
 import pytest
+from tests.support.pac import load_authored_workflow
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_process_contracts_have_one_kernel_identity():
     from mobe import kernel
-    from mobe.daemon.impl import api
+    from mobe.core.app import api
 
     assert api.ProcessLivenessProbeError is kernel.ProcessLivenessProbeError
     assert api.ManagedHarnessProcess is kernel.ManagedHarnessProcess
@@ -56,7 +57,7 @@ def _generated_module(module_name: str, suffix: str) -> str:
 
 def test_generated_stop_hook_runs_without_cli_or_mcp_imports(tmp_path):
     module = _generated_module(
-        "mobe.shell.impl.cli.commands.agent.runtime.claude", "turn_pulse"
+        "mobe.cli.commands.agent.runtime.claude", "turn_pulse"
     )
     directory = tmp_path / "pulses"
     code = (
@@ -80,7 +81,7 @@ def test_generated_stop_hook_runs_without_cli_or_mcp_imports(tmp_path):
 
 def test_generated_jev_worker_reaches_real_argument_parser():
     module = _generated_module(
-        "mobe.shell.impl.cli.commands.agent.runtime.start", "_python_worker"
+        "mobe.core.app.application.actors.agent_start", "_python_worker"
     )
     completed = subprocess.run(
         [sys.executable, "-m", module], input="", capture_output=True,
@@ -92,9 +93,9 @@ def test_generated_jev_worker_reaches_real_argument_parser():
 
 
 def test_shutdown_closes_native_direct_inbox_engine(tmp_path, monkeypatch):
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-    from mobe.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     app = DaemonApplication(
         state_dir=tmp_path / "state", socket_path=tmp_path / "daemon.sock",
@@ -146,16 +147,16 @@ def test_old_only_desired_state_probe_retains_original_namespace():
 
 
 def test_builtin_usage_skill_resolves_packaged_resource():
-    from mobe.shell.impl.plugins import builtin_skill_dirs
+    from mobe.core.app.plugins import builtin_skill_dirs
 
-    expected = ROOT / "src/mobe/skills/mobe-ops"
-    assert expected in builtin_skill_dirs()
+    expected = ROOT / "src/mobe/skills/mobe-agent"
+    assert builtin_skill_dirs() == (expected,)
     assert all((path / "SKILL.md").is_file() for path in builtin_skill_dirs())
 
 
 def test_native_retry_policy_is_an_empty_immutable_compatibility_token():
     from dataclasses import fields, is_dataclass
-    from mobe.daemon.impl.inbox.service.policy import RetryPolicy
+    from mobe.core.domain.messaging.inbox.service.policy import RetryPolicy
 
     policy = RetryPolicy()
     assert is_dataclass(policy)
@@ -165,14 +166,15 @@ def test_native_retry_policy_is_an_empty_immutable_compatibility_token():
 
 def test_real_routine_adapter_preserves_generation_fenced_timer_admission(tmp_path, monkeypatch):
     from mobe.daemon import RoutineRuntimeDeps
-    from mobe.daemon.impl.application.ports import RoutineServicePort
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.app.application.ports import RoutineServicePort
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
     from mobe.kernel import PortAdmission
-    from mobe.shell.impl.daemon_wiring.routines import routine_runtime_factory
+    from mobe.core.app.daemon_wiring.routines import routine_runtime_factory
 
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="test", machine="node", sender=lambda notice: True,
         admit=lambda **keywords: None, clock_ms=lambda: 500, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     runtime = None
     commands = []
@@ -213,10 +215,10 @@ def test_real_routine_adapter_preserves_generation_fenced_timer_admission(tmp_pa
 def test_upgrade_primer_loads_actual_alert_provider_in_fresh_process():
     code = (
         "import sys\n"
-        "from mobe.shell.impl.cli.commands.socialware.commands import "
+        "from mobe.cli.commands.socialware.commands import "
         "_prime_post_install_restart_imports\n"
         "_prime_post_install_restart_imports()\n"
-        "alert = sys.modules.get('mobe.daemon.impl.autoupdate.alert')\n"
+        "alert = sys.modules.get('mobe.core.app.autoupdate.alert')\n"
         "assert alert is not None, 'alert provider absent before tool replacement'\n"
         "assert callable(alert.write_failure_marker) and callable(alert.run_self_check)\n"
     )

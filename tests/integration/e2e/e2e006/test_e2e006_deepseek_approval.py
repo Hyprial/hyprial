@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib.util
 import inspect
 
-from mobe.daemon.impl.harnesses.codex.app_server import APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT
+from mobe.core.edge.adapters.harness.codex.app_server import APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT
 import sys
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
@@ -41,7 +41,7 @@ def test_pi_skill_uses_a_bounded_approved_project(tmp_path):
     assert case.cwd == project
     assert (project / ".git").is_dir()
     assert (project / ".pi/skills/source-skill/SKILL.md").read_text() == (skill / "SKILL.md").read_text()
-    from mobe.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
+    from mobe.core.edge.adapters.harness.pi.loader import resolve_approved_pi_project
     resolve_approved_pi_project(cwd=str(project), runtime_args=case.args)
 
 

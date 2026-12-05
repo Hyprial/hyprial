@@ -3,7 +3,7 @@
 > **已退役（2026-10-03，Allen 裁决；2026-10-13 命令面更新）：代码已删除，现行占位
 > `mobe socialware install` 返回 `COMING_SOON`；旧一级 `mobe install` 已删除。**
 > 整套应用安装体系（catalog、制品下载、manifest、receipt、legacy git 安装、命令挂载、升级）
-> 已从 `src/mobe/daemon/impl/installers/` 删除；`mobe gui` 改为内建命令，直接使用 wheel
+> 已从 `src/mobe/core/app/installers/` 删除；`mobe gui` 改为内建命令，直接使用 wheel
 > 内的 GUI 捆绑物。本文正文保留为历史记录，不再描述现行行为。
 
 - 日期:2026-09-14(修订 1:同日,应安装器 owner 审读补 1/补 2/定 3 与 kanban 侧四条意见;

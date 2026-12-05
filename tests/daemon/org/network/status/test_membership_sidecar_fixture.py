@@ -4,8 +4,8 @@ from copy import deepcopy
 import pytest
 from tests.support.tailnet_membership import confirmation, confirm_removal
 
-from mobe.daemon.impl.forwarding.membership.removal import RemovalJournal
-from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 from tests.support.tailnet_membership import FakeMembershipSidecar, member
 
 
@@ -188,7 +188,7 @@ def test_non_authority_administrative_removal_stays_pending_without_upper_write(
 
 def test_projection_failure_cannot_fall_back_to_directory(tmp_path, monkeypatch):
     from ..test_org_network_service import FakeFs, _service
-    from mobe.daemon.impl.org.network.service import OrgNetworkError
+    from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
     from mobe.identity import DeviceRecord, write_device_record
 
     sidecar, _ = initialized()

@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.lifecycle.recovery import ServingRecovery
-from mobe.daemon.impl.onboarding.operations.service import OperationService
-from mobe.daemon.impl.user_key.login_key import ensure_login_user_key
+from mobe.core.app.application.onboarding.lifecycle.recovery import ServingRecovery
+from mobe.core.app.onboarding.operations.service import OperationService
+from mobe.core.app.user_key.login_key import ensure_login_user_key
 from mobe.identity import (
     DeviceRecord,
     IdentityTransactionBusy,

@@ -9,11 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.runtime.ports import HarnessRestoreProjection
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.runtime.environment import UNIT_USER_ID
 
 NODE = "ownership-node"

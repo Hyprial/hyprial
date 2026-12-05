@@ -58,6 +58,12 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
     byte for byte, so no record was added, removed or reworded; the digest is re-pinned
     for exactly that renaming. The other two manifests name no product and keep their
     digests: their ``path`` values are normalised out of the digest.
+    The hc terminal backend (#112, S3, 2026-12-03) adds one supervision record,
+    ``PrivateCoreSupervisor.startup_timeout``: a start-timeout site outside actor_runtime
+    for an external pinned executable that the daemon runs but not as an actor. It is a new
+    site, not a reclassification. The count grows by one against a manifest whose policy
+    is shrinking-only, so the entry records why no actor_runtime capability covers it:
+    78 + 1 = 79, digest re-pinned for exactly that added record.
     """
 
     expected = {
@@ -78,7 +84,7 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
         # scrub (allenwoods -> alicesmith); count unchanged at 75.
         # Ten reviewed adapter owner sites were added to the manifest by this
         # CI repair; the count and non-path digest pin their exact metadata.
-        'supervision_exemptions.json': (78, '9b92945c393db2461b7d11396244ac6a5766ea80d7c474ee53babeedddf6e085'),
+        'supervision_exemptions.json': (79, '78971412d7f0f3e5db7b87d71b7f4455e749c910f9b0a0f1424cbd419abdee91'),
         'actor_boundary_exemptions.json': (3, '4c426d223750ef7ee1469e896222d5544a782e98169130c0baa6c85df017ab24'),
         # WP8 (send links): +3 wire-contract evaluator cases WG-032/033/037 that seed an
         # isolated InboxService like WG-001..029; the only growth, flagged in #1457.
@@ -111,17 +117,17 @@ def test_inbox_inverse_targets_only_existing_frozen_records() -> None:
     assert len(set(INBOX_CROSSWALK.values())) == 23
 
 
-QUERY = 'src/mobe/daemon/impl/application/messaging/inbox_surface/queries.py'
-REPLY = 'src/mobe/daemon/impl/application/messaging/inbox_surface/reply/__init__.py'
-HOST = 'src/mobe/daemon/impl/application/__init__.py'
+QUERY = 'src/mobe/core/app/application/messaging/inbox_surface/queries.py'
+REPLY = 'src/mobe/core/app/application/messaging/inbox_surface/reply/__init__.py'
+HOST = 'src/mobe/core/app/application/__init__.py'
 
 
 def legal_fixture(root: Path) -> tuple[Path, Path]:
     write(root, QUERY, 'class _MessageQueriesMixin:\n    def _ipc_message_ack(self):\n        self._inbox.ack()\n')
     write(root, REPLY, 'class _MessageReplyMixin:\n    def _ipc_message_reply(self):\n        self._inbox.ack()\n')
     write(root, HOST,
-        'from mobe.daemon.impl.application.messaging.inbox_surface.queries import _MessageQueriesMixin\n'
-        'from mobe.daemon.impl.application.messaging.inbox_surface.reply import _MessageReplyMixin\n'
+        'from mobe.core.app.application.messaging.inbox_surface.queries import _MessageQueriesMixin\n'
+        'from mobe.core.app.application.messaging.inbox_surface.reply import _MessageReplyMixin\n'
         'class DaemonApplication(_MessageQueriesMixin, _MessageReplyMixin):\n    pass\n')
     return root / 'src/mobe', manifest(root, [{'path': QUERY, 'owner': 'DaemonApplication.handle', 'operation': 'ack'}])
 
@@ -180,10 +186,10 @@ def test_inbox_mapping_rejects_every_nonidentical_actual_definition(tmp_path: Pa
 
 @pytest.mark.parametrize('mutation', ('new_method', 'operation', 'path', 'duplicate'))
 def test_sanctioned_implementation_is_not_a_file_or_package_waiver(tmp_path: Path, mutation: str) -> None:
-    path = 'src/mobe/daemon/impl/inbox/actor/custody/notices.py'
+    path = 'src/mobe/core/domain/messaging/inbox/actor/custody/notices.py'
     klass = 'DeliveryCustodyNoticesMixin'
     source = f'class {klass}:\n    def _stage_expired_sender_notices(self):\n        self._service.receive_system_notice()\n'
-    host = 'src/mobe/daemon/impl/inbox/actor/custody/__init__.py'
+    host = 'src/mobe/core/domain/messaging/inbox/actor/custody/__init__.py'
     write(tmp_path, host, f'from .notices import {klass}\nclass DeliveryCustody({klass}):\n    pass\n')
     write(tmp_path, path, source)
     src, exemptions = tmp_path / 'src/mobe', manifest(tmp_path, [])
@@ -203,8 +209,8 @@ def test_sanctioned_implementation_is_not_a_file_or_package_waiver(tmp_path: Pat
 
 @pytest.mark.parametrize('mutation', ('new_method', 'kind', 'path', 'duplicate'))
 def test_supervision_fanout_is_exact_not_a_symbol_name_allowlist(tmp_path: Path, mutation: str) -> None:
-    primary = 'src/mobe/daemon/impl/adapters/lark/runtime/runtime.py'
-    secondary = 'src/mobe/daemon/impl/adapters/lark/runtime/effects.py'
+    primary = 'src/mobe/core/edge/adapters/platform/lark/runtime/runtime.py'
+    secondary = 'src/mobe/core/edge/adapters/platform/lark/runtime/effects.py'
     source = 'class _ProcessEffects:\n    def __init__(self, start_confirm_timeout):\n        pass\n'
     write(tmp_path, primary, 'class AdapterRuntime:\n    def __init__(self, start_confirm_timeout):\n        pass\n')
     write(tmp_path, secondary, source)
@@ -224,7 +230,7 @@ def test_supervision_fanout_is_exact_not_a_symbol_name_allowlist(tmp_path: Path,
     assert validate_supervision_manifest(src, exemptions), mutation
 
 
-@pytest.mark.parametrize('provider', ('mobe.daemon', 'mobe.daemon.impl.inbox'))
+@pytest.mark.parametrize('provider', ('mobe.daemon', 'mobe.core.domain.messaging.inbox'))
 def test_actual_public_inbox_alias_close_is_detected(tmp_path: Path, provider: str) -> None:
     write(tmp_path, 'src/mobe/consumer.py', f'from {provider} import InboxService as RoutineService\n'
         'def use():\n    service = RoutineService(database)\n    service.close()\n')

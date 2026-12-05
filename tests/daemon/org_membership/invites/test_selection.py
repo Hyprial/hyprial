@@ -15,23 +15,23 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.org.membership.invites import (
+from mobe.core.domain.cells.kinds.org.membership.invites import (
     InviteService,
     account_state,
     snapshot_views,
 )
-from mobe.daemon.impl.org.membership.invites.service import _accepted
-from mobe.daemon.impl.org.network import ipc as org_ipc
-from mobe.daemon.impl.request_catalog import (
+from mobe.core.domain.cells.kinds.org.membership.invites.service import _accepted
+from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
+from mobe.core.edge.api.request_catalog import (
     ORG_INVITES_ACCEPT_SPEC,
     ORG_INVITES_LIST_SPEC,
     METHOD_REGISTRY,
 )
-from mobe.daemon.impl.request_catalog.migration import (
+from mobe.core.edge.api.request_catalog.migration import (
     MIGRATED_FAMILIES,
     MIGRATED_METHODS,
 )
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.identity import (
     InviteError,
     InviteLink,
@@ -465,6 +465,6 @@ def test_the_fixture_examples_still_validate_against_the_declarations() -> None:
         if "partialError" in examples:
             error = examples["partialError"]
             declaration = next(item for item in spec.errors if item.code == error["code"])
-            from mobe.daemon.impl.request_catalog.registry import _plain
+            from mobe.core.edge.api.request_catalog.registry import _plain
             Draft202012Validator(_plain(declaration.data_schema)).validate(error["data"])
     assert fixture["events"]["org.invite.pending"]["never"] == ["payload", "token"]

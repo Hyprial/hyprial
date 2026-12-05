@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import time
 
-from mobe.daemon.impl.orgfs.sync.interface import PeerObservation
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import PeerObservation
 
 from ..convergence.team import TICK_SECONDS, members, settle, synced, team, tick
 from ..support import Peers, eventually

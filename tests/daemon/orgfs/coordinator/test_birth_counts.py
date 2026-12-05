@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from mobe.daemon.impl.orgfs.membership import Accepted
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted
 
 from .support import OWNER, Cluster, Node, clone_node, eventually
 

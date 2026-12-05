@@ -6,23 +6,23 @@ from pathlib import Path
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from mobe.daemon.impl.harnesses.model_provider import ModelProviderError
+from mobe.core.runtime.harness.model_provider import ModelProviderError
 
 from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_start_claude_interactive_consumes_p2_profile_and_setting_slots(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.mcp import channel as mcp_channel
+    from mobe.core.edge.api.mcp import channel as mcp_channel
 
     state_dir = tmp_path / "state"
     profile = {
@@ -180,11 +180,14 @@ def test_workflow_legacy_cli_checks_own_source_before_spawn(monkeypatch, tmp_pat
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
-    monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", lambda **kw: None)
+    from mobe.cli.commands.agent.runtime.interactive import _runtime_context_environment
+
+    monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", _runtime_context_environment)
     monkeypatch.setattr(_cli_get_services(), "_create_agent_for_start", lambda **kw: {
         "agent": {"capabilities": {"creationOrigin": "managed-launch"}}})
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, *a, **kw: (
-        {"home": {"path": str(home)}} if method == "agent.ensure-home"
+        {"projection": {"mode": "legacy", "agentHome": str(home)}}
+        if method == "agent.runtime-launch.acquire"
         else {"daemon": {"nodeId": "node", "owner": "owner"}}))
     spawned = []
     def spawn(*args, **kwargs):

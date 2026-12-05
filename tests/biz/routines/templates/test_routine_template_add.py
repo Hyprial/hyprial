@@ -11,14 +11,15 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from mobe.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
-from mobe.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from mobe.biz.impl.routine.storage.store import RoutineStore
-from mobe.biz.impl.routine.templates import render_template
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.core.domain.pac.routine.storage.store import RoutineStore
+from mobe.core.domain.pac.routine.templates import render_template
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine
 
 OWNER = "agent:test:isolated:coordinator"
 
@@ -26,7 +27,7 @@ OWNER = "agent:test:isolated:coordinator"
 @pytest.fixture
 def registration(monkeypatch, tmp_path):
     # No cadence is submitted. Any accidental PAC/alarm IO fails loudly.
-    service = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path)
+    service = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path, load_authored=load_authored_routine)
     calls = []
 
     def request(method, params, **_kwargs):
@@ -34,9 +35,9 @@ def registration(monkeypatch, tmp_path):
         if method == "routine.plan":
             from types import SimpleNamespace
 
-            from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+            from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
             from mobe.kernel import DaemonRequestError, RequestPortError
-            from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
+            from mobe.core.app.daemon_wiring.routines import routine_text_loader
 
             try:
                 return METHOD_REGISTRY.invoke(
@@ -100,7 +101,7 @@ limits:
 on_task_timeout: {action: escalate, escalate_to: "user:test"}
 produces: agent:test:isolated:coordinator
 '''.replace("SOURCE", source_yaml)
-    assert load_routine_text(text) == load_routine_text(expected)
+    assert load_routine_text(text, tier_launches=TIER_LAUNCHES) == load_routine_text(expected, tier_launches=TIER_LAUNCHES)
     plans = []
     for index, content in enumerate([text, expected]):
         path = tmp_path / f"plan-{index}.yaml"
@@ -115,13 +116,13 @@ def test_template_default_and_taskwarrior_default_filter(registration):
     service, calls = registration
     result = CliRunner().invoke(_cli_root_app, add_args())
     assert result.exit_code == 0, result.output
-    spec = load_routine_text(calls[0][1]["yaml"])
+    spec = load_routine_text(calls[0][1]["yaml"], tier_launches=TIER_LAUNCHES)
     assert (spec.name, spec.source_kind, spec.interval_seconds) == ("selfdrive", "pac-journal", 900)
     assert spec.source_idle_threshold_seconds == 1800
     assert service.list()["routines"][0]["enabled"] is True
     result = CliRunner().invoke(_cli_root_app, add_args("--name", "board", "--source", "taskwarrior"))
     assert result.exit_code == 0, result.output
-    assert load_routine_text(calls[1][1]["yaml"]).source_filter == "+selfdrive -blocked"
+    assert load_routine_text(calls[1][1]["yaml"], tier_launches=TIER_LAUNCHES).source_filter == "+selfdrive -blocked"
 
 
 def test_same_name_refused_without_overwriting_paused_state(registration):
@@ -138,7 +139,7 @@ def test_same_name_refused_without_overwriting_paused_state(registration):
 
 def test_concurrent_same_name_admission_has_one_winner(registration):
     service, _ = registration
-    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test")
+    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test", tier_launches=TIER_LAUNCHES)
 
     def register(_):
         try:
@@ -153,15 +154,15 @@ def test_concurrent_same_name_admission_has_one_winner(registration):
 
 
 def test_same_name_refused_after_registry_restart(tmp_path):
-    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test")
-    first = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path)
+    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test", tier_launches=TIER_LAUNCHES)
+    first = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path, load_authored=load_authored_routine)
     try:
         first.add(yaml_text=text, owner=OWNER)
         first.pause(name="selfdrive")
         before = first.status(name="selfdrive")
     finally:
         first.close()
-    second = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path)
+    second = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path, load_authored=load_authored_routine)
     try:
         with pytest.raises(RoutineServiceError) as raised:
             second.add(yaml_text=text, owner="agent:test:isolated:other")
@@ -194,8 +195,8 @@ def test_invalid_template_options_never_call_daemon(registration, args):
 
 def test_template_declares_and_projects_coordinator_ownership(registration, tmp_path):
     service, _ = registration
-    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test")
-    spec = load_routine_text(text)
+    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test", tier_launches=TIER_LAUNCHES)
+    spec = load_routine_text(text, tier_launches=TIER_LAUNCHES)
     assert spec.produces == OWNER
     service.add(yaml_text=text, owner=OWNER)
     assert service.status(name="selfdrive")["owner"] == OWNER
@@ -209,6 +210,6 @@ def test_template_declares_and_projects_coordinator_ownership(registration, tmp_
 
 @pytest.mark.parametrize("value", ["user:test", "short-name", "null", "[]"])
 def test_produces_requires_actor_uri(value):
-    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test")
+    text = render_template("selfdrive", owner=OWNER, escalate_to="user:test", tier_launches=TIER_LAUNCHES)
     with pytest.raises(RoutineSchemaError, match="produces"):
-        load_routine_text(text + f"produces: {value}\n")
+        load_routine_text(text + f"produces: {value}\n", tier_launches=TIER_LAUNCHES)

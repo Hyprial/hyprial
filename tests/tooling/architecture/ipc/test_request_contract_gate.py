@@ -3,9 +3,8 @@
 Decision (2026-12-03, product rename): the A03 seed is a historical anchor and
 keeps its digests.  The rename rewrote every path and module of the ledger, so
 a head ledger read against the accepted one looked like a different edge set.
-The accepted ledger is passed through the rename's rules, by the ratchet
-gate's own mapping, before the two are compared; the test asserts the mapped
-ledger equals the renamed head ledger edge for edge and count for count.
+The test projects the accepted ledger through the product rename and CLI
+layout migration before checking the head ledger's edge identities and counts.
 """
 
 from __future__ import annotations
@@ -143,11 +142,9 @@ def test_seed_digests_are_immutable_and_head_ledger_is_a_reviewed_decrease() -> 
     head snapshot, so the head is verified against the deterministic exporter
     instead of being forced back to the historical bytes.
 
-    The accepted ledger was written under the previous product name, so it
-    is passed through the rename's rules before the comparison, the same rule
-    table the ratchet gate maps a base ledger with.  Its digest is asserted
-    first, so the mapping runs on a known blob.  The rule itself is unchanged
-    and baseless: the head ledger may only have shrunk from it.
+    The accepted ledger is pinned by digest and projected through the
+    product rename. The renamed ledger is the historical limit on identities
+    and counts, with CLI consumer paths expressed in the head ledger's layout.
     """
 
     seed = json.loads(SEED.read_text(encoding="utf-8"))
@@ -199,10 +196,24 @@ def test_seed_digests_are_immutable_and_head_ledger_is_a_reviewed_decrease() -> 
     accepted_text = _renamed_accepted_ledger(accepted_raw)
     accepted_edges = _edge_counts(accepted_text)
     head_edges = _edge_counts(head_text)
-
-    assert set(head_edges) <= set(accepted_edges)
-    assert all(head_edges[key] <= accepted_edges[key] for key in head_edges)
-    assert head_edges != accepted_edges
+    legacy_cli = "src/mobe/shell/impl/cli/"
+    layout = json.loads((ROOT / "scripts/rename/core_layout.json").read_bytes())
+    current_cli = "src/" + layout["mobe.shell.impl.cli"].replace(".", "/") + "/"
+    head_roots = {
+        prefix for prefix in (legacy_cli, current_cli)
+        if any(path.startswith(prefix) for path, _, _ in head_edges)
+    }
+    assert len(head_roots) == 1, head_roots
+    head_cli = head_roots.pop()
+    assert all(path.startswith(legacy_cli) for path, _, _ in accepted_edges)
+    projected = {
+        (head_cli + path.removeprefix(legacy_cli), module, symbol): count
+        for (path, module, symbol), count in accepted_edges.items()
+    }
+    assert len(projected) == len(accepted_edges)
+    assert set(head_edges) <= set(projected)
+    assert all(head_edges[key] <= projected[key] for key in head_edges)
+    assert head_edges != projected
     previous = "hyp" + "rial"
     assert previous not in accepted_text
     assert previous in accepted_raw.decode("utf-8")
@@ -335,7 +346,7 @@ def test_first_seed_refuses_import_ledger_growth(tmp_path: Path) -> None:
         repo,
         lambda edges: edges.append(
             {
-                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "path": "src/mobe/cli/commands/demo.py",
                 "module": "mobe.daemon",
                 "symbol": "BusinessStore",
                 "count": 1,
@@ -381,7 +392,7 @@ def test_first_seed_does_not_stringify_symbol_none(tmp_path: Path) -> None:
     def add_string_none(edges):
         edges.append(
             {
-                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "path": "src/mobe/cli/commands/demo.py",
                 "module": "mobe.daemon",
                 "symbol": "None",
                 "count": 1,

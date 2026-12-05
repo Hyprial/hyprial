@@ -13,19 +13,21 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.kernel import PortAdmission
-from mobe.biz.impl.routine.execution.coordinator import (
+from mobe.core.domain.pac.routine.execution.coordinator import (
     AgentCreationCompensation, RoutineCoordinator, RoutineCoordinatorError,
     RoutineCoordinatorTimeout, _Generation, add_command, remove_command,
 )
-from mobe.biz.impl.routine.execution.service import RoutineServiceError
-from mobe.biz.impl.routine.execution.service import RoutineService
-from mobe.biz.impl.routine.templates import render_template
-from mobe.biz.impl.routine.contracts.schema import load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.templates import render_template
+from mobe.core.domain.pac.routine.contracts.schema import load_routine_text
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine
 
 
 def _yaml(name: str) -> str:
     return render_template(
-        "selfdrive", owner="agent:test:node:coordinator", escalate_to="user:test"
+        "selfdrive", owner="agent:test:node:coordinator", escalate_to="user:test",
+        tier_launches=TIER_LAUNCHES,
     ).replace("name: selfdrive", f"name: {name}")
 
 
@@ -37,7 +39,7 @@ class Routines:
 
     def add(self, *, yaml_text, owner, enabled, registration_id=None):
         self.add_calls += 1
-        spec = load_routine_text(yaml_text)
+        spec = load_routine_text(yaml_text, tier_launches=TIER_LAUNCHES)
         name = spec.name
         if name in self.rows:
             raise RoutineServiceError("ROUTINE_EXISTS", "already exists")
@@ -108,6 +110,7 @@ def test_add_remove_saga_has_durable_admission_and_off_mailbox_effects(
         ensure_coordinator=ensure,
         retire_coordinator=lambda routine: {"actor": routine["produces"], "retired": True},
         close_graph=lambda graph_id, actor: closed.append((graph_id, actor)),
+        load_authored=load_authored_routine,
     )
     try:
         add = add_command(
@@ -150,6 +153,7 @@ def test_add_replays_same_registration_after_effect_late_close(tmp_path: Path) -
         ensure_coordinator=slow_ensure,
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     add = add_command(
         operation_id="add-replay", name="first", yaml_text=_yaml("first"),
@@ -166,6 +170,7 @@ def test_add_replays_same_registration_after_effect_late_close(tmp_path: Path) -
         ensure_coordinator=lambda routine: {"actor": routine["produces"], "changed": False},
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     try:
         assert second.wait("add-replay", 3.0)["enabled"] is True
@@ -187,16 +192,19 @@ def test_coordinator_uses_real_routine_writer_registration_receipt(
     routines = RoutineService(
         pac=SimpleNamespace(rearm_boundary=lambda **_kwargs: 0), alarm=object(), state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     yaml_text = render_template(
         "selfdrive", owner="agent:test:isolated:coordinator",
         escalate_to="user:test",
+        tier_launches=TIER_LAUNCHES,
     )
     coordinator = RoutineCoordinator(
         state_dir=tmp_path, routines=routines,
         ensure_coordinator=lambda routine: {"actor": routine["produces"]},
         retire_coordinator=lambda routine: {"actor": routine["produces"]},
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     try:
         command = add_command(
@@ -231,6 +239,7 @@ def test_failed_ensure_compensates_using_marker_even_without_ensure_receipt(
         ensure_coordinator=failed_ensure,
         retire_coordinator=lambda routine: retired.append(str(routine["name"])) or None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     try:
         add = add_command(
@@ -255,6 +264,7 @@ def test_projection_returns_deeply_defensive_result(tmp_path: Path) -> None:
         ensure_coordinator=lambda routine: {"actor": routine["produces"]},
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     try:
         command = add_command(
@@ -276,36 +286,38 @@ def test_projection_returns_deeply_defensive_result(tmp_path: Path) -> None:
         assert coordinator.close(3.0)
 
 
-def test_real_coordinator_parallel_last_binding_keeps_survivor_operational(
+def test_parallel_removals_and_retries_retire_each_registration_once(
     tmp_path: Path,
 ) -> None:
-    actor = "agent:test:node:resident"
     routines = RoutineService(
         pac=SimpleNamespace(rearm_boundary=lambda **_kwargs: 0), alarm=object(), state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
-    owned = {"first", "second"}
-    for name in sorted(owned):
+    names = ("first", "second")
+    retired: list[str] = []
+    for name in names:
         routines.add(
             yaml_text=(
                 "version: 2\n"
                 "mode: scheduled\n"
                 f"name: {name}\n"
                 "schedule:\n  interval: 15m\n"
-                f"actor: {actor}\n"
+                "launch: {harness: codex, model: fixture}\n"
                 "role: dispatch\n"
                 "task: work\n"
                 "on_task_timeout:\n"
                 "  action: escalate\n"
                 "  escalate_to: user:test\n"
             ),
+            registration_id=f"registration-{name}",
             owner="user:test",
             enabled=True,
         )
 
     def retire(routine):  # type: ignore[no-untyped-def]
-        owned.discard(str(routine["name"]))
-        return {"actor": routine["actor"], "retired": True}
+        retired.append(str(routine["registrationId"]))
+        return {"retired": True}
 
     coordinator = RoutineCoordinator(
         state_dir=tmp_path,
@@ -313,6 +325,7 @@ def test_real_coordinator_parallel_last_binding_keeps_survivor_operational(
         ensure_coordinator=lambda routine: {"actor": routine["actor"]},
         retire_coordinator=retire,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     outcomes: list[str] = []
 
@@ -329,17 +342,19 @@ def test_real_coordinator_parallel_last_binding_keeps_survivor_operational(
         except RoutineCoordinatorError as error:
             outcomes.append(error.code)
 
-    threads = [threading.Thread(target=remove, args=(name,)) for name in sorted(owned)]
+    threads = [threading.Thread(target=remove, args=(name,)) for name in (*names, *names)]
     try:
         for thread in threads:
             thread.start()
         for thread in threads:
             thread.join(3.0)
             assert not thread.is_alive()
-        assert sorted(outcomes) == ["ROUTINE_LAST_BINDING", "removed"]
-        [survivor] = routines.list()["routines"]
-        assert survivor["enabled"] is True
-        assert survivor["name"] in owned
+        assert outcomes == ["removed"] * 4
+        for name in names:
+            remove(name)
+        assert outcomes == ["removed"] * 6
+        assert sorted(retired) == ["registration-first", "registration-second"]
+        assert routines.list()["routines"] == []
     finally:
         assert coordinator.close(3.0)
         routines.close()
@@ -374,6 +389,7 @@ def test_timed_out_add_late_failure_compensates_only_original_agent(
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
         compensate_agent=destroy_if_current,
+        load_authored=load_authored_routine,
     )
     command = add_command(
         operation_id="agent-add",
@@ -437,6 +453,7 @@ def test_remove_holds_reservation_through_typed_pac_close_fault(
         ),
         retire_coordinator=lambda routine: retired.append(str(routine["name"])),
         close_graph=close_fault,
+        load_authored=load_authored_routine,
     )
     try:
         assert coordinator.begin(
@@ -476,6 +493,7 @@ def test_legacy_remove_journal_is_migrated_and_same_request_replays(
         ensure_coordinator=lambda _routine: None,
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     database = initializer.database
     assert initializer.close(3.0)
@@ -505,6 +523,7 @@ def test_legacy_remove_journal_is_migrated_and_same_request_replays(
         ensure_coordinator=lambda _routine: None,
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     try:
         assert coordinator.begin(
@@ -546,6 +565,7 @@ def test_failed_remove_replays_owner_rejection_data_after_restart(tmp_path: Path
             ensure_coordinator=lambda _routine: None,
             retire_coordinator=lambda _routine: None,
             close_graph=lambda _graph, _actor: None,
+            load_authored=load_authored_routine,
         )
 
     first = coordinator()
@@ -623,6 +643,7 @@ def test_agent_compensation_error_retains_custody_across_restart(
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
         compensate_agent=timed_out_destroy,
+        load_authored=load_authored_routine,
     )
     assert first.begin(command) is PortAdmission.ACCEPTED
     assert first_attempt.wait(2.0)
@@ -647,6 +668,7 @@ def test_agent_compensation_error_retains_custody_across_restart(
         compensate_agent=lambda _settlement, actor, token: (
             destroy_calls.append((actor, token)) or False
         ),
+        load_authored=load_authored_routine,
     )
     try:
         with pytest.raises(RoutineCoordinatorError) as caught:
@@ -667,6 +689,7 @@ def test_legacy_agent_compensation_gains_stable_settlement_id(
         ensure_coordinator=lambda _routine: None,
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     database = initializer.database
     assert initializer.close(3.0)
@@ -727,6 +750,7 @@ def test_legacy_agent_compensation_gains_stable_settlement_id(
         compensate_agent=lambda settlement, actor, token: (
             settlements.append((settlement, actor, token)) or False
         ),
+        load_authored=load_authored_routine,
     )
     try:
         command = add_command(
@@ -756,12 +780,13 @@ def test_legacy_agent_compensation_gains_stable_settlement_id(
         assert coordinator.close(3.0)
 
 
-def test_legacy_post_snapshot_last_binding_refusal_restores_binding(
+def test_legacy_post_snapshot_last_binding_removal_resumes_after_restart(
     tmp_path: Path,
 ) -> None:
     routines = RoutineService(
         pac=SimpleNamespace(rearm_boundary=lambda **_kwargs: 0), alarm=object(), state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     routines.add(yaml_text=_yaml("first"), owner="user:test", enabled=True)
     original = routines.status(name="first")
@@ -772,6 +797,7 @@ def test_legacy_post_snapshot_last_binding_refusal_restores_binding(
         ensure_coordinator=lambda _routine: None,
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     database = initializer.database
     assert initializer.close(3.0)
@@ -800,13 +826,12 @@ def test_legacy_post_snapshot_last_binding_refusal_restores_binding(
         ensure_coordinator=lambda routine: restored.append(str(routine["name"])),
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     try:
-        with pytest.raises(RoutineCoordinatorError) as caught:
-            coordinator.wait("legacy-stranded", 3.0)
-        assert caught.value.code == "ROUTINE_LAST_BINDING"
-        assert routines.status(name="first")["enabled"] is True
-        assert restored == ["first"]
+        assert coordinator.wait("legacy-stranded", 3.0)["removed"] is True
+        assert routines.list()["routines"] == []
+        assert restored == []
     finally:
         assert coordinator.close(3.0)
         routines.close()
@@ -822,6 +847,7 @@ def test_legacy_migration_does_not_publish_before_commit(
         ensure_coordinator=lambda _routine: None,
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     database = initializer.database
     assert initializer.close(3.0)
@@ -889,6 +915,7 @@ def test_add_conflict_compares_produces_through_the_injected_key(
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
         binding_key=_coordinator_key if resolved else None,
+        load_authored=load_authored_routine,
     )
     try:
         add = add_command(
@@ -910,7 +937,7 @@ def test_add_conflict_compares_produces_through_the_injected_key(
 def test_failed_restart_factory_keeps_coordinator_generation_equal_to_engine(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.biz.impl.routine.execution.coordinator import generation as module
+    from mobe.core.domain.pac.routine.execution.coordinator import generation as module
     from mobe.kernel import ActorState, AdmissionResult
 
     coordinator = RoutineCoordinator(
@@ -918,6 +945,7 @@ def test_failed_restart_factory_keeps_coordinator_generation_equal_to_engine(
         ensure_coordinator=lambda routine: {"actor": routine["produces"], "changed": False},
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
+        load_authored=load_authored_routine,
     )
     original_call = module._Generation.__call__
     original_load = module._Generation._load_all

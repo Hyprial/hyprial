@@ -31,9 +31,9 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.shared.memory import create_client_server_memory_streams
 
-from mobe.daemon.impl import DesiredState, InteractiveSession
-from mobe.daemon.impl.inbox_watch import Heartbeat, InboxWatch, Ok, Rejected, Unreachable
-from mobe.daemon.impl.mcp import (
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.core.app.inbox_watch import Heartbeat, InboxWatch, Ok, Rejected, Unreachable
+from mobe.core.edge.api.mcp import (
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
     DaemonDisconnected,
@@ -43,11 +43,11 @@ from mobe.daemon.impl.mcp import (
     WakeCoordinator,
     run_channel_session,
 )
-from mobe.daemon.impl.mcp.channel.loops import (
+from mobe.core.edge.api.mcp.channel.loops import (
     _run_channel_daemon_loops,
     _run_channel_poll_loop,
 )
-from mobe.daemon.impl.mcp.channel import session as channel_session
+from mobe.core.edge.api.mcp.channel import session as channel_session
 
 
 class FakeDaemon:
@@ -692,7 +692,7 @@ async def test_lifecycle_recovery_pulse_forces_poll_without_new_delivery(
         )
         await _until(lambda: adapter.polls >= 1)
 
-        from mobe.daemon.impl.mcp.channel.loops import signal_channel_recovery
+        from mobe.core.edge.api.mcp.channel.loops import signal_channel_recovery
 
         signal_channel_recovery(recovery_signal)
         await _until(lambda: adapter.forced_polls == 1)
@@ -714,7 +714,7 @@ async def test_turn_pulses_are_forwarded_then_removed(tmp_path: Path) -> None:
 
     adapter = TurnAdapter()
     turn_signal_dir = tmp_path / "session.turns"
-    from mobe.biz.impl.turn_pulse import signal_turn_ended
+    from mobe.core.app.turn_pulse import signal_turn_ended
 
     signal_turn_ended(turn_signal_dir)
     signal_turn_ended(turn_signal_dir)
@@ -741,7 +741,7 @@ async def test_rejected_turn_report_keeps_pulses_and_never_degrades_delivery(
     mismatch) must not flip the poll loop into its failure/refresh path:
     delivery polling continues unforced, and the pulses wait on disk."""
 
-    from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+    from mobe.core.edge.api.mcp.api import DaemonRequestRejected
 
     class RejectingTurnAdapter(_ScriptedAdapter):
         actor = "coordinator"
@@ -759,7 +759,7 @@ async def test_rejected_turn_report_keeps_pulses_and_never_degrades_delivery(
 
     adapter = RejectingTurnAdapter()
     turn_signal_dir = tmp_path / "session.turns"
-    from mobe.biz.impl.turn_pulse import signal_turn_ended
+    from mobe.core.app.turn_pulse import signal_turn_ended
 
     signal_turn_ended(turn_signal_dir)
     async with anyio.create_task_group() as tasks:
@@ -784,7 +784,7 @@ async def test_rejected_turn_report_keeps_pulses_and_never_degrades_delivery(
 
 @pytest.mark.anyio
 async def test_superseded_turn_report_still_ends_the_channel(tmp_path: Path) -> None:
-    from mobe.daemon.impl.mcp.api import SESSION_SUPERSEDED_CODE, DaemonRequestRejected
+    from mobe.core.edge.api.mcp.api import SESSION_SUPERSEDED_CODE, DaemonRequestRejected
 
     class SupersededTurnAdapter(_ScriptedAdapter):
         actor = "coordinator"
@@ -794,7 +794,7 @@ async def test_superseded_turn_report_still_ends_the_channel(tmp_path: Path) -> 
 
     adapter = SupersededTurnAdapter([])
     turn_signal_dir = tmp_path / "session.turns"
-    from mobe.biz.impl.turn_pulse import signal_turn_ended
+    from mobe.core.app.turn_pulse import signal_turn_ended
 
     signal_turn_ended(turn_signal_dir)
     with anyio.fail_after(5):

@@ -22,8 +22,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.conversations import conversation_cell_id
-from mobe.daemon.impl.conversations.keys import (
+from mobe.core.domain.messaging.conversations import conversation_cell_id
+from mobe.core.domain.messaging.conversations.keys import (
     DIRECT_KINDS,
     DIRECT_SEED_TAG,
     DirectEndpoint,
@@ -49,7 +49,10 @@ from tests.daemon.conversations.keys.test_frozen_keys import (
     USER_OP,
 )
 
-IMPL = Path(__file__).resolve().parents[4] / "src/mobe/daemon/impl"
+KEYS = (
+    Path(__file__).resolve().parents[4]
+    / "src/mobe/core/domain/messaging/conversations/keys.py"
+)
 
 
 def test_kinds_are_the_three_phase_a_kinds() -> None:
@@ -112,14 +115,17 @@ def test_the_seed_and_tag_are_the_frozen_bytes() -> None:
 
 
 def test_keys_module_is_pure() -> None:
-    source = (IMPL / "conversations/keys.py").read_text()
+    source = KEYS.read_text(encoding="utf-8")
     names: set[str] = set()
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-            names.add(node.module)
-    assert {name for name in names if name.startswith("mobe.")} <= {
+        elif isinstance(node, ast.ImportFrom):
+            assert node.level == 0
+            if node.module:
+                names.add(node.module)
+    assert "mobe.kernel" in names
+    assert {name for name in names if name == "mobe" or name.startswith("mobe.")} <= {
         "mobe.kernel",
         *{f"mobe.kernel.{name.split('.')[-1]}" for name in names},
     }

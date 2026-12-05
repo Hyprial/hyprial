@@ -36,7 +36,7 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     ActorEvent,
     ActorHandle,
     ActorSpec,
@@ -45,7 +45,7 @@ from mobe.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from mobe.kernel.impl.actor_runtime.port import ActorEngineConfig, ActorHost, ActorSpawnRefused, create_actor_host
+from mobe.core.engine.port import ActorEngineConfig, ActorHost, ActorSpawnRefused, create_actor_host
 
 
 def _wait_until(predicate: Callable[[], bool], timeout: float = 3.0) -> None:

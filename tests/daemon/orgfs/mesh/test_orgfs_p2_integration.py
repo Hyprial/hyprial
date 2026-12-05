@@ -27,9 +27,11 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.transport import KeySpace, TransportSample, ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, AdmissionResult
+from mobe.core.edge.adapters.storage.replicated_spaces.state import Batch
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample, ZenohConfig, ZenohTransport
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StatePeers,
     open_state_peers,
@@ -129,52 +131,81 @@ def test_text_writes_replicate_with_attribution_over_zenoh(tmp_path) -> None:
         owner_transport.close()
 
 
-def test_reader_never_observes_partial_apply(state_peers: StatePeers) -> None:
+def test_reader_never_observes_partial_apply(
+    state_peers: StatePeers, monkeypatch: pytest.MonkeyPatch
+) -> None:
     state_peers.network.drop_updates = True
     owner = state_peers.add("node-owner", "user:owner")
     peer = state_peers.add("node-peer", "user:peer")
     space_id = shared_space(state_peers, owner, peer)
     node = owner.fs.write_text(space_id, "doc.md", "old")
+    ref = f"id:{node.node_id}"
     state_peers.pull_all(space_id)
     state_peers.pull_all(space_id)
-    assert text(peer.fs, space_id, f"id:{node.node_id}") == "old"
-    owner.fs.write_text(space_id, f"id:{node.node_id}", "complete")
+    assert text(peer.fs, space_id, ref) == "old"
+    state_peers.disconnect(peer)
+    owner.fs.write_text(space_id, ref, "complete")
     peer_host = peer.fs.sync_host(space_id)
     found = owner.fs.sync_host(space_id).read_update(
         node.doc_id, peer_host.read_vectors((node.doc_id,))[node.doc_id]
     )
     assert found is not None
+    update, expected_vector = found
     assert peer.runtime is not None
     store = peer.runtime.stores.get(space_id)
     assert store is not None
     original_commit = store.commit
-    halfway, release, read_done = threading.Event(), threading.Event(), threading.Event()
+    halfway, release = threading.Event(), threading.Event()
+    read_started, read_done = threading.Event(), threading.Event()
+    applied: list[AdmissionResult] = []
     seen: list[str] = []
+    errors: list[BaseException] = []
 
-    def gated_commit(*args, **kwargs):
-        halfway.set()
-        assert release.wait(3)
-        return original_commit(*args, **kwargs)
+    def gated_commit(batch: Batch) -> None:
+        if any(doc_id == node.doc_id for doc_id, _ in batch.appends):
+            halfway.set()
+            assert release.wait(3)
+        original_commit(batch)
 
-    store.commit = gated_commit
-    apply_thread = threading.Thread(
-        target=peer_host.apply_remote, args=(node.doc_id, found[0], found[1], "node-owner")
-    )
-    apply_thread.start()
-    try:
-        assert halfway.wait(3)
+    def apply() -> None:
+        try:
+            applied.append(peer_host.apply_remote(node.doc_id, update, expected_vector, "node-owner"))
+        except BaseException as error:
+            errors.append(error)
 
-        def read() -> None:
-            seen.append(peer.fs.read_text(space_id, f"id:{node.node_id}")[0])
+    def read() -> None:
+        read_started.set()
+        try:
+            seen.append(peer.fs.read_text(space_id, ref)[0])
+        except BaseException as error:
+            errors.append(error)
+        finally:
             read_done.set()
 
-        read_thread = threading.Thread(target=read)
-        read_thread.start()
-        assert not read_done.wait(0.1)
-    finally:
-        release.set()
-    apply_thread.join(3)
-    read_thread.join(3)
+    apply_thread = threading.Thread(target=apply, daemon=True)
+    read_thread = threading.Thread(target=read, daemon=True)
+    reader_finished_while_paused = False
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "commit", gated_commit)
+        try:
+            apply_thread.start()
+            reached_commit = halfway.wait(3)
+            if reached_commit:
+                read_thread.start()
+                assert read_started.wait(1)
+                reader_finished_while_paused = read_done.wait(0.1)
+        finally:
+            release.set()
+            for thread in (apply_thread, read_thread):
+                if thread.ident is not None:
+                    thread.join(3)
+    assert not apply_thread.is_alive()
+    assert not read_thread.is_alive()
+    if errors:
+        raise errors[0]
+    assert applied == [Accepted()]
+    assert reached_commit
+    assert not reader_finished_while_paused
     assert read_done.is_set()
     assert seen == ["complete"]
 

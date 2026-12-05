@@ -14,17 +14,17 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.operations.top import read_worker_turn_stats
-from mobe.daemon.impl.harnesses.python_worker import PythonHarnessProcess
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.app.operations.top import read_worker_turn_stats
+from mobe.core.edge.adapters.harness.python_worker import PythonHarnessProcess
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 
 def _environment(state_dir: Path | None = None) -> dict[str, str]:
@@ -53,7 +53,7 @@ def _process(tmp_path: Path, *, on_turn_completed=None) -> PythonHarnessProcess:
         command=(
             sys.executable,
             "-m",
-            "mobe.daemon.impl.harnesses.python_worker._python_worker",
+            "mobe.core.edge.adapters.harness.python_worker._python_worker",
             "--kind",
             "jev",
         ),
@@ -106,7 +106,7 @@ def test_python_worker_skips_a_consumed_delivery_before_writing_the_call(
         command=(
             sys.executable,
             "-m",
-            "mobe.daemon.impl.harnesses.python_worker._python_worker",
+            "mobe.core.edge.adapters.harness.python_worker._python_worker",
             "--kind",
             "jev",
         ),
@@ -153,7 +153,7 @@ def test_python_worker_prompts_a_system_notice_without_an_inbox_row(
         state_dir=state_dir,
     )
     monkeypatch.setattr(
-        "mobe.daemon.impl.inbox.authority.read.delivery_pending",
+        "mobe.core.domain.messaging.inbox.authority.read.delivery_pending",
         lambda *_args, **_kwargs: pytest.fail("notice consulted inbox projection"),
     )
     writer = process._write_frame  # noqa: SLF001 - pre-write admission probe
@@ -457,7 +457,7 @@ def test_the_jev_ready_frame_keeps_exactly_its_published_keys(tmp_path: Path) ->
 
 
 def _fake_jev_ready_error(tmp_path: Path, body: str):
-    from mobe.daemon.impl.harnesses.protocol.common import HarnessStartError
+    from mobe.core.runtime.harness.protocol.common import HarnessStartError
 
     fake = tmp_path / "fake_jev.py"
     fake.write_text(body, encoding="utf-8")

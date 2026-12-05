@@ -7,16 +7,17 @@ import yaml
 
 from mobe.identity import PacError
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.dispatch.admission import dispatch_gate
-from mobe.daemon.impl.dispatch.remote import RemoteWorkflow
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
-from mobe.biz.impl.routine.contracts.schema import load_routine_text
-from mobe.biz.impl.routine.templates import render_template
+from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
+from mobe.core.domain.messaging.dispatch.remote import RemoteWorkflow
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
+from mobe.core.domain.pac.routine.contracts.schema import load_routine_text
+from mobe.core.domain.pac.routine.templates import render_template
 from tests.daemon.dispatch.without.test_dispatch_without_pac import DRIVER_URI, PI_URI, _register_driver, _send
 from tests.daemon.dispatch.without.test_dispatch_without_pac import harness as harness
+from tests.support.pac import TIER_LAUNCHES, load_authored_workflow
 
 
 def interactive_entity(app):
@@ -72,6 +73,7 @@ def test_graph_admission_cannot_bypass_interactive_gate(harness, tmp_path):
         sender=NullSender(),
         admit=app._workflow_admit,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         raw = yaml.safe_dump(
@@ -123,7 +125,7 @@ def test_routine_add_rejects_execute_targeting_known_interactive(
         )
     else:
         document = yaml.safe_load(
-            render_template("selfdrive", owner=address, escalate_to="user:allen")
+            render_template("selfdrive", owner=address, escalate_to="user:allen", tier_launches=TIER_LAUNCHES)
         )
         document["role"] = "execute"
         raw = yaml.safe_dump(document)
@@ -140,11 +142,11 @@ def test_routine_admission_warns_but_allows_unknown_capabilities(harness):
     app, events, *_ = harness
     unknown = "agent:allen:gate-node:not-created-yet"
     document = yaml.safe_load(
-        render_template("selfdrive", owner=unknown, escalate_to="user:allen")
+        render_template("selfdrive", owner=unknown, escalate_to="user:allen", tier_launches=TIER_LAUNCHES)
     )
     document["role"] = "execute"
 
-    app._routine_admit(load_routine_text(yaml.safe_dump(document)))
+    app._routine_admit(load_routine_text(yaml.safe_dump(document), tier_launches=TIER_LAUNCHES))
 
     assert any(
         item.get("event") == "dispatch.capabilities_unknown"
@@ -173,7 +175,8 @@ def test_workflow_rejects_invalid_dispatch_declarations(fields):
                     "name": "test",
                     "nodes": [{"id": "work", "task": "do work", **fields}],
                 }
-            )
+            ),
+            tier_launches=TIER_LAUNCHES,
         )
 
 
@@ -206,7 +209,8 @@ def test_remote_owner_requires_available_home_daemon(harness, remote_user):
                 "name": "remote",
                 "nodes": [{"id": "work", "owner": owner, "task": "work"}],
             }
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     with pytest.raises(ipc_errors.DaemonRequestError) as error:
         app._workflow_admit(spec, f"user:{app.owner}")
@@ -238,7 +242,7 @@ def test_borrowed_remote_routine_uses_complete_admission_shape(harness, monkeypa
         "schedule": {"interval": "15m"}, "task": "work",
         "actor": target, "role": "execute",
         "on_task_timeout": {"action": "escalate", "escalate_to": "user:allen"},
-    }))
+    }), tier_launches=TIER_LAUNCHES)
     with monkeypatch.context() as patched:
         patched.setattr(app, "_remote_workflow", remote)
         if peer in ("missing", "interactive"):

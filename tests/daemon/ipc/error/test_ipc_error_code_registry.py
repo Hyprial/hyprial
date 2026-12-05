@@ -24,6 +24,9 @@ consumer branches on them, with no compatibility reading for old peers.
 Decision (2026-12-03 A8, owner approved): CODEX_CREDENTIAL_MISSING retired;
 HARNESS_CREDENTIAL_MISSING and HARNESS_LAUNCH_UNTRUSTED added.
 CLAUDE_CREDENTIAL_MISSING and PI_P2_LAUNCH_UNTRUSTED were never in this registry.
+
+负责人 2026-12-05 批准：ORG_ACTOR_TIMEOUT joins the frozen set because the
+caller can receive it after the organization actor admits a command.
 """
 
 from __future__ import annotations
@@ -49,6 +52,10 @@ FROZEN_CODES = frozenset(
         "MODEL_COMBINATION_UNSUPPORTED",
         "MODEL_AUTH_UNAVAILABLE",
         "MODEL_RESUME_MISMATCH",
+        "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED",
+        "TERMINAL_STILL_FINISHING",
+        "TERMINAL_HOST_UNAVAILABLE",
+        "TERMINAL_SOCKET_PATH_TOO_LONG",
         "MODEL_UPSTREAM_ERROR",
         "USER_KEY_ABSENT",
         "USER_KEY_UNBOUND",
@@ -278,6 +285,7 @@ FROZEN_CODES = frozenset(
         "content-pending",
         "cross-space-uri",
         "invalid-uri",
+        "ORG_ACTOR_TIMEOUT",
     }
 )
 
@@ -383,7 +391,7 @@ def test_codes_from_old_peers_are_recognised() -> None:
     # payload against the imported constant and must match byte-for-byte.
     old_payload = {"code": "SESSION_SUPERSEDED", "message": "superseded"}
     assert old_payload["code"] == ipc_errors.SESSION_SUPERSEDED
-    from mobe.daemon.impl.mcp.api import SESSION_SUPERSEDED_CODE
+    from mobe.core.edge.api.mcp.api import SESSION_SUPERSEDED_CODE
 
     assert old_payload["code"] == SESSION_SUPERSEDED_CODE
     for code in FROZEN_CODES:

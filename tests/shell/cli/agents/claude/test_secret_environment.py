@@ -13,22 +13,22 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.model_provider import (
     AgentProviderCredentialMissing,
 )
 from mobe.identity import AgentSecretStore
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 CANARY = "MOBE-CANARY-c81e32a1-430a-42d4-a097-41b1c4d1a6be"
@@ -72,7 +72,7 @@ def _prepare(
     monkeypatch.setattr(_cli_get_services(), "uuid4", lambda: uuid.UUID(SESSION))
     monkeypatch.setattr(_cli_get_services(), "_create_agent_for_start", lambda **_kwargs: {})
     monkeypatch.setattr(
-        "mobe.daemon.impl.mcp.channel.ownership._read_process_identity",
+        "mobe.core.edge.api.mcp.channel.ownership._read_process_identity",
         lambda _pid: None,
     )
     app = DaemonApplication(
@@ -90,6 +90,7 @@ def _prepare(
     (personality / "native" / "claude").mkdir(parents=True)
     for actor_name in ("worker", "empty"):
         actor_cwd = tmp_path / "workspaces" / actor_name
+        actor_cwd.mkdir(parents=True, exist_ok=True)
         app.handle(
             "agent.create",
             {
@@ -125,17 +126,8 @@ def _prepare(
         via="cli",
         at_ms=1,
     )
-    runtime_context = app.handle(
-        "agent.runtime-context",
-        {
-            "name": launch_name,
-            "harness": "claude",
-            "cwd": str(tmp_path / "workspaces" / launch_name),
-        },
-    )
-    monkeypatch.setattr(
-        _cli_get_services(), "_runtime_context_environment", lambda **_kwargs: runtime_context
-    )
+    from mobe.cli.commands.agent.runtime.interactive import _runtime_context_environment
+    monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", _runtime_context_environment)
 
     def request(
         method: str, params: dict[str, Any] | None = None, **_kwargs: Any
@@ -143,6 +135,11 @@ def _prepare(
         calls.append(method)
         if method in {"agent.runtime-launch.acquire", "agent.runtime-launch.release"}:
             result = app.handle(method, params or {})
+            if "launch" in (params or {}):
+                assert CANARY not in repr(result)
+                assert "secretEnvironment" not in result
+                assert "leaseToken" not in result
+                assert app.handle("agent.runtime-launch.custody", {})["custody"] == []
             if method == "agent.runtime-launch.acquire" and old_daemon:
                 result.pop("secretEnvironment", None)
                 result.pop("secretGrants", None)
@@ -162,6 +159,25 @@ def _prepare(
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     return app
+
+
+def test_lost_preparation_reply_does_not_leave_a_spawn_lease(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from mobe.cli.commands.agent.runtime.interactive import _runtime_context_projection
+
+    app = _prepare(monkeypatch, tmp_path, calls=[])
+    cwd = tmp_path / "workspaces" / "worker"
+
+    def request(method: str, params: dict[str, Any]) -> dict[str, Any]:
+        response = app.handle(method, params)
+        assert response["projection"]["authorityPrepared"]
+        raise ConnectionError("preparation reply interrupted")
+
+    monkeypatch.setattr(_cli_support, "_daemon_request", request)
+    with pytest.raises(ConnectionError, match="preparation reply interrupted"):
+        _runtime_context_projection(name="worker", harness="claude", cwd=cwd, json_output=True)
+    assert app.handle("agent.runtime-launch.custody", {})["custody"] == []
 
 
 @pytest.mark.parametrize(
@@ -191,7 +207,7 @@ def test_r2_no_grant_refuses_interactive_claude_with_named_error(
         _cli_get_services()._start_interactive_claude(
             name="empty",
             nickname=None,
-            cwd=tmp_path,
+            cwd=tmp_path / "workspaces" / "empty",
             resume=None,
             runtime_args=(),
             model_provider="deepseek",
@@ -199,7 +215,7 @@ def test_r2_no_grant_refuses_interactive_claude_with_named_error(
             json_output=True,
         )
 
-    assert calls.count("agent.runtime-launch.acquire") == 1
+    assert calls.count("agent.runtime-launch.acquire") == 2
     assert calls.count("agent.runtime-launch.release") == 1
     assert CANARY not in os.environ.values()
     source = tmp_path / "home" / "secrets" / "providers" / "deepseek.json"
@@ -245,7 +261,7 @@ def test_t5_secret_exists_only_in_spawn_environment(
     result = _cli_get_services()._start_interactive_claude(
         name="worker",
         nickname=None,
-        cwd=tmp_path,
+        cwd=tmp_path / "workspaces" / "worker",
         resume=None,
         runtime_args=(),
         model_provider="deepseek",
@@ -260,7 +276,7 @@ def test_t5_secret_exists_only_in_spawn_environment(
     assert all(CANARY not in item for item in observed["argv"])  # type: ignore[union-attr]
     assert dict(os.environ) == ambient
     assert result["ok"] is True
-    assert calls.count("agent.runtime-launch.acquire") == 1
+    assert calls.count("agent.runtime-launch.acquire") == 2
     assert calls.count("agent.runtime-launch.release") == 1
 
 
@@ -281,7 +297,7 @@ def test_t6_real_child_receives_grant_and_provider_environment(
     _cli_get_services()._start_interactive_claude(
         name="worker",
         nickname=None,
-        cwd=tmp_path,
+        cwd=tmp_path / "workspaces" / "worker",
         resume=None,
         runtime_args=(),
         model_provider="deepseek",
@@ -324,7 +340,7 @@ def test_t7_spawn_failure_text_json_and_state_do_not_contain_secret(
             "--name",
             "worker",
             "--cwd",
-            str(tmp_path),
+            str(tmp_path / "workspaces" / "worker"),
             "--provider",
             "deepseek",
             "--model",

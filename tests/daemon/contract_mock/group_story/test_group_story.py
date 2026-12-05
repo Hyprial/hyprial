@@ -30,9 +30,9 @@ from uuid import NAMESPACE_URL, uuid5
 from contract_mock import load_contract
 import pytest
 
-from mobe.daemon.impl.application.messaging.inbox_surface.groups.delivery import group_row_id
-from mobe.daemon.impl.application.messaging.inbox_surface.groups.messages import EXCERPT_CHARS
-from mobe.daemon.impl.application.messaging.inbox_surface.groups.requests import _entry_id
+from mobe.core.app.application.messaging.inbox_surface.groups.delivery import group_row_id
+from mobe.core.app.application.messaging.inbox_surface.groups.messages import EXCERPT_CHARS
+from mobe.core.app.application.messaging.inbox_surface.groups.requests import _entry_id
 from mobe.kernel import mint_group_id, parse_agent_uri, reply_message_id
 
 CONTRACT = load_contract()

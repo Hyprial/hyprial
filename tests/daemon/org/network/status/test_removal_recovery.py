@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.org.network.service import OrgNetworkError
-from mobe.shell.impl.cli.commands.org import removal as cli
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.cli.commands.org import removal as cli
 from tests.daemon.org.network.test_org_lifecycle import (
     BOB, _acl_member_users, _member_users, _service, home, runtime,
 )
@@ -116,7 +116,7 @@ def test_confirmation_cannot_remove_reenrolled_device(runtime, home, monkeypatch
     {'operationId': 'preview', 'deviceIds': 'b1'},
 ])
 def test_ipc_refuses_unbound_confirmation_without_mutation(runtime, home, binding):
-    from mobe.daemon.impl.org.network.ipc import ipc_org_remove
+    from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_remove
     from mobe.kernel import DaemonRequestError
     from tests.daemon.org.network.test_org_lifecycle import _IpcApp, OWNER
     _service0, table = setup_member(runtime, home)
@@ -179,7 +179,7 @@ def test_confirmation_without_preview_cannot_create_operation(runtime, home):
 
 
 def test_completed_leave_confirmation_cannot_hide_rejoined_org(runtime, home):
-    from mobe.daemon.impl.org.network.state import clear_left_org, read_left_orgs
+    from mobe.core.domain.cells.kinds.org.network.state import clear_left_org, read_left_orgs
     from tests.daemon.org.network.test_org_lifecycle import _as_bob
     from tests.support.tailnet_membership import confirmation
     _owner, table = setup_member(runtime, home)

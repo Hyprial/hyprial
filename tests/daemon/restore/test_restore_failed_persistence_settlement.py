@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
+from mobe.core.engine import ActorState, AdmissionResult
 from mobe.kernel.impl.contracts.ports import PortCommandRejected
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.desired_state_io import DesiredStateIoPort, DesiredStateOperation
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessRestoreCompleted
+from mobe.core.app.state_persistence.impl.desired_state_io import DesiredStateIoPort, DesiredStateOperation
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+from mobe.core.runtime.harness.runtime.ports import HarnessRestoreCompleted
 
 from tests.daemon.lifecycle.lifecycle.ports.support import _Events, _Launcher
 

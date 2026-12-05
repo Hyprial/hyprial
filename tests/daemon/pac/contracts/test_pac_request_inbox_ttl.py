@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import yaml
 
-from mobe.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.dispatch.identity import dispatch_message_id
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.dispatch.identity import dispatch_message_id
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     InboxMessage,
@@ -19,9 +19,10 @@ from mobe.daemon.impl.inbox import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from mobe.daemon.impl.inbox.contracts.api import InboxPruneItem
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.messaging.inbox.contracts.api import InboxPruneItem
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 AGENT = "agent:test:machine:worker"
@@ -104,6 +105,7 @@ def test_pac_request_queued_behind_long_turn_outlives_generic_inbox_ttl(
         sender=DaemonPacNotificationSender(application),
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = workflow.start(
@@ -154,6 +156,7 @@ def _workflow(tmp_path, sender: RecordingSender):
         sender=sender,
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     graph_id = service.start(
         yaml_text=yaml.safe_dump(

@@ -32,9 +32,9 @@ from typing import Any
 import pytest
 
 import mobe.kernel.impl.primitives.node_identity as node_identity_module
-from mobe.daemon.impl.application.netendpoints.endpoints import ISOLATED_DEFAULT_LISTEN,NETWORK_ISOLATED_ENV,_isolated_endpoints,network_isolated_from_environment
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.daemon_wiring import daemon_dependencies, usage_factory
+from mobe.core.app.application.netendpoints.endpoints import ISOLATED_DEFAULT_LISTEN,NETWORK_ISOLATED_ENV,_isolated_endpoints,network_isolated_from_environment
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies, usage_factory
 
 
 def _ipc_ps(state: Path) -> dict[str, Any]:

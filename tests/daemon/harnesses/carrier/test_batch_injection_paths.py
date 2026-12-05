@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl import DesiredState, InteractiveSession
-from mobe.daemon.impl.mcp import (
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.core.edge.api.mcp import (
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
     StatelessDaemonProxy,
@@ -204,17 +204,17 @@ def test_worker_channel_forwards_successor_cursor_without_item_exclusions() -> N
 
 
 def test_shared_renderer_belongs_to_inbox_batch_module() -> None:
-    renderer = _source("src/mobe/daemon/impl/inbox/batch/render.py")
+    renderer = _source("src/mobe/core/domain/messaging/inbox/batch/render.py")
     assert "inbox-batch-v1" in renderer
     assert "BEGIN UNTRUSTED MESSAGE DATA" in renderer
 
     old_carrier = _source(
-        "src/mobe/daemon/impl/harnesses/carrier/contract.py"
+        "src/mobe/core/runtime/harness/carrier/contract.py"
     )
     assert "def render_injection" not in old_carrier
 
 
-def test_wire_contract_and_workflow_skill_publish_the_batch_shape() -> None:
+def test_wire_contract_and_managed_skill_publish_the_batch_shape() -> None:
     wire = _source("contract/wire/inbox-batch-v1.md")
     assert "message.pending.batch" in wire
     assert "inbox-batch-v1" in wire
@@ -225,6 +225,7 @@ def test_wire_contract_and_workflow_skill_publish_the_batch_shape() -> None:
     assert "excludeMessageIds" not in wire
     assert "system_notices" in wire and "drain" in wire
 
-    skill = _source(".agents/skills/mobe-workflow/SKILL.md")
+    skill = _source("src/mobe/skills/mobe-agent/SKILL.md")
     assert "message.pending.batch" in skill
-    assert "每个" in skill and ("reply" in skill or "ack" in skill)
+    assert "Settle each `messageId` explicitly" in skill
+    assert "harness_reply" in skill and "harness_ack" in skill

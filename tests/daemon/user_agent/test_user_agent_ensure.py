@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from mobe.daemon.impl.user_agent import (
+from mobe.core.domain.cells.user_agent import (
     CREATED,
     DEFERRED,
     NAME_TAKEN,
@@ -25,7 +25,7 @@ from mobe.daemon.impl.user_agent import (
     user_agent_capabilities,
 )
 from mobe.identity import agent_id_for_entity_token
-from mobe.identity.impl.agents import Agent, AgentRegistry
+from mobe.core.domain.cells.kinds.agent import Agent, AgentRegistry
 from mobe.kernel import is_agent_id_segment
 
 OWNER = "owner@example"

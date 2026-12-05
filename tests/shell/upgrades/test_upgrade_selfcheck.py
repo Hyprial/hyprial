@@ -16,17 +16,17 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.cli.commands.common import pending_restart
-from mobe.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+from mobe.cli.commands.common import pending_restart
+from mobe.cli.commands.upgrade import commands as upgrade_commands
 
-import mobe.daemon.impl.updates as updates
-from mobe.daemon.impl.autoupdate import alert
-from mobe.daemon.impl.autoupdate.alert import run_self_check
+import mobe.core.app.updates as updates
+from mobe.core.app.autoupdate import alert
+from mobe.core.app.autoupdate.alert import run_self_check
 from mobe.kernel import DaemonLaunchResult
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -370,7 +370,8 @@ def test_importing_the_cli_does_not_drag_in_the_daemon_package() -> None:
         [
             sys.executable,
             "-c",
-            "import mobe.cli, sys; print('mobe.daemon' in sys.modules)",
+            "from mobe.cli import main; import sys; "
+            "print(sorted({'mobe.daemon', 'mobe.core.app.composition'} & sys.modules.keys()))",
         ],
         capture_output=True,
         text=True,
@@ -378,10 +379,8 @@ def test_importing_the_cli_does_not_drag_in_the_daemon_package() -> None:
         cwd=ROOT,
     )
     assert probe.returncode == 0, probe.stderr
-    assert probe.stdout.strip() == "False", (
-        "importing mobe.cli now executes the mobe.daemon package, which adds "
-        "~1.2s to every mobe invocation; import it lazily and prime it in "
-        "_prime_post_install_restart_imports instead"
+    assert probe.stdout.strip() == "[]", (
+        f"resolving the CLI entry loaded daemon modules: {probe.stdout.strip()}"
     )
 
 
@@ -397,7 +396,7 @@ def test_the_self_check_is_imported_before_the_upgrade_replaces_the_files() -> N
 
     tree = ast.parse(
         (
-            ROOT / "src/mobe/shell/impl/upgrade_bootstrap.py"
+            ROOT / "src/mobe/core/app/upgrade_bootstrap.py"
         ).read_text("utf-8")
     )
     primer = next(

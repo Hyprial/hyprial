@@ -25,12 +25,12 @@ from nio import (
     WhoamiResponse,
 )
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     CustodyReceipt,
     canonical_json_v1,
     freeze_json_v1,
 )
-from mobe.daemon.impl.adapters.matrix import (
+from mobe.core.edge.adapters.platform.matrix import (
     MatrixCryptoBlocked,
     MatrixEventCodec,
     MatrixNioCryptoBackend,

@@ -14,14 +14,14 @@ import ast
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
     ZenohDeliveryTransport,
     stamped_network_transport,
 )
-from mobe.daemon.impl.inbox.envelope import EnvelopeStampingTransport, stamp_payload
+from mobe.core.domain.messaging.inbox.envelope import EnvelopeStampingTransport, stamp_payload
 from mobe.kernel import mint_thread_id
 
 THREAD = mint_thread_id(b"payload-transport-thread")
@@ -29,7 +29,7 @@ SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 NETWORK_TRANSPORT = "ZenohDeliveryTransport"
 DECORATOR = "EnvelopeStampingTransport"
 FACTORY = "stamped_network_transport"
-WIRING = SOURCE_ROOT / "daemon" / "impl" / "application" / "wiring" / "transport.py"
+WIRING = SOURCE_ROOT / "core/app/application/wiring/transport.py"
 
 
 def _message(**overrides: object) -> InboxMessage:

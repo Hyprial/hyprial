@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import (
+from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import (
     METHOD_REGISTRY,
     MethodRegistry,
 )
@@ -138,7 +138,7 @@ def test_batch_two_registry_and_profiles() -> None:
 def test_each_network_handler_forwards_to_its_ipc_entry(
     monkeypatch: pytest.MonkeyPatch, method: str
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     calls: list[tuple[str, Any, dict[str, Any]]] = []
 
@@ -198,13 +198,9 @@ def test_batch_two_declarations_keep_the_real_error_codes() -> None:
 def test_the_legacy_router_no_longer_shadows_batch_two() -> None:
     router = (
         Path(__file__).resolve().parents[5]
-        / "src"
-        / "mobe"
-        / "daemon"
-        / "impl"
-        / "ipc"
-        / "router.py"
+        / "src/mobe/core/edge/api/ipc/router.py"
     ).read_text(encoding="utf-8")
+    assert 'if method == "routine.add":' in router
     assert '"org.network": "ipc_org_network"' not in router
     assert '"org.repair": "ipc_org_repair"' not in router
     assert 'if method == "org.publish"' not in router

@@ -30,6 +30,7 @@ from tests.daemon.routing.addressing.test_id_form_presence import (
     id_form as id_form,
 )
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine, load_authored_workflow
 
 COORDINATOR = "routine-selfdrive"
 NAME_URI = f"agent:{OWNER}:{NODE}:{COORDINATOR}"
@@ -78,7 +79,7 @@ def test_coordinator_launches_by_name_and_answers_the_official_address(
 ) -> None:
     app, id_uri = coordinator
     monkeypatch.setattr(
-        "mobe.daemon.impl.dispatch.matrix.resolve",
+        "mobe.core.domain.messaging.dispatch.matrix.resolve",
         lambda _tier: SimpleNamespace(harness="codex", provider=None, model="m"),
     )
     calls: list[tuple[str, dict[str, object]]] = []
@@ -104,12 +105,12 @@ def test_coordinator_launches_by_name_and_answers_the_official_address(
 def test_coordinator_launch_answering_another_agent_is_refused(
     coordinator, spelling, monkeypatch
 ) -> None:
-    from mobe.daemon.impl.application import DaemonRequestError
+    from mobe.core.app.application import DaemonRequestError
 
     app, id_uri = coordinator
     other = app.agents.create("other").uri
     monkeypatch.setattr(
-        "mobe.daemon.impl.dispatch.matrix.resolve",
+        "mobe.core.domain.messaging.dispatch.matrix.resolve",
         lambda _tier: SimpleNamespace(harness="codex", provider=None, model="m"),
     )
     calls: list[str] = []
@@ -223,7 +224,7 @@ def test_routine_set_keeps_a_binding_migrated_to_the_id_uri(
 def test_legacy_routine_add_sees_a_coordinator_owned_under_its_id_uri(
     coordinator, monkeypatch
 ) -> None:
-    from mobe.daemon.impl.application import DaemonRequestError
+    from mobe.core.app.application import DaemonRequestError
 
     app, id_uri = coordinator
     _routine_ipc(app, _routine(id_uri), monkeypatch)
@@ -238,18 +239,20 @@ def test_legacy_routine_add_sees_a_coordinator_owned_under_its_id_uri(
 
 def _real_routine_service(app, state_dir: Path, produces: str) -> None:
     from mobe.biz import RoutineService, render_template
-    from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+    from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 
     service = RoutineService(
         pac=SimpleNamespace(rearm_boundary=lambda **_kwargs: 0), alarm=object(),
         state_dir=state_dir, source_query=lambda _filter: [],
         binding_key=app._routine_binding_key,
+        load_authored=load_authored_routine,
     )
     _routable(app)
     app._routine_service = RoutineServiceAdapter(service)
     service.add(
         yaml_text=render_template(
-            "selfdrive", owner=produces, escalate_to=f"user:{OWNER}"
+            "selfdrive", owner=produces, escalate_to=f"user:{OWNER}",
+            tier_launches=TIER_LAUNCHES,
         ),
         owner=f"user:{OWNER}", enabled=False,
     )
@@ -264,7 +267,8 @@ def test_routine_set_through_the_real_service_resolves_either_spelling(
     app, id_uri = coordinator
     _real_routine_service(app, tmp_path / "routines", _produces(stored, id_uri))
     yaml_text = render_template(
-        "selfdrive", owner=_produces(requested, id_uri), escalate_to=f"user:{OWNER}"
+        "selfdrive", owner=_produces(requested, id_uri), escalate_to=f"user:{OWNER}",
+        tier_launches=TIER_LAUNCHES,
     )
 
     result = app.handle(
@@ -276,11 +280,10 @@ def test_routine_set_through_the_real_service_resolves_either_spelling(
 
 
 @pytest.mark.parametrize(("stored", "other"), [("name", "id"), ("id", "name")])
-def test_last_binding_counts_either_spelling_as_the_same_agent(
+def test_remove_preserves_another_routine_bound_to_an_alias(
     coordinator, tmp_path: Path, stored: str, other: str
 ) -> None:
-    """D5 on removal: a second routine bound to the other spelling of the
-    same agent is an alternative, so the first one may be removed."""
+    """Removing one registration preserves the other spelling of the Agent URI."""
 
     from mobe.biz import render_template
 
@@ -291,6 +294,7 @@ def test_last_binding_counts_either_spelling_as_the_same_agent(
         yaml_text=render_template(
             "agent-home-setup", owner=_produces(other, id_uri),
             escalate_to=f"user:{OWNER}", name="replacement",
+            tier_launches=TIER_LAUNCHES,
         ),
         owner=f"user:{OWNER}", enabled=True,
     )
@@ -342,7 +346,7 @@ def test_routine_caller_matches_its_borrowed_actor_in_either_spelling(
 def test_routine_caller_naming_another_agent_stays_refused(
     coordinator, monkeypatch, method: str
 ) -> None:
-    from mobe.daemon.impl.application import DaemonRequestError
+    from mobe.core.app.application import DaemonRequestError
 
     app, id_uri = coordinator
     other = app.agents.create("other").uri
@@ -404,8 +408,8 @@ def test_started_runtime_wires_the_routine_binding_key(
 def test_wired_binding_key_equates_only_an_id_uri_with_its_frozen_name_uri(
     tmp_path: Path, monkeypatch, minting: bool
 ) -> None:
-    from mobe.biz.impl.routine.execution.registry.core import same_binding
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.pac.routine.execution.registry.core import same_binding
+    from mobe.core.domain.cells.kinds.agent import addressing
     from tests.support.runtime.cell_delivery.composition_probe import _probe
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", minting)
@@ -441,17 +445,17 @@ def publishing_routine(composed):
     from dataclasses import replace
     import yaml
     from mobe.daemon import RoutineRuntimeDeps
-    from mobe.daemon.impl.application.actors.stored_agent_uris import resolve_routine_target
-    from mobe.daemon.impl.pac.graphs.reactor import NullSender
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
-    from mobe.shell.impl.daemon_wiring.routines import routine_runtime_factory
+    from mobe.core.app.application.actors.stored_agent_uris import resolve_routine_target
+    from mobe.core.domain.pac.graphs.reactor import NullSender
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.app.lifecycle_manager import LifecycleOperation
+    from mobe.core.app.daemon_wiring.routines import routine_runtime_factory
     from tests.daemon.cells.observability.mount.test_mount import registered, settle
 
     app, launcher, harness, _transport, _delivery, launch = composed
     clock = [1_000_000]
     workflow = GraphWorkflowService(state_dir=app.state_dir, owner=app.owner, machine=app.node_id,
-                                    sender=NullSender(), admit=app._workflow_admit, start_thread=False)
+                                    sender=NullSender(), admit=app._workflow_admit, start_thread=False, load_authored=load_authored_workflow)
     app._workflow_service = workflow
     app._restore_done.set()
     runtime = routine_runtime_factory(RoutineRuntimeDeps(
@@ -492,7 +496,7 @@ def publishing_routine(composed):
 def test_owned_routine_publishes_official_owner_and_keeps_stored_spec(publishing_routine, spelling):
     import yaml
     from mobe.biz import RoutineStore
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     app, service, workflow, logical, agent, _launch, _clock, raw, launcher = publishing_routine
     target = logical
@@ -595,7 +599,7 @@ def test_owned_target_does_not_reenable_name_addresses_for_send_or_escalation(pu
 
 def test_scheduled_writer_dispatch_does_not_wait_on_its_own_mailbox(publishing_routine):
     import time
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     app, service, workflow, _logical, agent, _launch, clock, _raw, _launcher = publishing_routine
     service.resume(name="coordinate", align_schedule=True)

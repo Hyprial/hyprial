@@ -33,15 +33,15 @@ _real_import = builtins.__import__
 
 def _import_without_posix_fcntl(name, globals=None, locals=None, fromlist=(), level=0):
     module = "" if globals is None else str(globals.get("__name__", ""))
-    if name == "fcntl" and module.startswith("mobe.shell.impl.gui"):
+    if name == "fcntl" and module.startswith("mobe.gui"):
         raise ModuleNotFoundError("No module named 'fcntl'", name="fcntl")
     return _real_import(name, globals, locals, fromlist, level)
 
 
 builtins.__import__ = _import_without_posix_fcntl
-import mobe.shell.impl.gui.launcher
-from mobe.shell.impl.gui.backend import source
-from mobe.shell.impl.gui.errors import GuiError
+import mobe.gui.launcher
+from mobe.gui.backend import source
+from mobe.gui.errors import GuiError
 
 if hasattr(os, "getuid"):
     del os.getuid
@@ -88,17 +88,17 @@ if mode == "missing-fcntl":
 
     def _import_without_posix_fcntl(name, globals=None, locals=None, fromlist=(), level=0):
         module = "" if globals is None else str(globals.get("__name__", ""))
-        if name == "fcntl" and module.startswith("mobe.shell.impl.gui"):
+        if name == "fcntl" and module.startswith("mobe.gui"):
             raise ModuleNotFoundError("No module named 'fcntl'", name="fcntl")
         return _real_import(name, globals, locals, fromlist, level)
 
     builtins.__import__ = _import_without_posix_fcntl
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import config
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.cli.commands.common.root import app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.gui import launcher
+from mobe.gui.backend import config
+from mobe.gui.errors import GuiError
+from mobe.cli.commands.common.root import app
+import mobe.cli.runtime.entry  # noqa: F401
 from typer.testing import CliRunner
 
 if mode == "missing-getuid" and hasattr(os, "getuid"):
@@ -254,11 +254,11 @@ def test_gui_package_has_zero_platform_branches_and_delegates_to_manysys(
 ) -> None:
     import ast
     import errno
-    from mobe.shell.impl.gui import project as gui_project
-    from mobe.shell.impl.gui import worktree as gui_worktree
-    from mobe.shell.impl.gui.backend import admission as gui_admission
-    from mobe.shell.impl.gui.backend import handoff as gui_handoff
-    from mobe.shell.impl.gui.errors import GuiError
+    from mobe.gui import project as gui_project
+    from mobe.gui import worktree as gui_worktree
+    from mobe.gui.backend import admission as gui_admission
+    from mobe.gui.backend import handoff as gui_handoff
+    from mobe.gui.errors import GuiError
 
     gui_root = _ROOT / "src" / "mobe" / "shell" / "impl" / "gui"
     forbidden_modules = {"_thread", "fcntl", "msvcrt", "select"}

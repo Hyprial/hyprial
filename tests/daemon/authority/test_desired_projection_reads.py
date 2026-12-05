@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
-from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
+from mobe.core.runtime.agent.desired_state import DesiredState, DesiredStateStore
+from mobe.core.app.state_persistence import StatePersistenceAuthority
 from mobe.kernel import HarnessLaunchSpec
 
 
@@ -69,7 +69,7 @@ def test_actor_spec_skips_a_same_named_lark_row_while_searching(tmp_path: Path, 
 
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
+    from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
 
     authority = _authority(tmp_path, actor_host)
     try:

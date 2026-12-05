@@ -15,10 +15,10 @@ from mobe.kernel import (
     DAEMON_STARTUP_PHASES,
     DaemonStartupPhase,
 )
-import mobe.daemon.impl.processes.process_diagnostics as process_diagnostics
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.daemon_start as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.core.app.processes.process_diagnostics as process_diagnostics
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.daemon_start as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _assert_envelope_shape(evidence: dict[str, object]) -> None:

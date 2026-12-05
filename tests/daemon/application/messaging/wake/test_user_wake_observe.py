@@ -22,10 +22,10 @@ from typing import Any
 
 import pytest
 
-import mobe.daemon.impl.application.messaging.delivery.wake as wake_module
-from mobe.daemon.impl.application.messaging.delivery.sends import _UserDeliveryMixin
-from mobe.daemon.impl.delivery import WOULD_SUPPRESS_EVENT
-from mobe.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+import mobe.core.app.application.messaging.delivery.wake as wake_module
+from mobe.core.app.application.messaging.delivery.sends import _UserDeliveryMixin
+from mobe.core.domain.messaging.delivery import WOULD_SUPPRESS_EVENT
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.kernel import DISPATCH_MESSAGE_PREFIX
 
 OWNER = "op"

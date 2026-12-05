@@ -31,6 +31,7 @@ from tests.support.gates.actor_boundary_gate import (
     ENGINE_HELD_NAMES,
     ENGINE_REEXPORT_SURFACES,
     engine_holders,
+    is_engine_source,
     scan_actor_boundaries,
     validate_engine_allowlists,
 )
@@ -41,43 +42,43 @@ SRC = ROOT / "src" / "mobe"
 KNOWN_HOLDERS: dict[str, frozenset[str]] = {}
 
 KNOWN_NON_HOLDERS = (
-    "daemon/impl/dispatch/runtime/holds.py",
-    "daemon/impl/application/__init__.py",
-    "daemon/impl/application/messaging/operator_alarm.py",
-    "daemon/impl/service_connect/io.py",
-    "identity/impl/agents/state/worker_state.py",
-    "biz/impl/usage_actor.py",
+    "core/domain/messaging/dispatch/runtime/holds.py",
+    "core/app/application/__init__.py",
+    "core/app/application/messaging/operator_alarm.py",
+    "core/edge/services/service_connect/io.py",
+    "core/domain/cells/kinds/agent/state/worker_state.py",
+    "core/app/usage/actor.py",
     "kernel/impl/log/writer.py",
     "kernel/impl/hooks/bus.py",
-    "daemon/impl/transport/session_actor.py",
+    "core/edge/adapters/transport/transport/session_actor.py",
     "kernel/__init__.py",
     "kernel/interface.py",
-    "daemon/impl/pac/actors/coordinator/__init__.py",
-    "daemon/impl/pac/actors/coordinator/core.py",
-    "daemon/impl/pac/actors/coordinator/types.py",
-    "daemon/impl/pac/actors/daemon.py",
-    "daemon/impl/application/wiring/services.py",
-    "daemon/impl/harnesses/streaming/failure.py",
-    "daemon/impl/harnesses/codex/carrier.py",
-    "identity/impl/agents/home/effects.py",
-    "daemon/impl/processes/orphan_processes.py",
-    "daemon/impl/processes/process_owner.py",
-    "daemon/impl/harnesses/actor/actor.py",
-    "daemon/impl/session_actor/actor.py",
-    "daemon/impl/desired_state_io.py",
-    "daemon/impl/harnesses/actor/behaviors/delivery/__init__.py",
-    "daemon/impl/inbox/actor/coordinator.py",
-    "daemon/impl/inbox/tracking/fetch_receipts.py",
-    "daemon/impl/org/mesh.py",
-    "daemon/impl/org/network/casdoor/sync.py",
-    "daemon/impl/pac/held_reminder/core.py",
-    "identity/impl/agents/actor/_core.py",
-    "identity/impl/provider_auth/actor/_authority.py",
-    "biz/impl/routine/execution/coordinator/__init__.py",
-    "biz/impl/routine/execution/service.py",
-    "daemon/impl/harnesses/carrier/interactive_carrier_runtime.py",
-    "daemon/impl/harnesses/turn_delivery/turn/turn_runtime.py",
-    "daemon/impl/pac/graphs/authority/__init__.py",
+    "core/domain/pac/actors/coordinator/__init__.py",
+    "core/domain/pac/actors/coordinator/core.py",
+    "core/domain/pac/actors/coordinator/types.py",
+    "core/domain/pac/actors/daemon.py",
+    "core/app/application/wiring/services.py",
+    "core/runtime/harness/streaming/failure.py",
+    "core/edge/adapters/harness/codex/carrier.py",
+    "core/runtime/agent/home/effects.py",
+    "core/app/processes/orphan_processes.py",
+    "core/app/processes/process_owner.py",
+    "core/runtime/harness/actor/actor.py",
+    "core/runtime/harness/session_actor/actor.py",
+    "core/app/state_persistence/impl/desired_state_io.py",
+    "core/runtime/harness/actor/behaviors/delivery/__init__.py",
+    "core/domain/messaging/inbox/actor/coordinator.py",
+    "core/domain/messaging/inbox/tracking/fetch_receipts.py",
+    "core/domain/cells/kinds/org/mesh.py",
+    "core/domain/cells/kinds/org/network/casdoor/sync.py",
+    "core/domain/pac/held_reminder/core.py",
+    "core/domain/cells/kinds/agent/actor/_core.py",
+    "core/edge/adapters/provider/provider_auth/actor/_authority.py",
+    "core/domain/pac/routine/execution/coordinator/__init__.py",
+    "core/domain/pac/routine/execution/service.py",
+    "core/runtime/harness/carrier/interactive_carrier_runtime.py",
+    "core/runtime/harness/turn_delivery/turn/turn_runtime.py",
+    "core/domain/pac/graphs/authority/__init__.py",
 )
 
 _LITERAL_CALL = re.compile(r"\b(ActorGuardian|EffectLane|GenerationScheduler)(\[[^\]\n]*\])?\(")
@@ -104,7 +105,7 @@ def test_repository_engine_holder_list_is_empty() -> None:
 def test_repository_engine_allowlists_name_real_files() -> None:
     assert validate_engine_allowlists(SRC) == []
     assert ENGINE_COMPOSITION_ROOTS == {
-        Path("daemon/impl/composition/actors/__init__.py")
+        Path("core/app/composition/actors/__init__.py")
     }
     assert ENGINE_REEXPORT_SURFACES == {Path("kernel/__init__.py"), Path("kernel/interface.py")}
 
@@ -147,7 +148,7 @@ def test_every_literal_engine_call_is_reported_by_the_ast_scan() -> None:
     literal: set[str] = set()
     for path in SRC.rglob("*.py"):
         relative = path.relative_to(SRC)
-        if relative.is_relative_to("kernel/impl/actor_runtime"):
+        if is_engine_source(relative):
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
             stripped = line.lstrip()
@@ -166,7 +167,7 @@ def test_every_literal_engine_call_is_reported_by_the_ast_scan() -> None:
 def test_real_tree_mutation_turns_the_gate_red(tmp_path: Path) -> None:
     tree = tmp_path / "mobe"
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "_gui", "*.pyc"))
-    carrier = tree / "daemon/impl/harnesses/codex/carrier.py"
+    carrier = tree / "core/edge/adapters/harness/codex/carrier.py"
     carrier.write_text(
         carrier.read_text(encoding="utf-8")
         + "\n\ndef _mutant() -> object:\n"
@@ -174,7 +175,7 @@ def test_real_tree_mutation_turns_the_gate_red(tmp_path: Path) -> None:
         "    return EffectLane(capacity=1)\n",
         encoding="utf-8",
     )
-    holds = tree / "daemon/impl/pac/graphs/authority/__init__.py"
+    holds = tree / "core/domain/pac/graphs/authority/__init__.py"
     holds.write_text(
         holds.read_text(encoding="utf-8")
         + "\n\ndef _mutant_scheduler() -> object:\n"
@@ -184,70 +185,96 @@ def test_real_tree_mutation_turns_the_gate_red(tmp_path: Path) -> None:
     )
     violations = scan_actor_boundaries(tree)
     assert {(item.rule, item.path) for item in violations} == {
-        ("engine-holding", "src/mobe/daemon/impl/harnesses/codex/carrier.py"),
-        ("engine-holding", "src/mobe/daemon/impl/pac/graphs/authority/__init__.py"),
+        ("engine-holding", "src/mobe/core/edge/adapters/harness/codex/carrier.py"),
+        ("engine-holding", "src/mobe/core/domain/pac/graphs/authority/__init__.py"),
     }
 
 
 def test_mutation_construction_in_a_non_allowlisted_file_is_red(tmp_path: Path) -> None:
-    _write(tmp_path, "daemon/impl/owner.py", "from mobe.kernel import EffectLane\nlane = EffectLane[int](capacity=1)\n")
+    _write(tmp_path, "core/app/owner.py", "from mobe.kernel import EffectLane\nlane = EffectLane[int](capacity=1)\n")
     violations = scan_actor_boundaries(tmp_path)
     assert {item.detail for item in violations} == {"import EffectLane", "construct EffectLane"}
     assert {item.rule for item in violations} == {"engine-holding"}
 
 
 def test_mutation_every_held_name_and_spelling_is_a_holding(tmp_path: Path) -> None:
-    _write(tmp_path, "daemon/impl/a.py", "from mobe.kernel.impl.actor_runtime.port import create_engine, create_actor_host, ActorHost\n")
-    _write(tmp_path, "daemon/impl/b.py", "from mobe.kernel import ActorGuardian as Guardian\n")
-    _write(tmp_path, "daemon/impl/c.py", "import mobe.kernel as k\nk.GenerationScheduler()\n")
-    _write(tmp_path, "daemon/impl/d.py", "import mobe.kernel as k\nfactory = getattr(k, 'ActorGuardian')\n")
-    _write(tmp_path, "kernel/impl/e.py", "from ..impl.actor_runtime import EffectLane\n")
-    _write(tmp_path, "daemon/impl/f.py", "from mobe.kernel.impl import actor_runtime\n")
-    _write(tmp_path, "daemon/impl/g.py", "def build(port):\n    return port.create_actor_host()\n")
+    _write(tmp_path, "core/app/a.py", "from mobe.core.engine.port import create_engine, create_actor_host, ActorHost\n")
+    _write(tmp_path, "core/app/b.py", "from mobe.kernel import ActorGuardian as Guardian\n")
+    _write(tmp_path, "core/app/c.py", "import mobe.kernel as k\nk.GenerationScheduler()\n")
+    _write(tmp_path, "core/app/d.py", "import mobe.kernel as k\nfactory = getattr(k, 'ActorGuardian')\n")
+    _write(tmp_path, "core/app/e.py", "from ..engine import EffectLane\n")
+    _write(tmp_path, "core/app/f.py", "from mobe.core import engine\n")
+    _write(tmp_path, "core/app/g.py", "def build(port):\n    return port.create_actor_host()\n")
     assert _held(tmp_path) == {
-        _label("daemon/impl/a.py"): {"create_engine", "create_actor_host", "ActorHost"},
-        _label("daemon/impl/b.py"): {"ActorGuardian"},
-        _label("daemon/impl/c.py"): {"GenerationScheduler"},
-        _label("daemon/impl/d.py"): {"ActorGuardian"},
-        _label("kernel/impl/e.py"): {"EffectLane"},
-        _label("daemon/impl/f.py"): {"mobe.kernel.impl.actor_runtime"},
-        _label("daemon/impl/g.py"): {"create_actor_host"},
+        _label("core/app/a.py"): {"create_engine", "create_actor_host", "ActorHost"},
+        _label("core/app/b.py"): {"ActorGuardian"},
+        _label("core/app/c.py"): {"GenerationScheduler"},
+        _label("core/app/d.py"): {"ActorGuardian"},
+        _label("core/app/e.py"): {"EffectLane"},
+        _label("core/app/f.py"): {"mobe.core.engine"},
+        _label("core/app/g.py"): {"create_actor_host"},
+    }
+
+
+def test_mutation_engine_module_imports_and_unknown_siblings_are_holdings(tmp_path: Path) -> None:
+    _write(tmp_path, "core/app/a.py", "import mobe.core.engine\n")
+    _write(tmp_path, "core/app/b.py", "from mobe.core.engine import backends\n")
+    _write(tmp_path, "core/app/c.py", "from mobe.core import engine\n")
+    _write(tmp_path, "core/engine/backends/abi.py", "class EffectLane: pass\n")
+    _write(tmp_path, "core/app/d.py", "from mobe.core.engine.backends import abi\n")
+    for sibling in ("teleport", "transfer", "unknown"):
+        _write(tmp_path, f"core/engine/{sibling}/leak.py", "class EffectLane: pass\n")
+
+    assert engine_holders(tmp_path) == {
+        _label("core/app/a.py"): {"mobe.core.engine"},
+        _label("core/app/b.py"): {"mobe.core.engine.backends"},
+        _label("core/app/c.py"): {"mobe.core.engine"},
+        _label("core/app/d.py"): {"mobe.core.engine.backends.abi"},
+        **{
+            _label(f"core/engine/{sibling}/leak.py"): {"EffectLane"}
+            for sibling in ("teleport", "transfer", "unknown")
+        },
     }
 
 
 def test_mutation_subclasses_and_shadows_are_holdings(tmp_path: Path) -> None:
-    _write(tmp_path, "kernel/impl/actor_runtime/effects.py", "class EffectLane:\n    pass\n\nclass TimedLane(EffectLane):\n    pass\n")
-    _write(tmp_path, "daemon/impl/user.py", "from mobe.kernel import TimedLane\nTimedLane()\n")
-    _write(tmp_path, "daemon/impl/sub.py", "from mobe.kernel import EffectLane\n\nclass MyLane(EffectLane[int]):\n    pass\n")
-    _write(tmp_path, "daemon/impl/sub_user.py", "from mobe.daemon.impl.sub import MyLane\nMyLane()\n")
-    _write(tmp_path, "daemon/impl/pac.py", "from typing import Protocol\n\nclass GenerationScheduler(Protocol):\n    pass\n")
+    _write(tmp_path, "core/engine/effects.py", "class EffectLane:\n    pass\n\nclass TimedLane(EffectLane):\n    pass\n")
+    _write(tmp_path, "core/app/user.py", "from mobe.kernel import TimedLane\nTimedLane()\n")
+    _write(tmp_path, "core/app/sub.py", "from mobe.kernel import EffectLane\n\nclass MyLane(EffectLane[int]):\n    pass\n")
+    _write(tmp_path, "core/app/sub_user.py", "from mobe.core.app.sub import MyLane\nMyLane()\n")
+    _write(tmp_path, "core/app/pac.py", "from typing import Protocol\n\nclass GenerationScheduler(Protocol):\n    pass\n")
     assert _held(tmp_path) == {
-        _label("daemon/impl/user.py"): {"TimedLane"},
-        _label("daemon/impl/sub.py"): {"EffectLane", "MyLane"},
-        _label("daemon/impl/sub_user.py"): {"MyLane"},
-        _label("daemon/impl/pac.py"): {"GenerationScheduler"},
+        _label("core/app/user.py"): {"TimedLane"},
+        _label("core/app/sub.py"): {"EffectLane", "MyLane"},
+        _label("core/app/sub_user.py"): {"MyLane"},
+        _label("core/app/pac.py"): {"GenerationScheduler"},
     }
 
 
 def test_mutation_non_holdings_stay_green(tmp_path: Path) -> None:
     _write(
         tmp_path,
-        "daemon/impl/typed.py",
+        "core/app/typed.py",
         "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from mobe.kernel import EffectLane\n",
     )
-    _write(tmp_path, "daemon/impl/foreign.py", "from sqlalchemy import create_engine\ncreate_engine('sqlite://')\n")
-    _write(tmp_path, "daemon/impl/contracts.py", "from mobe.kernel.impl.actor_runtime import AdmissionResult\n")
-    _write(tmp_path, "daemon/impl/wrapper.py", "class TurnRuntime:\n    pass\n\nDaemonScheduler = TurnRuntime\n")
-    _write(tmp_path, "kernel/__init__.py", "from mobe.kernel.impl.actor_runtime import EffectLane as EffectLane\n")
-    _write(tmp_path, "daemon/impl/root.py", "from mobe.kernel import EffectLane\nEffectLane()\n")
-    assert _held(tmp_path, composition_roots=frozenset({Path("daemon/impl/root.py")})) == {}
+    _write(tmp_path, "core/app/foreign.py", "from sqlalchemy import create_engine\ncreate_engine('sqlite://')\n")
+    _write(tmp_path, "core/app/contracts.py", "from mobe.core.engine import AdmissionResult\n")
+    _write(
+        tmp_path,
+        "core/app/transfer.py",
+        "import mobe.core.engine.transfer\nfrom mobe.core.engine import teleport\n",
+    )
+    _write(tmp_path, "core/app/wrapper.py", "class TurnRuntime:\n    pass\n\nDaemonScheduler = TurnRuntime\n")
+    _write(tmp_path, "kernel/__init__.py", "from mobe.core.engine import EffectLane as EffectLane\n")
+    _write(tmp_path, "core/app/root.py", "from mobe.kernel import EffectLane\nEffectLane()\n")
+    assert _held(tmp_path, composition_roots=frozenset({Path("core/app/root.py")})) == {}
 
 
 def test_mutation_reexport_surface_may_import_but_not_construct(tmp_path: Path) -> None:
     _write(
         tmp_path,
         "kernel/interface.py",
-        "from mobe.kernel.impl.actor_runtime import EffectLane\nDEFAULT = EffectLane(capacity=1)\n",
+        "from mobe.core.engine import EffectLane\nDEFAULT = EffectLane(capacity=1)\n",
     )
     holdings = scan_actor_boundaries(tmp_path)
     assert [(item.path, item.detail) for item in holdings] == [
@@ -258,10 +285,10 @@ def test_mutation_reexport_surface_may_import_but_not_construct(tmp_path: Path) 
 def test_mutation_stale_allowlist_is_red(tmp_path: Path) -> None:
     errors = validate_engine_allowlists(
         tmp_path,
-        composition_roots=frozenset({Path("daemon/impl/composition/domains.py")}),
-        reexport_surfaces=frozenset({Path("kernel/impl/actor_runtime/port/__init__.py")}),
+        composition_roots=frozenset({Path("core/app/composition/domains.py")}),
+        reexport_surfaces=frozenset({Path("core/engine/port/__init__.py")}),
     )
     assert errors == [
-        "stale engine composition root allowlist entry: src/mobe/daemon/impl/composition/domains.py",
-        "engine re-export surface kernel/impl/actor_runtime/port/__init__.py is inside the engine region already",
+        "stale engine composition root allowlist entry: src/mobe/core/app/composition/domains.py",
+        "engine re-export surface core/engine/port/__init__.py is inside the engine region already",
     ]

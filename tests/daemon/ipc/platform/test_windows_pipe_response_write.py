@@ -17,7 +17,7 @@ import types
 import pytest
 
 from tests.daemon.ipc.response.test_ipc_response_write import SyntheticClientOwner
-from mobe.daemon.impl.ipc import server as application
+from mobe.core.edge.api.ipc import server as application
 
 
 class WinError(Exception):
