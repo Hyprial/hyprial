@@ -1,0 +1,33 @@
+name: Staging OIDC E2E
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-oidc-e2e
+  cancel-in-progress: false
+
+jobs:
+  staging-oidc:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run synthetic OIDC checks
+        run: node --test scripts/ci/staging-oidc-e2e.test.mjs
+      - name: Check discovery, complete device login and verify access token
+        env:
+          MOBE_STAGING_ISSUER: ${{ vars.MOBE_STAGING_ISSUER }}
+          MOBE_PROD_ISSUER: ${{ vars.MOBE_PROD_ISSUER }}
+          MOBE_STAGING_ACCOUNTS_JSON: ${{ secrets.MOBE_STAGING_ACCOUNTS_JSON }}
+        run: node scripts/ci/staging-oidc-e2e.mjs

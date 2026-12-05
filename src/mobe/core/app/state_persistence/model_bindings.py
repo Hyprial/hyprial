@@ -13,6 +13,7 @@ from mobe.core.runtime.agent.desired_state.bindings.models import (
     Coordination,
     MODEL_BINDING_OPERATION_LIMIT,
 )
+from mobe.core.runtime.agent.interface import LogicalConfiguration, stored_configuration
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,7 +30,7 @@ class PrepareModelBinding:
     member_id: str
     operation_id: str
     expected_revision: int
-    candidate: Configuration
+    candidate: Configuration | LogicalConfiguration
     operation_limit: int
     coordination: Coordination | None = None
 
@@ -164,7 +165,7 @@ class ModelBindingPort:
             member_id,
             operation_id,
             expected_revision,
-            Configuration.from_json(candidate),
+            stored_configuration(candidate),
             operation_limit,
             None if coordination is None else Coordination.from_json(coordination),
         )

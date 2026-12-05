@@ -9,9 +9,11 @@ or cryptographic authentication acceptance.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 from typing import Any
 
@@ -20,6 +22,7 @@ import pytest
 from mobe.core.app.application import DaemonApplication
 from mobe.core.app.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from mobe.core.edge.services.forwarding import slots
+from mobe.core.domain.cells.kinds.org.cell_actor import ensure_org_cell_actors
 from mobe.core.domain.cells.kinds.org.network import ipc
 from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
@@ -29,7 +32,7 @@ from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, Or
 from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.identity import DeviceRecord, read_device_record, write_device_record
-from mobe.kernel import DaemonRequestError
+from mobe.kernel import ActorCell, ActorState, AdmissionResult, DaemonRequestError, secure_private_directory
 from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from tests.support.tailnet_daemon import bind_runtime
@@ -54,6 +57,7 @@ def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Non
 
 
 def _home(root: Path, owner: str, device_id: str) -> Path:
+    secure_private_directory(root / "state", create=True)
     write_device_record(
         root,
         DeviceRecord(
@@ -189,6 +193,20 @@ def test_the_invitee_with_the_same_link_joins(tmp_path: Path) -> None:
 def test_first_join_through_two_daemon_applications(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, own_daemon_application,
 ) -> None:
+    _assert_first_join(tmp_path, monkeypatch, own_daemon_application)
+
+
+def test_join_replay_survives_reconciliation_during_actor_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, own_daemon_application,
+) -> None:
+    monkeypatch.setattr(DaemonApplication, "_request_forwarding_reconcile", lambda *_args, **_kwargs: True)
+    _assert_first_join(tmp_path, monkeypatch, own_daemon_application, reconcile_during_replay=True)
+
+
+def _assert_first_join(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, own_daemon_application,
+    *, reconcile_during_replay: bool = False,
+) -> None:
     bus = _Bus()
     authority = FakeMembershipSidecar(owner=OWNER, device_id="node-owner", now_ms=None)
     member = authority.for_device(INVITEE, "node-x")
@@ -218,8 +236,8 @@ def test_first_join_through_two_daemon_applications(
     inviter_runtime = inviter._require_orgfs_runtime()
     invitee_fs = invitee._require_orgfs_runtime().facade
     assert not invitee_fs.spaces()
-    created = ipc.ipc_org_create(inviter, {"org": ORG})
-    link = ipc.ipc_org_invite(inviter, {"org": ORG, "user": INVITEE})["link"]
+    created = METHOD_REGISTRY.invoke(inviter, "org.create", {"org": ORG})
+    link = METHOD_REGISTRY.invoke(inviter, "org.invite", {"org": ORG, "user": INVITEE})["link"]
     for mesh in inviter_runtime._meshes.values():
         mesh.announce()
 
@@ -241,7 +259,7 @@ def test_first_join_through_two_daemon_applications(
     assert [op for op, _params in member.calls if op == "invite-redeem"] == []
     assert not invitee_fs.spaces()
 
-    joined = ipc.ipc_org_join(invitee, params)
+    joined = METHOD_REGISTRY.invoke(invitee, "org.join", params)
     assert joined["spaceId"] == created["spaceId"]
     assert [(step["kind"], step["ok"]) for step in joined["steps"]] == [
         ("connect-inviter", True), ("join-org", True),
@@ -260,10 +278,83 @@ def test_first_join_through_two_daemon_applications(
     (row,) = [entry for entry in rows if entry.owner == INVITEE and entry.device_id == invitee.node_id]
     assert (row.client_public, row.server_public) == (device.client_public, device.server_public)
 
+    if reconcile_during_replay:
+        _assert_replay_during_reconcile(invitee, params, monkeypatch)
     with pytest.raises(DaemonRequestError) as replayed:
         METHOD_REGISTRY.invoke(invitee, "org.join", params)
     assert (replayed.value.code, replayed.value.data) == ("INVITE_CONSUMED", None)
     assert [op for op, _params in member.calls].count("invite-redeem") == 1
+
+
+def _assert_replay_during_reconcile(invitee, params, monkeypatch: pytest.MonkeyPatch) -> None:
+    actors = ensure_org_cell_actors(invitee)
+    actor = actors.for_org(ORG)
+    cell = actor._cell
+    assert cell is not None
+    publish_entered = Event()
+    release_publish = Event()
+    join_admitted = Event()
+    stop_entered = Event()
+    real_publish = OrgNetworkService._publish_into
+    real_tell = ActorCell.tell
+    real_close = type(actor).close
+
+    def delayed_publish(service, org):
+        publish_entered.set()
+        assert release_publish.wait(8)
+        return real_publish(service, org)
+
+    def observed_tell(target, command):
+        outcome = real_tell(target, command)
+        if target is cell and publish_entered.is_set():
+            assert outcome is AdmissionResult.ACCEPTED
+            join_admitted.set()
+        return outcome
+
+    def observed_close(target):
+        if target is actor:
+            stop_entered.set()
+        return real_close(target)
+
+    monkeypatch.setattr(actor, "_call_timeout_s", 4.0)
+    with monkeypatch.context() as hooks:
+        hooks.setattr(OrgNetworkService, "_publish_into", delayed_publish)
+        hooks.setattr(ActorCell, "tell", observed_tell)
+        hooks.setattr(type(actor), "close", observed_close)
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            publishing = executor.submit(ipc.publish_self_for_app, invitee)
+            try:
+                assert publish_entered.wait(3)
+                replay = executor.submit(METHOD_REGISTRY.invoke, invitee, "org.join", params)
+                assert join_admitted.wait(3)
+                assert cell.snapshot().queued == 1
+                maintenance = executor.submit(actors.reconcile)
+
+                def assert_reconciliation_reached_actor():
+                    if stop_entered.is_set():
+                        assert cell.snapshot().state is ActorState.STOPPING
+                    else:
+                        assert maintenance.done()
+
+                eventually(assert_reconciliation_reached_actor, timeout=3)
+            finally:
+                release_publish.set()
+            assert not publishing.result(timeout=4)["errors"]
+            maintenance.result(timeout=4)
+            with pytest.raises(DaemonRequestError) as replayed:
+                replay.result(timeout=5)
+            assert (replayed.value.code, replayed.value.data) == ("INVITE_CONSUMED", None)
+
+    def assert_reclaimed():
+        actors.reconcile()
+        assert ORG not in actors.snapshots()
+        assert actors._actor_host.find("org-cell", ORG) is None
+
+    eventually(assert_reclaimed, timeout=3)
+    replacement = actors.for_org(ORG)
+    assert replacement._cell is not None and replacement._cell.handle != cell.handle
+    assert replacement.snapshot().role is None
+    assert not replacement.snapshot().writable
 
 
 @pytest.mark.xfail(
