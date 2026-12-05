@@ -41,10 +41,9 @@ Temporary input fields:
   `openai-completions` or `anthropic-messages`. An explicit protocol without an
   endpoint must match the provider default. Unknown providers require both.
 
-Default bases: DeepSeek `https://api.deepseek.com`, OpenAI
-`https://api.openai.com/v1`, Anthropic `https://api.anthropic.com`, Hyprial
-`https://model.hyprial.ai/v1`. Anthropic uses Messages; the others use Chat
-Completions. Other vendors require an explicit base and protocol in this slice.
+The default bases are DeepSeek `https://api.deepseek.com`, OpenAI
+`https://api.openai.com/v1` and Anthropic `https://api.anthropic.com`.
+Anthropic uses Messages. DeepSeek and OpenAI use Chat Completions. Other vendors require an explicit base and protocol in this slice.
 No endpoint is taken from process environment, saved Keys or a harness profile.
 
 Bases allow HTTPS, or HTTP to `127.0.0.1`, `[::1]`, or `localhost` (pinned to

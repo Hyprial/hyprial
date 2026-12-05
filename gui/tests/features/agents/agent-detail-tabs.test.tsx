@@ -265,7 +265,7 @@ describe('agent detail four-tab shell (implG4)', () => {
     await user.click(within(dialog).getByRole('checkbox', { name: '信任此工作目录并允许自动恢复' }));
     expect(within(dialog).getByRole('button', { name: '保存并启动' })).toBeEnabled();
   });
-  it('requires vendor/model for a mobe Key before dispatch', async () => {
+  it('leaves a saved membership provider model optional in the start form', async () => {
     const { api, calls } = fixtureAgentsApi({ rows: [{ ...AGENTS_DETAIL_ROWS_HOME[0],
       provider: 'mobe', model: null, preferredHarness: 'claude',
       runState: { state: 'not-running', certainty: 'observed', observationHealth: 'current' } }] });
@@ -274,13 +274,10 @@ describe('agent detail four-tab shell (implG4)', () => {
     await user.click(screen.getByRole('button', { name: '设置模型…' }));
     const dialog = screen.getByRole('dialog', { name: '启动 Agent' });
     const submit = within(dialog).getByRole('button', { name: '保存并启动' });
-    expect(submit).toBeDisabled();
-    await user.type(within(dialog).getByLabelText(/^模型/), 'deepseek-flash');
-    expect(submit).toBeDisabled();
-    await user.clear(within(dialog).getByLabelText(/^模型/));
-    await user.type(within(dialog).getByLabelText(/^模型/), 'deepseek/deepseek-flash');
+    expect(submit).toBeEnabled();
+    await user.type(within(dialog).getByLabelText('模型（可选）'), 'example-model');
     await user.click(submit);
-    expect(calls.find(call => call.method === 'agent.start')?.params.model).toBe('deepseek/deepseek-flash');
+    expect(calls.find(call => call.method === 'agent.start')?.params.model).toBe('example-model');
   });
   it('edits the current working directory in the same start request', async () => {
     const { api, calls } = fixtureAgentsApi({ rows: [{ ...AGENTS_DETAIL_ROWS_HOME[0],

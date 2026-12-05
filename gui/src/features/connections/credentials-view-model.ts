@@ -21,7 +21,6 @@ export const CREDENTIAL_PROVIDERS: readonly CredentialProviderPreset[] = [
   { id: 'openai', label: 'OpenAI' },
   { id: 'anthropic', label: 'Anthropic' },
   { id: 'google', label: 'Google' },
-  { id: 'mobe', label: 'Hyprial' },
   { id: 'kimi-coding', label: 'Kimi Code' },
   { id: 'moonshotai', label: 'Moonshot AI' },
 ] as const;

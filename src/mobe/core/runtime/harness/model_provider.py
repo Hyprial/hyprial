@@ -48,57 +48,16 @@ DEEPSEEK_ANTHROPIC_BASE_URL = "https://api.deepseek.com/anthropic"
 OPENAI_BASE_URL_ENV = "MOBE_OPENAI_BASE_URL"
 ANTHROPIC_BASE_URL_ENV = "MOBE_ANTHROPIC_BASE_URL"
 
-# The member entry: agents reach the org's own gateway with their own Casdoor
-# identity, and the gateway routes to a vendor by the model id's
-# ``<vendor>/<model>`` prefix.  Two consequences the rest of this module obeys:
-#
-#   * the credential is a MEMBER credential, not a vendor key -- it comes from
-#     ``mobe login`` and lives in MOBE_API_KEY.  It must not fall back to
-#     Pi's auth.json, which holds a vendor key for a different upstream: an
-#     unnoticed substitution would bill the wrong account (and hide a broken
-#     login behind a working launch).
-#   * a vendor-qualified model is mandatory: without the prefix the gateway
-#     cannot route anywhere, so a bare model name is refused at launch (see
-#     ``validate_model_selection``) instead of becoming a 400 one hop away.
-MOBE_PROVIDER = "mobe"
-MOBE_API_KEY_ENV = "MOBE_API_KEY"
-# Anthropic's client appends its own versioned path, so the base is the bare
-# origin; the OpenAI-compatible surface is addressed under /v1.
-MOBE_OPENAI_BASE_URL_DEFAULT = "https://model.hyprial.ai/v1"
-MOBE_ANTHROPIC_BASE_URL_DEFAULT = "https://model.hyprial.ai"
 GOOGLE_PROVIDER = "google"
 GEMINI_API_KEY_ENV = "GEMINI_API_KEY"
 
 
-def openai_base_url(
-    environment: Mapping[str, str], provider: str = DEEPSEEK_PROVIDER
-) -> str:
-    """OpenAI-compatible endpoint, defaulting to the selected provider's own.
-
-    ``provider`` only chooses the DEFAULT: an explicit override still wins for
-    every provider, which is what lets a deployment point a mobe launch at a
-    staging gateway (or a test at a local one).
-    """
-
-    configured = environment.get(OPENAI_BASE_URL_ENV, "").strip()
-    if configured:
-        return configured
-    if provider == MOBE_PROVIDER:
-        return MOBE_OPENAI_BASE_URL_DEFAULT
-    return DEEPSEEK_OPENAI_BASE_URL
+def openai_base_url(environment: Mapping[str, str]) -> str:
+    return environment.get(OPENAI_BASE_URL_ENV, "").strip() or DEEPSEEK_OPENAI_BASE_URL
 
 
-def anthropic_base_url(
-    environment: Mapping[str, str], provider: str = DEEPSEEK_PROVIDER
-) -> str:
-    """Anthropic-compatible endpoint; ``provider`` chooses the default."""
-
-    configured = environment.get(ANTHROPIC_BASE_URL_ENV, "").strip()
-    if configured:
-        return configured
-    if provider == MOBE_PROVIDER:
-        return MOBE_ANTHROPIC_BASE_URL_DEFAULT
-    return DEEPSEEK_ANTHROPIC_BASE_URL
+def anthropic_base_url(environment: Mapping[str, str]) -> str:
+    return environment.get(ANTHROPIC_BASE_URL_ENV, "").strip() or DEEPSEEK_ANTHROPIC_BASE_URL
 
 
 class ModelProviderError(ValueError):
@@ -271,37 +230,16 @@ def validate_model_selection(
     if harness == "claude" and provider not in {
         "anthropic",
         DEEPSEEK_PROVIDER,
-        MOBE_PROVIDER,
     }:
         raise ModelProviderError(
-            "claude supports model providers 'anthropic', 'deepseek' and 'mobe'"
+            "claude supports model providers 'anthropic' and 'deepseek'"
         )
     if harness == "codex" and provider not in {
         "openai",
         DEEPSEEK_PROVIDER,
-        MOBE_PROVIDER,
     }:
         raise ModelProviderError(
-            "codex supports model providers 'openai', 'deepseek' and 'mobe'"
-        )
-    if provider == MOBE_PROVIDER and harness == "pi":
-        # pi resolves a provider through a registered catalog entry, and the
-        # gateway's entry (its models and their ``cost``) is not registered
-        # yet.  Refusing here names that gap; launching anyway would fail
-        # inside pi with a catalog error that says nothing about the cause.
-        raise ModelProviderError(
-            "provider 'mobe' is not available to pi yet: pi needs a "
-            "registered provider catalog (see hq/notes/"
-            "impl-gateway-quota-and-harness-wiring-2026-10-12.md, P4). "
-            "Use --harness claude or --harness codex for the gateway."
-        )
-    if provider == MOBE_PROVIDER and (not model or "/" not in model):
-        raise ModelProviderError(
-            "provider 'mobe' requires a vendor-qualified model: the gateway "
-            "routes on the '<vendor>/<model>' prefix, so a bare name reaches "
-            "no upstream. Pass --model <vendor>/<model>, for example "
-            "'anthropic/claude-sonnet-4-6'"
-            f" (got {model!r})."
+            "codex supports model providers 'openai' and 'deepseek'"
         )
     if (
         harness == "codex"
@@ -494,25 +432,6 @@ def pi_provider_environment(
     return result
 
 
-def require_mobe_key(environment: Mapping[str, str]) -> str:
-    """Return the member's gateway key, or fail without echoing it.
-
-    Deliberately has no Pi auth.json fallback (unlike ``require_deepseek_key``):
-    that file holds a vendor key, and quietly billing a vendor key for a launch
-    the member asked to route through the org gateway is exactly the confusion
-    this seam exists to prevent.  A missing key here is a missing login.
-    """
-
-    key = environment.get(MOBE_API_KEY_ENV, "").strip()
-    if key:
-        return key
-    raise AgentProviderCredentialMissing(
-        f"provider 'mobe' requires {MOBE_API_KEY_ENV} (the member "
-        "credential written by `mobe login`); this provider never falls "
-        "back to a vendor key"
-    )
-
-
 CLAUDE_CONTEXT_WINDOW_ENV = "CLAUDE_CODE_MAX_CONTEXT_TOKENS"
 CLAUDE_AUTO_COMPACT_WINDOW_ENV = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
 
@@ -543,9 +462,6 @@ CLAUDE_AUTO_COMPACT_WINDOW_ENV = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
 # ``DISABLE_COMPACT``/``DISABLE_AUTO_COMPACT`` turn it off, so injecting the
 # key would override a user who deliberately disabled it.
 #
-# Only ids whose real window is known are listed.  ``mobe`` gateway models
-# are Anthropic ids the vendor sizes, and guessing one here would compact a
-# 1M model at 200k (or the reverse).
 CLAUDE_CONTEXT_WINDOWS: Mapping[str, tuple[int, int]] = {
     DEEPSEEK_MODEL: (1_048_576, 200_000),
 }
@@ -591,20 +507,6 @@ def claude_provider_environment(
     _, effort = split_effort_args("claude", spec.args)
     if spec.model_provider in {None, "anthropic"}:
         return {"CLAUDE_CODE_EFFORT_LEVEL": effort} if effort is not None else {}
-    if spec.model_provider == MOBE_PROVIDER:
-        # The model is already known to be vendor-qualified (validate above),
-        # so it is passed through unchanged: the gateway is what owns the
-        # vendor prefix, and rewriting it here would hide a caller's mistake.
-        return {
-            "ANTHROPIC_BASE_URL": anthropic_base_url(environment, MOBE_PROVIDER),
-            "ANTHROPIC_AUTH_TOKEN": require_mobe_key(environment),
-            "ANTHROPIC_MODEL": spec.model or "",
-            "ANTHROPIC_DEFAULT_OPUS_MODEL": spec.model or "",
-            "ANTHROPIC_DEFAULT_SONNET_MODEL": spec.model or "",
-            "ANTHROPIC_DEFAULT_HAIKU_MODEL": spec.model or "",
-            "CLAUDE_CODE_SUBAGENT_MODEL": spec.model or "",
-            "CLAUDE_CODE_EFFORT_LEVEL": effort or "max",
-        }
     key = require_deepseek_key(
         environment,
         allow_legacy_home_fallback=allow_legacy_home_fallback,
@@ -635,34 +537,6 @@ def codex_provider_configuration(
     _, effort = split_effort_args("codex", spec.args)
     if spec.model_provider in {None, "openai"}:
         return (("-c", f'model_reasoning_effort="{effort}"') if effort is not None else ()), {}
-    if spec.model_provider == MOBE_PROVIDER:
-        # ⚠️ wire_api="chat", NOT the "responses" the DeepSeek block below uses:
-        # the gateway serves the chat-completions surface, and a copied
-        # "responses" value would fail on every turn while looking correct.
-        return (
-            (
-                "-c",
-                'cli_auth_credentials_store="ephemeral"',
-                "-c",
-                'model_provider="mobe"',
-                "-c",
-                f'model="{spec.model or ""}"',
-                "-c",
-                f'model_reasoning_effort="{effort or "high"}"',
-                "-c",
-                'model_providers.mobe.name="mobe"',
-                "-c",
-                "model_providers.mobe.base_url="
-                f'"{openai_base_url(environment, MOBE_PROVIDER)}"',
-                "-c",
-                'model_providers.mobe.wire_api="chat"',
-                "-c",
-                f'model_providers.mobe.env_key="{MOBE_API_KEY_ENV}"',
-                "-c",
-                "model_providers.mobe.requires_openai_auth=false",
-            ),
-            {MOBE_API_KEY_ENV: require_mobe_key(environment)},
-        )
     key = require_deepseek_key(
         environment,
         allow_legacy_home_fallback=allow_legacy_home_fallback,

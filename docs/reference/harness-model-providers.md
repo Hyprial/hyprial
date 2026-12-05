@@ -37,12 +37,12 @@ mobe agent start codex --name worker --resume <thread-id> --effort max
 mobe agent start claude --name worker --headless --provider deepseek --effort low
 ```
 
-| Harness | Accepted effort values | Omitted with DeepSeek or mobe provider | Omitted with native provider |
+| Harness | Accepted effort values | Omitted with DeepSeek | Omitted with native provider |
 | --- | --- | --- | --- |
 | Codex | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra` | `high` (unchanged) | No injected effort; native configuration applies (unchanged). |
 | Claude | `low`, `medium`, `high`, `xhigh`, `max` | `max` (unchanged) | No injected effort; native configuration applies (unchanged). |
 
-For `deepseek` and `mobe`, omission intentionally injects the provider default.
+For `deepseek`, omitting `--effort` selects the provider default.
 Codex receives `-c model_reasoning_effort="high"`, which takes precedence over
 `config.toml`; use `--effort max` when that launch must use `max`. Claude receives
 `CLAUDE_CODE_EFFORT_LEVEL=max`. With native OpenAI or Anthropic, omission injects
@@ -216,9 +216,12 @@ wins over the default, and a blank one counts as unset — the same rule as
 the child-environment vocabulary, so an exported value reaches
 daemon-managed workers instead of being dropped during composition.
 
-Only ids whose window is known are sized. `--provider anthropic` launches are
-untouched, and `--provider mobe` models are Anthropic ids routed by the
-gateway, so MOBE states no window for them rather than guessing one.
+Only models with a known context window receive these defaults. Native Anthropic
+launches use the context window selected by the harness.
+
+The October member gateway has been retired. For an agent that previously used
+`--provider mobe`, configure the model in Magpie and select its exact logical ID
+in the agent's model binding.
 
 ## Model routing proposal (not implemented)
 
