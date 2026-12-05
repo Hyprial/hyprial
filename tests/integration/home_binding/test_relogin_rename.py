@@ -162,6 +162,7 @@ def _make_gateway(home: Path, service: OperationService, issuer: str) -> Serving
     return ServingOnboardingGateway(
         operations=service,
         home=home,
+        state_dir=home / "state",
         identity_reader=read_identity_snapshot,
         device_reader=read_device_record,
         profile_resolver=lambda _home: AuthProfile(issuer, CLIENT_ID),
@@ -558,6 +559,7 @@ def test_serving_relogin_binds_a_logged_in_pre_l3_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The KP-121 workaround: daemon relogin on a logged-in home without ``homeAccount``."""
+    from mobe.core.domain.cells.runtime import CACHE_FILENAME
 
     monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path, "pre-l3-home")
@@ -595,6 +597,8 @@ def test_serving_relogin_binds_a_logged_in_pre_l3_home(
             op = gateway.get(context, operation_id=begun["operationId"])["operation"]
             assert op["state"] == "authenticated"
             assert op["owner"] == PRIMARY_OWNER
+            assert gateway.status(context)["userCell"]["localRevision"] == 2
+            assert not (tmp_path / CACHE_FILENAME).exists()
         finally:
             gateway.close()
 

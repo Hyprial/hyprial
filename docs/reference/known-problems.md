@@ -173,7 +173,12 @@
 | KP-185 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
+| KP-195 | 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度 | 延后（本轮只放行公共仓库作为 `npx skills add` 的仓库参数） |
 | KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
+| KP-210 | 双节点会话读取测试中，第二节点显式加入并推进一个扫描周期后，会话列表偶发为空 | 暂不修，根因 UNKNOWN，保留断言并在复现时取证 |
+| KP-211 | POSIX 上只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录 | 待修；用 bwrap 提供假 passwd 和假 home，保留保护检查 |
+| KP-240 | 无限重试预算测试在固定时间窗内可能只观察到两次重启 | 观察（t1rd 已裁定 #162 单次 CI 时序波动；不为转绿放宽断言或盲目重跑） |
+| KP-241 | CLI group help 用例主体通过后，isolated-mobe-home teardown 偶发 ENOTEMPTY | 待修（core-restructure 线；#233 与 #221 各观察到一次） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -2039,6 +2044,15 @@
 - 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/core/app/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录；#112 的 `test_exit_four_without_any_fragment_output_reports_not_loaded`。
 - 负责人：rename 线登记，hc-intg 收口时确认修复随 #112 合入。
 
+## KP-195 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度
+
+- 现象：旧名门按文件和拼写为已有的 GitHub 组织路径计数。#271 的 README 安装命令原本会把大写开头的拼写从 5 处增到 6 处，触发超额与 `STALE` 诊断。
+- 影响：新增或移除合法的 GitHub 仓库引用也可能触发旧名门。
+- 规避：本轮仅在 `npx skills add` 的仓库参数位置免计本仓库的精确路径。已有历史引用继续按 ledger 计数。
+- 决定：全仓规则延期。后续按[术语表中的 GitHub 组织名](../../GLOSSARY.md)全仓免计 `<GitHub organization>/<repo>` 组织路径，同步缩减 ledger 对应条目，正式重算并更新历史布局证明的固定摘要，记录摘要变更对应的规则与理由。
+- 依据：负责人 2026-12-05 裁定沿用现有 GitHub 组织名。#271 README 命令的回归测试覆盖合法参数和普通旧名增长。
+- 负责人：rename 线。
+
 ## KP-202 转发的 `workflow.complete` 拒绝结果缺少结构化诊断
 
 - 现象：扩展子节点的显式模型组合无效时，图 origin 以 `PAC_EXPANSION_INVALID` 拒绝。远端 `workflow.expansion.plan` 返回 `data` 中的 `field` 和 `reason`。转发 `workflow.complete` 时，executor outbox 的拒绝结果只保存 `code` 和 `message`，App IPC handler 返回的错误没有 `data`。
@@ -2047,3 +2061,79 @@
 - 决定：D8 的准入归位沿用现有转发结果格式。结构化字段的传递另行处理。
 - 依据：在 #246 基线 `7e303340c864` 仅叠加回归测试，用 reference ABI 和内存签名传输覆盖两种 graph authority 路径。提交 `launch: {harness: codex, provider: other, model: gpt-5.6-luna}`，远端预览保留 `field=nodes[0].launch`、`reason=syntax`，转发完成丢失两字段。将 provider 改为 `openai` 后重试成功。用例为 `tests/integration/pac/expansion/test_remote.py::test_two_daemon_remote_expansion_is_preflighted_on_origin`。
 - 负责人：Core PAC 和消息分发维护者。
+
+## KP-210 第二节点显式加入后，双节点会话读取测试偶发返回空列表
+
+- 用例 `tests/daemon/conversations/two_node/test_two_node_conversation_reads.py::test_second_node_reads_first_nodes_conversation_only_after_an_explicit_join`。
+- 现象与影响：第二节点显式加入后，`content_arrived` 已返回，冻结时钟下的列表检查通过。推进 `SWEEP_S` 后，第 129 行期望 `conversations.list` 包含第一节点创建的会话，实际取到的 ID 集合为 `set()`，导致 CI 分片失败。第 130 行读取历史的断言尚未执行，历史内容及实际用户影响均为 UNKNOWN。
+- 依据：2026-12-03 的 #112（run `47187028029`，job `144541732531`）与 2026-12-04 的 #244 第二轮（gate `47360794586`，分片 1）均在同一行观察到空集合。同期 dev `5814dfbb07` 的 gate `47356062148` 中此用例通过。
+- 本地对照：在 #244 第二轮合成树 `fcc5980be3` 和同期 dev 上分别以四个 xdist worker 单跑原用例，各 10/10 通过。单用例运行未覆盖 CI 整个分片的调度与负载。
+- 规避与决定：尚无可靠复现或规避方法。按 #244 之前已出现的间歇性失败登记，根因 UNKNOWN，暂不修，保留原断言。下次自然复现时保留该轮分片日志、扫描到的 segment 路径及列表筛选前后的会话 ID，供定位。
+- 负责人：org-cell 线。
+
+## KP-211 只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录
+
+- 现象：在 POSIX 上，`tests/conftest.py` 注册 `ServiceUnitTripwire(real_account_home())`。`real_account_home()` 用 `pwd.getpwuid(os.getuid()).pw_dir` 而非 `HOME` 取账号目录。即使 `HOME`、`XDG_*` 和测试数据都指向临时目录，只要 passwd 指向宿主 home 且该目录可见，pytest 在会话开始、结束时仍会访问其中的 `.config/systemd/user` 和 `Library/LaunchAgents`。`--collect-only` 同样会触发会话钩子。
+- 影响：保护检查枚举服务目录中的文件名，并对匹配的服务单元读取修改时间。这些是宿主用户级配置的元数据；没有证据表明此次检查读取过文件内容或改写过配置。向临时 `HOME` 写入测试结果不能证明这些元数据已隔离。
+- 规避：在 Linux 上用非特权 bwrap 提供假 passwd 和假 home，不挂载真实 home。启动 pytest 前，在该环境内验证当前 UID 解析到假 home，保护检查只能看到假 home 中的测试单元。保留保护检查，不以关闭钩子规避问题。
+- 依据：`tests/support/runtime/environment.py` 中的 `real_account_home()`、`service_unit_snapshot()`、`ServiceUnitTripwire.pytest_sessionstart()` 和 `pytest_sessionfinish()`；#244 第三轮后的本地隔离核查。
+- 决定：本批只登记；测试隔离修复由 core-restructure 线另行处理。此条不用于豁免测试失败。
+- 负责人：core-restructure 线。
+
+## KP-220 pytest shard 1 在 99% 时超时，缺少四个用例的完成记录
+
+- 现象：2026-12-05，#257 在 `2cf148c86d` 上重跑第 1 片，pytest 在 99% 时超过 3180 秒预算，退出码 124。中断 JUnit 记录了 8280 个完成 teardown 的用例（含 25 个跳过）及一个 `ci.gate::shard_interrupted` 错误。对照同 SHA 首次运行的 8284 个用例，缺少以下四个完成记录：
+  - `tests/daemon/orgfs/presence/test_orgfs_holder_catchup.py::test_four_member_sequential_join_converges_by_announce_catch_up_without_f2`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_flag_events_alone_restate_the_expected_flow`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_live_notifications_table_equals_the_fold`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_restatement_uses_only_the_event_stream`
+- 影响：该片只能发布部分 JUnit，gate 报失败。日志无法定位挂在哪个用例、哪个 worker 或哪个执行阶段。
+- 规避：保留两次尝试各自的 JUnit，按用例 ID 对照完成记录。上述四例在首次尝试及 `dev@b4e8290d1a` 均通过，在原 SHA 的隔离环境中与 transfer landing 一起复验为 5/5 通过。尚无稳定复现或已验证的预防措施。
+- 决定：待调查。复发时比对超时预算、退出码、缺失 ID 及 worker 日志。#257 由负责人按两次尝试的合并证据单次放行；首次失败的 landing 在第二次尝试通过。
+- 依据：第 1 片首次 JUnit 产物 `15910392877`，重跑产物 `15918703245`。GitHub Actions run `47466784597`，第 2 次尝试的作业 `145556984594`。
+- 负责人：core-restructure。
+
+## KP-230 OrgFS 加入失败后查询偶发返回 `no-holder-online`
+
+- 测试 ID：`tests/daemon/orgfs/runtime_state/join_crash/test_join_tail.py::test_a_failed_join_leaves_no_sync_registered`。
+- 现象与影响：#285 run `47525459272`，pytest (1)，job `145690913618`。加入失败后，用例期望 `not-a-member`，实际得到 `no-holder-online`，导致该分片失败。
+- 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。
+- 规避：在同一提交重跑失败的 pytest (1) 作业一次，保留两次失败节点清单。
+- 决定：登记为 CI 偶发失败，根因待查。
+- 负责人：core-restructure。
+
+## KP-231 Org Cell 回收测试偶发仍能在快照中看到 actor
+
+- 测试 ID：`tests/daemon/org/cell_actor/test_actor_retirement.py::test_prune_leaves_request_between_lookup_and_admission`。
+- 现象与影响：#285 run `47525459272`，pytest (3)，job `145690913701`。请求已返回，随后检查回收结果时，`registry.snapshots()` 仍含 `group-acme`，导致该分片失败。
+- 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。较早的 #285 run `47519041417` 首轮也出现该节点，同一提交重跑通过。
+- 规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
+- 决定：登记为 CI 偶发失败，根因待查。
+- 负责人：core-restructure。
+
+## KP-232 OrgFS 重启后邀请成员的集成测试偶发报 `no-holder-online`
+
+- 测试 ID：`tests/daemon/orgfs/mesh/test_orgfs_p1_integration.py::test_restart_file_first_then_invite_preserves_member_writes_everywhere`。
+- 现象与影响：#285 run `47525459272`，pytest (3)，job `145690913701`。用例在重启后邀请成员并验证各处写入时抛出 `OrgFsError: no-holder-online: no holder of the space is online`，导致该分片失败。
+- 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。
+- 规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
+- 决定：登记为 CI 偶发失败，根因待查。
+- 负责人：core-restructure。
+
+## KP-240 无限重试预算测试在固定时间窗内可能只观察到两次重启
+
+- 现象：#162 的 CI run `47381690974` attempt 1 pytest (2) 中，`test_budget_zero_keeps_the_infinite_retry_opt_in` 在时间窗内只观察到 2 次重启，而断言要求至少 4 次，出现 `assert 2 >= 4`。
+- 影响：`budget = 0` 的无限重试 opt-in 测试可能在 CI 上偶发误红。该次结果不是产品行为回归的证据；同一代码与测试在授权重试中通过。
+- 规避：出现时保留确切 run、attempt、shard 和失败断言，在同一 SHA 上做独立本地复现，并由负责人裁定是否为时序波动；不要为了取得绿色结果盲目重跑，也不要仅因偶发而放宽重启次数或时间窗断言。
+- 决定：t1rd 接受 #162 这一次为时序波动，并仅授权重跑 pytest (2)。保留本条目供后续进程监管与 CI 维护者评估是否需要独立增强测试的时间测量方式。
+- 依据：失败 run `47381690974` attempt 1 pytest (2) 的 `assert 2 >= 4`；该 PR 未修改测试或 `core/app/processes` 实现；精确 SHA `1ee46c19ee2440af11512a0883e1830c63be810c` 上 12/12 独立本地 pytest 进程通过；授权 attempt-2 job `145225169769` 通过。
+- 负责人：进程监管与 CI 维护者。
+
+## KP-241 CLI isolated-mobe-home teardown 偶发 ENOTEMPTY
+
+- 现象：`tests.shell.cli.surface.test_cli_group_help::test_every_group_prints_help_and_exits_two` 的用例主体通过后，`tests/conftest.py:isolated_mobe_home` 在退出 `TemporaryDirectory` 时偶发 `OSError: [Errno 39] Directory not empty`。无关的 #233 曾出现一次同一失败；#221 的 CI run `47399773281` attempt 1 pytest (2)、job `145274753133` 也出现一次，临时目录为 `/tmp/mobe-unit-pll54shr/state`。
+- 影响：该问题把已经通过断言的用例标为 teardown ERROR，使 gate 变红；现有证据不指向 CLI 产品行为回归。
+- 规避：保留确切 run、attempt、job、JUnit 与临时目录诊断，区分用例主体失败和 fixture teardown 失败，不要为了转绿盲目重跑或放宽清理断言。
+- 决定：由 core-restructure 线调查并修复 isolated-mobe-home 的并发清理问题。#221 的该次候选因 dev 前进而未使用获准的单 shard 重试；刷新后的完整 gate 已通过，但这不证明根因已消除。
+- 依据：#221 run `47399773281` shard 2 的 JUnit teardown ERROR；该用例主体通过，且精确旧候选在 13 次独立本地调用中通过；t1rd 报告 #233 的一次相同失败。
+- 负责人：core-restructure 线。

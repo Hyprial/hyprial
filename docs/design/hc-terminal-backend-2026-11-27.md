@@ -220,9 +220,9 @@ kernel 不新增业务代码。kernel 现有的本机 IPC 入口在 POSIX 上是
 
 Codex 今天声明「daemon 重启后不恢复交互 app-server / TUI」（`harnesses/capabilities.py:196-200`），本线完成后这条降级声明改为原生支持。hc 的文档说 Codex 在 hc 里要带 `--no-daemon` 运行，否则命令会跑到 hc 之外，connector 需照此传参【未核实】。
 
-### 3.5 daemon 请求面
+### 3.5 daemon 请求面与成员私有 relay
 
-【提议 P8】方法名如下，逐项的去留见第 7 节：
+2026-12-05 S5 裁定：`agent.start` 与 `agent.tui.attach` 属于 System API。下列四个 `agent.member.*` 报告名只在每次 launch 的私有 relay 注册，公共目录及 HTTP 投影均不收录。逐项去留见第 7 节。
 
 - `agent.start`：扩成覆盖两种模式的唯一启动请求。新增参数表达模式、成员、恢复用的会话引用、工作目录等今天只有 `lifecycle.start` 才接受的内容。预检、创建 agent、启动、失败回滚全部在 daemon 内完成。
 - `agent.tui.attach`：返回 attach 描述（见 4.2）。只面向本机操作者，不经 HTTP 暴露。
@@ -479,9 +479,9 @@ TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除�
 | `session.unregister` | 冻结旧方法 | 删除 | 成员停止由 daemon 观察到，不靠 carrier 告知。 |
 | `session.heartbeat` | 冻结旧方法 | 删除 | 存活来自 hc 的终端状态。 |
 | `session.refresh` | 冻结旧方法；carrier 在 daemon 换代后调用 | 删除，由新方法 `agent.member.carrier.hello` 取代 | 归属声明不再需要；版本检查和 turn 覆盖范围仍需要。 |
-| `session.turn.started` | 冻结旧方法 | 改名为 `agent.member.turn.started`，进请求目录，参数加成员 | 裁决 R17：成为成员级接口。 |
-| `session.turn.ended` | 冻结旧方法 | 改名为 `agent.member.turn.ended`，同上 | 同上。 |
-| `session.turn.refresh` | 已迁移（`request_catalog/session.py:105`），在 `contract/daemon-request/openapi.json` 里发布，不经 HTTP 暴露 | 改名为 `agent.member.turn.refresh`，参数加成员，去掉租约令牌 | 同上；这是一次已发布契约的改名。 |
+| `session.turn.started` | 冻结旧方法 | 私有 relay 的 `agent.member.turn.started` 接替，参数加成员 | 裁决 R17：成为成员级接口。 |
+| `session.turn.ended` | 冻结旧方法 | 私有 relay 的 `agent.member.turn.ended` 接替，参数加成员 | 同上。 |
+| `session.turn.refresh` | 已迁移（`request_catalog/session.py:105`），在 `contract/daemon-request/openapi.json` 里发布，不经 HTTP 暴露 | 私有 relay 的 `agent.member.turn.refresh` 接替，参数加成员，去掉租约令牌 | S5 保留已发布的公共方法；其退役属于 S9。 |
 
 ### 7.2 启动与生命周期方法
 
@@ -495,7 +495,7 @@ TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除�
 | `agent.runtime-launch.acquire` / `custody` / `release` | 三个冻结旧方法（`legacy-method-baseline.json:19-21`，`ipc/router.py:94-96`）；`acquire` 的结果里带明文 `secretEnvironment`；调用者只有 CLI 的交互启动（`runtime/interactive.py:426`、`:461`） | 三个都删除。daemon 内部给无头用的启动托管不动 | 裁决 R10。 |
 | `agent.stop` | 已声明 | 契约不变；对交互成员的含义是结束并移除终端、删启动行（含清掉停在 `stopped` / `restart_pending` 的保留行） | — |
 | `agent.tui.attach` | 无 | 新增：只面向本机操作者，不经 HTTP 暴露，不改状态 | 裁决 R13。 |
-| `agent.member.carrier.hello` | 无 | 新增：carrier 调用，不经 HTTP 暴露 | 裁决 R17 保留的 carrier 版本检查。 |
+| `agent.member.carrier.hello` | 无 | 新增：仅由已绑定 carrier 通过成员私有 relay 调用 | 裁决 R17 保留的 carrier 版本检查。 |
 | 本机 IPC 调用者归类检查 | `ipc/router.py:229-291` 的 `_interactive_identity_binding_peer` 与 `_identity_binding_operator`，及 `user.key.*`、`provider.key.*`、`adapter.*`、`agent.provider.*`、`agent.cell.*`、`agent.harness-args.*`、`preview.*` 等 9 个模块对非操作者调用的拒绝 | 全部删除；保留传输层的 `worker.channel.request` 信封白名单与 `local-bootstrap` / `local-gui` 表面边界 | 裁决 R29（已批准）。 |
 | `--replace-interactive` 与参数 `replaceInteractive` | CLI 选项（`runtime/start.py:86`）；daemon 靠出生栅栏结束外部交互进程（`agents_admin/destroys.py:244`） | 【提议 P22】删除。切换模式的做法是先 `agent stop` 再带 `--resume` 以另一种模式启动；`agent stop` 的输出里给出会话引用 | 栅栏被删；裁决 R13 规定对运行中的成员 start 是错误。是否要一条不停顿的切换命令见 12.2。 |
 | 新的错误码 | — | 【提议 P23】四个新拒绝各一个码：交互启动遇到 Key 类连接、成员的旧终端仍在收尾、终端宿主不可用（副本下载或校验失败、core 起不来）、路径超限。「成员已在运行」优先复用现有码 | 码表是冻结面，每个新码单独确认。 |

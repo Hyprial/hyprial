@@ -227,3 +227,55 @@ def test_restart_after_identity_commit_recovers_user_cell_before_device_or_org(l
     child.send_signal(signal.SIGTERM)
     assert child.wait(timeout=90) == 0, lifecycle.child_log(child)
     lifecycle.assert_nothing_left(child.pid)
+
+
+@pytest.mark.parametrize("failure", ["authority-unbound", "cache-unreadable"])
+def test_user_cell_recovery_failure_is_coded_and_restart_after_repair_starts(lifecycle, failure):
+    """A pre-L3 binding or damaged cache fails closed, then a repaired home starts."""
+    from mobe.core.domain.cells.runtime import CACHE_FILENAME
+    from mobe.kernel import subject_cell_id
+    from tests.daemon.onboarding.wire.wire_support import commit_test_account
+    from tests.support.runtime.environment import home_with_node_id
+
+    sub = "12345678-1234-4321-8123-123456789abc"
+    pin = {"issuer": ISSUER, "userId": sub, "owner": LOGIN_OWNER}
+    home_with_node_id(lifecycle.home)
+    commit_test_account(lifecycle.home, owner=LOGIN_OWNER, issuer=ISSUER, user_id=sub)
+    settings_path = lifecycle.home / "settings.json"
+    cache_path = lifecycle.state / CACHE_FILENAME
+    if failure == "authority-unbound":
+        settings = json.loads(settings_path.read_text(encoding="utf-8"))
+        del settings["homeAccount"]
+        settings_path.write_text(json.dumps(settings), encoding="utf-8")
+        expected_code = "USER_CELL_AUTHORITY_UNBOUND"
+    else:
+        lifecycle.state.mkdir(parents=True, exist_ok=True)
+        cache_path.write_bytes(b"not a sqlite cache")
+        expected_code = "USER_CELL_CACHE_UNREADABLE"
+
+    failed = lifecycle.spawn(Z3_SERVING_DEVICE="fail")
+    assert failed.wait(timeout=90) != 0, lifecycle.child_log(failed)
+    failure_log = lifecycle.child_log(failed)
+    assert '"event":"daemon.start.failed"' in failure_log, failure_log
+    assert f'"code":"{expected_code}"' in failure_log, failure_log
+    lifecycle.assert_nothing_left(failed.pid)
+
+    if failure == "authority-unbound":
+        settings["homeAccount"] = pin
+        settings_path.write_text(json.dumps(settings), encoding="utf-8")
+    else:
+        cache_path.unlink()
+
+    child = lifecycle.spawn(Z3_SERVING_DEVICE="fail")
+    lifecycle.serving(child)
+    status = lifecycle.call("onboarding.status")
+    assert status["authenticated"] is True
+    assert status["deviceReady"] is False
+    assert status["userCell"] == {
+        "cellId": subject_cell_id("user", "u." + sub),
+        "localRevision": 1,
+        "replication": "pending",
+    }
+    child.send_signal(signal.SIGTERM)
+    assert child.wait(timeout=90) == 0, lifecycle.child_log(child)
+    lifecycle.assert_nothing_left(child.pid)

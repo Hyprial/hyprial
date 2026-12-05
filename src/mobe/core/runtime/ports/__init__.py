@@ -1,6 +1,9 @@
 """Public runtime ports."""
 
 from .interface import (
+    MemberTerminalKey,
+    ObservedTerminal,
+    TerminalEvidence,
     ModelExecution,
     ModelProviderError,
     ModelProviderPort,
@@ -17,6 +20,9 @@ from .interface import (
 )
 
 __all__ = [
+    "MemberTerminalKey",
+    "ObservedTerminal",
+    "TerminalEvidence",
     "ModelExecution",
     "ModelProviderError",
     "ModelProviderPort",

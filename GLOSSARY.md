@@ -20,8 +20,11 @@ docs/design/cell-thread-conversation-model-2026-11-03.md（11-03 的原始设计
 | daemon | 持有传输会话、durable inbox、路由与受管运行时状态的长驻进程；消息与恢复的权威边界 | 不是"server"（去中心，无中心服务器） | src/mobe/daemon/ |
 | host | 运行一个 mobe daemon 的环境（一个 mobe home + 其 daemon）；agent 住在 host 上、在 host 之间 move，host 决定是否接纳外来 agent。用户可见的唯一称呼 | ~~node~~、~~machine~~、~~device~~（均改为 host，Allen 2026-10-27）；只作名词，不作动词；不等于网络主机名 | docs/design/daemon-request/handoff-2026-10-27.md §7 |
 | harness | 运行 AI agent 的宿主程序（Claude Code、Codex、Pi 等） | 不指本仓代码本身 | src/mobe/core/runtime/harness/ |
+| `mobe-agent` | 受管 agent 的会话内协作技能名称；与面向使用者的公开 `mobe` 技能分属不同交付面，分别演进 | 公开 `mobe` 技能负责安装与运维；本术语不承诺默认装配、固定文件布局或额外工具权限 | GLOSSARY.md |
 | model connection | 模型连接：本机 Secret 内稳定引用、endpoint、协议、认证字段与配置修订；模型 ID 由调用方明确提供 | 不是模型目录或 Harness；不替代 grant | docs/design/model-connections-contract-stage-2026-11-24.md |
-| model binding | 模型绑定：现有本机 desired-state 中按 Agent incarnation/member 保存的认证引用、显式模型与配置修订 | 不是 Key 存储或共享 Cell 真相；启动行只保存快照引用 | contract/daemon-request/model-binding-storage.md |
+| model binding | 模型绑定：现有本机 desired-state 中按 Agent incarnation/member 保存的显式模型、harness、mode 与绑定修订；S1 的逻辑配置保留精确网关模型 ID，原配置入口的旧格式另有认证引用 | 不是 Key 存储或共享 Cell 真相；启动行只保存快照引用 | contract/daemon-request/model-binding-storage.md |
+| carrier | 在交互 harness 内观察 turn 并向 daemon 上报的组件。成员私有协议用 `producerEpoch` 标识这次 carrier 启动，用 `daemonEpoch` 标识已通过握手确认的 daemon 代次 | 同一成员 launch 可跨 daemon 换代，`sessionRef` 标识可恢复的模型会话 | contract/daemon-lifecycle/interactive-turn-refresh.md |
+| member relay | daemon 为成员的一次终端 launch 建立的私有本机上报入口，按主管核实的绑定派发握手与 turn 报告 | 普通 worker 使用 `worker.channel.request` 信封，本机操作者通过 System API 调用 `agent.tui.attach` | contract/daemon-lifecycle/interactive-turn-refresh.md |
 | connector | 把一个 harness 会话接到 daemon 的进程管理+注入层 | ~~proxy~~（语义偏同协议转发，已弃用） | design.md §2 命名词表 |
 | adapter | 外部平台（Lark 等）接入，映射平台身份到统一寻址/投递模型 | ~~gateway~~、~~room~~（已退役） | src/mobe/core/edge/adapters/platform/ |
 | user settings | 用户设置：当前账号的信息及登录、退出操作 | 不包含本地人员目录、平台身份映射管理或 Agent 凭据；设备和组织使用各自主导航入口 | gui/src/pages/SettingsPage.tsx、gui/src/features/account/impl/AccountLoginSection.tsx |

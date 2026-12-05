@@ -4,7 +4,7 @@ import json
 
 from mobe.kernel import DesiredStateError
 from .codec import ROOTS, parse, project
-from .models import Binding, Cleanup, Configuration, Coordination, Operation, canonical, fail, record
+from .models import Binding, Cleanup, Coordination, Operation, canonical, fail, record, stored_configuration
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS model_bindings (
@@ -47,7 +47,7 @@ def binding(row):
         row[1],
         row[2],
         row[3],
-        Configuration.from_json(json.loads(row[4])),
+        stored_configuration(json.loads(row[4])),
         row[5],
     )
     return Binding.from_json(value.to_json())
@@ -66,7 +66,7 @@ def operation(row):
             invalid()
         coordination = Coordination.from_json(raw["coordination"])
         raw = raw["configuration"]
-    value = Operation(*row[:6], Configuration.from_json(raw), *row[7:], coordination)
+    value = Operation(*row[:6], stored_configuration(raw), *row[7:], coordination)
     return Operation.from_json(value.to_json())
 
 

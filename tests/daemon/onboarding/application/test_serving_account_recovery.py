@@ -170,6 +170,7 @@ class Harness:
         self.gateway = ServingOnboardingGateway(
             operations=self.service,
             home=self.home_dir,
+            state_dir=tmp_path,
             complete_initialize=complete,
             promotion_operation_id=claim,
             identity_reader=self.home.read,
@@ -400,6 +401,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             complete_initialize=lambda: None,
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )
@@ -407,6 +409,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             promotion_operation_id="",
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )
@@ -414,6 +417,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             promotion_operation_id="op-initialize-1",
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )
@@ -421,6 +425,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
         ServingOnboardingGateway(
             operations=service,
             home=home,
+            state_dir=tmp_path,
             complete_initialize=lambda: None,
             identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
         )

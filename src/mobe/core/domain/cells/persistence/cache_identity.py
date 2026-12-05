@@ -31,14 +31,8 @@ from typing import Literal
 from urllib.parse import quote
 
 from mobe.core.domain.cells.ports import CellIdentity
-from mobe.core.domain.cells.persistence.cache import (
-    CACHE_FILENAME,
-    IDENTITY_KEYS,
-    NEW_SUFFIX,
-    CellCache,
-    create_cell_cache,
-    read_user_storage,
-)
+from mobe.core.domain.cells.persistence.cache import CACHE_FILENAME, IDENTITY_KEYS, NEW_SUFFIX
+from mobe.core.domain.cells.persistence.cache import CellCache, create_cell_cache, read_user_storage
 
 UNREADABLE: Literal["cache-unreadable"] = "cache-unreadable"
 MISMATCH: Literal["cache-identity-mismatch"] = "cache-identity-mismatch"
@@ -165,14 +159,9 @@ def open_identity_cache(state_dir: Path, identity: CellIdentity) -> CellCache:
     return CellCache(path)
 
 
-def committed_user_storage(
-    state_dir: Path, identity: CellIdentity, cell_id: str, issuer: str
-) -> tuple[int, bool] | None:
+def committed_user_storage(state_dir: Path, identity: CellIdentity, cell_id: str, issuer: str) -> tuple[int, bool] | None:
     if cell_cache_identity_conflict(
-        state_dir,
-        authority=identity.authority,
-        issuer=identity.issuer,
-        writer=identity.writer,
+        state_dir, authority=identity.authority, issuer=identity.issuer, writer=identity.writer,
     ):
         return None
     return read_user_storage(state_dir / CACHE_FILENAME, cell_id, identity.authority, issuer)

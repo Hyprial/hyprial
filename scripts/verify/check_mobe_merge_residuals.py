@@ -52,6 +52,11 @@ Decision record (owner Allen, 2026-12-03, scripts/rename/README.md, deliverable 
 - Allowances are given by specific path and spelling, never by shape. The
   earlier guard made that structural with ``_literals``; here it is the data
   model: a key is an exact string.
+- The exact device client ID is infrastructure: issuer 上固定的 public client ID
+  （BetterAuth issuer 仓库 AGENTS.md）. Case changes, prefixes and suffixes still fail.
+- The 2026-12-05 owner ruling keeps the GitHub organization name. Exempt the
+  exact public repository slug as the repository argument to ``npx skills add``.
+  Existing occurrences in other contexts keep their recorded counts.
 - Binary is whatever holds a NUL byte and is skipped, counted, and never
   matched; any other file must decode as UTF-8, or the gate fails. A file it
   cannot read is not a file it has checked.
@@ -96,6 +101,11 @@ OLD_NAME = re.compile(
 )
 _ORGANIZATION_SHARED_SECRET = re.compile(
     rf"(?<!\w){re.escape(_STEM.upper())}_DEEPSEEK_API_KEY(?!\w)"
+)
+_ISSUER_DEVICE_CLIENT = re.compile(rf"(?<![\w.-]){re.escape(_STEM)}-cli(?![\w.-])")
+_SKILLS_ADD_REPOSITORY = re.compile(
+    rf"(?m)^[ \t]*npx[ \t]+skills[ \t]+add[ \t]+(?P<quote>['\"]?)"
+    rf"(?P<repo>{re.escape(_STEM.capitalize())}/mobe)(?P=quote)(?=[ \t]|\r?$)"
 )
 OLD_SPELLINGS: tuple[str, ...] = (
     OLD_PRODUCT,
@@ -390,6 +400,7 @@ def scan(
         live = live_spans(text, relative)
         released = allowlist["released"].get(relative, {})
         exempt = _is_lock(relative)
+        skills_repositories = {match.start("repo") for match in _SKILLS_ADD_REPOSITORY.finditer(text)}
         for match in OLD_NAME.finditer(text):
             spelling = match.group(0)
             line = text.count("\n", 0, match.start()) + 1
@@ -405,7 +416,11 @@ def scan(
                         )
                     )
                 continue
-            if not exempt and is_organization_shared_secret_at(text, match.start()):
+            if not exempt and (
+                is_organization_shared_secret_at(text, match.start())
+                or _ISSUER_DEVICE_CLIENT.match(text, match.start())
+                or match.start() in skills_repositories
+            ):
                 continue
             key = (relative, spelling)
             seen[key] += 1
