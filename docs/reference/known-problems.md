@@ -2049,6 +2049,19 @@
 - 依据：在 #246 基线 `7e303340c864` 仅叠加回归测试，用 reference ABI 和内存签名传输覆盖两种 graph authority 路径。提交 `launch: {harness: codex, provider: other, model: gpt-5.6-luna}`，远端预览保留 `field=nodes[0].launch`、`reason=syntax`，转发完成丢失两字段。将 provider 改为 `openai` 后重试成功。用例为 `tests/integration/pac/expansion/test_remote.py::test_two_daemon_remote_expansion_is_preflighted_on_origin`。
 - 负责人：Core PAC 和消息分发维护者。
 
+## KP-220 pytest shard 1 在 99% 时超时，缺少四个用例的完成记录
+
+- 现象：2026-12-05，#257 在 `2cf148c86d` 上重跑第 1 片，pytest 在 99% 时超过 3180 秒预算，退出码 124。中断 JUnit 记录了 8280 个完成 teardown 的用例（含 25 个跳过）及一个 `ci.gate::shard_interrupted` 错误。对照同 SHA 首次运行的 8284 个用例，缺少以下四个完成记录：
+  - `tests/daemon/orgfs/presence/test_orgfs_holder_catchup.py::test_four_member_sequential_join_converges_by_announce_catch_up_without_f2`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_flag_events_alone_restate_the_expected_flow`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_live_notifications_table_equals_the_fold`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_restatement_uses_only_the_event_stream`
+- 影响：该片只能发布部分 JUnit，gate 报失败。日志无法定位挂在哪个用例、哪个 worker 或哪个执行阶段。
+- 规避：保留两次尝试各自的 JUnit，按用例 ID 对照完成记录。上述四例在首次尝试及 `dev@b4e8290d1a` 均通过，在原 SHA 的隔离环境中与 transfer landing 一起复验为 5/5 通过。尚无稳定复现或已验证的预防措施。
+- 决定：待调查。复发时比对超时预算、退出码、缺失 ID 及 worker 日志。#257 由负责人按两次尝试的合并证据单次放行；首次失败的 landing 在第二次尝试通过。
+- 依据：第 1 片首次 JUnit 产物 `15910392877`，重跑产物 `15918703245`。GitHub Actions run `47466784597`，第 2 次尝试的作业 `145556984594`。
+- 负责人：core-restructure。
+
 ## KP-240 无限重试预算测试在固定时间窗内可能只观察到两次重启
 
 - 现象：#162 的 CI run `47381690974` attempt 1 pytest (2) 中，`test_budget_zero_keeps_the_infinite_retry_opt_in` 在时间窗内只观察到 2 次重启，而断言要求至少 4 次，出现 `assert 2 >= 4`。

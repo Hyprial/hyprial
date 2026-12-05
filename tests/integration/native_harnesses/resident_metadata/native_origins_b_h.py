@@ -366,4 +366,8 @@ NATIVE_ORIGINS_PART = {
     "core/edge/api/request_catalog/provider_accounts/examples.py": ("resident", ("new-module: operator model account contract examples (#233)",)),
     "core/edge/adapters/storage/bundle_stream/__init__.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
     "core/edge/adapters/storage/bundle_stream/interface.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
+    "core/runtime/agent/interface.py": ("binding", ("new-module: Agent Runtime binding public interface (#154 S1)",)),
+    "core/runtime/agent/model_binding/__init__.py": ("binding", ("new-module: Agent Runtime binding package (#154 S1)",)),
+    "core/runtime/agent/model_binding/coordinator.py": ("resident", ("src/mobe/core/app/application/model_binding/configure/coordinator.py",)),
+    "core/runtime/agent/model_binding/logical.py": ("resident", ("new-module: logical model selection and launch admission (#154 S1)",)),
 }

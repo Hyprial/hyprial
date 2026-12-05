@@ -62,7 +62,7 @@ _EXTRA_DENY = "Bash(mobe agent stop:*)"
 
 @pytest.fixture
 def real_rig(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Any, _Launcher]]:
-    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(shutil, "which", lambda name, *, path=None: f"/usr/bin/{name}")
     app = application(tmp_path)
     launcher = _Launcher(app)
     events = CorrelatedDomainEvents()
@@ -119,6 +119,44 @@ def test_invalid_home_refuses_start_before_the_harness_launches(real_rig: Any, e
     saved.rename(mirror)
     launch()
     assert len(launcher.launches) == 1
+
+
+@pytest.mark.parametrize("legacy", [False, True], ids=["p2", "legacy"])
+def test_readiness_managed_start_repairs_same_identity_before_teleport(
+    real_rig: Any, tmp_path: Path, legacy: bool
+) -> None:
+    import shlex
+    from mobe.core.engine.teleport.source.preflight import check_agent
+    from mobe.core.engine.teleport.wiring.source import AppSourceHost
+
+    app, launcher = real_rig
+    if legacy:
+        app.agents.create("foo", preferred_harness="claude")
+    else:
+        app.handle("agent.create", {"name": "foo", "preferredHarness": "claude"})
+    agent = app.agents.require("foo")
+    registry = app._agent_registry
+    home = Path(registry.home_receipt(agent.actor).path)
+    with registry._db:
+        registry._db.execute("DELETE FROM lifecycle_resources WHERE resource_key = ?", ("agent-home:foo",))
+    home.rename(tmp_path / "original-home")
+
+    def home_check():
+        report = app.handle("agent.readiness", {"name": "foo", "harness": "claude", "role": "developer"})
+        return next(check for check in report["checks"] if check["name"] == "home")
+
+    before = home_check()
+    assert before["status"] == "blocked"
+    assert not home.exists()
+    command = shlex.split(before["action"].split("`")[1])
+    assert command == ["mobe", "agent", "start", "claude", "--name", "foo", "--headless"]
+    result = app.handle("agent.start", {"mode": "headless", "harness": command[3], "name": command[5]})
+    assert result["accepted"] and len(launcher.launches) == 1
+    assert registry.home_receipt(agent.actor).entity_token == agent.entity_token
+    assert app.agents.require("foo").uri == agent.uri
+    assert home_check()["status"] == "pass"
+    source = AppSourceHost(app)
+    check_agent(source.describe("foo"), to="other-node", node_id=source.node_id)
 
 
 def _template_rules() -> tuple[list[str], list[str]]:

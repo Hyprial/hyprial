@@ -16221,7 +16221,7 @@
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.user.provider",
-      "help": "Import one API key for a configured model provider from non-TTY stdin.",
+      "help": "Import one API key from non-TTY stdin, creating its preset on first use.",
       "params": [
         {
           "opts": [
@@ -16233,7 +16233,7 @@
           "multiple": false,
           "hidden": false,
           "type": "str",
-          "help": "Configured provider ID from provider list.",
+          "help": "Gateway preset ID or configured provider ID.",
           "nargs": 1,
           "metavar": null,
           "default": null,

@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from types import SimpleNamespace
 
 import pytest
@@ -16,26 +18,57 @@ def test_enumeration_uses_composed_accounts_without_owner_store():
     ) == {"providers": []}
 
 
-def test_missing_key_provider_names_the_gateway_creation_request():
+def test_two_create_only_requests_in_one_daemon_save_once():
     from mobe.core.edge.adapters.provider.magpie.accounts import MagpieAccounts
 
-    calls = []
+    saving = Event()
+    competing = Event()
+    overlapping_read = Event()
+    rows = []
+    saves = []
 
     def request(path, body=None):
-        calls.append((path, body))
-        return {"providers": []}
+        if path == "provider/save":
+            saves.append(body.copy())
+            saving.set()
+            assert competing.wait(5)
+            assert not overlapping_read.wait(0.2)
+            ident = "demo" if not rows else "demo-2"
+            rows.append(
+                {"id": ident, "off": False, "keyList": [{"id": "first", "on": True}]}
+            )
+        else:
+            assert path == "providers"
+            if saving.is_set() and not rows:
+                overlapping_read.set()
+        return {"providers": rows.copy(), "presets": [{"id": "demo"}]}
 
-    accounts = MagpieAccounts(SimpleNamespace(request=request))
-    with pytest.raises(DaemonRequestError) as caught:
-        METHOD_REGISTRY.invoke(
-            SimpleNamespace(provider_accounts=accounts),
+    app = SimpleNamespace(
+        provider_accounts=MagpieAccounts(SimpleNamespace(request=request))
+    )
+
+    def invoke(secret):
+        if secret == "second-key":
+            competing.set()
+        return METHOD_REGISTRY.invoke(
+            app,
             "user.provider.login",
-            {"provider": "demo", "kind": "api-key", "secret": "synthetic-input"},
+            {"provider": "demo", "kind": "api-key", "secret": secret, "new": True},
             trusted_message_origin="ipc",
         )
-    assert caught.value.code == ipc_errors.TARGET_NOT_FOUND
-    assert "POST /v1/magpie/admin/provider/save" in str(caught.value)
-    assert calls == [("providers", None)]
+
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(invoke, "first-key")
+        if not saving.wait(2):
+            first.result(timeout=5)
+            pytest.fail("first request did not reach provider/save")
+        second = pool.submit(invoke, "second-key")
+        assert first.result(timeout=5) == {"state": "ready", "provider": "demo"}
+        with pytest.raises(DaemonRequestError) as caught:
+            second.result(timeout=5)
+    assert caught.value.code == ipc_errors.MODEL_CONFIGURATION_CONFLICT
+    assert [row["id"] for row in rows] == ["demo"]
+    assert saves == [{"id": "demo", "preset": "demo", "key": "first-key", "new": True}]
 
 
 def test_rotate_is_retired_and_worker_cannot_probe_the_account_catalog():
@@ -67,7 +100,7 @@ def test_rotate_is_retired_and_worker_cannot_probe_the_account_catalog():
 def test_account_error_does_not_return_upstream_body_or_write_only_value(
     action, params, caplog
 ):
-    def fail(*args):
+    def fail(*args, **kwargs):
         raise ValueError("sensitive-input at /example/private")
 
     app = SimpleNamespace(
