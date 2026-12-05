@@ -83,8 +83,8 @@ class FakeService:
         self.calls.append(('list_accounts', {'provider': provider}))
         return {'providers': []}
 
-    def import_key(self, provider, secret):
-        self.calls.append(('import_key', {'provider': provider, 'secret': secret}))
+    def import_key(self, provider, secret, *, new=False):
+        self.calls.append(('import_key', {'provider': provider, 'secret': secret, 'new': new}))
         return {'provider': provider, 'state': 'ready'}
 
     def login(self, **kwargs: Any) -> Any:

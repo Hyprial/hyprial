@@ -52,7 +52,7 @@ FLOW = obj(
     ["operationId", "state"],
 )
 LOGIN = obj(
-    {"provider": NAME, "kind": {"enum": ["api-key", "subscription"]}, "secret": SECRET},
+    {"provider": NAME, "kind": {"enum": ["api-key", "subscription"]}, "secret": SECRET, "new": FLAG},
     ["provider", "kind"],
 )
 LOGIN["oneOf"] = [
@@ -64,7 +64,7 @@ LOGIN["oneOf"] = [
     {
         "type": "object",
         "properties": {"kind": {"const": "subscription"}},
-        "not": {"type": "object", "required": ["secret"]},
+        "not": {"type": "object", "anyOf": [{"type": "object", "required": [key]} for key in ("secret", "new")]},
     },
 ]
 TARGET = obj({"provider": NAME, "accountId": TEXT, "keyId": TEXT}, ["provider"])
@@ -100,11 +100,8 @@ METHODS = {
     "user.provider.login.callback": (obj({"operationId": NAME, "callbackUrl": SECRET}), FLOW),
 }
 _ERRORS = {
-    "provider_not_configured": (
-        ipc_errors.TARGET_NOT_FOUND,
-        "Create the provider with POST /v1/magpie/admin/provider/save in the local "
-        "gateway using new=true. Run mobe user provider list and retry with the new ID.",
-    ),
+    "unknown_preset": (ipc_errors.TARGET_NOT_FOUND, "No matching gateway preset or configured account service."),
+    "already_configured": (ipc_errors.MODEL_CONFIGURATION_CONFLICT, "This ID is already configured."),
     "target_not_found": (
         ipc_errors.TARGET_NOT_FOUND,
         "The requested account, key or login does not exist.",
@@ -156,7 +153,7 @@ def handle(action, app, params, *, trusted_message_origin=None):
             return accounts.logout(**params)
         if action == "login":
             if params["kind"] == "api-key":
-                return accounts.import_key(params["provider"], params["secret"])
+                return accounts.import_key(params["provider"], params["secret"], new=params.get("new", False))
             return accounts.begin(params["provider"])
         operation = params["operationId"]
         if action == "login.callback":
