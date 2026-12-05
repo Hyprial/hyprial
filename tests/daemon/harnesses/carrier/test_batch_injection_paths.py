@@ -214,7 +214,7 @@ def test_shared_renderer_belongs_to_inbox_batch_module() -> None:
     assert "def render_injection" not in old_carrier
 
 
-def test_wire_contract_and_workflow_skill_publish_the_batch_shape() -> None:
+def test_wire_contract_and_managed_skill_publish_the_batch_shape() -> None:
     wire = _source("contract/wire/inbox-batch-v1.md")
     assert "message.pending.batch" in wire
     assert "inbox-batch-v1" in wire
@@ -225,6 +225,7 @@ def test_wire_contract_and_workflow_skill_publish_the_batch_shape() -> None:
     assert "excludeMessageIds" not in wire
     assert "system_notices" in wire and "drain" in wire
 
-    skill = _source(".agents/skills/mobe-workflow/SKILL.md")
+    skill = _source("src/mobe/skills/mobe-agent/SKILL.md")
     assert "message.pending.batch" in skill
-    assert "每个" in skill and ("reply" in skill or "ack" in skill)
+    assert "Settle each `messageId` explicitly" in skill
+    assert "harness_reply" in skill and "harness_ack" in skill

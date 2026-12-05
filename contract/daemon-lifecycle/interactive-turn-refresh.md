@@ -16,7 +16,7 @@ Owner-path regressions, including real application reconstruction, are in
 
 Each managed member has a private local relay bound to one terminal launch. The daemon verifies the peer and current launch binding before dispatch. `actor`, `member` and `sessionRef` must match that binding. `sessionRef` identifies the model session, which can span multiple launches.
 
-The executable parameter and result schemas for the four wire names belong to `REPORT_REGISTRY` in `src/mobe/core/edge/api/request_catalog/agent/member/__init__.py`. Their audience is the carrier bound to that launch. The closed schemas exclude `channelLeaseToken`.
+The private relay registry defines and validates the parameters and results for the four reports below. Only the carrier bound to the launch can submit them. The closed schemas exclude `channelLeaseToken`.
 
 | Report | Effect |
 | --- | --- |
@@ -25,7 +25,9 @@ The executable parameter and result schemas for the four wire names belong to `R
 | `agent.member.turn.ended` | Records one end per ID in `reportIds`. Replaying an end leaves the turn count unchanged. |
 | `agent.member.turn.refresh` | A surviving carrier repeats hello after daemon replacement and reports its current `openRuns` against the confirmed epoch. Duplicate or older `seq` returns `applied: false` and `stale_sequence`. A superseded producer cannot update the ledger. |
 
-Public Daemon Request dispatch, including bootstrap, returns `METHOD_NOT_FOUND` for these names. `agent.tui.attach` remains a System API method for the local operator over IPC. `session.turn.refresh` remains in the public catalog with its existing lease semantics. The private relay tests in `tests/daemon/harnesses/interactive/member_channel/` exercise member isolation, duplicate receipts and recovery after a daemon epoch change.
+Public Daemon Request dispatch, including bootstrap, returns `METHOD_NOT_FOUND` for these four names. S5 defines `agent.tui.attach` as a System API method for the local operator over IPC. `session.turn.refresh` remains in the public catalog with its existing lease semantics.
+
+Receipt identity is scoped to the member and terminal launch. After a daemon restart, replaying a completed report for the same launch must preserve the recorded time and turn count and must not emit a second completion. A new launch has its own receipt scope even if it resumes the same `sessionRef`.
 
 ## Legacy session declaration
 

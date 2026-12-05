@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 import os
 import socket
-import threading
 from typing import Any
 
 import pytest
@@ -37,15 +36,17 @@ def test_start_binds_no_socket_and_writes_no_file(tmp_path, monkeypatch) -> None
     def refuse(*args: Any, **kwargs: Any) -> None:
         raise AssertionError("a listener-free server must not bind a socket")
 
+    def refuse_listener_start() -> None:
+        raise AssertionError("a listener-free server must not start a listener thread")
+
     server, _, _ = embedded(tmp_path)
     before = tree(tmp_path)
-    threads = {thread.ident for thread in threading.enumerate()}
     monkeypatch.setattr(socket.socket, "bind", refuse)
+    monkeypatch.setattr(server, "_start_uvicorn", refuse_listener_start)
     server.start()
     try:
         assert server.asgi_app() is server.asgi_app()
         assert server.token and server._uvicorn is None and server._thread is None
-        assert {thread.ident for thread in threading.enumerate()} == threads
         assert tree(tmp_path) == before
         assert not gui_config(tmp_path).runtime_dir.exists()
     finally:
