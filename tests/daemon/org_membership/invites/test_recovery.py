@@ -51,7 +51,7 @@ class Fs:
 
     def members(self, space):
         mode = "ro" if space == self.link.acl_space_id else "rw"
-        return (SimpleNamespace(user="user:alice", mode=mode),)
+        return (SimpleNamespace(space_id=space, user="user:alice", mode=mode),)
 
     def space_meta(self, space):
         return {"aclSpaceId": self.link.acl_space_id} if self.binding else {}
