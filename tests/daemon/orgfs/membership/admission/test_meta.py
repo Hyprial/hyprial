@@ -193,3 +193,14 @@ def test_space_root_change_that_clears_modified_by_is_rejected(admission, origin
     frame = forge_update("meta", clear, author=BOB, client_id=3, base=origin.state("meta"))
     result = deliver(admission, receiver, frame)
     assert isinstance(result, Rejected) and result.code == "not-owner"
+
+
+def test_private_home_retains_its_owner_only_membership_on_replication(admission) -> None:
+    from mobe.core.edge.adapters.storage.replicated_spaces.interface import OWNER_HOME_KIND, OWNER_HOME_NAME
+
+    origin = Replica.create(name=OWNER_HOME_NAME)
+    receiver = origin.clone(90)
+    assert deliver(admission, receiver, origin.set_space("kind", OWNER_HOME_KIND, by=OWNER)) == Accepted()
+    result = deliver(admission, receiver, origin.invite(BOB, "ro", by=OWNER))
+    assert isinstance(result, Rejected)
+    assert receiver.view().member_mode(BOB) is None

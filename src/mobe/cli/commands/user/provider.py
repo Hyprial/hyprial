@@ -45,14 +45,14 @@ def list_accounts(
 @provider_app.command("login")
 def login(
     provider: str = typer.Argument(
-        ..., help="Configured provider ID from provider list."
+        ..., help="Gateway preset ID or configured provider ID."
     ),
     api_key_stdin: bool = typer.Option(
         False, "--api-key-stdin", help="Read one API key from non-interactive stdin."
     ),
     json_output: bool = typer.Option(False, "--json", help="Print the result as JSON."),
 ) -> None:
-    """Import one API key for a configured model provider from non-TTY stdin."""
+    """Import one API key from non-TTY stdin, creating its preset on first use."""
 
     def build(services):
         return {

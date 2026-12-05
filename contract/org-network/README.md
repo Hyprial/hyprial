@@ -194,7 +194,28 @@ member row in the org's directory space at the moment the request is filed.
 The writer omits it only when that row cannot be read; such a request is never
 fulfilled.
 
-The owner/admin sweep (`process_leave_requests`) fulfils a request only when:
+For a root org, a member with no active local Tailnet device can confirm an
+`org.leave` preview with `deviceIds: []`. Completion records the protected
+request and the node's local departure with `tailnetUnchanged: true`. The
+owner/admin sweep can prepare the whole-member `org.remove` preview. Directory
+and ACL seats remain active until the pinned Tailnet authority confirms that
+removal. An empty-target whole-member preview binds the current directory and
+ACL space IDs and the target's seat in each space, including an absent seat
+and the `addedAt` of a present seat. A changed seat or an older unbound preview
+requires a new preview and confirmation. A completed whole-member receipt can
+be reused with no device targets only while the member is absent from both
+spaces.
+
+For selected-device removal through the owner Org Cell actor, the journal
+records Tailnet completion before updating the stored Cell device proofs. If
+that write is interrupted, the original confirmation or a retry with the same
+device selection resumes the Cell update. It matches only the revoked key
+pairs and leaves both OrgFS seats in place. The pinned authority and both seat
+generations must still match. An active reuse of a selected device ID or its
+keys makes the original confirmation stale. The recovery step is available for
+removals whose journal captured the seat generations and the Cell checkpoint.
+
+The owner/admin sweep (`process_leave_requests`) admits a request only when:
 
 - the filename names a valid user;
 - the document's authors are exactly that user; and

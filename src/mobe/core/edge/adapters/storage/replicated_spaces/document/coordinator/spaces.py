@@ -80,6 +80,8 @@ from pycrdt import Map
 from mobe.kernel import ORGFS_CONTENT_PENDING
 
 from mobe.core.edge.adapters.storage.replicated_spaces.api import (
+    OWNER_HOME_KIND,
+    OWNER_HOME_NAME,
     MemberInfo,
     MemberMode,
     NodeRef,
@@ -417,6 +419,8 @@ class StateSpaces:
         require_space_owner(self.author, space.info)
         if mode not in ("ro", "rw") or not isinstance(user, str) or not user:
             raise OrgFsError("invalid-argument")
+        if self.space_meta(space_id).get("kind") == OWNER_HOME_KIND and user != space.info.owner:
+            raise OrgFsError("invalid-argument", {"message": "owner home admits only its owner"})
         written: list[Any] = []
 
         def operation() -> None:
@@ -448,6 +452,15 @@ class StateSpaces:
             raise OrgFsError(
                 "invalid-argument", {"message": "core space metadata is immutable"}
             )
+
+        if "kind" in values:
+            current = self.space_meta(space_id).get("kind")
+            if current == OWNER_HOME_KIND and values["kind"] != current:
+                raise OrgFsError("invalid-argument", {"message": "owner home kind is immutable"})
+            if values["kind"] == OWNER_HOME_KIND and (
+                space.info.name != OWNER_HOME_NAME or set(space.members) != {space.info.owner}
+            ):
+                raise OrgFsError("invalid-argument", {"message": "owner home needs a private space"})
 
         def operation() -> None:
             meta = space.meta.get("space", type=Map)
@@ -482,6 +495,25 @@ class StateSpaces:
         if item.kind != "doc" or item.doc_id is None:
             raise OrgFsError("invalid-argument", {"message": "not a text document"})
         return document_authors(self._content_doc(space, item.doc_id).doc)
+
+    def document_replica(self, space_id: str, node_id: str, version: str, content: str) -> str | None:
+        """Probe peer frontiers outside the space lock for a verified local document."""
+        with self._space_lock(space_id):
+            space = self._space(space_id)
+            if space.info.owner != self.author or set(space.members) != {self.author}:
+                return None
+            if space.meta.get("space", type=Map).get("kind") != OWNER_HOME_KIND:
+                return None
+            with self._lock:
+                sync = self._syncs.get(space_id)
+            if sync is None:
+                return None
+            _, node, value = self._read_text_value(space_id, f"id:{node_id}")
+            if node.version != version or value != content or not node.doc_id:
+                return None
+            doc_id = node.doc_id
+            vectors = self._read_vectors_locked(space_id, ("meta", "tree", doc_id))
+        return sync.document_replica(doc_id, vectors)
 
     @_facade_locked
     def status(self, space_id: str) -> SpaceStatus:

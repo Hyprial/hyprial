@@ -9691,7 +9691,7 @@
           "multiple": true,
           "hidden": false,
           "type": "str",
-          "help": "Only revoke these active device IDs (repeatable); retain user memberships. Requires --yes. Refuses the last active device. Without this option, remove the user and all their devices.",
+          "help": "Only revoke these active device IDs (repeatable); retain user memberships. Requires --yes. Selecting the last active device also retains membership. Without this option, remove the user and all their devices.",
           "nargs": 1,
           "metavar": null,
           "default": null,
@@ -16221,7 +16221,7 @@
       "directHidden": false,
       "executable": true,
       "callbackModule": "mobe.cli.commands.user.provider",
-      "help": "Import one API key for a configured model provider from non-TTY stdin.",
+      "help": "Import one API key from non-TTY stdin, creating its preset on first use.",
       "params": [
         {
           "opts": [
@@ -16233,7 +16233,7 @@
           "multiple": false,
           "hidden": false,
           "type": "str",
-          "help": "Configured provider ID from provider list.",
+          "help": "Gateway preset ID or configured provider ID.",
           "nargs": 1,
           "metavar": null,
           "default": null,

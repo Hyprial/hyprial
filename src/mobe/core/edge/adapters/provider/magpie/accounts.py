@@ -1,6 +1,7 @@
 """Operator account operations against the local management API."""
 
 import re
+from threading import Lock
 from urllib.parse import parse_qsl, urlsplit
 
 from mobe.core.runtime.ports import ModelProviderError
@@ -92,9 +93,13 @@ def _flow(row, expected=None):
 class MagpieAccounts:
     def __init__(self, management: MagpieManagement):
         self._management = management
+        self._import_lock = Lock()
 
     def _catalog(self, provider=None):
-        state = self._management.request("providers")
+        return self._project(self._management.request("providers"), provider)
+
+    @staticmethod
+    def _project(state, provider):
         if state.get("fileError"):
             raise ModelProviderError("gateway_response")
         providers = {}
@@ -126,7 +131,7 @@ class MagpieAccounts:
         rows, _ = self._catalog(provider)
         return {"providers": list(rows.values())}
 
-    def import_key(self, provider, secret):
+    def import_key(self, provider, secret, *, new=False):
         if (
             not secret
             or any(c.isspace() or c in ",;，；" for c in secret)
@@ -134,9 +139,35 @@ class MagpieAccounts:
             or len(secret.encode("utf-8", "replace")) > 16384
         ):
             raise ModelProviderError("invalid_key")
-        providers, _ = self._catalog(provider)
-        if provider not in providers:
-            raise ModelProviderError("provider_not_configured")
+        with self._import_lock:
+            catalog = self._management.request("providers")
+            existing, _ = self._project(catalog, provider)
+            if provider in existing:
+                if new:
+                    raise ModelProviderError("already_configured")
+                self._add_key(provider, secret)
+            else:
+                self._create_from_preset(provider, secret, catalog)
+        return {"provider": provider, "state": "ready"}
+
+    def _create_from_preset(self, provider, secret, catalog):
+        presets = _rows(catalog, "presets", nullable=True)
+        if not any(_text(row, "id") == provider for row in presets):
+            raise ModelProviderError("unknown_preset")
+        before_ids = {_text(row, "id") for row in _rows(catalog, "providers")}
+        saved = self._management.request(
+            "provider/save",
+            {"id": provider, "preset": provider, "key": secret, "new": True},
+        )
+        try:
+            after_ids = {_text(row, "id") for row in _rows(saved, "providers")}
+            after, _ = self._project(saved, provider)
+        except ModelProviderError:
+            raise ModelProviderError("outcome_unknown") from None
+        if after_ids - before_ids != {provider} or not after[provider]["keys"]:
+            raise ModelProviderError("outcome_unknown")
+
+    def _add_key(self, provider, secret):
         state = self._management.request("keys/import", {"id": provider, "key": secret})
         if (state.get("added"), state.get("had")) not in (
             (1, None),
@@ -145,7 +176,6 @@ class MagpieAccounts:
             (0, 1),
         ):
             raise ModelProviderError("outcome_unknown")
-        return {"provider": provider, "state": "ready"}
 
     def logout(self, provider, *, keyId=None, accountId=None):
         providers, agents = self._catalog(provider)
