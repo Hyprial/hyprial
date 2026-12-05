@@ -1,6 +1,6 @@
 """派单三条约定(design-dispatch-always-pac-2026-09-03 §三①)必须有载体且可执行。
 
-mobe-workflow skill 必须携带「派单三条」全文,且其安装节写明的 pi 安装命令
+mobe-workflow skill 与它引用的 PAC 参考必须覆盖「派单三条」,且其安装节写明的 pi 安装命令
 必须原样可执行(装出 ~/.pi/agent/skills/mobe-workflow/SKILL.md)。
 测试只认真实产物:命令从 skill 文档里解析,不另造形态。
 """
@@ -34,8 +34,11 @@ def _install_command() -> str:
 def test_skill_declares_dispatch_three_rules() -> None:
     text = _skill_text()
     assert CONVENTION_HEADING in text
+    reference = "../../../src/mobe/skills/mobe-agent/references/pac.md"
+    assert f"]({reference})" in text
+    combined = text + (SKILL_PATH.parent / reference).read_text(encoding="utf-8")
     for marker in RULE_MARKERS:
-        assert marker in text, f"派单三条缺失关键词: {marker}"
+        assert marker in combined, f"派单三条缺失关键词: {marker}"
 
 
 def test_install_section_command_installs_skill(tmp_path: Path) -> None:

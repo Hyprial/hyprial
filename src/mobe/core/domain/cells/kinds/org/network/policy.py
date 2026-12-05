@@ -31,6 +31,7 @@ __all__ = [
     "ACL_POLICY_DOC",
     "OrgFsDerivedPolicy",
     "roles_from_orgfs",
+    "roles_from_space",
 ]
 
 _Logger = Callable[..., None]
@@ -42,25 +43,31 @@ def _normalize(user: str) -> str:
     return user.removeprefix("user:")
 
 
+def roles_from_space(
+    fs: OrgFs, space_id: str, owner: str, *, member_modes: tuple[str, ...],
+) -> dict[str, str]:
+    """Project roles for one directory space, propagating membership read errors."""
+
+    roles = {_normalize(owner): ROLE_OWNER}
+    for member in fs.members(space_id):
+        if member.space_id == space_id and member.mode in member_modes:
+            roles.setdefault(_normalize(member.user), ROLE_MEMBER)
+    return roles
+
+
 def roles_from_orgfs(fs: OrgFs, org: str) -> dict[str, str]:
     """The {user: role} map for ``org`` derived from OrgFS (empty if absent)."""
 
-    roles: dict[str, str] = {}
     space = next(
         (candidate for candidate in fs.spaces() if candidate.name == org_space_name(org)),
         None,
     )
     if space is None:
         return {}
-    roles[_normalize(space.owner)] = ROLE_OWNER
     try:
-        members = fs.members(space.space_id)
+        return roles_from_space(fs, space.space_id, space.owner, member_modes=("rw",))
     except OrgFsError:
-        members = ()
-    for member in members:
-        if member.mode == "rw":
-            roles.setdefault(_normalize(member.user), ROLE_MEMBER)
-    return roles
+        return {_normalize(space.owner): ROLE_OWNER}
 
 
 class OrgFsDerivedPolicy:
