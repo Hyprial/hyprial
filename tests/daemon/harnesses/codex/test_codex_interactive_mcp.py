@@ -110,8 +110,10 @@ def test_interactive_session_mounts_mobe(
     def daemon_request(method: str, params: dict[str, object] | None = None, **_k: object):
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and params and "launch" in params:
+            return {
+                "projection": {"mode": "legacy", "environment": {}},
+            }
         if method == "session.register":
             seen["file_at_register"] = Path(seen["ref_file"]).exists()
         if method == "message.pending.list":
@@ -313,8 +315,10 @@ def _launch(
     def daemon_request(method: str, params: dict[str, object] | None = None, **_k: object):
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and params and "launch" in params:
+            return {
+                "projection": {"mode": "legacy", "environment": {}},
+            }
         if method == "agent.start.preflight":
             return {"ok": True, "resumeCommitGuardVersion": 1}
         if method == "session.register_guarded":

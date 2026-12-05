@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from mobe.core.domain.pac.routine.storage.store import RoutineStore as RoutineStore
     from mobe.core.app.service.discovery import discover_installed_services as discover_installed_services
     from mobe.core.app.service.discovery import ServiceDiscoveryError as ServiceDiscoveryError
-    from mobe.core.app.usage_actor import UsageAuthority as UsageAuthority
+    from mobe.core.app.usage.actor import UsageAuthority as UsageAuthority
     from mobe.core.domain.pac.workflow.identity import actor_owner as actor_owner
     from mobe.core.domain.pac.routine.execution.coordinator import add_command as add_command
     from mobe.core.domain.pac.workflow.identity import check_actor_claim as check_actor_claim
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from mobe.core.app.turn_pulse import signal_turn_ended as signal_turn_ended
     from mobe.core.domain.pac.workflow.identity import state_dir as state_dir
     from mobe.core.domain.pac.routine.templates import template_text as template_text
-    from mobe.core.app.usage import usage_collection_disabled as usage_collection_disabled
+    from mobe.core.app.usage.collection import usage_collection_disabled as usage_collection_disabled
 
 _FACADE_EXPORTS = {
     'AgentCreationCompensation': ('mobe.core.domain.pac.routine.execution.coordinator.generation', 'AgentCreationCompensation'),
@@ -58,7 +58,7 @@ _FACADE_EXPORTS = {
     'RoutineStore': ('mobe.core.domain.pac.routine.storage.store', 'RoutineStore'),
     'discover_installed_services': ('mobe.core.app.service.discovery', 'discover_installed_services'),
     'ServiceDiscoveryError': ('mobe.core.app.service.discovery', 'ServiceDiscoveryError'),
-    'UsageAuthority': ('mobe.core.app.usage_actor', 'UsageAuthority'),
+    'UsageAuthority': ('mobe.core.app.usage.actor', 'UsageAuthority'),
     'actor_owner': ('mobe.core.domain.pac.workflow.identity', 'actor_owner'),
     'add_command': ('mobe.core.domain.pac.routine.execution.coordinator', 'add_command'),
     'check_actor_claim': ('mobe.core.domain.pac.workflow.identity', 'check_actor_claim'),
@@ -70,7 +70,7 @@ _FACADE_EXPORTS = {
     'signal_turn_ended': ('mobe.core.app.turn_pulse', 'signal_turn_ended'),
     'state_dir': ('mobe.core.domain.pac.workflow.identity', 'state_dir'),
     'template_text': ('mobe.core.domain.pac.routine.templates', 'template_text'),
-    'usage_collection_disabled': ('mobe.core.app.usage', 'usage_collection_disabled'),
+    'usage_collection_disabled': ('mobe.core.app.usage.collection', 'usage_collection_disabled'),
 }
 
 

@@ -58,19 +58,18 @@ def _code(app, method: str, params: dict[str, object], origin: str | None = "ipc
 
 @pytest.mark.parametrize("by", ["name", "uri"])
 def test_the_cell_methods_reach_the_cell_service_for_the_user_agent(
-    tmp_path: Path, by: str
+    tmp_path: Path, by: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from tests.support.identity.cell_runtime import registry_cell_runtime
-
     app, agent = _ensured(tmp_path)
     target = USER_AGENT_NAME if by == "name" else agent.uri
 
-    for method, params in (
-        ("agent.cell.get", {"name": target}),
-        ("agent.cell.update", {"name": target, "expectedRevision": 1, "members": []}),
-    ):
-        assert _code(app, method, params) == _code(app, method, {**params, "name": "plain"})
-    registry_cell_runtime(app)
+    with monkeypatch.context() as offline:
+        offline.setattr(app, "_cell_runtime", None)
+        for method, params in (
+            ("agent.cell.get", {"name": target}),
+            ("agent.cell.update", {"name": target, "expectedRevision": 1, "members": []}),
+        ):
+            assert _code(app, method, params) == _code(app, method, {**params, "name": "plain"}) == "DAEMON_ERROR"
     shown = app.handle("agent.cell.get", {"name": target}, _trusted_message_origin="ipc")
     assert shown["cell"]["params"]["agent.template"] == "user"
     assert _code(app, "agent.cell.get", {"name": target}, origin="worker") == CODE

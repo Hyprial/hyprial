@@ -49,6 +49,7 @@ from mobe.core.engine.teleport.target import (
     TeleportTargetService,
     bind_target_service,
 )
+from mobe.core.engine.teleport.target.ports import UnpackStream
 from mobe.core.engine.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
@@ -282,6 +283,7 @@ def start_teleport_target(
     session: TransportSession,
     *,
     host: RegistryTargetHost | Any,
+    unpack_stream: UnpackStream,
     mobe_home: str | os.PathLike[str],
     state_dir: str | os.PathLike[str] | None = None,
     routines: TargetRoutines | None = None,
@@ -292,7 +294,11 @@ def start_teleport_target(
     _ensure_private_teleport_dir(mobe_home, state_dir, receiver.root)
     shutil.rmtree(landing_root(mobe_home, state_dir), ignore_errors=True)
     target = TeleportTargetService(
-        host=host, receiver=receiver, routines=routines, key_space=key_space
+        host=host,
+        receiver=receiver,
+        unpack_stream=unpack_stream,
+        routines=routines,
+        key_space=key_space,
     )
     try:
         registration = bind_target_service(session, target, key_space=key_space)

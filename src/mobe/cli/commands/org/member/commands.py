@@ -10,6 +10,7 @@ from mobe.cli.commands.common.services import get_services
 from collections.abc import Mapping
 from mobe.cli.commands.common.support import JsonObject
 from mobe.cli.output import CliResult, progress
+from mobe.cli.commands.org.member.render import join_progress
 
 
 def _validated_org(value: str) -> str:
@@ -90,7 +91,10 @@ def _org_join_via_ipc(method: str, link: str, *, json_output: bool) -> None:
         from mobe.core.app.invites.join import request_join
 
         result = request_join(
-            services.runtime, _read_link_argument(link), method=method, json_output=json_output
+            services.runtime,
+            method,
+            {"link": _read_link_argument(link)},
+            announce=join_progress(json_output=json_output),
         )
         if not isinstance(result, dict):
             raise services.CliError(

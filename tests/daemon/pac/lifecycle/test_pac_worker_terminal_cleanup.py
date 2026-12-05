@@ -15,6 +15,7 @@ from mobe.core.domain.pac.graphs.edits import close_graph
 from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 USER = "user:test"
@@ -62,6 +63,7 @@ def _service(tmp_path, clock: list[int]):
         sender=NullSender(),
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
 
 

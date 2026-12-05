@@ -809,10 +809,9 @@ def test_the_openapi_projection_carries_the_lifecycle_examples_and_errors() -> N
 def test_the_legacy_router_does_not_shadow_the_lifecycle_methods() -> None:
     router = (
         Path(__file__).resolve().parents[5]
-        / "src"
-        / "mobe"
-        / "core/edge/api/ipc/router.py"
+        / "src/mobe/core/edge/api/ipc/router.py"
     ).read_text(encoding="utf-8")
+    assert 'if method == "routine.add":' in router
     for name in (
         "org.create",
         "org.delete",

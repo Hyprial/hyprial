@@ -5,9 +5,14 @@ from __future__ import annotations
 import threading
 import uuid
 from dataclasses import replace
+from mobe.core.runtime.agent import (
+    HarnessMemberOwnerConflict,
+    StoppedHarnessSuperseded,
+)
+from mobe.identity import AgentAlreadyRunning
 from mobe.kernel import AdmissionResult
 from mobe.kernel import capped_exponential
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateIoCompleted,
     DesiredStateIoRequest,
     DesiredStateOperation,
@@ -142,6 +147,16 @@ class _DesiredBehavior:
         command: object,
         completion: DesiredStateIoCompleted,
     ) -> None:
+        if completion.error_code == HarnessMemberOwnerConflict.__name__:
+            self._reject_correlation(
+                command.correlation_id, AgentAlreadyRunning.code, completion.error_detail,
+            )
+            return
+        if completion.error_code == StoppedHarnessSuperseded.__name__:
+            self._reject_correlation(
+                command.correlation_id, ipc_errors.LIFECYCLE_ATTEMPT_SETTLED, completion.error_detail,
+            )
+            return
         if kind == "failed_ensure":
             self._lifecycle_ensure_settling.discard(context[1])
         if kind == "restore_mark_failed":

@@ -3,12 +3,11 @@
 These are the control-plane methods phase A touches outside ``message.*``:
 S3 registers agents as cells next to session registration.
 
-``agents`` and ``workflows`` record the degraded daemon (no routine or
-workflow service: ``AGENT_DEFAULT_ROUTINE_UNAVAILABLE`` and
-``WORKFLOW_UNAVAILABLE``).  ``routines`` ends with ``agent.create`` against
-the live routine service, which binds the default ``agent-home-setup``
-routine, and ``workflows-live`` runs a real
-``GraphWorkflowService``: start, list, status, node.inspect, complete, fail,
+``agents`` and ``workflows`` record the daemon without routine or workflow
+services. Agent creation succeeds, and workflow requests report
+``WORKFLOW_UNAVAILABLE``. ``routines`` ends with a resident agent created
+after the final explicitly configured routine has been removed.
+``workflows-live`` runs a real ``GraphWorkflowService``: start, list, status, node.inspect, complete, fail,
 cancel and the PAC worker's ``message.reply`` to a ``workflow-<uuid>``
 dispatch, whose outbox row carries ``reply:workflow-<uuid>``.
 The routine service is the real ``RoutineService`` behind its shell adapter
@@ -19,11 +18,13 @@ The routine service is the real ``RoutineService`` behind its shell adapter
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 
 import pytest
 import yaml
 
 from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.app.application import DaemonRequestError
 from mobe.core.domain.cells.actor import CellActorRegistry
 from mobe.core.app.composition.cells import cell_runtime
 from mobe.core.domain.pac.graphs.edits import add_node, create_graph
@@ -40,6 +41,7 @@ from tests.support.golden.app import (
     golden_daemon as golden_daemon,
 )
 from tests.support.golden.snapshot import Golden
+from tests.support.pac import load_authored_routine
 
 GROUP = "control"
 
@@ -127,7 +129,8 @@ def scenario_sessions(daemon: GoldenDaemon) -> Golden:
 
 def _enable_routines(daemon: GoldenDaemon) -> None:
     service = RoutineService(
-        pac=_RoutinePac(), alarm=object(), state_dir=daemon.app.state_dir
+        pac=_RoutinePac(), alarm=object(), state_dir=daemon.app.state_dir,
+        load_authored=load_authored_routine,
     )
     daemon.app._routine_service = RoutineServiceAdapter(service)
 
@@ -156,17 +159,40 @@ def scenario_routines(daemon: GoldenDaemon) -> Golden:
     golden.call("routine.audit", {"actor": OWNER_USER})
     golden.call("routine.remove", {"name": "golden-duty", "actor": OWNER_USER},
                 label="last-binding")
-    golden.call("routine.add", {"yaml": _routine("golden-duty-2", ALPHA), "actor": OWNER_USER},
-                label="second-binding")
-    golden.call("routine.remove", {"name": "golden-duty", "actor": OWNER_USER})
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-remove")
-    golden.call("agent.create", {"name": "delta"}, label="default-routine")
+    golden.call("agent.create", {"name": "delta"}, label="zero-routines")
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-agent-create")
     golden.call("agent.create", {"name": "delta", "existing": "reuse"},
-                label="reuse-routine-bound")
+                label="reuse-unbound")
     golden.call("agent.create", {"name": "delta"}, label="duplicate")
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-reuse")
     return golden
+
+
+def test_agent_exchanges_messages_after_its_final_routine_is_removed(
+    golden_daemon: Callable[..., GoldenDaemon],
+) -> None:
+    daemon = golden_daemon()
+    _enable_routines(daemon)
+    handle = partial(daemon.app.handle, _trusted_message_origin="ipc")
+    handle("routine.add", {"yaml": _routine("duty", ALPHA), "actor": OWNER_USER})
+    with pytest.raises(DaemonRequestError) as denied:
+        handle("routine.remove", {"name": "duty", "actor": BETA, "sessionRef": SESSIONS["beta"]})
+    assert denied.value.code == "CALLER_NOT_AUTHORIZED"
+    removed = handle("routine.remove", {"name": "duty", "actor": OWNER_USER})
+    assert removed["removed"] is True
+    assert handle("routine.list", {"actor": OWNER_USER})["routines"] == []
+
+    sender = {"from": ALPHA, "sessionRef": SESSIONS["alpha"]}
+    peer = {"from": BETA, "sessionRef": SESSIONS["beta"]}
+    sent = handle("message.send", {
+        **sender, "to": [BETA], "summary": "request", "message": "still here",
+        "idempotencyKey": "after-final-removal",
+    })
+    request_id = sent["messageId"]
+    assert handle("message.read_body", {**peer, "messageId": request_id})["message"] == "still here"
+    reply = handle("message.reply", {**peer, "messageId": request_id, "summary": "reply", "message": "received"})
+    assert handle("message.read_body", {**sender, "messageId": reply["replyMessageId"]})["message"] == "received"
 
 
 def _graph(daemon: GoldenDaemon) -> str:

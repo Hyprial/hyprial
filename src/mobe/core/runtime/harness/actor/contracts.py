@@ -275,6 +275,7 @@ class _Record:
     spec: HarnessLaunchSpec
     incarnation: str = field(default_factory=lambda: uuid.uuid4().hex)
     generation: int = 0
+    launch_attempt_token: str | None = None
     process: ManagedHarnessProcess | None = None
     identity: ProcessIdentity | None = None
     starting: bool = False

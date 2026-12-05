@@ -59,8 +59,9 @@ Decision notes (I5-2 second review round, 2026-11-20):
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import TYPE_CHECKING, Protocol
+
+from mobe.core.domain.cells.ports import CellActorState, CellMemberPhase
 
 if TYPE_CHECKING:
     from mobe.core.domain.cells.actor.snapshot import CellActorSnapshot
@@ -80,28 +81,6 @@ DISPATCH_KINDS = (DISPATCH_TURN, DISPATCH_STEER)
 
 REASON_REVISION_CONFLICT = "revision-conflict"
 REASON_NO_ENTRY = "no-entry"
-
-
-class CellActorState(StrEnum):
-    """The runtime projection of one cell (plan §A.1)."""
-
-    EMPTY = "empty"
-    ACTIVE = "active"
-    DEGRADED = "degraded"
-    RETIRING = "retiring"
-    RETIRED = "retired"
-
-
-class CellMemberPhase(StrEnum):
-    """One member's process-side phase; never mixed into the cell state."""
-
-    MISSING = "missing"
-    STARTING = "starting"
-    READY = "ready"
-    IN_TURN = "in-turn"
-    STOPPING = "stopping"
-    STOPPED = "stopped"
-    FAILED = "failed"
 
 
 @dataclass(frozen=True, slots=True)

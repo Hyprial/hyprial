@@ -3,6 +3,8 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from .capabilities import launch_model_selection_error as launch_model_selection_error
+    from .runtime.interactive_env import safe_gateway_setting as safe_gateway_setting
     from mobe.core.edge.adapters.harness.agent_sdk import ClaudeAgentSdkProcess as ClaudeAgentSdkProcess
     from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient as CodexAppServerClient
     from mobe.core.edge.adapters.harness.codex.client import CodexAppServerProcess as CodexAppServerProcess
@@ -22,6 +24,8 @@ if TYPE_CHECKING:
     from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime as TurnRuntime
 
 _EXPORTS = {
+    "launch_model_selection_error": ("mobe.core.runtime.harness.capabilities", "launch_model_selection_error"),
+    "safe_gateway_setting": ("mobe.core.runtime.harness.runtime.interactive_env", "safe_gateway_setting"),
     'ClaudeAgentSdkProcess': ('mobe.core.edge.adapters.harness.agent_sdk', 'ClaudeAgentSdkProcess'),
     'CodexAppServerClient': ('mobe.core.edge.adapters.harness.codex.client', 'CodexAppServerClient'),
     'CodexAppServerProcess': ('mobe.core.edge.adapters.harness.codex.client', 'CodexAppServerProcess'),
@@ -59,6 +63,8 @@ __all__ = [
     "TurnClient",
     "TurnRuntime",
     "is_streaming_spec",
+    "launch_model_selection_error",
+    "safe_gateway_setting",
 ]
 
 

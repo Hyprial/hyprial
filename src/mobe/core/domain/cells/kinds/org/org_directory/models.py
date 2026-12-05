@@ -66,7 +66,7 @@ from mobe.kernel import (
     parse_user_uri,
 )
 from mobe.core.domain.cells.kinds.user.device.models import _device_uid as _checked_device_uid
-from mobe.core.app.identity_slug import identity_slug
+from mobe.core.app.identity.impl.identity_slug import identity_slug
 
 __all__ = [
     "DIRECTORY_DIR",

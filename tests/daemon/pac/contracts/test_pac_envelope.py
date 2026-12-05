@@ -20,6 +20,7 @@ from mobe.core.domain.pac.graphs.subscription import events_since
 from tests.support.pac.builders import build_allen_graph, principal_uri
 from mobe.cli.commands.common.root import app as _cli_root_app
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from tests.support.pac import load_authored_workflow
 
 
 @pytest.fixture()
@@ -61,7 +62,7 @@ def test_all_public_tags_round_trip_against_schema_with_real_outcome_payloads(em
     # A real graph workflow produces its request event on the public journal.
     from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
     workflow = GraphWorkflowService(state_dir=tmp_path, owner="test", machine="node",
-                                    sender=NullSender(), clock_ms=lambda: 1000, start_thread=False)
+                                    sender=NullSender(), clock_ms=lambda: 1000, start_thread=False, load_authored=load_authored_workflow)
     try:
         graph = workflow.start(yaml_text="version: 2\nname: envelope\nnodes: [{id: work, owner: user:test, task: Check.}]\n", sender="user:test")["graphId"]
         workflow._tick()

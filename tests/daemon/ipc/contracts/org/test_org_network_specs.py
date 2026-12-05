@@ -194,10 +194,9 @@ def test_batch_two_declarations_keep_the_real_error_codes() -> None:
 def test_the_legacy_router_no_longer_shadows_batch_two() -> None:
     router = (
         Path(__file__).resolve().parents[5]
-        / "src"
-        / "mobe"
-        / "core/edge/api/ipc/router.py"
+        / "src/mobe/core/edge/api/ipc/router.py"
     ).read_text(encoding="utf-8")
+    assert 'if method == "routine.add":' in router
     assert '"org.network": "ipc_org_network"' not in router
     assert '"org.repair": "ipc_org_repair"' not in router
     assert 'if method == "org.publish"' not in router

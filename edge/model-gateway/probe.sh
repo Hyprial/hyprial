@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
-# 部署后探针：检查非流式请求和流式响应是否逐块到达。
-# MOBE_TOKEN 需提供网关配置的 OIDC issuer 签发的成员访问令牌。
+# 部署后探针：先证非流式链路通，再回答 P1 唯一未知的那一格 ——
+# AI Gateway binding（env.AI.run）到底支不支持**流式**。
 #
-# 用法
-#   MOBE_TOKEN='<OIDC 访问令牌>' ./probe.sh [base-url]
+# 为什么需要它：设计 §9 选了 binding（Worker 里不带任何 CF 凭据），但 binding 的
+# 结构化入参没有承诺支持 stream ⇒ 部署后必须当场测；不支持就切 §9-C
+# （HTTP provider-native 端点 + Access 服务令牌）。
+#
+# ⚠️ 前提：令牌必须是**成员的 Casdoor 访问令牌**（`mobe login` 那套身份）。
+#    ⛔ 不是 CF API key —— 本 Worker 验的是 RS256 签名 + iss + aud，CF key 一律 401，
+#    而那个 401 是"用错凭据"，不是"验签坏了"。两者别混。
+# ⛔ 令牌只从环境变量读（不进 argv、不进日志、本脚本不回显）。
+#
+# 用法：
+#   MOBE_TOKEN='<Casdoor 访问令牌>' ./probe.sh [base-url]
 #   可选： MOBE_MODEL='anthropic/claude-sonnet-4.6'
 set -euo pipefail
 
 BASE="${1:-https://model.hyprial.ai}"
-TOKEN="${MOBE_TOKEN:?MOBE_TOKEN must contain a member OIDC access token}"
+TOKEN="${MOBE_TOKEN:?need MOBE_TOKEN: a member Casdoor access token (NOT a CF API key)}"
 MODEL="${MOBE_MODEL:-anthropic/claude-sonnet-4.6}"
 
 hr() { printf '\n=== %s ===\n' "$1"; }
@@ -25,7 +34,7 @@ echo "  HTTP $code"
 grep -iE '^(cf-aig-|content-type)' /tmp/probe-h.txt 2>/dev/null | sed 's/^/  hdr /' || true
 head -c 240 /tmp/probe-b.json 2>/dev/null; echo
 if [ "$code" != "200" ]; then
-  echo "  ⚠️ 非 200：401 = 访问令牌未通过网关身份验证；"
+  echo "  ⚠️ 非 200 ⇒ 先解决这一格再谈流式：401 = 令牌不是成员 Casdoor 令牌或已过期；"
   echo "     400 = 模型 id 缺 '<厂商>/<模型>' 前缀；5xx = 上游/绑定问题。"
   exit 1
 fi

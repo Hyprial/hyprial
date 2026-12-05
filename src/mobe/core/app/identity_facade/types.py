@@ -173,11 +173,11 @@ if TYPE_CHECKING:
     from mobe.core.domain.cells.kinds.agent.registry._base import HandoverNotice as HandoverNotice
     from mobe.core.runtime.agent.home.provisioner import HomePayloadFile as HomePayloadFile
     from mobe.core.runtime.agent.home.effects import HomeRuntimePreparer as HomeRuntimePreparer
-    from mobe.core.app.identity_transaction import EXPECTED_IDENTITY_GENERATION_ENV as EXPECTED_IDENTITY_GENERATION_ENV
+    from mobe.core.app.identity.impl.identity_transaction import EXPECTED_IDENTITY_GENERATION_ENV as EXPECTED_IDENTITY_GENERATION_ENV
     from mobe.core.domain.cells.kinds.org.org_directory import (
         INVITES_DIR as INVITES_DIR, INVITE_SCHEME as INVITE_SCHEME,
     )
-    from mobe.core.app.identity_transaction import (
+    from mobe.core.app.identity.impl.identity_transaction import (
         IdentityTransactionBusy as IdentityTransactionBusy, IdentityTransactionLock as IdentityTransactionLock,
     )
     from mobe.core.domain.cells.kinds.user.onboarding import (
@@ -234,7 +234,7 @@ if TYPE_CHECKING:
     from mobe.core.domain.cells.kinds.org.org_directory import (
         ORG_META_DOC as ORG_META_DOC, ORG_SPACE_PREFIX as ORG_SPACE_PREFIX, OrgPolicy as OrgPolicy,
     )
-    from mobe.core.app.pac_errors import (
+    from mobe.core.app.pac.pac_errors import (
         PAC_EDGE_EXISTS as PAC_EDGE_EXISTS, PAC_EDGE_INVALID as PAC_EDGE_INVALID, PAC_EXPANSION_ALREADY_BOUND as PAC_EXPANSION_ALREADY_BOUND, PAC_EXPANSION_INVALID as PAC_EXPANSION_INVALID,
         PAC_EXPANSION_POLICY_UNAVAILABLE as PAC_EXPANSION_POLICY_UNAVAILABLE, PAC_EXPANSION_SYSTEM_NODE as PAC_EXPANSION_SYSTEM_NODE, PAC_EVENTS_RESYNC as PAC_EVENTS_RESYNC, PAC_EVENT_ENVELOPE_INVALID as
         PAC_EVENT_ENVELOPE_INVALID, PAC_EVENT_TYPE_UNKNOWN as PAC_EVENT_TYPE_UNKNOWN, PAC_FLAG_ALREADY_SET as PAC_FLAG_ALREADY_SET, PAC_FLAG_NOT_OWNER as PAC_FLAG_NOT_OWNER, PAC_FLAG_NOT_SET as
@@ -307,7 +307,7 @@ if TYPE_CHECKING:
     from mobe.core.domain.cells.kinds.agent.state.worker_proxy import (
         WORKER_PROXY_FIELDS as WORKER_PROXY_FIELDS, WORKER_PROXY_SETTINGS_KEY as WORKER_PROXY_SETTINGS_KEY,
     )
-    from mobe.core.app.pac_errors import (
+    from mobe.core.app.pac.pac_errors import (
         WORKFLOW_REMOTE_OWNER_UNSUPPORTED as WORKFLOW_REMOTE_OWNER_UNSUPPORTED, WORKFLOW_WORKER_RECEIPT_MISMATCH as WORKFLOW_WORKER_RECEIPT_MISMATCH,
     )
     from mobe.core.domain.cells.kinds.agent.state.worker_proxy import WorkerProxyError as WorkerProxyError
@@ -343,7 +343,7 @@ if TYPE_CHECKING:
     from mobe.core.domain.cells.kinds.org.org_directory import encode_invite as encode_invite
     from mobe.core.domain.cells.kinds.agent.runtime.enforcement import explain as explain
     from mobe.core.domain.cells.kinds.agent.runtime.visibility import explain_target as explain_target
-    from mobe.core.app.identity_slug import identity_slug as identity_slug
+    from mobe.core.app.identity.impl.identity_slug import identity_slug as identity_slug
     from mobe.core.domain.cells.kinds.org.org_directory import (
         invite_deep_link as invite_deep_link, invite_https_url as invite_https_url, is_org_acl_space as is_org_acl_space, is_org_directory_space as is_org_directory_space,
     )
@@ -359,7 +359,7 @@ if TYPE_CHECKING:
     )
     from mobe.core.domain.cells.kinds.agent.runtime.context import preflight_codex_credential as preflight_codex_credential
     from mobe.core.domain.cells.kinds.org.org_directory import role_grants_from_document as role_grants_from_document
-    from mobe.core.app.principal import (
+    from mobe.core.app.pac.principal import (
         parse_principal as parse_principal, principal_kind as principal_kind, principal_matches_local_actor as principal_matches_local_actor,
     )
     from mobe.core.domain.cells.kinds.user.device import (
@@ -370,7 +370,7 @@ if TYPE_CHECKING:
     from mobe.core.domain.cells.kinds.agent.runtime.context import shared_credential_status as shared_credential_status
     from mobe.core.runtime.agent.home.provisioner import snapshot_home_payload as snapshot_home_payload
     from mobe.core.domain.cells.kinds.agent.runtime.context import validate_shared_credential_binding as validate_shared_credential_binding
-    from mobe.core.app.worker_session import (
+    from mobe.core.app.pac.worker_session import (
         WorkerSessionBinding as WorkerSessionBinding, worker_session_binding as worker_session_binding,
     )
     from mobe.core.domain.cells.kinds.agent.runtime.context import validate_shared_credential_environment as validate_shared_credential_environment

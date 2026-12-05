@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from mobe.core.app.alias_resolver import (
+from mobe.core.app.identity.impl.alias_resolver import (
     AliasKind,
     AliasRecord,
     AliasResolver,
@@ -24,6 +24,7 @@ from mobe.identity import DeviceRecord, write_device_record
 from mobe.core.app.configuration.identity import write_settings_identity
 from tests.kernel.actors.identity.support import _registered, application
 from tests.support.runtime._owned_applications import close_application
+from tests.support.pac import TIER_LAUNCHES, load_authored_workflow
 
 
 USER_ID = "u.user-a"
@@ -177,6 +178,7 @@ def test_a_pac_plan_and_run_admission_refuses_ambiguous_owner(tmp_path: Path) ->
         sender=NullSender(),
         admit=app._workflow_admit,  # type: ignore[attr-defined]
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         app._alias_resolver = _ambiguous_resolver()  # type: ignore[attr-defined]
@@ -214,6 +216,7 @@ def test_round_3_pac_unknown_owner_keeps_legacy_code_and_data(
         sender=NullSender(),
         admit=app._workflow_admit,  # type: ignore[attr-defined]
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     raw = _workflow(owner)
     try:
@@ -416,7 +419,8 @@ def test_round_5_presence_only_escalation_target_is_accepted_by_pac_and_routine(
     app._presence = _OnlinePresence(actor)  # type: ignore[assignment]
     try:
         workflow = load_workflow_text(
-            _workflow(app.agents.require("foo").uri, escalate_to=actor)
+            _workflow(app.agents.require("foo").uri, escalate_to=actor),
+            tier_launches=TIER_LAUNCHES,
         )
         admitted = app._workflow_admit(workflow, "user:op")  # type: ignore[attr-defined]
         assert admitted.escalate_to == actor
@@ -441,7 +445,7 @@ def test_round_5_presence_only_owner_still_needs_a_registry_row(
     actor = "agent:op:node-1:presence-only"
     app._presence = _OnlinePresence(actor)  # type: ignore[assignment]
     try:
-        workflow = load_workflow_text(_workflow(actor))
+        workflow = load_workflow_text(_workflow(actor), tier_launches=TIER_LAUNCHES)
         with pytest.raises(DaemonRequestError) as owner:
             app._workflow_admit(workflow, "user:op")  # type: ignore[attr-defined]
         assert owner.value.code == "SENDER_UNRESOLVED"
@@ -599,7 +603,7 @@ def test_e_validation_does_not_rewrite_message_pac_or_routine_storage_forms(tmp_
         )
         assert sent["deliveries"][0]["target"] == actor
 
-        spec = load_workflow_text(_workflow(actor))
+        spec = load_workflow_text(_workflow(actor), tier_launches=TIER_LAUNCHES)
         admitted = app._workflow_admit(spec, "user:op")  # type: ignore[attr-defined]
         assert admitted.nodes[0].owner == actor
 

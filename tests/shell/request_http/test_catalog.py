@@ -104,7 +104,7 @@ def test_only_eligible_unary_operator_routes_become_routes() -> None:
         "user.provider.login",
         "user.provider.list",
         "user.provider.logout",
-        "user.provider.rotate",
+        "user.provider.login.status", "user.provider.login.cancel", "user.provider.login.callback",
         "agent.provider.default",
         "agent.provider.login",
         "agent.provider.logout",

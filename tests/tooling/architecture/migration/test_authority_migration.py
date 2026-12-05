@@ -58,6 +58,12 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
     byte for byte, so no record was added, removed or reworded; the digest is re-pinned
     for exactly that renaming. The other two manifests name no product and keep their
     digests: their ``path`` values are normalised out of the digest.
+    The hc terminal backend (#112, S3, 2026-12-03) adds one supervision record,
+    ``PrivateCoreSupervisor.startup_timeout``: a start-timeout site outside actor_runtime
+    for an external pinned executable that the daemon runs but not as an actor. It is a new
+    site, not a reclassification. The count grows by one against a manifest whose policy
+    is shrinking-only, so the entry records why no actor_runtime capability covers it:
+    78 + 1 = 79, digest re-pinned for exactly that added record.
     """
 
     expected = {
@@ -78,7 +84,7 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
         # scrub (allenwoods -> alicesmith); count unchanged at 75.
         # Ten reviewed adapter owner sites were added to the manifest by this
         # CI repair; the count and non-path digest pin their exact metadata.
-        'supervision_exemptions.json': (78, '9b92945c393db2461b7d11396244ac6a5766ea80d7c474ee53babeedddf6e085'),
+        'supervision_exemptions.json': (79, '78971412d7f0f3e5db7b87d71b7f4455e749c910f9b0a0f1424cbd419abdee91'),
         'actor_boundary_exemptions.json': (3, '4c426d223750ef7ee1469e896222d5544a782e98169130c0baa6c85df017ab24'),
         # WP8 (send links): +3 wire-contract evaluator cases WG-032/033/037 that seed an
         # isolated InboxService like WG-001..029; the only growth, flagged in #1457.

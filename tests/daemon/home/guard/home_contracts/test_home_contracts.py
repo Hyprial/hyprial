@@ -26,6 +26,7 @@ from mobe.core.edge.api.mcp.channel.ownership import _OwnerProcessStatus
 from mobe.kernel import (
     MOBEHomeNotInitialized,
     PrivateAccessUnsupported,
+    apply_private_umask,
     configured_mobe_home,
     default_mobe_home,
     initialize_mobe_home,
@@ -908,10 +909,8 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
         DaemonStateOwnershipFence.acquire(configured_harness_state_dir())
 
 
-def test_cli_entry_applies_private_umask() -> None:
-    from mobe.core.app.worker_context import apply_process_umask
-
-    previous = apply_process_umask()
+def test_private_umask_applies_owner_only_mask() -> None:
+    previous = apply_private_umask()
     try:
         if posix_metadata_enforced():
             current = os.umask(previous)

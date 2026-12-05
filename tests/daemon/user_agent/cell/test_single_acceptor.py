@@ -18,12 +18,9 @@ from typing import Any
 import pytest
 
 from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
-from mobe.core.domain.messaging.user_delivery.receiver import (
-    ReceiverUserDelivery,
-    UserDeliveryLedger,
-    UserDeliveryRequest,
-    UserDeliveryResult,
-)
+from mobe.core.edge.adapters.storage.user_delivery.ledger import UserDeliveryLedger
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 from mobe.core.app.application.messaging.inbox_surface.send_targets.user import (
     accepts_owner_copy,
 )
@@ -249,10 +246,7 @@ def test_receiver_owns_is_exactly_the_injected_predicate(tmp_path) -> None:
 def test_prepare_delivery_passes_the_owner_through_without_profiles(
     tmp_path, actor_host
 ) -> None:
-    from mobe.core.domain.messaging.user_delivery.actor import (
-        DeliveryPrepared,
-        PrepareDelivery,
-    )
+    from mobe.core.domain.messaging.user_delivery.actor import DeliveryPrepared, PrepareDelivery
 
     receiver = ReceiverUserDelivery(
         node_id="n", ledger=UserDeliveryLedger(tmp_path / "d.json"),

@@ -14,6 +14,14 @@ from .support import (
 )
 
 
+_SELECTION_SOURCE_MOVES = {
+    "daemon/impl/application/actors/routines.py": "core/app/application/actors/routines.py",
+    "daemon/impl/application/workflows.py": "core/app/application/workflows.py",
+    "daemon/impl/pac/actors/coordinator/types.py": "core/domain/pac/actors/coordinator/types.py",
+    "shell/impl/cli/commands/workflow/internal/dispatch.py": "cli/commands/workflow/internal/dispatch.py",
+}
+
+
 def test_pc1_every_selection_reader_is_covered():
     """Coverage table for the negative claim.
 
@@ -22,7 +30,12 @@ def test_pc1_every_selection_reader_is_covered():
     accounted for.
     """
 
-    assert _selection_call_sites() == _EXPECTED_SELECTION_CALL_SITES
+    expected = set()
+    for site in _EXPECTED_SELECTION_CALL_SITES:
+        path, symbol = site.split(":", 1)
+        expected.add(f"{_SELECTION_SOURCE_MOVES[path]}:{symbol}")
+
+    assert _selection_call_sites() == expected
 
 
 @pytest.mark.parametrize("tier", ["fast", "strong", "super"])
@@ -47,9 +60,13 @@ def test_pc1_selection_reads_no_runtime_fact(monkeypatch, tier):
     assert choice.selected == matrix.TIERS[tier][0]
     assert choice.probed is False
     assert choice.readings == ()
+    from mobe.cli.runtime.entry import _workflow_tier_launches
+    from mobe.core.app.application.workflows import _exact_tier_launches
     from mobe.core.domain.pac.contracts.workflow import launch
-    planned = launch({"tier": tier}, "workflow.launch")
-    assert (planned["harness"], planned["provider"], planned["model"]) == choice.selected
+
+    for tier_launches in (_workflow_tier_launches(), _exact_tier_launches()):
+        planned = launch({"tier": tier}, "workflow.launch", tier_launches=tier_launches)
+        assert (planned["harness"], planned["provider"], planned["model"]) == choice.selected
     minimum = matrix.resolve_minimum_tier(tier)
     assert minimum.selected == matrix.minimum_pool(tier)[0]
 

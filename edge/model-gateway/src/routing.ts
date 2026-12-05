@@ -28,7 +28,7 @@ export function errorResponse(code: ErrCode, detail: string): Response {
     code === "UNAUTHENTICATED" ? 401 : code === "BAD_REQUEST" ? 400 : code === "QUOTA_EXCEEDED" ? 402 : 503;
   const hint =
     code === "QUOTA_EXCEEDED"
-      ? "额度已用尽，请联系管理员调整套餐或额度。"
+      ? "额度已用尽：请联系管理员在 Casdoor 调整套餐/额度。"
       : code === "QUOTA_SERVICE_UNAVAILABLE"
         ? "额度服务暂不可用，已按 fail-closed 拒绝本次请求；请稍后重试。"
         : code === "UNAUTHENTICATED"

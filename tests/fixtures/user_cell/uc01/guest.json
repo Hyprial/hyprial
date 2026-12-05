@@ -1,0 +1,7 @@
+{
+  "kind": "guest",
+  "nickname": "op",
+  "owner": null,
+  "keyShape": "guest-<8 hex>",
+  "homeBinding": null
+}

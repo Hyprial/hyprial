@@ -29,7 +29,7 @@ SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 NETWORK_TRANSPORT = "ZenohDeliveryTransport"
 DECORATOR = "EnvelopeStampingTransport"
 FACTORY = "stamped_network_transport"
-WIRING = SOURCE_ROOT / "daemon" / "impl" / "application" / "wiring" / "transport.py"
+WIRING = SOURCE_ROOT / "core/app/application/wiring/transport.py"
 
 
 def _message(**overrides: object) -> InboxMessage:

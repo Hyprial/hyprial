@@ -20,6 +20,7 @@ import pytest
 from mobe.core.app.application import DaemonApplication, DaemonRequestError
 from mobe.kernel import canonical_agent_uri
 from tests.daemon.routing.failloud.conftest import NODE, OWNER, name_uri, send
+from tests.support.pac import TIER_LAUNCHES
 
 UNKNOWN_ID = "a.aaaaaaaaaaaaaaaaaaaaaaaaaa"
 
@@ -181,7 +182,8 @@ def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
                 "escalate_to": name_uri("worker"),
                 "nodes": [{"id": "work", "owner": worker.uri, "task": "work"}],
             }
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     with pytest.raises(DaemonRequestError) as pac:
         flipped._workflow_admit(workflow, "user:op")  # type: ignore[attr-defined]
@@ -196,7 +198,7 @@ def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
 
 
 def _routine_surface():
-    from mobe.core.app.alias_resolver import AliasSurface
+    from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 
     return AliasSurface.ROUTINE
 

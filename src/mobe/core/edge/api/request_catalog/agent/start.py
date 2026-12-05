@@ -62,6 +62,7 @@ Decision record (implB3, 2026-11-02; revB2 REJECT @ dd52727e49)
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from mobe.identity import AgentAlreadyRunning, AgentError
@@ -77,6 +78,7 @@ from mobe.kernel import (
 from .lifecycle import (
     AGENT_START,
     _CREATE_ERRORS,
+    _HANDOVER,
     _STOP_ERRORS,
     _STRING,
     _WRITE_ERRORS,
@@ -92,6 +94,12 @@ _START_PARAMS = {
             **_STRING,
             "description": "The registered agent to start in the background.",
         },
+        "mode": {"type": "string", "enum": ["headless", "interactive"], "default": "headless"},
+        "member": _STRING,
+        "sessionRef": _STRING,
+        "args": {"type": "array", "items": {"type": "string"}},
+        "effort": _STRING,
+        "nickname": _STRING,
         "harness": {
             "type": ["string", "null"],
             "minLength": 1,
@@ -111,8 +119,10 @@ _START_PARAMS = {
             "description": (
                 "Existing absolute working directory for this start. Omitted/null "
                 "preserves the prior launch directory or registered workspace. "
-                "A valid selection is saved before launch; a later launch failure "
-                "does not roll back that selection. The Agent home is not moved."
+                "A valid selection is saved before launch. A plain start keeps "
+                "that selection when the launch fails; a start with sessionRef "
+                "instead restores the Agent it had before this request, "
+                "including its directory. The Agent home is not moved."
             ),
         },
         "ignoreStoredHarnessArgs": {
@@ -154,6 +164,10 @@ _START_RESULT = {
                 "merely accepted never claims it."
             ),
         },
+        "mode": {"const": "interactive"},
+        "terminal": _STRING,
+        "sessionRef": _STRING,
+        "harnessHandover": _HANDOVER,
         "warnings": {
             "type": "array",
             "items": {"type": "string", "minLength": 1},
@@ -212,8 +226,6 @@ _START_INHERITED_FROM_CREATE = frozenset(
         ipc_errors.AGENT_EXISTS,
         AgentAlreadyRunning.code,
         # Create-on-start (nested agent.create) and _create_record_before_start.
-        ipc_errors.AGENT_DEFAULT_ROUTINE_PENDING,
-        ipc_errors.AGENT_DEFAULT_ROUTINE_FAILED,
     }
 )
 
@@ -251,7 +263,12 @@ def _start_launch_data_schema(*, operation_id: bool = False) -> dict:
 
 def _start_inherited_create_errors() -> tuple[MethodError, ...]:
     return tuple(
-        error for error in _CREATE_ERRORS if error.code in _START_INHERITED_FROM_CREATE
+        replace(error, description=(
+            "The harness member is already running or belongs to another Agent. "
+            "A harness-bound create refusal may supply the live binding. "
+            "If Agent restoration also failed, data includes restoreError."
+        )) if error.code == AgentAlreadyRunning.code else error
+        for error in _CREATE_ERRORS if error.code in _START_INHERITED_FROM_CREATE
     )
 
 
@@ -333,8 +350,8 @@ def _start_launch_errors() -> tuple[MethodError, ...]:
             data_schema=_HARNESS_FAILURE_DATA if code in _HARNESS_FAILURE_CODES else _START_ERROR_DATA,
             description=(
                 f"{_START_LAUNCH_PRODUCERS[code].capitalize()} refused the "
-                "forward launch; the start did not take effect and is never "
-                "retried; data may name the harness's published refusal."
+                "forward launch; the start did not take effect. Data may name "
+                "the harness's published refusal."
             ),
         )
         for code in _START_LAUNCH_CODES
@@ -382,18 +399,48 @@ _START_ERRORS = _WRITE_ERRORS + (
             "start needs an authenticated override."
         ),
     ),
+    MethodError(ipc_errors.INTERACTIVE_KEY_CONNECTION_UNSUPPORTED, data_schema=_START_ERROR_DATA, description="Interactive launches require native authentication or a gateway without injected credentials."),
+    MethodError(ipc_errors.TERMINAL_STILL_FINISHING, data_schema=_START_ERROR_DATA, description="The previous member terminal is still exiting."),
+    MethodError(ipc_errors.TERMINAL_HOST_UNAVAILABLE, data_schema=_START_ERROR_DATA, description="The private terminal host could not serve the launch."),
+    MethodError(ipc_errors.TERMINAL_SOCKET_PATH_TOO_LONG, data_schema=_START_ERROR_DATA, description="The terminal socket path exceeds the platform limit."),
+    MethodError(ipc_errors.RESUME_AGENT_RESTORE_FAILED, description="The resume mutation could not be fenced to its existing agent."),
+    MethodError(ipc_errors.RESUME_SESSION_NOT_FOUND, data_schema={
+        "type": "object", "properties": {"name": _STRING, "harness": _STRING, "sessionRef": _STRING,
+        "cwd": _STRING, "reason": {"enum": ["not-found", "unusable"]}, "lastError": _STRING}, "additionalProperties": False,
+    }, description="The selected transcript is missing or unusable."),
+    MethodError(ipc_errors.STRICT_RESUME_FAILED, data_schema={
+        "type": "object", "properties": {"name": _STRING, "harness": _STRING, "sessionRef": _STRING,
+        "established": {"type": ["string", "null"]}, "lastError": _STRING}, "additionalProperties": False,
+    }, description="The started worker did not establish the requested session."),
     *_start_inherited_create_errors(),
     *_start_lifecycle_errors(),
     *_start_launch_errors(),
     *_model_launch_errors(),
 )
 
+def _with_restore_error(error: MethodError) -> MethodError:
+    schema = dict(error.data_schema or {"type": "object", "additionalProperties": False})
+    restore_error = {
+        "type": "object", "properties": {"code": {"const": ipc_errors.RESUME_AGENT_RESTORE_FAILED}, "message": _STRING},
+        "required": ["code", "message"], "additionalProperties": False,
+    }
+    schema["properties"] = {**schema.get("properties", {}), "restoreError": restore_error}
+    if error.code == AgentAlreadyRunning.code:
+        binding_schema = dict(schema)
+        del schema["required"]
+        schema["oneOf"] = [binding_schema, {
+            "type": "object", "properties": {"restoreError": restore_error},
+            "required": ["restoreError"], "additionalProperties": False,
+        }]
+    return replace(error, data_schema=schema)
+
+
 AGENT_START_SPEC = MethodSpec(
     name=AGENT_START,
     owner="daemon.agent.lifecycle",
     params_schema=_START_PARAMS,
     result_schema=_START_RESULT,
-    errors=(*_START_ERRORS, MethodError(ipc_errors.USER_AGENT_IMMUTABLE, description="The named agent is the owner's user agent, which is never administered; no data payload.")),
+    errors=(*map(_with_restore_error, _START_ERRORS), MethodError(ipc_errors.USER_AGENT_IMMUTABLE, description="The named agent is the owner's user agent, which is never administered; no data payload.")),
     mode="unary",
     mutates=True,
     retry="never",

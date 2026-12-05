@@ -22,61 +22,66 @@ from typing import Any
 
 
 DEFAULT_BASELINE = Path("scripts/ci/network-reachability-baseline.json")
-IPC_MODULE = "mobe.daemon.impl.ipc.router"
+IPC_MODULE = "mobe.core.edge.api.ipc.router"
 IPC_ROOT_SUFFIX = "._IpcDispatchMixin.handle"
+IMPORTED_RECEIVER_TYPES = {
+    "mobe.core.edge.api.request_catalog.METHOD_REGISTRY": (
+        "mobe.core.edge.api.request_catalog.registry.MethodRegistry"
+    ),
+}
 
 # Exact effect ports from network-daemon-decoupling §8.2.  Calls through an
 # injected receiver resolve conservatively to every matching method name.
 BOUNDARIES = frozenset(
     {
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.put",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.get",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.query",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.reconfigure_connect",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.subscribe",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_queryable",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_query_handler",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.get_liveliness",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_liveliness",
-        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.observe_liveliness",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority._call",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.put",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.get",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.query",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.reconfigure_connect",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.subscribe",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_queryable",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_query_handler",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.get_liveliness",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_liveliness",
-        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.observe_liveliness",
-        "mobe.daemon.impl.forwarding.controller.ForwardingControllerAuthority._call",
-        "mobe.daemon.impl.forwarding.controller.ForwardingSidecarController._send",
-        "mobe.daemon.impl.forwarding.controller.ForwardingSidecarController._request",
-        "mobe.daemon.impl.dispatch.remote.wire.RemoteWire.call",
-        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups._bearer",
-        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups._call",
-        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.member_state",
-        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.require_member",
-        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.add_member",
-        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.remove_member",
-        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority._call",
-        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat",
-        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat_file",
-        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat_image",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.bot_info",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chats_page",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chat_members_page",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.add_reaction",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat_file",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat_image",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.clear_reaction",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.reply",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.get_message",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.get_inbound_message",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.download_message_resource",
-        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chat_messages",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.put",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.get",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.query",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.reconfigure_connect",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.subscribe",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.declare_queryable",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.declare_query_handler",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.get_liveliness",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.declare_liveliness",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport.ZenohTransport.observe_liveliness",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority._call",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.put",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.get",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.query",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.reconfigure_connect",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.subscribe",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.declare_queryable",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.declare_query_handler",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.get_liveliness",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.declare_liveliness",
+        "mobe.core.edge.adapters.transport.transport.session_actor.TransportSessionAuthority.observe_liveliness",
+        "mobe.core.edge.services.forwarding.controller.ForwardingControllerAuthority._call",
+        "mobe.core.edge.services.forwarding.controller.ForwardingSidecarController._send",
+        "mobe.core.edge.services.forwarding.controller.ForwardingSidecarController._request",
+        "mobe.core.domain.messaging.dispatch.remote.wire.RemoteWire.call",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client.HttpCasdoorGroups._bearer",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client.HttpCasdoorGroups._call",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client.HttpCasdoorGroups.member_state",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client.HttpCasdoorGroups.require_member",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client.HttpCasdoorGroups.add_member",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client.HttpCasdoorGroups.remove_member",
+        "mobe.core.edge.adapters.platform.lark.outbound.gateway.GatewayIoAuthority._call",
+        "mobe.core.edge.adapters.platform.lark.outbound.gateway.GatewayIoAuthority.send_chat",
+        "mobe.core.edge.adapters.platform.lark.outbound.gateway.GatewayIoAuthority.send_chat_file",
+        "mobe.core.edge.adapters.platform.lark.outbound.gateway.GatewayIoAuthority.send_chat_image",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.bot_info",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.list_chats_page",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.list_chat_members_page",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.add_reaction",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.send_chat",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.send_chat_file",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.send_chat_image",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.clear_reaction",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.reply",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.get_message",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.get_inbound_message",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.download_message_resource",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk.LarkSdkGateway.list_chat_messages",
     }
 )
 
@@ -186,7 +191,7 @@ def _load(root: Path) -> tuple[dict[str, Function], dict[str, dict[str, str]], l
     functions: dict[str, Function] = {}
     imports: dict[str, dict[str, str]] = {}
     errors: list[dict[str, Any]] = []
-    source = root / "src" / "mobe" / "daemon"
+    source = root / "src" / "mobe" / "core"
     if not source.is_dir():
         return functions, imports, [{"kind": "missing-source", "path": str(source)}]
     for path in sorted(source.rglob("*.py")):
@@ -237,6 +242,12 @@ def _resolve_calls(
             continue
         imported = aliases.get(parts[0])
         if imported is not None:
+            receiver = IMPORTED_RECEIVER_TYPES.get(imported)
+            if receiver is not None:
+                resolved_method = ".".join((receiver, *parts[1:]))
+                if resolved_method in functions:
+                    edges.add(resolved_method)
+                    continue
             exact = ".".join((imported, *parts[1:]))
             if exact in functions:
                 edges.add(exact)
@@ -331,6 +342,8 @@ def scan(
         for name in functions
         if name.startswith(IPC_MODULE + ".") and name.endswith(IPC_ROOT_SUFFIX)
     )
+    if not roots and not errors:
+        errors.append({"kind": "missing-ipc-root", "root": IPC_MODULE + IPC_ROOT_SUFFIX})
     configured_boundaries = BOUNDARIES & functions.keys()
     violations: list[dict[str, Any]] = []
     for root_name in roots:

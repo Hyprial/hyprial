@@ -91,16 +91,19 @@ def test_shipped_text_never_teaches_the_retired_pin_commands() -> None:
     retired = re.compile(r"mobe adapter (?:un)?pins?\b|mobe agent authority\b|adapter pin\b")
     shipped = (
         ROOT / "src" / "mobe" / "skills" / "mobe-ops" / "SKILL.md",
-        ROOT / "src" / "mobe" / "biz" / "impl" / "routine" / "templates" / "agent-home-setup.yaml",
-        ROOT / "src" / "mobe" / "daemon" / "impl" / "bootstrap" / "adapter_registration.py",
-        ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "adapter" / "admin.py",
+        ROOT / "src" / "mobe" / "core" / "domain" / "pac" / "routine" / "templates" / "agent-home-setup.yaml",
+        ROOT / "src" / "mobe" / "core" / "app" / "bootstrap" / "adapter_registration.py",
+        ROOT / "src" / "mobe" / "cli" / "commands" / "adapter" / "admin.py",
     )
-    offenders = [
-        f"{path.relative_to(ROOT)}:{number}"
-        for path in shipped
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if retired.search(line)
-    ]
+    offenders = []
+    for path in shipped:
+        source = path.read_text(encoding="utf-8")
+        assert source.strip(), path.relative_to(ROOT)
+        offenders.extend(
+            f"{path.relative_to(ROOT)}:{number}"
+            for number, line in enumerate(source.splitlines(), 1)
+            if retired.search(line)
+        )
     assert offenders == []
 
 
@@ -310,6 +313,7 @@ def test_retired_agent_link_and_message_thread_cli_cannot_regrow() -> None:
     link_spec = importlib.util.find_spec("mobe.cli.commands.link")
     assert link_spec is None or link_spec.loader is None
     assert not tuple((ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "link").glob("*.py"))
+    assert not tuple((ROOT / "src" / "mobe" / "cli" / "commands" / "link").glob("*.py"))
     assert importlib.util.find_spec("mobe.cli.commands.message.threads.thread") is None
 
 
@@ -580,5 +584,6 @@ def test_retired_route_config_twin_cannot_regrow() -> None:
     flags = {flag for option in rows[0]["options"] for flag in option["flags"]}
     assert "--default" in flags
     assert "--force" not in flags
-    cli_source = (ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "adapter" / "routes.py").read_text(encoding="utf-8")
+    cli_source = (ROOT / "src" / "mobe" / "cli" / "commands" / "adapter" / "routes.py").read_text(encoding="utf-8")
+    assert cli_source.strip()
     assert "\"adapter.route-config." not in cli_source

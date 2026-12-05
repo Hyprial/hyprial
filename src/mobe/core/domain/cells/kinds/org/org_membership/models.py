@@ -7,7 +7,7 @@ both sides must answer the same way.
 
 from __future__ import annotations
 
-from mobe.core.app.identity_slug import identity_slug
+from mobe.core.app.identity.impl.identity_slug import identity_slug
 
 __all__ = [
     "MAX_ORG_NAME_LENGTH",

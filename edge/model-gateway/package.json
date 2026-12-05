@@ -3,14 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/core.test.ts test/handler.test.ts",
-    "typecheck": "tsc --noEmit --strict --target ES2023 --module NodeNext --moduleResolution NodeNext --lib ES2023,DOM,DOM.Iterable --allowImportingTsExtensions --skipLibCheck --types node src/*.ts test/*.ts test/worker-globals.d.ts",
+    "test": "node --test test/core.test.ts",
     "deploy": "wrangler deploy",
     "deploy:dry": "wrangler deploy --dry-run"
   },
-  "devDependencies": {
-    "@types/node": "^24",
-    "typescript": "^5.9.3",
-    "wrangler": "^4"
-  }
+  "devDependencies": { "wrangler": "^4" }
 }

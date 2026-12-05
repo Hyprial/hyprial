@@ -13,6 +13,7 @@ from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node
 from mobe.core.domain.pac.graphs.reactor import PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 CREATOR = "user:creator"
@@ -56,6 +57,7 @@ def _service(
         sender=sender,
         logger=logger,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
 
 
@@ -414,6 +416,7 @@ def test_actorized_drain_routes_permanent_failure_through_the_graph_writer(
         logger=service_logger,
         start_thread=False,
         delivery_receipt=authority,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = _start(service, owner=WORKER, operation_key="actorized-alert")

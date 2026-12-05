@@ -9,7 +9,7 @@ from mobe.kernel import capped_exponential
 from mobe.kernel  import (
     ManagedHarnessProcess,
 )
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateIoRequest,
     DesiredStateOperation,
 )
@@ -69,6 +69,7 @@ class _ProcessEventsBehavior:
                 self._settle_deferred_restore_target(key, batch_id)
             return
         record.generation += 1
+        record.launch_attempt_token = None
         # Capture diagnostic association once at this execution admission. Never
         # re-label an old running process from a later Agent binding on reads.
         record.observation_entity_token = None

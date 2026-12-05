@@ -40,7 +40,7 @@ def _cell(**overrides: object) -> Cell:
 
 
 def test_phase_a_kinds_and_eager_subset() -> None:
-    assert CELL_KINDS == frozenset({"agent", "org"})
+    assert CELL_KINDS == frozenset({"agent", "org", "user"})
     assert EAGER_KINDS == CELL_KINDS
     assert default_scope("agent") == CellScope.of_org()
     with pytest.raises(CellError) as raised:

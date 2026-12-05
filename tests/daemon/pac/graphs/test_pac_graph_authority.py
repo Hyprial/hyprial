@@ -24,6 +24,7 @@ from mobe.core.domain.pac.graphs.reactor import NullSender
 from mobe.core.domain.pac.contracts.restore import PacRestoreFacts
 from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 OWNER = "user:mobe-unit-owner"
@@ -102,6 +103,7 @@ def _managed_authority(tmp_path: Path, yaml_text: str | None = None):
         sender=NullSender(),
         graph_authority=authority,
         start_thread=True,
+        load_authored=load_authored_workflow,
     )
     graph_id = service.start(
         yaml_text=yaml_text or """

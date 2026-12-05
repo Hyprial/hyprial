@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from mobe.core.runtime.harness.model_provider import claude_provider_environment as claude_provider_environment
     from mobe.core.runtime.harness.model_provider import with_reasoning_effort as with_reasoning_effort
     from mobe.core.runtime.harness.model_provider import codex_provider_configuration as codex_provider_configuration
-    from mobe.core.app.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
+    from mobe.core.app.configuration.impl.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
     from mobe.core.runtime.harness.model_provider import pi_model_args as pi_model_args
     from mobe.core.runtime.harness.model_provider import pi_provider_environment as pi_provider_environment
     from mobe.core.runtime.harness.model_provider import validate_model_selection as validate_model_selection
@@ -126,8 +126,8 @@ _FACADE_EXPORTS = {
     'wait_for_state_ownership': ('mobe.core.app.configuration.ownership', 'wait_for_state_ownership'),
     'DesiredStateStore': ('mobe.core.runtime.agent.desired_state.store', 'DesiredStateStore'),
     'EnvelopeError': ('mobe.core.engine.transfer.archive.envelope', 'EnvelopeError'),
-    'FORWARDING_SETTINGS_KEY': ('mobe.core.app.forwarding_config', 'FORWARDING_SETTINGS_KEY'),
-    'ForwardingConfigurationError': ('mobe.core.app.forwarding_config', 'ForwardingConfigurationError'),
+    'FORWARDING_SETTINGS_KEY': ('mobe.core.app.configuration.impl.forwarding_config', 'FORWARDING_SETTINGS_KEY'),
+    'ForwardingConfigurationError': ('mobe.core.app.configuration.impl.forwarding_config', 'ForwardingConfigurationError'),
     'HookConsumersDeps': ('mobe.core.app.application.ports', 'HookConsumersDeps'),
     'IDENTITY_KINDS': ('mobe.core.edge.adapters.platform.lark.state.records', 'IDENTITY_KINDS'),
     'Identity': ('mobe.core.edge.adapters.platform.lark.state.records', 'Identity'),
@@ -137,7 +137,7 @@ _FACADE_EXPORTS = {
     'MediaFetchError': ('mobe.core.edge.adapters.platform.lark.media.media', 'MediaFetchError'),
     'ModelProviderError': ('mobe.core.runtime.harness.model_provider', 'ModelProviderError'),
     'NetworkProfile': ('mobe.core.app.configuration.network_profile', 'NetworkProfile'),
-    'NodekeyOwnerResolver': ('mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity', 'NodekeyOwnerResolver'),
+    'NodekeyOwnerResolver': ('mobe.core.edge.services.orgfs_web.webserver.interface', 'NodekeyOwnerResolver'),
     'OfflineManagementLease': ('mobe.core.app.operations.management', 'OfflineManagementLease'),
     'OrgContextStore': ('mobe.core.domain.cells.kinds.org.store', 'OrgContextStore'),
     'OrgStoreError': ('mobe.core.domain.cells.kinds.org.store', 'OrgStoreError'),
@@ -180,7 +180,7 @@ _FACADE_EXPORTS = {
     'UPGRADE_UNCONFIRMED': ('mobe.core.app.autoupdate.alert', 'UPGRADE_UNCONFIRMED'),
     'UnixDaemonConnectionFactory': ('mobe.core.edge.api.mcp.unix', 'UnixDaemonConnectionFactory'),
     'UserActionRequiredError': ('mobe.core.edge.adapters.platform.lark.credentials.onboarding', 'UserActionRequiredError'),
-    'WebServiceConfig': ('mobe.core.edge.adapters.storage.replicated_spaces.webserver.config', 'WebServiceConfig'),
+    'WebServiceConfig': ('mobe.core.edge.services.orgfs_web.webserver.interface', 'WebServiceConfig'),
     'WorkflowSchemaError': ('mobe.core.domain.pac.contracts.workflow', 'WorkflowSchemaError'),
     'WorkflowSpec': ('mobe.core.domain.pac.contracts.workflow', 'WorkflowSpec'),
     'activate_graph': ('mobe.core.domain.pac.graphs.edits', 'activate_graph'),
@@ -193,7 +193,7 @@ _FACADE_EXPORTS = {
     'audience_for_sender': ('mobe.core.app.correlation.alarm', 'audience_for_sender'),
     'candidate_json': ('mobe.core.domain.messaging.dispatch.matrix', 'candidate_json'),
     'capability_scopes': ('mobe.core.edge.adapters.platform.lark.credentials.scopes', 'capability_scopes'),
-    'check_config': ('mobe.core.edge.adapters.storage.replicated_spaces.webserver.config', 'check_config'),
+    'check_config': ('mobe.core.edge.services.orgfs_web.webserver.interface', 'check_config'),
     'classify_peer_reachability': ('mobe.core.edge.adapters.transport.network.peer_reachability', 'classify_peer_reachability'),
     'claude_provider_environment': ('mobe.core.runtime.harness.model_provider', 'claude_provider_environment'),
     'claude_session_file': ('mobe.core.engine.transfer.archive.session_files', 'claude_session_file'),
@@ -211,8 +211,8 @@ _FACADE_EXPORTS = {
     'create_graph': ('mobe.core.domain.pac.graphs.edits', 'create_graph'),
     'credentials_reauth': ('mobe.core.edge.adapters.platform.lark.credentials.reauth', None),
     'daemon_catalog': ('mobe.core.edge.api.request_catalog.registry', 'daemon_catalog'),
-    'daemon_forwarding_environment': ('mobe.core.app.forwarding_config', 'daemon_forwarding_environment'),
-    'managed_inbound_target_from_listener': ('mobe.core.app.forwarding_config', 'managed_inbound_target_from_listener'),
+    'daemon_forwarding_environment': ('mobe.core.app.configuration.impl.forwarding_config', 'daemon_forwarding_environment'),
+    'managed_inbound_target_from_listener': ('mobe.core.app.configuration.impl.forwarding_config', 'managed_inbound_target_from_listener'),
     'daemon_openapi': ('mobe.core.edge.api.request_catalog.registry', 'daemon_openapi'),
     'declare': ('mobe.core.runtime.harness.capabilities', 'declare'),
     'default_database_path': ('mobe.core.domain.pac.storage.store', 'default_database_path'),
@@ -302,7 +302,7 @@ _FACADE_EXPORTS = {
     'SUMMARY_MAX_BYTES': ('mobe.kernel', 'SUMMARY_MAX_BYTES'),
     'SUMMARY_REQUIRED_DATA_KEYS': ('mobe.kernel', 'SUMMARY_REQUIRED_DATA_KEYS'),
     'summary_from_text': ('mobe.core.domain.messaging.inbox.contracts.summary', 'summary_from_text'),
-    'serve': ('mobe.core.edge.adapters.storage.replicated_spaces.webserver.server', 'serve'),
+    'serve': ('mobe.core.edge.services.orgfs_web.webserver.interface', 'serve'),
     'serve_channel_stdio': ('mobe.core.edge.api.mcp.channel.session', 'serve_channel_stdio'),
     'serve_worker_stdio': ('mobe.core.edge.api.mcp.server', 'serve_worker_stdio'),
     'signal_channel_recovery': ('mobe.core.edge.api.mcp.channel.loops', 'signal_channel_recovery'),
@@ -329,11 +329,11 @@ _FACADE_EXPORTS = {
     'views_missions': ('mobe.core.domain.pac.views.missions', None),
     'views_overview': ('mobe.core.domain.pac.views.overview', None),
     'views_work_items': ('mobe.core.domain.pac.views.work_items', None),
-    'with_human_web_urls': ('mobe.core.edge.adapters.storage.replicated_spaces.web', 'with_human_web_urls'),
+    'with_human_web_urls': ('mobe.core.edge.services.orgfs_web.web', 'with_human_web_urls'),
     'workflow_reminders': ('mobe.core.domain.messaging.dispatch.matrix', 'workflow_reminders'),
     'write_envelope': ('mobe.core.engine.transfer.archive.envelope', 'write_envelope'),
     'write_failure_marker': ('mobe.core.app.autoupdate.alert', 'write_failure_marker'),
-    'write_forwarding_mode': ('mobe.core.app.forwarding_config', 'write_forwarding_mode'),
+    'write_forwarding_mode': ('mobe.core.app.configuration.impl.forwarding_config', 'write_forwarding_mode'),
     'write_model_binding_operation_limit': ('mobe.core.app.application.model_binding.configure.settings', 'write_model_binding_operation_limit'),
     'write_last_run': ('mobe.core.app.autoupdate', 'write_last_run'),
     'write_org_fetch_source': ('mobe.core.domain.cells.kinds.org.orgfs_migration', 'write_org_fetch_source'),

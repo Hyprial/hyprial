@@ -16,6 +16,10 @@ use.  Presence is the production ``_LocalPresence`` over ``RegisteredRoutes``
 (the raw tokens a node publishes for its registered session routes), so a
 registered local actor is present, as on a real node.
 
+The initial session fixtures have existing managed identities and workspaces.
+They enter through the registry before a scenario attaches its OrgFS source.
+The control goldens exercise new IPC creation after setup.
+
 Harness artifacts, i.e. recorded values that differ from a production home
 and that later slices must not preserve on purpose (``manifest.json`` repeats
 them under ``harnessArtifacts``):
@@ -70,15 +74,16 @@ from mobe.core.domain.pac.actors.daemon import DaemonPacNotificationSender
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from mobe.core.domain.cells.user_agent import CREATED, PRESENT, run_user_agent_ensure
 from mobe.core.domain.cells.user_agent.local_target import bind_local_user_target
-from mobe.core.domain.messaging.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.cells.kinds.agent import addressing
-from mobe.identity import org_space_name
+from mobe.identity import AgentConfig, org_space_name
 from mobe.kernel import canonical_agent_uri
 from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.golden.snapshot import Golden
 from tests.support.orgfs_fakes.app import OrgFsWithMeta
 from tests.support.actor_hosts import new_actor_host
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
+from tests.support.pac import load_authored_workflow
 
 OWNER = "op"
 NODE = "node-1"
@@ -345,6 +350,7 @@ class GoldenDaemon:
                 clock_ms=self.clock.ms,
                 logger=self.app._log,
                 start_thread=False,
+                load_authored=load_authored_workflow,
             )
             self.app._workflow_service = self.workflows
         return self.workflows
@@ -534,7 +540,11 @@ def build_golden_daemon(
             root=tmp_path,
         )
         for name in SESSIONS:
-            app.handle("agent.create", {"name": name})
+            workspace = Path(app._agent_session_domains.agent.resolve_workspace_path(name))
+            app.agents.create(
+                name, cwd=str(workspace), config=AgentConfig(str(workspace.parent / "config")).to_json(),
+            )
+            app._agent_session_domains.agent.prepare_workspace(name)
         if user_agent:
             assert run_user_agent_ensure(app) in (CREATED, PRESENT)
             assert bind_local_user_target(app)

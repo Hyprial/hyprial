@@ -15,7 +15,7 @@ from contract_mock.sensitive import SENTINEL, SensitiveMaterialError
 
 PROVIDER_KEY_METHODS = (
     "agent.provider.allow", "agent.provider.revoke", "agent.provider.status",
-    "user.provider.list", "user.provider.login", "user.provider.logout", "user.provider.rotate",
+    "user.provider.list", "user.provider.login", "user.provider.logout", "user.provider.login.status", "user.provider.login.cancel", "user.provider.login.callback",
 )
 
 

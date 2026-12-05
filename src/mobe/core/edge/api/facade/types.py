@@ -100,7 +100,7 @@ if TYPE_CHECKING:
     )
     from mobe.core.runtime.agent.desired_state.store import DesiredStateStore as DesiredStateStore
     from mobe.core.engine.transfer.archive.envelope import EnvelopeError as EnvelopeError
-    from mobe.core.app.forwarding_config import (
+    from mobe.core.app.configuration.impl.forwarding_config import (
         FORWARDING_SETTINGS_KEY as FORWARDING_SETTINGS_KEY, ForwardingConfigurationError as ForwardingConfigurationError,
     )
     from mobe.core.edge.adapters.platform.lark.state.records import (
@@ -112,7 +112,7 @@ if TYPE_CHECKING:
     from mobe.core.app.operations.management import ManagementError as ManagementError
     from mobe.core.edge.adapters.platform.lark.media.media import MediaFetchError as MediaFetchError
     from mobe.core.app.configuration.network_profile import NetworkProfile as NetworkProfile
-    from mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity import NodekeyOwnerResolver as NodekeyOwnerResolver
+    from mobe.core.edge.services.orgfs_web.webserver.interface import NodekeyOwnerResolver as NodekeyOwnerResolver
     from mobe.core.app.operations.management import OfflineManagementLease as OfflineManagementLease
     from mobe.core.domain.cells.kinds.org.store import (
         OrgContextStore as OrgContextStore, OrgStoreError as OrgStoreError,
@@ -160,7 +160,7 @@ if TYPE_CHECKING:
     )
     from mobe.core.edge.api.mcp.unix import UnixDaemonConnectionFactory as UnixDaemonConnectionFactory
     from mobe.core.edge.adapters.platform.lark.credentials.onboarding import UserActionRequiredError as UserActionRequiredError
-    from mobe.core.edge.adapters.storage.replicated_spaces.webserver.config import WebServiceConfig as WebServiceConfig
+    from mobe.core.edge.services.orgfs_web.webserver.interface import WebServiceConfig as WebServiceConfig
     from mobe.core.domain.pac.contracts.workflow import (
         WorkflowSchemaError as WorkflowSchemaError, WorkflowSpec as WorkflowSpec,
     )
@@ -175,7 +175,7 @@ if TYPE_CHECKING:
     from mobe.core.app.correlation.alarm import audience_for_sender as audience_for_sender
     from mobe.core.domain.messaging.dispatch.matrix import candidate_json as candidate_json
     from mobe.core.edge.adapters.platform.lark.credentials.scopes import capability_scopes as capability_scopes
-    from mobe.core.edge.adapters.storage.replicated_spaces.webserver.config import check_config as check_config
+    from mobe.core.edge.services.orgfs_web.webserver.interface import check_config as check_config
     from mobe.core.edge.adapters.transport.network.peer_reachability import classify_peer_reachability as classify_peer_reachability
     from mobe.core.engine.transfer.archive.session_files import (
         claude_session_target as claude_session_target, claude_session_file as claude_session_file, claude_session_file_in_session_root as claude_session_file_in_session_root,
@@ -188,7 +188,7 @@ if TYPE_CHECKING:
     import mobe.core.edge.adapters.platform.lark.contracts.lifecycle as contracts_lifecycle
     from mobe.core.domain.pac.graphs.edits import create_graph as create_graph
     import mobe.core.edge.adapters.platform.lark.credentials.reauth as credentials_reauth
-    from mobe.core.app.forwarding_config import daemon_forwarding_environment as daemon_forwarding_environment
+    from mobe.core.app.configuration.impl.forwarding_config import daemon_forwarding_environment as daemon_forwarding_environment
     from mobe.core.edge.api.request_catalog.registry import (
         daemon_catalog as daemon_catalog, daemon_openapi as daemon_openapi,
     )
@@ -225,7 +225,7 @@ if TYPE_CHECKING:
     from mobe.core.engine.transfer.archive.envelope import load_envelope as load_envelope
     from mobe.core.domain.pac.contracts.workflow import load_workflow_text as load_workflow_text
     from mobe.core.edge.adapters.transport.network.tailcat import locate_tailcat_sidecar as locate_tailcat_sidecar
-    from mobe.core.app.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
+    from mobe.core.app.configuration.impl.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
     from mobe.core.domain.pac.contracts.workflow import name as name
     from mobe.core.app.application.netendpoints.endpoints import network_isolated_from_environment as network_isolated_from_environment
     from mobe.core.app.correlation.availability_loud import (
@@ -281,7 +281,7 @@ if TYPE_CHECKING:
     from mobe.core.edge.adapters.platform.lark.credentials.scopes import scope_apply_url as scope_apply_url
     from mobe.core.engine.transfer.archive.envelope import seal_envelope as seal_envelope
     from mobe.core.domain.cells.kinds.org.document import serialize_document as serialize_document
-    from mobe.core.edge.adapters.storage.replicated_spaces.webserver.server import serve as serve
+    from mobe.core.edge.services.orgfs_web.webserver.interface import serve as serve
     from mobe.core.edge.api.mcp.channel.session import serve_channel_stdio as serve_channel_stdio
     from mobe.kernel import (
         SUMMARY_MAX_BYTES as SUMMARY_MAX_BYTES, SUMMARY_REQUIRED_DATA_KEYS as SUMMARY_REQUIRED_DATA_KEYS,
@@ -310,11 +310,11 @@ if TYPE_CHECKING:
     import mobe.core.domain.pac.views.overview as views_overview
     import mobe.core.domain.pac.views.work_items as views_work_items
     from mobe.core.edge.adapters.transport.network.tailcat import verify_tailcat_sidecar as verify_tailcat_sidecar
-    from mobe.core.edge.adapters.storage.replicated_spaces.web import with_human_web_urls as with_human_web_urls
+    from mobe.core.edge.services.orgfs_web.web import with_human_web_urls as with_human_web_urls
     from mobe.core.domain.messaging.dispatch.matrix import workflow_reminders as workflow_reminders
     from mobe.core.engine.transfer.archive.envelope import write_envelope as write_envelope
     from mobe.core.app.autoupdate.alert import write_failure_marker as write_failure_marker
-    from mobe.core.app.forwarding_config import write_forwarding_mode as write_forwarding_mode
+    from mobe.core.app.configuration.impl.forwarding_config import write_forwarding_mode as write_forwarding_mode
     from mobe.core.app.application.model_binding.configure.settings import write_model_binding_operation_limit as write_model_binding_operation_limit
     from mobe.core.app.autoupdate import write_last_run as write_last_run
     from mobe.core.domain.cells.kinds.org.orgfs_migration import write_org_fetch_source as write_org_fetch_source

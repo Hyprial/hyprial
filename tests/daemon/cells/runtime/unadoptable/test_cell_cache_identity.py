@@ -169,8 +169,9 @@ def test_t_id_4_only_the_create_flow_writes_cache_meta() -> None:
         for path in SRC.rglob("*.py")
         if writes.search(path.read_text(encoding="utf-8"))
     )
-    assert hits == ["daemon/impl/cells/runtime/cache.py"]
-    cache_text = (SRC / "daemon/impl/cells/runtime/cache.py").read_text(encoding="utf-8")
+    cache_path = "core/domain/cells/persistence/cache.py"
+    assert hits == [cache_path], hits
+    cache_text = (SRC / cache_path).read_text(encoding="utf-8")
     create = cache_text[cache_text.index("def create_cell_cache"):]
     before_create = cache_text[: cache_text.index("def create_cell_cache")]
     assert not writes.search(before_create)

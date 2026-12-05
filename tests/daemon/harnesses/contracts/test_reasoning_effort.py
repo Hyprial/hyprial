@@ -55,12 +55,12 @@ def test_claude_explicit_effort(provider, effort, legacy):
     assert env["CLAUDE_CODE_EFFORT_LEVEL"] == effort
 
 
-@pytest.mark.parametrize("harness,effort,expected", [
-    ("codex", "max", ["-c", 'model_reasoning_effort="max"']),
-    ("claude", "low", ["--effort", "low"]),
-    ("agy", "medium", ["--effort", "medium"]),
+@pytest.mark.parametrize("harness,effort", [
+    ("codex", "max"),
+    ("claude", "low"),
+    ("agy", "medium"),
 ])
-def test_start_official_effort_is_durable(monkeypatch, tmp_path, harness, effort, expected):
+def test_cli_start_sends_official_effort_with_args_omitted(monkeypatch, tmp_path, harness, effort):
     calls = []
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params=None, **kw:
                         calls.append((method, params or {})) or {"ok": True})
@@ -70,8 +70,9 @@ def test_start_official_effort_is_durable(monkeypatch, tmp_path, harness, effort
         "--headless", "--effort", effort, "--json",
     ])
     assert result.exit_code == 0, result.output
-    assert calls[-1][1]["effort"] == effort
-    assert calls[-1][1]["args"] == []
+    assert [method for method, _ in calls] == ["agent.start"]
+    assert calls[0][1]["effort"] == effort
+    assert "args" not in calls[0][1]
     assert json.loads(result.stdout)["ok"] is True
 
 

@@ -1,6 +1,6 @@
 # mobe model gateway（CF Worker）
 
-会员入口 **`model.hyprial.ai`** 接收成员的 OIDC 访问令牌，由本 Worker 验签 →
+会员入口 **`model.hyprial.ai`**：成员以自己的 **Casdoor 身份**调用模型，由本 Worker 验签 →
 （AI Gateway binding）转发 → 记录用量。设计见 `hq/notes/impl-gateway-worker-skeleton-2026-10-12.md`（§9 = binding 定稿）与
 `hq/notes/impl-gateway-quota-and-harness-wiring-2026-10-12.md`（P2 额度 / P4 harness）。
 
@@ -15,22 +15,17 @@
 2. **关 CF 缓存**：binding 传 **`skipCache: true`**（§16 实测：CF 回放会连上一次 `usage` 一起回放）。
 3. **metadata 由我们盖章**：`gateway.metadata = {org,user,req,...}`（≤5 项，⛔ 不得含 `cf.*`）；客户端给的 `x-mobe-*` 只作标注、⛔ 不作授权。
 
-## 本地测试
-
+## 本地自证（不需要 CF、不需要 npm install）
 ```bash
-npm test
-npm run typecheck
+node test/core.test.ts        # 8 条：身份/metadata/usage 三段/计价(与 §16 实测 cost 反算一致)/路由/错误面/JWT 正反例
 ```
 
-测试无需 CF 或安装依赖。TypeScript 检查需要 `devDependencies` 中的 `typescript` 和 `@types/node`；Worker 的 `ExecutionContext` 与 `ExportedHandler` 声明在 `test/worker-globals.d.ts` 中，不依赖下载 Cloudflare 类型包。
-
-测试覆盖 JWT 校验、身份、路由、用量和 Worker 请求处理。配置集成测试读取 `wrangler.toml`，用本地生成的密钥和 JWKS 桩验证 OIDC 接线。
-
-## OIDC 配置
-
-`wrangler.toml` 中的 `OIDC_ISSUER` 为 `https://auth.hyprial.ai`，`OIDC_JWKS_URL` 为 `https://auth.hyprial.ai/.well-known/jwks`，`OIDC_AUDIENCE` 沿用现有客户端 ID。
-
-网关检查 RS256 签名、`iss`、已配置的 `aud`（支持字符串或数组）和 `tokenType: "access-token"`，并从已验签的 `owner`、`affiliation` 或 `org` 声明中提取组织。真实 issuer 的兼容性为 **BLOCKED**，等待脱敏部署样本。
+## 待核（⛔ 不猜，部署前确认）
+1. ✅ **`jwks_uri` 已核**（2026-10-13 实测）：`https://auth.hyprial.com/.well-known/jwks` ⇒ 1 把 key、`kid=cert-built-in`、`kty=RSA`、**`alg=RS256`**（⇒ 验签器只需 RS256，与实现一致；OIDC 发现文档里列出的 ES256/RS512 等**实际未使用**）。
+   ✅ **`audience` 也已核**（2026-10-13，infra-ops 从一枚真实 refresh token 只读解出）：成员 `mobe login` 用的就是现有 **app-mobe**（**不必新建 application**）⇒ `CASDOOR_AUDIENCE = "2cdd1defc1a0e219fafb"`（其 `clientId`）。
+   ⚠️ **关键形态**：token 的 `aud` 是**数组** `["<clientId>"]` ⇒ 验签器必须支持数组分支（实现已支持，且有专门用例）。
+2. ⚠️ **binding 是否支持流式**（`env.AI.run` 是结构化输入）：这是我们 harness 的主要形态 ⇒ **部署后第一个探针**；不支持则切 HTTP provider-native 端点 + Access 服务令牌（设计 §9-C）。
+3. 兜底：`/v1/models` 目前原样透传，P3 再按组织过滤。
 
 ## 部署（归 infra-ops）
 `npx wrangler deploy`（或 `--dry-run` 校验）；binding 要求 gateway 与 Worker **同账户**。
@@ -38,16 +33,14 @@ npm run typecheck
 ## 部署后探针（`probe.sh`）
 
 ```sh
-MOBE_TOKEN='<成员的 OIDC 访问令牌>' ./probe.sh [base-url]
+MOBE_TOKEN='<成员的 Casdoor 访问令牌>' ./probe.sh [base-url]
 ```
 
-探针检查非流式请求的验签、转发和用量记录，并检查流式响应是否逐块到达。
+一次跑清两格：① **非流式**是否整条通（验签 → binding 转发 → 用量记录）；② ⭐ **流式是否逐块到达** —— 这是 P1 唯一未验的关键假设（binding 的结构化入参没有承诺支持 `stream`；不支持就切设计 §9-C：HTTP provider-native 端点 + Access 服务令牌）。
 
-## 历史身份验证证据（2026-10-13，Casdoor）
+⚠️ **令牌必须是成员的 Casdoor 访问令牌**，⛔ **不是 CF API key**：本 Worker 验 RS256 签名 + `iss` + `aud`，用 CF key 一律 401，而那个 401 是"用错凭据"，不是"验签坏了"。⛔ 令牌只从环境变量读，不进 argv/日志。
 
-- 当时的 `jwks_uri` 为 `https://auth.hyprial.com/.well-known/jwks`，实测返回一把 RSA/RS256 密钥，`kid=cert-built-in`。发现文档还列出 ES256 和 RS512，观测到的密钥使用 RS256。
-- 当时 `mobe login` 使用 `app-mobe`。infra-ops 从 refresh token 只读解出的 `aud` 为数组 `["2cdd1defc1a0e219fafb"]`，其值是该应用的 `clientId`。
-- 当时的 P1 版本接受同一密钥签发的 refresh token。P2 根据实测的 `tokenType` 区分 `access-token` 和 `refresh-token`，网关只允许前者。
+⚠️ **P1 的已知边界（P2 项）**：本片**不区分 access / refresh token**（只验 `iss`/`aud`/`exp`/签名）。Casdoor 两种都是同一签名的 JWT，所以拿 refresh token 也能过 —— 语义上不该如此，P2 应加 `type`（或等价）校验。
 
 ## ⚠️ 两个实测硬事实（2026-10-13，生产）
 

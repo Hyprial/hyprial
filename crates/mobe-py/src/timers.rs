@@ -6,13 +6,19 @@
 //! the completion-custody cadence until accepted, closed, or cancelled.
 //!
 //! Decisions:
-//! - Fire time copies the payload reference (py-clone needs an attached
-//!   thread) by attaching FIRST and taking the table lock inside the scope:
-//!   the lock order is GIL then table lock everywhere, like a Python caller
-//!   of `send_after`, so the timer thread never waits for the GIL while it
-//!   holds the table lock, and a timer thread parked by the exit gate
-//!   (`gate.rs`) holds no engine lock. A user-cancelled entry in the race
-//!   window is skipped.
+//! - Fire first copies only the target's Arc and schedule generation, then
+//!   takes the cell and table locks in that order. The critical section checks
+//!   entry liveness, current drain/state/generation and actual capacity. An
+//!   accepted admission moves the owned command into the mailbox and removes
+//!   the timer entry before either guard is released. Full mailboxes stay
+//!   pending; terminal outcomes remove the entry exactly once. Drain-started
+//!   pending timers close instead of using completion-custody admission.
+//! - Worker wake and dead-letter callbacks run after both guards are dropped.
+//!   Removed entries are also destroyed outside the table lock, so a Python
+//!   reference destructor cannot re-enter a held timer lock. No Python attach
+//!   is needed for timer admission itself.
+//! - Conformance-only holds bracket the atomic section, retry and worker wake.
+//!   They are compiled out of ordinary builds and never hold an engine lock.
 
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
@@ -20,10 +26,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mobe_core::{classify_timer_fire, FireDecision};
+use mobe_core::{classify_timer_fire, CellState, FireDecision};
 use pyo3::prelude::*;
 
-use crate::cell::{lock, Cell};
+use crate::cell::{lock, Cell, QueueEntry};
 use crate::pump::TIMER_RETRY;
 
 pub(crate) struct TimerEntry {
@@ -33,10 +39,6 @@ pub(crate) struct TimerEntry {
     pub command: Py<PyAny>,
     /// Absolute fire deadline (also kept in the lazy heap queue).
     pub deadline: Instant,
-    /// Set by stop-acceptance cancellation for entries whose deadline had
-    /// already passed: their payload must still be fire-time classified
-    /// against the live state, never silently lost (TMR-05).
-    pub stop_fenced: bool,
 }
 
 #[derive(Default)]
@@ -46,10 +48,132 @@ struct TimerInner {
     shutdown: bool,
 }
 
+#[cfg(feature = "conformance-handlers")]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TimerHoldPoint {
+    BeforeAdmission,
+    AfterAdmission,
+    Retry,
+}
+
+#[cfg(feature = "conformance-handlers")]
+#[derive(Default)]
+struct TimerTestHoldState {
+    points: Vec<TimerHoldPoint>,
+    index: usize,
+    reached: bool,
+    released: bool,
+    fire_finished: bool,
+}
+
+#[cfg(feature = "conformance-handlers")]
+pub(crate) struct TimerTestHold {
+    state: Mutex<TimerTestHoldState>,
+    cv: std::sync::Condvar,
+}
+
+#[cfg(feature = "conformance-handlers")]
+impl TimerTestHold {
+    pub(crate) fn arm(&self, points: &str) -> PyResult<()> {
+        let points = points
+            .split(',')
+            .map(|point| match point {
+                "before" => Ok(TimerHoldPoint::BeforeAdmission),
+                "after" => Ok(TimerHoldPoint::AfterAdmission),
+                "retry" => Ok(TimerHoldPoint::Retry),
+                _ => Err(pyo3::exceptions::PyValueError::new_err(
+                    "unknown timer hold point",
+                )),
+            })
+            .collect::<PyResult<Vec<_>>>()?;
+        let mut state = lock(&self.state);
+        state.points = points;
+        state.index = 0;
+        state.reached = false;
+        state.released = false;
+        state.fire_finished = false;
+        Ok(())
+    }
+
+    pub(crate) fn reached(&self) -> usize {
+        let state = lock(&self.state);
+        if state.reached {
+            state.index
+        } else {
+            0
+        }
+    }
+
+    pub(crate) fn fire_finished(&self) -> bool {
+        lock(&self.state).fire_finished
+    }
+
+    pub(crate) fn release(&self) {
+        let mut state = lock(&self.state);
+        state.released = true;
+        self.cv.notify_all();
+    }
+
+    pub(crate) fn clear(&self) {
+        let mut state = lock(&self.state);
+        state.points.clear();
+        state.index = 0;
+        state.reached = false;
+        state.released = true;
+        self.cv.notify_all();
+    }
+
+    fn hold(&self, point: TimerHoldPoint) {
+        let mut state = lock(&self.state);
+        if state.points.get(state.index) != Some(&point) {
+            return;
+        }
+        state.index += 1;
+        state.reached = true;
+        state.released = false;
+        self.cv.notify_all();
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while !state.released {
+            let now = Instant::now();
+            if now >= deadline {
+                break;
+            }
+            let (guard, timeout) = self
+                .cv
+                .wait_timeout(state, deadline - now)
+                .expect("timer test hold lock");
+            state = guard;
+            if timeout.timed_out() {
+                break;
+            }
+        }
+        state.reached = false;
+        state.released = false;
+    }
+
+    fn finish(&self) {
+        let mut state = lock(&self.state);
+        state.fire_finished = true;
+        self.cv.notify_all();
+    }
+}
+
+#[cfg(feature = "conformance-handlers")]
+impl Default for TimerTestHold {
+    fn default() -> Self {
+        Self {
+            state: Mutex::new(TimerTestHoldState::default()),
+            cv: std::sync::Condvar::new(),
+        }
+    }
+}
+
 pub(crate) struct TimerTable {
     inner: Mutex<TimerInner>,
     cv: std::sync::Condvar,
     counter: AtomicU64,
+    #[cfg(feature = "conformance-handlers")]
+    pub(crate) test_hold: TimerTestHold,
 }
 
 impl TimerTable {
@@ -58,6 +182,8 @@ impl TimerTable {
             inner: Mutex::new(TimerInner::default()),
             cv: std::sync::Condvar::new(),
             counter: AtomicU64::new(1),
+            #[cfg(feature = "conformance-handlers")]
+            test_hold: TimerTestHold::default(),
         }
     }
 
@@ -80,7 +206,6 @@ impl TimerTable {
                     generation,
                     command,
                     deadline,
-                    stop_fenced: false,
                 },
             );
             inner.heap.push(Reverse((deadline, id.clone())));
@@ -92,42 +217,68 @@ impl TimerTable {
     /// Cancel a pending timer: true when it was still pending (TMR-03).
     /// An entry mid-retry (fired into a full mailbox) is still pending.
     pub(crate) fn cancel(&self, timer_id: &str) -> bool {
-        let removed = lock(&self.inner).entries.remove(timer_id).is_some();
-        if removed {
+        let removed = lock(&self.inner).entries.remove(timer_id);
+        let cancelled = removed.is_some();
+        drop(removed);
+        if cancelled {
             self.cv.notify_all();
         }
-        removed
+        cancelled
     }
 
     /// Cancel every pending timer of one cell (stop acceptance,
-    /// quarantine, drain start, shutdown — TMR-05). Entries whose deadline
-    /// is still in the future are removed (they would never fire); entries
-    /// already due keep a stop fence so their payload is classified at
+    /// quarantine and the stopping phase of shutdown — TMR-05). Entries whose
+    /// deadline is still in the future are removed (they would never fire);
+    /// entries already due stay live so their payload is classified at
     /// processing time against the live cell state instead of being lost.
     pub(crate) fn cancel_cell(&self, cell_id: &str) {
-        {
+        let removed = {
             let mut inner = lock(&self.inner);
             let now = Instant::now();
-            for entry in inner.entries.values_mut() {
-                if entry.cell.id == cell_id {
-                    entry.stop_fenced = true;
-                }
-            }
-            // Future deadlines are simply cancelled: nothing fires, so
-            // nothing is lost. Due entries stay fenced for classification.
-            inner
+            let ids = inner
                 .entries
-                .retain(|_, entry| entry.cell.id != cell_id || entry.deadline <= now);
-            // Heap entries for removed ids are skipped lazily at fire time.
-        }
+                .iter()
+                .filter(|(_, entry)| entry.cell.id == cell_id && entry.deadline > now)
+                .map(|(id, _)| id.clone())
+                .collect::<Vec<_>>();
+            ids.into_iter()
+                .filter_map(|id| inner.entries.remove(&id))
+                .collect::<Vec<_>>()
+        };
+        drop(removed);
+        self.cv.notify_all();
+    }
+
+    /// Drain start cancels every timer that is still pending, including a due
+    /// entry retrying a full mailbox. Already accepted mailbox entries are not
+    /// timer-table entries and remain owned by the cell's drain protocol.
+    pub(crate) fn cancel_cell_for_drain(&self, cell_id: &str) {
+        let removed = {
+            let mut inner = lock(&self.inner);
+            let ids = inner
+                .entries
+                .iter()
+                .filter(|(_, entry)| entry.cell.id == cell_id)
+                .map(|(id, _)| id.clone())
+                .collect::<Vec<_>>();
+            ids.into_iter()
+                .filter_map(|id| inner.entries.remove(&id))
+                .collect::<Vec<_>>()
+        };
+        drop(removed);
         self.cv.notify_all();
     }
 
     pub(crate) fn cancel_all(&self) {
-        {
+        let removed = {
             let mut inner = lock(&self.inner);
-            inner.entries.clear();
-        }
+            inner
+                .entries
+                .drain()
+                .map(|(_, entry)| entry)
+                .collect::<Vec<_>>()
+        };
+        drop(removed);
         self.cv.notify_all();
     }
 
@@ -138,7 +289,7 @@ impl TimerTable {
 
     /// The timer thread body. Runs until `begin_shutdown`. Never holds an
     /// engine lock while calling into Python.
-    pub(crate) fn run(self: &Arc<Self>, engine: Arc<crate::engine::EngineInner>) {
+    pub(crate) fn run(self: &Arc<Self>, _engine: Arc<crate::engine::EngineInner>) {
         loop {
             let due: Vec<String> = {
                 let mut inner = lock(&self.inner);
@@ -169,74 +320,100 @@ impl TimerTable {
                 due
             };
             for id in due {
-                self.fire(&engine, &id);
+                self.fire(&id);
             }
         }
     }
 
-    /// Fire-time classification (spec section 8). The entry is consumed
-    /// exactly once; retries for a full mailbox keep the entry pending.
-    fn fire(self: &Arc<Self>, engine: &Arc<crate::engine::EngineInner>, timer_id: &str) {
-        let entry = crate::gate::attach(|py| {
+    /// Fire-time classification and admission share one cell-to-table
+    /// critical section. Retry leaves the entry pending; all terminal outcomes
+    /// take ownership before their lock-free side effects.
+    fn fire(self: &Arc<Self>, timer_id: &str) {
+        enum Outcome {
+            Accepted,
+            Retry,
+            Drop(TimerEntry),
+            DeadLetter(&'static str, TimerEntry),
+        }
+
+        let (cell, generation) = {
             let inner = lock(&self.inner);
-            inner.entries.get(timer_id).map(|entry| TimerEntry {
-                cell: entry.cell.clone(),
-                generation: entry.generation,
-                deadline: entry.deadline,
-                stop_fenced: entry.stop_fenced,
-                command: entry.command.clone_ref(py),
-            })
-        });
-        let Some(entry) = entry else {
-            return;
+            let Some(entry) = inner.entries.get(timer_id) else {
+                return;
+            };
+            (entry.cell.clone(), entry.generation)
         };
-        let cell = entry.cell.clone();
-        let (state, generation, capacity_open) = {
-            let inner = lock(&cell.inner);
-            (
-                inner.state,
-                inner.generation,
-                inner.queue.len() < cell.capacity,
-            )
-        };
-        let generation_matches = generation == entry.generation || entry.stop_fenced;
-        match classify_timer_fire(state, generation_matches) {
-            FireDecision::FenceDrop => {
-                lock(&self.inner).entries.remove(timer_id);
+        #[cfg(feature = "conformance-handlers")]
+        self.test_hold.hold(TimerHoldPoint::BeforeAdmission);
+        let outcome = {
+            let mut cell_inner = lock(&cell.inner);
+            let mut inner = lock(&self.inner);
+            if !inner.entries.contains_key(timer_id) {
+                drop(inner);
+                drop(cell_inner);
+                #[cfg(feature = "conformance-handlers")]
+                self.test_hold.finish();
+                return;
             }
-            FireDecision::DeadLetter(reason) => {
-                lock(&self.inner).entries.remove(timer_id);
-                let command = entry.command;
+            let decision = match cell_inner.state {
+                CellState::Running | CellState::RestartPending if cell_inner.draining => {
+                    FireDecision::FenceDrop
+                }
+                state => classify_timer_fire(state, cell_inner.generation == generation),
+            };
+            match decision {
+                FireDecision::FenceDrop => Outcome::Drop(
+                    inner
+                        .entries
+                        .remove(timer_id)
+                        .expect("live timer entry exists"),
+                ),
+                FireDecision::DeadLetter(reason) => Outcome::DeadLetter(
+                    reason,
+                    inner
+                        .entries
+                        .remove(timer_id)
+                        .expect("live timer entry exists"),
+                ),
+                FireDecision::Admit if cell_inner.queue.len() >= cell.capacity => Outcome::Retry,
+                FireDecision::Admit => {
+                    let removed = inner
+                        .entries
+                        .remove(timer_id)
+                        .expect("live timer entry exists");
+                    cell_inner.queue.push_back(QueueEntry {
+                        command: removed.command,
+                        reply: None,
+                    });
+                    Outcome::Accepted
+                }
+            }
+        };
+        match outcome {
+            Outcome::Accepted => {
+                #[cfg(feature = "conformance-handlers")]
+                self.test_hold.hold(TimerHoldPoint::AfterAdmission);
+                cell.wake();
+            }
+            Outcome::Retry => {
+                #[cfg(feature = "conformance-handlers")]
+                self.test_hold.hold(TimerHoldPoint::Retry);
+                self.rearm(timer_id);
+            }
+            Outcome::Drop(entry) => drop(entry),
+            Outcome::DeadLetter(reason, entry) => {
                 crate::lifecycle::deliver_dead_letters(
                     &cell.dead_letter_sink,
-                    vec![crate::cell::QueueEntry {
-                        command,
+                    vec![QueueEntry {
+                        command: entry.command,
                         reply: None,
                     }],
                     reason,
                 );
             }
-            FireDecision::Admit => {
-                if capacity_open {
-                    // py-clone: attach for the refcount increment; the tell
-                    // itself needs no Python.
-                    let command_copy = crate::gate::attach(|py| entry.command.clone_ref(py));
-                    match engine.tell_internal(&cell, command_copy) {
-                        crate::engine::Admission::Accepted => {
-                            lock(&self.inner).entries.remove(timer_id);
-                        }
-                        // The state snapshot raced a transition; reclassify
-                        // on the next pass with fresh state.
-                        crate::engine::Admission::Overloaded => self.rearm(timer_id),
-                        crate::engine::Admission::Closed => self.reclassify(timer_id, entry),
-                    }
-                } else {
-                    // Full mailbox: retry at the completion-custody cadence
-                    // until accepted, closed, or cancelled (TMR-04).
-                    self.rearm(timer_id);
-                }
-            }
         }
+        #[cfg(feature = "conformance-handlers")]
+        self.test_hold.finish();
     }
 
     fn rearm(self: &Arc<Self>, timer_id: &str) {
@@ -250,38 +427,5 @@ impl TimerTable {
         )));
         drop(inner);
         self.cv.notify_all();
-    }
-
-    /// The target left the restart lineage (stopping/stopped/quarantined)
-    /// between the snapshot and the internal tell: classify again by the
-    /// fresh state so the payload is never silently lost (TMR-05).
-    fn reclassify(self: &Arc<Self>, timer_id: &str, entry: TimerEntry) {
-        let cell = entry.cell.clone();
-        let (state, generation) = {
-            let inner = lock(&cell.inner);
-            (inner.state, inner.generation)
-        };
-        let generation_matches = generation == entry.generation || entry.stop_fenced;
-        match classify_timer_fire(state, generation_matches) {
-            FireDecision::Admit => {
-                // Still admits (e.g. raced with a restart): retry later.
-                self.rearm(timer_id);
-            }
-            FireDecision::FenceDrop => {
-                lock(&self.inner).entries.remove(timer_id);
-            }
-            FireDecision::DeadLetter(reason) => {
-                lock(&self.inner).entries.remove(timer_id);
-                let command = entry.command;
-                crate::lifecycle::deliver_dead_letters(
-                    &cell.dead_letter_sink,
-                    vec![crate::cell::QueueEntry {
-                        command,
-                        reply: None,
-                    }],
-                    reason,
-                );
-            }
-        }
     }
 }

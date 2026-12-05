@@ -337,7 +337,7 @@ def _old_schema() -> str:
 
     status = (
         "    status TEXT NOT NULL DEFAULT 'running' "
-        "CHECK (status IN ('running', 'failed')),"
+        "CHECK (status IN ('running', 'failed', 'stopped')),"
     )
     member = "    harness TEXT NOT NULL, name TEXT NOT NULL, member TEXT NOT NULL DEFAULT '',\n"
     assert status in _SCHEMA and member in _SCHEMA, "schema drifted; update the migration fixture"

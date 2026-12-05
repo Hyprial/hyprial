@@ -33,8 +33,8 @@ from .types import PROXY_KEYS, ServiceConfig
 class ServiceTemplates:
     def render_launchd(self, config: ServiceConfig) -> str:
         template = (
-            files("mobe.core.app")
-            .joinpath("services/launchd.plist.template")
+            files("mobe")
+            .joinpath("core/edge/services/services/launchd.plist.template")
             .read_text(encoding="utf-8")
         )
         replacements = {
@@ -56,8 +56,8 @@ class ServiceTemplates:
 
     def render_systemd(self, config: ServiceConfig) -> str:
         template = (
-            files("mobe.core.app")
-            .joinpath("services/systemd.service.template")
+            files("mobe")
+            .joinpath("core/edge/services/services/systemd.service.template")
             .read_text(encoding="utf-8")
         )
         replacements = {

@@ -496,7 +496,8 @@ runtime-home 物化与 Codex preparer 之前检查有效凭据，并以
 
 | method | params | 成功响应（除 `ok` 外） |
 |---|---|---|
-| `agent.runtime-launch.acquire` | 必选 `launchToken`；可选 `operationId`（调用方 SHOULD 预先生成并保留） | `operationId`, `actor`, `leaseToken`, `expiresAtMs: null`, `secretEnvironment`, `secretGrants` |
+| `agent.runtime-launch.acquire` 准备前台启动 | `launch`（`name`、`harness`、可选 `cwd`、`modelProvider`、`credentialPreflight`） | `projection`。daemon 按身份代次准备 home，为 P2 生成启动令牌，为 legacy 提供 receipt 路径。此时没有活动租约，准备阶段丢失回执可以重新准备。 |
+| `agent.runtime-launch.acquire` 取得启动租约 | 必选 `launchToken`；可选 `operationId`（调用方 SHOULD 预先生成并保留） | `operationId`, `actor`, `leaseToken`, `expiresAtMs: null`, `secretEnvironment`, `secretGrants` |
 | `agent.runtime-launch.custody` | 可选 `operationId` 过滤条件 | `custody`: `{operationId, actor, leaseToken}` 数组 |
 | `agent.runtime-launch.release` | 必选原 acquire 的 `operationId` 和 `leaseToken` | `actor`, `leaseToken`, `released` |
 
@@ -576,23 +577,20 @@ owner：`runtime` 块加上原六组计量各自归到其 owner 名下（`sessio
 
 ### 3.10 Resident Agent 与 Routine 结果契约
 
-这些字段是 daemon IPC 的稳定 additive JSON 形状；调用方必须按“字段缺失”而不是空值识别未降级的成功：
+这些结果分别报告受管身份和显式调度配置。
 
 | method | 成功结果字段 | 语义 |
 |---|---|---|
 | `routine.list` | `routines: object[]` | 当前 Routine 投影；每项至少含 `name`, `owner`, `enabled`, `actor`, `actorOwnership`, `inFlight`。 |
-| `agent.create` | 可选 `routineWarning: {code, message}` | Agent 已创建，但默认 Routine 无法建立。当前成功警告码仅为 `AGENT_DEFAULT_ROUTINE_UNAVAILABLE`；这不是 `error.code`。正常绑定成功时字段缺失。 |
-| `agent.list` | `agentsWithoutRoutine: string[]` | 当前可见 resident Agent 中没有任何绑定 Routine 的 canonical URI；正常无缺口时为空数组。 |
+| `agent.create` | `created`、`agent` | 普通受管 Agent 创建成功时 home 已就绪，并触发 Cell 登记。Routine 由用户按需添加。 |
+| `agent.list` | `agentsWithoutRoutine: string[]` | 当前可见 resident Agent 中没有任何绑定 Routine 的 canonical URI；零绑定是正常状态。 |
 | `agent.destroy` | `removedRoutines: string[]` | 在同一销毁流程中已结算并删除的 Routine 名称；无绑定时为空数组。 |
 
-默认 Routine 的添加一经 coordinator 接受，等待超时只返回错误 envelope
-`error.code = AGENT_DEFAULT_ROUTINE_PENDING`，其 `error.data` 至少含 `actor`，并在可用时含
-`operationId`；这不是回滚证明，Agent 与 durable operation 均继续存在。后续成功保留该 Agent；
-后续终态失败由 coordinator 以 `entityToken` CAS 仅删除原 incarnation。同步或最终失败返回
-`AGENT_DEFAULT_ROUTINE_FAILED`，`error.data` 含 `actor` 与 `routineError`。Routine 修改/删除的
-机器码为 `ROUTINE_NAME_IMMUTABLE`、`ROUTINE_BINDING_IMMUTABLE`、
-`ROUTINE_LAST_BINDING`；这些与前述两个 Agent 错误码均由
-`mobe.error.codes` 注册并冻结。
+升级前已接纳的默认 Routine 登记仍由原 coordinator 按已有 operationId 结算。
+原操作发生终态失败时，补偿以 entityToken 核对原代次。同名重建的 Agent 保留。
+显式 Routine 修改仍校验名称与绑定，分别使用 `ROUTINE_NAME_IMMUTABLE`、`ROUTINE_BINDING_IMMUTABLE`。
+`routine.remove` 可删除最后一条绑定。借用的 Agent 继续运行；Routine 自有的 coordinator 按登记代次回收。
+升级前已结算的删除操作以原 operationId 重放时仍可返回历史拒绝 `ROUTINE_LAST_BINDING`。
 
 ### 3.11 Agent migration admission
 

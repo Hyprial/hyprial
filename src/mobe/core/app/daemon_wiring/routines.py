@@ -1,5 +1,7 @@
 """Construct the real business routine authorities from daemon inputs."""
 
+from functools import partial
+
 from mobe.biz import (
     PacRoutineDispatch,
     RoutineCoordinator,
@@ -8,10 +10,11 @@ from mobe.biz import (
     RoutineStore,
     load_routine_text,
     migrate_routine_agent_uris,
-    render_template,
 )
 from mobe.daemon import RoutineRuntime, RoutineRuntimeDeps, RoutineSchemaPortError
 from mobe.kernel import ipc_errors
+
+from mobe.core.app.application.workflows import _exact_tier_launches
 
 from .routine_coordinator import RoutineCoordinatorAdapter
 from .routine_service import RoutineServiceAdapter
@@ -19,13 +22,9 @@ from .routine_service import RoutineServiceAdapter
 
 def routine_text_loader(text, *, label="routine"):
     try:
-        return load_routine_text(text, label=label)
+        return load_routine_text(text, label=label, tier_launches=_exact_tier_launches())
     except RoutineSchemaError as error:
         raise RoutineSchemaPortError(ipc_errors.ROUTINE_SCHEMA_ERROR, str(error)) from error
-
-
-def routine_template_renderer(template_name, **substitutions):
-    return render_template(template_name, **substitutions)
 
 
 def migrate_stored_routine_agent_uris(deps: RoutineRuntimeDeps) -> int | None:
@@ -68,11 +67,12 @@ def routine_runtime_factory(deps: RoutineRuntimeDeps):
         workflow=deps.workflow_service, graph_authority=deps.graph_authority,
         resolve_routine_target=deps.resolve_routine_target,
     )
+    load_authored = partial(load_routine_text, tier_launches=_exact_tier_launches())
     service = RoutineService(
         pac=dispatch, alarm=deps.alarm, state_dir=deps.state_dir,
         clock_ms=deps.clock_ms, migrate_address=deps.migrate_address,
         logger=deps.logger, binding_key=deps.binding_key,
-        actor_host=deps.actor_host,
+        actor_host=deps.actor_host, load_authored=load_authored,
     )
     try:
         coordinator = None if deps.graph_authority is None else RoutineCoordinator(
@@ -83,6 +83,7 @@ def routine_runtime_factory(deps: RoutineRuntimeDeps):
             retire_coordinator=deps.retire_coordinator, close_graph=deps.close_graph,
             compensate_agent=deps.compensate_agent, clock_ms=deps.clock_ms,
             binding_key=deps.binding_key, actor_host=deps.actor_host,
+            load_authored=load_authored,
         )
     except BaseException:
         # The daemon cannot close a service whose factory never returned.

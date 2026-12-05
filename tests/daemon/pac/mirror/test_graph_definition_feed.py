@@ -19,6 +19,7 @@ from mobe.core.domain.pac.storage.definitions import (
 )
 from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from mobe.core.domain.pac.workflows.graphs import compile_workflow
+from tests.support.pac import TIER_LAUNCHES
 
 USER = "user:alice"
 
@@ -27,7 +28,8 @@ def _spec(name: str = "work"):
     return load_workflow_text(
         yaml.safe_dump(
             {"version": 2, "name": name, "nodes": [{"id": "build", "task": "implement"}]}
-        )
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
 
 

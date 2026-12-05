@@ -30,6 +30,7 @@ from mobe.kernel import DaemonRequestError, DurationParseError, ipc_errors, pars
 from mobe.core.app.composition  import (
     DomainCommandError,
 )
+from mobe.core.app.composition.cells import cell_runtime
 from mobe.core.app.configuration.identity import (
     normalize_agent_recipient,
 )
@@ -64,17 +65,24 @@ def _canonical_holder_name(name: str) -> str:
 class _AgentRegistryOpsMixin:
     """Application cluster mixin; the state owner is DaemonApplication."""
 
-    def _handle_agent(self, method: str, params: JsonObject, *, expected_secret_agent=None) -> Any:
+    def _handle_agent(self, method: str, params: JsonObject, *, expected_secret_agent=None, resume_token: str | None = None) -> Any:
         target = expected_secret_target(self, method, params, expected_secret_agent)
-        if method in {"agent.create", "agent.start.preflight"}:
+        launch = params.get("launch") if method == "agent.runtime-launch.acquire" else None
+        launch_agent = None
+        if launch is not None or method in {"agent.create", "agent.start.preflight"}:
             from mobe.core.app.bootstrap.names import require_agent_name_available
             from mobe.core.domain.cells.runtime.agents import refuse_custody_launch
 
-            name = self.agents.native_actor(_required_string(params.get("name"), "name"))
-            require_agent_name_available(self, name)
-            refuse_custody_launch(
-                self.agents.get(name), method, params, owner=self.owner
-            )
+            if launch is not None:
+                if not isinstance(launch, dict) or "launchToken" in params:
+                    raise DaemonRequestError(ipc_errors.INVALID_ARGUMENT, "pass a launch descriptor or launchToken")
+                name = self.agents.actor_key(_required_string(launch.get("name"), "name"))
+                launch_agent = self.agents.require(name)
+                refuse_custody_launch(launch_agent, "agent.start.preflight", launch, owner=self.owner)
+            else:
+                name = self.agents.native_actor(_required_string(params.get("name"), "name"))
+                require_agent_name_available(self, name)
+                refuse_custody_launch(self.agents.get(name), method, params, owner=self.owner)
         if method == "agent.resume.restore":
             name = self.agents.native_actor(
                 _required_string(params.get("name"), "name")
@@ -368,6 +376,8 @@ class _AgentRegistryOpsMixin:
                     "agent.create does not accept an organization",
                 )
             existing = self.agents.current(name)
+            if resume_token is not None and (existing is None or existing.entity_token != resume_token):
+                raise DaemonRequestError(ipc_errors.AGENT_INCARNATION_MISMATCH, "Agent changed during resume preflight.")
             if existing is not None and not reuse:
                 raise DaemonRequestError(
                     ipc_errors.AGENT_EXISTS,
@@ -407,11 +417,18 @@ class _AgentRegistryOpsMixin:
                     )
                     or harness_name,
                 )
-                routine_warning = self._finish_resident_agent_creation(agent)
+                runtime = cell_runtime(self)
+                registrar = getattr(self, "_agent_cell_registrar", None)
+                if (
+                    runtime is not None and registrar is not None
+                    and runtime.lookup(agent.cell_id) is None
+                ):
+                    registrar.settle(agent.actor)
                 self._declare_persona_route(agent.uri)
             else:
                 agent = existing
-                routine_warning = None
+                if harness_name is None:
+                    self._prepare_managed_agent_home(agent)
             if existing is None and requested_cwd is None:
                 self._agent_session_domains.agent.prepare_workspace(agent.actor)
             # A harness-bound create refuses a served agent before spawning a
@@ -419,9 +436,13 @@ class _AgentRegistryOpsMixin:
             handover: HandoverNotice | None = None
             resume_before: Agent | None = None
             if harness_name is not None:
+                from mobe.kernel import member_actor_uri
+
+                member = params.get("member") or name
+                runtime_uri = agent.uri if member == name else self._agent_address(member_actor_uri(name, member), agent.owner)
                 with self._interactive_route_effect(agent.uri):
                     self._refuse_if_running(
-                        agent.uri,
+                        runtime_uri,
                         harness=harness_name,
                         runtime=str(params.get("runtime") or RUNTIME_HEADLESS),
                     )
@@ -430,28 +451,33 @@ class _AgentRegistryOpsMixin:
                         and existing is not None
                     ):
                         resume_before = self.agents.current(agent.uri)
+                    if resume_token is not None and (resume_before is None or resume_before.entity_token != resume_token):
+                        raise DaemonRequestError(ipc_errors.AGENT_INCARNATION_MISMATCH, "Agent changed before resume registration.")
                     agent = self._ensure_agent(
                         agent.uri, harness=harness_name,
+                        expected_agent=resume_before if resume_token is not None else None,
                         interactive=params.get("runtime") == RUNTIME_INTERACTIVE,
                         cwd=effective_cwd,
+                        prepare_existing_home=True,
                         provider=_optional_string_param(
                             params.get("provider"), "provider"
                         ),
                         model=_optional_string_param(params.get("model"), "model"),
                     )
-                    if params.get("includeResumeSnapshot") is True:
+                    if resume_token is None and params.get("includeResumeSnapshot") is True:
                         assert agent is not None
                         self._resume_agent_restore_guards[agent.uri] = (
                             resume_before,
                             agent,
                         )
                 assert agent is not None
-                if harness_name == "pi" and effective_cwd == (
-                    self._agent_session_domains.agent.resolve_workspace_path(agent.actor)
+                if effective_cwd == self._agent_session_domains.agent.resolve_workspace_path(agent.actor) and (
+                    harness_name == "pi" or not Path(effective_cwd).exists()
                 ):
                     self._agent_session_domains.agent.prepare_workspace(agent.actor)
             if (
                 harness_name is not None
+                and params.get("member", name) == name
                 and agent.last_harness is not None
                 and agent.last_harness != harness_name
             ):
@@ -478,11 +504,6 @@ class _AgentRegistryOpsMixin:
                 **(
                     {"harnessHandover": handover.to_json()}
                     if handover is not None
-                    else {}
-                ),
-                **(
-                    {"routineWarning": routine_warning}
-                    if routine_warning is not None
                     else {}
                 ),
             }
@@ -674,56 +695,11 @@ class _AgentRegistryOpsMixin:
                 self.agents.record_activity(name)
             return {"actor": name, "changed": changed}
         if method == "agent.runtime-context":
-            # Non-secret interactive-launch handoff.  The daemon remains the
-            # sole root/profile resolver; this projection deliberately omits
-            # entity tokens, grant values, and credential material (T16).
-            name = self.agents.actor_key(
-                _required_string(params.get("name"), "name")
-            )
-            harness = _required_string(params.get("harness"), "harness")
-            cwd = _optional_string_param(params.get("cwd"), "cwd")
-            model_vendor = _optional_string_param(
-                params.get("modelProvider"), "modelProvider"
-            )
-            credential_preflight = params.get("credentialPreflight", False)
-            if not isinstance(credential_preflight, bool):
-                raise DaemonRequestError(
-                    ipc_errors.INVALID_ARGUMENT,
-                    "credentialPreflight must be a boolean",
-                )
-            from mobe.identity import AgentRuntimeError
-            from mobe.identity import AgentConfigError
-
-            try:
-                context = self._agent_session_domains.agent.prepare_runtime_context(
-                    name,
-                    harness,
-                    cwd,
-                    None,
-                    containerized=False,
-                    credential_preflight=(
-                        credential_preflight
-                        and harness == "codex"
-                        and model_vendor in {None, "openai"}
-                    ),
-                    legacy_reporter=self._report_legacy_agent_home,
-                )
-            except (
-                AgentError,
-                AgentRuntimeError,
-                AgentConfigError,
-                AgentHomeError,
-            ) as error:
-                raise DaemonRequestError(
-                    getattr(error, "code", None) or ipc_errors.INVALID_ARGUMENT,
-                    str(error),
-                    getattr(error, "data", None),
-                ) from error
-            if context is None:
-                return {"ok": True, "mode": "legacy", "environment": {}}
-            self._report_agent_runtime_notices(context)
-            return {"ok": True, **context.public_projection()}
+            return self._interactive_launch_projection(params)
         if method == "agent.runtime-launch.acquire":
+            if launch_agent is not None:
+                projection = self._interactive_launch_projection(launch, agent=launch_agent)
+                return {"ok": True, "projection": projection}
             launch_token = _required_string(
                 params.get("launchToken"), "launchToken"
             )
@@ -819,6 +795,59 @@ class _AgentRegistryOpsMixin:
                 )
             return self._pac_gc.preview()
         raise DaemonRequestError(ipc_errors.METHOD_NOT_FOUND, f"unknown daemon method {method}")
+
+    def _interactive_launch_projection(self, params: JsonObject, *, agent: Agent | None = None) -> JsonObject:
+        name = self.agents.actor_key(
+            _required_string(params.get("name"), "name")
+        )
+        harness = _required_string(params.get("harness"), "harness")
+        cwd = _optional_string_param(params.get("cwd"), "cwd")
+        model_vendor = _optional_string_param(
+            params.get("modelProvider"), "modelProvider"
+        )
+        credential_preflight = params.get("credentialPreflight", False)
+        if not isinstance(credential_preflight, bool):
+            raise DaemonRequestError(
+                ipc_errors.INVALID_ARGUMENT,
+                "credentialPreflight must be a boolean",
+            )
+        from mobe.identity import AgentRuntimeError
+        from mobe.identity import AgentConfigError
+
+        receipt = self._prepare_managed_agent_home(agent) if agent is not None else None
+        try:
+            context = self._agent_session_domains.agent.prepare_runtime_context(
+                name,
+                harness,
+                cwd,
+                None,
+                containerized=False,
+                credential_preflight=(
+                    credential_preflight
+                    and harness == "codex"
+                    and model_vendor in {None, "openai"}
+                ),
+                legacy_reporter=self._report_legacy_agent_home,
+                expected_entity_token=agent.entity_token if agent is not None else None,
+            )
+        except (
+            AgentError,
+            AgentRuntimeError,
+            AgentConfigError,
+            AgentHomeError,
+        ) as error:
+            raise DaemonRequestError(
+                getattr(error, "code", None) or ipc_errors.INVALID_ARGUMENT,
+                str(error),
+                getattr(error, "data", None),
+            ) from error
+        if context is None:
+            result = {"ok": True, "mode": "legacy", "environment": {}}
+            if receipt is not None:
+                result["agentHome"] = str(receipt.path)
+            return result
+        self._report_agent_runtime_notices(context)
+        return {"ok": True, **context.public_projection()}
 
     def _acquire_agent_runtime_launch(
         self,
