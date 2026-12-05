@@ -180,7 +180,7 @@ class RecapWriter:
         ).encode()
         event_id = value.get("eventId")
         with ProcessFileLock(path.with_suffix(".lock")) as lock:
-            lock.acquire(5.0)
+            lock.acquire(timeout=5.0)
             descriptor = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
             with os.fdopen(descriptor, "r+b") as target:
                 if not _prepare_append(target, event_id):
