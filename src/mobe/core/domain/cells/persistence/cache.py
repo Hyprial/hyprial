@@ -63,6 +63,8 @@ _SCHEMA = (
     " node_id TEXT NOT NULL,"
     " version TEXT NOT NULL,"
     " PRIMARY KEY (cell_id, space_id))",
+    "CREATE TABLE IF NOT EXISTS user_replica_receipts ("
+    " cell_id TEXT PRIMARY KEY, document TEXT NOT NULL, peer_node TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS cache_meta ("
     " key TEXT PRIMARY KEY,"
     " value TEXT NOT NULL)",
@@ -123,6 +125,24 @@ class CellCache:
             self._connection.execute(
                 _UPSERT_CELL,
                 (cell.cell_id, cell.kind, cell.authority, cell.revision, int(dirty), document),
+            )
+
+    def replica_node(self, cell: Cell) -> str | None:
+        with self._lock:
+            row = self._connection.execute(
+                "SELECT peer_node FROM user_replica_receipts WHERE cell_id = ? AND document = ?",
+                (cell.cell_id, encode(cell)),
+            ).fetchone()
+        return row[0] if row else None
+
+    def record_replica(self, cell: Cell, peer: str) -> None:
+        with self._lock:
+            self._connection.execute(
+                "INSERT INTO user_replica_receipts (cell_id, document, peer_node)"
+                " SELECT cell_id, document, ? FROM cells WHERE cell_id = ? AND document = ? AND dirty = 0"
+                " ON CONFLICT(cell_id) DO UPDATE SET document = excluded.document,"
+                " peer_node = excluded.peer_node",
+                (peer, cell.cell_id, encode(cell)),
             )
 
     def mark_clean(self, cell_id: str, revision: int) -> bool:

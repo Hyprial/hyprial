@@ -27,6 +27,7 @@ from mobe.kernel import (
     MethodSpec,
 )
 
+from ..wire import ORG_ACTOR_TIMEOUT_ERROR
 from .join import JOIN_ERRORS, JOIN_STEP
 
 JsonObject = dict[str, Any]
@@ -130,7 +131,7 @@ _PARTIAL_DATA = {
 _ACCEPT_ERRORS = tuple(
     replace(error, data_schema=_PARTIAL_DATA) if error.data_schema is None else error
     for error in JOIN_ERRORS
-)
+) + (ORG_ACTOR_TIMEOUT_ERROR,)
 
 ORG_INVITES_LIST_SPEC = MethodSpec(
     name=ORG_INVITES_LIST,

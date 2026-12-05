@@ -5,11 +5,10 @@ only the selected member's identity, harness and model, not unrelated members.
 """
 
 from dataclasses import replace
-from hashlib import sha256
+from mobe.core.runtime.agent.interface import LogicalConfiguration, intent_digest as intent_digest
 
 from mobe.error import codes
 from mobe.kernel import DaemonRequestError
-from mobe.core.runtime.agent.desired_state.bindings.models import canonical
 
 
 class ModelLaunchAdmissionError(DaemonRequestError):
@@ -40,12 +39,6 @@ def snapshot(binding):
         "bindingRef": binding.binding_ref,
         "bindingRevision": binding.binding_revision,
     }
-
-
-def intent_digest(member, harness, model):
-    return sha256(
-        canonical({"member": member, "harness": harness, "model": model}).encode()
-    ).hexdigest()
 
 
 def connection_provider(configuration):
@@ -103,6 +96,8 @@ def select(app, spec, *, allow_unpinned=False):
     ):
         refuse(codes.MODEL_CONFIGURATION_CONFLICT, "bind", "revision-mismatch")
     config = binding.configuration
+    if isinstance(config, LogicalConfiguration):
+        refuse(codes.MODEL_COMBINATION_UNSUPPORTED, "admission", "runtime-option")
     if not spec.headless and config.auth_kind == "connection":
         raise ModelLaunchAdmissionError(codes.INTERACTIVE_KEY_CONNECTION_UNSUPPORTED,
                                         "Interactive launches require native authentication.")

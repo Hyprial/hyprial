@@ -50079,6 +50079,35 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
                           "const": "invalid-argument"
                         },
                         "data": {
@@ -50776,6 +50805,35 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
                           "const": "ORG_ACTION_NOT_AUTHORIZED"
                         },
                         "message": {
@@ -51426,6 +51484,35 @@
                       "properties": {
                         "code": {
                           "const": "INVALID_ARGUMENT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -53169,6 +53256,35 @@
                       "properties": {
                         "code": {
                           "const": "ORG_ALREADY_DELETED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -55901,6 +56017,35 @@
                         "message"
                       ],
                       "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
                     }
                   ]
                 }
@@ -56317,6 +56462,35 @@
                       "properties": {
                         "code": {
                           "const": "INVALID_ARGUMENT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -58410,6 +58584,35 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
                           "const": "MEMBERSHIP_NOT_INITIALIZED"
                         },
                         "message": {
@@ -58974,6 +59177,9 @@
                     "expectedRevision": {
                       "type": "integer"
                     },
+                    "membershipAction": {
+                      "const": "preserved"
+                    },
                     "operationId": {
                       "type": "string"
                     },
@@ -59005,6 +59211,13 @@
                     },
                     "reason": {
                       "type": "string"
+                    },
+                    "remainingDeviceIds": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "result": {
                       "type": "object"
@@ -59110,6 +59323,14 @@
                     "role": {
                       "type": "string"
                     },
+                    "selectedDeviceIds": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "spaceId": {
                       "minLength": 1,
                       "type": "string"
@@ -59162,6 +59383,35 @@
                       "properties": {
                         "code": {
                           "const": "INVALID_ARGUMENT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -60059,6 +60309,35 @@
                       "properties": {
                         "code": {
                           "const": "INVALID_ARGUMENT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "ORG_ACTOR_TIMEOUT"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "timeoutSeconds": {
+                              "exclusiveMinimum": 0,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "timeoutSeconds"
+                          ],
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -87032,8 +87311,19 @@
                   },
                   {
                     "not": {
-                      "required": [
-                        "secret"
+                      "anyOf": [
+                        {
+                          "required": [
+                            "secret"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "required": [
+                            "new"
+                          ],
+                          "type": "object"
+                        }
                       ],
                       "type": "object"
                     },
@@ -87051,6 +87341,9 @@
                       "api-key",
                       "subscription"
                     ]
+                  },
+                  "new": {
+                    "type": "boolean"
                   },
                   "provider": {
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
@@ -128774,6 +129067,23 @@
           "description": "no data"
         },
         {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
+        },
+        {
           "code": "invalid-argument",
           "dataSchema": {
             "additionalProperties": false,
@@ -129228,6 +129538,23 @@
           "description": "no data"
         },
         {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
+        },
+        {
           "code": "ORG_ACTION_NOT_AUTHORIZED",
           "dataSchema": null,
           "description": "only the owner may delete"
@@ -129634,6 +129961,23 @@
           "code": "INVALID_ARGUMENT",
           "dataSchema": null,
           "description": "no data"
+        },
+        {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
         },
         {
           "code": "INVITE_MALFORMED",
@@ -130582,6 +130926,23 @@
           "code": "ORG_ALREADY_DELETED",
           "dataSchema": null,
           "description": "the org is already deleted on this home"
+        },
+        {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
         }
       ],
       "httpBinding": {
@@ -132609,6 +132970,23 @@
             "type": "object"
           },
           "description": "Existing join service failure; spelling and details are preserved."
+        },
+        {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
         }
       ],
       "httpBinding": null,
@@ -134148,6 +134526,23 @@
           "code": "IDENTITY_CONFLICT",
           "dataSchema": null,
           "description": "the local device identity is unreadable or does not match the signed-in identity"
+        },
+        {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
         }
       ],
       "httpBinding": {
@@ -134328,6 +134723,23 @@
           "code": "INVALID_ARGUMENT",
           "dataSchema": null,
           "description": "no data"
+        },
+        {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
         },
         {
           "code": "ORG_ACTION_NOT_AUTHORIZED",
@@ -134971,7 +135383,7 @@
             },
             "type": "object"
           },
-          "description": "orgfs is closing or a space authority is not available"
+          "description": "the directory membership table could not be read, orgfs is closing, or a space authority is not available"
         }
       ],
       "httpBinding": {
@@ -135282,6 +135694,23 @@
           "code": "ORG_NETWORK_ERROR",
           "dataSchema": null,
           "description": "an unexpected org-network failure"
+        },
+        {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
         },
         {
           "code": "MEMBERSHIP_NOT_INITIALIZED",
@@ -136284,6 +136713,23 @@
           "description": "no data"
         },
         {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
+        },
+        {
           "code": "ORG_ACTION_NOT_AUTHORIZED",
           "dataSchema": null,
           "description": "the owner policy denies this removal"
@@ -136574,6 +137020,9 @@
           "expectedRevision": {
             "type": "integer"
           },
+          "membershipAction": {
+            "const": "preserved"
+          },
           "operationId": {
             "type": "string"
           },
@@ -136605,6 +137054,13 @@
           },
           "reason": {
             "type": "string"
+          },
+          "remainingDeviceIds": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
           },
           "result": {
             "type": "object"
@@ -136709,6 +137165,14 @@
           },
           "role": {
             "type": "string"
+          },
+          "selectedDeviceIds": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
           },
           "spaceId": {
             "minLength": 1,
@@ -136824,6 +137288,23 @@
           "code": "INVALID_ARGUMENT",
           "dataSchema": null,
           "description": "no data"
+        },
+        {
+          "code": "ORG_ACTOR_TIMEOUT",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "timeoutSeconds": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "timeoutSeconds"
+            ],
+            "type": "object"
+          },
+          "description": "The organization actor did not finish within the wait budget. The operation outcome is unknown."
         },
         {
           "code": "invalid-argument",
@@ -137352,6 +137833,28 @@
           "code": "DAEMON_NOT_READY",
           "dataSchema": null,
           "description": ""
+        },
+        {
+          "code": "unavailable",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "budgetSeconds": {
+                "type": "number"
+              },
+              "leg": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "spaceId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "description": "the organization directory membership table could not be read"
         }
       ],
       "httpBinding": null,
@@ -137466,6 +137969,28 @@
           "code": "DAEMON_NOT_READY",
           "dataSchema": null,
           "description": ""
+        },
+        {
+          "code": "unavailable",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "budgetSeconds": {
+                "type": "number"
+              },
+              "leg": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "spaceId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "description": "the organization directory membership table could not be read"
         }
       ],
       "httpBinding": null,
@@ -159280,8 +159805,19 @@
           },
           {
             "not": {
-              "required": [
-                "secret"
+              "anyOf": [
+                {
+                  "required": [
+                    "secret"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "new"
+                  ],
+                  "type": "object"
+                }
               ],
               "type": "object"
             },
@@ -159299,6 +159835,9 @@
               "api-key",
               "subscription"
             ]
+          },
+          "new": {
+            "type": "boolean"
           },
           "provider": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",

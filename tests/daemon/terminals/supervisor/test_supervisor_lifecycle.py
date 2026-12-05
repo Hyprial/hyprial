@@ -79,7 +79,6 @@ def test_first_terminal_starts_private_core_and_subscribes(tmp_path: Path) -> No
         (observed,) = supervisor.member_snapshot(MemberTerminalKey("agent-1", "member-1", "tui"))
         assert observed.launch_id == terminal.labels["mobe.launch_id"]
         assert observed.core_id == HcClient(endpoint).hello().core.id
-        assert observed.hc_version == "0.1.22"
         launch_env = calls[0][1][1]
         assert "ANTHROPIC_API_KEY" not in launch_env
         assert launch_env["HC_SESSION"].startswith("mobe-")

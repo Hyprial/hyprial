@@ -36,6 +36,6 @@ def member_observations(
         result.append(ObservedTerminal(
             key, record.address, _evidence(record), spec_digest=labels["spec_digest"],
             core_id=core_id, launch_id=record.labels.get("mobe.launch_id"),
-            hc_version=record.labels.get("mobe.hc_version"), process_pid=record.pid,
+            process_pid=record.pid,
         ))
     return tuple(result)
