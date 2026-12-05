@@ -4,6 +4,10 @@
 The five verified wheel objects are staged before switching the SHA256SUMS
 pointer. Return 2 for unavailable inputs, 4 if the pointer needs recovery,
 and 1 for an invalid artifact set or publication failure.
+
+For the first stable release after the distribution rename, GitHub Release
+417392422 asset 722675407 supplies the exact previous SHA256SUMS digest.
+Only a stable backup may use those old names during pointer recovery.
 """
 
 from __future__ import annotations
@@ -44,6 +48,7 @@ PLATFORM_TAGS = (
     "win_amd64",
 )
 SUPPORTED_ABIS = ("py3-none", "cp312-abi3")
+PREVIOUS_STABLE_MANIFEST_SHA256 = "33a12598f5a6043aa2e9104ac7cbc63a912f77330398efd96a499469ed588e61"
 
 
 class WheelSetError(ValueError):
@@ -216,16 +221,23 @@ def _manifest_is_complete(
     assets: list[dict[str, object]],
     token: str,
     *,
+    track: str | None = None,
     asset_bytes=_asset_bytes,
 ) -> bool:
     body = asset_bytes(manifest, token)
     if body is None:
         return False
+    previous_stable = (
+        track == "stable"
+        and isinstance(manifest.get("id"), int)
+        and manifest.get("name") == f"SHA256SUMS.previous-{manifest['id']}"
+        and hashlib.sha256(body).hexdigest() == PREVIOUS_STABLE_MANIFEST_SHA256
+    )
     lines = body.decode("utf-8", "replace").splitlines()
     entries: list[tuple[str, str]] = []
     for line in lines:
-        match = re.fullmatch(r"([0-9a-f]{64})  (mobe-[A-Za-z0-9_.+!-]+\.whl)", line)
-        if match is None:
+        match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9_.+!-]+\.whl)", line)
+        if match is None or (not previous_stable and not match.group(2).startswith("mobe-")):
             return False
         entries.append((match.group(1), match.group(2)))
     names = [name for _digest, name in entries]
@@ -251,6 +263,7 @@ def _repair_missing_manifest(
     *,
     dry_run: bool,
     repair_command: str,
+    track: str | None = None,
     asset_bytes=_asset_bytes,
     rename=_rename_asset,
     sleep=time.sleep,
@@ -268,7 +281,7 @@ def _repair_missing_manifest(
         return True  # first publication: there is no pointer to repair
     complete = [
         asset for asset in candidates
-        if _manifest_is_complete(asset, assets, token, asset_bytes=asset_bytes)
+        if _manifest_is_complete(asset, assets, token, track=track, asset_bytes=asset_bytes)
     ]
     if not complete:
         print(
@@ -422,7 +435,7 @@ def main() -> int:
         return 1
     if not _repair_missing_manifest(
         assets, args.github_repo, token, dry_run=args.dry_run,
-        repair_command=repair_command,
+        repair_command=repair_command, track=args.tag,
     ):
         return 4
     by_name = {str(item.get("name")): item for item in assets}

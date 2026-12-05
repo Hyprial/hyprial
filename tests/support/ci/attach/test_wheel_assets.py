@@ -126,13 +126,13 @@ def test_asset_plan_refuses_abi_or_name_ambiguity(problem) -> None:
         module.asset_plan(names, version)
 
 
-def _complete_assets(module, version: str, *, canonical: bool = True):
+def _complete_assets(module, version: str, *, canonical: bool = True, distribution="mobe"):
     import hashlib
 
     assets = []
     lines = []
     for index, platform in enumerate(module.PLATFORM_TAGS, 1):
-        name = f"mobe-{version}-py3-none-{platform}.whl"
+        name = f"{distribution}-{version}-py3-none-{platform}.whl"
         body = f"wheel-{index}".encode()
         assets.append({"id": index, "name": name, "body": body})
         lines.append(f"{hashlib.sha256(body).hexdigest()}  {name}")
@@ -295,6 +295,76 @@ def test_next_run_repairs_missing_canonical_from_newest_complete_manifest() -> N
     canonical = next(asset for asset in assets if asset["name"] == "SHA256SUMS")
     assert canonical["body"] == new_manifest
 
+
+def _asset_api(assets, uploads, renames):
+    def http(url, *, method="GET", data=None, headers=None):
+        from urllib.parse import parse_qs, urlsplit
+
+        if "/releases/tags/" in url:
+            return 200, json.dumps({"upload_url": "https://upload.invalid", "assets": [
+                {k: v for k, v in item.items() if k != "body"} for item in assets
+            ]}).encode(), {}
+        if method == "POST":
+            name = parse_qs(urlsplit(url).query)["name"][0]
+            uploads.append(name)
+            identity = max(item["id"] for item in assets) + 1
+            asset = {"id": identity, "name": name, "url": f"https://asset.invalid/{identity}"}
+            assets.append(dict(asset, body=data))
+            return 201, json.dumps(asset).encode(), {}
+        item = next(asset for asset in assets if asset["id"] == int(url.rsplit("/", 1)[-1]))
+        if method == "DELETE":
+            assets.remove(item)
+            return 204, b"", {}
+        if method == "PATCH":
+            item["name"] = json.loads(data)["name"]
+            renames.append((item["id"], item["name"]))
+            return 200, b"{}", {}
+        return 200, item["body"], {}
+
+    return http
+
+
+@pytest.mark.parametrize("case", [
+    "complete", "missing-wheel", "damaged-wheel", "changed-manifest", "staged", "wrong-backup-id", "nightly",
+])
+def test_previous_stable_distribution_recovery(monkeypatch, tmp_path, case):
+    module = _module()
+    track = "nightly" if case == "nightly" else "stable"
+    version = "0.5.5.5+g1234567" if track == "nightly" else "0.5.5.5"
+    write_artifacts(tmp_path, version)
+    remote, body = _complete_assets(module, "0.5.4", canonical=False, distribution="retired")
+    backup = remote[-1]
+    monkeypatch.setattr(module, "PREVIOUS_STABLE_MANIFEST_SHA256", hashlib.sha256(body).hexdigest())
+    if case == "missing-wheel":
+        remote.pop(0)
+    if case == "damaged-wheel":
+        remote[0]["body"] += b"changed"
+    if case == "changed-manifest":
+        backup["body"] = b"\n".join(reversed(body.splitlines())) + b"\n"
+    if case == "staged":
+        backup["name"] = "SHA256SUMS.0.5.4"
+    if case == "wrong-backup-id":
+        backup["name"] = "SHA256SUMS.previous-11"
+    for item in remote:
+        item["url"] = f"https://api.invalid/assets/{item['id']}"
+    renames = []
+    uploads = []
+    monkeypatch.setenv("GH_TOKEN", "fixture")
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), *_args(tmp_path, track, version)])
+    monkeypatch.setattr(module, "require_current_track", lambda *args: None)
+    monkeypatch.setattr(module, "_http", _asset_api(remote, uploads, renames))
+    result = module.main()
+    if case == "complete":
+        assert result == 0
+        assert renames[0] == (backup["id"], "SHA256SUMS")
+        assert {obj["name"]: obj["body"] for obj in remote} == {
+            path.name: path.read_bytes() for path in tmp_path.iterdir()
+        }
+    else:
+        assert result == 4
+        assert not renames and not uploads
+
+
 def test_main_reuses_exact_local_artifacts_on_retry(monkeypatch, tmp_path):
     module = _module()
     write_artifacts(tmp_path, "0.5.5.5")
@@ -307,33 +377,10 @@ def test_main_reuses_exact_local_artifacts_on_retry(monkeypatch, tmp_path):
     ]
     uploads = []
 
-    def http(url, *, method="GET", data=None, headers=None):
-        from urllib.parse import parse_qs, urlsplit
-
-        if "/releases/tags/" in url:
-            return 200, json.dumps({"upload_url": "https://upload.invalid", "assets": [
-                {k: v for k, v in item.items() if k != "body"} for item in assets
-            ]}).encode(), {}
-        if method == "POST":
-            name = parse_qs(urlsplit(url).query)["name"][0]
-            uploads.append(name)
-            identity = len(assets) + 1
-            asset = {"id": identity, "name": name, "url": f"https://asset.invalid/{identity}"}
-            assets.append(dict(asset, body=data))
-            return 201, json.dumps(asset).encode(), {}
-        item = next(asset for asset in assets if asset["id"] == int(url.rsplit("/", 1)[-1]))
-        if method == "DELETE":
-            assets.remove(item)
-            return 204, b"", {}
-        if method == "PATCH":
-            item["name"] = json.loads(data)["name"]
-            return 200, b"{}", {}
-        return 200, item["body"], {}
-
-    monkeypatch.setattr(module, "_http", http)
+    monkeypatch.setattr(module, "_http", _asset_api(assets, uploads, []))
     assert module.main() == 0
     assert "SHA256SUMS.0.4.0" not in {item["name"] for item in assets}
-    assets.append({"id": 100, "name": "SHA256SUMS.0.4.1", "body": b"retry", "url": "https://asset.invalid/100"})
+    assets.append({"id": 200, "name": "SHA256SUMS.0.4.1", "body": b"retry", "url": "https://asset.invalid/200"})
     assert module.main() == 0
     assert len(uploads) == 6
     assert {obj["name"]: obj["body"] for obj in assets} == {
