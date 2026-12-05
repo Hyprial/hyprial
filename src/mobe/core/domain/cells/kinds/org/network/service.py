@@ -558,17 +558,17 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
         return {'org': org, 'spaceId': space.space_id, **operation}
 
     def remove(self, org: str, user: str, *, confirmed: bool = False,
-               operation_id: str | None = None, device_ids: list[str] | None = None) -> dict[str, Any]:
+               operation_id: str | None = None, device_ids: list[str] | None = None,
+               project_devices: Callable[[str, dict], None] | None = None) -> dict[str, Any]:
         """Remove ``user``; their protected rows remain as inert history."""
-
         _canonical_member_uri(user)
         self._require_allows(
             org=org, action=ACTION_REMOVE, resource=RESOURCE_ORG_MEMBERS
         )
         space = self._require_space(org)
         refuse_deleted_or_unbound(self, org, space.space_id)
-        operation = self._removal(org, user, confirmed=confirmed,
-                                  operation_id=operation_id, device_ids=device_ids)
+        operation = self._removal(org, user, confirmed=confirmed, operation_id=operation_id,
+                                  device_ids=device_ids, project_devices=project_devices)
         result = {'org': org, 'spaceId': space.space_id, 'user': user, **operation}
         if operation['phase'] == 'complete':
             if operation.get('membershipAction') == 'preserved':

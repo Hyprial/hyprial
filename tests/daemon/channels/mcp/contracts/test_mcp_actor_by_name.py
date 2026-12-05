@@ -213,10 +213,10 @@ def test_start_claude_config_and_argv_carry_the_bare_name(tmp_path: Path) -> Non
     ) -> dict[str, Any]:
         if method == "agent.create":
             return {"ok": True}
-        if method == "agent.runtime-context":
-            # Match the real daemon's explicit unconfigured-agent response;
-            # the catch-all below is the ps fixture, not a context contract.
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and params and "launch" in params:
+            return {
+                "projection": {"mode": "legacy", "environment": {}},
+            }
         response: dict[str, Any] = {
             "daemon": {"running": True, "nodeId": NODE, "owner": OWNER_A}
         }

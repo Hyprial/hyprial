@@ -108,6 +108,22 @@ def test_missing_adapter_keeps_domain_404_and_dispatched_stage() -> None:
     )
 
 
+def test_org_actor_timeout_preserves_data_and_reports_unknown_operation_outcome() -> None:
+    server, _ = _server()
+    route = server._view.routes["org.join"]
+    envelope = server._daemon_failure(
+        RequestPortError("ORG_ACTOR_TIMEOUT", "private details", {"timeoutSeconds": 30.0}),
+        route, "http-1", "org.join",
+    )
+    assert (envelope.status, envelope.payload["code"], envelope.payload["dispatch"]) == (
+        504, "ORG_ACTOR_TIMEOUT", "dispatched",
+    )
+    assert envelope.payload["data"] == {"timeoutSeconds": 30.0}
+    assert "outcome is unknown" in envelope.payload["message"]
+    assert "private details" not in envelope.payload["message"]
+    assert not retryable("ORG_ACTOR_TIMEOUT")
+
+
 def test_timeout_and_unknown_daemon_error_are_unknown() -> None:
     server, route = _server()
     timeout = server._daemon_failure(

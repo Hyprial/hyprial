@@ -55,7 +55,7 @@ def _alarm_sender(active: Any) -> str:
 
 class _RegistryEvents:
     def _status_effects(
-        self, row: RoutineRow, active: _ActiveRoutine, cycle: RoutineCycleRow
+        self, row: RoutineRow, active: _ActiveRoutine, cycle: RoutineCycleRow, at_ms: int
     ) -> tuple[RoutinePacEffect, ...]:
         return tuple(
             RoutinePacEffect(
@@ -70,14 +70,39 @@ class _RegistryEvents:
                 target=item.target,
                 sender=active.owner,
             )
-            for item in self._store.in_flight(routine=row.name)
+            for item in self._store.in_flight(routine=row.name, due_by_ms=at_ms)
         )
+
+    def _recover_status_cycle(self, row: RoutineRow, active: _ActiveRoutine, at_ms: int) -> bool:
+        cycle = self._store.cycle_for_routine(row.name)
+        if cycle is None or not cycle.pending_status or cycle.pending_start:
+            return False
+        outstanding = self._store.effects_for_cycle(cycle.correlation_id)
+        if any(item.payload.get("operation") != "alarm" for item in outstanding):
+            return False
+        if not self._store.has_in_flight(row.name):
+            self._finish_cycle(row, active, cycle)
+            return True
+        if not row.enabled and at_ms < row.next_status_check_ms:
+            return True
+        cycle = replace(cycle, generation=self._generation, version=row.version)
+        effects = self._status_effects(row, active, cycle, at_ms)
+        if effects:
+            self._store.apply(
+                routine=None if row.enabled else replace(row, next_status_check_ms=at_ms + _PAUSED_STATUS_INTERVAL_MS),
+                cycle=replace(cycle, pending_status=len(effects)),
+                add_effects=tuple(self.effect_row(item) for item in effects),
+                status_polled_at_ms=at_ms,
+            )
+            for effect in effects:
+                self._publish(effect)
+        return True
 
     def _poll_in_flight(self, row: RoutineRow, active: _ActiveRoutine, observed_at_ms: int) -> None:
         """Reconcile accepted graphs without dispatching or advancing cadence."""
         if self._store.cycle_for_routine(row.name) is not None:
             return
-        if not self._store.in_flight(routine=row.name):
+        if not self._store.in_flight(routine=row.name, due_by_ms=observed_at_ms):
             return
         cycle = RoutineCycleRow(
             correlation_id=f"routine-cycle-{uuid4().hex}",
@@ -86,7 +111,7 @@ class _RegistryEvents:
             version=self._next_version(),
             outcomes_json=row.outcomes,
         )
-        effects = self._status_effects(row, active, cycle)
+        effects = self._status_effects(row, active, cycle, observed_at_ms)
         self._store.apply(
             routine=replace(
                 row,
@@ -94,6 +119,7 @@ class _RegistryEvents:
                 next_status_check_ms=0 if row.enabled else observed_at_ms + _PAUSED_STATUS_INTERVAL_MS,
             ),
             cycle=replace(cycle, pending_status=len(effects)),
+            status_polled_at_ms=observed_at_ms,
             add_effects=tuple(self.effect_row(item) for item in effects),
         )
         for effect in effects:
@@ -116,7 +142,8 @@ class _RegistryEvents:
         tasks = tuple(
             SourceTask(item.uuid, item.description, item.tags) for item in event.tasks
         )
-        status_effects = self._status_effects(row, active, cycle)
+        observed_at_ms = self._clock_ms()
+        status_effects = self._status_effects(row, active, cycle, observed_at_ms)
         cycle = replace(
             cycle,
             tasks_json=self._encode_tasks(tasks),
@@ -125,6 +152,7 @@ class _RegistryEvents:
         if status_effects:
             self._store.apply(
                 cycle=cycle,
+                status_polled_at_ms=observed_at_ms,
                 add_effects=tuple(self.effect_row(item) for item in status_effects),
                 delete_effects=(effect.effect_id,),
             )
@@ -216,7 +244,7 @@ class _RegistryEvents:
         reclaim therefore reuses the same authority as ``_status_completed``:
         ``pac.status`` with no error, a terminal state, and a persistent row
         whose ``run_id`` is exactly the event's graph.  Everything else is a
-        diagnostic, and a diagnostic never writes.
+        diagnostic. Only the tracked run owns a durable warning marker.
         """
 
         routine, task_uuid = event.routine_name, event.task_uuid
@@ -245,8 +273,13 @@ class _RegistryEvents:
         else:
             reason = None
         if reason is not None:
+            level = "debug"
+            if row is not None and row.run_id == event.graph_id:
+                if not self._store.mark_missing_effect(routine, task_uuid, row.run_id):
+                    return
+                level = "warn"
             self._log(
-                "warn",
+                level,
                 "routine.pac.effect_missing_reclaimed",
                 routine=routine,
                 task_uuid=task_uuid,
@@ -317,12 +350,9 @@ class _RegistryEvents:
             if event.graph_id == effect.graph_id and self._store.tracks_graph(row.name, effect.task_uuid, effect.graph_id):
                 outcomes.append(event.state)
                 removals = ((row.name, effect.task_uuid),)
-        elif row.enabled and (event.code is not None or event.state != "running"):
-            outcomes.append(
-                "escalated"
-                if event.code is not None or event.state in {None, "escalated"}
-                else "done"
-            )
+        elif event.graph_absent and event.code is None and event.graph_id == effect.graph_id:
+            if self._store.tracks_graph(row.name, effect.task_uuid, effect.graph_id):
+                removals = ((row.name, effect.task_uuid),)
         remaining = max(0, cycle.pending_status - 1)
         cycle = replace(
             cycle,
@@ -340,7 +370,7 @@ class _RegistryEvents:
             row,
             active,
             cycle,
-            self._decode_tasks(cycle.tasks_json),
+            self._decode_tasks(cycle.tasks_json) if row.enabled else (),
             remove_in_flight=removals,
             delete_effects=(effect.effect_id,),
         )
