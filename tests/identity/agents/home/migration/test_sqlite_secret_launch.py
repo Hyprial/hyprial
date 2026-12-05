@@ -76,9 +76,9 @@ def sqlite_secret_app(tmp_path: Path) -> tuple[DaemonApplication, AgentSecretSto
 
 def _acquire(app: DaemonApplication, tmp_path: Path, operation: str) -> dict[str, object]:
     context = app.handle(
-        "agent.runtime-context",
-        {"name": "alpha", "harness": "codex", "cwd": str(tmp_path / "alpha")},
-    )
+        "agent.runtime-launch.acquire",
+        {"launch": {"name": "alpha", "harness": "codex", "cwd": str(tmp_path / "alpha")}},
+    )["projection"]
     return app.handle(
         "agent.runtime-launch.acquire",
         {"launchToken": context["launchToken"], "operationId": operation},

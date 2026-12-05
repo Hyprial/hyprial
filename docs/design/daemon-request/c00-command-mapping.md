@@ -1,8 +1,8 @@
 # C00 command-to-daemon mapping
 
-This document describes the current C00 projection. The machine-readable mapping is [c00-command-mapping.json](c00-command-mapping.json), generated from the committed `docs/reference/cli-command-inventory.json` and the registered Typer command tree.
+This document records the C00 inventory at the revision cited below. For the active CLI, use the [generated command inventory](../../reference/cli-command-inventory.json). The machine-readable mapping is [c00-command-mapping.json](c00-command-mapping.json), generated from the committed `docs/reference/cli-command-inventory.json` and the registered Typer command tree.
 
-The current inventory contains 218 executable entries, with 214 visible entries, 4 hidden entries, 214 leaves, and 4 executable groups. It has 23 source families. Its SHA-256 is `e1ab379debd02ac9baae22b07cad19fd031d9d9e9e92446ec784aeb19fee9d41`.
+The C00 snapshot contains 218 executable entries, with 214 visible entries, 4 hidden entries, 214 leaves, and 4 executable groups. It has 23 source families. Its SHA-256 is `e1ab379debd02ac9baae22b07cad19fd031d9d9e9e92446ec784aeb19fee9d41`.
 
 The mapping contains one entry for every current executable inventory path. Callback evidence is resolved from the current registered callbacks with `inspect.unwrap`, recording module, symbol, and source line for all 218 entries. Each source evidence reference uses the current mapping-generation commit. Dependencies are current annotations. Retired `agent host-invite` and `agent link` CLI paths are absent. Entries without a prior semantic annotation carry `UNKNOWN` and an empty dependency list rather than inheriting a retired dependency.
 

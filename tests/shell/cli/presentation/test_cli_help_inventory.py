@@ -277,7 +277,6 @@ def test_help_inventory_matches_registered_top_level_tree() -> None:
         "secret",
         "home",
         "config",
-        "ensure-home",
         "readiness",
         "provider",
         "model",

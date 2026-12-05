@@ -1678,12 +1678,6 @@
     },
     {
       "kind": "request-fanout",
-      "path": "src/mobe/cli/commands/agent/home.py",
-      "subject": "agent_ensure_home.operation",
-      "count": 2
-    },
-    {
-      "kind": "request-fanout",
       "path": "src/mobe/cli/commands/agent/provider/commands.py",
       "subject": "agent_provider_login.operation",
       "count": 2
@@ -1798,12 +1792,6 @@
     },
     {
       "kind": "request-in-loop",
-      "path": "src/mobe/cli/commands/agent/home.py",
-      "subject": "agent_ensure_home.operation",
-      "count": 1
-    },
-    {
-      "kind": "request-in-loop",
       "path": "src/mobe/cli/commands/agent/provider/grant_key.py",
       "subject": "agent_provider_grant_key.operation",
       "count": 1
@@ -1866,12 +1854,6 @@
       "kind": "undeclared-method",
       "path": "src/mobe/cli/commands/agent/grant.py",
       "subject": "agent_grants.<lambda>:agent.grants",
-      "count": 1
-    },
-    {
-      "kind": "undeclared-method",
-      "path": "src/mobe/cli/commands/agent/home.py",
-      "subject": "agent_ensure_home.operation:agent.ensure-home",
       "count": 1
     },
     {

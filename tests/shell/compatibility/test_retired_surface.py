@@ -83,6 +83,24 @@ def test_retired_pin_and_authority_cli_and_ipc_are_absent() -> None:
         assert result.exit_code != 0, argv
 
 
+def test_retired_agent_home_methods_and_cli_are_absent() -> None:
+    """RD07 keeps home preparation inside the managed launch path."""
+
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+    from typer.main import get_command
+
+    for method in ("agent.ensure-home", "agent.runtime-context"):
+        assert METHOD_REGISTRY.get(method) is None
+
+    root = get_command(_cli_root_app)
+    agent_group = root.commands["agent"]
+    assert "ensure-home" not in agent_group.commands
+
+    result = CliRunner().invoke(_cli_root_app, ["agent", "ensure-home", "worker"])
+    assert result.exit_code != 0
+    assert "No such command 'ensure-home'" in result.output
+
+
 def test_shipped_text_never_teaches_the_retired_pin_commands() -> None:
     """I6-4: shipped skills, routine templates and CLI notes teach ``agent cell``."""
 

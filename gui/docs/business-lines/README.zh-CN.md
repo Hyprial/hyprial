@@ -146,7 +146,7 @@ org 线已经完成，需要 cherry-pick 对方的 org 相关 fixture 替换掉�
 | Agent 删除 | `agent destroy` | 未接：无 MethodSpec/HTTP，按钮禁用并显示原因 |
 | 能力授权 | `agent grant`、`agent grants` | CLI 管理：无 MethodSpec/HTTP，GUI 不展示 |
 | Agent 服务秘钥 | `agent secret set`、`agent secret rotate`、`agent secret remove`、`agent secret history`、`agent secret provider-write`、`agent secret grant`、`agent secret ls`、`agent secret list`、`agent secret revoke` | v1（`ls`/`list` 只读优先） |
-| Agent 主机与迁移 | `agent ensure-home`、`agent home census`、`agent home migrate preflight`、`agent home migrate execute`、`agent home migrate rollback` | 后续：home/migrate 属多机运维，v1 只显示 owner · host 事实 |
+| Agent 主机与迁移 | `agent home census`、`agent home migrate preflight`、`agent home migrate execute`、`agent home migrate rollback` | 后续：home/migrate 属多机运维，v1 只显示 owner · host 事实；home 准备由受管 `agent start --headless` 完成 |
 | harness 能力 | `agent tiers`（组）、`agent tiers probe` | 后续：创建表单先固定已验证 harness |
 | 高级配置 | `agent config rebind` | 后续：CLI 运维入口，GUI v1 无页面 |
 

@@ -89,6 +89,19 @@ def _tree_snapshot(*roots: Path) -> dict[str, tuple[object, ...]]:
     return snapshot
 
 
+def _ensure_home(app: DaemonApplication, actor: str) -> dict[str, object]:
+    return app._agent_registry.ensure_home(actor).to_json()
+
+
+def _runtime_projection(
+    app: DaemonApplication, *, name: str, harness: str, cwd: str | None = None
+) -> dict[str, object]:
+    launch: dict[str, object] = {"name": name, "harness": harness}
+    if cwd is not None:
+        launch["cwd"] = cwd
+    return app.handle("agent.runtime-launch.acquire", {"launch": launch})["projection"]
+
+
 def test_home_census_reports_every_agent_without_mutating_state(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
@@ -213,15 +226,8 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     assert [(row["uri"], row["homeProvisioned"]) for row in census_before] == [
         (original.uri, False),
     ]
-    result = app.handle("agent.ensure-home", {"name": "migrate-me"})
-
-    assert result["ok"] is True
-    assert result["actor"] == "migrate-me"
-    assert result["agent"] == app.agents.require("migrate-me").uri
-    assert result["agent"] == (
-        f"agent:owner:node-1:{app.agents.require('migrate-me').agent_id}"
-    )
-    receipt = result["home"]
+    receipt = _ensure_home(app, "migrate-me")
+    assert app.agents.require("migrate-me").uri == original.uri
     assert receipt["actor"] == "migrate-me"
     assert receipt["entityToken"] == original.entity_token
     assert receipt["status"] == "ready"
@@ -245,8 +251,8 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     assert stat.S_IMODE((agent_root / "state" / "home-receipt.json").lstat().st_mode) == 0o600
 
     # Idempotent: a second call validates and returns the same receipt.
-    again = app.handle("agent.ensure-home", {"name": "migrate-me"})
-    assert again["home"] == receipt
+    again = _ensure_home(app, "migrate-me")
+    assert again == receipt
     census = app.handle("agent.home-census", {})
     rows = {row["actor"]: row for row in census["agents"]}
     assert rows["migrate-me"]["homeProvisioned"] is True
@@ -311,10 +317,8 @@ def test_ensure_home_creates_an_empty_readable_secret_store(
     app.agents.create("store-me", cwd=str(tmp_path / "external"), preferred_harness="pi")
     _strip_home_and_row(app, home, "store-me")
 
-    result = app.handle("agent.ensure-home", {"name": "store-me"})
-
-    assert result["ok"] is True
-    agent_root = Path(result["home"]["path"])
+    receipt = _ensure_home(app, "store-me")
+    agent_root = Path(receipt["path"])
     store_path = agent_root / "secrets.sqlite"
     metadata = store_path.lstat()
     assert stat.S_ISREG(metadata.st_mode)
@@ -336,8 +340,8 @@ def test_ensure_home_rerun_keeps_existing_secret_rows_and_events(
     home = tmp_path / "home"
     app.agents.create("keeper", cwd=str(tmp_path / "external"), preferred_harness="pi")
     _strip_home_and_row(app, home, "keeper")
-    first = app.handle("agent.ensure-home", {"name": "keeper"})
-    agent_root = Path(first["home"]["path"])
+    first = _ensure_home(app, "keeper")
+    agent_root = Path(first["path"])
     store = AgentSecretStore(agent_root)
     store.set(
         service="forgejo",
@@ -351,10 +355,9 @@ def test_ensure_home_rerun_keeps_existing_secret_rows_and_events(
     events = store.history()
     assert rows and events
 
-    again = app.handle("agent.ensure-home", {"name": "keeper"})
+    again = _ensure_home(app, "keeper")
 
-    assert again["ok"] is True
-    assert again["home"] == first["home"]
+    assert again == first
     reopened = AgentSecretStore(agent_root, read_only=True)
     assert reopened.list() == rows
     assert reopened.history() == events
@@ -366,7 +369,7 @@ def test_ensure_home_materialises_a_missing_store_on_an_active_home(
     """An already-ready home is repaired, not just validated.
 
     Homes provisioned before the store existed keep their active receipt;
-    ensure-home is the operator's repair path, so it must create the store
+    the internal registry repair must create the store
     without re-provisioning or touching the home tree.
     """
 
@@ -378,9 +381,8 @@ def test_ensure_home_materialises_a_missing_store_on_an_active_home(
     assert not (agent_root / "secrets.sqlite").exists()
     before = _tree_snapshot(agent_root)
 
-    result = app.handle("agent.ensure-home", {"name": "active"})
+    _ensure_home(app, "active")
 
-    assert result["ok"] is True
     assert agent_secret_store_exists(home, "active") is True
     after = _tree_snapshot(agent_root)
     assert set(after) - set(before) == {f"{agent_root.name}/secrets.sqlite"}
@@ -408,9 +410,8 @@ def test_ensure_home_leaves_a_store_written_before_it_untouched(
     rows = store.list()
     events = store.history()
 
-    result = app.handle("agent.ensure-home", {"name": "early"})
+    _ensure_home(app, "early")
 
-    assert result["ok"] is True
     reopened = AgentSecretStore(agent_root, read_only=True)
     assert reopened.list() == rows
     assert reopened.history() == events
@@ -420,7 +421,7 @@ def test_ensure_home_unknown_agent_fails_with_agent_not_found(
     app: DaemonApplication,
 ) -> None:
     with pytest.raises(Exception) as raised:
-        app.handle("agent.ensure-home", {"name": "never-registered"})
+        _ensure_home(app, "never-registered")
     assert "never-registered" in str(raised.value)
 
 
@@ -478,19 +479,10 @@ def test_legacy_path_log_is_once_per_actor_per_daemon(
     )
 
     for _ in range(2):
-        result = app.handle(
-            "agent.runtime-context",
-            {"name": "legacy", "harness": "claude", "cwd": None},
-        )
+        result = _runtime_projection(app, name="legacy", harness="claude")
         assert result["mode"] == "legacy"
-    app.handle(
-        "agent.runtime-context",
-        {"name": "other", "harness": "unsupported", "cwd": None},
-    )
-    app.handle(
-        "agent.runtime-context",
-        {"name": "configured", "harness": "unsupported", "cwd": None},
-    )
+    _runtime_projection(app, name="other", harness="unsupported")
+    _runtime_projection(app, name="configured", harness="unsupported")
 
     assert events == [
         (
@@ -631,121 +623,6 @@ def test_legacy_report_uses_owner_decision_after_projection_changes(
     assert reported == [(legacy.uri, "no_config")]
 
 
-def _ensure_home_cli_environment(
-    monkeypatch: pytest.MonkeyPatch,
-    responses: dict[str, object],
-) -> list[tuple[str, object]]:
-    calls: list[tuple[str, object]] = []
-
-    def request(method: str, params: object = None) -> object:
-        calls.append((method, params))
-        reply = responses.get(method)
-        if isinstance(reply, Exception):
-            raise reply
-        if callable(reply):
-            return reply(params)
-        return reply if reply is not None else {"ok": True}
-
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
-    monkeypatch.setattr(_cli_support, "_daemon_request", request)
-    return calls
-
-
-def test_ensure_home_cli_provisions_named_agents_and_reports_failures(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-
-    def ensure_reply(params: object) -> object:
-        if params["name"] == "broken":
-            raise DaemonRequestError("AGENT_ERROR", "boom")
-        return {"ok": True, "agent": f"agent:owner:node-1:{params['name']}", "home": {"actor": params["name"], "status": "ready"}}
-
-    calls = _ensure_home_cli_environment(
-        monkeypatch,
-        {
-            "agent.ensure-home": ensure_reply,
-        },
-    )
-    runner = CliRunner()
-    result = runner.invoke(_cli_root_app, ["agent", "ensure-home", "fine", "broken", "--json"])
-
-    # A result carrying ok:false exits 1 (the CLI emit contract); the JSON
-    # payload is still complete on stdout.
-    assert result.exit_code == 1, result.output
-    payload = json.loads(result.stdout)
-    assert payload["ok"] is False
-    assert payload["provisioned"] == 1
-    assert payload["failed"] == 1
-    assert [item["actor"] for item in payload["results"]] == ["fine", "broken"]
-    assert payload["results"][1]["ok"] is False
-    assert [call[0] for call in calls] == ["agent.ensure-home", "agent.ensure-home"]
-
-
-def test_ensure_home_cli_all_legacy_defers_running_and_excludes_wf(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    census = {
-        "ok": True,
-        "agents": [
-            {"actor": "offline-legacy", "homeProvisioned": False},
-            {"actor": "running-legacy", "homeProvisioned": False},
-            {"actor": "wf-1234", "homeProvisioned": False},
-            {"actor": "already-p2", "homeProvisioned": True},
-        ],
-        "totals": {"agents": 4, "homeUnprovisioned": 3},
-    }
-    listing = {
-        "ok": True,
-        "agents": [
-            {"actor": "offline-legacy", "status": "offline"},
-            {"actor": "running-legacy", "status": "running"},
-            {"actor": "wf-1234", "status": "offline"},
-            {"actor": "already-p2", "status": "offline"},
-        ],
-    }
-    calls = _ensure_home_cli_environment(
-        monkeypatch,
-        {
-            "agent.home-census": census,
-            "agent.list": listing,
-            "agent.ensure-home": {"ok": True, "home": {"status": "ready"}},
-        },
-    )
-    runner = CliRunner()
-    result = runner.invoke(_cli_root_app, ["agent", "ensure-home", "--all-legacy", "--json"])
-
-    assert result.exit_code == 0, result.output
-    payload = json.loads(result.stdout)
-    assert payload["ok"] is True
-    assert payload["provisioned"] == 1
-    assert payload["deferred"] == ["running-legacy"]
-    ensure_calls = [params["name"] for method, params in calls if method == "agent.ensure-home"]
-    assert ensure_calls == ["offline-legacy"]
-
-
-def test_ensure_home_cli_dry_run_changes_nothing(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    calls = _ensure_home_cli_environment(
-        monkeypatch,
-        {
-            "agent.home-census": {"ok": True, "agents": [{"actor": "offline-legacy", "homeProvisioned": False}]},
-            "agent.list": {"ok": True, "agents": [{"actor": "offline-legacy", "status": "offline"}]},
-        },
-    )
-    runner = CliRunner()
-    result = runner.invoke(
-        _cli_root_app, ["agent", "ensure-home", "--all-legacy", "--dry-run", "--json"]
-    )
-
-    assert result.exit_code == 0, result.output
-    payload = json.loads(result.stdout)
-    assert payload["dryRun"] is True
-    assert payload["selected"] == ["offline-legacy"]
-    assert payload["deferred"] == []
-    assert [call[0] for call in calls] == ["agent.home-census", "agent.list"]
-
-
 def test_ensure_home_survives_a_daemon_rebuild(
     tmp_path: Path,
 ) -> None:
@@ -784,7 +661,7 @@ def test_ensure_home_survives_a_daemon_rebuild(
                 ("agent-home:survivor",),
             )
         shutil.rmtree(home / "agents" / "survivor")
-        provisioned = first.handle("agent.ensure-home", {"name": "survivor"})
+        provisioned = _ensure_home(first, "survivor")
     finally:
         first.agents.close()
 
@@ -793,8 +670,8 @@ def test_ensure_home_survives_a_daemon_rebuild(
     second._harnesses = _NoHarnesses()  # type: ignore[assignment]
     second._presence = _NoPresence()  # type: ignore[assignment]
     try:
-        again = second.handle("agent.ensure-home", {"name": "survivor"})
-        assert again["home"] == provisioned["home"]
+        again = _ensure_home(second, "survivor")
+        assert again == provisioned
         census = second.handle("agent.home-census", {})
         rows = {row["actor"]: row for row in census["agents"]}
         assert rows["survivor"]["homeProvisioned"] is True

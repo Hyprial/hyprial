@@ -38,7 +38,6 @@ CLI 线索列来自 [CLI 清单](cli-inventory.md) 的静态分析，`—` 不�
 | `agent.create` | DR-18 | `agent`, `init`, `squire` | [daemon/impl/ipc/router.py:680](../../../src/mobe/daemon/impl/ipc/router.py#L680) |
 | `agent.destroy` | DR-18 | `agent`, `transfer` | [daemon/impl/application/actors/agents_admin/registry_ops.py:803](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L803) |
 | `agent.destroy.preview` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:786](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L786) |
-| `agent.ensure-home` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:520](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L520) |
 | `agent.get` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:753](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L753) |
 | `agent.grant` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:107](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L107) |
 | `agent.grants` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:107](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L107) |
@@ -56,7 +55,6 @@ CLI 线索列来自 [CLI 清单](cli-inventory.md) 的静态分析，`—` 不�
 | `agent.restore-threshold` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:628](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L628) |
 | `agent.resume.restore` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:61](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L61) |
 | `agent.revoke` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:107](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L107) |
-| `agent.runtime-context` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:645](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L645) |
 | `agent.runtime-launch.acquire` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:697](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L697) |
 | `agent.runtime-launch.custody` | DR-18 | — | [daemon/impl/application/actors/agents_admin/registry_ops.py:716](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L716) |
 | `agent.runtime-launch.release` | DR-18 | `agent` | [daemon/impl/application/actors/agents_admin/registry_ops.py:737](../../../src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py#L737) |

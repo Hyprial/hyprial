@@ -930,7 +930,6 @@ def test_daemon_readiness_rpc_is_nonsecret_and_read_only(
                 },
             },
         )
-        app.handle("agent.ensure-home", {"name": "worker"})
         result = app.handle(
             "agent.readiness",
             {

@@ -76,7 +76,7 @@ its own observation under the existing quiescence fence; dry-run does not
 reserve that observation. Reusing the current private C as `--source` explicitly
 republishes C under a new path and binds it. The next start derives a new native
 projection; the old corrupt projection is retained untouched. Missing or invalid
-staging C is still refused, and start/ensure-home never invoke rebind implicitly.
+staging C is still refused, and managed start prepares the home without invoking rebind.
 
 The CLI only submits `agent.config.rebind` to the daemon. Worker-origin calls
 are refused. The daemon routes the request through the identity actor's

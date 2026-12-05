@@ -446,7 +446,7 @@ GUI 只能读当前可信主体有权查看的历史；“像 TUI 一样完整�
 
 这些方法统一走第一节的链。平台和路由主要是**把已有 CLI/公开库能力收进 daemon 请求面**，
 不是重新实现业务；异步 begin/operation/cancel 的生命周期、准入和失败恢复确实需要补齐。
-`agent.readiness`、`agent.runtime-context`、`ProviderAuthAuthority.status()` 都不是原生 Auth 清单：
+`agent.readiness`、`agent.runtime-launch.acquire`、`ProviderAuthAuthority.status()` 都不是原生 Auth 清单：
 前两者涉及运行准备或环境探测，后者是认证协调器聚合状态；不能借“已有 status”暴露不相干数据。
 
 ## 四、清理与明确不做

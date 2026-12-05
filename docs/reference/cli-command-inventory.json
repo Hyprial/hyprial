@@ -29,17 +29,17 @@
     "workflow"
   ],
   "counts": {
-    "nodes": 261,
-    "rootInclusiveNodes": 262,
-    "leaves": 209,
+    "nodes": 260,
+    "rootInclusiveNodes": 261,
+    "leaves": 208,
     "groups": 52,
     "groupsIncludingRoot": 53,
     "executableGroups": 4,
-    "entries": 213,
+    "entries": 212,
     "hiddenNodes": 6,
     "directHiddenNodes": 3,
     "hiddenEntries": 4,
-    "visibleEntries": 209,
+    "visibleEntries": 208,
     "rootParams": 0
   },
   "commands": [
@@ -4889,144 +4889,6 @@
           "choices": [],
           "min": 0.1,
           "max": 60.0
-        },
-        {
-          "opts": [
-            "--json"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Emit JSON only.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        }
-      ]
-    },
-    {
-      "path": "agent ensure-home",
-      "family": "agent",
-      "kind": "leaf",
-      "hidden": false,
-      "directHidden": false,
-      "executable": true,
-      "callbackModule": "mobe.cli.commands.agent.home",
-      "help": "Provision the official P2 agent home for existing (legacy) agents.\n\nWalks the registry's two-phase provision (0700 home tree, 0600 receipt\nmirror, durable lifecycle row) -- the same path a fresh ``agent create``\ntakes, not a direct database write. Idempotent per agent: an already\nprovisioned home is validated and reported as skipped.",
-      "params": [
-        {
-          "opts": [
-            "names"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": false,
-          "multiple": false,
-          "hidden": false,
-          "type": "str",
-          "help": "One or more registered agent names. Omit with --all-legacy to select from the census instead.",
-          "nargs": -1,
-          "metavar": null,
-          "default": null,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--all-legacy"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Select every registered agent whose home row is missing (homeProvisioned=false), excluding wf-* workers unless --include-wf is given.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--include-wf"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Let --all-legacy select wf-* workflow workers too.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--include-running"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Also provision agents with a live binding. By default only offline agents are provisioned and running ones are listed as deferred.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
-        },
-        {
-          "opts": [
-            "--limit"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": false,
-          "multiple": false,
-          "hidden": false,
-          "type": "int range",
-          "help": "Provision at most N agents in this run.",
-          "nargs": 1,
-          "metavar": null,
-          "default": null,
-          "choices": [],
-          "min": 1,
-          "max": null
-        },
-        {
-          "opts": [
-            "--dry-run"
-          ],
-          "secondaryOpts": [],
-          "required": false,
-          "isFlag": true,
-          "multiple": false,
-          "hidden": false,
-          "type": "boolean",
-          "help": "Show the selection without changing anything.",
-          "nargs": 1,
-          "metavar": null,
-          "default": false,
-          "choices": [],
-          "min": null,
-          "max": null
         },
         {
           "opts": [
