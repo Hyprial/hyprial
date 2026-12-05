@@ -361,9 +361,11 @@ class _ForwardingOpsMixin:
         return status
 
     def _reconcile_forwarding_endpoints(self) -> None:
-        self._retry_degraded_redemption_throttled()
-        self._publish_org_directory_if_address_changed()
-        self._process_org_leave_requests_throttled()
+        try:
+            self._retry_degraded_redemption_throttled()
+            self._publish_org_directory_if_address_changed()
+        finally:
+            self._process_org_leave_requests_throttled()
         offer_tick = getattr(self, "_offer_service_admission_tick", None)
         if callable(offer_tick):
             offer_tick()
