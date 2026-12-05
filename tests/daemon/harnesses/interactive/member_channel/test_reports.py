@@ -51,7 +51,7 @@ def test_public_dispatch_cannot_report(method, origin):
     assert METHOD_REGISTRY.get(method) is None
 
 
-def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path):
+def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path, member_inbox):
     from contextlib import ExitStack
     from mobe.core.app.terminals.carrier import MemberCarrierBinding, MemberCarrierRelay
 
@@ -65,6 +65,7 @@ def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path):
             relay = stack.enter_context(MemberCarrierRelay(
                 path, binding, current=lambda b=binding: b, daemon_epoch="epoch",
                 token_digest=hashlib.sha256(token.encode()).digest(),
+                inbox=member_inbox, drain_member_turns=lambda: None,
             ))
             request = UnixDaemonConnection(path)._request_sync
             identity = {**IDENTITY, "member": member, "sessionRef": binding.session_ref, "reportToken": token}
@@ -81,7 +82,7 @@ def test_two_members_sharing_an_actor_keep_separate_receipts(tmp_path):
         assert reviewer[0].reports.snapshot().open_count == 1
 
 
-def test_reporter_replacement_waits_for_previous_process_to_end(tmp_path, monkeypatch):
+def test_reporter_replacement_waits_for_previous_process_to_end(tmp_path, monkeypatch, member_inbox):
     from mobe.core.app.terminals import carrier
 
     token = secrets.token_hex(32)
@@ -89,6 +90,7 @@ def test_reporter_replacement_waits_for_previous_process_to_end(tmp_path, monkey
     relay = carrier.MemberCarrierRelay(
         tmp_path / "relay", bound, current=lambda: bound, daemon_epoch="epoch",
         token_digest=hashlib.sha256(token.encode()).digest(),
+        inbox=member_inbox, drain_member_turns=lambda: None,
     )
     identities = {10: "parent", 11: "first", 12: "second"}
     monkeypatch.setattr(carrier, "process_parent_pid", lambda _: 10)
@@ -114,7 +116,45 @@ def test_reporter_replacement_waits_for_previous_process_to_end(tmp_path, monkey
     assert relay._response(None, 12)["result"]["ready"]
 
 
-def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
+def test_replayed_commit_closes_projection_after_lost_authority_response(tmp_path, member_inbox, monkeypatch):
+    from mobe.core.app.terminals.carrier import MemberCarrierBinding, MemberCarrierRelay
+
+    pid = os.getppid()
+    binding = MemberCarrierBinding("agent-a", "editor", "launch", "session-a", pid, process_birth_identity(pid))
+    reports = MemberCarrierRelay(
+        tmp_path / "relay", binding, current=lambda: binding, token_digest=secrets.token_bytes(32),
+        daemon_epoch="epoch", inbox=member_inbox, drain_member_turns=lambda: None,
+    ).reports
+    reports.hello({**IDENTITY, **HANDSHAKE})
+    reports.turn_started({**IDENTITY, "daemonEpoch": "epoch", "reportId": "r1"})
+    end = {**IDENTITY, "daemonEpoch": "epoch", "reportIds": ["r1"]}
+    commit = member_inbox.complete_member_turns
+
+    def lose_response(*args, **kwargs):
+        commit(*args, **kwargs)
+        raise TimeoutError("completion response lost")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(member_inbox, "complete_member_turns", lose_response)
+        with pytest.raises(TimeoutError):
+            reports.turn_ended(end)
+    assert reports.turn_ended(end)["turnCount"] == 1
+    assert reports.snapshot().open_count == 0
+    assert len(member_inbox.pending_member_turns()) == 1
+
+    recovered = MemberCarrierRelay(
+        tmp_path / "relay", binding, current=lambda: binding, token_digest=secrets.token_bytes(32),
+        daemon_epoch="next", inbox=member_inbox, drain_member_turns=lambda: None,
+    ).reports
+    recovered.hello({**IDENTITY, **HANDSHAKE})
+    assert recovered.turn_refresh({
+        **IDENTITY, "daemonEpoch": "next", "seq": 1, "capabilities": CAPS,
+        "openRuns": [{"reportId": "r1", "phase": "executing"}, {"reportId": "r2", "phase": "executing"}],
+    })["applied"]
+    assert recovered.snapshot().open_count == 1
+
+
+def test_private_relay_checks_live_binding_and_orders_reports(tmp_path, member_inbox):
     from mobe.core.app.terminals.carrier import MemberCarrierBinding, MemberCarrierRelay
 
     pid = os.getppid()
@@ -126,7 +166,8 @@ def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
     token = secrets.token_hex(32)
     verifier = hashlib.sha256(token.encode()).digest()
     relay = MemberCarrierRelay(
-        path, bound, current=lambda: current, daemon_epoch="daemon-a", token_digest=verifier
+        path, bound, current=lambda: current, daemon_epoch="daemon-a", token_digest=verifier,
+        inbox=member_inbox, drain_member_turns=lambda: None,
     )
     client = UnixDaemonConnection(path)
 
@@ -169,7 +210,8 @@ def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
             call(HELLO, **HANDSHAKE)
         assert failure.value.code == ipc_errors.SESSION_SUPERSEDED
     with MemberCarrierRelay(
-        path, bound, current=lambda: bound, daemon_epoch="daemon-b", token_digest=verifier
+        path, bound, current=lambda: bound, daemon_epoch="daemon-b", token_digest=verifier,
+        inbox=member_inbox, drain_member_turns=lambda: None,
     ):
         with pytest.raises(DaemonRequestRejected) as failure:
             call(START, daemonEpoch="daemon-a", reportId="survived")
@@ -182,7 +224,8 @@ def test_private_relay_checks_live_binding_and_orders_reports(tmp_path):
         process_identity=process_birth_identity(os.getpid()),
     )
     with MemberCarrierRelay(
-        path, foreign, current=lambda: foreign, daemon_epoch="daemon-b", token_digest=verifier
+        path, foreign, current=lambda: foreign, daemon_epoch="daemon-b", token_digest=verifier,
+        inbox=member_inbox, drain_member_turns=lambda: None,
     ):
         with pytest.raises(DaemonRequestRejected) as failure:
             call(HELLO, **HANDSHAKE)

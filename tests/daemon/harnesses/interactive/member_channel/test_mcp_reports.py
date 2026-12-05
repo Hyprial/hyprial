@@ -12,7 +12,7 @@ from mobe.core.edge.api.mcp.entry import _build_parser
 from mobe.kernel import process_birth_identity
 
 
-def test_mcp_uses_member_handshake_and_refreshes_across_daemon_replacement(tmp_path):
+def test_mcp_uses_member_handshake_and_refreshes_across_daemon_replacement(tmp_path, member_inbox):
     from mobe.core.edge.api.mcp.channel.member import MemberReportClient
 
     pid = os.getppid()
@@ -48,13 +48,15 @@ def test_mcp_uses_member_handshake_and_refreshes_across_daemon_replacement(tmp_p
 
     async def run():
         with MemberCarrierRelay(
-            path, binding, current=lambda: binding, token_digest=verifier, daemon_epoch="first"
+            path, binding, current=lambda: binding, token_digest=verifier, daemon_epoch="first",
+            inbox=member_inbox, drain_member_turns=lambda: None,
         ) as relay:
             assert (await adapter._request(Register()))["ready"]
             await adapter.apply_turn_start("open")
             assert relay.reports.ledger.snapshot(binding).open_count == 1
         with MemberCarrierRelay(
-            path, binding, current=lambda: binding, token_digest=verifier, daemon_epoch="second"
+            path, binding, current=lambda: binding, token_digest=verifier, daemon_epoch="second",
+            inbox=member_inbox, drain_member_turns=lambda: None,
         ) as relay:
             assert (await adapter._request(Heartbeat()))["daemonEpoch"] == "second"
             assert relay.reports.ledger.snapshot(binding).open_count == 1

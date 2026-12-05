@@ -36,9 +36,9 @@ class MemberCarrierBinding:
 
 
 class MemberCarrierReports:
-    """One serialized relay owns these receipts for its bound member."""
+    """Project current-run facts for a relay bound to one terminal launch."""
 
-    def __init__(self, binding, daemon_epoch, ledger, *, observe=None):
+    def __init__(self, binding, daemon_epoch, ledger, *, inbox, drain_member_turns, observe=None):
         self.binding = binding
         self.daemon_epoch = daemon_epoch
         self.observe = observe
@@ -48,7 +48,8 @@ class MemberCarrierReports:
         self.retired = set()
         self.ready = False
         self.started = {}
-        self.ended = {}
+        self._inbox = inbox
+        self._drain_member_turns = drain_member_turns
         self._lock = RLock()
 
     def snapshot(self):
@@ -85,33 +86,48 @@ class MemberCarrierReports:
                 ipc_errors.STALE_SESSION, "Confirm current daemon generation"
             )
 
+    def _completed_start_times(self, report_ids):
+        return self._inbox.member_completed_start_times(
+            self.binding.actor, self.binding.member, self.binding.launch_id, report_ids,
+        )
+
     def turn_started(self, params):
         with self._lock:
             self._require_boundary_epoch(params)
             report = params["reportId"]
-            if report not in self.started and report not in self.ended:
+            completed = self._completed_start_times([report])
+            if report in completed:
+                return {"ok": True, "startedAtMs": completed[report]}
+            if report not in self.started:
                 now = time.time_ns() // 1_000_000
                 self.started[report] = now
-                self._boundary(report, "start", now, time.monotonic_ns() // 1_000_000, params)
-            return {
-                "ok": True,
-                "startedAtMs": self.started.get(report, self.ended.get(report)),
-            }
+                self.ledger.record(self.binding, report, "start", at_ms=now,
+                                   monotonic_ms=time.monotonic_ns() // 1_000_000)
+                if self.observe is not None:
+                    self.observe(
+                        actor=self.binding.actor, member=self.binding.member,
+                        launch_id=self.binding.launch_id, report_id=report, phase="started",
+                        at_ms=now, started_at_ms=None, delivery_id=params.get("deliveryId", ""),
+                    )
+            return {"ok": True, "startedAtMs": self.started[report]}
 
     def turn_ended(self, params):
         with self._lock:
             self._require_boundary_epoch(params)
-            now = time.time_ns() // 1_000_000
+            report_ids = params["reportIds"]
+            result, recorded = self._inbox.complete_member_turns(
+                self.binding.actor, self.binding.member, self.binding.launch_id, report_ids,
+                status=params.get("status", "completed"), at_ms=time.time_ns() // 1_000_000,
+                starts={r: self.started[r] for r in report_ids if r in self.started},
+                delivery_id=params.get("deliveryId", ""), with_recorded=True,
+            )
             mono = time.monotonic_ns() // 1_000_000
-            for report in params["reportIds"]:
-                if report not in self.ended:
-                    self.ended[report] = now
-                    self._boundary(report, "end", now, mono, params)
-            return {
-                "ok": True,
-                "endedAtMs": self.ended[params["reportIds"][0]],
-                "turnCount": len(self.ended),
-            }
+            self.ledger.confirm_completed(self.binding, report_ids, recorded, mono)
+            for report in report_ids:
+                self.started.pop(report, None)
+        if recorded:
+            self._drain_member_turns()
+        return result
 
     def hello(self, params):
         with self._lock:
@@ -138,19 +154,6 @@ class MemberCarrierReports:
                 and (self.ledger.producer_epoch != producer or self.ledger.gap),
             }
 
-    def _boundary(self, report, phase, now, mono, params):
-        self.ledger.record(self.binding, report, phase, at_ms=now, monotonic_ms=mono)
-        if self.observe is not None:
-            self.observe(
-                actor=self.binding.actor,
-                phase="started"
-                if phase == "start"
-                else params.get("status", "completed"),
-                at_ms=now,
-                started_at_ms=None if phase == "start" else self.started.get(report),
-                delivery_id=params.get("deliveryId", ""),
-            )
-
     def turn_refresh(self, params):
         with self._lock:
             self._require_ready(params)
@@ -159,13 +162,15 @@ class MemberCarrierReports:
             if params["daemonEpoch"] != self.daemon_epoch:
                 applied, cleared, reason = False, False, "stale_daemon_epoch"
             else:
+                runs = params["openRuns"]
+                completed = self._completed_start_times([row["reportId"] for row in runs]) if runs else {}
                 applied, cleared = self.ledger.refresh(
                     self.binding,
                     producer_epoch=self.producer,
                     seq=params["seq"],
                     runs=[
                         (row["reportId"], row["phase"], row.get("elapsedMs"))
-                        for row in params["openRuns"]
+                        for row in runs if row["reportId"] not in completed
                     ],
                     capabilities=params["capabilities"],
                     at_ms=now,

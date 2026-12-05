@@ -65,6 +65,8 @@ class MemberCarrierRelay:
         current,
         token_digest: bytes,
         daemon_epoch,
+        inbox,
+        drain_member_turns,
         observe=None,
     ):
         self.path = Path(path)
@@ -75,7 +77,8 @@ class MemberCarrierRelay:
         self._token_digest = token_digest
         self._report_peer = None
         self.reports = MemberCarrierReports(
-            binding, daemon_epoch, new_run_ledger(), observe=observe
+            binding, daemon_epoch, new_run_ledger(), inbox=inbox,
+            drain_member_turns=drain_member_turns, observe=observe,
         )
         self._lock = ProcessFileLock(self.path.with_suffix(".lock"))
         self._server = None
