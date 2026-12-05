@@ -2054,19 +2054,19 @@
 ## KP-203 listener-free `request_http` 启动用例在无关 dev 提交上偶发失败
 
 - 现象：`tests/shell/request_http/launch/test_embedded.py::test_start_binds_no_socket_and_writes_no_file` 在 dev push Gate `47401183423`（#231）和 `47497578945`（#273）各失败一次；两个提交改动互不相关，负责人 2026-12-05 裁定为偶发问题。
-- 影响：无关提交的全量合并门间歇变红。现有记录只证明测试时序偶发失败，不据此认定 listener-free 产品路径绑定了 socket 或写了文件；具体失败断言与复现根因待核对。
-- 规避：保留原 run 和 job-scoped JUnit，重跑只能确认间歇性，不能当作修复。
-- 决定：修复中，排入 core-restructure 第三轮。在 powerstation 上用 `-p no:randomly --count` 重复或加负载先复现，再按实际时序修复；不放宽 socket、线程和文件树断言。
-- 依据：GitHub Actions run `47401183423`、`47497578945`；负责人 2026-12-05 指派与偶发裁定。
+- 影响：全量合并门在比较前后两次进程级线程枚举时可能受无关线程影响。两次托管失败都出现一个新增和一个消失的线程；其来源仍 UNKNOWN。
+- 规避：保留原 run 和 job-scoped JUnit；重跑结果用于记录间歇性。
+- 决定：回归直接拦截该 HTTP 实例进入监听器启动路径，同时保留 socket 绑定、监听器字段、ASGI 对象和文件树断言。候选通过本机焦点，待托管 Gate 验证。
+- 依据：GitHub Actions run `47401183423`、`47497578945`。原测试循环 200 次通过；在实际握手期间让无关线程退出或换班，原测试均在枚举断言失败。候选通过这两个调度对照及稳定对照，共 9 项焦点通过；强制该实例进入监听器启动路径时，新增断言成功拦截。
 - 负责人：core-restructure。
 
 ## KP-204 失败进程的 stop 保留与后续 full drain 用例偶发失败
 
 - 现象：`tests/daemon/harnesses/actors/authority/lifecycle/test_lifecycle.py::test_failed_process_stop_is_retained_for_later_full_drain` 在 dev push Gate `47493490395`（#268）失败一次；同 SHA 的其他运行通过，负责人 2026-12-05 裁定为偶发问题。
-- 影响：无关提交的全量合并门间歇变红。失败进程的停止记录是否按时保留并交由后续 full drain 清理，需要按复现现场判断，不能靠延长等待掩盖。
-- 规避：保留原 run 和 job-scoped JUnit，重跑只能确认间歇性，不能当作修复。
-- 决定：修复中，排入 core-restructure 第三轮。在 powerstation 上用 `-p no:randomly --count` 重复或加负载先复现，再按实际 stop/drain 时序修复。
-- 依据：GitHub Actions run `47493490395`；负责人 2026-12-05 指派与偶发裁定。#268 未修改 lifecycle、stop 或 observability。
+- 影响：上一项完成已由 actor 确认时，I/O worker 可能尚未结算它的占用计数。后续 stop 已成功却可能据此报告排空未完成，跳过 runtime 关闭。单核负载中还复现了调用确实用尽一秒预算的情况。托管失败的具体时序仍 UNKNOWN。
+- 规避：保留原 run 和 job-scoped JUnit；遇到未完成的排空可按既有路径再次尝试。
+- 决定：actor 的停止判定按尚未处理的其他完成回执判断。实际 runtime 关闭仍等待所有 worker 占用结算，并沿用原有截止时间。候选通过本机焦点，待托管 Gate 验证。
+- 依据：GitHub Actions run `47493490395`（#268）。无负载调度对照在保留已确认回执的占用期间复现原断言失败，调用约 2 毫秒即返回。加强后的回归实测第二次停止发出结果时仍有两个占用，原实现两种 ABI 都失败，修复后 reference ABI 和 Linux 原生各通过 56 项 authority 焦点。
 - 负责人：core-restructure。
 
 ## KP-205 已接受但未完成的 stop 用例偶发未呈现 `stopping`
