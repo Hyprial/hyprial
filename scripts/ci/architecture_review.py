@@ -216,10 +216,12 @@ def main():
     try:
         report = report_for(pull, files)
         rendered = json.dumps(report, ensure_ascii=False, indent=2)
+        text = f'### PR #{number} · `{sha}`\n\n' + '\n'.join('    ' + line for line in rendered.splitlines()) + '\n'
+        if report['status'] in WAIVABLE:
+            text += f'\nPR author: comment on the PR with a reason on the next line:\n\n    /architecture-review accept {sha}\n    <why this PR must do this>\n'
         with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
-            summary.write(f'### PR #{number} · `{sha}`\n\n' + '\n'.join('    ' + line for line in rendered.splitlines()) + '\n')
-            if report['status'] in WAIVABLE:
-                summary.write(f'\nPR author: comment on the PR with a reason on the next line:\n\n    /architecture-review accept {sha}\n    <why this PR must do this>\n')
+            summary.write(text)
+        print(text, flush=True)
         status = report['status']
         publish(pull, 'success' if status == 'aligned' else 'failure', marker if status in WAIVABLE else status, run_url)
         return int(status != 'aligned')
