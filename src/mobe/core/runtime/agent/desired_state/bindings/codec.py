@@ -48,6 +48,8 @@ def parse(document):
             invalid()
         result.append(tuple(sorted(items, key=identity)))
     bindings, operations, _ = result
+    if len({type(op.candidate) for op in operations}) > 1:
+        invalid()
     prepared = [
         (item.agent_id, item.member_id)
         for item in operations

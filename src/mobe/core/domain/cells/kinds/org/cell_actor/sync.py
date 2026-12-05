@@ -1,18 +1,14 @@
-# Decision notes (OC2 org cell actor sync & roster helpers):
-# - Owner machines hold the authoritative `kind="org"` cell in `CellRuntime`
-#   with writable member roster (`members` + `params["org.members"]`).
-# - Regular member machines (`role != "owner"`) never create or hold `org` cells
-#   in `CellRuntime`, read rosters strictly from OrgFS ACL + directory metadata,
-#   and reject roster write requests with `ORG_ACTION_NOT_AUTHORIZED`.
-# - User uid authority (`user:u.<sub>`) stays unchanged from OC1b; no Casdoor
-#   authority switch is introduced here.
-"""Owner org-cell persistence and read-only member roster projection."""
+# Decision notes (Org Cell roster, 2026-12-04):
+# - The bound directory space provides seats on both owner and replica reads.
+# - The owner's Cell can supply metadata for an exact uid already on that roster.
+# - Legacy names resolve through the serving home's committed account binding.
+# - A directory device must match an active row in the ready bound Tailnet.
+"""Owner org-cell persistence and OrgFS membership projection."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-import hashlib
 from pathlib import Path
 import time
 from typing import Any
@@ -34,14 +30,17 @@ from mobe.core.domain.cells.kinds.org.cell_actor.sub_org import (
     verify_parent_chain_confirmed_member,
 )
 from mobe.core.domain.cells.kinds.org.document import is_person_name
-from mobe.core.domain.cells.kinds.org.network.policy import OrgFsDerivedPolicy, roles_from_orgfs
+from mobe.core.domain.cells.kinds.org.network.lifecycle.binding import NETWORK_STATUS_PROBE_SECONDS
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.identity import (
     ORG_META_DOC,
+    IdentityRecordError,
+    normalize_issuer,
     org_from_space_name,
     org_space_name,
     read_device_record,
+    read_home_binding,
 )
 from mobe.kernel import (
     canonical_user_uri,
@@ -61,14 +60,13 @@ class OrgMemberWrite:
     invited_by: str | None = None
     joined_at_ms: int | None = None
     devices: tuple[Mapping[str, Any], ...] = ()
-    default_device_uid: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class OrgRosterMember:
-    """One member entry projected from an ``org`` cell or read-only OrgFS view."""
+    """A directory member, with a uid when the principal can be resolved."""
 
-    uid_ref: str
+    uid_ref: str | None
     username: str
     role: str
     invited_by: str | None
@@ -143,10 +141,29 @@ def _find_org_space(fs: Any, org: str) -> Any | None:
     except ValueError:
         return None
     try:
-        spaces = fs.spaces()
+        spaces = [space for space in fs.spaces() if space.name == target]
     except (OrgFsError, ValueError):
         return None
-    return next((space for space in spaces if space.name == target), None)
+    return spaces[0] if len(spaces) == 1 else None
+
+
+def _directory_roles(fs: Any, space_id: str, owner: str) -> dict[str, str]:
+    roles = {owner.removeprefix("user:"): "owner"}
+    for member in fs.members(space_id):
+        if member.space_id == space_id and member.mode in {"ro", "rw"}:
+            roles.setdefault(member.user.removeprefix("user:"), "member")
+    return roles
+
+
+def _local_role(
+    authority: str | None, bindings: Mapping[str, str], roles: Mapping[str, str],
+) -> str | None:
+    if authority is None:
+        return None
+    local_roles = {roles.get(principal) for principal in (*bindings, authority.removeprefix("user:"))}
+    if "owner" in local_roles:
+        return "owner"
+    return "member" if "member" in local_roles else None
 
 
 def _left_org_set(app: Any) -> set[str]:
@@ -209,18 +226,14 @@ def org_ownership(app: Any, org: str) -> OrgOwnership:
     space = _find_org_space(fs, org)
     if space is None or _org_meta_deleted(fs, space.space_id):
         return OrgOwnership(org=org, space_id=None, role=None, authority=authority, writable=False)
-    owner_name = str(getattr(app, "owner", "") or "")
-    normalized_owner = owner_name.removeprefix("user:").strip()
-    role: str | None = None
-    try:
-        policy = OrgFsDerivedPolicy(fs)
-        role = policy.role_of(org, normalized_owner)
-    except (OrgFsError, ValueError):
-        role = None
+    bindings = _local_legacy_binding(app, authority)
+    role = _local_role(authority, bindings, {space.owner.removeprefix("user:"): "owner"})
     if role is None:
-        canonical = canonical_user_uri(owner_name) if owner_name else ""
-        if getattr(space, "owner", None) in {owner_name, canonical}:
-            role = "owner"
+        try:
+            roles = _directory_roles(fs, space.space_id, space.owner)
+            role = _local_role(authority, bindings, roles)
+        except (OrgFsError, ValueError):
+            role = None
     writable = role == "owner"
     return OrgOwnership(
         org=org,
@@ -253,32 +266,29 @@ def _issuer_of(runtime: CellRuntimePort, app: Any) -> str:
     return "local"
 
 
-def _local_device_entry(app: Any, *, now_ms: int, fallback_uid: str | None = None) -> dict[str, Any]:
-    device_uid: str | None = None
-    record = None
+def _local_device_entries(app: Any, *, now_ms: int) -> list[dict[str, Any]]:
     home = getattr(app, "mobe_home", None)
-    if home:
-        try:
-            record = read_device_record(Path(home))
-        except (OSError, ValueError):
-            record = None
-        if record is not None and isinstance(record.device_uid, str) and len(record.device_uid) == 32:
-            device_uid = f"d.{record.device_uid.lower()}"
-    if device_uid is None and fallback_uid is not None and is_device_id_segment(fallback_uid):
-        device_uid = fallback_uid
-    if device_uid is None:
-        seed = f"{getattr(app, 'node_id', '')}:{_person_name_of(app)}".encode("utf-8")
-        device_uid = "d." + hashlib.sha256(seed).hexdigest()[:32]
+    if not home:
+        return []
+    try:
+        record = read_device_record(Path(home))
+    except (OSError, ValueError):
+        return []
+    if record is None or not record.device_uid:
+        return []
+    device_uid = _device_segment(record.device_uid)
+    if not is_device_id_segment(device_uid):
+        return []
     entry = {
         "deviceUid": device_uid,
         "keyId": None,
         "publicKey": None,
         "verifiedAtMs": now_ms,
     }
-    if record is not None and record.client_public and record.server_public:
+    if record.client_public and record.server_public:
         entry["masterPublic"] = record.client_public
         entry["serverPublic"] = record.server_public
-    return entry
+    return [entry]
 
 
 def _device_segment(raw: str) -> str:
@@ -293,8 +303,6 @@ def _normalize_devices(
     raw_devices: tuple[Mapping[str, Any], ...],
     *,
     now_ms: int,
-    fallback_seed: str,
-    default_device_uid: str | None = None,
 ) -> list[dict[str, Any]]:
     normalized: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -330,20 +338,7 @@ def _normalize_devices(
                    if master_public is not None else {}),
             }
         )
-    if normalized:
-        return normalized
-    if default_device_uid is not None:
-        uid = _device_segment(default_device_uid)
-    else:
-        uid = "d." + hashlib.sha256(fallback_seed.encode("utf-8")).hexdigest()[:32]
-    return [
-        {
-            "deviceUid": uid,
-            "keyId": None,
-            "publicKey": None,
-            "verifiedAtMs": now_ms,
-        }
-    ]
+    return normalized
 
 
 def lookup_owner_org_cell(
@@ -464,7 +459,6 @@ def ensure_owner_org_cell(
             )
         parent_param, tailnet_id = None, space_id
     now_ms = _now_ms()
-    device_entry = _local_device_entry(app, now_ms=now_ms)
     params: dict[str, Any] = {
         "org.name": org,
         "org.issuer": _issuer_of(runtime, app),
@@ -476,7 +470,7 @@ def ensure_owner_org_cell(
                 "username": username,
                 "joinedAtMs": now_ms,
                 "invitedBy": owner_ref,
-                "devices": [device_entry],
+                "devices": _local_device_entries(app, now_ms=now_ms),
             }
         },
     }
@@ -560,12 +554,7 @@ def upsert_owner_org_member(
     now_ms = _now_ms()
     joined_at = member.joined_at_ms if member.joined_at_ms is not None else now_ms
     invited_by = member.invited_by or owner_ref
-    devices = _normalize_devices(
-        member.devices,
-        now_ms=joined_at,
-        fallback_seed=f"{space_id}:{member.uid_ref}:{username}",
-        default_device_uid=member.default_device_uid,
-    )
+    devices = _normalize_devices(member.devices, now_ms=joined_at)
     current_refs = {item.ref for item in cell.members}
     if member.uid_ref not in current_refs and len(current_refs) >= MAX_ORG_MEMBERS:
         raise OrgNetworkError(
@@ -744,133 +733,65 @@ def retire_owner_org_cell(app: Any, *, org: str, space_id: str) -> bool:
     return True
 
 
-def _roster_from_cell(
-    app: Any,
-    cell: Cell,
-    *,
-    org: str,
-    space_id: str,
-    role: str | None,
-    writable: bool,
-    runtime: CellRuntimePort,
-) -> OrgCellRoster:
-    raw_members = cell.param("org.members") or {}
-    role_map = {member.ref: member.role for member in cell.members}
-    usernames = {
-        member.ref: str((raw_members.get(member.ref) or {}).get("username") or member.ref)
-        for member in cell.members
+def _local_legacy_binding(app: Any, authority: str | None) -> dict[str, str]:
+    home = getattr(app, "mobe_home", None)
+    issuer = getattr(app, "user_issuer", None)
+    if authority is None or not home or not isinstance(issuer, str) or not issuer.strip():
+        return {}
+    try:
+        binding = read_home_binding(Path(home))
+    except (IdentityRecordError, OSError, ValueError):
+        return {}
+    if (
+        binding is not None
+        and binding.owner == _person_name_of(app)
+        and canonical_user_uri(f"u.{binding.user_id}") == authority
+        and binding.issuer == normalize_issuer(issuer)
+    ):
+        return {binding.owner: authority.removeprefix("user:")}
+    return {}
+
+
+def _roster_devices(
+    app: Any, store: Any, org: str, tailnet_id: str | None, refs: Mapping[str, str],
+) -> dict[str, dict[str, dict[str, Any]]]:
+    supervisor = getattr(app, "_forwarding_supervisor", None)
+    if store is None or supervisor is None or tailnet_id is None:
+        return {}
+    try:
+        devices = store.list_devices(org)
+        if not devices:
+            return {}
+        status = supervisor.membership_request(
+            "membership-status", {"tailnetId": tailnet_id}, timeout=NETWORK_STATUS_PROBE_SECONDS,
+        )
+    except (OrgFsError, OSError, RuntimeError, ValueError):
+        return {}
+    tailnets = [row for row in status.get("tailnets", ()) if row.get("tailnetId") == tailnet_id]
+    if len(tailnets) != 1 or tailnets[0].get("memberReady") is not True:
+        return {}
+    admitted = {
+        (row["owner"].removeprefix("user:"), row["deviceId"], row["masterPublic"], row["serverPublic"])
+        for row in tailnets[0].get("members", ())
+        if row.get("state") == "active"
     }
-    parent_org, tailnet_id, parent_missing, out_of_parent = (
-        compute_sub_org_roster_status(
-            app,
-            runtime=runtime,
-            org=org,
-            space_id=space_id,
-            member_usernames=usernames,
-        )
-    )
-    out_set = set(out_of_parent)
-    entries: list[OrgRosterMember] = []
-    for member in cell.members:
-        payload = raw_members.get(member.ref, {})
-        username = usernames[member.ref]
-        devices = tuple(dict(dev) for dev in payload.get("devices") or ())
-        entries.append(
-            OrgRosterMember(
-                uid_ref=member.ref,
-                username=username,
-                role=role_map.get(member.ref, member.role),
-                invited_by=payload.get("invitedBy"),
-                joined_at_ms=payload.get("joinedAtMs"),
-                devices=devices,
-                in_parent=member.ref not in out_set,
-            )
-        )
-    return OrgCellRoster(
-        org=org,
-        space_id=space_id,
-        role=role,
-        writable=writable,
-        source="org-cell",
-        members=tuple(entries),
-        cell_id=cell.cell_id,
-        parent_org=parent_org,
-        tailnet_id=tailnet_id or str(cell.param("org.tailnet") or space_id),
-        out_of_parent_members=out_of_parent,
-        parent_missing=parent_missing,
-    )
-
-
-def _roster_from_orgfs(
-    app: Any,
-    *,
-    org: str,
-    space_id: str,
-    role: str | None,
-    writable: bool,
-    store: Any,
-) -> OrgCellRoster:
-    fs = _orgfs_facade(app)
-    roles: dict[str, str] = {}
-    if fs is not None:
-        try:
-            roles = dict(roles_from_orgfs(fs, org))
-        except (OrgFsError, ValueError):
-            roles = {}
-    devices_by_user: dict[str, list[dict[str, Any]]] = {}
-    if store is not None:
-        try:
-            for dev in store.list_devices(org):
-                user_key = str(dev.owner).removeprefix("user:").strip()
-                devices_by_user.setdefault(user_key, []).append(
-                    {
-                        "deviceUid": f"d.{dev.device_uid}" if len(dev.device_uid) == 32 else str(dev.device_uid),
-                        "keyId": None,
-                        "publicKey": dev.server_public,
-                        "masterPublic": dev.client_public,
-                        "serverPublic": dev.server_public,
-                        "verifiedAtMs": None,
-                    }
-                )
-        except (OrgFsError, ValueError):
-            devices_by_user = {}
-    usernames = sorted({*roles, *devices_by_user})
-    runtime = getattr(app, "_cell_runtime", None)
-    parent_org, tailnet_id, parent_missing, out_of_parent = (
-        compute_sub_org_roster_status(
-            app,
-            runtime=runtime,
-            org=org,
-            space_id=space_id,
-            member_usernames={name: name for name in usernames},
-        )
-    )
-    out_set = set(out_of_parent)
-    entries = tuple(
-        OrgRosterMember(
-            uid_ref=name,
-            username=name,
-            role=roles.get(name, "member"),
-            invited_by=None,
-            joined_at_ms=None,
-            devices=tuple(devices_by_user.get(name, ())),
-            in_parent=name not in out_set,
-        )
-        for name in usernames
-    )
-    return OrgCellRoster(
-        org=org,
-        space_id=space_id,
-        role=role,
-        writable=writable,
-        source="orgfs-readonly",
-        members=entries,
-        cell_id=None,
-        parent_org=parent_org,
-        tailnet_id=tailnet_id,
-        out_of_parent_members=out_of_parent,
-        parent_missing=parent_missing,
-    )
+    by_member: dict[str, dict[str, dict[str, Any]]] = {}
+    for dev in devices:
+        owner = dev.owner.removeprefix("user:")
+        ref = refs.get(owner)
+        uid = _device_segment(dev.device_uid or "")
+        proof = (owner, dev.device_id, dev.client_public, dev.server_public)
+        if ref is None or proof not in admitted or not is_device_id_segment(uid):
+            continue
+        by_member.setdefault(ref, {})[uid] = {
+            "deviceUid": uid,
+            "keyId": None,
+            "publicKey": dev.server_public,
+            "masterPublic": dev.client_public,
+            "serverPublic": dev.server_public,
+            "verifiedAtMs": None,
+        }
+    return by_member
 
 
 def read_org_roster(
@@ -882,40 +803,98 @@ def read_org_roster(
     writable: bool,
     store: Any,
 ) -> OrgCellRoster:
-    """Read the org member roster without holding cells for other authorities."""
+    """Project directory membership with optional metadata from the owner Cell."""
 
-    if space_id is None:
-        return OrgCellRoster(
-            org=org,
-            space_id=None,
-            role=role,
-            writable=False,
-            source="empty",
-            members=(),
-            cell_id=None,
-        )
-    if writable:
+    fs = _orgfs_facade(app)
+    try:
+        if space_id is None and org in _left_org_set(app):
+            return OrgCellRoster(org, None, role, False, "empty", ())
+        if fs is None:
+            raise OrgFsError("unknown-space")
+        name = org_space_name(org)
+        named = [space for space in fs.spaces() if space.name == name]
+        if space_id is None and (
+            not named or (len(named) == 1 and _org_meta_deleted(fs, named[0].space_id))
+        ):
+            return OrgCellRoster(org, None, role, False, "empty", ())
+        matches = [space for space in named if space.space_id == space_id]
+        if len(matches) != 1:
+            raise OrgFsError("ambiguous-space" if len(named) > 1 else "unknown-space")
+        space = matches[0]
+        roles = _directory_roles(fs, space.space_id, space.owner)
+    except (OrgFsError, ValueError) as error:
+        raise OrgNetworkError(
+            "ORG_CELL_UNAVAILABLE",
+            f"directory membership unavailable for {org!r}",
+            {"org": org, "spaceId": space_id},
+        ) from error
+
+    space_id = space.space_id
+    authority = _local_authority(app)
+    bindings = _local_legacy_binding(app, authority)
+    role = _local_role(authority, bindings, roles)
+    runtime = getattr(app, "_cell_runtime", None)
+    cell = None
+    if role == "owner" and writable and authority is not None:
         runtime = _owner_cell_runtime(app)
         if runtime is not None:
-            cell_id = keyed_cell_id("org", runtime.identity.authority, space_id)
-            cell = runtime.lookup(cell_id)
-            if cell is not None and not cell.retired:
-                return _roster_from_cell(
-                    app,
-                    cell,
-                    org=org,
-                    space_id=space_id,
-                    role=role,
-                    writable=True,
-                    runtime=runtime,
-                )
-    return _roster_from_orgfs(
-        app,
+            candidate = runtime.lookup(keyed_cell_id("org", authority, space_id))
+            if (
+                candidate is not None
+                and not candidate.retired
+                and candidate.param("org.directorySpace") == space_id
+            ):
+                cell = candidate
+
+    refs = {principal: bindings.get(principal, principal) for principal in roles}
+    principals: dict[str, str] = {}
+    for principal, ref in refs.items():
+        principals.setdefault(ref, principal)
+    metadata = (cell.param("org.members") or {}) if cell is not None else {}
+    cached_roles = {member.ref: member.role for member in cell.members} if cell is not None else {}
+    try:
+        parent_org, tailnet_id, parent_missing, out_of_parent = compute_sub_org_roster_status(
+            app, runtime=runtime, org=org, space_id=space_id,
+            member_refs=principals.keys(), bindings=bindings,
+        )
+    except (OrgFsError, ValueError) as error:
+        raise OrgNetworkError(
+            "ORG_CELL_UNAVAILABLE",
+            f"parent directory membership unavailable for {org!r}",
+            {"org": org, "spaceId": space_id},
+        ) from error
+    if cell is not None and tailnet_id is None:
+        tailnet_id = str(cell.param("org.tailnet") or space_id)
+    devices = _roster_devices(app, store, org, tailnet_id, refs) if len(named) == 1 else {}
+    out_set = set(out_of_parent)
+    members = []
+    for ref, principal in sorted(principals.items()):
+        uid_ref = ref if is_user_id_segment(ref) else None
+        payload = metadata.get(uid_ref, {}) if uid_ref is not None else {}
+        member_role = roles[principal]
+        if member_role == "member" and cached_roles.get(ref) == "admin":
+            member_role = "admin"
+        members.append(OrgRosterMember(
+            uid_ref=uid_ref,
+            username=payload.get("username", principal),
+            role=member_role,
+            invited_by=payload.get("invitedBy"),
+            joined_at_ms=payload.get("joinedAtMs"),
+            devices=tuple(devices.get(ref, {}).values()),
+            in_parent=ref not in out_set,
+        ))
+    return OrgCellRoster(
         org=org,
         space_id=space_id,
         role=role,
-        writable=False,
-        store=store,
+        writable=cell is not None,
+        source="org-cell" if cell is not None else "orgfs-readonly",
+        members=tuple(members),
+        cell_id=cell.cell_id if cell is not None else None,
+        parent_org=parent_org,
+        tailnet_id=tailnet_id,
+        out_of_parent_members=out_of_parent,
+        parent_missing=parent_missing,
     )
 
 

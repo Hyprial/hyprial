@@ -20,6 +20,8 @@ from tests.support.tailnet_membership import confirm_ipc_removal
 from mobe.identity import DirectoryDevice
 from mobe.kernel import DaemonRequestError
 from mobe.core.app.correlation.bounded_cadence import BoundedCadence
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.adapters.storage.replicated_spaces.api import MemberInfo, OrgFsError, SpaceInfo
 from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
 from mobe.core.domain.cells.kinds.org.network.ipc import (
@@ -322,6 +324,90 @@ def test_ipc_org_list_reports_the_created_org(app: _FakeApp) -> None:
     assert item["role"] == "owner"
     assert item["devices"] == 1
     assert item["state"] == "active"
+
+
+@pytest.mark.parametrize("role", ["owner", "member", None])
+def test_ipc_org_list_distinguishes_unreadable_membership(
+    app: _FakeApp, monkeypatch: pytest.MonkeyPatch, role: str | None,
+) -> None:
+    created = ipc_org_create(app, {"org": "group-acme"})
+    space_id = created["spaceId"]
+    facade = app._runtime.facade
+    if role != "owner":
+        app.owner = "bob@example"
+    if role == "member":
+        facade.invite(space_id, f"user:{app.owner}", "rw")
+
+    listing = ipc_org_list(app, {})
+    assert listing["leftOrgs"] == []
+    assert listing["orgs"][0]["spaceId"] == space_id
+    assert listing["orgs"][0]["role"] == role
+    assert listing["orgs"][0]["state"] == "active"
+    members = facade.members
+
+    def unavailable(target: str) -> tuple[MemberInfo, ...]:
+        if target == space_id:
+            raise OrgFsError("unavailable")
+        return members(target)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(facade, "members", unavailable)
+        with pytest.raises(DaemonRequestError) as raised:
+            ipc_org_list(app, {})
+        assert raised.value.code == "unavailable"
+        assert raised.value.data == {"spaceId": space_id}
+        with pytest.raises(DaemonRequestError) as public_error:
+            METHOD_REGISTRY.invoke(app, "org.list", {})
+        assert public_error.value.code == raised.value.code
+        assert public_error.value.data == raised.value.data
+
+    assert ipc_org_list(app, {}) == listing
+
+
+def test_ipc_org_list_projects_roles_from_the_selected_space(
+    app: _FakeApp, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    space_id = ipc_org_create(app, {"org": "group-acme"})["spaceId"]
+    facade = app._runtime.facade
+    same_name = facade.create_space("group-acme")
+    app.owner = "bob@example"
+    facade.invite(same_name.space_id, f"user:{app.owner}", "rw")
+    snapshot = facade.spaces()
+    show_duplicate = False
+    list_devices = OrgFsDirectoryStore.list_devices
+
+    def spaces() -> tuple[SpaceInfo, ...]:
+        others = tuple(space for space in snapshot if space != same_name)
+        return (same_name, *others) if show_duplicate else others
+
+    def reveal_duplicate(store: OrgFsDirectoryStore, org: str) -> list[DirectoryDevice]:
+        nonlocal show_duplicate
+        devices = list_devices(store, org)
+        show_duplicate = True
+        return devices
+
+    monkeypatch.setattr(facade, "spaces", spaces)
+    monkeypatch.setattr(OrgFsDirectoryStore, "list_devices", reveal_duplicate)
+    row = ipc_org_list(app, {})["orgs"][0]
+    assert row["spaceId"] == space_id
+    assert row["role"] is None
+
+    with pytest.raises(DaemonRequestError) as ambiguous:
+        ipc_org_list(app, {})
+    assert ambiguous.value.code == "ambiguous-space"
+
+
+def test_ipc_org_list_includes_read_only_members_without_granting_writes(app: _FakeApp) -> None:
+    created = ipc_org_create(app, {"org": "group-acme"})
+    facade = app._runtime.facade
+    facade.invite(created["spaceId"], "user:bob@example", "ro")
+    app.owner = "bob@example"
+
+    with pytest.raises(DaemonRequestError) as denied:
+        ipc_org_leave(app, {"org": "group-acme"})
+    assert denied.value.code == "ORG_ACTION_NOT_AUTHORIZED"
+
+    assert ipc_org_list(app, {})["orgs"][0]["role"] == "member"
 
 
 def test_ipc_authority_leave_refuses_without_changing_local_state(app: _FakeApp) -> None:

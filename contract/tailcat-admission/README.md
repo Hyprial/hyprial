@@ -67,21 +67,24 @@ after an explicit revision conflict retains the rules below.
 For `org.remove` only, a preview (`confirmed:false`) may provide a non-empty
 `deviceIds:string[]` to select active devices belonging to the named user.
 Unknown, inactive or other-owner IDs return `DEVICE_NOT_FOUND`; malformed or
-empty selections return `INVALID_ARGUMENT`. Selecting every active device of
-that user returns `LAST_DEVICE_REFUSED`: use the ordinary unfiltered removal
-to remove the user. Selection is sorted/deduplicated and persisted as
+empty selections return `INVALID_ARGUMENT`. Selecting every active device retains the user in the directory and ACL
+spaces with `remainingDeviceIds:[]`. An ordinary unfiltered removal also
+removes the user’s memberships when they have no active devices. Selection is sorted/deduplicated and persisted as
 `selectedDeviceIds`, separate from the exact confirmation binding. A selected
 operation reports `membershipAction:preserved` and `remainingDeviceIds`;
 Casdoor, directory and ACL memberships are retained, with
 `upperLayerReceipt:preserved` and (when configured) `casdoorGroup:retained in
-<group>` on completion. At least one unselected active device must still exist
-at confirmation and retry; revision fencing prevents a stale roster from
+<group>` on completion. The authority and explicit self-removal checks still apply. Revision
+fencing prevents a stale roster from
 committing the revoke. Selection cannot widen during recovery. A fresh preview
 of an in-flight confirmed operation replays its frozen revoke receipt even if
 the target is already tombstoned after a lost reply. It does not re-select it.
 A fresh preview
 may replace a selection only before upper work begins. `org.leave` and previews
-without `deviceIds` keep their existing behavior and result shape.
+without `deviceIds` keep their existing behavior and result shape. A sub-org
+shares its root tailnet. Its `org.remove` rejects device selection with
+`INVALID_ARGUMENT` and directs the caller to manage devices in the root org.
+Unfiltered sub-org removal only changes that sub-org.
 
 CLI `org remove <org> <user> --device <id> [--device <id> ...] --yes` carries
 the selection in the preview and its exact binding in confirmation. `--yes`

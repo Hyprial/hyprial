@@ -27,3 +27,20 @@ The [zero-member document](../../tests/daemon/cells/user/fixtures/zero-member.js
 and [admission cases](../../tests/daemon/cells/user/fixtures/cases.json) are
 executable examples. Login orchestration, device registration and delivery
 configuration are tracked in implementation plan #147.
+
+## Owner storage and replication
+
+Reading owner storage never creates a space. Writers choose the lowest ID among
+the owner's eligible homes. A home is named `mobe-home`, has the immutable
+`mobe-owner-home` kind, and its sole active member is the space owner. The
+local write path and incoming metadata admission enforce the same membership.
+An interrupted initial create can adopt an untagged, private home.
+
+The daemon commits the encoded Cell and its dirty flag together in SQLite.
+Writing the local OrgFS document clears that flag. An independent receipt
+identifies another admitted holder that supplied the same content vector
+and whose metadata and tree cover the observed local version. The receipt is
+bound to the exact encoded Cell and survives a restart. When a revision has
+no such receipt, replication remains pending, including while the device is
+offline. A later change starts a fresh confirmation. A receipt records a
+past observation of that revision on the named holder.
