@@ -100,6 +100,13 @@ def test_reporter_replacement_waits_for_previous_process_to_end(tmp_path, monkey
     assert relay._response(None, 11)["result"]["ready"]
     assert relay._response(None, 12)["error"]["code"] == ipc_errors.CALLER_NOT_AUTHORIZED
     del identities[11]
+    monkeypatch.setattr(carrier, "probe_process", lambda _: None)
+    assert relay._response(None, 12)["error"]["code"] == ipc_errors.CALLER_NOT_AUTHORIZED
+
+    def gone(_):
+        raise ProcessLookupError
+
+    monkeypatch.setattr(carrier, "probe_process", gone)
     assert relay._response(None, 12)["result"]["ready"]
 
 
