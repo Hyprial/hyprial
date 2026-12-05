@@ -88,7 +88,7 @@ def test_root_conftest_watches_disposable_fixture_homes(tmp_path, workers, scope
     assert service_unit_snapshot(ambient) == {}
 
 
-@pytest.mark.posix_only("symlink creation")
+@pytest.mark.skipif(os.name == "nt", reason="POSIX symlink traversal regression")
 @pytest.mark.parametrize("component", ["home", "Library", "LaunchAgents", ".config", "systemd", "user"])
 def test_snapshot_does_not_traverse_redirected_service_directories(tmp_path, component):
     home = tmp_path / "home"
