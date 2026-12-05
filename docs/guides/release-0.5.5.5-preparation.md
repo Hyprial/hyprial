@@ -166,3 +166,13 @@ GitHub environments API 在本次接管时返回 pypi 环境的 protection_rules
 在隔离工作树，十个工作包的开发头合并为 `113fb394c3daddc39e2b39439b06090c31460c05`，Git tree 为 `dca770dd2ba7ed1f95e4db83c4244a0cdf216d03`。三项仓库门通过；四个发布工作流的 43 处第三方 Action 引用全部固定到完整 commit SHA。使用本地 bare 仓运行正式入口预演后检查了全部 refs 的原始值，确认预演未移动标签。该提交是本地预演，正式候选须在 dev 合入后重新选定。D3 的集成工作包头 `59b8e4bd50bf7ce5527c6d55106e2c57795e0ff7` 在 ABI 1 原生扩展和 Python 3.12 环境通过 339 个升级、CLI 安装及迁移焦点用例，全量另以 36 个分片运行。
 
 正式 PyPI 上传会读取当前环境的 required_reviewers，并核对本次 GitHub Actions run 的审批记录与环境 ID。缺少任一项即在上传前退出。现场环境缺少 required_reviewers 的实测已触发拒绝，工作包 #265 记录了修复和回归验证。
+
+### Linux ARM64 原生构建与 D3 全量 · 2026-12-05
+
+#262 的旧构建方式将宿主 uv 挂入 manylinux2014。对固定版本 0.11.7 的原始 Linux ARM64 二进制检查到 GLIBC_2.28，超过容器的 2.17。修复提交 `a82b12941e098887d8591a2c51ada74921a8665f` 从固定 OCI 摘要获取静态 uv；x86_64 和 aarch64 两份 ELF 均无动态加载器或 GLIBC 符号依赖。
+
+在外挂盘的独立 Ubuntu ARM64 worker，用稳定轨道构建本地集成 SHA `e97e6c0a53d1b3a681c0bbf2d50fe07bac405415`。成品 `mobe-0.5.5.5-cp312-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl` 为 26,720,034 字节，SHA-256 为 `1af17ebbf3c3a91140779568121369adaea47f54e701456714e5819179a5814f`。校验了 2,076 条 RECORD、完整来源 SHA 和公开仓库地址；actors 最高 GLIBC_2.17，tailcat 无动态依赖，二者均无 libpython。在临时 home 与 venv 中以 CPython 3.12.3 实装，原生 ABI 为 1，命令返回 packageVersion 0.5.5.5。该摘要只标识本地构建产物。
+
+D3 提交 `59b8e4bd50bf7ce5527c6d55106e2c57795e0ff7` 在 Darwin arm64 原生 ABI 1 环境完成 36 个 pytest 分片。33,873 个唯一用例全部覆盖，33,794 成功，29 失败，1 错误，49 跳过，全量结论为 FAIL。全部 30 个红项又在该提交与 dev `3038cbe712e4c72737370a81a1654e64e17fb4cd` 分别重跑：29 项双方均失败或出错，另 1 项双方均通过。相同 D3 SHA 的托管 Linux 全量另见 nightly-full run `47515215242`。
+
+此前 #261 的托管 run `47514170115` 分片 2 报告 8,308 个用例中有 1 个失败。原因是文档选择器按 UTF-8 明文读取归档的 gzip 账本，使仅文档变动回退到全量。修复 `f681b713fafe45964b9fe566a0802abf8f3b801d` 会检查解压后的引用，对损坏或超过解压上限的输入仍选择全量。103 个焦点用例及深度为 1 的离线克隆中 28 个回归用例通过。
