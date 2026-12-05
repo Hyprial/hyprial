@@ -6,10 +6,11 @@ from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
+import sys
 from threading import Thread
 
 import pytest
@@ -37,7 +38,6 @@ def sandbox(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
     env = {
-        "PATH": f"{bin_dir}:/usr/bin:/bin",
         "HOME": str(home), "TMPDIR": str(tmp_path),
         "UV_TOOL_DIR": str(home / "tools"), "UV_CACHE_DIR": str(home / "cache"),
         "UV_TOOL_BIN_DIR": str(home / "bin"),
@@ -47,6 +47,7 @@ def sandbox(tmp_path):
         "TEST_OS": "Linux", "TEST_ARCH": "x86_64",
     }
     for name, body in {
+        "curl": 'exec "$SYSTEM_CURL" "$@"',
         "uname": 'case "$1" in -s) echo "$TEST_OS";; -m) echo "$TEST_ARCH";; esac',
         "uv": ('printf "%s\\n" "$@" >> "$RECORD"; '
                'if [ "$1 $2" = "tool list" ]; then '
@@ -54,7 +55,7 @@ def sandbox(tmp_path):
                'exit "${UV_EXIT:-0}"'),
     }.items():
         path = bin_dir / name
-        path.write_text(f"#!/bin/sh\n{body}\n")
+        path.write_text(f"#!/bin/sh\n{body}\n", newline="\n")
         path.chmod(0o755)
     yield web, env
     server.shutdown()
@@ -71,9 +72,33 @@ def wheel(web, tag=PLATFORMS[2][2], version="0.0.1+gabcdef0", track="stable", ab
     return name, f"{sha256(body).hexdigest()}  {name}\n"
 
 
+def shell_root(directory):
+    if os.name != "nt":
+        return PurePosixPath(directory)
+    output = subprocess.check_output(["sh", "-c", "pwd -P"], cwd=directory, text=True)
+    return PurePosixPath(output.strip())
+
+
 def run(env):
-    return subprocess.run(["sh", str(ROOT / "install.sh")], env=env,
-                          capture_output=True, text=True, timeout=15)
+    directory = Path(env["TMPDIR"])
+    root = shell_root(directory)
+    curl = shutil.which("curl.exe" if os.name == "nt" else "curl")
+    assert curl, "installer fixture: curl executable missing from the host PATH"
+    child_env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
+    child_env.update(env)
+    child_env["SYSTEM_CURL"] = Path(curl).resolve(strict=True).as_posix()
+    for key in ("HOME", "TMPDIR", "RECORD", "CURL_RECORD", "UV_TOOL_DIR", "UV_CACHE_DIR",
+                "UV_TOOL_BIN_DIR", "BOOTSTRAP_SCRIPT", "BOOTSTRAP_UV"):
+        if key in env:
+            child_env[key] = str(root / Path(env[key]).relative_to(directory).as_posix())
+    command = (
+        'PATH="$PWD/bin:/usr/bin:/bin"; export PATH; '
+        '"$SYSTEM_CURL" --version >/dev/null || { '
+        'printf "installer fixture: cannot execute host curl at %s\\n" "$SYSTEM_CURL" >&2; exit 127; }; '
+        'exec sh "$1"'
+    )
+    return subprocess.run(["sh", "-c", command, "sh", (ROOT / "install.sh").as_posix()],
+                          cwd=directory, env=child_env, capture_output=True, text=True, timeout=15)
 
 
 def sums(web, text, track="stable"):
@@ -81,23 +106,28 @@ def sums(web, text, track="stable"):
 
 
 @pytest.mark.parametrize("system,arch,tag", PLATFORMS)
-def test_native_installer_selects_wheel_and_records_version(sandbox, system, arch, tag):
+@pytest.mark.parametrize(("track", "version"), [("stable", "0.5.5.5"), ("nightly", "0.5.5.5+g1234567")])
+def test_native_installer_selects_wheel_and_records_version(sandbox, system, arch, tag, track, version):
     web, env = sandbox
     env.update(TEST_OS=system, TEST_ARCH=arch)
-    name, line = wheel(web, tag, abi="cp312-abi3")
-    sums(web, line)
+    env.update(MOBE_TRACK=track, TEST_INSTALLED_VERSION=version)
+    name, line = wheel(web, tag, track=track, version=version, abi="cp312-abi3")
+    sums(web, line, track)
     result = run(env)
     assert result.returncode == 0, result.stderr
     receipt = json.loads((Path(env["HOME"]) / ".config/mobe/install.json").read_text())
-    assert receipt["install"]["selected_version"] == "0.0.1+gabcdef0"
+    assert receipt["install"]["selected_version"] == version
     assert receipt["install"]["wheel_asset_name"] == name
     args = Path(env["RECORD"]).read_text().splitlines()
     assert "--python" in args and "3.12" in args
     assert "cpython>=3.12" not in args
 
 
-@pytest.mark.parametrize("problem", ["ambiguous", "unsupported-abi", "unsafe-name", "hash"])
-def test_native_installer_refuses_unsafe_selection(sandbox, problem):
+@pytest.mark.parametrize(("problem", "message"), [
+    ("ambiguous", "found 2"), ("unsupported-abi", "found 0"),
+    ("unsafe-name", "found 0"), ("hash", "SHA-256 mismatch"),
+], ids=["ambiguous", "unsupported-abi", "unsafe-name", "hash"])
+def test_native_installer_refuses_unsafe_selection(sandbox, problem, message):
     web, env = sandbox
     _, line = wheel(web, abi="cp312-abi3")
     if problem == "ambiguous":
@@ -112,6 +142,7 @@ def test_native_installer_refuses_unsafe_selection(sandbox, problem):
     sums(web, line)
     result = run(env)
     assert result.returncode != 0
+    assert message in result.stderr
     assert not Path(env["RECORD"]).exists()
 
 
@@ -136,7 +167,9 @@ def test_verified_install_and_rerun(sandbox, system, arch, tag, track):
     assert Path(args[3]).name == name
     assert args[4:6] == ["tool", "list"]
     assert args[6:9] == args[:3]
-    assert not Path(args[3]).exists(), "temporary wheel must be removed"
+    directory = Path(env["TMPDIR"])
+    temporary_wheel = PurePosixPath(args[3]).relative_to(shell_root(directory))
+    assert not (directory / temporary_wheel).exists(), "temporary wheel must be removed"
     receipt = json.loads((Path(env["HOME"]) / ".config/mobe/install.json").read_text())
     assert receipt["schema"] == 1
     assert receipt["install"]["track"] == track
@@ -148,17 +181,25 @@ def test_verified_install_and_rerun(sandbox, system, arch, tag, track):
 
 def test_download_encodes_local_version_plus(sandbox):
     web, env = sandbox
-    _, line = wheel(web)
+    name, line = wheel(web)
     sums(web, line)
     record = Path(env["TMPDIR"]) / "curl-argv"
     env["CURL_RECORD"] = str(record)
-    stub = Path(env["PATH"].split(":")[0]) / "curl"
-    stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$CURL_RECORD"\nexec /usr/bin/curl "$@"\n')
+    stub = Path(env["TMPDIR"]) / "bin" / "curl"
+    stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$CURL_RECORD"\nexec "$SYSTEM_CURL" "$@"\n',
+                    newline="\n")
     stub.chmod(0o755)
     result = run(env)
     assert result.returncode == 0, result.stderr
-    urls = [arg for arg in record.read_text().splitlines() if arg.startswith("http:")]
+    argv = record.read_text().splitlines()
+    urls = [arg for arg in argv if arg.startswith("http:")]
     assert "%2B" in urls[-1] and "+" not in urls[-1]
+    outputs = [PurePosixPath(argv[i + 1]) for i, arg in enumerate(argv) if arg == "--output"]
+    assert [path.name for path in outputs] == ["SHA256SUMS", name]
+    assert outputs[0].parent == outputs[1].parent
+    assert outputs[0].parent.parent == shell_root(Path(env["TMPDIR"]))
+    receipt = json.loads((Path(env["HOME"]) / ".config/mobe/install.json").read_text())["install"]
+    assert receipt["wheel_sha256"] == sha256((web / "wheel/stable" / name).read_bytes()).hexdigest()
     assert "[Uri]::EscapeDataString($wheel)" in (ROOT / "install.ps1").read_text()
 
 
@@ -167,7 +208,7 @@ def test_download_encodes_local_version_plus(sandbox):
     ("hash", "SHA-256 mismatch"),
     ("two", "Expected exactly one wheel"),
     ("none", "Expected exactly one wheel"),
-    ("unknown", "Unsupported platform"),
+    ("unknown", "Unsupported platform: Linux/riscv64"),
     ("bad-track", "Invalid MOBE_TRACK"),
     ("missing-wheel", "Wheel download failed"),
     ("install-fails", "uv tool install failed"),
@@ -204,26 +245,24 @@ def test_missing_uv_bootstraps_official_installer_with_notice(sandbox, bootstrap
     web, env = sandbox
     _, line = wheel(web)
     sums(web, line)
-    bin_dir = Path(env["PATH"].split(":")[0])
+    bin_dir = Path(env["TMPDIR"]) / "bin"
     uv_stub = bin_dir / "uv-stub"
     (bin_dir / "uv").rename(uv_stub)
     installer = bin_dir / "fake-installer.sh"
     installer.write_text('#!/bin/sh\nexit 9\n' if bootstrap_fails else
                          '#!/bin/sh\nmkdir -p "$UV_UNMANAGED_INSTALL"\n'
-                         'cp "$BOOTSTRAP_UV" "$UV_UNMANAGED_INSTALL/uv"\n')
+                         'cp "$BOOTSTRAP_UV" "$UV_UNMANAGED_INSTALL/uv"\n', newline="\n")
     curl = bin_dir / "curl"
-    real_curl = shutil.which("curl", path="/usr/bin:/bin")
-    assert real_curl
     curl.write_text('#!/bin/sh\noutput=""; prev=""; url=""\n'
                     'for arg do [ "$prev" != --output ] || output=$arg; prev=$arg; url=$arg; done\n'
                     'if [ "$url" = https://astral.sh/uv/install.sh ]; then\n'
                     '  cp "$BOOTSTRAP_SCRIPT" "$output"\n'
-                    f'else exec "{real_curl}" "$@"; fi\n')
+                    'else exec "$SYSTEM_CURL" "$@"; fi\n', newline="\n")
     curl.chmod(0o755)
     env.update(BOOTSTRAP_SCRIPT=str(installer), BOOTSTRAP_UV=str(uv_stub))
     result = run(env)
     assert "Installing uv from https://astral.sh/uv/install.sh" in result.stdout
-    assert str(Path(env["HOME"]) / ".local/bin") in result.stdout
+    assert str(shell_root(Path(env["HOME"])) / ".local/bin") in result.stdout
     if bootstrap_fails:
         assert result.returncode != 0
         assert "uv bootstrap failed" in result.stderr
@@ -282,3 +321,38 @@ def test_powershell_parse_when_available():
                     f"'{ROOT / 'install.ps1'}',[ref]$tokens,[ref]$errors) > $null; "
                     "if ($errors.Count) { $errors; exit 1 }"],
                    env={**os.environ, "HOME": "/tmp/hr-install-pwsh-parse"}, check=True)
+
+@pytest.mark.parametrize("version", ["0.5.5.5", "0.5.5.5+g1234567"])
+def test_powershell_installer_matches_track_wheel_names(version):
+    text = (ROOT / "install.ps1").read_text()
+    pattern = re.search(r"if \(\$line -cmatch '([^']+)'\)", text).group(1)
+    name = f"mobe-{version}-cp312-abi3-win_amd64.whl"
+    match = re.fullmatch(pattern, "1" * 64 + "  " + name)
+    assert match and match.group(2) == name
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="install.ps1 requires Windows amd64")
+@pytest.mark.parametrize(("track", "version"), [("stable", "0.5.5.5"), ("nightly", "0.5.5.5+g1234567")])
+def test_powershell_verified_install_and_receipt(sandbox, tmp_path, track, version):
+    web, isolated = sandbox
+    name, line = wheel(web, "win_amd64", track=track, version=version, abi="cp312-abi3")
+    sums(web, line, track)
+    stub = tmp_path / "bin" / "uv.cmd"
+    stub.write_text('@echo off\nif "%2"=="list" echo mobe v%TEST_VERSION%\nexit /b 0\n')
+    env = {
+        **os.environ, **isolated, "USERPROFILE": isolated["HOME"],
+        "XDG_CONFIG_HOME": str(tmp_path / "config"), "TEMP": str(tmp_path),
+        "TMP": str(tmp_path), "TEST_VERSION": version, "MOBE_TRACK": track,
+        "PATH": str(stub.parent) + os.pathsep + os.environ["PATH"],
+    }
+    shell = shutil.which("pwsh") or shutil.which("powershell")
+    assert shell
+    result = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+                             "Bypass", "-File", str(ROOT / "install.ps1")],
+                            capture_output=True, text=True, env=env, timeout=45)
+    assert result.returncode == 0, result.stderr
+    receipt = json.loads((tmp_path / "config/mobe/install.json").read_text())["install"]
+    assert receipt["track"] == track
+    assert receipt["installed_version"] == version
+    assert receipt["wheel_asset_name"] == name
+    assert receipt["wheel_sha256"] == line.split()[0]

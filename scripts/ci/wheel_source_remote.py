@@ -21,6 +21,7 @@ distributable.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 import runpy
 import sys
@@ -36,7 +37,18 @@ class SourceRemoteError(ValueError):
     """The wheel does not carry the public source remote."""
 
 
-def check_archive(archive: zipfile.ZipFile, label: str) -> None:
+def check_version(version: str, track: str, source_sha: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise SourceRemoteError("source SHA must be a full lowercase 40-hex commit")
+    if track not in {"stable", "nightly", "internal"}:
+        raise SourceRemoteError(f"unknown wheel track {track!r}")
+    suffix = "" if track == "stable" else re.escape(f"+g{source_sha[:7]}")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+" + suffix, version):
+        raise SourceRemoteError(f"wheel version {version!r} does not match track {track} and source {source_sha}")
+
+
+def check_archive(archive: zipfile.ZipFile, label: str, *, source_sha: str | None = None,
+                  version: str | None = None) -> None:
     names = [info.filename for info in archive.infolist()]
     if names.count(MANIFEST_MEMBER) != 1:
         raise SourceRemoteError(f"{label} must contain exactly one {MANIFEST_MEMBER}")
@@ -57,6 +69,11 @@ def check_archive(archive: zipfile.ZipFile, label: str) -> None:
             f"{PUBLIC_SOURCE_REMOTE}; rebuild with MOBE_BUILD_SOURCE_REMOTE set to it "
             "(a wheel built for local use must not be published)"
         )
+
+    if source_sha is not None and manifest.get("sourceCommit") != source_sha:
+        raise SourceRemoteError(f"{label} sourceCommit does not match {source_sha}")
+    if version is not None and manifest.get("packageVersion") != version:
+        raise SourceRemoteError(f"{label} packageVersion does not match {version}")
 
 
 def check_wheel(path: Path) -> None:

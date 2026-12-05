@@ -37,6 +37,7 @@ def _promoted_gateway(home: Home, accepted, completed: list, keys) -> ServingOnb
     gateway = ServingOnboardingGateway(
         operations=home.service,
         home=home.dir,
+        state_dir=home.service.root.parent,
         complete_initialize=lambda: completed.append(True),
         promotion_operation_id=accepted.operation_id,
         identity_reader=home.read_identity,
