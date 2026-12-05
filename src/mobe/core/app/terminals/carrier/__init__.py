@@ -168,10 +168,10 @@ class MemberCarrierRelay:
             if self._closed.is_set():
                 raise ipc_errors.DaemonUnavailableError("Member relay closed")
             peer = (peer_pid, peer_identity)
-            if self._report_peer is not None and self._report_peer != peer:
-                if method != "agent.member.carrier.hello" or not _peer_has_exited(*self._report_peer):
-                    raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Member peer already bound")
-            result = invoke_member_report(self.reports, method, params)
+            replacing_peer = self._report_peer is not None and self._report_peer != peer
+            if replacing_peer and not _peer_has_exited(*self._report_peer):
+                raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Member peer already bound")
+            result = invoke_member_report(self.reports, method, params, require_handshake=replacing_peer)
             self._report_peer = peer
             return {"version": 1, "id": request_id, "result": result}
         except DaemonRequestError as error:

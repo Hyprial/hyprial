@@ -78,19 +78,18 @@ def _binding(suffix, handler, fields, result, optional=()):
     return BoundMethod(spec, partial(_handle, handler), preauthorize=_admit)
 
 
+HANDSHAKE = _binding(
+    "carrier.hello",
+    MemberCarrierReports.hello,
+    {
+        "channelBuildVersion": _TEXT,
+        "channelProtocolVersion": _INT,
+        "capabilities": _REFRESH["capabilities"],
+    },
+    _object({**_CONFIRM, "daemonEpoch": _TEXT, "ready": _BOOL, "refreshRequired": _BOOL}),
+)
 _BINDINGS = (
-    _binding(
-        "carrier.hello",
-        MemberCarrierReports.hello,
-        {
-            "channelBuildVersion": _TEXT,
-            "channelProtocolVersion": _INT,
-            "capabilities": _REFRESH["capabilities"],
-        },
-        _object(
-            {**_CONFIRM, "daemonEpoch": _TEXT, "ready": _BOOL, "refreshRequired": _BOOL}
-        ),
-    ),
+    HANDSHAKE,
     _binding(
         "turn.started",
         MemberCarrierReports.turn_started,
