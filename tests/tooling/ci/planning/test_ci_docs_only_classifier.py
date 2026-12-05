@@ -65,11 +65,11 @@ def test_compressed_json_fixture_references_are_scanned(tmp_path):
 
 
 @pytest.mark.parametrize("name, data", [
-    ("fixture.json.gz", b"not gzip"),
-    ("fixture.json.gz", gzip.compress(b"{}")[:-3]),
-    ("fixture.json.gz", gzip.compress(b"not json")),
-    ("fixture.json.gz", gzip.compress(b"\xff")),
-    ("fixture.unknown", b"\xff\x00"),
+    pytest.param("fixture.json.gz", b"not gzip", id="invalid-gzip-header"),
+    pytest.param("fixture.json.gz", gzip.compress(b"{}", mtime=0)[:-3], id="truncated-gzip"),
+    pytest.param("fixture.json.gz", gzip.compress(b"not json", mtime=0), id="invalid-json"),
+    pytest.param("fixture.json.gz", gzip.compress(b"\xff", mtime=0), id="invalid-utf8"),
+    pytest.param("fixture.unknown", b"\xff\x00", id="unknown-binary"),
 ])
 def test_unreadable_test_fixture_keeps_full_validation(tmp_path, name, data):
     root = _runtime_root(tmp_path)
