@@ -51,6 +51,67 @@ def test_missing_manifest_is_empty_but_builtin_skill_still_rides(tmp_path: Path)
     assert codex.config_args == ()
 
 
+@pytest.fixture
+def installed_skill(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    from mobe.core.app import plugins
+
+    package = tmp_path / "site-packages" / "mobe"
+    module = package / "core" / "app" / "plugins.py"
+    module.parent.mkdir(parents=True)
+    module.touch()
+    monkeypatch.setattr(plugins, "__file__", str(module))
+    directory = package / "skills" / "mobe-agent"
+    directory.mkdir(parents=True)
+    skill = directory / "SKILL.md"
+    skill.write_text("---\nname: mobe-agent\n---\n", encoding="utf-8")
+    return skill
+
+
+@pytest.mark.parametrize("plan_for", [claude_plan, pi_plan])
+def test_missing_builtin_refuses_skill_plan(installed_skill: Path, tmp_path: Path, plan_for) -> None:
+    custom = _payload_dir(tmp_path, "skills/custom")
+    _write_manifest(tmp_path, {"version": 1, "plugins": [
+        {"name": "custom", "kind": "skill", "path": custom},
+        {"name": "extra-mcp", "kind": "mcp", "server": {"command": "mcp-fixture"}},
+    ]})
+    manifest = load_manifest(tmp_path)
+    assert plan_for(manifest).skill_dirs == (installed_skill.parent, manifest.plugins[0].path)
+    codex_with_skill = codex_plan(manifest)
+    assert codex_with_skill.config_args
+    assert [item.name for item in codex_with_skill.skipped] == ["custom"]
+
+    installed_skill.unlink()
+    assert codex_plan(manifest) == codex_with_skill
+    with pytest.raises(FileNotFoundError, match=r"mobe-agent/SKILL\.md"):
+        plan_for(manifest)
+
+
+@pytest.mark.parametrize("harness", ["claude", "pi"])
+def test_cli_reports_missing_builtin_before_launch(
+    installed_skill: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, harness: str,
+) -> None:
+    from typer.testing import CliRunner
+
+    import mobe.cli.runtime.entry as cli
+    from mobe.cli.commands.common import support
+
+    def unexpected_call(*_args, **_kwargs):
+        pytest.fail("missing packaged skill must stop before daemon access or process launch")
+
+    installed_skill.unlink()
+    monkeypatch.setattr(support, "_daemon_request", unexpected_call)
+    monkeypatch.setattr(subprocess, "Popen", unexpected_call)
+    result = CliRunner().invoke(
+        cli.app, ["agent", "start", harness, "--name", "worker", "--cwd", str(tmp_path), "--json"],
+    )
+    assert result.exit_code == 1, result.exception
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is False
+    assert payload["code"] == "HARNESS_START_FAILED"
+    assert "mobe-agent/SKILL.md" in payload["error"]
+    assert "Reinstall mobe" in payload["error"]
+
+
 def test_builtin_skills_are_packaged_with_frontmatter() -> None:
     packaged = builtin_skill_dirs()
     assert packaged, "at least one builtin skill must ship with the wheel"

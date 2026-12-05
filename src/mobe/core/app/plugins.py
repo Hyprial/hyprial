@@ -152,9 +152,12 @@ class PiPlan:
 
 
 def builtin_skill_dirs() -> tuple[Path, ...]:
-    """Return the packaged skill selected for managed session plans."""
+    """Return the managed default or raise FileNotFoundError for an incomplete install."""
 
-    return (Path(__file__).resolve().parents[2] / "skills" / "mobe-agent",)
+    directory = Path(__file__).resolve().parents[2] / "skills" / "mobe-agent"
+    if not (directory / "SKILL.md").is_file():
+        raise FileNotFoundError("missing packaged skill mobe-agent/SKILL.md. Reinstall mobe.")
+    return (directory,)
 
 
 def manifest_path(home: Path) -> Path:
