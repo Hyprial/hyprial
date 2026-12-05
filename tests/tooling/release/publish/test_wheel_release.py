@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import runpy
 import zipfile
 from pathlib import Path
@@ -36,6 +37,23 @@ def checked_attempt(document):
 
 def test_accepted_candidate_names_the_exact_run_attempt():
     assert checked_attempt(run_receipt()) == 3
+
+
+def test_manylinux_builder_copies_uv_from_the_pinned_upstream_image():
+    flow = yaml.safe_load((ROOT / ".github/workflows/wheel-release.yml").read_text())
+    version = re.escape(flow["env"]["UV_VERSION"])
+    dockerfile = (ROOT / "scripts/build/wheel-manylinux.Dockerfile").read_text()
+    assert re.search(rf"^FROM ghcr\.io/astral-sh/uv:{version}@sha256:[0-9a-f]{{64}} AS uv$", dockerfile, re.M)
+    assert "COPY --from=uv /uv /opt/uv/bin/uv" in dockerfile
+    assert 'ENV PATH="/opt/uv/bin:' in dockerfile
+
+
+def test_manylinux_uses_the_container_uv_instead_of_the_host_binary():
+    command = (ROOT / "scripts/build/wheel-manylinux.sh").read_text()
+    assert "command -v uv" not in command
+    assert not re.search(r"-v[^\n]*:/usr/local/bin/uv", command)
+    assert 'test "$(getconf GNU_LIBC_VERSION)" = "glibc 2.17"' in command
+    assert '''test "$(uv --version | cut -d" " -f2)" = "$UV_VERSION"''' in command
 
 
 @pytest.mark.parametrize(("field", "wrong"), [

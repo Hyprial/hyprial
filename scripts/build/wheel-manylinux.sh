@@ -13,11 +13,10 @@ docker run --rm \
   -v "$directory:/out" \
   -v "$(go env GOROOT):/opt/go:ro" \
   -v "$(dirname "$(dirname "$rust_bin")"):/opt/rust:ro" \
-  -v "$(realpath "$(command -v uv)"):/usr/local/bin/uv:ro" \
   -v /dev/null:/opt/node-root/dev/null \
   -v /proc:/opt/node-root/proc:ro \
   -e MOBE_TAILCAT_TARGET -e MOBE_RELEASE_TRACK -e MOBE_BUILD_SOURCE_REMOTE \
-  -e SOURCE_SHA -e RUSTUP_TOOLCHAIN mobe-manylinux-builder bash -euc '
+  -e SOURCE_SHA -e RUSTUP_TOOLCHAIN -e UV_VERSION mobe-manylinux-builder bash -euc '
     cp /etc/resolv.conf /opt/node-root/etc/resolv.conf
     git config --global --add safe.directory /opt/node-root/work
     test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
@@ -27,6 +26,6 @@ docker run --rm \
     go version
     cargo --version
     rustc --version
-    uv --version
+    test "$(uv --version | cut -d" " -f2)" = "$UV_VERSION"
     bash scripts/build/build-wheel.sh /out
   '
