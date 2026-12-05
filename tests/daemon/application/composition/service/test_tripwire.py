@@ -221,13 +221,14 @@ def test_the_snapshot_still_watches_the_units_of_the_retired_installation(tmp_pa
         unit.write_text("not read")
     before = service_unit_snapshot(tmp_path)
     changed = retired[0].relative_to(tmp_path).as_posix()
-    os.utime(retired[0], ns=(1, 1))
+    mtime_ns = 1_000_000_000
+    os.utime(retired[0], ns=(mtime_ns, mtime_ns))
     after = service_unit_snapshot(tmp_path)
 
     assert sorted(before) == sorted(
         unit.relative_to(tmp_path).as_posix() for unit in retired
     )
-    assert after[changed] == 1
+    assert after[changed] == mtime_ns
     assert {name for name in before if before[name] != after[name]} == {changed}
 
 
