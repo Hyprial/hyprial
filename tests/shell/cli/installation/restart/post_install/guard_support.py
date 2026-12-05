@@ -419,7 +419,7 @@ commands._resolve_upgrade_target = lambda **_kwargs: (
     {"resolvedTag": resolution.tag, "resolvedCommit": resolution.commit,
         "source": "official", "persistentUpdateSource": "https://example.invalid/mobe.git"},
 )
-installation = SimpleNamespace(
+installation = updates.Installation(
     url="git+https://example.invalid/mobe.git", version="0.4.0.dev1",
     requested_revision="old", commit="c" * 40,
 )

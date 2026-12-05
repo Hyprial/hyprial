@@ -5,6 +5,7 @@ from __future__ import annotations
 from mobe.cli.commands.common.services import get_services
 
 from typing import Any
+from mobe.cli.output import CliResult
 from mobe.error import codes
 from mobe.kernel import ipc_errors
 import math
@@ -18,6 +19,10 @@ from mobe.cli.commands.common.pending_restart import (
     _write_pending_restart,
 )
 from mobe.cli.commands.common.support import JsonObject, _RESTORE_FOLLOWUP_POLL_INTERVAL_SECONDS, _utc_now
+
+
+def _package_index_upgrade_hint() -> JsonObject:
+    return {"ok": True, "skipped": True, "upgraded": False, "skipReason": "uv tool upgrade mobe"}
 
 
 upgrade_app = group(
@@ -112,6 +117,8 @@ def _perform_upgrade_and_report(*args: object, **kwargs: object) -> JsonObject:
         except Exception:  # noqa: BLE001 -- the upgrade error is the message that matters
             pass
         raise
+    if result.get("skipped"):
+        return result
     try:
         action = _action_for(result)
         result.update(
@@ -211,9 +218,11 @@ def _perform_upgrade(
 
     from mobe.daemon import updates
 
+    installation = updates.read_installation()
+    if installation.from_package_index:
+        return _package_index_upgrade_hint()
     services.require_initialized_mobe_home()
 
-    installation = updates.read_installation()
     if updates.installation_is_local(installation):
         # Guard 2 (spec autoupdate-isolated-home-2026-09-15): this process
         # was installed from a local path (file://, bare path, git+file,
@@ -649,7 +658,7 @@ def upgrade(
         return
     services = get_services()
 
-    def operation() -> JsonObject:
+    def operation() -> JsonObject | CliResult:
         result = services._perform_upgrade_and_report(
             force,
             tag,
@@ -657,6 +666,8 @@ def upgrade(
             ref=ref,
             restart=not no_restart,
         )
+        if result.get("skipped"):
+            return CliResult(result, render=lambda data: data["skipReason"])
         if not no_restart:
             result["upgradeSteps"] = _run_upgrade_steps(services)
         return result

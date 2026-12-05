@@ -17,7 +17,7 @@ from mobe.cli.commands.common.groups import group
 from mobe.cli.commands.common.pending_restart import _clear_pending_restart, _read_pending_restart, _restart_daemon_onto_install
 from mobe.cli.commands.daemon.restart import _daemon_restart_identity, _record_autoupdate_restart_confirmation, _record_autoupdate_restart_not_required
 from mobe.cli.commands.common.support import JsonObject, _probe_reports_running, _utc_now
-from mobe.cli.commands.upgrade.commands import upgrade_app
+from mobe.cli.commands.upgrade.commands import _package_index_upgrade_hint, upgrade_app
 autoupdate_app = group(
     help="Inspect daemon-owned automatic upgrades."
 )
@@ -322,7 +322,10 @@ def autoupdate_run(
         # Only the daemon-owned scheduler may create the in-process child.
         # A manual invocation (or a surviving old timer) delegates to the live
         # daemon and becomes a successful no-op when that owner is unavailable.
+        installation = updates.read_installation()
         if os.environ.get(AUTOUPDATE_CHILD_ENV) != "1":
+            if installation.from_package_index:
+                return _package_index_upgrade_hint()
             try:
                 scheduled = services.runtime.request(
                     "autoupdate.trigger", timeout=2.0, restore_wait=0.0
@@ -366,6 +369,11 @@ def autoupdate_run(
         # nothing triggers is dead code).  Best-effort: runs before the
         # upgrade (the daemon is up at timer fire time; the upgrade may
         # restart it) and never fails the run.
+        if installation.from_package_index:
+            record = {**_package_index_upgrade_hint(), "at": _utc_now()}
+            write_last_run(services._state_dir(), record)
+            return record
+
         lark_auth = services._lark_auth_timer_check()
 
         def attach(record: JsonObject) -> JsonObject:

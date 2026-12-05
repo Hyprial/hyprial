@@ -255,3 +255,13 @@ Windows absolute paths (2026-11-23, owner-approved) keeps version 1: no host
 changes what it writes. A Windows host already wrote these paths and the pattern
 now admits them; a POSIX host still writes `/...`. A consumer that validates
 with the old pattern refuses only records it already refused.
+
+## Package index upgrades
+
+For a PyPI installation, `mobe daemon upgrade` prints `uv tool upgrade mobe`
+and exits successfully, including before `mobe init`. Its JSON result has
+`ok: true`, `upgraded: false`, `skipped: true` and that command as
+`skipReason`. An enabled daemon timer records the same guidance in its last
+run and leaves installation and restart to the user. The active distribution's
+packaging metadata determines ownership. The per-user `install.json` receipt
+can describe an earlier installation.

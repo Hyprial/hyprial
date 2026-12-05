@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[4]
 OFFICIAL_GIT_URL = "https://github.com/Hyprial/mobe.git"
 
 
-def test_shared_repository_default_stays_on_internal_ssh() -> None:
-    assert updates.DEFAULT_GIT_URL == updates.FORGEJO_GIT_URL
+def test_shared_repository_default_is_the_public_release() -> None:
+    assert updates.DEFAULT_GIT_URL == OFFICIAL_GIT_URL
     assert updates.OFFICIAL_GIT_URL == OFFICIAL_GIT_URL
     assert updates.FORGEJO_GIT_URL.startswith("ssh://git@")
     assert updates.FORGEJO_GIT_URL.endswith("/HyprialOS/harness-bridge.git")
