@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+from .member_terminal import MemberTerminalKey, ObservedTerminal, TerminalEvidence
 from .user_delivery import (
     Registration,
     UserDeliveryIngress,
@@ -44,6 +45,9 @@ class ModelProviderPort(Protocol):
 
 
 __all__ = [
+    "MemberTerminalKey",
+    "ObservedTerminal",
+    "TerminalEvidence",
     "ModelExecution",
     "ModelProviderError",
     "ModelProviderPort",
