@@ -153,6 +153,36 @@ def application(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         app._close()
 
 
+@pytest.mark.parametrize("bad_address", [False, True], ids=["valid-address-state", "invalid-utf8"])
+def test_periodic_reconcile_retries_an_unowned_actor_after_its_borrow_ends(
+    application, bad_address: bool,
+) -> None:
+    from contextlib import nullcontext
+
+    from mobe.core.domain.cells.kinds.org.cell_actor import ensure_org_cell_actors
+    from mobe.identity import address_path
+
+    app, _ = application
+    app._forwarding_supervisor = None
+    registry = ensure_org_cell_actors(app)
+    org = "group-acme"
+    with registry.use_org(org):
+        app._reconcile_forwarding_endpoints()
+        assert org in registry.snapshots()
+        assert registry._actor_host.find("org-cell", org) is not None
+
+    app._org_leave_requests_checked_at = None
+    if bad_address:
+        path = address_path(app.mobe_home)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"\xff")
+    with pytest.raises(UnicodeDecodeError) if bad_address else nullcontext():
+        app._reconcile_forwarding_endpoints()
+
+    assert org not in registry.snapshots()
+    assert registry._actor_host.find("org-cell", org) is None
+
+
 def test_request_forwarding_reconcile_runs_off_the_request_thread_and_settles(
     application, monkeypatch: pytest.MonkeyPatch
 ) -> None:
