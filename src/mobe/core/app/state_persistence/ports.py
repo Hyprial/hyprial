@@ -182,6 +182,8 @@ def run_journal_query(journal: _LifecycleStore, command: ReadJournalQuery) -> An
         assert op_id is not None
         if command.operation is JournalQuery.LOAD:
             result = journal.load(op_id)
+        elif command.operation is JournalQuery.LOAD_RESERVATION:
+            result = journal.load_reservation(op_id)
         elif command.operation is JournalQuery.STATE:
             result = journal.state(op_id)
         elif command.operation is JournalQuery.RESULT:

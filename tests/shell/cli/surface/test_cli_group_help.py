@@ -11,11 +11,18 @@ editing this table in review.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
+from typing import NoReturn
 
+import pytest
 import typer
 from typer.testing import CliRunner
 
+from mobe.cli.commands.common import daemon_start
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.daemon import service as daemon_service
 from mobe.cli.runtime import entry as cli
+from mobe.kernel import DaemonLaunchResult
 
 #: Frozen no-argument exceptions.  Each entry pairs the group path with why it
 #: keeps a no-argument behavior and which decision owns it; the traversal test
@@ -76,7 +83,28 @@ def _bare_output(runner: CliRunner, path: tuple[str, ...]) -> tuple[int, str]:
     return result.exit_code, (result.stdout or "") + (result.stderr or "")
 
 
-def test_every_group_prints_help_and_exits_two() -> None:
+def test_every_group_prints_help_and_exits_two(monkeypatch: pytest.MonkeyPatch) -> None:
+    external_calls: list[str] = []
+
+    def reject_external_call(name: str, *_args: object, **_kwargs: object) -> NoReturn:
+        external_calls.append(name)
+        raise AssertionError(f"unexpected external call: {name}")
+
+    monkeypatch.setattr(
+        daemon_start, "spawn_detached_daemon", partial(reject_external_call, "daemon spawn")
+    )
+    monkeypatch.setattr(
+        daemon_service, "_service_manager", partial(reject_external_call, "service manager")
+    )
+    monkeypatch.setattr(
+        get_services(),
+        "_launch_daemon_process",
+        lambda **_kwargs: DaemonLaunchResult.launched({"running": True, "phase": "serving"}),
+    )
+    monkeypatch.setattr(
+        daemon_service, "_run_service", lambda _operation: {"ok": True, "supervision": "supervised"}
+    )
+
     runner = CliRunner()
     non_compliant: set[tuple[str, ...]] = set()
     detail: list[str] = []
@@ -89,6 +117,7 @@ def test_every_group_prints_help_and_exits_two() -> None:
             f"mobe {' '.join(path)}: exit={exit_code} "
             f"help={HELP_COMMANDS_HEADING in printed}"
         )
+    assert not external_calls, f"bare CLI group traversal attempted external calls: {external_calls}"
     assert non_compliant == set(EXCEPTION_PATHS), (
         "groups whose bare behavior is not help+exit2 must be exactly the declared "
         "exceptions:\n"

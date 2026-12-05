@@ -5,11 +5,9 @@ turn's end, the ids it already reminded about, and the query window of the
 most recent completed event (so an event replay is answered from the same
 window instead of a shrunken one -- review R2).
 
-Known edge (design §2.3): after a daemon restart that also drained the
-notice, the same unanswered group can be reminded once more.  The notice id
-is deterministic, so before the drain the write is idempotent; after it
-there is no persisted memory, and this consumer deliberately does not add a
-second durable store.
+Ordinary events use lane-local turn windows. Stable member completions use
+only their captured window, and the inbox commits the event outcome alongside
+the notice so a drained notice is not resurrected by the same event.
 """
 
 from __future__ import annotations
@@ -81,7 +79,13 @@ class ReplyReminderConsumer:
         actor = event.actor
         if actor is None or event.event not in REPLY_REMINDER_EVENTS:
             return
+        event_id = event.payload.get("eventId")
+        if isinstance(event_id, str) and event_id and event.event in ("turn.completed", "turn.failed"):
+            self._observe_stable(actor, event, event_id)
+            return
         if event.event == "turn.started":
+            if event.payload.get("member") is not None:
+                return
             state = self._state(actor)
             state.started_at_ms = self._millis(event, "startedAtMs")
         elif event.event == "turn.failed":
@@ -94,6 +98,23 @@ class ReplyReminderConsumer:
             state.window = None
         else:
             self._completed(actor, event)
+
+    def _observe_stable(self, actor: str, event: HookEvent, event_id: str) -> None:
+        unreplied = ()
+        if event.event == "turn.completed":
+            delivery = event.payload.get("deliveryId")
+            since = event.payload.get("reminderSinceMs", event.payload.get("startedAtMs"))
+            if delivery or since is not None:
+                unreplied = self._port.unreplied_requests(
+                    actor,
+                    delivery_ids=(delivery,) if delivery else (),
+                    fetched_since_ms=since,
+                    fetched_until_ms=self._millis(event, "endedAtMs"),
+                    since_inclusive=True,
+                )
+        text = reply_reminder_text(unreplied, max_bytes=SUMMARY_MAX_BYTES) if unreplied else ""
+        if not self._port.post_reply_reminder(actor, unreplied, text, event_id=event_id):
+            raise RuntimeError("reply reminder receipt was rejected")
 
     def _completed(self, actor: str, event: HookEvent) -> None:
         state = self._state(actor)

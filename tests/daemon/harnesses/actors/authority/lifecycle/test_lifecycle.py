@@ -25,7 +25,7 @@ from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.core.runtime.harness.actor import HarnessProjection, HarnessRuntimeActor, HarnessRuntimeClosed, HarnessRuntimeFacade, ProcessIdentity, ProcessIoPort
 from mobe.core.edge.adapters.harness.pi.loader import resolve_approved_pi_project
 from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
-from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessCallIoCompleted, HarnessesStopped, HarnessLaunchProjection
 from mobe.core.app.lifecycle.lifecycle_receipts import LifecycleMutationFailed
 from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
@@ -725,6 +725,16 @@ def test_stop_deadline_fails_pending_caller_and_reports_incomplete_drain() -> No
 
 
 def test_failed_process_stop_is_retained_for_later_full_drain() -> None:
+    _assert_retry_stop_drains()
+
+
+def test_retry_stop_drains_with_already_processed_completion_in_flight(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _assert_retry_stop_drains(monkeypatch)
+
+
+def _assert_retry_stop_drains(monkeypatch: pytest.MonkeyPatch | None = None) -> None:
     class RetryStopProcess(_Process):
         def stop(self) -> None:
             self.stops += 1
@@ -748,24 +758,61 @@ def test_failed_process_stop_is_retained_for_later_full_drain() -> None:
         ),
     )
     supervisor.start(_spec())
+    actor = supervisor._actor
+    first_processed = threading.Event()
+    release_first = threading.Event()
+    hold_expired = threading.Event()
+    retry_custody: list[int] = []
+    timeout = 1.0 if monkeypatch is None else WAIT_TIMEOUT_SECONDS
+    if monkeypatch is not None:
+        _wait_for(lambda: actor._io.in_flight == 0)
+        original_handoff = actor._io._handoff
 
-    supervisor.stop(timeout=1.0)
-    assert supervisor.drain_complete is False
-    assert launcher.process.stops == 1
-    assert supervisor._actor._handle is not None
-    assert supervisor._actor._failed_events == []
-    assert [entry for entry in logs if entry[1] == "harness.stop_failed"] == [
-        (
-            "error",
-            "harness.stop_failed",
-            {"detail": "observer custody remains"},
-        )
-    ]
+        def hold_first_handoff(completion, receipt):
+            processed = original_handoff(completion, receipt)
+            if isinstance(completion, HarnessCallIoCompleted) and launcher.process.stops == 1:
+                if processed and receipt.processed:
+                    first_processed.set()
+                    if not release_first.wait(WAIT_TIMEOUT_SECONDS):
+                        hold_expired.set()
+            return processed
 
-    supervisor.stop(timeout=1.0)
-    assert supervisor.drain_complete is True
-    assert launcher.process.stops == 2
-    assert supervisor._actor._handle is None
+        def release_after_retry(event: object) -> None:
+            if isinstance(event, HarnessesStopped) and launcher.process.stops == 2:
+                retry_custody.append(actor._io.in_flight)
+                release_first.set()
+
+        monkeypatch.setattr(actor._io, "_handoff", hold_first_handoff)
+        actor.subscribe_events(release_after_retry)
+
+    try:
+        supervisor.stop(timeout=timeout)
+        assert supervisor.drain_complete is False
+        assert launcher.process.stops == 1
+        assert actor._handle is not None
+        assert actor._failed_events == []
+        assert [entry for entry in logs if entry[1] == "harness.stop_failed"] == [
+            (
+                "error",
+                "harness.stop_failed",
+                {"detail": "observer custody remains"},
+            )
+        ]
+        if monkeypatch is not None:
+            assert first_processed.wait(WAIT_TIMEOUT_SECONDS)
+            assert not release_first.is_set()
+
+        supervisor.stop(timeout=timeout)
+        if monkeypatch is not None:
+            assert not hold_expired.is_set()
+            assert retry_custody == [2]
+        assert supervisor.drain_complete is True
+        assert launcher.process.stops == 2
+        assert actor._handle is None
+    finally:
+        release_first.set()
+        if actor._handle is not None:
+            supervisor.stop(timeout=WAIT_TIMEOUT_SECONDS)
 
 
 def test_reverse_mutations_cover_receipt_stop_and_immutable_session_ref() -> None:

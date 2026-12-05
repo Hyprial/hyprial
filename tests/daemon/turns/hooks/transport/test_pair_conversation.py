@@ -111,6 +111,72 @@ def test_every_exchange_with_one_handler_uses_the_pair_default_conversation() ->
     assert {item.lifecycle for item in inbox.requests} == {DeliveryLifecycle.ONLINE_ONLY}
 
 
+def test_stable_notify_uses_per_handler_identity_but_ordinary_notify_is_distinct() -> None:
+    class Inbox(_PairInbox):
+        def submit(self, message, **kwargs):
+            if json.loads(json.loads(message.payload)["message"]).get("eventId"):
+                assert not kwargs.get("defer_direct")
+                assert kwargs["correlation_id"].endswith(message.message_id)
+            else:
+                assert kwargs == {}
+            return super().submit(message)
+
+    inbox = Inbox()
+    for handler, event_id in ((HANDLER, "e1"), (HANDLER, "e1"), (OTHER_HANDLER, "e1"),
+                              (HANDLER, "e2"), (HANDLER, None), (HANDLER, None)):
+        event = _event(1)
+        if event_id:
+            event["eventId"] = event_id
+        InboxTurnHookInvoker(inbox, callback_actor=CALLBACK).notify(handler, event, timeout_seconds=1)
+    for field in ("message_id", "idempotency_key"):
+        ids = [getattr(request, field) for request in inbox.requests]
+        assert ids[0] == ids[1]
+        assert len(set(ids)) == 5
+    assert all(request.lifecycle == DeliveryLifecycle.ONLINE_ONLY for request in inbox.requests)
+
+
+@pytest.mark.parametrize("initially_online", [True, False], ids=["confirmed", "offline"])
+def test_stable_notify_reuses_durable_outcome_after_replacement(tmp_path, initially_online, monkeypatch):
+    from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+    from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+    from tests.support.actor_hosts import new_actor_host
+
+    class ConfirmingTransport(MemoryDeliveryTransport):
+        def deliver(self, message):
+            self.confirm_direct(message.message_id)
+            return super().deliver(message)
+
+    class Events:
+        def publish(self, _event):
+            pass
+
+    path = tmp_path / "hooks.sqlite3"
+    transport = ConfirmingTransport()
+    event = {"eventId": "stable-member-end", "seq": 1}
+    for online in (initially_online, not initially_online):
+        transport.set_online(HANDLER, online)
+        coordinator = DeliveryCustodyCoordinator(path, transport, Events(), actor_host=new_actor_host())
+        with DeliveryCustodyFacade(coordinator, path) as inbox:
+            invoker = InboxTurnHookInvoker(inbox, callback_actor=CALLBACK)
+            if online == initially_online:
+                submit = inbox.submit
+
+                def lost_result(*args, **kwargs):
+                    result = submit(*args, **kwargs)
+                    assert result.accepted is initially_online
+                    if not initially_online:
+                        assert result.code == "TARGET_OFFLINE"
+                    raise TimeoutError("result lost after commit")
+
+                monkeypatch.setattr(inbox, "submit", lost_result)
+                with pytest.raises(TimeoutError, match="lost after commit"):
+                    invoker.notify(HANDLER, event, timeout_seconds=1)
+            else:
+                invoker.notify(HANDLER, event, timeout_seconds=1)
+            assert len(transport.delivered) == int(initially_online)
+            assert inbox.outbox_count() == 0
+
+
 def test_a_failing_exchange_still_reports_once_per_request() -> None:
     inbox = _PairInbox()
     invoker = InboxTurnHookInvoker(inbox, callback_actor=CALLBACK)  # type: ignore[arg-type]
