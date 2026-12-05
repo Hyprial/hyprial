@@ -160,3 +160,9 @@ PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 
 此前以 dev 为 base 时，#261、#262、#263、#265、#267 的 gate 失败，PR #266 的送审评论（7436746087） 保存了当时的结论。在集成分支上逐个核对新 head 和新 base 的 pull_request 运行。子 PR 的结构门、模块门及相对 origin/dev 的残留门仍逐项执行。最终准备就绪后，集成负责人交由独立质检验收并合入 dev。
 
 GitHub environments API 在本次接管时返回 pypi 环境的 protection_rules 为空。正式上传前由仓库管理员配置负责人为 Required reviewer，发布执行人复核环境规则并记录审批。正式候选 SHA、正式 tag、三处分发的五行摘要和跨平台公网安装证据均待实际运行后登记。
+
+集成分支 `9921b735f566e57ec7e3628dc998417a7be98a74` 只为本系列子 PR 启用已有的 gate、pr-hygiene 和按路径触发的 Windows 冒烟。每个工作包均已在改投后推送新 head 触发检查。PR #284 正文按 head 公布三个本地门禁、焦点用例数和 GitHub run 链接。收尾时须撤回临时 CI 路由，在对 dev 的最终 head 上再验收。
+
+在隔离工作树，十个工作包的开发头合并为 `113fb394c3daddc39e2b39439b06090c31460c05`，Git tree 为 `dca770dd2ba7ed1f95e4db83c4244a0cdf216d03`。三项仓库门通过；四个发布工作流的 43 处第三方 Action 引用全部固定到完整 commit SHA。使用本地 bare 仓运行正式入口预演后检查了全部 refs 的原始值，确认预演未移动标签。该提交是本地预演，正式候选须在 dev 合入后重新选定。D3 的集成工作包头 `59b8e4bd50bf7ce5527c6d55106e2c57795e0ff7` 在 ABI 1 原生扩展和 Python 3.12 环境通过 339 个升级、CLI 安装及迁移焦点用例，全量另以 36 个分片运行。
+
+正式 PyPI 上传会读取当前环境的 required_reviewers，并核对本次 GitHub Actions run 的审批记录与环境 ID。缺少任一项即在上传前退出。现场环境缺少 required_reviewers 的实测已触发拒绝，工作包 #265 记录了修复和回归验证。
