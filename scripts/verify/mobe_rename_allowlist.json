@@ -1932,21 +1932,6 @@
         "count": 7
       }
     },
-    "scripts/ci/attach_wheel_assets.py": {
-      "Hyprial": {
-        "categories": [
-          "forgejo_hosts",
-          "github_org"
-        ],
-        "count": 2
-      },
-      "hyprial": {
-        "categories": [
-          "forgejo_hosts"
-        ],
-        "count": 1
-      }
-    },
     "scripts/ci/cancel-queue-plan.py": {
       "Hyprial": {
         "categories": [
@@ -3143,10 +3128,9 @@
     "tests/support/ci/attach/test_wheel_assets.py": {
       "Hyprial": {
         "categories": [
-          "forgejo_history",
           "github_org"
         ],
-        "count": 14
+        "count": 7
       }
     },
     "tests/support/runtime/environment.py": {

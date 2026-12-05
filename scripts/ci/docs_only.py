@@ -20,12 +20,14 @@ be verified.
 from __future__ import annotations
 
 import ast
+import gzip
 import json
 import os
 import re
 import subprocess
 import sys
 import tokenize
+import zlib
 from collections.abc import Iterable, Sequence
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
@@ -37,6 +39,7 @@ except ModuleNotFoundError:
     from scripts.git_environment import hardened_git_environment
 
 MAX_CHANGED_FILES = 5000
+MAX_JSON_FIXTURE_BYTES = 1024 * 1024
 _SHA40 = re.compile(r"[0-9a-f]{40}")
 _SELF_TEST_PATHS = frozenset(
     {
@@ -192,6 +195,13 @@ def _corpus(root: Path) -> str:
             continue
         if path.suffix == ".py":
             pieces.append(_python_code_strings(path))
+        elif path.name.endswith(".json.gz"):
+            with gzip.open(path, "rb") as fixture:
+                data = fixture.read(MAX_JSON_FIXTURE_BYTES + 1)
+            if len(data) > MAX_JSON_FIXTURE_BYTES:
+                raise ValueError("compressed JSON fixture exceeds the reference scan limit")
+            values = json.loads(data.decode("utf-8"), object_pairs_hook=list)
+            pieces.append(json.dumps(values, ensure_ascii=False))
         else:
             pieces.append(path.read_text(encoding="utf-8"))
     for directory in ("scripts", "contract"):
@@ -225,7 +235,7 @@ def classify_paths(paths: Iterable[str], *, root: Path | None = None) -> Classif
         for path in changed:
             if path in corpus:
                 return Classification(False, f"{path}: runtime reference")
-    except (OSError, SyntaxError, tokenize.TokenError, IndentationError, UnicodeError):
+    except (OSError, EOFError, zlib.error, SyntaxError, tokenize.TokenError, ValueError, RecursionError):
         return Classification(False, "runtime reference scan unavailable")
     return Classification(True, "every changed documentation path is unreferenced")
 

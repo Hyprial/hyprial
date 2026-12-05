@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from threading import Thread
 
 import pytest
@@ -81,15 +82,17 @@ def sums(web, text, track="stable"):
 
 
 @pytest.mark.parametrize("system,arch,tag", PLATFORMS)
-def test_native_installer_selects_wheel_and_records_version(sandbox, system, arch, tag):
+@pytest.mark.parametrize(("track", "version"), [("stable", "0.5.5.5"), ("nightly", "0.5.5.5+g1234567")])
+def test_native_installer_selects_wheel_and_records_version(sandbox, system, arch, tag, track, version):
     web, env = sandbox
     env.update(TEST_OS=system, TEST_ARCH=arch)
-    name, line = wheel(web, tag, abi="cp312-abi3")
-    sums(web, line)
+    env.update(MOBE_TRACK=track, TEST_INSTALLED_VERSION=version)
+    name, line = wheel(web, tag, track=track, version=version, abi="cp312-abi3")
+    sums(web, line, track)
     result = run(env)
     assert result.returncode == 0, result.stderr
     receipt = json.loads((Path(env["HOME"]) / ".config/mobe/install.json").read_text())
-    assert receipt["install"]["selected_version"] == "0.0.1+gabcdef0"
+    assert receipt["install"]["selected_version"] == version
     assert receipt["install"]["wheel_asset_name"] == name
     args = Path(env["RECORD"]).read_text().splitlines()
     assert "--python" in args and "3.12" in args
@@ -282,3 +285,38 @@ def test_powershell_parse_when_available():
                     f"'{ROOT / 'install.ps1'}',[ref]$tokens,[ref]$errors) > $null; "
                     "if ($errors.Count) { $errors; exit 1 }"],
                    env={**os.environ, "HOME": "/tmp/hr-install-pwsh-parse"}, check=True)
+
+@pytest.mark.parametrize("version", ["0.5.5.5", "0.5.5.5+g1234567"])
+def test_powershell_installer_matches_track_wheel_names(version):
+    text = (ROOT / "install.ps1").read_text()
+    pattern = re.search(r"if \(\$line -cmatch '([^']+)'\)", text).group(1)
+    name = f"mobe-{version}-cp312-abi3-win_amd64.whl"
+    match = re.fullmatch(pattern, "1" * 64 + "  " + name)
+    assert match and match.group(2) == name
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="install.ps1 requires Windows amd64")
+@pytest.mark.parametrize(("track", "version"), [("stable", "0.5.5.5"), ("nightly", "0.5.5.5+g1234567")])
+def test_powershell_verified_install_and_receipt(sandbox, tmp_path, track, version):
+    web, isolated = sandbox
+    name, line = wheel(web, "win_amd64", track=track, version=version, abi="cp312-abi3")
+    sums(web, line, track)
+    stub = tmp_path / "bin" / "uv.cmd"
+    stub.write_text('@echo off\nif "%2"=="list" echo mobe v%TEST_VERSION%\nexit /b 0\n')
+    env = {
+        **os.environ, **isolated, "USERPROFILE": isolated["HOME"],
+        "XDG_CONFIG_HOME": str(tmp_path / "config"), "TEMP": str(tmp_path),
+        "TMP": str(tmp_path), "TEST_VERSION": version, "MOBE_TRACK": track,
+        "PATH": str(stub.parent) + os.pathsep + os.environ["PATH"],
+    }
+    shell = shutil.which("pwsh") or shutil.which("powershell")
+    assert shell
+    result = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+                             "Bypass", "-File", str(ROOT / "install.ps1")],
+                            capture_output=True, text=True, env=env, timeout=45)
+    assert result.returncode == 0, result.stderr
+    receipt = json.loads((tmp_path / "config/mobe/install.json").read_text())["install"]
+    assert receipt["track"] == track
+    assert receipt["installed_version"] == version
+    assert receipt["wheel_asset_name"] == name
+    assert receipt["wheel_sha256"] == line.split()[0]
