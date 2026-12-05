@@ -87032,8 +87032,19 @@
                   },
                   {
                     "not": {
-                      "required": [
-                        "secret"
+                      "anyOf": [
+                        {
+                          "required": [
+                            "secret"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "required": [
+                            "new"
+                          ],
+                          "type": "object"
+                        }
                       ],
                       "type": "object"
                     },
@@ -87051,6 +87062,9 @@
                       "api-key",
                       "subscription"
                     ]
+                  },
+                  "new": {
+                    "type": "boolean"
                   },
                   "provider": {
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
@@ -158615,8 +158629,19 @@
           },
           {
             "not": {
-              "required": [
-                "secret"
+              "anyOf": [
+                {
+                  "required": [
+                    "secret"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "new"
+                  ],
+                  "type": "object"
+                }
               ],
               "type": "object"
             },
@@ -158634,6 +158659,9 @@
               "api-key",
               "subscription"
             ]
+          },
+          "new": {
+            "type": "boolean"
           },
           "provider": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",

@@ -59,8 +59,6 @@ _ACCOUNT_TERMS = {
         '"user.provider.login.status": (OP, FLOW),',
         '"user.provider.login.cancel": (OP, obj({"operationId": NAME, "accepted": {"const": True}})),',
         '"user.provider.login.callback": (obj({"operationId": NAME, "callbackUrl": SECRET}), FLOW),',
-        '"Create the provider with POST /v1/magpie/admin/provider/save in the local "',
-        '"gateway using new=true. Run mobe user provider list and retry with the new ID.",',
         'accounts = app.provider_accounts',
         'action = name.removeprefix("user.provider.")',
         'owner="daemon.provider-accounts",',
