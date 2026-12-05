@@ -9,8 +9,10 @@ def invoke_member_report(reports, method, params, *, require_handshake=False):
 
     if not isinstance(method, str):
         raise DaemonRequestError(ipc_errors.INVALID_REQUEST, "Member report method must be a string")
-    if require_handshake and method != HANDSHAKE.spec.name:
-        raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Replacement reporter must handshake")
+    if require_handshake:
+        binding = REPORT_REGISTRY.get(method)
+        if binding is None or binding.handler is not HANDSHAKE.handler:
+            raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Replacement reporter must handshake")
     return REPORT_REGISTRY.invoke(reports, method, params, trusted_message_origin="member-relay")
 
 
