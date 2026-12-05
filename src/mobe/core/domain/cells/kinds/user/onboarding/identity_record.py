@@ -32,6 +32,7 @@ from .ports import (
     IdentityRecordError,
     IdentitySnapshot,
     OnboardingSubject,
+    require_supported_identity_mode,
 )
 
 IDENTITY_RESIDUE_FIELDS = (
@@ -314,6 +315,8 @@ def _strict_record(path: Path) -> dict[str, object] | None:
 
 
 def _strict_snapshot(record: Mapping[str, object], path: Path) -> IdentitySnapshot:
+    mode = record.get("identityMode")
+    require_supported_identity_mode(mode)
     residue = tuple(
         name for name in IDENTITY_RESIDUE_FIELDS if name in record
     )
@@ -343,7 +346,6 @@ def _strict_snapshot(record: Mapping[str, object], path: Path) -> IdentitySnapsh
             "settings owner is not a usable user identity; refusing admission",
             data,
         )
-    mode = record.get("identityMode")
     if mode not in (None, OIDC_IDENTITY_MODE, "local-usage"):
         raise IdentityRecordError(
             "IDENTITY_METADATA_INVALID",
@@ -479,10 +481,11 @@ def read_settings_identity(
         return None
     if not isinstance(record, dict):
         return None
+    mode = record.get("identityMode")
+    require_supported_identity_mode(mode)
     owner = record.get("owner")
     if not isinstance(owner, str) or not owner.strip():
         return None
-    mode = record.get("identityMode")
     issuer = record.get("identityIssuer")
     return (
         owner.strip(),

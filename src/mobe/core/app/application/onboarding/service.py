@@ -277,8 +277,9 @@ def _translated(*, unavailable_code: str) -> Iterator[None]:
             ipc_errors.DAEMON_ERROR, str(error)
         ) from error
     except IdentityError as error:
+        data = error.data if error.code == ipc_errors.IDENTITY_SOURCE_UNAVAILABLE else None
         raise OnboardingGatewayError(
-            ipc_errors.IDENTITY_SOURCE_UNAVAILABLE, str(error)
+            ipc_errors.IDENTITY_SOURCE_UNAVAILABLE, str(error), data
         ) from error
 
 

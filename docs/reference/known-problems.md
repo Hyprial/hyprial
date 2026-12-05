@@ -177,6 +177,7 @@
 | KP-194 | 旧模型网关与新 OIDC issuer 的验收范围 | 已裁定（网关由 magpie-next D3 删除，OIDC 验收改走 UserInfo） |
 | KP-195 | 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度 | 延后（本轮只放行公共仓库作为 `npx skills add` 的仓库参数） |
 | KP-196 | PAC 迁移测试读取活跃日志时可能读到半行 JSONL | 待修（重跑失败分片，core-restructure 跟进） |
+| KP-197 | 显式加入已写目录但 ACL 写入失败时，同一邀请链接无法补齐 | 待修（另发邀请，core-restructure 跟进） |
 | KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
 | KP-210 | 双节点会话读取测试中，第二节点显式加入并推进一个扫描周期后，会话列表偶发为空 | 暂不修，根因 UNKNOWN，保留断言并在复现时取证 |
 | KP-211 | POSIX 上只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录 | 待修；用 bwrap 提供假 passwd 和假 home，保留保护检查 |
@@ -2077,6 +2078,14 @@
 - 规避：重跑失败的 pytest 分片，保留首次失败与重跑的结果。
 - 修复方向：读取活跃日志时只解析以换行结尾的完整行，或等待写入方 flush 后再读。完整行中的无效 JSON 仍应报错。
 - 决定与依据：待修。#280 的 gate `47519251486` 第 1 次运行、作业 `145671661554` 的 JUnit 记录了截断行。对应 `dev=f42835fa1f` 的 gate `47518376496` 中该用例通过。#280 的差异未涉及 PAC 测试及日志写入代码。
+- 负责人：core-restructure。
+
+## KP-197 显式加入在目录已加入、ACL 加入失败时无法用同一链接补齐
+
+- 现象：显式 `org.join` 会在执行前持久消费一次性 token。目录空间已加入、ACL 空间加入失败时，本机保留目录成员记录，重放原链接返回 `INVITE_CONSUMED`。这是 KP-171 在目录与 ACL 分步加入场景中的具体表现。
+- 影响：留下部分成员状态。`org.repair` 只处理未完成的组织创建；`publish_self` 可补登记设备，但不会补加入 ACL 空间。
+- 规避：修复 ACL 加入失败的原因后，请邀请者重新发链接。保留第一次失败及重试的错误码，便于确认目录与 ACL 的实际状态。
+- 决定：延后至组织加入流程重做，不阻塞 #166。基线 `b7c5374cf5` 已走 `ipc_org_join` → `OrgNetworkService.join` → `execute`，不使用账号拾取的 `AcceptJournal`。`tests/daemon/org_membership/invites/test_join_late_bodies.py::test_partial_join_survives_actor_reclamation` 验证失败后重建 actor 仍保留目录记录且拒绝重放。
 - 负责人：core-restructure。
 
 ## KP-202 转发的 `workflow.complete` 拒绝结果缺少结构化诊断

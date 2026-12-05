@@ -19,6 +19,7 @@ import pytest
 from tests.support.tailnet_membership import confirm_ipc_removal
 
 from mobe.core.domain.cells.kinds.org.network.ipc import (
+    _request_service,
     ipc_org_create,
     ipc_org_delete,
     ipc_org_invite,
@@ -130,6 +131,31 @@ def test_invite_and_remove_sync_acl_membership_through_org_ipc(apps) -> None:
 
     assert f"user:{BOB}" not in _member_modes(owner, "group-acme")
     assert f"user:{BOB}" not in _member_modes(owner, "group-acme-acl")
+
+
+def test_org_invite_refuses_success_when_the_acl_write_fails(apps, monkeypatch) -> None:
+    owner, _bob = apps
+    created = ipc_org_create(owner, {"org": "group-acme"})
+    member = f"user:{BOB}"
+    fs = owner._runtime.facade
+    real_invite = fs.invite
+    writes = []
+
+    def invite_with_acl_failure(space_id, user, mode):
+        writes.append(space_id)
+        if space_id == created["aclSpaceId"]:
+            assert _member_modes(owner, "group-acme")[member] == "rw"
+            raise OrgFsError("store-failed")
+        return real_invite(space_id, user, mode)
+
+    monkeypatch.setattr(fs, "invite", invite_with_acl_failure)
+
+    with pytest.raises(OrgFsError) as failed:
+        _request_service(owner).invite("group-acme", member)
+
+    assert failed.value.code == "store-failed"
+    assert writes == [created["spaceId"], created["aclSpaceId"]]
+    assert member not in _member_modes(owner, "group-acme-acl")
 
 
 def test_permission_decision_comes_from_acl_document_and_fails_closed(apps) -> None:

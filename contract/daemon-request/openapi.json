@@ -29232,6 +29232,22 @@
                         "code": {
                           "const": "IDENTITY_SOURCE_UNAVAILABLE"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "guide": {
+                              "const": "docs/guides/migration-casdoor-to-oidc.md"
+                            },
+                            "reason": {
+                              "const": "casdoor-retired"
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "guide"
+                          ],
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -29527,6 +29543,14 @@
                     "operationKey": "opkey-0123456789abcdef"
                   }
                 },
+                "logout-retired-identity-mode": {
+                  "description": "logout retired identity mode",
+                  "summary": "logout-retired-identity-mode",
+                  "value": {
+                    "confirm": true,
+                    "operationKey": "opkey-0123456789abcdef"
+                  }
+                },
                 "logout-unknown": {
                   "description": "logout unknown",
                   "summary": "logout-unknown",
@@ -29558,6 +29582,10 @@
                   {
                     "confirm": true,
                     "operationKey": "opkey-fedcba9876543210"
+                  },
+                  {
+                    "confirm": true,
+                    "operationKey": "opkey-0123456789abcdef"
                   },
                   {
                     "confirm": true,
@@ -29924,6 +29952,22 @@
                         "code": {
                           "const": "IDENTITY_SOURCE_UNAVAILABLE"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "guide": {
+                              "const": "docs/guides/migration-casdoor-to-oidc.md"
+                            },
+                            "reason": {
+                              "const": "casdoor-retired"
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "guide"
+                          ],
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -30191,6 +30235,23 @@
             },
             "kind": "domain-error",
             "name": "logout-operation-conflict",
+            "params": {
+              "confirm": true,
+              "operationKey": "opkey-0123456789abcdef"
+            }
+          },
+          {
+            "description": "logout retired identity mode",
+            "error": {
+              "code": "IDENTITY_SOURCE_UNAVAILABLE",
+              "data": {
+                "guide": "docs/guides/migration-casdoor-to-oidc.md",
+                "reason": "casdoor-retired"
+              },
+              "message": "Casdoor identity is retired. Initialize a new home and sign in again."
+            },
+            "kind": "domain-error",
+            "name": "logout-retired-identity-mode",
             "params": {
               "confirm": true,
               "operationKey": "opkey-0123456789abcdef"
@@ -31745,6 +31806,13 @@
                     "operationKey": "opkey-0123456789abcdef"
                   }
                 },
+                "relogin-retired-identity-mode": {
+                  "description": "relogin retired identity mode",
+                  "summary": "relogin-retired-identity-mode",
+                  "value": {
+                    "operationKey": "opkey-0123456789abcdef"
+                  }
+                },
                 "relogin-until-serving": {
                   "description": "relogin until serving",
                   "summary": "relogin-until-serving",
@@ -31766,6 +31834,9 @@
                   {
                     "operationKey": "opkey-0123456789abcdef",
                     "until": "serving"
+                  },
+                  {
+                    "operationKey": "opkey-0123456789abcdef"
                   },
                   {
                     "operationKey": "opkey-0123456789abcdef"
@@ -32177,6 +32248,22 @@
                         "code": {
                           "const": "IDENTITY_SOURCE_UNAVAILABLE"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "guide": {
+                              "const": "docs/guides/migration-casdoor-to-oidc.md"
+                            },
+                            "reason": {
+                              "const": "casdoor-retired"
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "guide"
+                          ],
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -32369,6 +32456,22 @@
             },
             "kind": "domain-error",
             "name": "relogin-different-owner",
+            "params": {
+              "operationKey": "opkey-0123456789abcdef"
+            }
+          },
+          {
+            "description": "relogin retired identity mode",
+            "error": {
+              "code": "IDENTITY_SOURCE_UNAVAILABLE",
+              "data": {
+                "guide": "docs/guides/migration-casdoor-to-oidc.md",
+                "reason": "casdoor-retired"
+              },
+              "message": "Casdoor identity is retired. Initialize a new home and sign in again."
+            },
+            "kind": "domain-error",
+            "name": "relogin-retired-identity-mode",
             "params": {
               "operationKey": "opkey-0123456789abcdef"
             }
@@ -110143,7 +110246,22 @@
         },
         {
           "code": "IDENTITY_SOURCE_UNAVAILABLE",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "guide": {
+                "const": "docs/guides/migration-casdoor-to-oidc.md"
+              },
+              "reason": {
+                "const": "casdoor-retired"
+              }
+            },
+            "required": [
+              "reason",
+              "guide"
+            ],
+            "type": "object"
+          },
           "description": ""
         },
         {
@@ -110634,7 +110752,22 @@
         },
         {
           "code": "IDENTITY_SOURCE_UNAVAILABLE",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "guide": {
+                "const": "docs/guides/migration-casdoor-to-oidc.md"
+              },
+              "reason": {
+                "const": "casdoor-retired"
+              }
+            },
+            "required": [
+              "reason",
+              "guide"
+            ],
+            "type": "object"
+          },
           "description": ""
         },
         {
@@ -111070,6 +111203,23 @@
           },
           "kind": "domain-error",
           "name": "logout-operation-conflict",
+          "params": {
+            "confirm": true,
+            "operationKey": "opkey-0123456789abcdef"
+          }
+        },
+        {
+          "description": "logout retired identity mode",
+          "error": {
+            "code": "IDENTITY_SOURCE_UNAVAILABLE",
+            "data": {
+              "guide": "docs/guides/migration-casdoor-to-oidc.md",
+              "reason": "casdoor-retired"
+            },
+            "message": "Casdoor identity is retired. Initialize a new home and sign in again."
+          },
+          "kind": "domain-error",
+          "name": "logout-retired-identity-mode",
           "params": {
             "confirm": true,
             "operationKey": "opkey-0123456789abcdef"
@@ -112116,7 +112266,22 @@
         },
         {
           "code": "IDENTITY_SOURCE_UNAVAILABLE",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "guide": {
+                "const": "docs/guides/migration-casdoor-to-oidc.md"
+              },
+              "reason": {
+                "const": "casdoor-retired"
+              }
+            },
+            "required": [
+              "reason",
+              "guide"
+            ],
+            "type": "object"
+          },
           "description": ""
         },
         {
@@ -112561,6 +112726,22 @@
           },
           "kind": "domain-error",
           "name": "relogin-different-owner",
+          "params": {
+            "operationKey": "opkey-0123456789abcdef"
+          }
+        },
+        {
+          "description": "relogin retired identity mode",
+          "error": {
+            "code": "IDENTITY_SOURCE_UNAVAILABLE",
+            "data": {
+              "guide": "docs/guides/migration-casdoor-to-oidc.md",
+              "reason": "casdoor-retired"
+            },
+            "message": "Casdoor identity is retired. Initialize a new home and sign in again."
+          },
+          "kind": "domain-error",
+          "name": "relogin-retired-identity-mode",
           "params": {
             "operationKey": "opkey-0123456789abcdef"
           }

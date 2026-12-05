@@ -2,6 +2,8 @@
 
 适用于：从引入 L3 之前的版本升级，或在已有 `MOBE_HOME` 上遇到 `IDENTITY_CONFLICT`（`reason` 为 `home-bound-to-another-account` 或 `home-binding-missing`）的管理员或代为操作的 agent。
 
+从 Casdoor 升级到 OIDC 时，请使用[专用迁移指南](migration-casdoor-to-oidc.md)。`data.reason` 为 `casdoor-retired` 的旧 home 必须用新 home 重新初始化并登录。
+
 一句话：**代码不再包含任何自动 owner 改写或迁移命令**（`owner_migration`、`migrate_owner_if_needed`、`mobe login --switch-account`、`--dry-run`、`--force` 均已删除）。每个 `MOBE_HOME` 永久绑定到一个账号 `(issuer, userId)` 并记录在 `settings.json` 的 `homeAccount` 中；下文全部检查与处置均由人或 agent 离线执行。
 
 > [!IMPORTANT]
@@ -172,8 +174,8 @@
 
 核对是否为同一账号后再决定：
 
-1. 查看 `<MOBE_HOME>/state/identity/user-keys/*/key.json` 中的 `casdoorSub` 与 `owner`，同时比对第 2 节盘点的库内 `owner`（若曾缺少 `userId`，请确保盘点到的唯一 owner 即该账号的既有本地名）。
-2. **若 `casdoorSub` 与错误 `data.loginUserId` 相同**（确认为同一账号）：
+1. 查看 `<MOBE_HOME>/state/identity/user-keys/*/key.json` 中的 `subject` 与 `owner`，同时比对第 2 节盘点的库内 `owner`（若曾缺少 `userId`，请确保盘点到的唯一 owner 即该账号的既有本地名）。
+2. **若 `subject` 与错误 `data.loginUserId` 相同**（确认为同一账号）：
    - 先确认 `mobe daemon status` 为已停止（`mobe daemon stop`）；
    - 在 `<MOBE_HOME>/settings.json` 中补写 `homeAccount`（保持合法 JSON 与原有字段不变）：
 
@@ -186,7 +188,7 @@
      ```
 
    - 重新执行 `mobe login` 完成登录或补齐 `userId`；若变更前 daemon 已在 serving，登录或补齐后执行 `mobe daemon restart` 让 cell 运行时按新 uid 组合。
-3. **若 `casdoorSub` 与错误 `data.loginUserId` 不相等**：说明本地遗留数据属于另一个账号，禁止补写 `homeAccount`，改用新 `MOBE_HOME` 或按第 4 节清理旧数据后重新登录。
+3. **若 `subject` 与错误 `data.loginUserId` 不相等**：说明本地遗留数据属于另一个账号，禁止补写 `homeAccount`，改用新 `MOBE_HOME` 或按第 4 节清理旧数据后重新登录。
 
 ## 6. 同一 uid 改名预期
 

@@ -11,6 +11,14 @@ uv run python scripts/verify/dump_daemon_openapi.py --write
 uv run python scripts/verify/dump_daemon_openapi.py --check
 ```
 
+`auth.relogin` and `auth.logout` refuse a home with `identityMode: "casdoor"`
+with `IDENTITY_SOURCE_UNAVAILABLE` and data containing `reason: "casdoor-retired"`
+and `guide: "docs/guides/migration-casdoor-to-oidc.md"`. This refusal occurs before
+an operation is accepted or identity artifacts are changed. Clients must initialize
+a new home and sign in again following the [migration guide](../../docs/guides/migration-casdoor-to-oidc.md).
+The same release removes `casdoorGroup` from `org.create` and `pending` from
+`mobe login --json`.
+
 Native Auth import provenance uses the existing `agent.provider.login/logout`
 and `agent.provider.auth.list` methods. `importedAt` is a Unix millisecond value
 from the registry clock, recorded after the complete native file set is installed.

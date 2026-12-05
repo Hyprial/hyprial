@@ -317,7 +317,7 @@ def test_strict_admission_accepts_a_legacy_owner_only_record(tmp_path: Path) -> 
         ('{"owner": "bad:owner"}', "IDENTITY_OWNER_INVALID", ()),
         (
             '{"owner": "allenwoods", "identityMode": "casdoor", "identityIssuer": "https://issuer.example"}',
-            "IDENTITY_METADATA_INVALID",
+            "IDENTITY_SOURCE_UNAVAILABLE",
             (),
         ),
         (

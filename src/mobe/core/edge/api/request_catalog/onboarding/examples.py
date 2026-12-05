@@ -75,6 +75,13 @@ LOGOUT_CONFLICT = MethodExampleError(
 )
 
 
+RETIRED_IDENTITY = MethodExampleError(
+    ipc_errors.IDENTITY_SOURCE_UNAVAILABLE,
+    "Casdoor identity is retired. Initialize a new home and sign in again.",
+    {"reason": "casdoor-retired", "guide": "docs/guides/migration-casdoor-to-oidc.md"},
+)
+
+
 def _case(
     name: str,
     kind: str,
@@ -647,6 +654,12 @@ LOGOUT_EXAMPLES = MethodExampleSet(
             {"operationKey": KEY, "confirm": True},
             error=LOGOUT_CONFLICT,
         ),
+        _case(
+            "logout-retired-identity-mode",
+            "domain-error",
+            {"operationKey": KEY, "confirm": True},
+            error=RETIRED_IDENTITY,
+        ),
     ),
 )
 
@@ -709,6 +722,12 @@ RELOGIN_EXAMPLES = MethodExampleSet(
                 ipc_errors.IDENTITY_CONFLICT,
                 "the candidate account differs from the local owner",
             ),
+        ),
+        _case(
+            "relogin-retired-identity-mode",
+            "domain-error",
+            {"operationKey": KEY},
+            error=RETIRED_IDENTITY,
         ),
     ),
     empty_not_applicable="relogin always returns a login-begun result",

@@ -8,7 +8,12 @@ subprocess.
 
 from __future__ import annotations
 
+import json
+from types import SimpleNamespace
+
 import pytest
+
+from mobe.core.app.application.onboarding.lifecycle import ServingRecovery
 
 from mobe.core.app.application.onboarding.account_lifecycle import (
     SERVING_PERMIT_SECONDS,
@@ -29,6 +34,7 @@ from mobe.core.app.onboarding.operations.journal import (
     OPERATION_STORE_CORRUPT,
     OperationReceiptError,
 )
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
@@ -42,10 +48,14 @@ from mobe.identity import (
     DeviceRecord,
     IdentityBegin,
     IdentityPublicState,
+    IdentityRecordError,
     IdentitySnapshot,
     IdentityTransactionBusy,
+    inspect_logout_artifacts,
+    read_identity_admission,
+    remove_logout_artifacts,
 )
-from mobe.kernel import ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 ISSUER = "https://issuer.example.test"
 OTHER_ISSUER = "https://other-issuer.example.test"
@@ -214,6 +224,67 @@ def _completed_initialize(
         promotion=lambda _record: None,
     )
     return service.mark_initialize(context, record.operation_id, "completed")
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "admission",
+        "startup",
+        "recovery",
+        "relogin-recovery",
+        "auth.relogin",
+        "auth.logout",
+        "logout-inspect",
+        "logout-remove",
+    ],
+)
+def test_retired_home_reports_the_migration_guide_without_mutation(tmp_path, entry):
+    home = tmp_path / "home"
+    home.mkdir()
+    settings = home / "settings.json"
+    settings_text = json.dumps({"owner": OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER})
+    settings.write_text(settings_text, encoding="utf-8")
+    credential = home / "secrets" / "login.json"
+    credential.parent.mkdir()
+    credential.write_text("fixture", encoding="utf-8")
+    operations = OperationService.open(tmp_path / "operations")
+    gateway = ServingOnboardingGateway(operations=operations, home=home, state_dir=tmp_path)
+    recovery = ServingRecovery(operations=operations, home=home)
+    app = SimpleNamespace(
+        onboarding=gateway,
+        onboarding_context=lambda **_: _serving_context(),
+    )
+    calls = {
+        "admission": (IdentityRecordError, lambda: read_identity_admission(home)),
+        "startup": (OnboardingGatewayError, lambda: startup_decision(home=home)),
+        "recovery": (OnboardingGatewayError, recovery.run),
+        "relogin-recovery": (OnboardingGatewayError, lambda: recovery.recover_relogin(OWNER)),
+        "auth.relogin": (
+            DaemonRequestError,
+            lambda: METHOD_REGISTRY.invoke(app, entry, {"operationKey": RELOGIN_KEY}),
+        ),
+        "auth.logout": (
+            DaemonRequestError,
+            lambda: METHOD_REGISTRY.invoke(
+                app, entry, {"operationKey": "logout-key-000001", "confirm": True}
+            ),
+        ),
+        "logout-inspect": (IdentityRecordError, lambda: inspect_logout_artifacts(home)),
+        "logout-remove": (IdentityRecordError, lambda: remove_logout_artifacts(home)),
+    }
+    error_type, invoke = calls[entry]
+
+    with pytest.raises(error_type) as refused:
+        invoke()
+
+    assert refused.value.code == ipc_errors.IDENTITY_SOURCE_UNAVAILABLE
+    assert refused.value.data["guide"] == "docs/guides/migration-casdoor-to-oidc.md"
+    assert refused.value.data["reason"] == "casdoor-retired"
+    assert settings.read_text(encoding="utf-8") == settings_text
+    assert credential.read_text(encoding="utf-8") == "fixture"
+    state = journal.read_journal(operations.root)
+    assert state is None or not state.snapshot.records
 
 
 def test_startup_path_follows_the_committed_identity_only(tmp_path):

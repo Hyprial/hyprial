@@ -48,6 +48,7 @@ from .ports import (
     CREDENTIAL_ARTIFACT_LABEL,
     IdentityError,
     login_credential_path,
+    require_supported_identity_mode,
 )
 
 SETTINGS_FILENAME = "settings.json"
@@ -162,9 +163,9 @@ def inspect_logout_artifacts(
     record = (
         settings if settings is not None else _read_settings(home / SETTINGS_FILENAME)
     )
-    account_identity_present = (
-        record is not None and record.get("identityMode") == OIDC_IDENTITY_MODE
-    )
+    mode = None if record is None else record.get("identityMode")
+    require_supported_identity_mode(mode)
+    account_identity_present = mode == OIDC_IDENTITY_MODE
     return LogoutArtifacts(
         credential_present=credential_present,
         account_identity_present=account_identity_present,
@@ -185,8 +186,10 @@ def remove_logout_artifacts(home: Path) -> tuple[str, ...]:
 
     settings_path = home / SETTINGS_FILENAME
     settings = _read_settings(settings_path)
+    mode = None if settings is None else settings.get("identityMode")
+    require_supported_identity_mode(mode)
     removed: list[str] = []
-    if settings is not None and settings.get("identityMode") == OIDC_IDENTITY_MODE:
+    if settings is not None and mode == OIDC_IDENTITY_MODE:
         identity_fields = [
             field for field in LOGIN_SETTINGS_FIELDS if field in settings
         ]

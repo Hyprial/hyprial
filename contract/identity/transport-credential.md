@@ -82,7 +82,10 @@ Before commit, validation requires all of the following:
 The binding URI namespace is a fixed protocol identifier, not an OIDC issuer
 configuration or a fetch location. Its value is independent of `policyIssuer`
 and of the configured network profile's issuer; authority origins may differ
-while the signed binding namespace remains unchanged.
+while the signed binding namespace remains unchanged. Credentials signed with
+the retired `auth.hyprial.com` binding namespace must be reissued. Upgrade all
+nodes in the organization together and use the new `auth.hyprial.ai` profile
+for issuance. See the [migration guide](../../docs/guides/migration-casdoor-to-oidc.md).
 
 The chain check is a bounded verifier for this pinned enrollment profile, not
 a general Web PKI verifier. It checks issuer/subject linkage, signatures,

@@ -10,6 +10,11 @@ remain blocked on R1/U2/R6.
 
 ## Storage and lifecycle
 
+The OIDC format requires a newly initialized home for Casdoor users. Data
+encrypted to old user keys cannot be decrypted by the upgraded version. Use
+the old version to decrypt and export any data you need before upgrading.
+See the [migration guide](../../docs/guides/migration-casdoor-to-oidc.md).
+
 A key belongs to `(OIDC subject, deviceUid)`, under the configured daemon state
 root: `identity/user-keys/<identity_slug(owner)>/key.json`. The actual deviceUid
 comes from device provisioning; login never invents a substitute. Local key

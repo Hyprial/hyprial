@@ -142,14 +142,24 @@ def startup_decision(
 ) -> StartupDecision:
     """Classify one explicit home without admitting, locking or writing."""
 
+    return classify_startup(_read_account_identity(Path(home), identity_reader))
+
+
+def _read_account_identity(
+    home: Path, reader: Callable[[Path], IdentitySnapshot],
+) -> IdentitySnapshot:
     try:
-        identity = identity_reader(Path(home))
+        identity = reader(home)
+        if isinstance(identity, IdentitySnapshot):
+            identity.require_supported_mode()
+        return identity
     except Exception as error:
+        if isinstance(error, IdentityRecordError) and error.code == ipc_errors.IDENTITY_SOURCE_UNAVAILABLE:
+            raise OnboardingGatewayError(error.code, str(error), error.data) from error
         raise OnboardingGatewayError(
             ipc_errors.DAEMON_ERROR,
             "the public identity snapshot is unavailable",
         ) from error
-    return classify_startup(identity)
 
 
 def observe_account(
@@ -399,14 +409,8 @@ class ServingOnboardingGateway:
             owner=owner,
         )
 
-    def _identity(self) -> Any:
-        try:
-            return self._identity_reader(self._home)
-        except Exception as error:
-            raise OnboardingGatewayError(
-                ipc_errors.DAEMON_ERROR,
-                "the public identity snapshot is unavailable",
-            ) from error
+    def _identity(self) -> IdentitySnapshot:
+        return _read_account_identity(self._home, self._identity_reader)
 
     def _owner(self) -> str | None:
         return self._identity().owner
@@ -611,6 +615,10 @@ class ServingOnboardingGateway:
                 )
             self._request_daemon_stop()
             return _logout_result(failed)
+        except IdentityRecordError as error:
+            with _translated(unavailable_code=ipc_errors.DAEMON_ERROR):
+                self._operations.mark_logout(effective, accepted.operation_id, "failed", ())
+            raise OnboardingGatewayError(error.code, str(error), error.data) from error
         except LogoutError:
             with _translated(unavailable_code=ipc_errors.DAEMON_ERROR):
                 failed = self._operations.mark_logout(
@@ -682,6 +690,8 @@ class ServingOnboardingGateway:
 
         try:
             return self._logout_artifacts.inspect(self._home)
+        except IdentityRecordError as error:
+            raise OnboardingGatewayError(error.code, str(error), error.data) from error
         except LogoutError as error:
             # A preflight refusal happens before any acceptance write, so the
             # home is untouched and the caller can inspect and retry.

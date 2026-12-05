@@ -154,6 +154,7 @@ from uuid import uuid4
 
 from mobe.identity import (
     OIDC_IDENTITY_MODE,
+    IdentityRecordError,
     IdentityTransactionBusy,
     IdentityTransactionLock,
     read_device_record,
@@ -171,6 +172,8 @@ from mobe.core.edge.api.request_catalog.onboarding.state import (
 )
 from mobe.core.app.user_key.login_key import ensure_login_user_key
 from mobe.kernel import ipc_errors
+
+from ..errors import OnboardingGatewayError
 
 _RETRY_SERVING_START = "serving-start"
 
@@ -225,7 +228,7 @@ class ServingRecovery:
             if self._thread is not None or self._closed:
                 return
             thread = threading.Thread(
-                target=self.run,
+                target=self._run_background,
                 name="onboarding-serving-recovery",
                 daemon=True,
             )
@@ -249,13 +252,28 @@ class ServingRecovery:
             self._closed = True
         self.join(_CLOSE_JOIN_SECONDS)
 
+    def _run_background(self) -> None:
+        try:
+            self.run()
+        except OnboardingGatewayError as error:
+            _LOG.warning(
+                "serving recovery refused: %s; see %s", error.code, error.data["guide"]
+            )
+
     def run(self) -> str:
-        """Run one attempt synchronously and return its outcome label."""
+        """Run one attempt synchronously, refusing a retired home explicitly."""
 
         with self._run_lock:
             try:
                 return self._recover()
-            except Exception:
+            except Exception as error:
+                if (
+                    isinstance(error, OnboardingGatewayError)
+                    and error.code == ipc_errors.IDENTITY_SOURCE_UNAVAILABLE
+                    and isinstance(error.data, dict)
+                    and isinstance(error.data.get("guide"), str)
+                ):
+                    raise
                 _LOG.warning(
                     "serving onboarding recovery failed; state left untouched",
                     exc_info=True,
@@ -308,7 +326,13 @@ class ServingRecovery:
             return _relogin_device_block(ready=True, record=device, user_key=key_state)
 
     def _owner(self) -> str | None:
-        identity = self._identity_reader(self._home)
+        try:
+            identity = self._identity_reader(self._home)
+            identity.require_supported_mode()
+        except IdentityRecordError as error:
+            if error.code != ipc_errors.IDENTITY_SOURCE_UNAVAILABLE:
+                raise
+            raise OnboardingGatewayError(error.code, str(error), error.data) from error
         owner = identity.owner
         if identity.mode != OIDC_IDENTITY_MODE or not isinstance(owner, str) or not owner:
             return None
