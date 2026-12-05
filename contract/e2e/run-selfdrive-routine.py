@@ -104,9 +104,19 @@ def main() -> int:
         daemon.start()
         workspace = root / "workspace"
         workspace.mkdir(mode=0o700)
-        daemon.command("agent", "create", "--name", ACTOR_NAME, "--cwd", str(workspace), "--json")
-        actor = next(item["uri"] for item in daemon.command("agent", "list", "--json")["agents"] if item["actor"] == ACTOR_NAME)
+        created = daemon.command("agent", "create", "--name", ACTOR_NAME, "--cwd", str(workspace), "--json")
+        actor = created["agent"]["uri"]
+        assert daemon.command("routine", "list", "--json")["routines"] == []
+        (home,) = daemon.request("agent.home-census", {"actor": ACTOR_NAME})["agents"]
+        assert home["homeProvisioned"] and home["uri"] == actor, home
+        cell = daemon.request("agent.cell.get", {"name": ACTOR_NAME})["cell"]
+        assert {"ref": actor, "role": "harness"} in cell["members"], cell
         register(daemon, actor)
+        sent = daemon.command(
+            "message", "send", "--from", "user:e2e", "--to", actor, "--summary", "Before routine registration",
+            "Message to the unbound agent", "--json",
+        )
+        assert body_text(daemon, sent["messageId"], actor) == "Message to the unbound agent"
         spec = {
             "version": 2,
             "mode": "source",

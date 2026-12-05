@@ -5,7 +5,7 @@
 Use `run-selfdrive-routine.py` with Taskwarrior installed. The runner owns an
 isolated TASKDATA, TASKRC, home, daemon and authenticated passive coordinator.
 The coordinator is explicitly created, and its official `a.<id>` URI is read
-from the public agent list. Its passive carrier registers the current channel
+from the creation receipt. Its passive carrier registers the current channel
 protocol, renews its lease while polling, and re-registers the same binding
 after the planned daemon restart.
 
@@ -17,6 +17,11 @@ daemon. It completes the original request while paused, verifies the outcome,
 resumes the routine, then cleans up.
 
 ## Assertions
+
+Before registering a routine, the runner checks that the new agent has a
+provisioned home and a Cell with the same harness URI. It sends a message from
+the owner and reads its body through the registered session while the routine
+list is still empty.
 
 The last routine of a separate borrowed agent is removed while the source-mode
 routine is registered. The remaining routine dispatches and settles its task.

@@ -78,7 +78,7 @@ docs/design/cell-thread-conversation-model-2026-11-03.md（11-03 的原始设计
 | squire | owner 的个人助理：由打包模板 `squire` 创建的普通 agent（角色在 agent cell params `agent.role`）；squire 私信 owner 的路径已删除（#2989），发给 `user:<owner>` 的消息不经 squire | `user:<owner>` 不是 owner 适配器 thread 的别名（旧说法作废，见 user）；不是 adapter，也不再是代码特例（S10, Allen 2026-11-03）；user delivery 实现在 adapters/user_delivery | src/mobe/core/domain/cells/agent_templates/squire/、src/mobe/core/domain/messaging/user_delivery/ |
 | orgfs | 组织共享文件夹：spaces/docs/blob 的 mesh 复制；承载 cell 与交互记录 | 网络连通与消息投递**不依赖** orgfs；org 是建在 orgfs 之上的组织上下文 | src/mobe/core/edge/adapters/storage/replicated_spaces/ |
 | resident agent | 常驻 agent（keep 存活），对比一次性任务 worker | — | src/mobe/core/domain/cells/kinds/agent/ |
-| routine | 声明式周期触发器，属于 PAC：到点产生一次性 PAC run，**不做判断**，本身不含任务图 | 不是 cell（Allen 2026-11-16）；现状：`routine` cell 种类与 `agent-default` 覆盖配置已移除，默认 agent routine 一律用内置模板；看板已退役（2026-10-21），工作项改由 OrgFS 承载 | src/mobe/core/app/application/actors/routines.py、src/mobe/core/domain/pac/routine/ |
+| routine | 声明式周期触发器，属于 PAC：到点产生一次性 PAC run，**不做判断**，本身不含任务图 | 不是 cell（Allen 2026-11-16）；现状：`routine` cell 种类与 `agent-default` 覆盖配置已移除，创建普通 agent 时由 daemon 准备 home，routine 由用户显式登记；升级保留已有调度配置；看板已退役（2026-10-21），工作项改由 OrgFS 承载 | src/mobe/core/app/application/actors/routines.py、src/mobe/core/domain/pac/routine/ |
 | teleport | 将 agent home 与执行主体绑定的 routine 从源 host 经 Zenoh 迁移到目标 host 并重新启动；源 daemon 拥有编排，CLI/GUI 仅包装 `teleport.run`（规划中，尚未实现） | 将取代 `agent move`、`agent transfer` 命令及 `transfer.*` request；不是网络 `TransportSession`，不是本地 `agent home migrate` | docs/design/agent-teleport-handoff.md |
 
 ## 组织与会话模型（2026-11-03）
