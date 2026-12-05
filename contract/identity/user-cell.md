@@ -86,3 +86,12 @@ a stored receipt for that same document from another admitted holder. Device
 readiness remains in `deviceReady`. When evidence for the current account is
 unavailable, the response omits `userCell`. Reading status never creates a Cell
 or contacts a peer.
+
+## Switching the receiving device (UC08)
+
+An owner selects one registered active receiving device and a resolvable delivery
+target. A switch names the expected configuration revision. The old device
+stops accepting new pushes before the new device takes over. An outstanding
+push whose outcome is unknown is reconciled against its original operation
+and device. A switch stays pending while that outcome cannot be established.
+Local UID inbox enqueue remains available throughout the handoff.
