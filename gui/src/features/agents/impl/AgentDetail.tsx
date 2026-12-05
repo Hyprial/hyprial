@@ -174,11 +174,9 @@ export function AgentDetail({
   const needsStartApproval = piStart && (!startApproved || !startCwd.trim());
   const incompletePiModel = piStart && Boolean(startProvider.trim()) !== Boolean(startModel.trim());
   const startModelError = incompletePiModel ? '请同时填写服务商和模型。'
-    : startProvider.trim() === 'mobe' && !/^[^/\s]+\/[^/\s]+$/.test(startModel.trim())
-      ? '模型格式：服务商/模型。'
-      : startHarness === 'codex' && startProvider.trim() === 'deepseek'
-        && startModel.trim() !== 'deepseek-flash' ? 'Codex 的 DeepSeek 模型仅支持 deepseek-flash。'
-        : null;
+    : startHarness === 'codex' && startProvider.trim() === 'deepseek'
+      && startModel.trim() !== 'deepseek-flash' ? 'Codex 的 DeepSeek 模型仅支持 deepseek-flash。'
+      : null;
   const expectedAgent =
     directoryRow && directoryRow.createdAtMs !== null
       ? { uri: directoryRow.uri, createdAtMs: directoryRow.createdAtMs }
@@ -744,7 +742,7 @@ export function AgentDetail({
               placeholder="例如 deepseek"
             />
             </>}
-            <label htmlFor="agent-start-model">{(piStart && startProvider.trim()) || startProvider === 'mobe'
+            <label htmlFor="agent-start-model">{(piStart && startProvider.trim())
               || (startHarness === 'codex' && startProvider === 'deepseek') ? '模型' : '模型（可选）'}</label>
             <input
               className="ui-native-control"
