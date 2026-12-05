@@ -37,7 +37,6 @@ from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
 from mobe.core.runtime.harness.model_provider import (
     DEEPSEEK_API_KEY_ENV,
     DEEPSEEK_MODEL,
-    MOBE_API_KEY_ENV,
     claude_provider_environment,
     codex_provider_configuration,
 )
@@ -204,22 +203,6 @@ def test_native_anthropic_claude_is_untouched() -> None:
 
     assert claude_provider_environment(spec(provider=None), {}) == {}
     assert claude_provider_environment(spec(provider="anthropic"), {}) == {}
-
-
-def test_the_gateway_provider_is_untouched() -> None:
-    """``mobe`` models are Anthropic ids the gateway routes; not sized here.
-
-    The gateway's windows are the vendor's, not this table's: guessing one
-    here would silently compact a 1M model at 200k, or the reverse.
-    """
-
-    result = claude_provider_environment(
-        spec(provider="mobe", model="anthropic/claude-sonnet-4-6"),
-        {MOBE_API_KEY_ENV: "member-key-never-log"},
-    )
-
-    assert MAX_CONTEXT_ENV not in result
-    assert WINDOW_ENV not in result
 
 
 def test_a_model_without_a_known_window_is_not_guessed() -> None:

@@ -17,7 +17,6 @@ DEFAULTS = {
     "deepseek": ("https://api.deepseek.com", "openai-completions"),
     "openai": ("https://api.openai.com/v1", "openai-completions"),
     "anthropic": ("https://api.anthropic.com", "anthropic-messages"),
-    "mobe": ("https://model.hyprial.ai/v1", "openai-completions"),
 }
 PROTOCOLS = ("openai-completions", "anthropic-messages")
 INVALID = "Invalid credential probe input."
