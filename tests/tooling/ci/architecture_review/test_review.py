@@ -58,7 +58,7 @@ def test_workflow_never_executes_the_pr_or_uses_its_workflow_artifacts():
 
 
 @pytest.mark.parametrize(('status', 'expected'), [('aligned', 'success'), ('new-decision', 'failure'), ('split-required', 'failure'), ('unavailable', 'error')])
-def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(monkeypatch, tmp_path, status, expected):
+def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(monkeypatch, tmp_path, capsys, status, expected):
     import json
 
     pull = {'state': 'open', 'base': {'ref': 'dev', 'sha': 'b' * 40}, 'head': {'sha': SHA}, 'number': 1}
@@ -90,6 +90,10 @@ def test_review_publishes_to_head_and_only_architecture_findings_are_waivable(mo
         assert review.main() == int(status != 'aligned')
     assert [p['state'] for p in posted] == ['pending', expected]
     assert posted[-1]['description'].endswith('explanation requested') == (status == 'new-decision')
+    if status != 'unavailable':
+        logged = capsys.readouterr().out
+        assert (tmp_path / 'summary').read_text() in logged
+        assert ('src/a.py:1 example' in logged) == (status != 'aligned')
 
 
 @pytest.mark.parametrize(('paths', 'expected'), [
