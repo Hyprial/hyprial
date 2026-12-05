@@ -7,11 +7,7 @@ from mobe.core.domain.cells.structure import parse_structure
 from mobe.core.app.application.actors.cell_admin.service import (
     _is_user_agent_cell, _require_agent_cell, update_agent_cell,
 )
-
-
-def refuse(code, reason, phase="bind"):
-    raise DaemonRequestError(code, f"{code}: {phase}/{reason}",
-                             data={"phase": phase, "reason": reason})
+from mobe.core.runtime.agent.interface import refuse
 
 
 class CellIntent:

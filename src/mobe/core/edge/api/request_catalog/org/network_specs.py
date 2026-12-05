@@ -44,6 +44,7 @@ from mobe.kernel import (
 from .wire import (
     AMBIGUOUS_SPACE_DATA,
     CREATE_ERRORS,
+    ORG_ACTOR_TIMEOUT_ERROR,
     UNAVAILABLE_DATA,
     UNKNOWN_SPACE_DATA,
 )
@@ -433,6 +434,7 @@ _COMMON_READ_ERRORS = (
 )
 
 _NETWORK_ERRORS = _COMMON_READ_ERRORS + (
+    ORG_ACTOR_TIMEOUT_ERROR,
     _error("MEMBERSHIP_NOT_INITIALIZED", description="the tailnet is not initialized"),
     _error(
         ipc_errors.MEMBERSHIP_SIDECAR_TIMEOUT,

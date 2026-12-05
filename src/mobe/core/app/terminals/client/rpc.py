@@ -23,6 +23,7 @@ from .protocol import (
     parse_hello,
     parse_snapshot,
     parse_terminal,
+    parse_terminal_list,
 )
 
 _NAME_PATTERN = re.compile(r"^[a-z0-9._-]{1,32}$")
@@ -93,11 +94,7 @@ class HcClient:
         if labels is not None:
             params["labels"] = dict(labels)
         value = self._request("terminal.list", params)
-        return tuple(
-            parse_terminal(item)
-            for item in value.get("terminals", ())
-            if isinstance(item, Mapping)
-        )
+        return parse_terminal_list(value)
 
     def terminal_get(self, terminal: str) -> TerminalRecord:
         return parse_terminal(self._request("terminal.get", {"terminal": terminal}))
@@ -200,7 +197,10 @@ class HcClient:
             "method": method,
             "params": dict(params),
         }
-        stream.sendall(json.dumps(frame, separators=(",", ":"), ensure_ascii=False).encode() + b"\n")
+        try:
+            stream.sendall(json.dumps(frame, separators=(",", ":"), ensure_ascii=False).encode() + b"\n")
+        except OSError as error:
+            raise HcTransportError(str(error)) from error
 
 
 def probe_socket_alive(socket_path: Path, timeout: float = 1.0) -> bool:

@@ -926,6 +926,8 @@ def _plain(value: Any) -> Any:
 def _safe_daemon_message(code: str) -> str:
     if code == "HTTP_NOT_READY":
         return _NOT_READY_MESSAGES["ACCOUNT_REQUIRED"]
+    if code == ipc_errors.ORG_ACTOR_TIMEOUT:
+        return "the organization actor did not respond in time; the operation outcome is unknown"
     if code in {
         ipc_errors.DAEMON_ERROR,
         "INVALID_RESPONSE",

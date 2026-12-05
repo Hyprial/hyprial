@@ -231,8 +231,8 @@ def test_start_codex_interactive_golden(
         daemon_calls.append((method, payload))
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            return {"projection": {"ok": True, "mode": "legacy", "environment": {}}}
         return {"ok": True}
 
     class FakeServer:
@@ -321,7 +321,7 @@ def test_start_codex_interactive_golden(
     methods = [method for method, _ in daemon_calls]
     assert methods[:4] == [
         "agent.create",
-        "agent.runtime-context",
+        "agent.runtime-launch.acquire",
         "ps",
         "session.register",
     ]
@@ -369,8 +369,8 @@ def test_start_codex_merges_granted_secret_into_server_and_tui_only(
 
     def daemon_request(method, params=None, **_kwargs):
         calls.append(method)
-        if method == "agent.runtime-context":
-            return {
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            projection = {
                 "ok": True,
                 "mode": "agent-home-p2",
                 "authorityPrepared": True,
@@ -385,6 +385,7 @@ def test_start_codex_merges_granted_secret_into_server_and_tui_only(
                     "CODEX_HOME": str(tmp_path / "native"),
                 },
             }
+            return {"projection": projection}
         if method == "agent.runtime-launch.acquire":
             return {
                 "ok": True,
@@ -454,7 +455,7 @@ def test_start_codex_merges_granted_secret_into_server_and_tui_only(
     assert all(canary not in item for item in observed["argv"])
     assert dict(__import__("os").environ) == ambient
     assert result["ok"] is True
-    assert calls.count("agent.runtime-launch.acquire") == 1
+    assert calls.count("agent.runtime-launch.acquire") == 2
     assert calls.count("agent.runtime-launch.release") == 1
 
 
@@ -467,8 +468,8 @@ def test_start_codex_interactive_preflights_native_credential(
 
     def daemon_request(method, params=None, **_kwargs):
         calls.append(method)
-        if method == "agent.runtime-context":
-            return {
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            projection = {
                 "ok": True,
                 "mode": "agent-home-p2",
                 "authorityPrepared": True,
@@ -483,6 +484,7 @@ def test_start_codex_interactive_preflights_native_credential(
                     "CODEX_HOME": str(native_root),
                 },
             }
+            return {"projection": projection}
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
         return {"ok": True}
@@ -508,7 +510,8 @@ def test_start_codex_interactive_preflights_native_credential(
     assert payload["data"]["reason"] == "missing"
     assert "mobe agent provider login codex --actor codex-tui" in payload["error"]
     assert str(native_root / "auth.json") in payload["error"]
-    assert "agent.runtime-launch.acquire" not in calls
+    assert calls.count("agent.runtime-launch.acquire") == 1
+    assert "agent.runtime-launch.release" not in calls
     assert "ps" not in calls
 
 
@@ -875,8 +878,8 @@ def test_start_codex_interactive_passes_json_output_to_runtime_notices(
         method: str, params: dict[str, object] | None = None, **_kwargs: object
     ) -> dict[str, object]:
         payload = params or {}
-        if method == "agent.runtime-context":
-            return {
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            projection = {
                 "ok": True,
                 "mode": "agent-home-p2",
                 "authorityPrepared": True,
@@ -899,6 +902,7 @@ def test_start_codex_interactive_passes_json_output_to_runtime_notices(
                     }
                 ],
             }
+            return {"projection": projection}
         if method == "agent.runtime-launch.acquire":
             return {
                 "ok": True,

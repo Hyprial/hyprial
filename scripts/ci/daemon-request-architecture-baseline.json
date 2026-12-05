@@ -1913,12 +1913,6 @@
     {
       "kind": "undeclared-method",
       "path": "src/mobe/cli/commands/agent/runtime/claude.py",
-      "subject": "_legacy_pty_admission:agent.ensure-home",
-      "count": 1
-    },
-    {
-      "kind": "undeclared-method",
-      "path": "src/mobe/cli/commands/agent/runtime/claude.py",
       "subject": "_start_interactive_claude:ps",
       "count": 2
     },
@@ -1926,12 +1920,6 @@
       "kind": "undeclared-method",
       "path": "src/mobe/cli/commands/agent/runtime/down.py",
       "subject": "agent_stop.operation:down",
-      "count": 1
-    },
-    {
-      "kind": "undeclared-method",
-      "path": "src/mobe/cli/commands/agent/runtime/interactive.py",
-      "subject": "_runtime_context_projection:agent.runtime-context",
       "count": 1
     },
     {
