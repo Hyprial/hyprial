@@ -36,7 +36,7 @@
 mobe agent teleport AGENT --to HOST [--dry-run | --yes] [--json]
 ```
 
-首版只支持已有 agent home 的注册 agent。旧 non-agent-home worker 先走现有 `agent ensure-home`，不在 teleport 内保留第二条 P0 文件/session 搬运路径。
+首版只支持已有 agent home 的注册 agent。旧 non-agent-home worker 先走受管 `agent start --headless`，不在 teleport 内保留第二条 P0 文件/session 搬运路径。
 
 不公开以下参数或动作：
 

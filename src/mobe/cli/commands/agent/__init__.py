@@ -22,7 +22,6 @@ _ORDER = {
             "detach",
             "list",
             "readiness",
-            "ensure-home",
             "start",
             "args",
             "stop",

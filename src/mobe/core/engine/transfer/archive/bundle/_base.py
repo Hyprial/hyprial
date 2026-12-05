@@ -27,7 +27,7 @@ Custody note: the agent home's root-level secret store (``secrets.sqlite``,
 its SQLite sidecars, ``.secret-hmac-key`` and ``secret-metrics.jsonl``) holds
 plaintext credentials, and the landing topology refuses a root-level entry,
 so carrying one would both ship credentials to another host and break every
-transfer of a home ``agent ensure-home`` or the first secret write
+transfer of a home prepared by managed ``agent start --headless`` or the first secret write
 materialised (docs/design/agent-move-refactor-proposal-20261028.md).  Those
 names are matched at the home root only -- ``workspace/`` is the agent's own
 working tree, where they are ordinary user files.  The exclusion belongs to

@@ -71,7 +71,7 @@ acceptable there. Following the hint never bypasses the other refusals:
 
 Codes are unchanged. `build_native_projection` still raises `AgentConfigError`,
 whose code is `INVALID_ARGUMENT`. The P2 home-access boundary carries the same
-text into `AgentHomeAccessError`, so the public `agent.runtime-context`
+text into `AgentHomeAccessError`, so the runtime-launch projection
 response reports `AGENT_HOME_ACCESS_FAILED` with that message. No new error
 code, wire field, or projection mapping version is introduced.
 

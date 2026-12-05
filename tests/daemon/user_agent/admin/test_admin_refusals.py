@@ -58,9 +58,9 @@ REFUSED_CATALOG = frozenset({
     "agent.start", "agent.stop",
 })
 REFUSED_LEGACY = frozenset({
-    "agent.config.rebind", "agent.ensure-home", "agent.grant", "agent.migrate.execute",
+    "agent.config.rebind", "agent.grant", "agent.migrate.execute",
     "agent.migrate.preflight", "agent.migrate.rollback", "agent.restore-policy",
-    "agent.resume.restore", "agent.runtime-context", "agent.unblock",
+    "agent.resume.restore", "agent.unblock",
 })
 REVOKES = frozenset({"agent.provider.revoke", "agent.revoke", "agent.secret.revoke"})
 """Allowed on purpose: revocation only removes (``test_revoke_allowed``)."""
@@ -333,7 +333,6 @@ def _attempts(target: str) -> dict[str, dict[str, object]]:
         "agent.start": {"name": target, "harness": "codex"},
         "agent.stop": {"name": target},
         "agent.config.rebind": {"name": target, "source": "elsewhere"},
-        "agent.ensure-home": {"name": target},
         "agent.grant": {"actor": target, "grantId": "g-1", "capability": "c", "scope": "s",
                         "revision": 1},
         "agent.migrate.execute": {"agent": target, "migrationId": "m-1"},
@@ -342,7 +341,6 @@ def _attempts(target: str) -> dict[str, dict[str, object]]:
                                    "authorizationWindow": {}},
         "agent.restore-policy": {"name": target, "policy": "always"},
         "agent.resume.restore": {"name": target, "expected": {}, "replacement": {}},
-        "agent.runtime-context": {"name": target, "harness": "codex"},
         "agent.unblock": {"name": target},
     }
 

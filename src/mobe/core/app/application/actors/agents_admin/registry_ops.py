@@ -570,26 +570,6 @@ class _AgentRegistryOpsMixin:
                         and actor not in user_agents
                     ],
                 }
-        if method == "agent.ensure-home":
-            # The registry's two-phase provision is the one official path
-            # for giving an existing agent a P2 home: claim receipt, inactive
-            # lifecycle row, ``provision_claimed`` filesystem effect (0700
-            # tree, 0600 receipt mirror), then activation -- with compensating
-            # rollback on failure.  Idempotent: an active ready row is
-            # validated and returned unchanged.  Legacy agents otherwise have
-            # no official rebuild path once a restart takes the P2 branch
-            # (`not-provisioned` on every read).
-            name = self.agents.actor_key(
-                _required_string(params.get("name"), "name")
-            )
-            receipt = self._agent_registry.ensure_home(name)
-            agent = self.agents.require(name)
-            return {
-                "ok": True,
-                "actor": name,
-                "agent": agent.uri,
-                "home": receipt.to_json(),
-            }
         if method == "agent.home-census":
             from collections import Counter
 
@@ -694,8 +674,6 @@ class _AgentRegistryOpsMixin:
             if changed:
                 self.agents.record_activity(name)
             return {"actor": name, "changed": changed}
-        if method == "agent.runtime-context":
-            return self._interactive_launch_projection(params)
         if method == "agent.runtime-launch.acquire":
             if launch_agent is not None:
                 projection = self._interactive_launch_projection(launch, agent=launch_agent)

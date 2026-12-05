@@ -269,7 +269,6 @@ def seed_worker(daemon: IsolatedDaemon, name: str, *, payload_bytes: int) -> Wor
     """
 
     ok(daemon, "agent.create", {"name": name})
-    ok(daemon, "agent.ensure-home", {"name": name})
     entry = f"env-{name}"
     ok(daemon, "agent.secret.provider-write",
        {"entryId": entry, "fieldName": "token", "value": f"sk-dummy-{name}"})
