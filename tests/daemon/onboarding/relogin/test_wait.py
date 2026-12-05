@@ -285,6 +285,7 @@ def test_shutdown_fences_real_worker_after_a_blocked_issuer_poll(
         gateway = ServingOnboardingGateway(
             operations=operations,
             home=home,
+            state_dir=tmp_path,
             identity_reader=lambda _home: IdentitySnapshot(
                 OWNER, "casdoor", server.issuer, real_user_id
             ),
