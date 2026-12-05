@@ -206,6 +206,59 @@ def test_unreadable_config_does_not_ack_or_suppress_daemon_consumer(
         assert len(reminders) == 2 and len(handlers) == 1
 
 
+@pytest.mark.parametrize("broken", [
+    pytest.param(b'{"hooks":', id="truncated-json"),
+    pytest.param(b'\xff', id="invalid-utf8"),
+    pytest.param(b'{"schemaVersion":1}', id="invalid-version"),
+    pytest.param(b'{"schemaVersion":2,"hooks":{}}', id="invalid-hooks-list"),
+])
+def test_invalid_config_keeps_receipt_until_repaired(tmp_path, actor_host, broken):
+    path = tmp_path / "hooks.json"
+    with open_member_inbox(tmp_path, online_handler=HANDLER) as inbox:
+        inbox.complete_member_turns(
+            ACTOR, "author", "launch", ["report"], status="completed",
+            at_ms=150, starts={"report": 100}, delivery_id="d-1",
+        )
+        event_id = inbox.pending_member_turns()[0]["eventId"]
+        invoker = InboxTurnHookInvoker(inbox, callback_actor=CALLBACK)
+        with service(
+            tmp_path, actor_host, inbox, SimpleNamespace(observe=lambda *_: None),
+            invoker.notify, lambda _: None,
+        ) as hooks:
+            valid = path.read_bytes()
+            path.write_bytes(broken)
+            for _ in range(2):
+                hooks.drain_member_turns()
+                assert [row["eventId"] for row in inbox.pending_member_turns()] == [event_id]
+                assert not inbox.pending_messages(HANDLER)
+
+            path.write_bytes(valid)
+            hooks.drain_member_turns()
+            assert not inbox.pending_member_turns()
+            hooks.drain_member_turns()
+            message, = inbox.pending_messages(HANDLER)
+            document = json.loads(json.loads(message.payload)["message"])
+            assert document["eventId"] == event_id
+
+
+@pytest.mark.parametrize("missing", [True, False], ids=["missing", "empty-routes"])
+def test_absent_or_valid_empty_config_settles_receipt(tmp_path, actor_host, missing):
+    pending = Pending("event")
+    handlers, reminders = [], []
+    with service(
+        tmp_path, actor_host, pending, SimpleNamespace(observe=lambda *_: None),
+        lambda _, d, **kw: handlers.append(d), reminders.append,
+    ) as hooks:
+        path = tmp_path / "hooks.json"
+        if missing:
+            path.unlink()
+        else:
+            path.write_text('{"schemaVersion":2,"hooks":[]}', encoding="utf-8")
+        hooks.drain_member_turns()
+        assert not pending.rows and not handlers
+        assert [event.payload["eventId"] for event in reminders] == ["event"]
+
+
 def test_startup_and_maintenance_retry_committed_work_without_another_report(
     tmp_path, actor_host, monkeypatch
 ):
