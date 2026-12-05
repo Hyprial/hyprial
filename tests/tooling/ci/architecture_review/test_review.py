@@ -53,7 +53,10 @@ def test_workflow_never_executes_the_pr_or_uses_its_workflow_artifacts():
     checkout, setup, execute = job['steps']
     assert checkout['with'] == {'ref': '${{ github.sha }}', 'persist-credentials': False}
     assert setup['with']['enable-cache'] is False
-    assert 'secrets.HYPRIAL_DEEPSEEK_API_KEY' in execute['env']['DEEPSEEK_API_KEY']
+    assert execute['env']['DEEPSEEK_API_KEY'] == (
+        "${{ github.event_name != 'issue_comment' && "
+        "secrets[format('{0}_DEEPSEEK_API_KEY', github.repository_owner)] || '' }}"
+    )
     assert execute['run'] == 'uv run --no-project --python 3.12 python -I scripts/ci/architecture_review.py'
 
 
@@ -132,6 +135,12 @@ def test_pr_without_product_change_passes_without_calling_the_model(monkeypatch,
     assert review.main() == 0
     assert [p['state'] for p in posted] == ['success']
     assert 'review not needed' in posted[0]['description']
+
+
+def test_missing_key_reports_the_workflow_environment_variable(monkeypatch):
+    monkeypatch.delenv('DEEPSEEK_API_KEY', raising=False)
+    with pytest.raises(ValueError, match=r'^DEEPSEEK_API_KEY is unavailable to this repository$'):
+        review.ask('', '')
 
 
 def _choice(content, finish='stop'):

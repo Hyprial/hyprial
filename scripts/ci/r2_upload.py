@@ -206,12 +206,13 @@ class R2:
         raise RuntimeError("ListObjectsV2 page limit exceeded")
 
 
+def public_request(url: str) -> Request:
+    return Request(url, headers={"Cache-Control": "no-cache", "User-Agent": READ_BACK_USER_AGENT}, method="GET")
+
+
 def verify_public(obj: Object, public_base: str = PUBLIC_BASE) -> None:
     url = f"{public_base.rstrip('/')}/{quote(obj.key, safe='/~')}"
-    request = Request(
-        url, headers={"Cache-Control": "no-cache", "User-Agent": READ_BACK_USER_AGENT}, method="GET"
-    )
-    transfer(request, expected=obj.body)
+    transfer(public_request(url), expected=obj.body)
     print(f"Verified anonymous bytes and SHA-256: {obj.key} {hashlib.sha256(obj.body).hexdigest()}")
 
 
@@ -257,6 +258,7 @@ def publish_objects(
     public_base: str = PUBLIC_BASE, verify_each: bool = False,
     before_put: Callable[[Object], None] | None = None,
     snapshot_prefix: str | None = None,
+    immutable_keys: frozenset[str] = frozenset(),
 ) -> None:
     if not objects or any(not allowed(obj.key) for obj in objects):
         raise RuntimeError("Publication key outside allowed scope")
@@ -268,6 +270,9 @@ def publish_objects(
     before_calls = tuple(calls[seen_before:])
     try:
         for obj in objects:
+            if obj.key in before and obj.key in immutable_keys:
+                verify_public(obj, public_base)
+                continue
             # Recheck on retries too: a mutable publication can become stale
             # during HTTP backoff, even after a successful initial preflight.
             client.put(obj, before_attempt=(lambda: before_put(obj)) if before_put else None)

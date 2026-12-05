@@ -103,6 +103,42 @@ def test_every_runs_on_label_is_registered():
     assert not unregistered, unregistered
 
 
+def test_every_native_wheel_matrix_runner_is_a_registered_github_hosted_vm():
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.safe_load((root / ".github/workflows/wheel-release.yml").read_text())
+    job = workflow["jobs"]["build"]
+    expected = {
+        "macos-15", "macos-15-intel", "windows-2025", "ubuntu-24.04", "ubuntu-24.04-arm",
+    }
+    assert set(runners.matrix_runs_on_values(job["runs-on"], job)) == expected
+    assert set(runners.job_runner_labels(job)) == expected
+    jobs = scanner.matrix_jobs({"jobs": {"build": job}})
+    assert {row["runs-on"] for _, _, row in jobs} == expected
+    assert expected <= runners.GITHUB_HOSTED_VM_LABELS
+    assert expected.isdisjoint(runners.CONTAINER_RUNNER_LABELS | runners.HOST_RUNNER_LABELS)
+
+
+def test_include_only_matrix_rejects_unknown_runner_before_registered_runner(tmp_path):
+    job = {
+        "runs-on": "${{ matrix.os }}",
+        "strategy": {
+            "matrix": {
+                "include": [
+                    {"os": "windows-2025"},
+                    {"os": "ubuntu-24.04-unknown"},
+                    {"os": "ubuntu-24.04"},
+                ]
+            }
+        },
+        "steps": [],
+    }
+    document = yaml.safe_dump({"jobs": {"build": job}})
+    inventory = scanner.Scanner(tmp_path).scan({WF: document})
+    assert any("ubuntu-24.04-unknown" in d.message for d in inventory.diagnostics)
+    with pytest.raises(ValueError, match="ubuntu-24.04-unknown"):
+        runners.job_runner_labels(job)
+
+
 @pytest.mark.parametrize(
     "label",
     ["windows-latest", "windows-2025", "windows-11-arm"],
