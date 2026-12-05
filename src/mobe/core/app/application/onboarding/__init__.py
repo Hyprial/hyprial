@@ -222,6 +222,7 @@ class _OnboardingAssemblyMixin:
         gateway = ServingOnboardingGateway(
             operations=service,
             home=self.mobe_home,
+            state_dir=self.state_dir,
             request_stop=lambda: self._request_stop("auth-logout"),
         )
         gateway.first_run_attempt = self._first_run_attempt_port(gateway, service.root)

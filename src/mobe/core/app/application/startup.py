@@ -245,10 +245,13 @@ class _StartupMixin:
             from mobe.identity import IdentitySnapshot
 
             if getattr(self, "user_id", None) and getattr(self, "user_issuer", None):
-                recover_login_cell(
-                    Path(self.mobe_home), Path(self.state_dir),
-                    IdentitySnapshot(self.owner, "casdoor", self.user_issuer, self.user_id),
-                    lock_held=identity_transaction_stream is not None,
+                step(
+                    lambda: recover_login_cell(
+                        Path(self.mobe_home), Path(self.state_dir),
+                        IdentitySnapshot(self.owner, "casdoor", self.user_issuer, self.user_id),
+                        lock_held=identity_transaction_stream is not None,
+                    ),
+                    DaemonStartupPhase.ACTOR_RUNTIME,
                 )
             step(self._start_runtime, DaemonStartupPhase.ACTOR_RUNTIME)
             from mobe.core.app.operations.adapter_removal.service import recover_removals

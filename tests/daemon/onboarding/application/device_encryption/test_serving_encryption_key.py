@@ -158,6 +158,7 @@ class KeyHome:
         return ServingOnboardingGateway(
             operations=self.service,
             home=self.dir,
+            state_dir=self.state,
             identity_reader=lambda _home: self.identity,
             device_reader=lambda _home: self.device,
             journal_reader=lambda root: journal.read_journal(root),

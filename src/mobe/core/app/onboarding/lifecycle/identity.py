@@ -61,6 +61,7 @@ def classify_auth_failure(state: IdentityPublicState) -> tuple[str, OperationErr
 def build_bootstrap_status(
     *,
     home: Path,
+    state_dir: Path,
     operations: OperationService,
     context: CallContext,
     verified: "VerifiedIdentity | None",
@@ -97,7 +98,7 @@ def build_bootstrap_status(
     elif verified is not None and current is not None and current[0] == verified.snapshot and context.owner:
         from mobe.core.app.onboarding.lifecycle.user_cell import login_cell_status
 
-        if (status := login_cell_status(home, operations.root.parent, verified.snapshot)) is not None:
+        if (status := login_cell_status(home, state_dir, verified.snapshot)) is not None:
             result["userCell"] = status
     return result
 

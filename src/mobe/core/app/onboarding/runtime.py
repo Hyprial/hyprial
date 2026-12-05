@@ -862,6 +862,7 @@ class BootstrapRuntime:
         """Return the durable onboarding status for an already-verified caller."""
         return build_bootstrap_status(
             home=self.home,
+            state_dir=self.state_dir,
             operations=self._operations,
             context=context,
             verified=self._verified,

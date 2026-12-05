@@ -18,6 +18,31 @@ from mobe.identity import (
 from mobe.kernel import canonical_user_uri, subject_cell_id
 
 
+_RECOVERY_CODES = {
+    "authority-unbound": "USER_CELL_AUTHORITY_UNBOUND",
+    "cache-unreadable": "USER_CELL_CACHE_UNREADABLE",
+}
+_RECOVERY_MESSAGES = {
+    "USER_CELL_AUTHORITY_UNBOUND": (
+        "restore the pinned home binding for the committed login, then restart"
+    ),
+    "USER_CELL_CACHE_UNREADABLE": (
+        "restore or move aside the unreadable cells cache, then restart"
+    ),
+    "USER_CELL_RECOVERY_FAILED": (
+        "repair the committed home binding or cells cache, then restart"
+    ),
+}
+
+
+class UserCellRecoveryError(RuntimeError):
+    """A fail-closed startup recovery error with an actionable diagnostic code."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(_RECOVERY_MESSAGES[code])
+        self.code = code
+
+
 def matches_home_binding(home: Path, authority: str, issuer: str, writer: str) -> bool:
     if not issuer.strip():
         return False
@@ -69,10 +94,19 @@ def recover_login_cell(home: Path, state_dir: Path, expected: IdentitySnapshot, 
     if not expected.owner or not expected.user_id or not expected.issuer:
         return
     with nullcontext() if lock_held else IdentityTransactionLock.acquire(home):
-        current = read_identity_snapshot(home)
-        if current != expected or identity_api.read_login_generation(home) is None:
-            return
-        ensure_login_cell(home, state_dir, expected)
+        try:
+            current = read_identity_snapshot(home)
+            if current != expected or identity_api.read_login_generation(home) is None:
+                return
+            ensure_login_cell(home, state_dir, expected)
+        except (CellError, CellRuntimeUnavailable, IdentityRecordError, OSError, ValueError, sqlite3.Error) as error:
+            reason = getattr(error, "reason", None) or getattr(error, "code", None)
+            code = (
+                _RECOVERY_CODES.get(reason, "USER_CELL_RECOVERY_FAILED")
+                if isinstance(reason, str)
+                else "USER_CELL_RECOVERY_FAILED"
+            )
+            raise UserCellRecoveryError(code) from error
 
 
 def login_cell_status(home: Path, state_dir: Path, expected: IdentitySnapshot) -> dict[str, str | int] | None:

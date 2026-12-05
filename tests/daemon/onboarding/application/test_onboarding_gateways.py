@@ -729,6 +729,7 @@ def _serving(tmp_path, *, owner=OWNER, complete=None, promotion_operation_id=Non
     gateway = ServingOnboardingGateway(
         operations=service,
         home=home,
+        state_dir=tmp_path,
         promotion_operation_id=promotion_operation_id,
         complete_initialize=complete,
         identity_reader=lambda _home: IdentitySnapshot(owner=owner),

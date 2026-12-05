@@ -50,8 +50,15 @@ past observation of that revision on the named holder.
 Both login completion modes commit the same zero-member User Cell after the
 identity transaction has committed a trusted issuer, subject and login generation.
 A device, organization, Agent or model connection is unnecessary. The daemon replays
-the local commit on startup after an interruption. Reauthentication for the same
-issuer and subject preserves the existing Cell ID, revision and members, including
+the local commit on startup after an interruption, before starting the actor runtime.
+Recovery is fail-closed: an inconsistent pinned home binding or an unreadable,
+incompatible or unwritable cache stops startup with `daemon.start.failed`. The
+diagnostic code is `USER_CELL_AUTHORITY_UNBOUND` for a missing or inconsistent
+binding, `USER_CELL_CACHE_UNREADABLE` for an unreadable cache, and
+`USER_CELL_RECOVERY_FAILED` for another recovery failure. The daemon never ignores
+the failure or replaces the existing cache. After the operator restores the matching
+binding or repairs the cache, the next startup replays the commit and starts normally.
+Reauthentication for the same issuer and subject preserves the existing Cell ID, revision and members, including
 when the display name changes. Logout leaves the permanent account binding in
 place. A retired login cannot create a cell or report its storage status.
 

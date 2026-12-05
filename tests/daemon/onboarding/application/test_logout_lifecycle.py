@@ -133,6 +133,7 @@ class Harness:
         self.gateway = ServingOnboardingGateway(
             operations=self.service,
             home=self.home,
+            state_dir=tmp_path,
             identity_reader=lambda _home: self.identity,
             device_reader=lambda _home: None,
             journal_reader=journal.read_journal,
@@ -386,6 +387,7 @@ def test_a_dead_writer_reconciles_to_unknown_and_is_not_replayed(
     gateway = ServingOnboardingGateway(
         operations=restarted,
         home=harness.home,
+        state_dir=tmp_path,
         identity_reader=lambda _home: harness.identity,
         device_reader=lambda _home: None,
         journal_reader=journal.read_journal,
