@@ -2129,8 +2129,8 @@
 - 测试 ID：`tests/daemon/orgfs/runtime_state/join_crash/test_join_tail.py::test_a_failed_join_leaves_no_sync_registered`。
 - 现象与影响：#285 run `47525459272`，pytest (1)，job `145690913618`。加入失败后，用例期望 `not-a-member`，实际得到 `no-holder-online`，导致该分片失败。
 - 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。
-- 规避：在同一提交重跑失败的 pytest (1) 作业一次，保留两次失败节点清单。
-- 决定：登记为 CI 偶发失败，根因待查。
+- 历史规避：在同一提交重跑失败的 pytest (1) 作业一次，保留两次失败节点清单。
+- 状态：已修。#294（`281dafc403`）在首次 join 前用 `owner.sync` 等待 owner 的查询处理器就绪，保留 `not-a-member` 断言。延后异步注册时旧断言复现 `no-holder-online`，同一受控时序下修正版通过；无强制调度 50/50 PASS，托管 Gate `47539034925` 通过。
 - 负责人：core-restructure。
 
 ## KP-231 Org Cell 回收测试偶发仍能在快照中看到 actor
@@ -2138,17 +2138,17 @@
 - 测试 ID：`tests/daemon/org/cell_actor/test_actor_retirement.py::test_prune_leaves_request_between_lookup_and_admission`。
 - 现象与影响：#285 run `47525459272`，pytest (3)，job `145690913701`。请求已返回，随后检查回收结果时，`registry.snapshots()` 仍含 `group-acme`，导致该分片失败。
 - 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。较早的 #285 run `47519041417` 首轮也出现该节点，同一提交重跑通过。
-- 规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
-- 决定：登记为 CI 偶发失败，根因待查。
+- 历史规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
+- 状态：已修。#294（`281dafc403`）保留成功回执可以早于 native 结算的语义，测试等原 generation 空闲后显式 prune 并检查 registry 快照与 native key。受控暂停在同一断言复现旧失败，修复后同一时序通过，结算后的下一次 prune 有正向对照；无强制调度 50/50 PASS，托管 Gate `47539034925` 通过。
 - 负责人：core-restructure。
 
 ## KP-232 OrgFS 重启后邀请成员的集成测试偶发报 `no-holder-online`
 
 - 测试 ID：`tests/daemon/orgfs/mesh/test_orgfs_p1_integration.py::test_restart_file_first_then_invite_preserves_member_writes_everywhere`。
-- 现象与影响：#285 run `47525459272`，pytest (3)，job `145690913701`。用例在重启后邀请成员并验证各处写入时抛出 `OrgFsError: no-holder-online: no holder of the space is online`，导致该分片失败。
+- 现象与影响：#285 run `47525459272`，pytest (3)，job `145690913701`。用例在执行重启之前，第一次 `third.fs.join` 抛出 `OrgFsError: no-holder-online: no holder of the space is online`，导致该分片失败。
 - 对照：在 PR 提交 `34109d49be` 和对应 `dev@bae8fd1333` 各用独立临时目录，仅运行本次失败的三个节点，两次均为 `3 passed`。
-- 规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
-- 决定：登记为 CI 偶发失败，根因待查。
+- 历史规避：在同一提交重跑失败的 pytest (3) 作业一次，保留两次失败节点清单。
+- 状态：已修。#294（`281dafc403`）在第一次 `third.fs.join` 前用 `owner.sync` 等待 owner 的处理器就绪，保留重启和后续写入断言。延后异步注册时旧测试复现失败，同一受控时序下修正版通过；无强制调度 50/50 PASS，托管 Gate `47539034925` 通过。
 - 负责人：core-restructure。
 
 ## KP-240 无限重试预算测试在固定时间窗内可能只观察到两次重启
