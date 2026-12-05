@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import secrets
 import shutil
 import sys
 import tempfile
@@ -153,7 +155,11 @@ def prepare_claude_terminal(
             "--command", str(executable), "--recovery-signal", str(recovery),
             "--turn-signal-dir", str(turns),
         ]
-        server = {"type": "stdio", "command": sys.executable, "args": args, "env": state_env}
+        token = secrets.token_hex(32)
+        verifier = hashlib.sha256(token.encode("ascii")).digest()
+        write_private_file_atomic(directory / "member-report.sha256", verifier, exclusive=True)
+        server = {"type": "stdio", "command": sys.executable, "args": args,
+                  "env": {**state_env, "MOBE_MEMBER_REPORT_TOKEN": token}}
         write_private_file_atomic(config, json.dumps({"mcpServers": {"mobe": server}}).encode(), exclusive=True)
         policy = _settings(
             recovery, turns, allowed_tools, disallowed_tools,

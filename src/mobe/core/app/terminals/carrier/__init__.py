@@ -1,5 +1,7 @@
 """A private local IPC listener for reports from one live member's MCP child."""
 
+import hashlib
+import hmac
 import json
 import stat
 import threading
@@ -47,12 +49,17 @@ class MemberCarrierRelay:
         binding: MemberCarrierBinding,
         *,
         current,
+        token_digest: bytes,
         daemon_epoch,
         observe=None,
     ):
         self.path = Path(path)
         self.binding = binding
         self.current = current
+        if len(token_digest) != 32:
+            raise ValueError("Invalid member report verifier")
+        self._token_digest = token_digest
+        self._report_peer = None
         self.reports = MemberCarrierReports(
             binding, daemon_epoch, new_run_ledger(), observe=observe
         )
@@ -110,6 +117,7 @@ class MemberCarrierRelay:
     def _response(self, client, peer_pid):
         request_id = None
         try:
+            peer_identity = process_birth_identity(peer_pid) if peer_pid else None
             frame = _read_report(client)
             if (
                 not isinstance(frame, dict)
@@ -124,9 +132,18 @@ class MemberCarrierRelay:
                 request_id = None
                 raise ValueError("Invalid request ID")
             method = frame["method"]
+            params = frame["params"]
+            if not isinstance(params, dict):
+                raise ValueError("Invalid member report parameters")
+            token = params.pop("reportToken", None)
+            if (
+                not isinstance(token, str) or len(token) != 64 or not token.isascii()
+                or not hmac.compare_digest(hashlib.sha256(token.encode("ascii")).digest(), self._token_digest)
+            ):
+                raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Invalid member credential")
             self._check_current()
             if (
-                not peer_pid
+                not peer_identity or process_birth_identity(peer_pid) != peer_identity
                 or process_parent_pid(peer_pid) != self.binding.process_pid
                 or process_birth_identity(self.binding.process_pid)
                 != self.binding.process_identity
@@ -136,7 +153,13 @@ class MemberCarrierRelay:
                 )
             if self._closed.is_set():
                 raise ipc_errors.DaemonUnavailableError("Member relay closed")
-            result = invoke_member_report(self.reports, method, frame["params"])
+            peer = (peer_pid, peer_identity)
+            if self._report_peer is not None and self._report_peer != peer:
+                previous_pid, previous_identity = self._report_peer
+                if method != "agent.member.carrier.hello" or process_birth_identity(previous_pid) == previous_identity:
+                    raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Member peer already bound")
+            result = invoke_member_report(self.reports, method, params)
+            self._report_peer = peer
             return {"version": 1, "id": request_id, "result": result}
         except DaemonRequestError as error:
             code = error.code

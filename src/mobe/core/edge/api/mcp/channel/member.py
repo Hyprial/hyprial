@@ -7,11 +7,14 @@ from mobe.core.edge.api.mcp.unix import UnixDaemonConnectionFactory
 
 
 class MemberReportClient(StatelessDaemonProxy):
-    def __init__(self, member: str, endpoint: Path):
+    def __init__(self, member: str, endpoint: Path, *, token: str):
         if not member or not endpoint.is_absolute():
             raise ValueError(
                 "Member reports require a member and an absolute relay endpoint"
             )
+        if not token:
+            raise ValueError("Member report credential is unavailable")
+        self._token = token
         super().__init__(UnixDaemonConnectionFactory(endpoint))
         self.member = member
 
@@ -23,6 +26,7 @@ class MemberReportClient(StatelessDaemonProxy):
             mutation=mutation,
             params={
                 **params,
+                "reportToken": self._token,
                 "member": self.member,
                 "producerEpoch": adapter.producer_epoch,
             },

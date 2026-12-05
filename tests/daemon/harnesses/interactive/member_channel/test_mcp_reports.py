@@ -1,4 +1,6 @@
+import hashlib
 import os
+import secrets
 from unittest.mock import Mock
 
 import anyio
@@ -31,26 +33,28 @@ def test_mcp_uses_member_handshake_and_refreshes_across_daemon_replacement(tmp_p
             str(path),
         ]
     )
+    token = secrets.token_hex(32)
+    verifier = hashlib.sha256(token.encode()).digest()
     legacy = Mock()
     adapter = ClaudeChannelAdapter(
         legacy,
         Mock(),
         actor=args.actor,
         session_ref=args.session_ref,
-        member_reports=MemberReportClient(args.member, args.member_relay),
+        member_reports=MemberReportClient(args.member, args.member_relay, token=token),
         cwd=str(tmp_path),
         command=("claude",),
     )
 
     async def run():
         with MemberCarrierRelay(
-            path, binding, current=lambda: binding, daemon_epoch="first"
+            path, binding, current=lambda: binding, token_digest=verifier, daemon_epoch="first"
         ) as relay:
             assert (await adapter._request(Register()))["ready"]
             await adapter.apply_turn_start("open")
             assert relay.reports.ledger.snapshot(binding).open_count == 1
         with MemberCarrierRelay(
-            path, binding, current=lambda: binding, daemon_epoch="second"
+            path, binding, current=lambda: binding, token_digest=verifier, daemon_epoch="second"
         ) as relay:
             assert (await adapter._request(Heartbeat()))["daemonEpoch"] == "second"
             assert relay.reports.ledger.snapshot(binding).open_count == 1
