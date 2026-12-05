@@ -14,10 +14,11 @@ Two facts must hold together:
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
-from mobe.core.domain.pac.routine.contracts.ports import RoutinePacIoCompleted
-from mobe.core.domain.pac.routine.execution.registry import RoutineRegistry
+from mobe.core.domain.pac.routine.contracts.ports import RoutinePacIoCompleted, RoutineTimerElapsedCommand
+from mobe.core.domain.pac.routine.execution.registry import RoutinePacEffect, RoutineRegistry
 from mobe.core.domain.pac.routine.execution.service import RoutineService
 from mobe.core.domain.pac.routine.storage.store import (
     InFlightRow,
@@ -417,15 +418,7 @@ class BrokenStatusPac(FakePac):
         raise RuntimeError("pac status unavailable")
 
 
-def test_existing_failure_policy_counts_every_io_failure(tmp_path: Path) -> None:
-    """Locks the behaviour that ships today; it is not a desired outcome.
-
-    Each failed status read is one attempt, so the same unconfirmed run appends
-    ``escalated`` on every timer round and the durable row stays.  A follow-up
-    card owns any run-level de-duplication; this test exists so a future change
-    is visible instead of silent.
-    """
-
+def test_unconfirmed_status_is_not_a_circuit_breaker_sample(tmp_path: Path) -> None:
     pac = BrokenStatusPac()
     clock = Clock()
     service = RoutineService(
@@ -444,7 +437,11 @@ def test_existing_failure_policy_counts_every_io_failure(tmp_path: Path) -> None
         for _ in range(2):
             clock.now_ms += 60_000
             service.submit_timer()
-            wait_for(lambda: len(service.status(name="cli-dev-duty")["outcomes"]) >= 1)
+            wait_for(lambda: service.status(name="cli-dev-duty")["nextDueMs"] > clock.now_ms)
+            wait_for(lambda: service._projection.cycle_for_routine("cli-dev-duty") is None)
+            status = service.status(name="cli-dev-duty")
+            assert status["outcomes"] == []
+            assert len(status["inFlight"]) == 1
     finally:
         service.close()
 
@@ -600,19 +597,7 @@ def test_graph_absent_is_read_only_and_closes_every_path(tmp_path: Path) -> None
     assert not (missing / "pac-graph.sqlite3").exists()
 
 
-# -- known limit: O4 does not clear a pending_status cycle ------------------
-
-
-def test_pending_status_orphan_cycle_still_blocks_set(tmp_path: Path) -> None:
-    """Locks the known limit: O4 does not clear a ``pending_status`` cycle.
-
-    Seeding a cycle with ``pending_status=1`` and no effect (a shape ``pause`` can
-    leave behind) means ``routine set`` refuses the active cycle **before** any
-    graph probe runs, so neither the proven-absent probe nor the reclaim is ever
-    reached: the row stays and ``set`` stays ROUTINE_BUSY.  This test exists so a
-    future change to the cycle accounting is visible instead of silent.
-    """
-
+def test_timer_recovers_effectless_cycle_after_proven_absence(tmp_path: Path) -> None:
     pac = AbsentPac()
     clock = Clock()
     state = tmp_path / "state"
@@ -662,20 +647,128 @@ def test_pending_status_orphan_cycle_still_blocks_set(tmp_path: Path) -> None:
         load_authored=load_authored_routine,
     )
     try:
-        busy_code: str | None = None
-        try:
-            service.set(
-                name="cli-dev-duty",
-                yaml_text=SCHEDULED.replace(
-                    "Heartbeat and pick up work.", "Heartbeat v2."
-                ),
-            )
-        except Exception as error:  # noqa: BLE001 - only the code is asserted
-            busy_code = getattr(error, "code", None)
-        # The cycle check runs first, so nothing is probed or reclaimed.
-        assert busy_code == "ROUTINE_BUSY"
+        service.submit_timer()
+        wait_for(lambda: service._projection.cycle_for_routine("cli-dev-duty") is None)
+        assert service.set(name="cli-dev-duty", yaml_text=SCHEDULED)["name"] == "cli-dev-duty"
         status = service.status(name="cli-dev-duty")
-        assert [item["taskUuid"] for item in status["inFlight"]] == ["task-orphan"]
+        assert status["inFlight"] == []
         assert status["outcomes"] == []
     finally:
         service.close()
+
+def test_duplicate_missing_effect_warns_once_across_restart(tmp_path: Path) -> None:
+    logger = CapturingLogger()
+    for generation in (1, 2):
+        store = RoutineStore(tmp_path / "routines.sqlite3")
+        try:
+            if generation == 1:
+                seed_in_flight(store)
+            registry = RoutineRegistry(
+                store=store,
+                generation=generation,
+                publish=lambda _: None,
+                clock_ms=lambda: Clock.now_ms,
+                logger=logger,
+                load_authored=load_authored_routine,
+            )
+            for index in range(3):
+                registry(_event(state="running", correlation_id=f"old-{index}", generation=generation))
+            assert _rows(store) == 1
+            assert _outcomes(store) == "[]"
+        finally:
+            store.close()
+    assert len([event for event, _ in logger.events if event == LOG_EVENT]) == 1
+
+def test_orphan_poll_retains_running_graph_until_its_own_pac_proof(tmp_path: Path) -> None:
+    clock = Clock()
+    published = []
+    for generation in (1, 2):
+        store = RoutineStore(tmp_path / "routines.sqlite3")
+        try:
+            if generation == 1:
+                seed_in_flight(store, enabled=False)
+            registry = RoutineRegistry(
+                store=store,
+                generation=generation,
+                publish=published.append,
+                clock_ms=lambda: clock.now_ms,
+                load_authored=load_authored_routine,
+            )
+            registry(RoutineTimerElapsedCommand("tick", generation, 1, clock.now_ms))
+            polls = [effect for effect in published if isinstance(effect, RoutinePacEffect)]
+            if generation == 1:
+                assert len(polls) == 1
+                poll = polls[0]
+                assert poll.graph_id == GRAPH_ID
+                registry(_event(correlation_id=poll.effect_id, version=poll.version, state="running"))
+                assert _rows(store) == 1
+                assert _outcomes(store) == "[]"
+            else:
+                assert len(polls) == 1
+                clock.now_ms += 60_000
+                registry(RoutineTimerElapsedCommand("due", generation, 2, clock.now_ms))
+                poll = [effect for effect in published if isinstance(effect, RoutinePacEffect)][-1]
+                assert poll.generation == generation
+                result = _event(correlation_id=poll.effect_id, generation=generation,
+                                version=poll.version, state="escalated")
+                registry(result)
+                registry(result)
+                registry(_event(state="done"))
+                assert _rows(store) == 0
+                assert json.loads(_outcomes(store)) == ["escalated"]
+        finally:
+            store.close()
+
+
+def test_tick_discards_empty_pending_status_cycle(tmp_path: Path) -> None:
+    store = RoutineStore(tmp_path / "routines.sqlite3")
+    try:
+        seed_in_flight(store, enabled=False)
+        store.remove_in_flight(routine="cli-dev-duty", task_uuid=TASK_UUID)
+        reg = _registry(store, CapturingLogger())
+        reg(RoutineTimerElapsedCommand("empty", 1, 1, Clock.now_ms))
+        assert store.cycle_for_routine("cli-dev-duty") is None
+        assert _outcomes(store) == "[]"
+    finally:
+        store.close()
+
+def test_orphaned_paused_cycle_waits_for_full_minute_with_multiple_graphs(tmp_path: Path) -> None:
+    store = RoutineStore(tmp_path / "routines.sqlite3")
+    clock, published = Clock(), []
+    try:
+        seed_in_flight(store, enabled=False)
+        due = clock.now_ms + 60_000
+        row = store.get_routine("cli-dev-duty")
+        store.apply(routine=replace(row, next_status_check_ms=due),
+                    put_in_flight=(InFlightRow(row.name, "second", "graph-two", row.owner, clock.now_ms),))
+        registry = RoutineRegistry(
+            store=store,
+            generation=1,
+            publish=published.append,
+            clock_ms=lambda: clock.now_ms,
+            load_authored=load_authored_routine,
+        )
+        registry(RoutineTimerElapsedCommand("early", 1, 1, due - 1))
+        assert not any(isinstance(item, RoutinePacEffect) for item in published)
+        clock.now_ms = due
+        registry(RoutineTimerElapsedCommand("due", 1, 2, due))
+        polls = [item for item in published if isinstance(item, RoutinePacEffect)]
+        assert {item.graph_id for item in polls} == {GRAPH_ID, "graph-two"}
+        assert store.get_routine(row.name).next_status_check_ms == due + 60_000
+        first, second = polls
+        store.apply(delete_effects=(second.effect_id,))
+        registry(_event(correlation_id=first.effect_id, task_uuid=first.task_uuid, version=first.version,
+                        graph_id=first.graph_id, state="done"))
+        registry(RoutineTimerElapsedCommand("again", 1, 3, due + 59_999))
+        assert len([item for item in published if isinstance(item, RoutinePacEffect)]) == 2
+        assert [item.run_id for item in store.in_flight(routine=row.name)] == [second.graph_id]
+        clock.now_ms += 60_000
+        registry(RoutineTimerElapsedCommand("next", 1, 4, clock.now_ms))
+        last = [item for item in published if isinstance(item, RoutinePacEffect)][-1]
+        assert last.graph_id == second.graph_id and last.effect_id != second.effect_id
+        registry(_event(correlation_id=last.effect_id, task_uuid=last.task_uuid, version=last.version,
+                        graph_id=last.graph_id, state="escalated"))
+        assert json.loads(_outcomes(store)) == ["done", "escalated"]
+        assert store.cycle_for_routine(row.name) is None
+    finally:
+        store.close()

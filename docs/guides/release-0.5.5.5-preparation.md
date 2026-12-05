@@ -96,3 +96,67 @@ PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 
 #151 的 `d1672f91` 已完成 CI。PR 格式 run `47392708669` 成功，gate run `47392708711` 失败。失败项包括 static job 的旧产品名检查、pytest 分片 1/2/4 和聚合 gate。更新前置分支至 `8112e0939ac222142aea345aa74401be62d1c0f2`，将其与最新 dev 合入 #151，所得 head 为 `f7cf1c4fa631c3d261567443be5f56e01fad970b`。两个提交各自通过三门，前置修复 13 项回归 PASS，设计与文档 63 项 PASS。新 head 的 gate 和 PR 格式 run ID 为 `47402973208` 和 `47402973213`。可在仓库中执行 `gh run view <ID>` 回读状态。
 
 本机 actionlint 1.7.12 对新版 GitHub concurrency 的 `queue` 键报未知字段；仅忽略此条诊断后工作流 lint 通过。正式 workflow 语法与五台托管宿主仍由 Actions 演练确认。
+
+### 各分支提交的合入前验证 · 2026-12-05
+
+在 `dev@c8c0079b` 上同步各工作包及其前置分支后，逐一运行三项仓库门禁。矩阵分支单独运行时，权限策略测试先以 1 FAIL、65 PASS 发现缺少对应 workflow 的 job 声明。将 dev 派发、具体 job 和最小 token scope 的精确检查随矩阵一同交付后，66 项全部通过。后续 tag 入口和 PyPI 在自己的分支扩充各自所需的精确声明。
+
+| 工作分支 | 受测 head | 结构 / 模块 / 残留 | 最近焦点验证 |
+|---|---|---|---|
+| `fix/organization-review-secret` | `8112e093` | PASS / PASS / PASS | 13 PASS |
+| `ci/pypi-release-stable` | `f7cf1c4f` | PASS / PASS / PASS | 63 PASS |
+| `feat/0555-version` | `8d0a84f5` | PASS / PASS / PASS | 37 PASS |
+| `fix/0555-wheel-assets` | `aea9dc04` | PASS / PASS / PASS | 178 PASS，2 个 Windows 用例 skip |
+| `ci/0555-wheel-matrix` | `54f01b15` | PASS / PASS / PASS | 248 PASS |
+| `ci/0555-release-entry` | `dece71aa` | PASS / PASS / PASS | 274 PASS，2 个 Windows 用例 skip |
+| `fix/0555-pypi-upgrade` | `4f96c3f7` | PASS / PASS / PASS | Ruff PASS；含更新后 dev 的 33,671 项全量已启动 |
+| `ci/0555-pypi-publish` | `4e9e9eb4` | PASS / PASS / PASS | 243 PASS |
+| `docs/0555-release-record` | `a483b1ed` | PASS / PASS / PASS | 阶段记录核对 |
+| `docs/0555-release-guides` | `632e915c` | PASS / PASS / PASS | 63 PASS |
+
+以上为开发提交验证。PR 合入、固定正式候选和托管四工作流演练仍按发布规则执行。
+
+更新后的 #151 的托管 gate（run `47402973208`）与 PR 格式检查（run `47402973213`）均成功，static 与四个 pytest 分片全部通过。PR 仍为 Draft。合入预演 `17aaef814e676f644335e25e6865f05a1c4e6dc4` 三门通过，四份发布工作流共 43 个外部 Action 引用均固定为 40 位 SHA。另在预演期间观测到 dev 推进到 `352408b189d288f9e0193490949010f5e041a8cc`（#231）。用 Git 对该提交合并预演通过，修改涉及 routine 恢复。正式发布仍需选择实际合入后的完整 SHA。
+
+在独立本地 bare 仓库，把预演提交 `129e5ce3` 放到该仓库的 dev，使用实际 VERSION 与 CHANGELOG 运行正式入口脚本。dry-run 输出发行说明，stable 指针保持原值；随后一次原子事务创建版本 tag 并推进 stable/nightly，同一操作的恢复模式成功读回三个精确指针。该演练的 remote 仅指向本机临时目录。
+
+`5ef172f6` 的分批全量运行覆盖全部 33,625 个收集 ID。按 JUnit 唯一用例归类，33,541 个成功或 XPASS、49 个跳过或 XFAIL、34 个失败、1 个错误。修复分支随后与 `c8c0079b` 的 dev 及残留前置合并到 `4f96c3f7`，三门及全仓 Ruff 通过；该新 head 的完整收集增至 33,671 项。
+
+### D3 最终开发头与发布状态 · 2026-12-05
+
+`fix/0555-pypi-upgrade@4f96c3f7e8b05bc76088d9c75522cc6f0844b11e` 在 Darwin arm64、CPython 3.12 的 36 个隔离分片完成全量。逐一核对收集清单与 JUnit 的 33,671 个用例 ID，遗漏 0。按唯一用例归类如下（成功列包含 XPASS，跳过列包含 XFAIL）。
+
+| 覆盖 | 成功 | 跳过 | 失败 | 错误 | 全量结论 |
+|---:|---:|---:|---:|---:|---|
+| 33,671 | 33,593 | 49 | 28 | 1 | FAIL |
+
+用相同的短私有目录、线程设置和依赖，在未改基线 `c8c0079b` 与另一个独立修复工作树逐项重跑全部 29 个红项。28 项在两边均失败，涉及 Pi、daemon 生命周期、工具获取、Docker 和 macOS 签名等；teleport SIGTERM 一项在两边独立复测均通过。只在修复头复现的红项为 0。保留了全量原始 JUnit、逐项复测 JUnit 和 `logs/d3-final-attribution/failure-table.tsv`，目录位于此版本的外挂工作区。
+
+另在独立克隆把 `origin/dev` 更新到 `352408b189d288f9e0193490949010f5e041a8cc`。上述 10 个工作分支均与该基线无合并冲突，逐分支结构门、模块门与 `check_mobe_merge_residuals.py --base-ref origin/dev` 全过。#151 在 GitHub 仍为 Draft，其余九个工作包已推送并备好 PR 正文。本机 SSH 写分支可用，创建 PR、转正 Draft 及 Actions 手动派发等待 GitHub API 身份。待受保护 dev 合入后选取正式来源 SHA，记录其实际 CI、四工作流演练及正式发布 run、三方五行摘要和公网安装结果。截至本次核查，公网 GitHub 版本 tag 与对应 PyPI 发布均未出现。
+
+### GitHub 登录恢复与送审 · 2026-12-05
+
+本次在 GitHub 上以 `gagameow` 验证了仓库写权限、PR 和 Actions 读取以及 PR 创建。#151 已转为 ready for review，其 head `f7cf1c4f` 的 gate 和 pr-hygiene 已成功。其余九个 PR 已建立，均以受保护的 dev 为目标。相对送审时的 `dev@b4e8290d1abb6f992022b05bc461f5f0d6580fad`，十个工作分支的 Git 合并预检均无冲突。
+
+| 工作包 | PR | 合入前置 |
+|---|---|---|
+| 修复上游残留门 | #259 | 首先合入 |
+| stable 设计与 O4 | #151 | #259 |
+| 版本、迁移与 rulesets | #260 | #151 |
+| D1 构建与附件 | #261 | #259 |
+| 五平台 wheel 矩阵 | #262 | #261 |
+| 正式 tag 与安装器发布 | #263 | #262 |
+| D3 客户端升级 | #264 | #259 |
+| PyPI 发布与公网验收 | #265 | #263、#264 |
+| 阶段记录 | #266 | #259 |
+| 发布指南 | #267 | #151、#266 |
+
+送审时 dev 的线上规则要求至少 1 个批准审查及成功的 `gate` 检查，仓库自动合并功能处于关闭状态。新的 PR 正在运行各自的检查。正式候选、发布工作流派发、R2 写入和 PyPI 审批均待合入后执行。
+
+### 集成分支接管 · 2026-12-05
+
+根据仓库的 intg-workflow 和负责人裁定，从 dev 的 `3038cbe712e4c72737370a81a1654e64e17fb4cd` 建立 `intg/mobe-0.5.5.5`，初始提交为 `5a2b5a82`。[总集成 PR #284](https://github.com/Hyprial/mobe/pull/284) 以 Draft 跟踪八个工作包。GitHub 已逐项读回 #260 至 #267 的新 base 为该集成分支。每个 PR 保留原编号、提交及审查记录，依赖次序见上表。#259 和 #151 继续分别提交给 dev；本次核查时两者的 gate 均成功，仍需受保护分支要求的独立批准，已请求 Hyprial/dev 和 Hyprial/prod 审查。
+
+此前以 dev 为 base 时，#261、#262、#263、#265、#267 的 gate 失败，[送审时检查记录](https://github.com/Hyprial/mobe/pull/266#issuecomment-7436746087) 保存了当时的结论。在集成分支上逐个核对新 head 和新 base 的 pull_request 运行。子 PR 的结构门、模块门及相对 origin/dev 的残留门仍逐项执行。最终准备就绪后，集成负责人交由独立质检验收并合入 dev。
+
+GitHub environments API 在本次接管时返回 pypi 环境的 protection_rules 为空。正式上传前由仓库管理员配置负责人为 Required reviewer，发布执行人复核环境规则并记录审批。正式候选 SHA、正式 tag、三处分发的五行摘要和跨平台公网安装证据均待实际运行后登记。

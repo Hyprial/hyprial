@@ -66,7 +66,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 import time
 from typing import TYPE_CHECKING
@@ -158,6 +158,47 @@ class SyncPullMixin:
                     self._sync_rerun.discard(supplier)
             if schedule_rerun:
                 self.schedule_sync_from(supplier)
+
+    def document_replica(self, doc_id: str, vectors: Mapping[str, bytes]) -> str | None:
+        """Observe a different admitted holder with this document and its catalog."""
+        if self._closed or not self._local_member():
+            return None
+        peers = self._candidate_peers()
+        deadline = time.monotonic() + 1.0
+        request = SyncRequest(
+            self.space_id, uuid.uuid4().hex, self.node_id, self.author,
+            (("meta", vectors["meta"]), ("tree", vectors["tree"]), (doc_id, EMPTY_VECTOR)),
+            ORGFS_PAGE_BYTES,
+        )
+        payload = encode_request(request)
+        for index, peer in enumerate(peers):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or self._closed:
+                break
+            try:
+                replies = self.session.query(
+                    self._keys.orgfs3_sync(self.space_id, peer), payload,
+                    timeout=remaining / (len(peers) - index),
+                )
+            except (OSError, RuntimeError):
+                continue
+            for message in replies:
+                try:
+                    reply = decode_reply(message.payload, space_id=self.space_id, round=request.round,
+                                         supplier=peer, requested=frozenset(vectors))
+                except FrameError:
+                    continue
+                if isinstance(reply, SyncFailure):
+                    continue
+                if (not covers(reply.meta_vector, vectors["meta"])
+                        or not covers(reply.tree_vector, vectors["tree"])):
+                    continue
+                for entry in reply.entries:
+                    if (entry.doc_id == doc_id and covers(entry.vector, vectors[doc_id])
+                            and covers(vectors[doc_id], entry.vector)
+                            and self._supplier_allowed(peer) and self._member_node(peer)):
+                        return peer
+        return None
 
     def _content_targets(self) -> list[str]:
         with self._worker_lock:
