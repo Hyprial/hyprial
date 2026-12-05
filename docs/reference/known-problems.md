@@ -173,6 +173,7 @@
 | KP-185 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
+| KP-195 | 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度 | 延后（本轮只放行公共仓库作为 `npx skills add` 的仓库参数） |
 | KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
 | KP-240 | 无限重试预算测试在固定时间窗内可能只观察到两次重启 | 观察（t1rd 已裁定 #162 单次 CI 时序波动；不为转绿放宽断言或盲目重跑） |
 
@@ -2039,6 +2040,15 @@
 - 决定：#152 记录现象。#112 的 `de940008c5` 已让 `_systemd_manager` 使用 `tmp_path`，并分别覆盖单元文件缺失和存在但未加载。两个参数下 `loaded` 都为 `False`，`installed` 反映测试临时目录中的文件状态。
 - 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/core/app/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录；#112 的 `test_exit_four_without_any_fragment_output_reports_not_loaded`。
 - 负责人：rename 线登记，hc-intg 收口时确认修复随 #112 合入。
+
+## KP-195 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度
+
+- 现象：旧名门按文件和拼写为已有的 GitHub 组织路径计数。#271 的 README 安装命令原本会把大写开头的拼写从 5 处增到 6 处，触发超额与 `STALE` 诊断。
+- 影响：新增或移除合法的 GitHub 仓库引用也可能触发旧名门。
+- 规避：本轮仅在 `npx skills add` 的仓库参数位置免计本仓库的精确路径。已有历史引用继续按 ledger 计数。
+- 决定：全仓规则延期。后续按[术语表中的 GitHub 组织名](../../GLOSSARY.md)全仓免计 `<GitHub organization>/<repo>` 组织路径，同步缩减 ledger 对应条目，正式重算并更新历史布局证明的固定摘要，记录摘要变更对应的规则与理由。
+- 依据：负责人 2026-12-05 裁定沿用现有 GitHub 组织名。#271 README 命令的回归测试覆盖合法参数和普通旧名增长。
+- 负责人：rename 线。
 
 ## KP-202 转发的 `workflow.complete` 拒绝结果缺少结构化诊断
 
