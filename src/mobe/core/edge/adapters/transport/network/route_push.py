@@ -466,3 +466,32 @@ __all__ = [
     "push_to_route_name",
     "push_user_copy",
 ]
+
+
+def selected_route_available(app, adapter: str, route: str) -> bool:
+    """Resolve a receiving device's configured route on that device."""
+    configuration = app.load_persistent_configuration()
+    try:
+        gateway = find_gateway(configuration.channels, adapter)
+        return bool(resolve_gateway_routes(gateway, route))
+    except RouteDeliveryError:
+        return False
+
+
+def push_selected_route(app, adapter, route, request):
+    from mobe.core.runtime.ports.interface import UserDeliveryResult
+
+    try:
+        posted = push_to_adapter_route(
+            app, adapter=adapter, route=route, text=request.message, sender=request.sender,
+            idempotency_key=request.operation_key,
+        )
+    except PushFailure as error:
+        definite = error.state == NOT_SENT and not error.posts
+        return UserDeliveryResult(
+            request.message_id, False, code=ipc_errors.USER_DELIVERY_FAILED if definite else ipc_errors.SUBMIT_OUTCOME_UNKNOWN,
+            definitely_not_sent=definite,
+        )
+    if not posted.posts:
+        return UserDeliveryResult(request.message_id, False, code=ipc_errors.TARGET_UNRESOLVED, definitely_not_sent=True)
+    return UserDeliveryResult(request.message_id, True, native_message_id=posted.posts[0].native_message_id)

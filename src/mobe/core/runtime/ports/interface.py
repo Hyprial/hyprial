@@ -5,6 +5,8 @@ from typing import Protocol
 
 from .member_terminal import MemberTerminalKey, ObservedTerminal, TerminalEvidence
 from .user_delivery import (
+    HandoffError,
+    ReceivingJournal,
     Registration,
     UserDeliveryIngress,
     UserDeliveryPort,
@@ -52,6 +54,8 @@ __all__ = [
     "ModelProviderError",
     "ModelProviderPort",
     "PI_CONNECTION_KEY_ENV",
+    "HandoffError",
+    "ReceivingJournal",
     "Registration",
     "UserDeliveryIngress",
     "UserDeliveryPort",
