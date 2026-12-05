@@ -69,3 +69,13 @@ a stored receipt for that same document from another admitted holder. Device
 readiness remains in `deviceReady`. When evidence for the current account is
 unavailable, the response omits `userCell`. Reading status never creates a Cell
 or contacts a peer.
+
+## Messaging delivery identity
+
+Messaging's internal User Cell recipient is the canonical `user:u.<sub>` URI
+derived from the committed account subject. A local send registers that URI
+with the daemon's local inbox and records the queue row, conversation and
+per-target receipt without requiring a legacy per-host user Agent or an
+external push target. The stable URI keeps the default conversation key when a
+display name changes. Public target selection and rejection of the legacy
+`user:<owner>` wire remain part of UC11.
