@@ -10,7 +10,9 @@ import json
 import os
 import select
 import socket
+import subprocess
 import threading
+from contextlib import ExitStack
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -21,6 +23,7 @@ from mobe.kernel import (
     LocalIpcStream,
     MEMBERSHIP_BUDGETS,
     TELEPORT_BUDGET,
+    current_uid,
     listen_local_ipc,
     local_ipc_path_limit,
     RequestCancellation,
@@ -42,6 +45,7 @@ from mobe.core.edge.api.ipc.params import (
 
 
 _IPC_MAX_CLIENTS = 64
+_IPC_MAX_TTY_VIEWERS = 8
 
 _IPC_ACCEPT_RETRY_INITIAL = 0.05
 
@@ -108,6 +112,8 @@ class _IpcClientState:
     connected_since_ms: int
     last_request_ms: int | None = None
     current_method: str | None = None
+    tty_peer: bool = False
+    tty_reserved: bool = False
 
     def to_json(self) -> JsonObject:
         return {
@@ -253,7 +259,9 @@ class _IpcServerMixin:
             peer_pid = _peer_process_id(connection)
         else:
             peer_pid = None
-        rejected_state = _IpcClientState(peer_pid, connected_since_ms)
+        tty_peer = (peer is not None and peer_pid is not None and peer_pid > 0
+                    and not peer.uid_unreadable and peer.uid == current_uid())
+        rejected_state = _IpcClientState(peer_pid, connected_since_ms, tty_peer=tty_peer)
         active_clients: list[JsonObject] = []
         with self._ipc_clients_lock:
             if self.stop_event.is_set():
@@ -450,11 +458,6 @@ class _IpcServerMixin:
             )
             if response is None:
                 return
-            frame = (
-                json.dumps(response, separators=(",", ":"), ensure_ascii=False).encode()
-                + b"\n"
-            )
-
             def response_stopped() -> bool:
                 with self._ipc_clients_lock:
                     # This request crossed admission before its handler ran.
@@ -462,15 +465,86 @@ class _IpcServerMixin:
                     # its one reply still owns the existing graceful drain.
                     return self._ipc_force_closing
 
-            _write_ipc_response(
-                connection, frame, timeout=_IPC_RESPONSE_WRITE_TIMEOUT,
-                poll_interval=_IPC_CLIENT_POLL_INTERVAL,
-                should_stop=response_stopped,
-            )
+            def send(envelope: JsonObject) -> bool:
+                frame = json.dumps(envelope, separators=(",", ":"), ensure_ascii=False).encode() + b"\n"
+                return _write_ipc_response(
+                    connection, frame, timeout=_IPC_RESPONSE_WRITE_TIMEOUT,
+                    poll_interval=_IPC_CLIENT_POLL_INTERVAL, should_stop=response_stopped,
+                )
+
+            result = response.get("result")
+            if method == "agent.tui.attach" and isinstance(result, dict) and result.get("state") == "attach":
+                request = json.loads(line)
+                if request.get("ttyHandoff") is True:
+                    try:
+                        self._serve_tty_handoff(connection, state, request, result, send)
+                    except Exception as error:
+                        code = getattr(error, "code", ipc_errors.DAEMON_ERROR)
+                        response = {"version": 1, "id": request_id, "error": {
+                            "code": code, "message": "Local terminal handoff failed",
+                        }}
+            send(response)
             return
         raise DaemonRequestError(
             ipc_errors.IPC_REQUEST_TOO_LARGE, "daemon IPC request exceeded 8 MiB"
         )
+
+    def _serve_tty_handoff(self, connection, state, request, result, send) -> None:
+        if not isinstance(connection, LocalIpcStream) or not connection.supports_tty_handoff():
+            raise DaemonRequestError(ipc_errors.INVALID_ARGUMENT, "Unsupported local terminal transport")
+        if state is None or not state.tty_peer:
+            raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "Terminal handoff requires a same-user peer")
+        terminal = result.get("terminal")
+        if not isinstance(terminal, str) or not terminal:
+            raise DaemonRequestError(ipc_errors.DAEMON_ERROR, "Missing terminal reference")
+        if request.get("params", {}).get("previousTerminal") == terminal:
+            return
+        with self._ipc_clients_lock:
+            if sum(peer.tty_reserved for peer in self._ipc_client_states.values()) >= _IPC_MAX_TTY_VIEWERS:
+                raise ipc_errors.DaemonUnavailableError("Terminal viewer capacity exhausted")
+            state.tty_reserved = True
+        envelope = {"version": 1, "id": request["id"]}
+        try:
+            if not send({**envelope, "ttyHandoff": "ready"}):
+                raise ConnectionAbortedError()
+            deadline = time.monotonic() + _IPC_CLIENT_IDLE_TIMEOUT
+            with ExitStack() as stack:
+                connection.settimeout(_IPC_CLIENT_POLL_INTERVAL)
+                while not self._ipc_closing and not self.stop_event.is_set():
+                    try:
+                        fd = stack.enter_context(connection.receive_tty())
+                        break
+                    except TimeoutError:
+                        if time.monotonic() >= deadline:
+                            raise
+                else:
+                    raise ConnectionAbortedError()
+                if self._ipc_closing or self.stop_event.is_set() or connection.peer_disconnected():
+                    raise ConnectionAbortedError()
+                viewer = self._start_operator_tty_attach(request.get("params", {}), terminal, fd, state.peer_pid)
+                try:
+                    if not send({**envelope, "ttyHandoff": "started"}):
+                        raise ConnectionAbortedError()
+                    connection.settimeout(_IPC_CLIENT_POLL_INTERVAL)
+                    while viewer.poll() is None:
+                        if self._ipc_closing or self.stop_event.is_set():
+                            raise ConnectionAbortedError()
+                        try:
+                            connection.recv(1)
+                        except TimeoutError:
+                            continue
+                        raise ConnectionAbortedError()
+                finally:
+                    if viewer.poll() is None:
+                        viewer.terminate()
+                        try:
+                            viewer.wait(timeout=0.5)
+                        except subprocess.TimeoutExpired:
+                            viewer.kill()
+                            viewer.wait(timeout=0.5)
+        finally:
+            with self._ipc_clients_lock:
+                state.tty_reserved = False
 
     @staticmethod
     def _ipc_request_metadata(line: bytes) -> tuple[object, str | None]:
@@ -625,6 +699,8 @@ class _IpcServerMixin:
                     ipc_errors.VERSION_MISMATCH, "unsupported daemon IPC version"
                 )
             method = _required_string(request.get("method"), "method")
+            if "ttyHandoff" in request and (method != "agent.tui.attach" or request["ttyHandoff"] is not True):
+                raise DaemonRequestError(ipc_errors.INVALID_ARGUMENT, "Invalid terminal handoff request")
             params = request.get("params", {})
             if not isinstance(params, dict):
                 raise DaemonRequestError(ipc_errors.INVALID_ARGUMENT, "params must be an object")
