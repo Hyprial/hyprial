@@ -4,9 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { verifyJwt } from '../../edge/model-gateway/src/jwt.ts';
 import { identityFromClaims } from '../../edge/model-gateway/src/identity.ts';
 
-const STAGING = 'https://auth-staging.hyprial.ai';
-const PRODUCTION = 'https://auth.hyprial.ai';
-const CLIENT_ID = '2cdd1defc1a0e219fafb';
+const CLIENT_ID = 'hyprial-cli';
+const GATEWAY_AUDIENCE = '2cdd1defc1a0e219fafb';
+const LOGIN_SCOPE = 'openid profile offline_access';
 const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 const DISCOVERY_PATHS = {
   device_authorization_endpoint: '/api/auth/device/code',
@@ -14,10 +14,24 @@ const DISCOVERY_PATHS = {
   userinfo_endpoint: '/api/auth/oauth2/userinfo',
   jwks_uri: '/api/auth/jwks',
 };
+const DEVICE_FIELDS = new Set([
+  'device_code', 'user_code', 'verification_uri', 'verification_uri_complete', 'expires_in', 'interval',
+  'deviceCode', 'userCode', 'verificationUri', 'verificationUriComplete', 'expiresIn',
+  'error', 'error_description', 'error_uri', 'code', 'message', 'status', 'success',
+]);
+const OAUTH_ERRORS = new Set([
+  'invalid_request', 'invalid_client', 'unauthorized_client', 'unsupported_grant_type',
+  'invalid_grant', 'invalid_scope', 'access_denied', 'server_error', 'temporarily_unavailable',
+]);
+const OAUTH_DESCRIPTIONS = [
+  'Client not found', 'Invalid client', 'Invalid client ID', 'Client ID is required',
+  'Unknown client', 'Client is not registered', 'Unauthorized client',
+  'Client is not allowed to use device authorization', 'Unsupported grant type', 'Invalid scope',
+  'Missing client_id', 'client_id is required', 'Invalid client_id', 'Invalid request',
+];
+const DEVICE_MEDIA_TYPES = new Set(['application/json', 'application/problem+json', 'text/plain', 'text/html']);
 const GATEWAY_REJECTIONS = new Map([
   ['JWT_ISS_MISMATCH', 'iss mismatch'],
-  ['JWT_AUD_MISMATCH', 'aud mismatch'],
-  ['JWT_TOKEN_TYPE_REJECTED', 'tokenType rejected'],
   ['JWT_EXPIRED', 'access token expired'],
   ['JWT_NOT_YET_VALID', 'access token not yet valid'],
 ]);
@@ -28,40 +42,71 @@ function requireCheck(condition, message) {
   if (!condition) throw new CheckFailure(message);
 }
 
-async function exchange(fetcher, url, { body, headers = {} } = {}) {
+function contentType(response) {
+  return response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+}
+
+function cloudflareBlock(response, content) {
+  const code = /\berror\s*(?:code\s*:?\s*)?(10\d{2})\b/i.exec(content)?.[1];
+  const mitigated = response.headers.get('cf-mitigated') === 'challenge';
+  const edgeError = !response.ok && (response.headers.has('cf-ray') || contentType(response) === 'text/html');
+  if (code && (mitigated || edgeError || !response.ok && code === '1010')) return `Cloudflare ${code}`;
+  return mitigated ? 'Cloudflare challenge (code unavailable)' : undefined;
+}
+
+function describeDeviceResponse(response, payload) {
+  const keys = Object.keys(payload ?? {}).sort();
+  const fields = keys.filter(key => DEVICE_FIELDS.has(key));
+  if (fields.length < keys.length) fields.push(`[${keys.length - fields.length} redacted]`);
+  const media = contentType(response);
+  const format = DEVICE_MEDIA_TYPES.has(media) ? media : media ? '[unrecognized]' : '(absent)';
+  const error = payload?.error;
+  const description = payload?.error_description;
+  const knownDescription = typeof description === 'string'
+    && OAUTH_DESCRIPTIONS.find(value => value.toLowerCase() === description.trim().toLowerCase());
+  return `HTTP ${response.status}; content-type=${format}; fields=${fields.join(', ') || '(none)'}`
+    + `; error=${OAUTH_ERRORS.has(error) ? error : error == null ? '(absent)' : '[redacted]'}`
+    + `; error_description=${knownDescription || (description == null ? '(absent)' : '[redacted]')}`;
+}
+
+async function exchange(fetcher, url, { body, headers = {}, observeDeviceResponse } = {}) {
   const isForm = body instanceof URLSearchParams;
   const response = await fetcher(url, {
     method: body === undefined ? 'GET' : 'POST',
     body: isForm ? body : JSON.stringify(body),
     headers: { accept: 'application/json', ...headers,
       ...(body === undefined || isForm ? {} : { 'content-type': 'application/json' }) },
-    redirect: 'error',
+    redirect: observeDeviceResponse ? 'manual' : 'error',
     signal: AbortSignal.timeout(15_000),
   });
   const content = await response.text();
-  requireCheck(!/\b(?:error\s*code\s*:?\s*1010|error\s+1010)\b/i.test(content),
-    'Cloudflare 1010. Report to the staging owner.');
+  const block = cloudflareBlock(response, content);
+  requireCheck(!block, block);
   let data;
   try {
     data = JSON.parse(content);
   } catch {
+    observeDeviceResponse?.(response);
     throw new CheckFailure('endpoint did not return JSON');
   }
-  requireCheck(data && typeof data === 'object' && !Array.isArray(data), 'invalid JSON response');
+  const object = data && typeof data === 'object' && !Array.isArray(data);
+  observeDeviceResponse?.(response, object ? data : undefined);
+  requireCheck(object, 'invalid JSON response');
   return { data, response };
 }
 
-async function discover(fetcher, configuredIssuer, expectedIssuer) {
-  requireCheck(configuredIssuer === expectedIssuer, 'configured issuer mismatch');
-  const { response, data } = await exchange(fetcher, `${expectedIssuer}/.well-known/openid-configuration`);
-  requireCheck(response.ok && data.issuer === expectedIssuer, 'discovery issuer mismatch or request failed');
+async function discover(fetcher, issuer, otherIssuer) {
+  requireCheck(typeof issuer === 'string' && issuer.startsWith('https://') && URL.canParse(issuer)
+    && new URL(issuer).origin === issuer && issuer !== otherIssuer, 'invalid or duplicate configured issuer');
+  const { response, data } = await exchange(fetcher, `${issuer}/.well-known/openid-configuration`);
+  requireCheck(response.ok && data.issuer === issuer, 'discovery issuer mismatch or request failed');
   for (const [key, path] of Object.entries(DISCOVERY_PATHS)) {
-    requireCheck(data[key] === expectedIssuer + path, `${key} mismatch`);
+    requireCheck(data[key] === issuer + path, `${key} mismatch`);
   }
   return data;
 }
 
-function stagingAccount(raw) {
+function stagingAccount(raw, issuer) {
   let config;
   try {
     config = JSON.parse(raw);
@@ -69,19 +114,19 @@ function stagingAccount(raw) {
     throw new CheckFailure('invalid staging account configuration');
   }
   const account = config?.accounts?.[0];
-  requireCheck(config?.origin === STAGING && Array.isArray(config.accounts)
-    && typeof account?.email === 'string' && /^tester-[1-5]@hyprial\.com$/.test(account.email)
+  requireCheck(config?.origin === issuer && Array.isArray(config.accounts)
+    && typeof account?.email === 'string' && /^tester-[1-5]@[a-z0-9.-]+$/i.test(account.email)
     && typeof account.password === 'string' && account.password.length > 0,
   'invalid staging account configuration');
   return account;
 }
 
-async function approveDevice(fetcher, account, userCode) {
+async function approveDevice(fetcher, issuer, account, userCode) {
   const cookies = new Map();
   async function sessionRequest(path, body) {
-    const headers = { origin: STAGING };
+    const headers = { origin: issuer };
     if (cookies.size) headers.cookie = [...cookies.values()].join('; ');
-    const result = await exchange(fetcher, STAGING + path, { body, headers });
+    const result = await exchange(fetcher, issuer + path, { body, headers });
     for (const header of result.response.headers.getSetCookie()) {
       const pair = header.split(';', 1)[0];
       const separator = pair.indexOf('=');
@@ -107,18 +152,26 @@ async function approveDevice(fetcher, account, userCode) {
   requireCheck(approval.response.ok, 'device approval failed');
 }
 
-async function deviceLogin(fetcher, discovery, account, wait) {
+async function deviceLogin(fetcher, discovery, account, wait, report) {
+  report(`Device authorization request — client_id=${CLIENT_ID}; scope=${LOGIN_SCOPE}`);
   const { response, data } = await exchange(fetcher, discovery.device_authorization_endpoint, {
-    body: new URLSearchParams({ client_id: CLIENT_ID, scope: 'openid profile offline_access' }),
+    body: new URLSearchParams({ client_id: CLIENT_ID, scope: LOGIN_SCOPE }),
+    observeDeviceResponse: (metadata, payload) => report(`Device authorization response — ${describeDeviceResponse(metadata, payload)}`),
   });
-  requireCheck(response.ok && typeof data.device_code === 'string' && data.device_code
-    && typeof data.user_code === 'string' && data.user_code
-    && Number.isInteger(data.expires_in) && data.expires_in > 0, 'invalid device authorization response');
+  requireCheck(response.ok, 'device authorization request rejected');
+  const fields = {
+    device_code: typeof data.device_code === 'string' && data.device_code.length > 0,
+    user_code: typeof data.user_code === 'string' && data.user_code.length > 0,
+    expires_in: Number.isInteger(data.expires_in) && data.expires_in > 0,
+    verification_uri: typeof data.verification_uri === 'string' && URL.canParse(data.verification_uri),
+  };
+  const invalid = Object.keys(fields).filter(key => !fields[key]);
+  requireCheck(invalid.length === 0, `invalid fields: ${invalid.join(', ')}`);
   const verification = new URL(data.verification_uri);
-  requireCheck(verification.origin === STAGING && !verification.username && !verification.password,
+  requireCheck(verification.origin === discovery.issuer && !verification.username && !verification.password,
     'invalid device verification URI');
   const deadline = performance.now() + Math.min(data.expires_in, 120) * 1000;
-  await approveDevice(fetcher, account, data.user_code);
+  await approveDevice(fetcher, discovery.issuer, account, data.user_code);
 
   let interval = Number.isInteger(data.interval) && data.interval >= 0 ? Math.max(data.interval, 1) : 5;
   const body = new URLSearchParams({ grant_type: DEVICE_GRANT, client_id: CLIENT_ID, device_code: data.device_code });
@@ -135,19 +188,31 @@ async function deviceLogin(fetcher, discovery, account, wait) {
   throw new CheckFailure('device token polling timed out');
 }
 
-async function verifyAccessToken(fetcher, discovery, accessToken) {
+function publicAudience(aud, stagingIssuer, productionIssuer) {
+  const publicValues = new Set([CLIENT_ID, GATEWAY_AUDIENCE, stagingIssuer]);
+  if (productionIssuer) publicValues.add(productionIssuer);
+  const redact = value => publicValues.has(value) ? value : '[redacted]';
+  if (Array.isArray(aud)) {
+    const shown = aud.slice(0, 8).map(redact);
+    if (aud.length > shown.length) shown.push('[additional entries]');
+    return `[${shown.join(', ')}]`;
+  }
+  return aud == null ? '(absent)' : redact(aud);
+}
+
+async function verifyAccessToken(fetcher, discovery, accessToken, productionIssuer, report) {
   const { response, data: jwks } = await exchange(fetcher, discovery.jwks_uri);
   requireCheck(response.ok && Array.isArray(jwks.keys) && jwks.keys.length > 0, 'issuer JWKS unavailable');
   let claims;
   try {
-    claims = await verifyJwt(accessToken, jwks, {
-      issuer: STAGING,
-      audience: CLIENT_ID,
-      allowedTokenTypes: ['access-token'],
-    });
+    claims = await verifyJwt(accessToken, jwks, { issuer: discovery.issuer });
   } catch (error) {
     throw new CheckFailure(GATEWAY_REJECTIONS.get(error.message) ?? 'JWT signature or format rejected');
   }
+  report(`Verified aud=${publicAudience(claims.aud, discovery.issuer, productionIssuer)}; expected gateway aud=${GATEWAY_AUDIENCE}`);
+  const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  requireCheck(audiences.includes(GATEWAY_AUDIENCE), 'aud mismatch');
+  requireCheck(claims.tokenType === 'access-token', 'tokenType rejected');
   requireCheck(typeof claims.sub === 'string' && claims.sub.length > 0, 'sub rejected');
   try {
     identityFromClaims(claims);
@@ -159,6 +224,7 @@ async function verifyAccessToken(fetcher, discovery, accessToken) {
 
 export async function runChecks(env, fetcher = fetch, wait = delay) {
   const lines = ['## Staging OIDC E2E', '', '- IMAP — OUT OF SCOPE.'];
+  const report = detail => lines.push(`- ${detail}`);
   let ok = true;
   async function check(name, operation, describe = () => '') {
     try {
@@ -172,14 +238,18 @@ export async function runChecks(env, fetcher = fetch, wait = delay) {
       return undefined;
     }
   }
-  await check('Production discovery', () => discover(fetcher, env.MOBE_PROD_ISSUER, PRODUCTION));
-  const discovery = await check('Staging discovery', () => discover(fetcher, env.MOBE_STAGING_ISSUER, STAGING));
-  const token = discovery && await check('Staging device login',
-    () => deviceLogin(fetcher, discovery, stagingAccount(env.MOBE_STAGING_ACCOUNTS_JSON), wait));
+  const production = await check('Production discovery',
+    () => discover(fetcher, env.MOBE_PROD_ISSUER, env.MOBE_STAGING_ISSUER));
+  const discovery = await check('Staging discovery',
+    () => discover(fetcher, env.MOBE_STAGING_ISSUER, env.MOBE_PROD_ISSUER));
+  const token = discovery && await check('Staging device login', () => {
+    const account = stagingAccount(env.MOBE_STAGING_ACCOUNTS_JSON, discovery.issuer);
+    return deviceLogin(fetcher, discovery, account, wait, report);
+  });
   if (!discovery) lines.push('- Staging device login — NOT RUN.');
   const tokenCheck = 'Staging JWKS signature and gateway claims';
   if (token) {
-    await check(tokenCheck, () => verifyAccessToken(fetcher, discovery, token),
+    await check(tokenCheck, () => verifyAccessToken(fetcher, discovery, token, production?.issuer, report),
       key => ` (iss, aud, sub, tokenType, ${key})`);
   } else {
     lines.push(`- ${tokenCheck} — NOT RUN.`);
