@@ -3,7 +3,7 @@
 #   on the daemon's `ActorHostRegistry.host_for("org-cell")` and stopped when
 #   left, deleted, unknown or detached on shutdown.
 # - Wraps existing `OrgNetworkService` operations (create, repair, invite, join,
-#   execute, accept_invite, invite_missing_step, leave, remove, delete, network,
+#   execute, leave, remove, delete, network,
 #   publish_self, process_leave_requests) without changing external payloads or
 #   error codes.
 # - Uses non-blocking `actor.tell(...)` plus bounded `Event.wait(timeout=...)`
@@ -358,18 +358,6 @@ class OrgCellActor:
             return result
 
         return self._dispatch(_op)
-
-    def org_accept_invite(self, link: str) -> dict[str, Any]:
-        def _op() -> dict[str, Any]:
-            service = self._service_factory()
-            result = service.accept_invite(link)
-            self._refresh_snapshot(retired=False)
-            return result
-
-        return self._dispatch(_op)
-
-    def org_invite_missing_step(self, link: str) -> str | None:
-        return self._dispatch(lambda: self._service_factory().invite_missing_step(link))
 
     def org_leave(
         self,

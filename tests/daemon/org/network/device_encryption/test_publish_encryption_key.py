@@ -62,7 +62,7 @@ def _home(
             name="device-a" if device_uid else None,
         ),
     )
-    settings = {"owner": OWNER, "identityIssuer": "https://issuer.example"}
+    settings = {"owner": OWNER, "identityMode": "oidc", "identityIssuer": "https://issuer.example"}
     if user_id is not None:
         settings["userId"] = user_id
     (tmp_path / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
@@ -143,7 +143,7 @@ def test_a_generated_key_is_published_with_its_id_and_public_key(
     assert row["encryptionPublicKey"] == record["publicKey"]
     assert row["encryptionKeyId"] == _digest_id(row["encryptionPublicKey"])
     assert record["keyKind"] == "user"
-    assert record["casdoorSub"] == USER_ID
+    assert record["subject"] == USER_ID
     assert record["deviceUid"] == DEVICE_UID
     assert record["state"] == "local"
 

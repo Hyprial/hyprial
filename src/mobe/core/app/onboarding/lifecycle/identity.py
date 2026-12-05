@@ -15,6 +15,7 @@ from mobe.core.edge.api.request_catalog.onboarding import (
     OperationError,
 )
 from mobe.identity import (
+    OIDC_IDENTITY_MODE,
     DIFFERENT_ACCOUNT_REASON,
     HOME_ACCOUNT_MIGRATION_GUIDE,
     HomeBinding,
@@ -169,7 +170,7 @@ def verify_worker_commit(
         raise RuntimeError("identity worker has no matching complete commit receipt")
     observed = read_identity_snapshot(admission.home)
     expected_uid = result.user_id if result.user_id is not None else observed.user_id
-    if observed != IdentitySnapshot(result.owner, "casdoor", issuer, expected_uid):
+    if observed != IdentitySnapshot(result.owner, OIDC_IDENTITY_MODE, issuer, expected_uid):
         raise RuntimeError("public identity does not match the verified worker commit")
     from mobe.core.app.onboarding.lifecycle.user_cell import ensure_login_cell
 

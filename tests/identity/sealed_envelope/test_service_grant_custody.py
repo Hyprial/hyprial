@@ -15,7 +15,7 @@ GRANT_ID = "sg." + "abcdefghijklmnopqrstuvwxyz"
 
 def store(tmp_path, device="device-b", kind="user", sub="bob"):
     return identity.EncryptionKey.Store(
-        state_dir=tmp_path / "state", kind=kind, casdoor_sub=sub if kind == "user" else None,
+        state_dir=tmp_path / "state", kind=kind, subject=sub if kind == "user" else None,
         device_uid=device, fingerprint="machine-" + device)
 
 

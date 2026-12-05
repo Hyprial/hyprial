@@ -57,7 +57,7 @@ def _wait_reaped(lifecycle, pid: int) -> bool:
 
 def test_a_cli_logout_keeps_the_launcher_daemon_and_its_stop_is_reaped(lifecycle):
     (lifecycle.home / "settings.json").write_text(
-        json.dumps({"version": 1, "owner": OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER}),
+        json.dumps({"version": 1, "owner": OWNER, "identityMode": "oidc", "identityIssuer": ISSUER}),
         encoding="utf-8",
     )
     assets = wheel_assets(lifecycle.root)

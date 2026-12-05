@@ -171,7 +171,7 @@ def _launch_result(profile: NetworkProfile, *, epoch: str = "new-epoch") -> Daem
             "epoch": epoch,
             "phase": "restoring",
             "owner": NEW,
-            "identityMode": "casdoor",
+            "identityMode": "oidc",
             "identityIssuer": profile.issuer,
             "migration": {"status": "applied", "rewrittenCells": 2},
             "zenoh": {"listen": ["tcp/127.0.0.1:7447"], "connect": []},

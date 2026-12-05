@@ -55,7 +55,7 @@ def test_begin_then_one_wait_ends_in_serving_in_the_same_process(lifecycle):
     assert completion["device"]["ready"] is True
     assert completion["device"]["deviceId"] == "z2-node-device"
     assert completion["device"]["retry"] is None
-    assert completion["identity"]["mode"] == "casdoor"
+    assert completion["identity"]["mode"] == "oidc"
     ping = lifecycle.serving(child)
     assert ping["pid"] == child.pid and ping["owner"] == OWNER
     assert ping["epoch"] != first["epoch"]

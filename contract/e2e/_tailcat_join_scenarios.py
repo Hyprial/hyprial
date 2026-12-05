@@ -24,7 +24,7 @@ def run(scenario: str, test: str) -> int:
         return 3
     started = time.monotonic()
     evidence = {"scenario": scenario, "test": test, "scope": "real-v7-transport",
-                "result": "FAIL", "cliCasdoorOrgfs": "NOT_RUN"}
+                "result": "FAIL", "cliOidcOrgfs": "NOT_RUN"}
     try:
         with tempfile.TemporaryDirectory(prefix="hr-join-", dir="/tmp") as temporary:
             root = Path(temporary)
@@ -65,7 +65,7 @@ def run(scenario: str, test: str) -> int:
             evidence["assertions"] = [line.strip().split(scenario + ":", 1)[1].strip()
                                       for line in lines if scenario + ":" in line]
             print(f"RESULT {evidence['result']} {scenario}: {test} "
-                  "scope=real-v7-transport cli/casdoor/orgfs=NOT_RUN")
+                  "scope=real-v7-transport cli/oidc/orgfs=NOT_RUN")
             return 0 if passed else 1
     except (OSError, subprocess.TimeoutExpired) as error:
         evidence["reason"] = type(error).__name__

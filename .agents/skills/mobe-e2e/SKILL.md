@@ -199,28 +199,19 @@ acceptance.
   daemons, adapters, providers, tmux sessions, and containers are gone.
   Report leaked test state instead of adopting or reusing it.
 
-## Login invitation confirmation (O2c)
+## Explicit organization invitations
 
-Login queries pending invitations after daemon verification, including first-time
-initialization. TTY users confirm each invite; non-TTY and `--json` runs report
-without joining. Bulk acceptance requires `mobe org pending --accept-all`.
-Declining leaves the account invite unchanged. Pickup failures do not undo a
-committed login. Never print payloads or login credentials in evidence.
-A partial join stays pending with `status=partial` and `missingStep`; an org
-listing is not completion proof. Retry the same confirmed invite to resume its
-durable checkpoints. Do not delete `org-invites/` state to force re-redemption.
-Cover directory/ACL failure, binding/policy read-back, device publication,
-concurrent IPC accepts, and crashes between checkpoints in `test_recovery.py`.
-Also run `test_access.py`: real OrgFS invitation grants are directory `rw` and
-ACL `ro`. Read-back and resume must accept those grants and higher access,
-without promoting ACL access or accepting a missing/revoked member or a
-read-only directory grant. Transport and device stand-ins are not live E2E.
+The recipient joins with `mobe org join <link>`. Verify that `org.invite`
+grants directory `rw` and ACL `ro` and that the explicit join uses both spaces.
+Cover delayed directory and ACL bodies and joining again with an explicit link
+after leaving. Verify that `mobe login --json` and the daemon request catalog
+omit the retired account-invite pickup surface. Keep invitation payloads and
+login credentials out of the evidence.
 
-Run `uv run pytest tests/daemon/org_membership/invites tests/shell/cli/org_membership`
-plus `tests/shell/invites`, `tests/shell/login/test_login_cli.py`, and
-`tests/shell/cli/installation/test_cli_onboarding.py` with disposable homes and
-`NO_PROXY=127.0.0.1,localhost,::1`. These prove local composition and contracts;
-real Casdoor/Tailcat and cross-device acceptance remain separate gates.
+Run `uv run pytest tests/daemon/org_membership/invites tests/shell/invites
+ tests/shell/login/daemon_first tests/shell/cli/org` with disposable homes and
+`NO_PROXY=127.0.0.1,localhost,::1`. Real OIDC issuer, Tailcat and cross-device
+acceptance require separate evidence.
 
 ## Org membership authority (O1a)
 
@@ -229,8 +220,8 @@ For membership-storage changes, run
 and the touched squire/startup tests with disposable homes.
 `tests/daemon/org_membership/rework` covers real protected OrgFS trees,
 durable replica reload, IPC dispatcher wire keys, unavailable projections,
-and fake-Casdoor concurrent binding. These tests do not prove live Casdoor
-or Lark operation.
+and concurrent binding with a local fixture. Live issuer and Lark operation require
+separate acceptance.
 
 Personal ensure must probe `group-space`. Without that capability it reports
 pending and creates no competing space. With it, bind the reserved UUID before
@@ -242,7 +233,7 @@ There is no receivers routing record any more (S3a): `org.receivers.*` and
 runtime capabilities live in `state/runtime-capabilities.json`). Owner-bound
 delivery goes through the user agent cell; do not repair routing by editing
 `state/users.json`. Administrative membership approval remains BLOCKED until the
-Casdoor role capability is separately integrated and tested.
+role capability is separately integrated and tested.
 
 ### Org-membership upgrade (O1b)
 
@@ -263,8 +254,8 @@ pending/failure conditions must still warn. The readback must use OrgFS, not a
 profile fallback. Context targets come
 from explicit containing-space org metadata; residents match unique name+node,
 not publishers or human members. Foreign owner writes remain pending until the
-authorized record syncs. Fake Casdoor and in-process runtime composition do not
-prove live multi-device or installer-upgrade acceptance; report those UNKNOWN.
+authorized record syncs. Report live multi-device and installer-upgrade acceptance as UNKNOWN when
+only local fixtures and in-process composition were exercised.
 
 ## Current organization defaults (O2a, 0.5.5.3)
 
@@ -330,7 +321,8 @@ Run `uv run pytest tests/identity/provider_keys/user_key tests/identity/user_key
 (that file merges the `resident_metadata/native_origins_*.py` parts into `NATIVE_ORIGINS`).
 These tests use synthetic issuers and isolated state. They prove local JWT/JWKS,
 lookup/cache/freshness, custody, unavailable lifecycle and reserved-partition
-behavior, not real Casdoor, provider access or cross-device acceptance.
+behavior. Real issuer, provider access and cross-device acceptance require
+separate evidence.
 
 `mobe user key renew|rotate|revoke` remains unavailable (`USER_KEY_UNBOUND`);
 workers cannot invoke these operator commands. Do not try renewal as a login
@@ -472,7 +464,7 @@ ownerless home reaches the configured issuer, so use the controlled daemon entry
 
 `mobe logout [--yes] [--json]` is scoped to the selected home. It is one
 daemon `auth.logout` (the command starts the daemon when none runs): the daemon
-removes only local session state, `secrets/login.json` and login-owned Casdoor
+removes only local session state, `secrets/login.json` and login-owned OIDC
 settings fields (preserving `settings.homeAccount`), and a serving daemon then
 returns to bootstrap in the same PID.
 The command takes no lock, stops no daemon and does not wait for an exit; its
@@ -493,9 +485,8 @@ lifecycle uses the wheel's `_gui` bundle, not catalog/application installation.
 Evidence rules for any scenario that touches login:
 
 - Automated verification uses the in-repo fake OIDC
-  (`tests/fixtures/network/fake_oidc.py`), whose response shapes are pinned to
-  Casdoor v3.144.0 source. It is a unit-test fixture, not an environment:
-  passing against it is never "verified against auth.hyprial.com".
+  (`tests/fixtures/network/fake_oidc.py`). A pass covers the local fixture.
+  Track live `https://auth.hyprial.ai` acceptance separately.
 - Real-issuer device flow is `[REAL ENV]` and gated behind U4 (app-mobe
   runbook executed by its owner) plus a dedicated test account; before
   that, classify it `BLOCKED`, never run it, and never send write traffic
@@ -508,7 +499,7 @@ Evidence rules for any scenario that touches login:
   any scenario that needs the credential file to *start* a daemon is a
   product regression, not an environment gap.  Its cell runtime (and with
   it every headless delivery) additionally needs the uid: pair
-  `MOBE_OWNER` with `MOBE_USER_ID` (a Casdoor-shaped `sub`, so that
+  `MOBE_OWNER` with `MOBE_USER_ID` (the OIDC `sub`, so that
   `u.<value>` is a user-id segment), or seed `settings.userId`.
   `contract/e2e/_daemon_runner.py` derives one from the owner when the
   runner sets none; a scenario that sets only `MOBE_OWNER` gets
@@ -618,14 +609,13 @@ OrgFS-first revoke, connection closure and 300-second lease expiry; authority
 outage/recovery; per-server DERP identity regression. Migration receipt plus
 missing store must refuse reimport. Lost revoke replies must replay fixed device
 IDs, expected revision and operation ID without repeating committed upper work.
-Casdoor discovery remains pending until confirmation and authority execution.
 Removal confirmations must send the preview's `operationId` and exact `deviceIds`
 through CLI/IPC. Test interactive and `--yes` interleavings: another operator
 completes removal, then the owner enrolls a new device. The old confirmation must
 return only its original receipt or `REMOVAL_CONFIRMATION_STALE`, never revoke the
 new device. Inject an ACL write failure after directory removal: retry must
 finish ACL removal before recording the upper receipt or sending tailnet revoke.
-Cover operator and Casdoor-origin journals with real local OrgFS state.
+Cover operator journals with real local OrgFS state.
 
 On the private sidecar path, verify that the OrgFS supplier node gate accepts a
 known current member's device and rejects unknown or removed members' devices.
@@ -685,7 +675,8 @@ inbound business denial, positive echo traffic, revocation and non-resurrection.
 E2E-030 waits 65 seconds before issuing the invite, discards a committed redemption
 reply, reopens both stores, replays the same operation and checks single consume,
 fresh lease, bidirectional echo and another-device refusal.
-These are **transport equivalents**, not full daemon/CLI/Casdoor/OrgFS acceptance.
+These checks cover the transport. Full daemon, CLI, OIDC and OrgFS
+acceptance requires separate evidence.
 The backend is echo, not Zenoh; E2E-025 remains the full-daemon positive control.
 Do not restore the old Python join host, temporary allow grants or directory-row
 continuation window to satisfy the retired v4 scenario wording.
@@ -1060,8 +1051,7 @@ For selected-device removal, run
 `uv run pytest tests/daemon/org/network/status/test_device_removal.py`.
 `mobe org remove <org> <user> --device <id> --yes` keeps user memberships
 and refuses the last active device; omitting `--device` removes the user and
-all active devices. Unit fixtures are not live Casdoor or sidecar acceptance.
-Record actual roster, Casdoor group, directory and ACL before/after reads in
+all active devices. Verify actual roster, directory and ACL before/after reads in
 an approved disposable environment, including restart and error cases.
 
 Publication policy has one source: `docs/guides/release-rules.md` (Allen,

@@ -740,14 +740,6 @@
    "covered": false,
    "reason": "Org lifecycle on OrgFS directory spaces; phase A leaves link/<actor>.json and the org directory unchanged (plan section 3). Needs the real OrgFS runtime."
   },
-  "org.invites.accept": {
-   "covered": false,
-   "reason": "Personal-org invitation management was added after G0; the golden harness has no multi-owner invitation exchange."
-  },
-  "org.invites.list": {
-   "covered": false,
-   "reason": "Personal-org invitation management was added after G0; the golden harness has no multi-owner invitation exchange."
-  },
   "org.join": {
    "covered": false,
    "reason": "Org lifecycle on OrgFS directory spaces; phase A leaves link/<actor>.json and the org directory unchanged (plan section 3). Needs the real OrgFS runtime."

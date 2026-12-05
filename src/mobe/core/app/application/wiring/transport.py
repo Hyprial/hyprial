@@ -514,11 +514,6 @@ class _WiringTransportMixin:
             ),
             DaemonStartupPhase.ACTOR_RUNTIME_ORGFS_TRANSPORT,
         )
-        from mobe.core.domain.cells.kinds.org.network import start_casdoor_membership_sync
-        self._startup_step(
-            lambda: start_casdoor_membership_sync(self),
-            DaemonStartupPhase.ACTOR_RUNTIME_CASDOOR_SYNC,
-        )
         network_delivery = stamped_network_transport(
             transport, presence, origin_node=self.node_id
         )

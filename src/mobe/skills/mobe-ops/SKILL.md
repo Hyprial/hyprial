@@ -145,11 +145,9 @@ stderr 只输出 `moved: mobe <旧参数>  →  mobe <新参数>` 一行。
   （https 主形式，另附可复制的 `mobe org join '<链接>'`；登录态下会附
   `https://hyprial.ai/j` 短链，`--json` 的 `short` 失败为 null；短链同样是凭据，
   私发勿贴群，短链失败只给长链；链接含连接凭据，只发给被邀请人）；
-  对方用 `mobe org join <链接|->` 加入，或在网页上接受后由设备执行 `mobe org pending`
-  拾取（`mobe login` 成功后会自动拾取一次）。`org list`、`org network [<org>]` 查看；
-  `org pending` 只读 Casdoor，不写 `consumedBy`；本机 `org.list` 的 `spaceId` 和
-  `leftOrgs` 决定是否已处理。同一 space 不重复加入，主动退出的组织不被旧邀请拉回；
-  要重新加入须显式 `org join`，成功后清除本机退出记录。不要为拾取配置 Casdoor 写权限。
+  把邀请链接私发给对方，由对方用 `mobe org join <链接|->` 加入。
+  用 `org list`、`org network [<org>]` 查看状态。退出后要重新加入时使用显式邀请链接，
+  `org join` 成功后清除本机退出记录。
   `org leave <org> --yes` / `org remove <org> <u> --yes` 显式确认退出或移除；
   不带 `--yes` 时交互确认，非交互调用拒绝。预览列出设备、tailnet、authority 和断连影响。
   确认绑定预览的 operationId 和原始 deviceIds，CLI 自动携带这两个字段；直接 IPC 不能只传 confirmed=true。
@@ -161,7 +159,7 @@ stderr 只输出 `moved: mobe <旧参数>  →  mobe <新参数>` 一行。
   再显式确认。操作 ID 和原始目标不变，不重做 OrgFS；新增设备不会自动纳入。
   已被其他操作移除的目标跳过；目标换了身份 incarnation 时拒绝，须独立新操作。
   未知结果/丢回包仍精确重放原请求，禁止改回执或删 journal 强制重做。
-  Casdoor 自动发现只登记待办，不代替操作员确认。`org delete` 拒绝隐式删除最后 authority。
+  `org delete` 拒绝隐式删除最后 authority。
   设备 key 在 `mobe login` 时生成；
   `mobe doctor` 的 `tailcat-sidecar`、`device-key` 两项缺失时为 warn，存在但无效时为 fail。
 - Tailnet 升级：daemon 与边车须同时升级到 stdio v7（跨机器的边车间控制协议仍为 v1，同机 daemon 与边车须同批升级），维护窗口先升级固定 authority；

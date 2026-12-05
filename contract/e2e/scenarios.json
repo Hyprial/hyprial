@@ -708,7 +708,7 @@
       "executable": true,
       "real_environment_required": false,
       "assertions": [
-        "real engine/control/business transport uses only a loopback labrelay and disposable keys/stores; CLI, Casdoor and OrgFS are not covered",
+        "real engine/control/business transport uses only a loopback labrelay and disposable keys/stores; CLI, OIDC and OrgFS are outside this scenario",
         "honest InviteV2 redemption and echo traffic succeed before and after the negative probes",
         "wrong tokens and forged peer-key claims receive correlated control refusals without changing the roster",
         "a raw unjoined Tailcat client is closed at inbound admission and never reaches the private backend",
@@ -842,7 +842,7 @@
         "contract/e2e/_daemon_runner.py",
         "contract/e2e/_runner_shared/artifacts.py",
         "contract/e2e/_tailcat_isolation.py",
-        "src/mobe/core/domain/cells/kinds/org/membership/invites/**",
+        "src/mobe/core/app/invites/join.py",
         "src/mobe/cli/commands/login/**",
         "src/mobe/cli/commands/org/member/**",
         "sidecar/mobe-tailcat/internal/labrelay/**",

@@ -31,8 +31,6 @@ _EXPECTED = (
     "org.execute",
     "org.fetch",
     "org.invite",
-    "org.invites.accept",
-    "org.invites.list",
     "org.join",
     "org.leave",
     "org.list",
@@ -186,8 +184,6 @@ def test_batch_two_declarations_keep_the_real_error_codes() -> None:
     } <= network
     repair = {error.code for error in specs["org.repair"].errors}
     assert {
-        "CASDOOR_GROUP_UNAVAILABLE",
-        "CASDOOR_ORG_QUOTA_EXCEEDED",
         "MEMBERSHIP_STORE_INVALID",
         ipc_errors.DAEMON_NOT_READY,
     } <= repair

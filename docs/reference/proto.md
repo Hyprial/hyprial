@@ -339,8 +339,8 @@ OrgFS URI 校验经 daemon IPC 原样返回两个冻结码：`ORGFS_INVALID_URI`
 它们与 `ORGFS_CONTENT_PENDING = content-pending` 一样注册于中央错误目录，
 不能只登记在进程内的 `ORGFS_ERROR_CODES` 中。校验拒绝发生在节点变更前。
 
-组织目录使用 Casdoor group 的完整名字：`group-NAME` 既是 `org.*` 参数也是
-目录 space id；配套 ACL space id 是 `group-NAME-acl`。`org.create` 的 IPC
+组织目录使用完整的组织名 `group-NAME`。该值也是 `org.*` 参数和目录 space 名；
+配套 ACL space 名是 `group-NAME-acl`。`org.create` 的 IPC
 结果分别以 `spaceId` / `aclSpaceId` 返回二者，邀请 payload 也携带二者，以便
 加入方同时 join 两个副本。ACL space 的 `policy/role-grants.json` 是角色到权限
 映射的执行权威；缺失、不可读或结构无效时权限检查 fail closed。

@@ -189,7 +189,7 @@ ciphertexts, pre-decrypt signature checking, re-seal/old-DEK failure, exact gran
 bindings, expired grants, replay fences and shared-candidate replacement.
 
 Only pure local crypto and verification are covered. PK-6's process-start and
-admission assertions, all real Casdoor/provider operations, grant publication,
+admission assertions, all real OIDC/provider operations, grant publication,
 host signing, cross-device execution and migration remain unimplemented or
 BLOCKED on their approved dependencies. No UK-CAS or full PK case is closed.
 

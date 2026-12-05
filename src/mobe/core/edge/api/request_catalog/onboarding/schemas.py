@@ -709,6 +709,14 @@ LOGOUT_ERROR_DATA = record(
     ),
 )
 
+RETIRED_IDENTITY_ERROR_DATA = record(
+    {
+        "reason": {"const": "casdoor-retired"},
+        "guide": {"const": "docs/guides/migration-casdoor-to-oidc.md"},
+    },
+    ("reason", "guide"),
+)
+
 AUTH_GET_RESULT = record(
     {"ok": {"const": True}, "operation": AUTH_OPERATION},
     ("ok", "operation"),

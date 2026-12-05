@@ -8,7 +8,12 @@ subprocess.
 
 from __future__ import annotations
 
+import json
+from types import SimpleNamespace
+
 import pytest
+
+from mobe.core.app.application.onboarding.lifecycle import ServingRecovery
 
 from mobe.core.app.application.onboarding.account_lifecycle import (
     SERVING_PERMIT_SECONDS,
@@ -29,6 +34,7 @@ from mobe.core.app.onboarding.operations.journal import (
     OPERATION_STORE_CORRUPT,
     OperationReceiptError,
 )
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
@@ -42,10 +48,14 @@ from mobe.identity import (
     DeviceRecord,
     IdentityBegin,
     IdentityPublicState,
+    IdentityRecordError,
     IdentitySnapshot,
     IdentityTransactionBusy,
+    inspect_logout_artifacts,
+    read_identity_admission,
+    remove_logout_artifacts,
 )
-from mobe.kernel import ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 ISSUER = "https://issuer.example.test"
 OTHER_ISSUER = "https://other-issuer.example.test"
@@ -216,8 +226,69 @@ def _completed_initialize(
     return service.mark_initialize(context, record.operation_id, "completed")
 
 
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "admission",
+        "startup",
+        "recovery",
+        "relogin-recovery",
+        "auth.relogin",
+        "auth.logout",
+        "logout-inspect",
+        "logout-remove",
+    ],
+)
+def test_retired_home_reports_the_migration_guide_without_mutation(tmp_path, entry):
+    home = tmp_path / "home"
+    home.mkdir()
+    settings = home / "settings.json"
+    settings_text = json.dumps({"owner": OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER})
+    settings.write_text(settings_text, encoding="utf-8")
+    credential = home / "secrets" / "login.json"
+    credential.parent.mkdir()
+    credential.write_text("fixture", encoding="utf-8")
+    operations = OperationService.open(tmp_path / "operations")
+    gateway = ServingOnboardingGateway(operations=operations, home=home, state_dir=tmp_path)
+    recovery = ServingRecovery(operations=operations, home=home)
+    app = SimpleNamespace(
+        onboarding=gateway,
+        onboarding_context=lambda **_: _serving_context(),
+    )
+    calls = {
+        "admission": (IdentityRecordError, lambda: read_identity_admission(home)),
+        "startup": (OnboardingGatewayError, lambda: startup_decision(home=home)),
+        "recovery": (OnboardingGatewayError, recovery.run),
+        "relogin-recovery": (OnboardingGatewayError, lambda: recovery.recover_relogin(OWNER)),
+        "auth.relogin": (
+            DaemonRequestError,
+            lambda: METHOD_REGISTRY.invoke(app, entry, {"operationKey": RELOGIN_KEY}),
+        ),
+        "auth.logout": (
+            DaemonRequestError,
+            lambda: METHOD_REGISTRY.invoke(
+                app, entry, {"operationKey": "logout-key-000001", "confirm": True}
+            ),
+        ),
+        "logout-inspect": (IdentityRecordError, lambda: inspect_logout_artifacts(home)),
+        "logout-remove": (IdentityRecordError, lambda: remove_logout_artifacts(home)),
+    }
+    error_type, invoke = calls[entry]
+
+    with pytest.raises(error_type) as refused:
+        invoke()
+
+    assert refused.value.code == ipc_errors.IDENTITY_SOURCE_UNAVAILABLE
+    assert refused.value.data["guide"] == "docs/guides/migration-casdoor-to-oidc.md"
+    assert refused.value.data["reason"] == "casdoor-retired"
+    assert settings.read_text(encoding="utf-8") == settings_text
+    assert credential.read_text(encoding="utf-8") == "fixture"
+    state = journal.read_journal(operations.root)
+    assert state is None or not state.snapshot.records
+
+
 def test_startup_path_follows_the_committed_identity_only(tmp_path):
-    committed = IdentitySnapshot(OWNER, "casdoor", ISSUER)
+    committed = IdentitySnapshot(OWNER, "oidc", ISSUER)
     decision = classify_startup(committed)
     assert decision.mode == "serving"
     assert decision.owner == OWNER
@@ -246,7 +317,7 @@ def test_startup_classification_refuses_a_non_snapshot():
 
 
 def test_projection_is_ready_only_with_identity_device_and_initialize(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     _completed_initialize(harness.service)
 
     projected = harness.project()
@@ -268,7 +339,7 @@ def test_projection_is_ready_only_with_identity_device_and_initialize(tmp_path):
 
 def test_projection_reads_the_initialize_receipt_across_generations(tmp_path):
     harness = Harness(
-        tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER), device=_device()
+        tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER), device=_device()
     )
     record = _completed_initialize(harness.service, generation="bootstrap-1")
     assert record.surface.transport_generation == "bootstrap-1"
@@ -284,7 +355,7 @@ def test_projection_reads_the_initialize_receipt_across_generations(tmp_path):
 
 def test_authenticated_home_without_initialize_reports_recovery_not_ready(tmp_path):
     harness = Harness(
-        tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER), device=_device()
+        tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER), device=_device()
     )
 
     status = harness.gateway.status(_serving_context(owner=OTHER_OWNER))
@@ -302,7 +373,7 @@ def test_authenticated_home_without_initialize_reports_recovery_not_ready(tmp_pa
 def test_an_unfinished_initialize_claim_reports_recovery_not_ready(tmp_path):
     harness = Harness(
         tmp_path,
-        identity=IdentitySnapshot(OWNER, "casdoor", ISSUER),
+        identity=IdentitySnapshot(OWNER, "oidc", ISSUER),
         device=_device(),
     )
     harness.service.accept_initialize(
@@ -338,7 +409,7 @@ def test_ownerless_serving_projection_offers_only_login(tmp_path):
 def test_device_record_for_another_owner_is_not_ready(tmp_path):
     harness = Harness(
         tmp_path,
-        identity=IdentitySnapshot(OWNER, "casdoor", ISSUER),
+        identity=IdentitySnapshot(OWNER, "oidc", ISSUER),
         device=_device(OTHER_OWNER),
     )
     _completed_initialize(harness.service)
@@ -350,7 +421,7 @@ def test_device_record_for_another_owner_is_not_ready(tmp_path):
 
 
 def test_unreadable_device_and_journal_fail_closed(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
 
     def broken_device(_home):
         raise ValueError("device record is corrupt")
@@ -380,7 +451,7 @@ def test_unreadable_device_and_journal_fail_closed(tmp_path):
 
 def test_normal_startup_needs_no_promotion_claim_and_migrates_nothing(tmp_path):
     harness = Harness(
-        tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER), device=_device()
+        tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER), device=_device()
     )
     _completed_initialize(harness.service)
     before = journal.read_journal(harness.service.root).snapshot
@@ -403,7 +474,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
             home=home,
             state_dir=tmp_path,
             complete_initialize=lambda: None,
-            identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
+            identity_reader=lambda _home: IdentitySnapshot(OWNER, "oidc", ISSUER),
         )
     with pytest.raises(ValueError):
         ServingOnboardingGateway(
@@ -411,7 +482,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
             home=home,
             state_dir=tmp_path,
             promotion_operation_id="",
-            identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
+            identity_reader=lambda _home: IdentitySnapshot(OWNER, "oidc", ISSUER),
         )
     with pytest.raises(ValueError, match="given together"):
         ServingOnboardingGateway(
@@ -419,7 +490,7 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
             home=home,
             state_dir=tmp_path,
             promotion_operation_id="op-initialize-1",
-            identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
+            identity_reader=lambda _home: IdentitySnapshot(OWNER, "oidc", ISSUER),
         )
     with pytest.raises(ValueError, match="given together"):
         ServingOnboardingGateway(
@@ -427,12 +498,12 @@ def test_a_claim_is_required_to_complete_initialize(tmp_path):
             home=home,
             state_dir=tmp_path,
             complete_initialize=lambda: None,
-            identity_reader=lambda _home: IdentitySnapshot(OWNER, "casdoor", ISSUER),
+            identity_reader=lambda _home: IdentitySnapshot(OWNER, "oidc", ISSUER),
         )
 
 
 def test_relogin_uses_one_narrow_permit_under_the_transaction_lock(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     begin = harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     assert begin["intent"] == "login"
     assert begin["state"] == "pending"
@@ -443,7 +514,7 @@ def test_relogin_uses_one_narrow_permit_under_the_transaction_lock(tmp_path):
     called = harness.identity.begins[0]
     permit = called["permit"]
     assert permit.bootstrap is False
-    assert permit.expected_identity == IdentitySnapshot(OWNER, "casdoor", ISSUER)
+    assert permit.expected_identity == IdentitySnapshot(OWNER, "oidc", ISSUER)
     assert permit.issuer == ISSUER
     assert permit.expires_at == 1_700_000_000 + SERVING_PERMIT_SECONDS
     assert called["lock_fd"] is None
@@ -456,7 +527,7 @@ def test_relogin_uses_one_narrow_permit_under_the_transaction_lock(tmp_path):
 
 
 def test_a_pending_poll_keeps_the_live_relogin_and_its_verification(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     begin = harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     operation_id = harness.identity.begins[0]["permit"].operation_id
     harness.identity.poll_results.append(
@@ -484,7 +555,7 @@ def test_a_pending_poll_keeps_the_live_relogin_and_its_verification(tmp_path):
 
 
 def test_a_second_pending_poll_still_leaves_the_worker_alive(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     operation_id = harness.identity.begins[0]["permit"].operation_id
     for _ in range(3):
@@ -500,7 +571,7 @@ def test_a_second_pending_poll_still_leaves_the_worker_alive(tmp_path):
 def test_same_owner_relogin_confirms_only_the_observed_owner(tmp_path):
     harness = Harness(
         tmp_path,
-        identity=IdentitySnapshot(OWNER, "casdoor", ISSUER),
+        identity=IdentitySnapshot(OWNER, "oidc", ISSUER),
         device=_device(),
     )
     _completed_initialize(harness.service)
@@ -538,7 +609,7 @@ def test_relogin_refuses_a_mode_conflict_before_any_write(tmp_path):
 
 def test_relogin_refuses_an_issuer_conflict_before_any_write(tmp_path):
     harness = Harness(
-        tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", OTHER_ISSUER)
+        tmp_path, identity=IdentitySnapshot(OWNER, "oidc", OTHER_ISSUER)
     )
     with pytest.raises(OnboardingGatewayError) as refused:
         harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
@@ -548,7 +619,7 @@ def test_relogin_refuses_an_issuer_conflict_before_any_write(tmp_path):
 
 
 def test_a_commit_for_another_owner_is_a_conflict_and_leaves_identity(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     operation_id = harness.identity.begins[0]["permit"].operation_id
     harness.identity.poll_results.append(
@@ -565,7 +636,7 @@ def test_a_commit_for_another_owner_is_a_conflict_and_leaves_identity(tmp_path):
 
 
 def test_a_failed_relogin_keeps_the_local_identity_and_reports_unknown(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     operation_id = harness.identity.begins[0]["permit"].operation_id
     harness.identity.poll_results.append(
@@ -594,7 +665,7 @@ def test_a_failed_relogin_keeps_the_local_identity_and_reports_unknown(tmp_path)
 
 
 def test_cancel_of_a_live_relogin_reports_a_truthful_outcome(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     operation_id = harness.identity.begins[0]["permit"].operation_id
     harness.identity.cancel_result = IdentityPublicState(operation_id, "cancelled")
@@ -612,7 +683,7 @@ def test_cancel_of_a_live_relogin_reports_a_truthful_outcome(tmp_path):
 
 
 def test_cancel_with_an_unconfirmed_worker_marks_unknown(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     operation_id = harness.identity.begins[0]["permit"].operation_id
     harness.identity.cancel_error = RuntimeError("worker died")
@@ -627,7 +698,7 @@ def test_cancel_with_an_unconfirmed_worker_marks_unknown(tmp_path):
 def test_a_busy_identity_transaction_is_reported_as_a_conflict(tmp_path):
     harness = Harness(
         tmp_path,
-        identity=IdentitySnapshot(OWNER, "casdoor", ISSUER),
+        identity=IdentitySnapshot(OWNER, "oidc", ISSUER),
         lock_error=IdentityTransactionBusy("home lock is held"),
     )
     with pytest.raises(OnboardingGatewayError) as refused:
@@ -638,7 +709,7 @@ def test_a_busy_identity_transaction_is_reported_as_a_conflict(tmp_path):
 
 
 def test_relogin_replays_the_same_key_and_refuses_a_second_pending(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     first = harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     replay = harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     assert replay["operationId"] == first["operationId"]
@@ -650,7 +721,7 @@ def test_relogin_replays_the_same_key_and_refuses_a_second_pending(tmp_path):
 
 
 def test_relogin_never_writes_a_logout_receipt(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     _completed_initialize(harness.service)
     harness.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
     kinds = {
@@ -661,7 +732,7 @@ def test_relogin_never_writes_a_logout_receipt(tmp_path):
 
 
 def test_registration_is_refused_in_serving(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     with pytest.raises(OnboardingGatewayError) as refused:
         harness.gateway.begin_auth(
             _serving_context(),
@@ -672,7 +743,7 @@ def test_registration_is_refused_in_serving(tmp_path):
 
 
 def test_relogin_refuses_a_bootstrap_operator_surface(tmp_path):
-    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "casdoor", ISSUER))
+    harness = Harness(tmp_path, identity=IdentitySnapshot(OWNER, "oidc", ISSUER))
     with pytest.raises(OnboardingGatewayError) as refused:
         harness.gateway.relogin(_bootstrap_context(), operation_key=RELOGIN_KEY)
     assert refused.value.code == ipc_errors.CALLER_NOT_AUTHORIZED
@@ -695,7 +766,7 @@ def test_relogin_coordinator_requires_a_committed_owner(tmp_path):
 
 
 def test_relogin_coordinator_holds_lock_across_committed_poll_until_close(tmp_path):
-    expected = IdentitySnapshot(OWNER, "casdoor", ISSUER)
+    expected = IdentitySnapshot(OWNER, "oidc", ISSUER)
     identity = FakeIdentity()
     lock = FakeLock()
     home = tmp_path / "home"
@@ -737,7 +808,7 @@ def test_relogin_coordinator_holds_lock_across_committed_poll_until_close(tmp_pa
 def test_relogin_coordinator_releases_lock_on_non_committed_poll_and_verify_error(
     tmp_path,
 ):
-    expected = IdentitySnapshot(OWNER, "casdoor", ISSUER)
+    expected = IdentitySnapshot(OWNER, "oidc", ISSUER)
     home = tmp_path / "home"
     home.mkdir()
 
@@ -808,7 +879,7 @@ def test_gateway_holds_lock_through_mark_authenticated_and_closes_on_error(
     tmp_path, monkeypatch
 ):
     success_harness = Harness(
-        tmp_path / "success", identity=IdentitySnapshot(OWNER, "casdoor", ISSUER)
+        tmp_path / "success", identity=IdentitySnapshot(OWNER, "oidc", ISSUER)
     )
     lock_closed_during_mark: list[bool] = []
     real_mark = success_harness.service.mark_authenticated
@@ -834,7 +905,7 @@ def test_gateway_holds_lock_through_mark_authenticated_and_closes_on_error(
     assert success_harness.identity.closed is True
 
     error_harness = Harness(
-        tmp_path / "mark_error", identity=IdentitySnapshot(OWNER, "casdoor", ISSUER)
+        tmp_path / "mark_error", identity=IdentitySnapshot(OWNER, "oidc", ISSUER)
     )
     lock_closed_before_error: list[bool] = []
 

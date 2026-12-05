@@ -116,7 +116,7 @@ SPEC.loader.exec_module(MODULE)
 
 EXPECTED_COUNTS = {
     "actor_runtime": 0,
-    "actor_spec": 57,
+    "actor_spec": 56,
     "effect_lane": 0,
     "effect_lane_generic": 0,
     "effect_lane_variant": 1,
@@ -125,7 +125,7 @@ EXPECTED_COUNTS = {
     "event_sink_runtime": 0,
     "expected_actor_error": 6,
 }
-EXPECTED_SITE_TOTAL = 76
+EXPECTED_SITE_TOTAL = 75
 
 ADDED_UNDELIVERED_SINK_PATHS = (
     "src/mobe/core/domain/cells/kinds/org/cell_actor/actor.py",

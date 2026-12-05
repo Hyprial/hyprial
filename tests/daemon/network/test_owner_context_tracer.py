@@ -27,7 +27,6 @@ def test_default_inventory_covers_every_owner_and_network_boundary_family() -> N
         "session_remote",
         "sidecar_wire",
         "workflow_remote",
-        "casdoor_api",
         "lark_api",
     }
     OwnerContextTracer()

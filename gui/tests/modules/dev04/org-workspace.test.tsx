@@ -307,7 +307,16 @@ describe('组织页：没有加入组织与收到的邀请', () => {
     expect(screen.queryByRole('button', { name: '邀请成员' })).not.toBeInTheDocument();
   });
 
-  it('逐条领取邀请：已加入、未加入（原因）、已跳过各用独立文案', async () => {
+  it('普通组织预览只显示发出邀请和用邀请链接加入', async () => {
+    const { user } = renderOrgScenario('owner');
+    await openRail(user, '组织');
+    await openOrgTab(user, '邀请');
+    expect(screen.getByRole('tab', { name: '发出邀请' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '用邀请链接加入' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /^我收到的邀请/ })).not.toBeInTheDocument();
+  });
+
+  it('归档场景逐条领取模拟邀请：已加入、未加入（原因）、已跳过各用独立文案', async () => {
     const { user } = renderOrgScenario('invites');
     await user.click(await screen.findByRole('button', { name: '稍后处理' }));
     await openRail(user, '组织');

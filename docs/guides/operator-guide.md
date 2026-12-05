@@ -292,8 +292,8 @@ settings。`profile use` 不持久化机器级选择指针。issuer/client id �
 
 ### 登录与设备准备
 
-`mobe login` 对当前 profile 的 issuer 做身份授权；成功后写入 owner、身份字段与
-`homeAccount`，写入 refresh token，并调用 `mobe-tailcat` 确保设备 key/公开设备记录存在。
+`mobe login` 通过当前 profile 的 OIDC issuer 授权。运行 `mobe profile show` 查看当前 issuer。
+成功后写入 owner、身份字段与 `homeAccount`，写入 refresh token，并调用 `mobe-tailcat` 确保设备 key/公开设备记录存在。
 命令选项以当前 CLI 为准：
 
 ```sh
@@ -307,7 +307,7 @@ mobe logout [--yes] [--json]
 device 失败时不撤销已提交身份，而是报告 `device.ready: false`（`retry: serving-start`）。
 
 `logout` 只清除当前 `MOBE_HOME` 的本地用户会话状态，包括登录凭据和登录写入的
-Casdoor 身份字段（保留不可变的 `settings.homeAccount`）。它不会删除 agent 凭据、
+OIDC 身份字段（保留不可变的 `settings.homeAccount`）。它不会删除 agent 凭据、
 Tailcat device key 或无关设置。它不会撤销 issuer 已签发的 access token；这些 token
 在过期前仍可能有效。命令只向 daemon 发一次 `auth.logout`（没有 daemon 时先启动），清理由
 daemon 完成：serving daemon 删除后请求自停并在同一进程回到 bootstrap；命令不等待、也不证明

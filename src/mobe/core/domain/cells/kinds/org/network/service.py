@@ -26,8 +26,8 @@ from pathlib import Path
 from typing import Any
 
 from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFs, OrgFsError
-from mobe.core.domain.cells.kinds.org.network.casdoor import CasdoorGroups, CasdoorMembershipMixin, casdoor_group
 from mobe.core.domain.cells.kinds.org.network.binding import (
+    INVITE_SPACE_MODES,
     await_org_join_bodies,
     find_org_space,
     require_org_acl_space,
@@ -142,7 +142,7 @@ def _canonical_member_uri(user: str) -> str:
     return canonical_user_uri(user)
 
 
-class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
+class OrgNetworkService(TailnetLifecycle):
     """Organization lifecycle on top of the OrgFS directory (§4.3)."""
 
     def __init__(
@@ -161,7 +161,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
         local_server_public: Callable[[], str | None] | None = None,
         request_redial: Callable[[], None] | None = None,
         read_own_address: Callable[[], str | None] | None = None,
-        casdoor: CasdoorGroups | None = None,
         forwarding_status: Callable[[], Mapping[str, Any] | None] | None = None,
         membership_request: Callable[[str, dict], dict] | None = None,
         network_probe: Callable[[], dict] | None = None,
@@ -207,7 +206,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
         self._local_server_public = local_server_public
         self._request_redial = request_redial
         self._read_own_address = read_own_address
-        self._casdoor = casdoor
         self._forwarding_status = forwarding_status
         self._membership_request = membership_request
         self._network_probe = network_probe
@@ -275,7 +273,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
                 raise OrgNetworkError("ORG_ACTION_NOT_AUTHORIZED", str(error)) from error
         else:
             intent = None
-        casdoor = self._casdoor_require_group(org)  # before any OrgFS write
         if existing is None:
             info = self._fs.create_space(name)
             intent = update_org_create(self._home, org, directory_space_id=info.space_id)
@@ -324,7 +321,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
             "aclSpace": space_json(acl_info),
             "existed": existing is not None,
             "aclExisted": acl_existed,
-            "casdoorGroup": casdoor,
             "tailnetInitialized": tailnet_initialized,
             "published": published,
             "devicePublished": published,
@@ -392,9 +388,8 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
             'owner': member_uri.removeprefix('user:'),
             'expiresAtMs': int((self._now().timestamp() + min(3600, self._invite_ttl_seconds)) * 1000),
         })['invite']
-        member, acl_member = self._invite_casdoor_first(
-            org, space.space_id, acl_space.space_id, member_uri
-        )
+        member = self._fs.invite(space.space_id, member_uri, INVITE_SPACE_MODES["directory"])
+        acl_member = self._fs.invite(acl_space.space_id, member_uri, INVITE_SPACE_MODES["acl"])
         steps = default_bootstrap()
         workflow_yaml = bootstrap_yaml(steps)
         token = self._new_token()
@@ -509,32 +504,6 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
             raise OrgNetworkError(error.code, str(error), error.details) from error
         return steps
 
-    def invite_missing_step(self, link: str) -> str | None:
-        """Read back directory, ACL membership/policy and their exact binding."""
-        from ..membership.invites.recovery import device_committed, missing_membership_step
-
-        parsed = decode_invite(link)
-        missing = missing_membership_step(self, parsed)
-        if missing is None:
-            try:
-                if not device_committed(self, parsed):
-                    return "register-device"
-            except OrgFsError:
-                return "register-device"
-        return missing
-
-    def accept_invite(self, link: str) -> dict[str, Any]:
-        """Resume the confirmed invite; the caller owns its single flight."""
-        from mobe.identity import invite_identifier
-        from ..membership.invites.journal import AcceptJournal
-        from ..membership.invites.recovery import run_bootstrap
-
-        parsed = decode_invite(link)
-        self._validate_join(parsed)
-        journal = AcceptJournal(self._home, invite_identifier(link))
-        journal.start()
-        return run_bootstrap(self, parsed, journal)
-
     def leave(self, org: str, *, confirmed: bool = False,
               operation_id: str | None = None, device_ids: list[str] | None = None) -> dict[str, Any]:
         """Leave ``org``: remove this device, file a leave request, unmap.
@@ -569,13 +538,31 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
         refuse_deleted_or_unbound(self, org, space.space_id)
         operation = self._removal(org, user, confirmed=confirmed, operation_id=operation_id,
                                   device_ids=device_ids, project_devices=project_devices)
-        result = {'org': org, 'spaceId': space.space_id, 'user': user, **operation}
-        if operation['phase'] == 'complete':
-            if operation.get('membershipAction') == 'preserved':
-                result['casdoorGroup'] = 'retained in ' + casdoor_group(org) if self._casdoor else 'not-configured'
-            else:
-                result['casdoorGroup'] = self._casdoor_removal_note(org)
-        return result
+        return {'org': org, 'spaceId': space.space_id, 'user': user, **operation}
+
+    def _remove_orgfs_member(self, org: str, space_id: str, user: str) -> None:
+        """Drop ``user`` from both OrgFS spaces; an absent membership is success.
+
+        Membership rows key users verbatim (usually ``user:<name>``) while
+        protected rows carry the bare owner name, so both forms are tried.
+        """
+
+        candidates = [user] if user.startswith("user:") else [user, canonical_user_uri(user)]
+        for candidate in candidates:
+            try:
+                self._fs.remove_member(space_id, candidate)
+            except OrgFsError as error:
+                if error.code != "invalid-argument":
+                    raise
+            self._remove_acl_member(org, candidate)
+
+    def _remove_acl_member(self, org: str, user: str) -> None:
+        acl_space = self._require_acl_space(org)
+        try:
+            self._fs.remove_member(acl_space.space_id, user)
+        except OrgFsError as error:
+            if error.code != "invalid-argument":
+                raise
 
     @serialized_create
     def delete(self, org: str, *, confirmed: bool = False,
@@ -648,7 +635,7 @@ class OrgNetworkService(TailnetLifecycle, CasdoorMembershipMixin):
                         continue
                     removed_devices = operation['deviceIds']
                 except OrgNetworkError as error:
-                    self._log("warn", "org", "org.leaves.casdoor-failed", org=org, user=user, code=error.code)
+                    self._log("warn", "org", "org.leaves.removal-failed", org=org, user=user, code=error.code)
                     continue
                 processed.append(
                     {

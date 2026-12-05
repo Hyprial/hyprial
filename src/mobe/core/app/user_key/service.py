@@ -137,7 +137,7 @@ class Signer:
                 record = self.store.load_for_signing()
                 key_id = record.key_id
                 self._require_trusted(record, now)
-                if not isinstance(self.store.casdoor_sub, str) or not self.store.casdoor_sub:
+                if not isinstance(self.store.subject, str) or not self.store.subject:
                     raise UserKey.Error(ipc_errors.USER_KEY_UNBOUND)
                 try:
                     raw = base64.b64decode(record.private_key, validate=True)
@@ -151,4 +151,4 @@ class Signer:
                 raise
             row.update(keyId=key_id, decision="signed")
             self.audit.append(row)
-            return ProviderKeys.SigningKey(owner=self.store.casdoor_sub, private_key=raw)
+            return ProviderKeys.SigningKey(owner=self.store.subject, private_key=raw)

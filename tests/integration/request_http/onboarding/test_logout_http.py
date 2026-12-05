@@ -33,7 +33,7 @@ NOW = 1_700_000_000.0
 
 _FIELDS = {
     "identityIssuer": ISSUER,
-    "identityMode": "casdoor",
+    "identityMode": "oidc",
     "owner": "alice",
     "userId": "subject-1",
     "username": "alice",
@@ -111,7 +111,7 @@ class _Harness:
             home=self.home,
             state_dir=tmp_path,
             identity_reader=lambda _home: IdentitySnapshot(
-                owner=OWNER, mode="casdoor", issuer=ISSUER
+                owner=OWNER, mode="oidc", issuer=ISSUER
             ),
             device_reader=lambda _home: None,
             journal_reader=journal.read_journal,
@@ -220,7 +220,7 @@ def test_a_reconciled_receipt_projects_unknown_and_is_not_replayed(
         home=harness.home,
         state_dir=tmp_path,
         identity_reader=lambda _home: IdentitySnapshot(
-            owner=OWNER, mode="casdoor", issuer=ISSUER
+            owner=OWNER, mode="oidc", issuer=ISSUER
         ),
         device_reader=lambda _home: None,
         journal_reader=journal.read_journal,

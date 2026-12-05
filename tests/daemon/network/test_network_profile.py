@@ -438,7 +438,6 @@ def test_write_profile_rejects_a_bad_invite_base_url(tmp_path: Path) -> None:
 
 
 _SRC_ROOT = Path(__file__).resolve().parents[3] / 'src'
-_SIGNUP_PAGE = "signup/app-mobe"
 
 
 def _host(url: str) -> str:
@@ -484,8 +483,8 @@ def _assert_issuer_literal_owners(
 
     The issuer host and the two namespace hosts are the same today.  They are
     checked one at a time so a reviewed change of either does not loosen this
-    guard: a host that is only a namespace has no default-profile or signup
-    owner, and a host that is only the issuer owns no namespace declaration.
+    guard: a namespace-only host has no default-profile owner, and an
+    issuer-only host owns no namespace declaration.
     """
 
     occurrences = _literal_occurrences(host, source_root)
@@ -501,15 +500,6 @@ def _assert_issuer_literal_owners(
         protocol_line = protocol_path.read_text(encoding="utf-8").splitlines()[protocol_lines[0] - 1]
         assert protocol_line.strip() == declaration, (
             "only the exact frozen assignment at its fixed path is a protocol owner"
-        )
-
-    signup_path = source_root / "mobe/cli/commands/common/support.py"
-    if signup_path in occurrences:
-        signup_lines = occurrences.pop(signup_path)
-        assert len(signup_lines) == 1, "signup page has exactly one fixed declaration"
-        signup_line = signup_path.read_text(encoding="utf-8").splitlines()[signup_lines[0] - 1]
-        assert signup_line.strip() == f'SIGNUP_URL = "https://{host}/{_SIGNUP_PAGE}"', (
-            "only the exact signup page declaration is a non-issuer URL"
         )
 
     if host != _ISSUER_HOST:
@@ -556,7 +546,7 @@ def test_t9_issuer_literal_only_in_default_profile() -> None:
 
 _BINDING_PROFILE_RELATIVE = Path("mobe/core/domain/cells/kinds/user/device/binding/profile.py")
 _BINDING_DECLARATION = (
-    'BINDING_URI_NAMESPACE = "https://auth.hyprial.com/transport/binding/"'
+    'BINDING_URI_NAMESPACE = "https://auth.hyprial.ai/transport/binding/"'
 )
 
 
@@ -631,7 +621,7 @@ def test_t9_default_profile_docstring_anchor_exists() -> None:
 
 _ASSOCIATION_PROFILE_RELATIVE = Path("mobe/core/domain/cells/kinds/user/device/tailnet/authority/profile.py")
 _ASSOCIATION_DECLARATION = (
-    'NAMESPACE = "https://auth.hyprial.com/transport/tailnet-association/v1/sha256/"'
+    'NAMESPACE = "https://auth.hyprial.ai/transport/tailnet-association/v1/sha256/"'
 )
 
 
@@ -666,29 +656,10 @@ def test_t9_rejects_unreviewed_tailnet_namespace_literals(tmp_path: Path, mutati
         _assert_all_literal_owners(source_root, default)
 
 
-def test_t9_signup_page_is_a_fixed_non_issuer_url(tmp_path: Path) -> None:
+def test_t9_rejects_a_fixed_cli_signup_url(tmp_path: Path) -> None:
     source_root, default, _ = _guard_source_tree(tmp_path)
-    signup = source_root / 'mobe/cli/commands/common/support.py'
+    signup = source_root / "mobe/cli/commands/common/support.py"
     signup.parent.mkdir(parents=True)
-    signup.write_text(f'SIGNUP_URL = "https://{_ISSUER_HOST}/{_SIGNUP_PAGE}"\n')
-    _assert_all_literal_owners(source_root, default)
-
-
-@pytest.mark.parametrize('mutation', ['issuer', 'symbol', 'path', 'duplicate'])
-def test_t9_signup_exception_cannot_hide_an_issuer(tmp_path: Path, mutation: str) -> None:
-    source_root, default, _ = _guard_source_tree(tmp_path)
-    relative = 'mobe/cli/commands/common/support.py'
-    if mutation == 'path':
-        relative = 'mobe/cli/commands/common/other.py'
-    signup = source_root / relative
-    signup.parent.mkdir(parents=True)
-    declaration = f'SIGNUP_URL = "https://{_ISSUER_HOST}/{_SIGNUP_PAGE}"\n'
-    if mutation == 'issuer':
-        declaration = f'issuer="https://{_ISSUER_HOST}"\n'
-    elif mutation == 'symbol':
-        declaration = declaration.replace('SIGNUP_URL', 'ISSUER')
-    elif mutation == 'duplicate':
-        declaration *= 2
-    signup.write_text(declaration)
+    signup.write_text(f'SIGNUP_URL = "https://{_ISSUER_HOST}/signup/app-mobe"\n')
     with pytest.raises(AssertionError):
         _assert_all_literal_owners(source_root, default)

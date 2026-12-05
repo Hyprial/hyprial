@@ -128,7 +128,7 @@ def test_login_creates_no_agent_and_no_messaging_request(
     serving_status = {
         **SERVING,
         "owner": "first-run-owner",
-        "identityMode": "casdoor",
+        "identityMode": "oidc",
         "identityIssuer": profile.issuer,
         "migration": {"status": "applied"},
     }
@@ -172,7 +172,7 @@ def test_login_creates_no_agent_and_no_messaging_request(
                     "completion": {
                         "stage": "serving",
                         "identity": {
-                            "mode": "casdoor",
+                            "mode": "oidc",
                             "issuer": profile.issuer,
                             "source": "profile",
                         },

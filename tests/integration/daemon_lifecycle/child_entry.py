@@ -95,7 +95,7 @@ class CommittingIdentity:
         if os.environ.get("Z5_BOOTSTRAP_HOLD") == "1":
             return IdentityPublicState(operation_id, "pending")
         (self.home / "settings.json").write_text(
-            json.dumps({"owner": self.owner, "identityMode": "casdoor", "identityIssuer": ISSUER})
+            json.dumps({"owner": self.owner, "identityMode": "oidc", "identityIssuer": ISSUER})
         )
         return IdentityPublicState(
             operation_id, "committed", self.owner, ISSUER,

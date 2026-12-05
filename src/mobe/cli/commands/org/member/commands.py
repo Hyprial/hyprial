@@ -1,12 +1,4 @@
-"""``mobe org`` membership commands: invite, join, leave, remove, pending.
-
-People membership stays Casdoor-first and agent membership joins it in the
-member slice.  The command callables live here; :mod:`.commands` registers them
-(and keeps the ``org group invite`` alias on the same callable).  The two
-helpers that do not move -- the org-name grammar and the invite-link reader --
-are reached through that module at call time, so this
-file imports no backend module and the CLI->backend ledger does not move.
-"""
+"""Organization membership commands for explicit invitation, join, leave and removal."""
 
 from __future__ import annotations
 
@@ -18,7 +10,7 @@ from mobe.cli.commands.common.services import get_services
 from collections.abc import Mapping
 from mobe.cli.commands.common.support import JsonObject
 from mobe.cli.output import CliResult, progress
-from mobe.cli.commands.org.member.render import join_progress, render_pending
+from mobe.cli.commands.org.member.render import join_progress
 
 
 def _validated_org(value: str) -> str:
@@ -157,9 +149,7 @@ def org_remove(
 ) -> None:
     """Remove OrgFS membership, then revoke fixed sidecar devices (owner/admin).
 
-    Removing someone from the org also removes them from the org's Casdoor
-    group, and with it from anything else that relies on that group.
-    Use --device to retain those memberships while removing selected devices.
+    Use --device to keep membership while revoking selected devices.
     """
     services = get_services()
 
@@ -179,58 +169,6 @@ def org_remove(
         )
         if not isinstance(result, dict):
             raise services.CliError("INVALID_RESPONSE", "org.remove must return an object")
-        group = result.get("casdoorGroup")
-        if isinstance(group, str) and group.startswith("removed from "):
-            result = {
-                **result,
-                "note": (
-                    f"{user} was also {group}; other applications that rely "
-                    "on that Casdoor group lose them too"
-                ),
-            }
         return {"ok": True, **result}
-
-    services.runtime.execute(operation, json_output=json_output)
-
-def org_pending(
-    accept_all: bool = typer.Option(
-        False,
-        "--accept-all",
-        help="Join every pending invite without asking.",
-    ),
-    json_output: bool = typer.Option(False, "--json", help="Emit JSON only."),
-) -> None:
-    """Pick up invites bound to this account and join them (§5.3).
-
-    A TTY without ``--accept-all`` asks per invite; a non-TTY (or
-    ``--json``) invocation without ``--accept-all`` only lists what is
-    pending and joins nothing.
-    """
-    services = get_services()
-
-    def operation() -> JsonObject | str:
-        services = get_services()
-        from mobe.cli.commands.login.invites import invite_confirmer
-        from mobe.core.app.invites.join import invite_request
-        from mobe.core.app.invites.pending import (
-            InvitePickupError,
-            run_pending,
-        )
-
-        confirm = (
-            None if accept_all else invite_confirmer(services, json_output=json_output)
-        )
-        try:
-            result = run_pending(
-                services._mobe_home(),
-                accept_all=accept_all,
-                confirm=confirm,
-                request=invite_request(
-                    services.runtime, announce=join_progress(json_output=json_output)
-                ),
-            )
-        except InvitePickupError as error:
-            raise services.CliError(error.code, str(error)) from error
-        return CliResult(result, render=render_pending)
 
     services.runtime.execute(operation, json_output=json_output)

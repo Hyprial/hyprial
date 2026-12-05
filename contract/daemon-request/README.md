@@ -11,6 +11,14 @@ uv run python scripts/verify/dump_daemon_openapi.py --write
 uv run python scripts/verify/dump_daemon_openapi.py --check
 ```
 
+`auth.relogin` and `auth.logout` refuse a home with `identityMode: "casdoor"`
+with `IDENTITY_SOURCE_UNAVAILABLE` and data containing `reason: "casdoor-retired"`
+and `guide: "docs/guides/migration-casdoor-to-oidc.md"`. This refusal occurs before
+an operation is accepted or identity artifacts are changed. Clients must initialize
+a new home and sign in again following the [migration guide](../../docs/guides/migration-casdoor-to-oidc.md).
+The same release removes `casdoorGroup` from `org.create` and `pending` from
+`mobe login --json`.
+
 Native Auth import provenance uses the existing `agent.provider.login/logout`
 and `agent.provider.auth.list` methods. `importedAt` is a Unix millisecond value
 from the registry clock, recorded after the complete native file set is installed.
@@ -63,14 +71,14 @@ session/domain authorization stays in the daemon. Error responses are a typed
 `oneOf` over the method's declared domain codes and their `data` schemas.
 Error declarations accept uppercase underscore codes and the shipped OrgFS
 lower-kebab convention. Migration preserves their wire spelling; mixed-case,
-whitespace and other separators remain invalid. `org.join` and
-`org.invites.accept` share the existing join error vocabulary, including the
-typed legacy OrgFS details map. No undeclared error is accepted.
+whitespace and other separators remain invalid. `org.join` declares the
+join error vocabulary, including the typed legacy OrgFS details map.
+No undeclared error is accepted.
 
 ### Organization actor wait timeout
 
-`org.create`, `org.delete`, `org.execute`, `org.invite`, `org.invites.accept`,
-`org.join`, `org.leave`, `org.network`, `org.remove`, and `org.repair` can return
+`org.create`, `org.delete`, `org.execute`, `org.invite`, `org.join`,
+`org.leave`, `org.network`, `org.remove`, and `org.repair` can return
 `ORG_ACTOR_TIMEOUT` when an organization actor accepts a command but does not
 complete it within the caller's wait budget. The error data is
 `{"timeoutSeconds": <positive number>}`. When exposed over HTTP, the error

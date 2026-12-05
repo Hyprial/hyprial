@@ -331,7 +331,6 @@ def test_org_create_passes_the_org_name_through(monkeypatch, tmp_path: Path) -> 
             "org": "group-acme",
             "spaceId": "space-1",
             "existed": False,
-            "casdoorGroup": "not-configured",
             "devicePublished": True,
         }
 
@@ -524,7 +523,7 @@ def test_org_join_never_starts_a_device_grant(monkeypatch, tmp_path: Path) -> No
         json.dumps(
             {
                 "owner": "alicesmith",
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": "https://issuer.invalid",
                 "userId": "user.feishu.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 "username": "alicesmith",
@@ -625,114 +624,11 @@ def test_org_list_asks_the_daemon_for_this_nodes_orgs(
     assert observed == {"method": "org.list", "params": None}
 
 
-def test_org_pending_accept_all_runs_the_pickup_and_joins(
-    monkeypatch, tmp_path: Path
-) -> None:
-    _org_ipc_env(monkeypatch, tmp_path)
-    from mobe.core.app.invites import pending as pending_module
+def test_org_pending_is_no_longer_an_org_command() -> None:
+    result = CliRunner().invoke(_cli_root_app, ["org", "pending", "--help"])
 
-    seen: dict[str, object] = {}
-
-    def fake_run_pending(home, *, accept_all, confirm, request, **kwargs):
-        seen.update(home=home, accept_all=accept_all, confirm=confirm)
-        joined = request(
-            "org.invites.accept", {"inviteId": "inv-1", "link": "v2.payload-1"}
-        )
-        return {
-            "ok": True,
-            "joined": [
-                {"org": "group-acme", "inviter": "bob", "alreadyMember": False}
-            ],
-            "declined": [],
-            "failed": [],
-            "unusable": [],
-            "skipped": 0,
-            "pending": [],
-            "warnings": [],
-            "declinedNote": "local only",
-            "lastAccept": joined,
-        }
-
-    calls: list[tuple[str, dict]] = []
-
-    def request(method, params=None, **_kwargs):
-        assert _kwargs["timeout"] == 120.0
-        calls.append((method, params))
-        return {"ok": True, "inviteId": params["inviteId"], "joined": True}
-
-    monkeypatch.setattr(pending_module, "run_pending", fake_run_pending)
-    monkeypatch.setattr(_cli_support, "_daemon_request", request)
-
-    result = CliRunner().invoke(_cli_root_app, ["org", "pending", "--accept-all", "--json"])
-
-    assert result.exit_code == 0, result.output
-    payload = json.loads(result.stdout)
-    assert payload["ok"] is True
-    assert payload["joined"][0]["org"] == "group-acme"
-    assert seen["accept_all"] is True
-    assert seen["home"] == tmp_path / "home"
-    # --accept-all 走 daemon 的邀请方法，不再直接调用 org.join。
-    assert calls == [
-        ("org.invites.accept", {"inviteId": "inv-1", "link": "v2.payload-1"})
-    ]
-
-
-def test_org_pending_off_a_tty_without_accept_all_only_lists(
-    monkeypatch, tmp_path: Path
-) -> None:
-    _org_ipc_env(monkeypatch, tmp_path)
-    from mobe.core.app.invites import pending as pending_module
-
-    seen: dict[str, object] = {}
-
-    def fake_run_pending(home, *, accept_all, confirm, request, **kwargs):
-        seen.update(accept_all=accept_all, confirm=confirm)
-        return {
-            "ok": True,
-            "joined": [],
-            "declined": [],
-            "failed": [],
-            "unusable": [],
-            "skipped": 0,
-            "pending": [
-                {"org": "group-acme", "inviter": "bob", "acceptedAt": "2026-10-03"}
-            ],
-            "warnings": [],
-            "declinedNote": "local only",
-        }
-
-    monkeypatch.setattr(pending_module, "run_pending", fake_run_pending)
-
-    result = CliRunner().invoke(_cli_root_app, ["org", "pending", "--json"])
-
-    assert result.exit_code == 0, result.output
-    payload = json.loads(result.stdout)
-    assert payload["joined"] == []
-    assert payload["pending"][0]["org"] == "group-acme"
-    # 非 TTY 且无 --accept-all：不接受任何邀请（confirm=None）。
-    assert seen["accept_all"] is False
-    assert seen["confirm"] is None
-
-
-def test_org_pending_pickup_errors_keep_their_code(
-    monkeypatch, tmp_path: Path
-) -> None:
-    _org_ipc_env(monkeypatch, tmp_path)
-    from mobe.core.app.invites import pending as pending_module
-
-    def fake_run_pending(home, **kwargs):
-        raise pending_module.InvitePickupError(
-            "NOT_LOGGED_IN", "no login credential: run mobe login first"
-        )
-
-    monkeypatch.setattr(pending_module, "run_pending", fake_run_pending)
-
-    result = CliRunner().invoke(_cli_root_app, ["org", "pending", "--json"])
-
-    assert result.exit_code == 1
-    payload = json.loads(result.stdout)
-    assert payload["ok"] is False
-    assert payload["code"] == "NOT_LOGGED_IN"
+    assert result.exit_code == 2, result.output
+    assert "No such command" in result.stderr
 
 
 def test_org_network_defaults_to_all_orgs_and_honors_an_explicit_one(

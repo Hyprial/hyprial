@@ -132,7 +132,6 @@ _REPAIRED_ORG = {
     },
     "existed": True,
     "aclExisted": True,
-    "casdoorGroup": "not-configured",
     "tailnetInitialized": True,
     "published": False,
     "devicePublished": False,

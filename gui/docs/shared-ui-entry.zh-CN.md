@@ -10,7 +10,7 @@
 | 聊天 | `features/agent-chat/impl/AgentChatSection.tsx`、`impl/AgentTargetField.tsx`、`impl/AgentHistoryField.tsx`、`impl/ChatComposer.tsx`（公共入口 `features/agent-chat/index.ts`） | `ChatPage` 适配内存会话；`LiveChatPage` 适配真实聊天控制器；`ConnectedChatPage` 组合 1:1（`ConnectedChatController`）与群聊只读（`GroupChatController`，在 `conversations.get` 可用时经 `conversations.list(kinds: ["direct","group"])` 与 `conversations.history` 读取） |
 | 平台接入 | `features/connections/PlatformIntegrationsSection.tsx`、`PlatformIntegrationDetail.tsx` | capability 注入正式 adapter 或 `dev/mock/platform-integrations.ts`；没有端口时整个模块不渲染，端口上没有的方法不渲染对应控件；平台身份明细只读展示记录（2026-11-19 起 IM 账号只是用户的可选信息，无 mobe 账号列，无“查询绑定”“配置绑定”面板） |
 | Agent | `pages/ContactsPage.tsx`、`features/agents/` | 同一列表和管理组件；未接通时数量未知、创建禁用，不展示模拟 Agent |
-| 组织 | `features/org/impl/workspace/OrgWorkspace.tsx` | `OrgDomainProvider` 注入数据；旧 J5 场景由 `dev/legacy-org-source.ts` 转换，不再使用 `OrgCompatView` |
+| 组织 | `features/org/impl/workspace/OrgWorkspace.tsx`、`features/org/impl/sections/InvitesSection.tsx` | `OrgDomainProvider` 注入数据；正式入口经 `org.invite` 和 `org.join` 生成和兑换邀请链接，不提供账号邀请领取；常规预览也不显示领取入口，只有明确选中的历史模拟场景保留。旧 J5 场景由 `dev/legacy-org-source.ts` 转换，不再使用 `OrgCompatView` |
 | 机器、拓扑 | 组织工作区内的对应页签 | 使用现有数据源及兼容展示能力；组织未加入时不泄露预置机器数据 |
 | 设备 | `pages/DevicePage.tsx` | 外部主 tab；组合当前设备、`LocalManagementSection`、升级、主机、在线诊断与日志；初始化经一次 `onboarding.initialize`（daemon 内准备设备），其余读取继续共用既有 capabilities |
 | 设置 | `pages/SettingsPage.tsx` | 仅组合账号及设备/组织导航；不内嵌 provider、设备卡、daemon 状态卡或组织表单 |

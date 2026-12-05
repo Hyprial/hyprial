@@ -351,26 +351,12 @@ def test_create_makes_the_org_space_and_publishes_this_device(
     home: Path,
 ) -> None:
     fs = FakeFs()
-    casdoor: list[tuple[str, str]] = []
-
-    class _Casdoor:
-        def member_state(self, group: str, user: str) -> str:
-            casdoor.append((group, user))
-            return "member"
-
-        def require_member(self, group: str, user: str) -> None:
-            casdoor.append((group, user))
-
-        def ensure_group(self, group: str, user: str) -> dict[str, object]:
-            raise AssertionError("ensure_group must not run when the owner is a member")
-
-    service = _service(fs, home, casdoor=_Casdoor())
+    service = _service(fs, home)
     result = service.create("group-acme")
     assert result["org"] == "group-acme"
     assert result["existed"] is False
     assert result["devicePublished"] is True
-    assert casdoor == []
-    assert result["casdoorGroup"] == "not-configured"
+    assert "casdoorGroup" not in result
     assert fs.space_ids == {
         "group-acme": "space-group-acme",
         "group-acme-acl": "space-group-acme-acl",
@@ -392,7 +378,6 @@ def test_create_makes_the_org_space_and_publishes_this_device(
     ]
     assert '"address":"tcp://10.0.0.2:7447#own-psk"' in text
     assert '"owner":"owner@example"' in text
-    # A Casdoor failure now fails the command: tests/daemon/org/test_org_casdoor_first.py.
 
 
 def test_create_on_isolated_daemon_builds_only_local_org(tmp_path: Path) -> None:

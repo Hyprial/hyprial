@@ -1,33 +1,18 @@
 # Decisions (package F10, real-node finding R6-1 and F9 review findings, 2026-11-26):
 # - A join on the state OrgFS runtime returns once meta and tree arrive; document
-#   bodies arrive through the resident sync a moment later.  Organization joins
-#   (both IPC ``org.invites.accept`` and CLI ``org join``) wait once inside the
-#   ``join-org`` step, within the shared ``JoinBudget`` ``join-orgfs`` leg, for
-#   ``directory/org.json`` and ``policy/role-grants.json``.
-# - Tests attach a real ``ActorHostRegistry`` to ``app._actor_hosts`` and invoke
-#   public RPC methods through ``METHOD_REGISTRY.invoke`` so real ``OrgCellActor``
-#   timeouts and wire error-code validation are exercised.  CLI joins call
+#   bodies arrive through the resident sync a moment later. Explicit organization
+#   joins wait once inside the ``join-org`` step for ``directory/org.json`` and
+#   ``policy/role-grants.json``.
+# - Tests attach a real ``ActorHostRegistry`` and invoke ``org.join`` through
+#   ``METHOD_REGISTRY.invoke`` so real ``OrgCellActor`` timeouts and wire
+#   error-code validation are exercised. CLI joins call
 #   ``OrgNetworkService.join`` directly.
-# - Late bodies are deterministic: a query gate holds the Nth (3rd and later)
-#   ``/org/fs3/sync/`` query for the target space until the test releases it
-#   (superseded by the F10b gate bullet below).
-# - One-time token replay remains refused with ``INVITE_CONSUMED`` on public
-#   ``org.invites.accept``; ``accept_invite`` is unchanged from baseline.
-# - Package F10b (owner ruling on the F10 review): the wait is best effort, so
-#   a body still pending is logged and the join goes on.  The "waits for a
-#   late body" tests no longer release on a timer: the call must be inside the
-#   body wait while the gate still holds the body, then the test releases it,
-#   which keeps them red on a non-waiting build however loaded the machine is.
-#   Caps are asserted on the timeouts handed to ``await_text``, not wall time.
-# - F10b: the gate (and the holder that leaves) key on what a query asks for,
-#   not on its position.  Counting to the 3rd query was load dependent: on two
-#   shared cores the body sometimes came with the 2nd round, failing the order
-#   assertion with the fix in place (measured; trace in the F10b report).
-#   Holding a body query instead would block ``join``, which waits for the
-#   first resident round, so a closed gate strips the body documents from the
-#   space's requests (meta and tree still sync) and opening it schedules a new
-#   round from the owner.
-"""Post-join late document body waits across IPC accept and CLI org join (F10)."""
+# - Late bodies are deterministic: a query gate strips body documents while
+#   allowing meta and tree to sync, then opening it schedules another round.
+# - Package F10b: the wait is best effort. A body still pending is logged and
+#   the join continues. Caps are asserted on ``await_text`` timeouts, not wall
+#   time, so a non-waiting build fails structurally however loaded the machine is.
+"""Post-join late document body waits across IPC and CLI org join (F10)."""
 
 from __future__ import annotations
 
@@ -46,14 +31,12 @@ import pytest
 from mobe.core.app.composition.actors import ActorHostRegistry
 from mobe.core.domain.cells.kinds.org.network import ipc
 from mobe.core.domain.cells.kinds.org.cell_actor.registry import close_org_cell_actors
-from mobe.core.domain.cells.kinds.org.membership.invites.journal import AcceptJournal
-from mobe.core.domain.cells.kinds.org.membership.invites.recovery import run_bootstrap
 from mobe.core.domain.cells.kinds.org.network import binding as org_binding
 from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
 from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
 from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
-from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError, SpaceInfo
 from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.core.edge.adapters.storage.replicated_spaces.sync import FrameError, SyncRequest, decode_request, encode_request
 from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import CATALOG_DOC_IDS
@@ -63,7 +46,6 @@ from mobe.identity import (
     ORG_META_DOC,
     RESOURCE_DIRECTORY_ALL,
     decode_invite,
-    invite_identifier,
     role_grants_from_document,
 )
 from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
@@ -199,32 +181,6 @@ def _install_gates(session: Any, gates: tuple[SyncGate, ...]) -> None:
     session.query = query
 
 
-def _holder_leaves_on_body_query(
-    network: FakeNetwork, holder: str, space_id: str
-) -> threading.Event:
-    """Drop ``holder`` from the network when it first receives a body query."""
-
-    left = threading.Event()
-    lock = threading.Lock()
-    for index, (node, expression, handler) in enumerate(tuple(network.handlers)):
-        if node != holder or "/org/fs3/sync/" not in expression:
-            continue
-
-        def serving(key_expr: str, payload: bytes, _handler: Any = handler) -> list[Any]:
-            if space_id in str(key_expr) and _asks_for_body(space_id, payload):
-                with lock:
-                    should_leave = not left.is_set()
-                    left.set()
-                if should_leave:
-                    left.set()
-                    network.forget(holder)
-                    return []
-            return _handler(key_expr, payload)
-
-        network.handlers[index] = (node, expression, serving)
-    return left
-
-
 def _call_held_in_body_wait(
     call: Callable[[], Any], runtime: OrgFsRuntime, gates: tuple[SyncGate, ...]
 ) -> tuple[threading.Thread, dict[str, Any]]:
@@ -272,6 +228,30 @@ def _released(thread: threading.Thread, box: dict[str, Any], gates: tuple[SyncGa
     if "error" in box:
         raise box["error"]
     return box["result"]
+
+
+def _holder_leaves_on_body_query(
+    network: FakeNetwork, holder: str, space_id: str
+) -> threading.Event:
+    """Drop the holder when it first receives a body query."""
+    left = threading.Event()
+    lock = threading.Lock()
+    for index, (node, expression, handler) in enumerate(tuple(network.handlers)):
+        if node != holder or "/org/fs3/sync/" not in expression:
+            continue
+
+        def serving(key_expr: str, payload: bytes, _handler: Any = handler) -> list[Any]:
+            if space_id in str(key_expr) and _asks_for_body(space_id, payload):
+                with lock:
+                    should_leave = not left.is_set()
+                    left.set()
+                if should_leave:
+                    network.forget(holder)
+                    return []
+            return _handler(key_expr, payload)
+
+        network.handlers[index] = (node, expression, serving)
+    return left
 
 
 def _spy_await_text(runtime: OrgFsRuntime) -> list[tuple[str, float]]:
@@ -330,7 +310,6 @@ class OwnerOrg:
         self.directory_id = created["spaceId"]
         self.acl_id = created["aclSpaceId"]
         self.link = self.service.invite(ORG, INVITEE)["link"]
-        self.invite_id = invite_identifier(self.link)
 
     def create_sub_org(self, name: str = SUB_ORG) -> dict[str, str]:
         created = self.service.create(name, parent=ORG)
@@ -340,7 +319,6 @@ class OwnerOrg:
             "directory_id": created["spaceId"],
             "acl_id": created["aclSpaceId"],
             "link": link,
-            "invite_id": invite_identifier(link),
         }
 
     def close(self) -> None:
@@ -416,21 +394,8 @@ class InviteeNode:
         finally:
             ipc._request_service = original
 
-    def accept(self, *, invite_id: str | None = None, link: str | None = None) -> dict[str, Any]:
-        return self.invoke(
-            "org.invites.accept",
-            {
-                "inviteId": invite_id or self.owner.invite_id,
-                "link": link or self.owner.link,
-            },
-        )
-
-    def list_invites(self, links: list[str]) -> dict[str, Any]:
-        rows = [{"payload": link.split("#v2.", 1)[1], "acceptedAt": None} for link in links]
-        return self.invoke("org.invites.list", {"invites": rows})
-
-    def journal(self, invite_id: str | None = None) -> dict[str, Any]:
-        return AcceptJournal(self.home, invite_id or self.owner.invite_id).read()
+    def join(self, *, link: str | None = None) -> dict[str, Any]:
+        return self.invoke("org.join", {"link": link or self.owner.link})
 
     def own_device_rows(self, org: str = ORG) -> list[str]:
         return [
@@ -461,20 +426,18 @@ def long_body_wait(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(org_binding, "JOIN_BODY_WAIT_SECONDS", 20.0, raising=False)
 
 
-def test_accept_waits_for_late_acl_policy_body(
+def test_join_waits_for_late_acl_policy_body(
     tmp_path: Path, owner_org: OwnerOrg, long_body_wait: None
 ) -> None:
-    """R6-1: IPC org.invites.accept waits for a late ACL policy body (RED on baseline)."""
+    """R6-1: IPC org.join waits for a late ACL policy body (RED on baseline)."""
 
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,))
     try:
-        thread, box = _call_held_in_body_wait(invitee.accept, invitee.runtime, (acl_gate,))
+        thread, box = _call_held_in_body_wait(invitee.join, invitee.runtime, (acl_gate,))
         result = _released(thread, box, (acl_gate,))
-        assert result["ok"] is True
-        assert result["joined"] is True
+        assert result["org"] == ORG
         assert any(step["kind"] == "register-device" for step in result["steps"])
-        assert invitee.journal()["state"] == "done"
         text, _version = invitee.runtime.facade.read_text(owner_org.acl_id, ACL_POLICY_DOC)
         assert role_grants_from_document(json.loads(text))
     finally:
@@ -482,25 +445,24 @@ def test_accept_waits_for_late_acl_policy_body(
         invitee.close()
 
 
-def test_sub_org_accept_waits_for_late_directory_meta(
+def test_sub_org_join_waits_for_late_directory_meta(
     tmp_path: Path, owner_org: OwnerOrg, long_body_wait: None
 ) -> None:
-    """Review 9.1: sub-org accept waits for late directory/org.json (RED on baseline)."""
+    """Review 9.1: sub-org join waits for late directory/org.json (RED on baseline)."""
 
     sub = owner_org.create_sub_org()
     sub_dir_gate = SyncGate(sub["directory_id"])
     invitee = InviteeNode(tmp_path, owner_org, gates=(sub_dir_gate,))
     try:
-        parent_res = invitee.accept()
-        assert parent_res["ok"] is True
+        parent_res = invitee.join()
+        assert parent_res["org"] == ORG
         thread, box = _call_held_in_body_wait(
-            lambda: invitee.accept(invite_id=sub["invite_id"], link=sub["link"]),
+            lambda: invitee.join(link=sub["link"]),
             invitee.runtime,
             (sub_dir_gate,),
         )
         sub_res = _released(thread, box, (sub_dir_gate,))
-        assert sub_res["ok"] is True
-        assert sub_res["joined"] is True
+        assert sub_res["org"] == SUB_ORG
         assert any(step["kind"] == "connect-members" for step in sub_res["steps"])
         listed = {row["org"]: row for row in invitee.service.list()["orgs"]}
         assert listed[SUB_ORG]["state"] == "active"
@@ -510,21 +472,21 @@ def test_sub_org_accept_waits_for_late_directory_meta(
         invitee.close()
 
 
-def test_accept_followed_immediately_by_org_network_and_org_list(
+def test_join_followed_immediately_by_org_network_and_org_list(
     tmp_path: Path, owner_org: OwnerOrg, long_body_wait: None
 ) -> None:
-    """Review 9.2 & 9.3: org.network and org.list succeed immediately after accept (RED on baseline).
+    """Review 9.2 & 9.3: org.network and org.list succeed immediately after join.
 
-    F10b: no timed release.  The accept must still be inside the body wait
+    F10b: no timed release. The join must still be inside the body wait
     while the gate holds the directory body; the test then releases it.
     """
 
     dir_gate = SyncGate(owner_org.directory_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(dir_gate,))
     try:
-        thread, box = _call_held_in_body_wait(invitee.accept, invitee.runtime, (dir_gate,))
+        thread, box = _call_held_in_body_wait(invitee.join, invitee.runtime, (dir_gate,))
         result = _released(thread, box, (dir_gate,))
-        assert result["ok"] is True
+        assert result["org"] == ORG
         network_view = invitee.service.network(ORG)
         assert network_view["self"]["owner"] == INVITEE
         listed = {row["org"]: row for row in invitee.service.list()["orgs"]}
@@ -534,24 +496,20 @@ def test_accept_followed_immediately_by_org_network_and_org_list(
         invitee.close()
 
 
-def test_parent_accept_followed_immediately_by_sub_org_accept(
+def test_parent_join_followed_immediately_by_sub_org_join(
     tmp_path: Path, owner_org: OwnerOrg, long_body_wait: None
 ) -> None:
-    """Review 9.4: accepting a sub-org right after parent accept does not see partial (RED on baseline).
-
-    F10b: no timed release, as in the test above.
-    """
+    """Review 9.4: joining a sub-org right after its parent does not see partial state."""
 
     sub = owner_org.create_sub_org()
     parent_dir_gate = SyncGate(owner_org.directory_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(parent_dir_gate,))
     try:
-        thread, box = _call_held_in_body_wait(invitee.accept, invitee.runtime, (parent_dir_gate,))
+        thread, box = _call_held_in_body_wait(invitee.join, invitee.runtime, (parent_dir_gate,))
         parent_res = _released(thread, box, (parent_dir_gate,))
-        assert parent_res["ok"] is True
-        sub_res = invitee.accept(invite_id=sub["invite_id"], link=sub["link"])
-        assert sub_res["ok"] is True
-        assert sub_res["joined"] is True
+        assert parent_res["org"] == ORG
+        sub_res = invitee.join(link=sub["link"])
+        assert sub_res["org"] == SUB_ORG
     finally:
         parent_dir_gate.open()
         invitee.close()
@@ -588,31 +546,25 @@ def test_cli_join_followed_immediately_by_policy_allows_and_network(
         invitee.close()
 
 
-@pytest.mark.parametrize("directory_held", [False, True], ids=["acl-only", "directory-too"])
-def test_holder_offline_after_join_returns_no_holder_online_under_actor_timeout(
-    tmp_path: Path,
-    owner_org: OwnerOrg,
-    monkeypatch: pytest.MonkeyPatch,
-    directory_held: bool,
+def test_partial_join_survives_actor_reclamation(
+    tmp_path: Path, owner_org: OwnerOrg, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Holder drops after join: accept fails with no-holder-online (never DAEMON_ERROR), under actor limit.
+    """An ACL join failure leaves the directory joined and the explicit link consumed."""
 
-    Both cases are GUARD on baseline and give its result.  F10 had made the
-    ``directory-too`` case report ``directory-committed`` from the wait; under
-    the F10b ruling the wait only logs, so the accept read-back reports the
-    ACL policy, as the baseline does.  In ``directory-too`` the directory body
-    stays pending either because the gate holds its query or because the
-    holder left before it was asked for; which happens first is not fixed, so
-    the pending log is asserted, not the gate.
-    """
+    dir_gate = SyncGate(owner_org.directory_id)
+    invitee = InviteeNode(tmp_path, owner_org, gates=(dir_gate,), join_timeout_seconds=0.0)
+    fs = invitee.runtime.facade
+    join_space = fs.join
 
-    monkeypatch.setattr(org_binding, "JOIN_BODY_WAIT_SECONDS", 0.4, raising=False)
-    dir_gate = SyncGate(owner_org.directory_id) if directory_held else None
-    gates = (dir_gate,) if dir_gate is not None else ()
-    left = _holder_leaves_on_body_query(owner_org.network, "node-owner", owner_org.acl_id)
-    invitee = InviteeNode(tmp_path, owner_org, gates=gates, join_timeout_seconds=30.0)
-    log = LogRecorder()
-    invitee.service._log = log
+    def join_with_unavailable_acl(space_id: str, *, timeout: float | None = None) -> SpaceInfo:
+        if space_id == owner_org.acl_id:
+            raise OrgFsError("no-holder-online", {"spaceId": space_id})
+        return join_space(space_id, timeout=timeout)
+
+    def joined_spaces() -> set[str]:
+        return {space.space_id for space in fs.spaces()}
+
+    monkeypatch.setattr(fs, "join", join_with_unavailable_acl)
     try:
         actors = ipc._org_actors(invitee.app)
         actor = actors.for_org(ORG)
@@ -620,22 +572,15 @@ def test_holder_offline_after_join_returns_no_holder_online_under_actor_timeout(
         cell = actor._cell
         assert cell is not None
         started = time.monotonic()
-        with pytest.raises(DaemonRequestError) as exc_info:
-            invitee.accept()
-        elapsed = time.monotonic() - started
-        assert left.is_set()
-        assert exc_info.value.code == "no-holder-online"
-        assert exc_info.value.code != "DAEMON_ERROR"
-        assert exc_info.value.data is not None
-        assert exc_info.value.data["missingStep"] == "acl-applied"
-        assert exc_info.value.data["status"] == "partial"
-        assert elapsed < 1.3
-        pending = {(row["spaceId"], row["doc"]) for row in log.named("org.join.body-pending")}
-        assert (owner_org.acl_id, ACL_POLICY_DOC) in pending
-        assert ((owner_org.directory_id, ORG_META_DOC) in pending) is directory_held
-        partial = invitee.journal()
-        assert partial["state"] == "partial"
-        assert partial["missingStep"] == "space-bound"
+        with pytest.raises(DaemonRequestError) as failure:
+            invitee.join()
+        assert time.monotonic() - started < 1.3
+        assert failure.value.code == "no-holder-online"
+        assert failure.value.data == {"spaceId": owner_org.acl_id}
+        partial = joined_spaces()
+        assert partial == {owner_org.directory_id}
+        members = fs.members(owner_org.directory_id)
+        assert any(member.user == f"user:{INVITEE}" for member in members)
         assert invitee.own_device_rows() == []
 
         def assert_reclaimed() -> None:
@@ -646,41 +591,16 @@ def test_holder_offline_after_join_returns_no_holder_online_under_actor_timeout(
         replacement = actors.for_org(ORG)
         assert replacement._cell is not None and replacement._cell.handle != cell.handle
         assert replacement.snapshot().role is None
-        assert invitee.journal() == partial
-        with pytest.raises(DaemonRequestError) as replay_exc:
-            invitee.accept()
-        assert replay_exc.value.code == "INVITE_CONSUMED"
-        assert invitee.journal() == partial
+        assert joined_spaces() == partial
+        assert fs.members(owner_org.directory_id) == members
+        with pytest.raises(DaemonRequestError) as replay:
+            invitee.join()
+        assert replay.value.code == "INVITE_CONSUMED"
+        assert joined_spaces() == partial
+        assert fs.members(owner_org.directory_id) == members
         assert invitee.own_device_rows() == []
     finally:
-        if dir_gate is not None:
-            dir_gate.open()
-        invitee.close()
-
-
-def test_invites_list_does_not_wait_for_pending_body(
-    tmp_path: Path, owner_org: OwnerOrg, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Review 4: read-only org.invites.list never waits on a pending body (GUARD on baseline)."""
-
-    monkeypatch.setattr(org_binding, "JOIN_BODY_WAIT_SECONDS", 0.25, raising=False)
-    acl_gate = SyncGate(owner_org.acl_id)
-    invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,), join_timeout_seconds=30.0)
-    try:
-        with pytest.raises(DaemonRequestError) as accept_exc:
-            invitee.accept()
-        assert accept_exc.value.code == "no-holder-online"
-        assert acl_gate.reached.is_set()
-        monkeypatch.setattr(org_binding, "JOIN_BODY_WAIT_SECONDS", 5.0, raising=False)
-        started = time.monotonic()
-        listed = invitee.list_invites([owner_org.link])
-        elapsed = time.monotonic() - started
-        assert listed["ok"] is True
-        assert elapsed < 0.5
-        assert len(listed["pending"]) == 1
-        assert listed["pending"][0]["status"] == "partial"
-    finally:
-        acl_gate.open()
+        dir_gate.open()
         invitee.close()
 
 
@@ -761,9 +681,9 @@ def test_legacy_org_without_org_meta_does_not_wait_or_fail(
 
         invitee_ipc.runtime.await_content = spy_await  # type: ignore[method-assign]
         started = time.monotonic()
-        res_ipc = invitee_ipc.accept()
+        res_ipc = invitee_ipc.join()
         elapsed_ipc = time.monotonic() - started
-        assert res_ipc["ok"] is True
+        assert res_ipc["org"] == ORG
         assert elapsed_ipc < 2.0
         assert owner_org.directory_id not in awaited_spaces
         listed = {row["org"]: row for row in invitee_ipc.service.list()["orgs"]}
@@ -776,41 +696,27 @@ def test_legacy_org_without_org_meta_does_not_wait_or_fail(
         invitee_cli.close()
 
 
-@pytest.mark.parametrize("join_step_completed", [False, True])
-def test_recovery_reentering_bootstrap_with_committed_spaces_waits_for_late_bodies(
-    tmp_path: Path, owner_org: OwnerOrg, long_body_wait: None, join_step_completed: bool
+def test_reentering_join_step_with_committed_spaces_waits_for_late_bodies(
+    tmp_path: Path, owner_org: OwnerOrg, long_body_wait: None
 ) -> None:
-    """Recovery path where spaces are already committed still waits for late bodies (RED on baseline)."""
+    """Re-entering join-org with committed spaces still waits for late bodies."""
 
     dir_gate = SyncGate(owner_org.directory_id)
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(dir_gate, acl_gate))
     try:
-        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
+        parsed = decode_invite(owner_org.link)
+        invitee.service._redeem_tailnet(parsed)
         invitee.runtime.facade.join(owner_org.directory_id)
         invitee.runtime.facade.join(owner_org.acl_id)
         assert dir_gate.reached.wait(2.0)
         assert acl_gate.reached.wait(2.0)
-        parsed = decode_invite(owner_org.link)
-        journal = AcceptJournal(invitee.home, owner_org.invite_id)
-        journal.start()
-        if join_step_completed:
-            invitee.service._redeem_tailnet(parsed)
-            invitee.service._announce_tailnet(owner_org.directory_id)
-            journal.complete_step("tailnet-redeemed")
-            journal.complete_step("tailnet-announced")
-            journal.complete_step("connect-inviter")
-            journal.complete_step("directory-committed")
-            journal.complete_step("acl-applied")
-            journal.complete_step("space-bound")
-            journal.complete_step("join-org")
-
         gates = (dir_gate, acl_gate)
         thread, box = _call_held_in_body_wait(
-            lambda: run_bootstrap(invitee.service, parsed, journal), invitee.runtime, gates
+            lambda: invitee.service._execute_step(parsed, "join-org"), invitee.runtime, gates
         )
         result = _released(thread, box, gates)
-        assert result["org"] == ORG
+        assert result == "joined the org directory and ACL spaces"
         text, _version = invitee.runtime.facade.read_text(owner_org.directory_id, ORG_META_DOC)
         assert json.loads(text)["state"] == "active"
         acl_text, _version = invitee.runtime.facade.read_text(owner_org.acl_id, ACL_POLICY_DOC)

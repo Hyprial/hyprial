@@ -892,7 +892,6 @@ def test_http_exposure_is_explicit() -> None:
         "org.join",
         "org.leave",
         "org.list",
-        "org.invites.list",
         "org.network",
         "org.publish",
         "org.remove",

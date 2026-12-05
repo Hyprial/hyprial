@@ -87,7 +87,6 @@ const CREATE_RESULT = {
   },
   existed: false,
   aclExisted: false,
-  casdoorGroup: 'not-configured',
   tailnetInitialized: true,
   published: true,
   devicePublished: true,
@@ -197,7 +196,7 @@ describe('org lifecycle request adapter', () => {
     expect(orgIdFromName('group-group-x')).toBe('group-group-x');
   });
 
-  it('create maps both spaces and the publish flags; role and lifecycle stay unconfirmed', async () => {
+  it('accepts the create response without a group status and preserves the publish flags', async () => {
     const port = fakePort(() => CREATE_RESULT);
     const outcome = await createOrgRequestApiForPort(port).createOrg('group-design');
     expect(port.calls).toEqual([
@@ -491,8 +490,8 @@ describe('org lifecycle live source', () => {
   it('maps a refused invite to its code and reason', async () => {
     const port = fakePort(() => {
       throw new DomainError(
-        'CASDOOR_USER_NOT_FOUND',
-        'no such user',
+        'AUTHORITY_REQUIRED',
+        'only the tailnet authority may mint an invite',
         null,
         diagnostics('dispatched', 'org.invite'),
       );
@@ -503,8 +502,8 @@ describe('org lifecycle live source', () => {
       .createInvite('group-mobe-dev', 'user:nobody');
     expect(result).toEqual({
       kind: 'failed',
-      code: 'CASDOOR_USER_NOT_FOUND',
-      message: '身份服务里没有这个账号。',
+      code: 'AUTHORITY_REQUIRED',
+      message: '只有组织的管理设备能生成邀请。',
     });
   });
 
@@ -741,8 +740,8 @@ describe('org lifecycle page wiring', () => {
     const port = fakePort((method) => {
       if (method === 'org.invite') {
         throw new DomainError(
-          'CASDOOR_USER_NOT_FOUND',
-          'no such user',
+          'AUTHORITY_REQUIRED',
+          'only the tailnet authority may mint an invite',
           null,
           diagnostics('dispatched', 'org.invite'),
         );
@@ -757,7 +756,7 @@ describe('org lifecycle page wiring', () => {
     await user.click(screen.getByRole('button', { name: ORG_COPY.generateInvite }));
 
     expect(
-      await screen.findByText('邀请链接未生成：身份服务里没有这个账号。'),
+      await screen.findByText('邀请链接未生成：只有组织的管理设备能生成邀请。'),
     ).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: '邀请链接已生成' })).toBeNull();
     expect(callsFor(port, 'org.invite')).toHaveLength(1);

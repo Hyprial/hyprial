@@ -12,7 +12,7 @@ account, daemon, credentials, host tailscale, or public relay.
 
 This is the **v7 transport equivalent** of #1855's E2E-029, not full CLI/OrgFS
 acceptance. The private backend is an echo server, not Zenoh. E2E-025 remains the
-full-daemon invite/join/OrgFS positive control. Live Casdoor, zero Zenoh subscriber
+full-daemon invite/join/OrgFS positive control. Live OIDC issuer, zero Zenoh subscriber
 puts and preservation of a local OrgFS replica are NOT_RUN here.
 
 ## Steps

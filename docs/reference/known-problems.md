@@ -173,7 +173,11 @@
 | KP-185 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
+| KP-193 | 账号邀请拾取随 Casdoor 退役 | 已退役，使用显式邀请链接 |
+| KP-194 | 旧模型网关与新 OIDC issuer 的验收范围 | 已裁定（网关由 magpie-next D3 删除，OIDC 验收改走 UserInfo） |
 | KP-195 | 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度 | 延后（本轮只放行公共仓库作为 `npx skills add` 的仓库参数） |
+| KP-196 | PAC 迁移测试读取活跃日志时可能读到半行 JSONL | 待修（重跑失败分片，core-restructure 跟进） |
+| KP-197 | 显式加入已写目录但 ACL 写入失败时，同一邀请链接无法补齐 | 待修（另发邀请，core-restructure 跟进） |
 | KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
 | KP-203 | listener-free `request_http` 启动用例在无关 dev 提交上偶发失败 | 修复候选，本机通过，待托管 Gate |
 | KP-204 | 失败进程的 stop 保留与后续 full drain 用例偶发失败 | 修复候选，本机通过，待托管 Gate |
@@ -1391,8 +1395,8 @@
 ## KP-121 升级后未重新登录就登出的老 home，同一账号再登录被拒
 
 - 现象：L3 之前创建、升级时仍处于登录态的 home 没有 `settings.homeAccount`。新版本只在登录提交时写入 `homeAccount`；`mobe logout` 删除 `owner`、`userId`、`identityIssuer` 而不补写绑定。若升级后第一次操作是登出，之后以同一账号 `mobe login`，提交前的检查看到「未绑定 + 目录里有计入的业务数据（如 `state/agents.sqlite3`）」，以 `IDENTITY_CONFLICT`（`data.reason = "home-binding-missing"`，带 `loginUserId` 与 `issuer`）零写入拒绝。
-- 影响：所有升级前处于登录态的老 home，在新版本上重新登录过一次之前都处于此风险；用户须手工编辑 `settings.json` 才能回到原账号。升级后先在登录态重新登录一次的 home 不受影响（登录态下绑定从现有 `identityIssuer`/`userId`/`owner` 读出，重新登录即写入 `homeAccount`）。
-- 规避：升级后先以同一账号执行一次 `mobe login`，确认 `settings.json` 出现 `homeAccount` 后再登出。已经被拒的：`mobe daemon stop` 并确认停止，核对 `state/identity/user-keys/*/key.json` 的 `casdoorSub` 等于错误 `data.loginUserId` 后，在 `settings.json` 补写 `homeAccount`（`issuer`、`userId` 取自错误 `data`，`owner` 取自 `key.json`），再 `mobe login`。步骤见 `docs/guides/migration-account-binding.md` 第 2 节结论与第 5 节。
+- 影响：仍可升级的存量 home 若在首次重新登录前登出，可能需要离线补写 `settings.homeAccount`。在登录态重新登录会从原 `identityIssuer`、`userId` 和 `owner` 补齐绑定。
+- 规避：升级后先以同一账号执行一次 `mobe login`，确认 `settings.json` 出现 `homeAccount` 后再登出。已经被拒的，按[账号绑定迁移指南第 5 节](../guides/migration-account-binding.md#5-被拒且-reasonhome-binding-missing含登出态老-home-与缺少-userid-的-s4-存量-home)核对归档 issuer 和 subject 后决定是否补写。Casdoor 旧 home 按[专用迁移指南](../guides/migration-casdoor-to-oidc.md)切换到新 home。
 - 决定：接受，不修。协调者 2026-11-23 选定选项 2：不在登出时从现有登录字段自动写入 `homeAccount`，遵守「不写迁移代码、不做自动改写」原则；以迁移说明、CHANGELOG 警告与本条登记代替。
 - 依据：L3 critic 报告 P1-2（隔离 home 探针：登录 → 去掉 `homeAccount` → 放入 `state/agents.sqlite3` → `remove_logout_artifacts` → 同 uid 登录，得 `HOME_ACCOUNT_CONFLICT`、`reason=home-binding-missing`）；`src/mobe/core/domain/cells/kinds/user/onboarding/credentials/flow.py` 未绑定分支；`identity/impl/onboarding/logout.py`。
 - 负责人：登录线（L3）。
@@ -1888,7 +1892,7 @@
 
 ## KP-171 接受邀请在一次性 token 消费之后失败，重试只得到 `INVITE_CONSUMED`
 
-- 现象：`org.invites.accept` 或 `org join` 在身份校验通过、一次性 token 已消费之后的某一步失败（例如设备登记失败、持有方在加入后掉线），再用同一链接重试报 `INVITE_CONSUMED`。本机的接受记录停在 `partial`，邀请列表仍显示可重试。
+- 现象：`org join` 在身份校验通过、一次性 token 已消费之后的某一步失败（例如设备登记失败、持有方在加入后掉线），再用同一链接重试报 `INVITE_CONSUMED`。
 - 影响：这次邀请作废，需要邀请方重新发邀请。OrgFS 精简实现里"join 未完成、再接受一次续做"的恢复在身份门开启时因此走不到；已登记但缺常驻同步的空间仍由维护 tick 自行补建。
 - 规避：请邀请方重新邀请。
 - 决定：不在现有邀请流程上单独修（负责人 2026-11-27）。加入方式将改为链接即凭证、兑换时绑定公钥，一次性由组织一侧记账，届时这个问题随旧流程一起消失。校验先于读取接受记录的顺序在 OrgFS 精简之前就有。按本机接受记录放行重试的修法（包 F9）实测可重放已消费的邀请，未合入；正确的修法需要把接受记录与 token、身份绑定，并且不在校验之前写记录。
@@ -1900,7 +1904,7 @@
 - 现象：接受邀请或加入组织时，持有方一直不在线，约 30 秒后线路上返回 `DAEMON_ERROR`（"handler raised an undeclared error code"），不是 `no-holder-online`。同一组织的 actor 被另一条命令占用 20 多秒、而持有方在加入后掉线时也是如此。
 - 影响：调用方拿不到准确的失败原因。加入动作在后台继续跑到自己的超时，本机接受记录随后才落到 `partial`。
 - 规避：确认持有方在线后用新邀请重试。
-- 决定：修，排在 OrgFS 精简合入之后（负责人 2026-11-27）：让加入类命令在组织 actor 上的等待上限与 join 预算对齐，并对齐 `org.invites.accept` 的 IPC 超时。原因是 join 的重试上限与组织 actor 的调用等待上限同为 30 秒，actor 先超时，而 `ORG_ACTOR_TIMEOUT` 不在这些方法声明的错误码里。修它要改 actor 的等待上限或把这个错误码加进冻结的词表。持有方一直不在线的情形在 OrgFS 精简之前就有；actor 被占用的情形在精简之前返回 `no-holder-online`，加入后的正文等待（最多 5 秒）使它越过了上限。
+- 决定：修，排在 OrgFS 精简合入之后（负责人 2026-11-27）：让加入类命令在组织 actor 上的等待上限与 join 预算对齐。原因是 join 的重试上限与组织 actor 的调用等待上限同为 30 秒，actor 先超时，而 `ORG_ACTOR_TIMEOUT` 不在这些方法声明的错误码里。修它要改 actor 的等待上限或把这个错误码加进冻结的词表。持有方一直不在线的情形在 OrgFS 精简之前就有；actor 被占用的情形在精简之前返回 `no-holder-online`，加入后的正文等待（最多 5 秒）使它越过了上限。
 - 依据：包 F10、F10b 及其只读复审的进程内实测。
 - 负责人：org 成员维护者。
 
@@ -2047,6 +2051,20 @@
 - 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/core/app/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录；#112 的 `test_exit_four_without_any_fragment_output_reports_not_loaded`。
 - 负责人：rename 线登记，hc-intg 收口时确认修复随 #112 合入。
 
+## KP-193 账号邀请拾取随 Casdoor 退役
+
+- 现象与影响：旧授权站记录到账号属性的邀请无法在设备上列出或接受。CLI 与 daemon request 已移除相应入口。
+- 规避：组织 owner 发出邀请链接，收件人显式执行 `mobe org join <链接>`。
+- 决定与依据：Casdoor 退役裁定移除账号属性和专用 API。账号邀请拾取需要另行声明数据源并验证。
+- 负责人：mobe 组织成员链路维护者。
+
+## KP-194 旧模型网关与新 OIDC issuer 的验收范围
+
+- 现象与影响：候选配置曾把旧模型网关指向新的 OIDC issuer。Staging 的设备登录和换 token 已成功，随后网关 JWT 校验拒绝了 access token 的签名或格式，未进入 audience 和其他声明的校验。Issuer 的契约说明 access token 为 opaque，由 UserInfo 校验。
+- 依据：2026-12-05 的无凭据 discovery 检查确认生产与 staging 的 issuer 精确匹配，device authorization、token、UserInfo 和 JWKS URL 同源。生产公告的 `/api/auth/jwks` 与旧 Worker 配置的 `/.well-known/jwks` 不同。当时未查询生产的这两个 URL。
+- 决定：负责人确认旧 Worker 未使用，交由 magpie-next D3 删除。#166 撤回网关改动。Staging OIDC 验收涵盖设备登录、换 token 和 UserInfo `sub` 校验。
+- 负责人：身份线负责 staging 验收，magpie-next D3 负责旧 Worker 退役。
+
 ## KP-195 旧名门仍把 GitHub 组织路径的部分出现计入旧产品名额度
 
 - 现象：旧名门按文件和拼写为已有的 GitHub 组织路径计数。#271 的 README 安装命令原本会把大写开头的拼写从 5 处增到 6 处，触发超额与 `STALE` 诊断。
@@ -2055,6 +2073,23 @@
 - 决定：全仓规则延期。后续按[术语表中的 GitHub 组织名](../../GLOSSARY.md)全仓免计 `<GitHub organization>/<repo>` 组织路径，同步缩减 ledger 对应条目，正式重算并更新历史布局证明的固定摘要，记录摘要变更对应的规则与理由。
 - 依据：负责人 2026-12-05 裁定沿用现有 GitHub 组织名。#271 README 命令的回归测试覆盖合法参数和普通旧名增长。
 - 负责人：rename 线。
+
+## KP-196 PAC 迁移测试读取活跃日志时可能读到半行 JSONL
+
+- 现象与影响：`tests/daemon/pac/workflows/runtime/test_pac_workflow_upgrade_safety.py::test_daemon_logs_one_cutover_cancellation_per_run` 在 #280 的 pytest 第 1 分片报 `JSONDecodeError: Unterminated string`，分片失败，取消事件断言未执行。
+- 根因：daemon 仍在写入 `daemon.jsonl` 时，测试 helper `_daemon_events` 读取整份文件，对 `splitlines()` 得到的每个非空行执行 `json.loads`。如果读到尚未写完的末行，helper 会将它当作完整 JSON 解析。
+- 规避：重跑失败的 pytest 分片，保留首次失败与重跑的结果。
+- 修复方向：读取活跃日志时只解析以换行结尾的完整行，或等待写入方 flush 后再读。完整行中的无效 JSON 仍应报错。
+- 决定与依据：待修。#280 的 gate `47519251486` 第 1 次运行、作业 `145671661554` 的 JUnit 记录了截断行。对应 `dev=f42835fa1f` 的 gate `47518376496` 中该用例通过。#280 的差异未涉及 PAC 测试及日志写入代码。
+- 负责人：core-restructure。
+
+## KP-197 显式加入在目录已加入、ACL 加入失败时无法用同一链接补齐
+
+- 现象：显式 `org.join` 会在执行前持久消费一次性 token。目录空间已加入、ACL 空间加入失败时，本机保留目录成员记录，重放原链接返回 `INVITE_CONSUMED`。这是 KP-171 在目录与 ACL 分步加入场景中的具体表现。
+- 影响：留下部分成员状态。`org.repair` 只处理未完成的组织创建；`publish_self` 可补登记设备，但不会补加入 ACL 空间。
+- 规避：修复 ACL 加入失败的原因后，请邀请者重新发链接。保留第一次失败及重试的错误码，便于确认目录与 ACL 的实际状态。
+- 决定：延后至组织加入流程重做，不阻塞 #166。基线 `b7c5374cf5` 已走 `ipc_org_join` → `OrgNetworkService.join` → `execute`，不使用账号拾取的 `AcceptJournal`。`tests/daemon/org_membership/invites/test_join_late_bodies.py::test_partial_join_survives_actor_reclamation` 验证失败后重建 actor 仍保留目录记录且拒绝重放。
+- 负责人：core-restructure。
 
 ## KP-202 转发的 `workflow.complete` 拒绝结果缺少结构化诊断
 

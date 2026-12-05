@@ -174,7 +174,7 @@ class PeopleDirectoryAliasSource:
     """Other-user aliases sourced only from already verified people rows.
 
     There is intentionally no default verifier.  Production does not have the
-    Casdoor proof reader yet, so production composition does not instantiate
+    issuer proof reader yet, so production composition does not instantiate
     this source.  Tests supply fixture rows and a fixture verifier through this
     narrow seam; a verifier refusal or a row/claim name mismatch is ignored.
     """

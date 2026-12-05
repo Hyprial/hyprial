@@ -499,7 +499,7 @@ def test_org_create_success_and_resume_keep_the_real_publish_flags(
     assert result["org"] == "group-http-org"
     assert result["existed"] is False
     assert result["aclExisted"] is False
-    assert result["casdoorGroup"] == "not-configured"
+    assert "casdoorGroup" not in result
     assert (result["published"], result["devicePublished"]) == (True, True)
     assert result["space"] == {
         "spaceId": result["spaceId"],
@@ -974,7 +974,7 @@ def test_batch_two_openapi_profiles(org_http_server: HttpProcess) -> None:
     assert network["x-mobe-mutates"] is False
     assert network["x-mobe-retry"] == "safe"
     for name, code in (
-        ("org.repair", "CASDOOR_GROUP_UNAVAILABLE"),
+        ("org.repair", ipc_errors.DAEMON_NOT_READY),
         ("org.publish", ipc_errors.DAEMON_NOT_READY),
     ):
         operation = paths[f"/daemon/request/{name}"]["post"]

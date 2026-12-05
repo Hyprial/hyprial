@@ -110,7 +110,7 @@ replica decides from `(doc id, author)` alone, never from the body.
 
 ## Not closed by this slice
 
-- Live multi-device Casdoor binding and recovery require separate environment
+- Live multi-device binding and recovery require separate environment
   acceptance; isolated binding/recovery tests do not establish that result.
 - Migration (`org-membership-v1`) is specified in [migration.md](migration.md).
   Member commands, invitations and admission observe mode belong to O2b/O2c/O3.

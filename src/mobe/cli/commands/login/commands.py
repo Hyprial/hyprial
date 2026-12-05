@@ -47,9 +47,7 @@ def login(
     registered never rolls the identity back: login still succeeds and reports
     ``device.ready: false`` with ``retry: serving-start``.
 
-    After a new login, confirm organization invitations one at a time on a
-    TTY. Non-TTY and --json runs only report pending invitations. To accept
-    all invitations explicitly, use org pending --accept-all.
+    To join an organization, use ``mobe org join`` with an invite link.
     """
     services = get_services()
 
@@ -100,7 +98,7 @@ def logout(
     """Remove this home's user login without removing machine or agent keys.
 
     Logout is one daemon request: the daemon removes secrets/login.json plus
-    the Casdoor identity fields that login wrote in settings.json. It never
+    the OIDC identity fields that login wrote in settings.json. It never
     removes agent credentials, Tailcat device keys, or unrelated settings. The
     command starts the daemon when none runs; a serving daemon then returns to
     the no-account phase in the same process, and the command does not wait for
@@ -237,18 +235,7 @@ def _initialize_missing_home(services) -> None:
         services._initialize_org_context()
 
 
-def _finalize_daemon_login(
-    services, response: JsonObject, *, json_output: bool
-) -> JsonObject:
-    daemon = response["daemon"]
-    if daemon.get("running") is True:
-        from mobe.cli.commands.login.aftercare import (
-            _pickup_org_invites_after_login,
-        )
-
-        response["pending"] = _pickup_org_invites_after_login(
-            services._mobe_home(), json_output=json_output, services=services
-        )
+def _finalize_daemon_login(services, response: JsonObject) -> JsonObject:
     steps = _organization_next_steps(services)
     if steps is not None:
         response["nextSteps"] = steps
@@ -264,7 +251,7 @@ def _first_login(
     response = run_first_login(
         no_open=no_open, json_output=json_output, started=started
     )
-    return _finalize_daemon_login(services, response, json_output=json_output)
+    return _finalize_daemon_login(services, response)
 
 
 def _serving_relogin(
@@ -276,4 +263,4 @@ def _serving_relogin(
     response = run_serving_relogin(
         no_open=no_open, json_output=json_output, started=started
     )
-    return _finalize_daemon_login(services, response, json_output=json_output)
+    return _finalize_daemon_login(services, response)

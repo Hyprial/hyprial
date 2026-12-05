@@ -137,15 +137,16 @@ def test_normal_startup_records_actor_runtime_substeps_in_order(
     # This fixture explicitly isolates networking: no early forwarding work
     # and no obsolete late forwarding-reconfigure checkpoint are emitted.
     assert DaemonStartupPhase.ACTOR_RUNTIME_FORWARDING_RECONFIGURE not in phases
-    assert phases[:7] == [
+    expected = [
         DaemonStartupPhase.ACTOR_RUNTIME,
         DaemonStartupPhase.ACTOR_RUNTIME_AGENTS_STORE,
         DaemonStartupPhase.ACTOR_RUNTIME_TRANSPORT,
         DaemonStartupPhase.ACTOR_RUNTIME_ORGFS_TRANSPORT,
-        DaemonStartupPhase.ACTOR_RUNTIME_CASDOOR_SYNC,
         DaemonStartupPhase.ACTOR_RUNTIME_INBOX_STORE,
         DaemonStartupPhase.ACTOR_RUNTIME_LIFECYCLE_STORE,
     ]
+    assert phases[:len(expected)] == expected
+    assert "actor-runtime-casdoor-sync" not in phases
 
 
 def test_startup_creates_pac_tables_in_an_existing_home_without_touching_it(

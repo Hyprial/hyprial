@@ -76,13 +76,12 @@ def test_init_that_launches_the_daemon_has_no_user_proxy_reminder(
 def test_first_login_has_no_user_proxy_reminder(
     home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from mobe.cli.commands.login import aftercare, commands as login_commands
+    from mobe.cli.commands.login import commands as login_commands
     from mobe.cli.commands.login import first_login
 
     monkeypatch.setattr(
         first_login, "run_first_login", lambda **_kwargs: {"ok": True, "daemon": dict(SERVING)}
     )
-    monkeypatch.setattr(aftercare, "_pickup_org_invites_after_login", lambda *_a, **_k: [])
     monkeypatch.setattr(login_commands, "_organization_next_steps", lambda _services: None)
     response = login_commands._first_login(
         _cli_get_services(), started=True, no_open=True, json_output=False

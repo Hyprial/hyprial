@@ -40,7 +40,7 @@ ISSUER = "https://issuer.example.test"
 def _settings(**overrides: object) -> dict[str, object]:
     return {
         "owner": OWNER,
-        "identityMode": "casdoor",
+        "identityMode": "oidc",
         "identityIssuer": ISSUER,
         "userId": USER_ID,
         **overrides,
@@ -110,7 +110,7 @@ def test_a_complete_account_yields_the_public_half_with_the_store_digest_id(
 
     [record] = _keys(tmp_path / "state")
     assert answer == {"keyId": record["keyId"], "publicKey": record["publicKey"]}
-    assert (record["casdoorSub"], record["deviceUid"], record["keyKind"]) == (
+    assert (record["subject"], record["deviceUid"], record["keyKind"]) == (
         USER_ID,
         DEVICE_UID,
         "user",
@@ -190,7 +190,7 @@ def test_the_key_is_scoped_to_the_account_and_the_device(tmp_path: Path) -> None
 
     assert other_account is not None and first is not None
     assert other_account["keyId"] != first["keyId"]
-    assert [record["casdoorSub"] for record in _keys(state)] == ["subject-alice", "subject-bob"]
+    assert [record["subject"] for record in _keys(state)] == ["subject-alice", "subject-bob"]
 
 
 def test_a_relative_state_directory_is_no_key(tmp_path: Path) -> None:
@@ -229,6 +229,6 @@ def test_a_concurrent_device_reprovision_cannot_mint_a_chimeric_key(
 
     assert answer is not None
     [record] = _keys(state)
-    assert record["casdoorSub"] == USER_ID
+    assert record["subject"] == USER_ID
     assert record["deviceUid"] == DEVICE_UID
     assert record["deviceUid"] != other_uid

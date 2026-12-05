@@ -24,6 +24,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Mapping, Protocol
 
+from mobe.error.codes import IDENTITY_SOURCE_UNAVAILABLE
+
+from ..identity_mode import OIDC_IDENTITY_MODE as OIDC_IDENTITY_MODE
+
 SECRETS_DIRNAME = "secrets"
 LOGIN_FILENAME = "login.json"
 
@@ -106,6 +110,15 @@ class IdentityRecordError(IdentityError):
     """Strict settings-record admission failed with a stable code."""
 
 
+def require_supported_identity_mode(mode: object) -> None:
+    if mode == "casdoor":
+        raise IdentityRecordError(
+            IDENTITY_SOURCE_UNAVAILABLE,
+            "Casdoor identity is retired. Initialize a new home and sign in again.",
+            {"reason": "casdoor-retired", "guide": "docs/guides/migration-casdoor-to-oidc.md"},
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class AuthProfile:
     """The read-only issuer/client data trusted assembly passes to identity."""
@@ -122,6 +135,9 @@ class IdentitySnapshot:
     mode: str | None = None
     issuer: str | None = None
     user_id: str | None = None
+
+    def require_supported_mode(self) -> None:
+        require_supported_identity_mode(self.mode)
 
 
 @dataclass(frozen=True, slots=True)

@@ -52,7 +52,7 @@ LOGOUT_KEY = "logout-key-0000001"
 
 _SETTINGS_FIELDS = {
     "identityIssuer": ISSUER,
-    "identityMode": "casdoor",
+    "identityMode": "oidc",
     "owner": "alice",
     "userId": "subject-1",
     "username": "alice",
@@ -128,7 +128,7 @@ class Harness:
             _seed_home(self.home)
         self.root = tmp_path / "operations"
         self.service = OperationService.open(self.root)
-        self.identity = IdentitySnapshot(owner=owner, mode="casdoor", issuer=ISSUER)
+        self.identity = IdentitySnapshot(owner=owner, mode="oidc", issuer=ISSUER)
         self.artifacts = RecordingArtifacts(self.calls)
         self.gateway = ServingOnboardingGateway(
             operations=self.service,
@@ -314,9 +314,6 @@ def test_a_full_removal_failure_records_a_failed_receipt_with_no_labels(
     tmp_path: Path,
 ) -> None:
     harness = Harness(tmp_path)
-    # The login-owned credential becomes a directory, and the home carries no
-    # Casdoor identity, so the removal has no settings rewrite to report and
-    # fails with nothing removed.
     settings = json.loads((harness.home / "settings.json").read_text(encoding="utf-8"))
     settings["identityMode"] = "local-usage"
     (harness.home / "settings.json").write_text(json.dumps(settings), encoding="utf-8")

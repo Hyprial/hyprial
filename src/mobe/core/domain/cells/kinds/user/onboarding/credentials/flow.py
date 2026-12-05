@@ -17,6 +17,7 @@ from ..home_binding import (
 )
 from ..identity_record import read_identity_snapshot, write_settings_identity
 from ..ports import (
+    OIDC_IDENTITY_MODE,
     AuthProfile,
     CommitPermit,
     HomeBinding,
@@ -115,7 +116,7 @@ def _owner_gate(
             "reauth only, and nothing was written",
             data={"currentOwner": observed.owner, "loginOwner": owner},
         )
-    if observed.mode not in {None, "casdoor"}:
+    if observed.mode not in (None, OIDC_IDENTITY_MODE):
         raise IdentityError(
             "IDENTITY_MODE_CONFLICT",
             f"settings identity mode is {observed.mode!r}; this worker cannot "
@@ -218,7 +219,7 @@ def commit_identity(
     try:
         write_settings_identity(
             effective_owner,
-            mode="casdoor",
+            mode=OIDC_IDENTITY_MODE,
             issuer=profile.issuer,
             user_id=subject,
             username=owner,

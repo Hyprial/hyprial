@@ -46,7 +46,7 @@ def test_identity_commit_writes_no_claim(tmp_path: Path) -> None:
     home = _home(tmp_path)
     write_settings_identity(
         "alicesmith",
-        mode="casdoor",
+        mode="oidc",
         issuer="https://issuer.example",
         user_id="ou_1",
         username="alicesmith",

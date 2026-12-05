@@ -12,8 +12,8 @@ from mobe.core.domain.cells.interface import (
 )
 import mobe.identity as identity_api
 from mobe.identity import (
-    IdentityRecordError, IdentitySnapshot, IdentityTransactionLock, normalize_issuer, read_home_binding,
-    read_identity_snapshot,
+    OIDC_IDENTITY_MODE, IdentityRecordError, IdentitySnapshot, IdentityTransactionLock,
+    normalize_issuer, read_home_binding, read_identity_snapshot,
 )
 from mobe.kernel import canonical_user_uri, subject_cell_id
 
@@ -57,7 +57,7 @@ def matches_home_binding(home: Path, authority: str, issuer: str, writer: str) -
 
 
 def _login_identity(home: Path, expected: IdentitySnapshot) -> CellIdentity | None:
-    if expected.mode != "casdoor" or not expected.owner or not expected.user_id or not expected.issuer:
+    if expected.mode != OIDC_IDENTITY_MODE or not expected.owner or not expected.user_id or not expected.issuer:
         return None
     if read_identity_snapshot(home) != expected:
         raise CellRuntimeUnavailable("login-generation-changed")

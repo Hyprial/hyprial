@@ -11,7 +11,7 @@ from mobe.core.app.onboarding.lifecycle.user_cell import (
 from mobe.core.domain.cells.model import CellMember
 from mobe.core.domain.cells.runtime import CACHE_FILENAME, CellCache, read_cached_cell
 from mobe.identity import (
-    IdentitySnapshot, IdentityTransactionLock, remove_logout_artifacts,
+    OIDC_IDENTITY_MODE, IdentitySnapshot, IdentityTransactionLock, remove_logout_artifacts,
 )
 from mobe.kernel import subject_cell_id
 from tests.daemon.onboarding.wire.wire_support import commit_test_account
@@ -19,7 +19,7 @@ from tests.daemon.onboarding.wire.wire_support import commit_test_account
 ISSUER = "https://issuer.example.test"
 SUB = "12345678-1234-4321-8123-123456789abc"
 OWNER = "alice"
-ACTIVE = IdentitySnapshot(OWNER, "casdoor", ISSUER, SUB)
+ACTIVE = IdentitySnapshot(OWNER, OIDC_IDENTITY_MODE, ISSUER, SUB)
 PIN = {"issuer": ISSUER, "userId": SUB, "owner": OWNER}
 CELL_ID = subject_cell_id("user", "u." + SUB)
 

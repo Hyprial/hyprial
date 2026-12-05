@@ -20,7 +20,7 @@ from mobe.core.domain.cells.kinds.user.device.transport_storage import Transport
 PROFILE = "mobe.transport.binding.v1"
 # A fixed SAN protocol identifier, independent of policyIssuer and profile.issuer.
 # Never derive this namespace from a configured issuer or a runtime endpoint.
-BINDING_URI_NAMESPACE = "https://auth.hyprial.com/transport/binding/"
+BINDING_URI_NAMESPACE = "https://auth.hyprial.ai/transport/binding/"
 BINDING_URI_PREFIX = BINDING_URI_NAMESPACE + "v1/sha256/"
 MAX_GENERATION = 2**31 - 1
 

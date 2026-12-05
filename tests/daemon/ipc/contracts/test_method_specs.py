@@ -134,6 +134,12 @@ def test_the_link_group_is_retired_and_all_declared_methods_are_bound_one_to_one
             assert spec.retry == "safe"
 
 
+def test_account_invite_pickup_is_retired_but_explicit_links_remain() -> None:
+    names = set(METHOD_REGISTRY.names)
+    assert {"org.invite", "org.join"} <= names
+    assert {"org.invites.list", "org.invites.accept"}.isdisjoint(names)
+
+
 def test_every_declared_method_is_declared_and_bound_one_to_one() -> None:
     assert {
         "userKey.renew",
@@ -141,8 +147,6 @@ def test_every_declared_method_is_declared_and_bound_one_to_one() -> None:
         "userKey.rotate",
         "userKey.sign",
         "userKey.status",
-        "org.invites.list",
-        "org.invites.accept",
         "session.turn.refresh",
     } <= set(METHOD_REGISTRY.names)
     for spec in METHOD_REGISTRY.specs:

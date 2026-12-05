@@ -24,17 +24,25 @@ describe('daemon request HTTP projection gap', () => {
   // The count pin forces every new HTTP exposure through review: bump it only
   // together with the approved-method list below.
   it('pins the integrated HTTP-exposed method count', () => {
-    expect(operations).toHaveLength(122);
+    expect(operations).toHaveLength(126);
     expect([...ids].sort()).toEqual([...httpExposed].sort());
     expect(ids.has('management.adapter.remove.preview')).toBe(true);
     expect(ids.has('management.adapter.remove')).toBe(true);
     expect(ids.has('agent.destroy.preview')).toBe(true);
     expect(ids.has('agent.destroy')).toBe(true);
-    expect(ids.has('org.invites.list')).toBe(true);
     expect(ids.has('org.receivers.get')).toBe(false);
     expect(ids.size).toBe(operations.length);
     expect(operations.every(operation => operation.method === 'post')).toBe(true);
     expect(operations.every(operation => operation['x-mobe-http-binding'] !== undefined)).toBe(true);
+  });
+
+  it('keeps explicit org invite and join and retires account invite pickup', () => {
+    expect(ids.has('org.invite')).toBe(true);
+    expect(ids.has('org.join')).toBe(true);
+    for (const method of ['org.invites.list', 'org.invites.accept']) {
+      expect(declared.has(method), method).toBe(false);
+      expect(ids.has(method), method).toBe(false);
+    }
   });
 
   it('keeps hosts and top.snapshot HTTP-bound with declared examples', () => {
@@ -138,7 +146,7 @@ describe('daemon request HTTP projection gap', () => {
     ]) {
       expect(ids.has(method), method).toBe(false);
     }
-    expect(document['x-mobe-methods']).toHaveLength(167);
+    expect(document['x-mobe-methods']).toHaveLength(174);
     expect(declared.size).toBe(document['x-mobe-methods'].length);
     expect(declared.has('org.personal.ensure')).toBe(false);
     expect(declared.has('agent.rename')).toBe(true);

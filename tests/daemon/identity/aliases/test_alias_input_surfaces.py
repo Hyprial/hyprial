@@ -40,7 +40,7 @@ def _seed_p1(
 ) -> None:
     write_settings_identity(
         owner,
-        mode="casdoor",
+        mode="oidc",
         issuer="https://auth.mobe.test",
         user_id="user-a",
         username=username,

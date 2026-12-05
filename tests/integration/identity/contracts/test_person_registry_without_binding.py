@@ -99,7 +99,7 @@ def _seed_old_binding_files(home: Path, state: Path) -> dict[Path, str]:
             {
                 "version": 1,
                 "owner": OWNER,
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": "https://auth.hyprial.ai",
                 "identityClaims": {"properties": {"oauth_Lark_unionId": "on_owner"}},
                 "identityBinding": {

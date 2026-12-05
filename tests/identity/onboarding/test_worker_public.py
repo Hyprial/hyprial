@@ -115,7 +115,7 @@ def test_begin_poll_commit_exposes_only_public_identity_fields(
                 (home / "settings.json").read_text(encoding="utf-8")
             )
             assert settings["owner"] == "alicesmith"
-            assert settings["identityMode"] == "casdoor"
+            assert settings["identityMode"] == "oidc"
             assert settings["identityIssuer"] == server.issuer
 
             observed = json.dumps(service.outputs)

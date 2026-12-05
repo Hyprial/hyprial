@@ -55,7 +55,7 @@ def _committed(owner: str = OWNER) -> IdentityPublicState:
 
 def _write_identity(home, owner: str = OWNER) -> None:
     (home / "settings.json").write_text(json.dumps({
-        "owner": owner, "identityMode": "casdoor", "identityIssuer": ISSUER,
+        "owner": owner, "identityMode": "oidc", "identityIssuer": ISSUER,
     }))
 
 

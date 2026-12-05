@@ -35,7 +35,7 @@ def test_unsupported_private_access_is_isolated(tmp_path, monkeypatch):
     app = SimpleNamespace(mobe_home=tmp_path, state_dir=tmp_path / "state", owner="alice")
     signer = compose(app)
     # Include valid prerequisites so absence of device/sub cannot mask the guard.
-    signer.store.casdoor_sub = "synthetic-sub"
+    signer.store.subject = "synthetic-sub"
     signer.store.device_uid = "12345678123442348234123456789abc"
     assert signer.status()["state"] == "unavailable"
     assert not (tmp_path / "state").exists()

@@ -70,7 +70,6 @@ KNOWN_NON_HOLDERS = (
     "core/domain/messaging/inbox/actor/coordinator.py",
     "core/domain/messaging/inbox/tracking/fetch_receipts.py",
     "core/domain/cells/kinds/org/mesh.py",
-    "core/domain/cells/kinds/org/network/casdoor/sync.py",
     "core/domain/pac/held_reminder/core.py",
     "core/domain/cells/kinds/agent/actor/_core.py",
     "core/edge/adapters/provider/provider_auth/actor/_authority.py",

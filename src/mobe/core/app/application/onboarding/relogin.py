@@ -20,7 +20,7 @@ import time
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 
-from mobe.identity import IdentityBegin
+from mobe.identity import OIDC_IDENTITY_MODE, IdentityBegin
 from mobe.kernel import ipc_errors
 
 from mobe.core.edge.api.request_catalog.onboarding import CallContext
@@ -88,10 +88,10 @@ class _Driven:
 
 
 def identity_summary(issuer: str | None) -> dict[str, Any]:
-    """Build the public completion identity block for a casdoor relogin."""
+    """Build the public completion identity block for an OIDC relogin."""
 
     return {
-        "mode": "casdoor",
+        "mode": OIDC_IDENTITY_MODE,
         "issuer": issuer,
         "source": "profile",
     }

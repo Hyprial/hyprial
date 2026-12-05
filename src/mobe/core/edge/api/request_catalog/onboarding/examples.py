@@ -8,7 +8,7 @@ the catalog, OpenAPI and contract-mock projections.
 from __future__ import annotations
 from mobe.kernel import ipc_errors
 
-from mobe.identity import CREDENTIAL_ARTIFACT_LABEL
+from mobe.identity import CREDENTIAL_ARTIFACT_LABEL, OIDC_IDENTITY_MODE
 from mobe.kernel import MethodExample, MethodExampleError, MethodExampleSet
 
 from .specs import (
@@ -33,7 +33,7 @@ VERIFICATION = {
 }
 
 IDENTITY = {
-    "mode": "casdoor",
+    "mode": OIDC_IDENTITY_MODE,
     "issuer": "https://auth.example.test",
     "source": "built-in default",
 }
@@ -72,6 +72,13 @@ INVALID_OPERATION_KEY = MethodExampleError(
 )
 LOGOUT_CONFLICT = MethodExampleError(
     AUTH_OPERATION_CONFLICT, "another logout already owns this home view"
+)
+
+
+RETIRED_IDENTITY = MethodExampleError(
+    ipc_errors.IDENTITY_SOURCE_UNAVAILABLE,
+    "Casdoor identity is retired. Initialize a new home and sign in again.",
+    {"reason": "casdoor-retired", "guide": "docs/guides/migration-casdoor-to-oidc.md"},
 )
 
 
@@ -647,6 +654,12 @@ LOGOUT_EXAMPLES = MethodExampleSet(
             {"operationKey": KEY, "confirm": True},
             error=LOGOUT_CONFLICT,
         ),
+        _case(
+            "logout-retired-identity-mode",
+            "domain-error",
+            {"operationKey": KEY, "confirm": True},
+            error=RETIRED_IDENTITY,
+        ),
     ),
 )
 
@@ -709,6 +722,12 @@ RELOGIN_EXAMPLES = MethodExampleSet(
                 ipc_errors.IDENTITY_CONFLICT,
                 "the candidate account differs from the local owner",
             ),
+        ),
+        _case(
+            "relogin-retired-identity-mode",
+            "domain-error",
+            {"operationKey": KEY},
+            error=RETIRED_IDENTITY,
         ),
     ),
     empty_not_applicable="relogin always returns a login-begun result",

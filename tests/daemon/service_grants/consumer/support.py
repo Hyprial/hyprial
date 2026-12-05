@@ -121,7 +121,7 @@ def account_home(home: Path, *, owner: str, device_id: str) -> Path:
         home / "settings.json",
         {
             "owner": owner,
-            "identityMode": "casdoor",
+            "identityMode": "oidc",
             "identityIssuer": ISSUER,
             "userId": f"subject-{owner}",
         },

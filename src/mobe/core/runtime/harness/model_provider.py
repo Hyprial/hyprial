@@ -48,7 +48,7 @@ DEEPSEEK_ANTHROPIC_BASE_URL = "https://api.deepseek.com/anthropic"
 OPENAI_BASE_URL_ENV = "MOBE_OPENAI_BASE_URL"
 ANTHROPIC_BASE_URL_ENV = "MOBE_ANTHROPIC_BASE_URL"
 
-# The member entry: agents reach the org's own gateway with their own Casdoor
+# The member entry: agents reach the org's own gateway with their own OIDC
 # identity, and the gateway routes to a vendor by the model id's
 # ``<vendor>/<model>`` prefix.  Two consequences the rest of this module obeys:
 #

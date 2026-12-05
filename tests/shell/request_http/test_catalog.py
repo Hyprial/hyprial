@@ -146,7 +146,6 @@ def test_only_eligible_unary_operator_routes_become_routes() -> None:
         "org.join",
         "org.leave",
         "org.list",
-        "org.invites.list",
         "org.network",
         "org.publish",
         "org.remove",

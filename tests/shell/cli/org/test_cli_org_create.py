@@ -15,26 +15,24 @@ from mobe.cli.commands.common.services import (
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
-def test_org_remove_says_the_user_also_left_the_casdoor_group(monkeypatch, tmp_path: Path) -> None:
+def test_org_remove_reports_the_membership_removal(monkeypatch, tmp_path: Path) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
+    receipt = {
+        "org": "group-acme", "user": "bob", "phase": "complete",
+        "operationId": "preview-id", "deviceIds": ["b1"],
+    }
+    monkeypatch.setattr(_cli_support, "_daemon_request", lambda *_args, **_kwargs: receipt)
+    runner = CliRunner()
 
-    def request(method, params=None, **_kwargs):
-        return {"org": "group-acme", "user": "bob", "phase": "complete",
-                "operationId": "preview-id", "deviceIds": ["b1"],
-                "casdoorGroup": "removed from mobe/group-acme"}
-
-    monkeypatch.setattr(_cli_support, "_daemon_request", request)
-
-    result = CliRunner().invoke(
+    result = runner.invoke(
         _cli_root_app, ["org", "remove", "group-acme", "bob", "--yes", "--json"]
     )
+    help_result = runner.invoke(_cli_root_app, ["org", "remove", "--help"])
 
     assert result.exit_code == 0, result.output
-    payload = json.loads(result.stdout)
-    assert payload["casdoorGroup"] == "removed from mobe/group-acme"
-    assert "lose them too" in payload["note"]
-    help_text = CliRunner().invoke(_cli_root_app, ["org", "remove", "--help"]).output
-    assert "Casdoor" in help_text
+    assert json.loads(result.stdout) == {"ok": True, **receipt}
+    assert help_result.exit_code == 0
+    assert "Casdoor" not in help_result.stdout
 
 
 def test_org_create_publish_failure_is_reported_and_exits_nonzero(

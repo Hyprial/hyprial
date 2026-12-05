@@ -1,11 +1,10 @@
 """userKey IPC declarations and operator-only U1 composition."""
 from __future__ import annotations
 
-import json
 from functools import partial
 from pathlib import Path
 
-from mobe.identity import UserKey, machine_fingerprint, read_device_record
+from mobe.identity import IdentityRecordError, UserKey, machine_fingerprint, read_onboarding_identity
 from mobe.kernel import IdempotencySpec, MethodError, MethodSpec, canonical_user_uri, ipc_errors
 from .policy import Caller
 from .service import Signer
@@ -16,14 +15,12 @@ METHODS = frozenset({"userKey.sign", "userKey.status", "userKey.rotate", "userKe
 def compose(app) -> Signer:
     sub = uid = ""
     try:
-        settings = json.loads((Path(app.mobe_home) / "settings.json").read_text())
-        device = read_device_record(app.mobe_home)
-        if (settings.get("owner") == app.owner and isinstance(settings.get("userId"), str)
-                and device is not None and device.owner == app.owner and device.device_uid):
-            sub, uid = settings["userId"], device.device_uid
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass  # No identity proof: unavailable, never a fabricated deviceUid.
-    store = UserKey.Store(state_dir=app.state_dir, owner=app.owner, casdoor_sub=sub,
+        identity, _, subject = read_onboarding_identity(Path(app.mobe_home))
+        if identity.owner == app.owner and subject is not None:
+            sub, uid = subject.user_id, subject.device_uid
+    except (IdentityRecordError, OSError, ValueError, TypeError, AttributeError):
+        pass
+    store = UserKey.Store(state_dir=app.state_dir, owner=app.owner, subject=sub,
                           device_uid=uid, fingerprint=machine_fingerprint())
     # Local verification does not activate production. No settings/IPC field
     # can inject an issuer, trust source or signing activation.
@@ -55,7 +52,7 @@ def handle(method, app, params, *, trusted_message_origin=None):
         canonical_user_uri(app.owner) if operator else "daemon", frozenset(),
                     pid=getattr(getattr(app, "_ipc_peer", None), "pid", None))
     if method == "userKey.status":
-        if not signer.store.casdoor_sub or not signer.store.device_uid:
+        if not signer.store.subject or not signer.store.device_uid:
             return {"keyId": None, "publicKey": None, "state": "unavailable",
                     "bindingExp": None, "revocationSeq": None}
         return signer.status()

@@ -211,7 +211,7 @@ def test_other_owner_fails_without_writing_or_leaking_secrets(tmp_path: Path) ->
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")
         write_settings_identity(
             "alicesmith",
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             mobe_home=home,
             environ={},
@@ -221,7 +221,7 @@ def test_other_owner_fails_without_writing_or_leaking_secrets(tmp_path: Path) ->
             home,
             profile,
             expected=IdentitySnapshot(
-                owner="alicesmith", mode="casdoor", issuer=server.issuer
+                owner="alicesmith", mode="oidc", issuer=server.issuer
             ),
         )
         lock = IdentityTransactionLock.acquire(home)
@@ -376,7 +376,7 @@ def test_replayed_permit_after_first_commit_is_stale(tmp_path: Path) -> None:
     [
         ("{not-json", "IDENTITY_SETTINGS_CORRUPT"),
         (
-            '{"identityMode": "casdoor", "identityIssuer": "https://issuer.example"}',
+            '{"identityMode": "oidc", "identityIssuer": "https://issuer.example"}',
             "IDENTITY_RESIDUE_PRESENT",
         ),
     ],
@@ -417,11 +417,11 @@ def test_same_owner_permit_replayed_across_workers_is_refused(
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")
         expected = IdentitySnapshot(
-            owner="alicesmith", mode="casdoor", issuer=server.issuer
+            owner="alicesmith", mode="oidc", issuer=server.issuer
         )
         write_settings_identity(
             "alicesmith",
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             mobe_home=home,
             environ={},
@@ -634,11 +634,11 @@ def test_commit_leaves_a_held_binding_of_another_account_untouched(
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")
         expected = IdentitySnapshot(
-            owner="alicesmith", mode="casdoor", issuer=server.issuer
+            owner="alicesmith", mode="oidc", issuer=server.issuer
         )
         write_settings_identity(
             "alicesmith",
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             mobe_home=home,
             environ={},
@@ -666,11 +666,11 @@ def test_permit_ledger_write_failure_writes_nothing(
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")
         expected = IdentitySnapshot(
-            owner="alicesmith", mode="casdoor", issuer=server.issuer
+            owner="alicesmith", mode="oidc", issuer=server.issuer
         )
         write_settings_identity(
             "alicesmith",
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             mobe_home=home,
             environ={},
@@ -706,11 +706,11 @@ def test_permit_stays_burned_when_the_credential_write_fails(
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")
         expected = IdentitySnapshot(
-            owner="alicesmith", mode="casdoor", issuer=server.issuer
+            owner="alicesmith", mode="oidc", issuer=server.issuer
         )
         write_settings_identity(
             "alicesmith",
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             mobe_home=home,
             environ={},
@@ -750,11 +750,11 @@ def test_permit_ledger_directory_sync_runs_after_the_entry_lands(
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")
         expected = IdentitySnapshot(
-            owner="alicesmith", mode="casdoor", issuer=server.issuer
+            owner="alicesmith", mode="oidc", issuer=server.issuer
         )
         write_settings_identity(
             "alicesmith",
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             mobe_home=home,
             environ={},
@@ -794,11 +794,11 @@ def test_permit_ledger_directory_sync_failure_writes_nothing(
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")
         expected = IdentitySnapshot(
-            owner="alicesmith", mode="casdoor", issuer=server.issuer
+            owner="alicesmith", mode="oidc", issuer=server.issuer
         )
         write_settings_identity(
             "alicesmith",
-            mode="casdoor",
+            mode="oidc",
             issuer=server.issuer,
             mobe_home=home,
             environ={},

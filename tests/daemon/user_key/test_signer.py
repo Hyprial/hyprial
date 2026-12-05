@@ -20,7 +20,7 @@ def surfaces():
 def setup(tmp_path, *, bound=True, enabled=True):
     core, service = surfaces()
     store = core.Store(state_dir=tmp_path / "state", owner="alice@test.invalid",
-                       casdoor_sub="test-sub", device_uid="test-device",
+                       subject="test-sub", device_uid="test-device",
                        fingerprint="test-machine")
     status = store.ensure()
     if bound:

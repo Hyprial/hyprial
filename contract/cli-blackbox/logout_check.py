@@ -66,7 +66,7 @@ def logout_contract(runner: Any, require: Callable[[bool, str], None]) -> None:
         json.dumps(
             {
                 "owner": "e2e",
-                "identityMode": "casdoor",
+                "identityMode": "oidc",
                 "identityIssuer": issuer,
                 "unrelated": "preserve",
             }
@@ -108,7 +108,7 @@ def _check_logout(
     settings = json.loads((home / "settings.json").read_text(encoding="utf-8"))
     require(
         settings == {"unrelated": "preserve"},
-        "logout must remove only Casdoor login fields from settings",
+        "logout must remove only OIDC login fields from settings",
     )
 
     _wait_for_daemon(runner, require)

@@ -66,7 +66,7 @@ def existing(tmp_path, monkeypatch):
     store = UserKey.Store(
         state_dir=home / "state",
         owner="alice",
-        casdoor_sub=subject,
+        subject=subject,
         device_uid=uid,
         fingerprint=machine_fingerprint(),
     )

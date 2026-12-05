@@ -9,8 +9,12 @@ never put key material in its answer.
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 from uuid import UUID
 
+import pytest
+
+from mobe.core.app.user_key.ipc import compose
 from mobe.core.app.user_key.login_key import ensure_login_user_key
 from mobe.identity import DeviceRecord, write_device_record
 from mobe.kernel import atomic_json_write, ipc_errors
@@ -24,7 +28,7 @@ def _home(tmp_path, *, user_id: str | None = "test-sub", device_uid: str | None 
     home.mkdir(mode=0o700)
     settings = {
         "owner": OWNER,
-        "identityMode": "casdoor",
+        "identityMode": "oidc",
         "identityIssuer": "https://issuer.example.test",
     }
     if user_id is not None:
@@ -55,7 +59,7 @@ def test_the_daemon_creates_the_key_and_answers_secret_free(tmp_path):
     assert answer == {"state": "unbound", "code": ipc_errors.USER_KEY_UNBOUND}
     (path,) = _keys(state)
     record = json.loads(path.read_text())
-    assert (record["owner"], record["casdoorSub"], record["deviceUid"]) == (
+    assert (record["owner"], record["subject"], record["deviceUid"]) == (
         OWNER,
         "test-sub",
         UID,
@@ -83,3 +87,17 @@ def test_a_device_without_a_device_uid_has_no_key(tmp_path):
 
     assert answer == {"state": "unavailable", "code": ipc_errors.USER_KEY_ABSENT}
     assert _keys(tmp_path / "state") == []
+
+
+@pytest.mark.parametrize("mode", ["casdoor", "local-usage", None])
+def test_key_creation_and_signer_require_an_oidc_subject(tmp_path, mode):
+    home, device = _home(tmp_path)
+    state = tmp_path / "state"
+    path = home / "settings.json"
+    settings = json.loads(path.read_text())
+    settings["identityMode"] = mode
+    atomic_json_write(path, settings)
+
+    assert ensure_login_user_key(home, state, OWNER, device)["state"] == "unavailable"
+    assert compose(SimpleNamespace(mobe_home=home, state_dir=state, owner=OWNER)).store.subject == ""
+    assert _keys(state) == []

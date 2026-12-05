@@ -28,7 +28,7 @@ docs/design/cell-thread-conversation-model-2026-11-03.md（11-03 的原始设计
 | connector | 把一个 harness 会话接到 daemon 的进程管理+注入层 | ~~proxy~~（语义偏同协议转发，已弃用） | design.md §2 命名词表 |
 | adapter | 外部平台（Lark 等）接入，映射平台身份到统一寻址/投递模型 | ~~gateway~~、~~room~~（已退役） | src/mobe/core/edge/adapters/platform/ |
 | user settings | 用户设置：当前账号的信息及登录、退出操作 | 不包含本地人员目录、平台身份映射管理或 Agent 凭据；设备和组织使用各自主导航入口 | gui/src/pages/SettingsPage.tsx、gui/src/features/account/impl/AccountLoginSection.tsx |
-| local account logout | 退出本机登录：`auth.logout` 清除当前 mobe 实例的账号登录凭据和身份记录 | 登录后未初始化也可退出；不退出 Casdoor 授权网站的浏览器会话，不删除设备或 Agent 凭据；已运行的 daemon 会停止。再次登录重新发起授权，网站会话有效时可能不再要求密码 | src/mobe/core/domain/cells/kinds/user/onboarding/logout.py |
+| local account logout | 退出本机登录：`auth.logout` 清除当前 mobe 实例的账号登录凭据和身份记录 | 登录后未初始化也可退出；不退出 OIDC issuer 授权网站的浏览器会话，保留设备与 Agent 凭据；serving daemon 返回 bootstrap。再次登录重新发起授权，网站会话有效时可能不再要求密码 | src/mobe/core/domain/cells/kinds/user/onboarding/logout.py |
 | subject | OIDC issuer 签发的原始 `sub`，和 issuer 一起绑定账号 | `subject` 保留原始值；`user:u.<sub>` 是 mobe 用户 UID，owner 是本机显示与寻址字段 | contract/identity/transport-credential.md |
 | account login state | 账号登录状态：成功读取 `onboarding.status` 后显示“未登录”，已登录时仅显示账号邮箱 | 无法读取不等于未登录；等待授权、登录结果丢失、本机服务连接失败分别说明原因，不用“结果未确认，不视为已登录”作为通用提示 | gui/src/features/account/impl/connected-account-actions.ts、gui/src/features/account/impl/AccountLoginSection.tsx |
 | device initialization | 初始化当前设备：已登录账号准备设备身份（`onboarding.device.ensure`），再启动初始化（`onboarding.initialize`），由状态确认 `initialized=true` 且进入 serving | `deviceReady` 仅表示设备身份已准备，不等于整个初始化完成；这里的设备身份不替代 host 的运行环境概念；退出登录后 GUI 不展示本机数据，不表示删除设备密钥；当前重新登录进入 bootstrap 后仍需初始化以恢复 daemon，同账号同设备复用设备身份，不承诺运行任务自动续接 | gui/src/features/settings/impl/device/device-actions.ts、src/mobe/core/app/application/onboarding/ |

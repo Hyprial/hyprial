@@ -21,7 +21,7 @@ def admitted(tmp_path, monkeypatch):
 
 def write_identity(home, owner="alice@example.test", issuer="https://issuer.example.test"):
     (home / "settings.json").write_text(json.dumps({
-        "owner": owner, "identityMode": "casdoor", "identityIssuer": issuer,
+        "owner": owner, "identityMode": "oidc", "identityIssuer": issuer,
     }))
 
 

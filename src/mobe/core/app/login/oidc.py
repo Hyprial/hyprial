@@ -49,8 +49,7 @@ _HTTP_TIMEOUT_S = 30.0
 
 _RFC8628_DEFAULT_INTERVAL_S = 5.0
 """Used ONLY when the server omits ``interval`` (RFC 8628 §3.2's default).
-Casdoor always sends it (``DeviceAuthInterval``); a server-provided value,
-including 0, always wins."""
+A server-provided value, including 0, always wins."""
 
 _RFC8628_SLOW_DOWN_INCREMENT_S = 5.0
 
@@ -86,7 +85,7 @@ def _request_json(
     """One HTTP request via ``urllib.request``; returns (status, parsed body).
 
     ``urllib.error.HTTPError`` is unwrapped: OAuth error bodies arrive on
-    4xx with a JSON payload the caller must read (Casdoor ``TokenError``).
+    4xx with a JSON payload the caller must read.
     Every request carries ``USER_AGENT`` (this is the only urllib call site).
     """
 
@@ -125,9 +124,7 @@ def _request_json(
 def _status_hint(status: int) -> str:
     """Suffix for statuses an edge filter in front of the issuer produces.
 
-    A 403 is almost never the issuer's own answer (Casdoor replies 200 with
-    an error body); name the User-Agent the request carried, the usual
-    reason such filters reject, so the report points at the real cause.
+    On HTTP 403, report the User-Agent to help diagnose edge filtering.
     """
 
     if status == 403:
@@ -272,7 +269,7 @@ def _request_device_authorization(
 
 
 def _token_error(status: int, payload: Any, *, where: str) -> LoginError | None:
-    """Map an OAuth error body (Casdoor ``TokenError``) onto ``LoginError``."""
+    """Map an OAuth error body onto ``LoginError``."""
 
     if 200 <= status < 300:
         return None
@@ -308,8 +305,7 @@ def _poll_device_token(
     only if absent), ``slow_down`` ⇒ +5s (RFC 8628 §3.5), ``expires_in`` is
     the wall-clock budget after which the command stops and asks for a
     re-run.  Terminal errors: ``access_denied``, ``expired_token``,
-    ``invalid_client`` (the poll is bound to the original client id,
-    Casdoor ``controllers/token.go:326-338``).
+    ``invalid_client`` (the poll is bound to the original client id).
 
     A transport error (``ISSUER_UNREACHABLE``: connection reset, TLS EOF)
     is not a terminal state: the user may already have authorised and the

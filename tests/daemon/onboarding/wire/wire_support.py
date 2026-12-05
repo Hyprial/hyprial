@@ -45,7 +45,7 @@ class ControlledIdentity:
     def poll_public(self, operation_id):
         (self.home / "settings.json").write_text(
             json.dumps(
-                {"owner": OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER}
+                {"owner": OWNER, "identityMode": "oidc", "identityIssuer": ISSUER}
             )
         )
         return IdentityPublicState(
@@ -126,11 +126,12 @@ def assert_home_released(home: "OwnerlessHome") -> None:
 def commit_test_account(home, *, owner, issuer, user_id, username=None, pin=None):
     """Commit a controlled login's public binding and advance its private test generation."""
     from mobe.identity import (
-        IdentityCredential, identity_credential_path, read_login_generation, write_identity_credential,
+        OIDC_IDENTITY_MODE, IdentityCredential, identity_credential_path, read_login_generation,
+        write_identity_credential,
     )
 
     record = {
-        "owner": owner, "identityMode": "casdoor", "identityIssuer": issuer, "userId": user_id,
+        "owner": owner, "identityMode": OIDC_IDENTITY_MODE, "identityIssuer": issuer, "userId": user_id,
         "homeAccount": pin if pin is not None else {"issuer": issuer, "owner": owner, "userId": user_id},
     }
     if username is not None:

@@ -46,8 +46,8 @@ Removal freezes devices/revision/operation ID in a private journal. Confirmation
 precedes OrgFS changes, followed by `zenohDeny:not-implemented-0.5.5.1`, then
 explicit revoke. With zero frozen devices there is no tailnet mutation:
 the operation reports `tailnetUnchanged:true` and no forged Go revoke receipt
-(empty `member-revoke.deviceIds` is invalid). Outages remain pending. Casdoor discoveries are not implicit
-confirmation; non-authority detectors record pending-authority.
+(empty `member-revoke.deviceIds` is invalid). Outages remain pending.
+Non-authority detectors record pending-authority.
 
 `org.remove` and `org.leave` IPC confirmations require `confirmed:true`, the
 preview's `operationId:string` and its exact `deviceIds:string[]` (including an
@@ -67,15 +67,14 @@ after an explicit revision conflict retains the rules below.
 For `org.remove` only, a preview (`confirmed:false`) may provide a non-empty
 `deviceIds:string[]` to select active devices belonging to the named user.
 Unknown, inactive or other-owner IDs return `DEVICE_NOT_FOUND`; malformed or
-empty selections return `INVALID_ARGUMENT`. Selecting every active device retains the user in the directory and ACL
-spaces with `remainingDeviceIds:[]`. An ordinary unfiltered removal also
-removes the user’s memberships when they have no active devices. Selection is sorted/deduplicated and persisted as
+empty selections return `INVALID_ARGUMENT`. Selecting every active device
+retains the user in the directory and ACL spaces with `remainingDeviceIds:[]`.
+An ordinary unfiltered removal also removes the user’s memberships when they
+have no active devices. Selection is sorted/deduplicated and persisted as
 `selectedDeviceIds`, separate from the exact confirmation binding. A selected
-operation reports `membershipAction:preserved` and `remainingDeviceIds`;
-Casdoor, directory and ACL memberships are retained, with
-`upperLayerReceipt:preserved` and (when configured) `casdoorGroup:retained in
-<group>` on completion. The authority and explicit self-removal checks still apply. Revision
-fencing prevents a stale roster from
+operation reports `membershipAction:preserved` and `remainingDeviceIds`.
+Completion records `upperLayerReceipt:preserved`. The authority and explicit
+self-removal checks still apply. Revision fencing prevents a stale roster from
 committing the revoke. Selection cannot widen during recovery. A fresh preview
 of an in-flight confirmed operation replays its frozen revoke receipt even if
 the target is already tombstoned after a lost reply. It does not re-select it.
@@ -89,12 +88,12 @@ Unfiltered sub-org removal only changes that sub-org.
 CLI `org remove <org> <user> --device <id> [--device <id> ...] --yes` carries
 the selection in the preview and its exact binding in confirmation. `--yes`
 is mandatory for selected-device removal. The existing unfiltered interactive
-confirmation remains supported. Selected removal never removes a user's last
-active device; unfiltered removal still removes the user and all their devices.
+confirmation remains supported. Selected removal can revoke every active device
+while retaining the user’s memberships. Unfiltered removal removes the user’s
+memberships and any remaining active devices.
 
 Directory and ACL membership removals are independently idempotent. An absent
-directory row must not skip the ACL write, including after crash/retry and on
-Casdoor-origin operations. The upper-layer receipt is recorded only after all
+directory row must not skip the ACL write, including after a crash or retry. The upper-layer receipt is recorded only after all
 required removals succeed; failures leave `orgfs-pending` and send no revoke.
 
 The R&D clarification at `f2d9f679dbff25d98361b8f2de17214c0bb5ca59`
@@ -200,8 +199,8 @@ Daemon `forwarding.readiness` reports independent Boolean `sidecar`, `control`,
 These are local stage facts, not end-to-end delivery. Sidecar observations are
 cached, contain no private member rows, expire member leases, and are invalidated
 by sidecar PID changes. Restored authorities may immediately report member=true;
-non-authority restarts need a fresh roster lease. Removal completion retains the
-existing `casdoorGroup` warning alongside its durable phase/result fields.
+non-authority restarts need a fresh roster lease. Removal completion reports
+the durable phase and result fields.
 
 Python coverage: `tests/daemon/forwarding/membership/`, forwarding lifecycle and
 InviteV2 tests. Real lease/DERP/revoke/multi-node delivery requires separate
@@ -243,7 +242,7 @@ live sidecar telemetry. JSON stdout remains one unchanged result/error object,
 except for the additional timeout error data.
 
 `org.invite` / `org.join` / `org.execute` / `org.remove` / `org.leave` /
-`org.create` / `org.delete` reply once their OrgFS (and Casdoor) write is
+`org.create` / `org.delete` reply once their OrgFS write is
 durable. The forwarding reconcile that follows (`membership-status` plus slot
 rebinding) runs on the daemon's `forwarding-reconcile` cadence, never on the
 request thread, and each operation settles with one `org.<op>.reconcile` log

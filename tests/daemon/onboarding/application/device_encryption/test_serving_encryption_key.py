@@ -114,11 +114,11 @@ class KeyHome:
         self.dir.mkdir()
         self.state = tmp_path / "state"
         self.state.mkdir(mode=0o700)
-        settings = {"owner": OWNER, "identityMode": "casdoor", "identityIssuer": ISSUER}
+        settings = {"owner": OWNER, "identityMode": "oidc", "identityIssuer": ISSUER}
         if user_id is not None:
             settings["userId"] = user_id
         (self.dir / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
-        self.identity = IdentitySnapshot(OWNER, "casdoor", ISSUER)
+        self.identity = IdentitySnapshot(OWNER, "oidc", ISSUER)
         self.device: DeviceRecord | None = None
         self.provisioned = 0
         self.service = OperationService.open(self.state / "onboarding")
@@ -356,7 +356,7 @@ def test_the_serving_key_is_a_user_key_bound_to_the_account_and_the_device(
     ]
     assert record["keyKind"] == "user"
     assert record["algorithm"] == "X25519"
-    assert (record["casdoorSub"], record["deviceUid"]) == (USER_ID, DEVICE_UID)
+    assert (record["subject"], record["deviceUid"]) == (USER_ID, DEVICE_UID)
     assert record["state"] == "local"
     assert list(home.state.joinpath("identity").iterdir()) == [
         home.state / "identity" / "encryption-keys"

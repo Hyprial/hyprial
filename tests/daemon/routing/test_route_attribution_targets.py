@@ -182,7 +182,7 @@ def test_round_4_seeded_identity_lark_address_forms(
     sender = probe.uri
     write_settings_identity(
         OWNER,
-        mode="casdoor",
+        mode="oidc",
         issuer="https://auth.mobe.test",
         user_id="user-a",
         username=OWNER,

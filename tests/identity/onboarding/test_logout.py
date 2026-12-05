@@ -31,7 +31,7 @@ from mobe.identity import (
 _ISSUER = "https://issuer.example.test"
 _ALL_FIELDS = {
     "identityIssuer": _ISSUER,
-    "identityMode": "casdoor",
+    "identityMode": "oidc",
     "owner": "alice",
     "userId": "subject-1",
     "username": "alice",
@@ -83,20 +83,23 @@ def test_labels_are_a_bounded_allowlist() -> None:
 
 def test_removes_only_login_owned_artifacts(tmp_path: Path) -> None:
     home = _home(tmp_path)
-    _seed_login(home)
+    home_account = {"issuer": _ISSUER, "owner": "alice", "userId": "subject-1"}
+    _seed_login(home, extra={"homeAccount": home_account})
     agent_credential, device_key = _seed_foreign_material(home)
 
-    assert inspect_logout_artifacts(home) == LogoutArtifacts(
-        credential_present=True,
-        casdoor_identity_present=True,
-        settings_fields=LOGIN_SETTINGS_FIELDS,
-    )
+    artifacts = inspect_logout_artifacts(home)
     removed = remove_logout_artifacts(home)
 
-    assert removed == LOGIN_ARTIFACT_LABELS
+    assert artifacts.labels == removed == LOGIN_ARTIFACT_LABELS
+    assert artifacts == LogoutArtifacts(
+        credential_present=True,
+        account_identity_present=True,
+        settings_fields=LOGIN_SETTINGS_FIELDS,
+    )
     assert not (home / "secrets" / "login.json").exists()
     assert json.loads((home / "settings.json").read_text(encoding="utf-8")) == {
-        "unrelated": {"keep": True}
+        "homeAccount": home_account,
+        "unrelated": {"keep": True},
     }
     assert stat.S_IMODE((home / "settings.json").stat().st_mode) == 0o600
     assert agent_credential.read_bytes() == b"agent-secret\n"
@@ -113,7 +116,7 @@ def test_empty_home_creates_nothing(tmp_path: Path) -> None:
     home = _home(tmp_path)
 
     assert inspect_logout_artifacts(home) == LogoutArtifacts(
-        credential_present=False, casdoor_identity_present=False, settings_fields=()
+        credential_present=False, account_identity_present=False, settings_fields=()
     )
     assert inspect_logout_artifacts(home).labels == ()
     assert remove_logout_artifacts(home) == ()
@@ -148,8 +151,8 @@ def test_preview_labels_equal_removal_for_a_partial_field_set(tmp_path: Path) ->
     assert set(artifacts.labels) <= set(LOGIN_ARTIFACT_LABELS)
 
 
-def test_preview_hides_settings_fields_of_a_non_casdoor_home(tmp_path: Path) -> None:
-    """Leftover identity keys are only login-owned under a Casdoor identity."""
+def test_preview_hides_settings_fields_of_a_non_oidc_home(tmp_path: Path) -> None:
+    """Leftover identity keys are only login-owned under a OIDC identity."""
 
     home = _home(tmp_path)
     _seed_login(home)
@@ -160,7 +163,7 @@ def test_preview_hides_settings_fields_of_a_non_casdoor_home(tmp_path: Path) -> 
     artifacts = inspect_logout_artifacts(home)
 
     assert artifacts.settings_fields == ()
-    assert artifacts.casdoor_identity_present is False
+    assert artifacts.account_identity_present is False
     assert artifacts.labels == ("secrets/login.json",)
     assert remove_logout_artifacts(home) == ("secrets/login.json",)
     remaining = json.loads((home / "settings.json").read_text(encoding="utf-8"))
@@ -188,7 +191,7 @@ def test_credential_bytes_are_never_parsed(tmp_path: Path) -> None:
     assert not (home / "secrets" / "login.json").exists()
 
 
-def test_non_casdoor_identity_keeps_every_settings_field(tmp_path: Path) -> None:
+def test_non_oidc_identity_keeps_every_settings_field(tmp_path: Path) -> None:
     home = _home(tmp_path)
     settings = {
         "owner": "local-user",

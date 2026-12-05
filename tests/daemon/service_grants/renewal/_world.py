@@ -70,7 +70,7 @@ class World(Harness):
                 home / "settings.json",
                 {
                     "owner": member.owner,
-                    "identityMode": "casdoor",
+                    "identityMode": "oidc",
                     "identityIssuer": ISSUER,
                     "userId": f"subject-{member.owner}",
                 },

@@ -64,8 +64,8 @@ Before commit, validation requires all of the following:
   carrying `KeyUsage` must set `keyCertSign`;
 - certificate CN, serial, and validity timestamps match the projection;
 - the signed binding profile: the leaf carries exactly one URI SAN in the
-  `https://auth.hyprial.com/transport/binding/` namespace, and its full value is
-  `https://auth.hyprial.com/transport/binding/v1/sha256/<digest>` where the
+  `https://auth.hyprial.ai/transport/binding/` namespace, and its full value is
+  `https://auth.hyprial.ai/transport/binding/v1/sha256/<digest>` where the
   digest is the lowercase SHA-256 of the RFC 8785 JCS UTF-8 bytes of the exact
   ten claims (`profile` = `mobe.transport.binding.v1`, `policyIssuer`,
   `bindingId`, `ownerUserId`, `owner`, `deviceUid`, `credentialGeneration`,
@@ -82,7 +82,10 @@ Before commit, validation requires all of the following:
 The binding URI namespace is a fixed protocol identifier, not an OIDC issuer
 configuration or a fetch location. Its value is independent of `policyIssuer`
 and of the configured network profile's issuer; authority origins may differ
-while the signed binding namespace remains unchanged.
+while the signed binding namespace remains unchanged. Credentials signed with
+the retired `.com` binding namespace must be reissued. Upgrade all nodes in the
+organization together and issue credentials using the `.ai` binding URI shown
+above. See the [migration guide](../../docs/guides/migration-casdoor-to-oidc.md).
 
 The chain check is a bounded verifier for this pinned enrollment profile, not
 a general Web PKI verifier. It checks issuer/subject linkage, signatures,

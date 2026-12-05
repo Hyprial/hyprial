@@ -1,9 +1,8 @@
 """The published login result of a daemon-run first login.
 
 Decision: daemon-first-z5-cli-result-20261119.  The result keeps the keys the
-in-process first-time route printed (``ok, identity, device, daemon, migration,
-pending, verificationUri, userCode``, plus ``nextSteps``); every difference in a
-block's own keys is pinned here so it is a decision and not an accident.  A
+daemon-run login result (``ok, identity, device, daemon, migration,
+verificationUri, userCode``, plus ``nextSteps``).  A
 device that is not ready is a success (exit 0) with the daemon's retry rule
 stated, and the CLI never starts or stops a daemon for it.
 """
@@ -14,7 +13,7 @@ import json
 
 from .support import CODE, DEVICE_NOT_READY, OWNER, URI, answer
 
-PUBLISHED_KEYS = {"ok", "identity", "device", "daemon", "migration", "pending", "verificationUri", "userCode"}
+PUBLISHED_KEYS = {"ok", "identity", "device", "daemon", "migration", "verificationUri", "userCode"}
 
 
 def test_the_result_has_the_published_keys_and_blocks(make_world):
@@ -29,7 +28,7 @@ def test_the_result_has_the_published_keys_and_blocks(make_world):
     assert payload["identity"] == {
         "status": "authenticated",
         "owner": OWNER,
-        "mode": "casdoor",
+        "mode": "oidc",
         "issuer": "https://id.example.test",
         "source": "profile.json",
         "committed": True,
@@ -45,9 +44,7 @@ def test_the_result_has_the_published_keys_and_blocks(make_world):
     assert payload["daemon"]["pid"] == 4242 and payload["daemon"]["owner"] == OWNER
     assert payload["daemon"]["ok"] is True
     assert payload["migration"] == {"status": "not-required"}
-    assert payload["pending"] == {"status": "not-attempted"}
     assert (payload["verificationUri"], payload["userCode"]) == (URI, CODE)
-    assert len(world.pickups) == 1
 
 
 def test_started_says_whether_this_command_launched_the_daemon(make_world):
@@ -116,7 +113,9 @@ def test_the_device_url_and_code_reach_the_person_on_stderr_in_both_modes(make_w
     result = human.login("--no-open", json_output=False)
     assert result.exit_code == 0, result.stderr
     assert URI in result.stderr and f"code: {CODE}" in result.stderr
-    assert "sign in with Feishu" in result.stderr
+    assert "Follow the sign-in instructions on that page" in result.stderr
+    assert "Feishu" not in result.stderr
+    assert "/signup/" not in result.stderr
 
     machine = make_world(cell="ownerless", phase="bootstrap")
     result = machine.login("--no-open")
@@ -124,22 +123,3 @@ def test_the_device_url_and_code_reach_the_person_on_stderr_in_both_modes(make_w
     device = next(event for event in events if event["event"] == "device")
     assert device["verificationUri"] == URI and device["userCode"] == CODE
     assert "deviceCode" not in json.dumps(events)
-
-
-def test_invites_are_picked_up_once_after_the_daemon_serves(make_world, monkeypatch):
-    import mobe.cli.commands.login.aftercare as cli_aftercare
-
-    world = make_world(cell="ownerless", phase="bootstrap")
-    seen = []
-
-    def pickup(home, *, json_output, services=None):
-        del services
-        seen.append((list(world.methods), json_output))
-        return {"status": "ok", "pending": [{"org": "group-acme"}]}
-
-    monkeypatch.setattr(cli_aftercare, "_pickup_org_invites_after_login", pickup)
-
-    payload = world.payload(world.login("--no-open"))
-
-    assert seen == [(["ping", "auth.login.begin", "auth.operation.get", "ping"], True)]
-    assert payload["pending"]["pending"][0]["org"] == "group-acme"

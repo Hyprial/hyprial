@@ -116,6 +116,6 @@ class OwnerKeyPort:
         """Local signer adapter: binding must also match this device and key."""
         result = self.lookup(record.owner, record.key_id)
         if (result.state != "verified" or result.public_key != record.public_key
-                or result.device_uid != record.device_uid or result.sub != record.casdoor_sub):
+                or result.device_uid != record.device_uid or result.sub != record.subject):
             raise UserKey.Error(ipc_errors.USER_KEY_UNBOUND)
         return UserKey.Trust(result.public_key, result.expires_at, result.anchor_ref["revocationSeq"])

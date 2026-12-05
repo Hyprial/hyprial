@@ -53,7 +53,7 @@ def test_until_serving_promotes_with_no_client_poll(open_driven):
     run = controller.latest()
     completion = run.completion()
     assert completion["stage"] == "starting"
-    assert completion["identity"]["mode"] == "casdoor"
+    assert completion["identity"]["mode"] == "oidc"
     assert completion["identity"]["issuer"] == "https://issuer.example.test"
     assert completion["device"]["ready"] is True
     assert completion["device"]["deviceId"] == "controlled-device"

@@ -35,7 +35,7 @@ HOUR = 60 * 60 * 1000
 def bound_signer(state_dir: Path, *, bound: bool = True, enabled: bool = True,
                  expires_at: float | None = None, trusted: bool = True) -> Any:
     """A test U1 signer: generated key, test-only bound state and injected trust."""
-    store = UserKey.Store(state_dir=state_dir, owner=OWNER, casdoor_sub=SUB,
+    store = UserKey.Store(state_dir=state_dir, owner=OWNER, subject=SUB,
                           device_uid=DEVICE, fingerprint="test-machine")
     store.ensure()
     if bound:

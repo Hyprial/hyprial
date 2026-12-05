@@ -35,7 +35,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 from mobe.identity.interface import DeviceRecord, stage_transport_credential, write_device_record
 
 PROFILE = "mobe.transport.binding.v1"
-BINDING_URI_NAMESPACE = "https://auth.hyprial.com/transport/binding/"
+BINDING_URI_NAMESPACE = "https://auth.hyprial.ai/transport/binding/"
 BINDING_URI_PREFIX = BINDING_URI_NAMESPACE + "v1/sha256/"
 POLICY_ISSUER = "https://authority.example.test"
 TRUST_BUNDLE_ID = "sha256:" + "b" * 64
@@ -55,7 +55,7 @@ CLAIM_FIELDS = (
     "trustBundleId",
 )
 FROZEN_VECTORS_SHA256 = (
-    "ef52b31a0cd2f4eb92874fd351a46976de7d329d60ef07be385bfb3aa7f59e47"
+    "a7ee6d7467139b3262b7f5dd29a2944c4546b134c7682572c8f73d33a9c84e92"
 )
 FIXTURES = Path(__file__).parent / "fixtures"
 

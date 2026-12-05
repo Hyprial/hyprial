@@ -26,11 +26,13 @@ from mobe.kernel import is_identity_id_segment
 from mobe.kernel import is_user_id_segment
 
 from .ports import (
+    OIDC_IDENTITY_MODE,
     HomeBinding,
     IdentityAdmission,
     IdentityRecordError,
     IdentitySnapshot,
     OnboardingSubject,
+    require_supported_identity_mode,
 )
 
 IDENTITY_RESIDUE_FIELDS = (
@@ -112,7 +114,7 @@ def resolve_node_user_id(
     *,
     mobe_home: Path | None = None,
 ) -> str | None:
-    """The Casdoor ``sub`` the cell authority ``user:u.<sub>`` is built from.
+    """The OIDC ``sub`` the cell authority ``user:u.<sub>`` is built from.
 
     Source order mirrors ``resolve_node_owner``: ``MOBE_USER_ID`` >
     ``settings.json`` ``userId`` > None.  When the ``MOBE_OWNER`` override
@@ -313,6 +315,8 @@ def _strict_record(path: Path) -> dict[str, object] | None:
 
 
 def _strict_snapshot(record: Mapping[str, object], path: Path) -> IdentitySnapshot:
+    mode = record.get("identityMode")
+    require_supported_identity_mode(mode)
     residue = tuple(
         name for name in IDENTITY_RESIDUE_FIELDS if name in record
     )
@@ -342,11 +346,10 @@ def _strict_snapshot(record: Mapping[str, object], path: Path) -> IdentitySnapsh
             "settings owner is not a usable user identity; refusing admission",
             data,
         )
-    mode = record.get("identityMode")
-    if mode is not None and not isinstance(mode, str):
+    if mode not in (None, OIDC_IDENTITY_MODE, "local-usage"):
         raise IdentityRecordError(
             "IDENTITY_METADATA_INVALID",
-            "settings identity mode is not a string; refusing identity admission",
+            "settings identity mode is unsupported; refusing identity admission",
             {"path": str(path), "field": "identityMode"},
         )
     issuer = record.get("identityIssuer")
@@ -413,24 +416,24 @@ def read_onboarding_identity(
     from mobe.core.domain.cells.kinds.user.device.store import read_device_record
 
     device = read_device_record(Path(home))
-    return snapshot, device, _onboarding_subject(record, snapshot, device, path)
+    return snapshot, device, _onboarding_subject(snapshot, device, path)
 
 
 def _onboarding_subject(
-    record: Mapping[str, object],
     snapshot: IdentitySnapshot,
     device: Any,
     path: Path,
 ) -> OnboardingSubject | None:
-    if snapshot.owner is None or snapshot.issuer is None:
+    if (snapshot.mode != OIDC_IDENTITY_MODE or snapshot.owner is None
+            or snapshot.issuer is None or not snapshot.issuer.strip()):
         return None
-    user_id = record.get("userId")
+    user_id = snapshot.user_id
     if user_id is None:
         return None
-    if not isinstance(user_id, str) or not user_id.strip():
+    if not user_id or user_id != user_id.strip():
         raise IdentityRecordError(
             "IDENTITY_METADATA_INVALID",
-            "settings userId is not a non-empty string; refusing progress partition",
+            "settings userId is empty or padded; refusing progress partition",
             {"path": str(path), "field": "userId"},
         )
     if device is None or device.device_uid is None:
@@ -439,7 +442,7 @@ def _onboarding_subject(
         return None
     return OnboardingSubject(
         issuer=snapshot.issuer,
-        user_id=user_id.strip(),
+        user_id=user_id,
         device_uid=device.device_uid,
     )
 
@@ -453,8 +456,8 @@ def read_onboarding_subject(home: Path) -> OnboardingSubject | None:
     and the device encryption-key step.  The reader takes no lock itself; a
     caller that must not read across an identity commit holds the home's
     identity transaction lock around it.  The result is never serialized to
-    the GUI.  A missing settings, issuer, user id or device uid means there is
-    no stable subject: callers must not fall back to owner, username, session
+    the GUI. Without a committed OIDC mode, issuer, user id and device uid,
+    there is no stable subject: callers must not fall back to owner, username, session
     or a shared empty partition.  Corrupt settings or corrupt device records
     fail loudly and stay untouched; a device owner that does not match the
     settings owner yields no subject.
@@ -478,10 +481,11 @@ def read_settings_identity(
         return None
     if not isinstance(record, dict):
         return None
+    mode = record.get("identityMode")
+    require_supported_identity_mode(mode)
     owner = record.get("owner")
     if not isinstance(owner, str) or not owner.strip():
         return None
-    mode = record.get("identityMode")
     issuer = record.get("identityIssuer")
     return (
         owner.strip(),
@@ -549,10 +553,10 @@ def write_settings_identity(
             "owner must be non-empty, contain no ':', and not have an exact "
             f"identity id shape; got {owner!r}"
         )
-    if mode not in {"casdoor", "local-usage"}:
+    if mode not in (OIDC_IDENTITY_MODE, "local-usage"):
         raise ValueError(f"unsupported identity mode {mode!r}")
-    if mode == "casdoor" and (not isinstance(issuer, str) or not issuer.strip()):
-        raise ValueError("casdoor identity requires a non-empty issuer")
+    if mode == OIDC_IDENTITY_MODE and (not isinstance(issuer, str) or not issuer.strip()):
+        raise ValueError("OIDC identity requires a non-empty issuer")
     if mode == "local-usage" and issuer not in {None, ""}:
         raise ValueError(f"{mode} identity must not retain an issuer")
     env = os.environ if environ is None else environ

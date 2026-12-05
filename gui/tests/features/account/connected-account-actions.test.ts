@@ -290,7 +290,7 @@ describe('connected account port', () => {
           verification: null,
           completion: {
             stage: 'serving',
-            identity: { mode: 'casdoor', issuer: 'https://auth.example', source: null },
+            identity: { mode: 'oidc', issuer: 'https://auth.example', source: null },
             device: { ready: false, deviceId: null, keyGeneration: null, userKey: { state: 'unavailable', code: 'USER_KEY_ABSENT' }, error: { code: 'DEVICE_ENSURE_FAILED', message: 'failed' }, retry: 'serving-start' },
             failure: null,
           },
@@ -307,7 +307,7 @@ describe('connected account port', () => {
           verification: null,
           completion: {
             stage: 'serving',
-            identity: { mode: 'casdoor', issuer: 'https://auth.example', source: null },
+            identity: { mode: 'oidc', issuer: 'https://auth.example', source: null },
             device: { ready: true, deviceId: 'dev-1', keyGeneration: 1, userKey: { state: 'unbound', code: 'USER_KEY_UNBOUND' }, error: null, retry: null },
             failure: null,
           },

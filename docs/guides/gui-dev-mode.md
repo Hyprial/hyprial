@@ -722,7 +722,7 @@ owner in the environment or left in the settings by a partial removal), that
 daemon returns and exits with status 0
 (`shell/impl/cli/commands/daemon/commands.py`), and the GUI then answers as
 described below until a daemon runs. Logout does not sign
-out the Casdoor web session. Device and agent credentials and history remain,
+out of the OIDC issuer’s browser session. Device and agent credentials and history remain,
 and a later login again uses the daemon operation before serving is reported.
 
 When the daemon goes away while the GUI is open (`mobe daemon stop`, a

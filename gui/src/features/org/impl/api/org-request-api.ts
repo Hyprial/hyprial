@@ -322,9 +322,6 @@ function checkCreate(result: OrgCreateResult): OrgCreateOutcome {
   if (typeof result.existed !== 'boolean' || typeof result.aclExisted !== 'boolean') {
     throw bad('existed');
   }
-  if (result.casdoorGroup !== 'not-configured' && result.casdoorGroup !== 'verified') {
-    throw bad('casdoorGroup');
-  }
   if (typeof result.tailnetInitialized !== 'boolean') throw bad('tailnetInitialized');
   if (
     (result.published !== null && typeof result.published !== 'boolean') ||
