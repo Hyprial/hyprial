@@ -111,6 +111,13 @@ class _MaintenanceMixin:
                 self._on_dispatch_tick_completed,
                 actor_host=self._agent_session_domains.actor_hosts.host_for("daemon-runtime"),
             )
+        hooks = self._daemon_hooks
+        if self._member_turn_cadence is None and hooks is not None:
+            self._member_turn_cadence = BoundedCadence(
+                "member-turn-recovery", lambda _: hooks.drain_member_turns(),
+                actor_host=self._agent_session_domains.actor_hosts.host_for("hooks"),
+            )
+            self._member_turn_cadence.submit(time.time_ns() // 1_000_000)
         self._ensure_forwarding_cadence(require_supervisor=False)
         self._maintenance_generation += 1
         self._schedule_maintenance(self._maintenance_generation, delay=1.0)
@@ -156,6 +163,8 @@ class _MaintenanceMixin:
             watchdog.phase("agent-activity")
             phase_cpu = time.thread_time()
             try:
+                if self._member_turn_cadence is not None:
+                    self._member_turn_cadence.submit(time.time_ns() // 1_000_000)
                 self._flush_agent_activity()
                 self._retry_restore_eligibility()
                 if self._restore_wake_cadence is not None:

@@ -212,6 +212,54 @@ def test_p2_notice_summary_round_trips_everywhere(tmp_path: Path) -> None:
     assert len(inbox.system_notices(A_URI)) == 1
 
 
+def _reminder_authority(tmp_path):
+    database = tmp_path / "reminders.sqlite3"
+    coordinator = DeliveryCustodyCoordinator(
+        database, MemoryDeliveryTransport(), _Events(), actor_host=new_actor_host()
+    )
+    return DeliveryCustodyFacade(coordinator, database)
+
+
+def test_stable_reminder_replay_survives_drain_replacement_and_changed_candidates(tmp_path):
+    from mobe.core.app.biz_hooks.reminder import ReplyReminderConsumer
+    from mobe.kernel import HookEvent
+
+    def completed(event_id):
+        return HookEvent("turn.completed", "observe", 200, 0, "member", actor=A_URI, payload={
+            "eventId": event_id, "deliveryId": "r1", "startedAtMs": 100, "endedAtMs": 200,
+        })
+
+    with _reminder_authority(tmp_path) as inbox:
+        _receive(inbox, "r1")
+        ReplyReminderConsumer(_notice_port(inbox)).observe(completed("one"))
+        assert len(inbox.drain_system_notices(A_URI)) == 1
+    with _reminder_authority(tmp_path) as inbox:
+        consumer = ReplyReminderConsumer(_notice_port(inbox))
+        _receive(inbox, "r2")
+        inbox.fetch_pending(A_URI, now_ms=150)
+        consumer.observe(completed("one"))
+        assert inbox.drain_system_notices(A_URI) == ()
+        consumer.observe(completed("two"))
+        [notice] = inbox.drain_system_notices(A_URI)
+        assert json.loads(notice.payload)["openRequests"] == ["r1", "r2"]
+        consumer.observe(completed("three"))
+        assert len(inbox.drain_system_notices(A_URI)) == 1
+
+
+def test_stable_reminder_pins_an_empty_outcome(tmp_path):
+    from mobe.core.app.biz_hooks.reminder import ReplyReminderConsumer
+    from mobe.kernel import HookEvent
+
+    event = HookEvent("turn.completed", "observe", 200, 0, "member", actor=A_URI, payload={
+        "eventId": "one", "deliveryId": "r1", "startedAtMs": 100, "endedAtMs": 200,
+    })
+    with _reminder_authority(tmp_path) as inbox:
+        ReplyReminderConsumer(_notice_port(inbox)).observe(event)
+        _receive(inbox, "r1")
+        ReplyReminderConsumer(_notice_port(inbox)).observe(event)
+        assert inbox.drain_system_notices(A_URI) == ()
+
+
 def test_p2_summary_survives_reopen_and_authority_read(tmp_path: Path) -> None:
     inbox = _inbox(tmp_path, "roundtrip.sqlite3")
     assert _notice_port(inbox).post_reply_reminder(A_URI, ("r1",), TEXT) is True

@@ -48,6 +48,32 @@ class HookConsumer(Protocol):
 HandlerNotifier = Callable[..., None]
 
 
+class _MemberTurnInbox(Protocol):
+    def pending_member_turns(self) -> Iterable[Mapping[str, Any]]: ...
+
+    def ack_member_turn(self, event_id: str) -> bool: ...
+
+
+def _carrier_payload(
+    phase: str, at_ms: int, started_at_ms: int | None, delivery_id: str
+) -> dict[str, Any]:
+    return dict(
+        turn_event_payload(
+            delivery_id=delivery_id,
+            sender="",
+            conversation="",
+            started_at_ms=started_at_ms if started_at_ms is not None else at_ms,
+            ended_at_ms=at_ms,
+            status=phase,
+            tool_names=(),
+            output="",
+            prompt="",
+            tool_calls=(),
+            fidelity="observed",
+        )
+    )
+
+
 class ConfigPending:
     """Sentinel: this agent's hooks.json has not finished its first load."""
 
@@ -95,24 +121,11 @@ class _HandlerLane:
         self._service = service
 
     def observe(self, event: HookEvent) -> None:
-        document = {
-            "event": event.event,
-            "schemaVersion": event.schema_version,
-            "emittedAtMs": event.emitted_at_ms,
-            "seq": event.seq,
-            "source": event.source,
-            "actor": event.actor,
-            "payload": dict(event.payload),
-        }
         for registration in self._service.registrations(event):
             if registration.handler is None:
                 continue
             try:
-                self._service.notify_handler(
-                    registration.handler,
-                    document,
-                    timeout_seconds=registration.timeout_ms / 1_000,
-                )
+                self._service._notify_registered_handler(event, registration)
             except Exception as error:  # noqa: BLE001 - hooks never own turns
                 self._service.log_handler_failure(event, registration, error)
 
@@ -127,6 +140,7 @@ class DaemonHookService:
         config_path_for_agent: Callable[[str], Path],
         consumers: Mapping[str, HookConsumer],
         handler_notifier: HandlerNotifier,
+        member_turn_inbox: _MemberTurnInbox | None = None,
         logger: Callable[..., None] | None = None,
         clock_ms: Callable[[], int] | None = None,
         monotonic: Callable[[], float] = time.monotonic,
@@ -135,6 +149,9 @@ class DaemonHookService:
         self._config_path_for_agent = config_path_for_agent
         self._consumers = dict(consumers)
         self.notify_handler = handler_notifier
+        self._member_turn_inbox = member_turn_inbox
+        self._member_drain_lock = threading.Lock()
+        self._daemon_consumers: dict[str, tuple[ObserverHook, frozenset[str]]] = {}
         self._logger = logger
         self._clock_ms = clock_ms or (lambda: time.time_ns() // 1_000_000)
         self._monotonic = monotonic
@@ -176,9 +193,11 @@ class DaemonHookService:
         the first turn or refresh can publish.
         """
 
-        self._bus.register(name, observer, events, queue=queue)
+        subscribed = frozenset(events)
+        self._bus.register(name, observer, subscribed, queue=queue)
+        self._daemon_consumers[name] = (observer, subscribed)
         self._daemon_consumer_events = _frozen_union(
-            self._daemon_consumer_events, events
+            self._daemon_consumer_events, subscribed
         )
 
     def observe_started(
@@ -254,6 +273,9 @@ class DaemonHookService:
         at_ms: int,
         started_at_ms: int | None,
         delivery_id: str = "",
+        member: str | None = None,
+        launch_id: str | None = None,
+        report_id: str | None = None,
     ) -> None:
         """Publish an interactive carrier's turn boundary (WP5-A §4.3).
 
@@ -265,24 +287,106 @@ class DaemonHookService:
         event = f"turn.{phase}"
         if not self._publishes(actor, event):
             return
-        self._publish(
-            event=event,
-            actor=actor,
-            payload=turn_event_payload(
-                delivery_id=delivery_id,
-                sender="",
-                conversation="",
-                started_at_ms=started_at_ms if started_at_ms is not None else at_ms,
-                ended_at_ms=at_ms,
-                status=phase,
-                tool_names=(),
-                output="",
-                prompt="",
-                tool_calls=(),
-                fidelity="observed",
-                failure_code=None,
-            ),
+        payload = _carrier_payload(phase, at_ms, started_at_ms, delivery_id)
+        if member is not None:
+            payload.update(member=member, launchId=launch_id, reportId=report_id)
+        self._publish(event=event, actor=actor, payload=payload, emitted_at_ms=at_ms)
+
+    def drain_member_turns(self) -> None:
+        """Deliver the committed snapshot. Concurrent drains never reuse a stale read."""
+
+        inbox = self._member_turn_inbox
+        if inbox is None or not self._member_drain_lock.acquire(blocking=False):
+            return
+        try:
+            for row in inbox.pending_member_turns():
+                try:
+                    if self._dispatch_member_turn(row) and not inbox.ack_member_turn(
+                        row["eventId"]
+                    ):
+                        raise RuntimeError("member turn receipt no longer exists")
+                except Exception as error:
+                    self._log_member_failure(row["eventId"], "receipt", error)
+        except Exception as error:
+            self._log_member_failure(None, "read", error)
+        finally:
+            self._member_drain_lock.release()
+
+    def _dispatch_member_turn(self, row: Mapping[str, Any]) -> bool:
+        actor, at_ms, phase = row["actor"], row["atMs"], row["phase"]
+        payload = _carrier_payload(phase, at_ms, row["startedAtMs"], row["deliveryId"])
+        payload.update(
+            (key, row[key]) for key in ("eventId", "member", "launchId", "reportId")
+        )
+        payload["reminderSinceMs"] = row["startedAtMs"]
+        event = HookEvent(
+            event=f"turn.{phase}",
+            kind="observe",
             emitted_at_ms=at_ms,
+            seq=row["seq"],
+            source="daemon.member-turns",
+            actor=actor,
+            payload=payload,
+        )
+        complete = True
+        try:
+            config = self._load_configuration(actor, require_read=True)
+        except Exception as error:
+            self._log_member_failure(row["eventId"], "configuration", error)
+            config, complete = None, False
+        for registration in self._observe_routes(config, event.event):
+            try:
+                if registration.consumer is not None:
+                    self._consumers[registration.consumer].observe(
+                        event, dict(registration.options)
+                    )
+                else:
+                    self._notify_registered_handler(event, registration, event_id=row["eventId"])
+            except Exception as error:
+                complete = False
+                self._log_member_failure(
+                    row["eventId"], registration.consumer or registration.handler, error
+                )
+        for name, (observer, subscribed) in self._daemon_consumers.items():
+            if event.event in subscribed:
+                try:
+                    observer.observe(event)
+                except Exception as error:
+                    complete = False
+                    self._log_member_failure(row["eventId"], name, error)
+        return complete
+
+    def _log_member_failure(
+        self, event_id: str | None, target: str | None, error: Exception
+    ) -> None:
+        if self._logger is not None:
+            self._logger(
+                "warn",
+                "daemon",
+                "hooks.member_turn_retry",
+                eventId=event_id,
+                target=target,
+                errorType=type(error).__name__,
+            )
+
+    def _notify_registered_handler(
+        self, event: HookEvent, registration: HookRegistration, *, event_id: str | None = None
+    ) -> None:
+        document = {
+            "event": event.event,
+            "schemaVersion": event.schema_version,
+            "emittedAtMs": event.emitted_at_ms,
+            "seq": event.seq,
+            "source": event.source,
+            "actor": event.actor,
+            "payload": dict(event.payload),
+        }
+        if event_id is not None:
+            document["eventId"] = event_id
+        self.notify_handler(
+            registration.handler,
+            document,
+            timeout_seconds=registration.timeout_ms / 1_000,
         )
 
     def observe_delivery(
@@ -364,24 +468,22 @@ class DaemonHookService:
         actor = event.actor
         if actor is None:
             return ()
-        config = self._configuration(actor)
+        return self._observe_routes(self._configuration(actor), event.event)
+
+    @staticmethod
+    def _observe_routes(
+        config: HooksConfig | None, event: str
+    ) -> tuple[HookRegistration, ...]:
         if config is None:
             return ()
         return tuple(
             registration
             for registration in config.hooks
-            if registration.mode == "observe" and event.event in registration.events
+            if registration.mode == "observe" and event in registration.events
         )
 
     def _has_route(self, actor: str, event: str) -> bool:
-        config = self._configuration(actor)
-        if config is None:
-            return False
-        registrations = tuple(
-            registration
-            for registration in config.hooks
-            if registration.mode == "observe" and event in registration.events
-        )
+        registrations = self._observe_routes(self._configuration(actor), event)
         if any(registration.handler is not None for registration in registrations):
             self._ensure_handler_lane()
         return bool(registrations)
@@ -473,10 +575,14 @@ class DaemonHookService:
             with self._config_lock:
                 self._config_refreshing.discard(actor)
 
-    def _load_configuration(self, actor: str) -> None:
+    def _load_configuration(
+        self, actor: str, *, require_read: bool = False
+    ) -> HooksConfig | None:
         try:
             path = self._config_path_for_agent(actor)
         except Exception as error:  # noqa: BLE001 - hook config fails closed
+            if require_read:
+                raise
             self._log_config_invalid(actor, error)
             self._cache_configuration(actor, None, None, None, ())
             return
@@ -486,6 +592,8 @@ class DaemonHookService:
             self._cache_configuration(actor, path, None, None, ())
             return
         except OSError as error:
+            if require_read:
+                raise
             self._log_config_invalid(actor, error)
             self._cache_configuration(actor, path, None, None, ())
             return
@@ -494,6 +602,7 @@ class DaemonHookService:
             cached = self._configs.get(actor)
         if (
             cached is not None
+            and (not require_read or cached.config is not None)
             and cached.path == path
             and cached.signature == signature
             and self._dependencies_unchanged(cached.dependencies)
@@ -505,15 +614,18 @@ class DaemonHookService:
                 cached.config,
                 cached.dependencies,
             )
-            return
+            return cached.config
         try:
             value = json.loads(path.read_text("utf-8"))
             config, dependencies = self._parse_configuration(actor, value)
-        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as error:
+        except (OSError, ValueError) as error:
+            if require_read:
+                raise
             self._log_config_invalid(actor, error)
             config = None
             dependencies = ()
         self._cache_configuration(actor, path, signature, config, dependencies)
+        return config
 
     def _cache_configuration(
         self,

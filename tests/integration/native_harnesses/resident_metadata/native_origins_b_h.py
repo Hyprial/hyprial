@@ -378,5 +378,6 @@ NATIVE_ORIGINS_PART = {
     "core/runtime/harness/terminal/__init__.py": ("resident", ("new-module: member terminal lifecycle package (ae3c6851ac)",)),
     "core/runtime/harness/terminal/recovery.py": ("resident", ("new-module: member terminal recovery decisions (ae3c6851ac)",)),
     "core/runtime/ports/member_terminal.py": ("resident", ("new-module: member terminal observation types (ae3c6851ac)",)),
+    "core/domain/messaging/inbox/actor/internal/member_turns.py": ("resident", ("new-module: inbox writer for member completion receipts (37610facc0)",)),
     "core/domain/cells/kinds/user/identity_mode.py": ("resident", ("new-module: shared OIDC identity mode vocabulary (#166)",)),
 }

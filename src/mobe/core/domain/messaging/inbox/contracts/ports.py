@@ -272,8 +272,36 @@ class EmitAlarmCommand:
     throttle: bool = True
 
 
+@dataclass(frozen=True, slots=True)
+class CompleteMemberTurnsCommand:
+    correlation_id: str
+    actor: str
+    member: str
+    launch_id: str
+    reports: tuple[tuple[str, int | None], ...]
+    status: str
+    at_ms: int
+    delivery_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class AckMemberTurnCommand:
+    correlation_id: str
+    event_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class CompleteReplyReminderCommand:
+    correlation_id: str
+    event_id: str
+    notice: InboxMessage | None
+
+
 InboxCommand: TypeAlias = (
-    SubmitMessageCommand
+    CompleteMemberTurnsCommand
+    | AckMemberTurnCommand
+    | CompleteReplyReminderCommand
+    | SubmitMessageCommand
     | ReceiveMessageCommand
     | AcknowledgeMessageCommand
     | RetryDueCommand
@@ -464,8 +492,19 @@ class OriginClaimCompleted:
     result: OriginClaimResult
 
 
+@dataclass(frozen=True, slots=True)
+class MemberTurnsCompleted:
+    correlation_id: str
+    generation: int
+    version: int
+    ended_at_ms: int
+    turn_count: int
+    recorded: tuple[tuple[str, int], ...]
+
+
 InboxEvent: TypeAlias = (
-    SubmissionCompleted
+    MemberTurnsCompleted
+    | SubmissionCompleted
     | ReceiveCompleted
     | AcknowledgeCompleted
     | RetryIoCompleted

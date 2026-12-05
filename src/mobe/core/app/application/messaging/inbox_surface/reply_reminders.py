@@ -134,7 +134,7 @@ class InboxReplyReminders:
         )
 
     def post_reply_reminder(
-        self, actor: str, request_ids: Sequence[str], text: str
+        self, actor: str, request_ids: Sequence[str], text: str, *, event_id: str | None = None
     ) -> bool:
         """Write the reminder notice; ``INSERT OR IGNORE`` on a deterministic id.
 
@@ -142,6 +142,8 @@ class InboxReplyReminders:
         ``message_id``, so an undrained notice absorbs a duplicate write.
         """
 
+        if event_id is not None and not request_ids:
+            return self._inbox.complete_reply_reminder(event_id, None)
         request_ids = tuple(request_ids)
         message_id = str(
             uuid5(
@@ -169,6 +171,8 @@ class InboxReplyReminders:
             created_at_ms=self._clock_ms(),
             summary=text,
         )
+        if event_id is not None:
+            return self._inbox.complete_reply_reminder(event_id, notice)
         # The consumer owns bounded in-memory reminder dedup; eviction/restart
         # may remind again. A notice ack must not suppress that new reminder.
         return self._inbox.receive_system_notice(notice, allow_replay=True)
