@@ -404,4 +404,5 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/org/network/device_key/__init__.py": ("resident", ("new-module: service grant S1 device encryption key reader",)),
     "daemon/impl/org/network/device_key/pair.py": ("resident", ("new-module: service grant S1 published encryption key pair",)),
     "daemon/impl/org/network/device_key/cache.py": ("resident", ("new-module: service grant S1 cached published encryption key",)),
+    "core/domain/messaging/inbox/actor/internal/member_turns.py": ("resident", ("new-module: inbox writer for member completion receipts (37610facc0)",)),
 }

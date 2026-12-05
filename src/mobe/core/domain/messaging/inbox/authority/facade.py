@@ -38,6 +38,10 @@ from mobe.core.domain.messaging.inbox.contracts.ports  import (
     BoolMutationCompleted,
     ClaimOriginCommand,
     CloseInboxCommand,
+    AckMemberTurnCommand,
+    CompleteMemberTurnsCommand,
+    CompleteReplyReminderCommand,
+    MemberTurnsCompleted,
     DismissSystemNoticeCommand,
     DrainSystemNoticesCommand,
     EmitAlarmCommand,
@@ -137,6 +141,32 @@ class DeliveryCustodyFacade:
             expected,
             timeout=self._timeout,
         )
+
+    def complete_member_turns(
+        self, actor: str, member: str, launch_id: str, report_ids, *, status: str,
+        at_ms: int, starts: dict[str, int], delivery_id: str, with_recorded: bool = False,
+    ):
+        reports = tuple((report, starts.get(report)) for report in dict.fromkeys(report_ids))
+        if not reports or status not in {"completed", "failed"}:
+            raise ValueError("member completion requires reports and a terminal status")
+        event = self._call(CompleteMemberTurnsCommand(
+            self._correlation("member-turns"), actor, member, launch_id, reports, status, at_ms, delivery_id,
+        ), MemberTurnsCompleted)
+        assert isinstance(event, MemberTurnsCompleted)
+        wire = {"ok": True, "endedAtMs": event.ended_at_ms, "turnCount": event.turn_count}
+        return (wire, dict(event.recorded)) if with_recorded else wire
+
+    def pending_member_turns(self) -> list[dict[str, object]]:
+        return self._reads.pending_member_turns()
+
+    def member_completed_start_times(self, actor, member, launch_id, report_ids) -> dict[str, int]:
+        return self._reads.member_completed_start_times(actor, member, launch_id, tuple(report_ids))
+
+    def ack_member_turn(self, event_id: str) -> bool:
+        return self._bool(AckMemberTurnCommand(self._correlation("ack-member-turn"), event_id))
+
+    def complete_reply_reminder(self, event_id: str, notice: InboxMessage | None) -> bool:
+        return self._bool(CompleteReplyReminderCommand(self._correlation("reply-reminder"), event_id, notice))
 
     @staticmethod
     def _submission(value: SubmissionProjection) -> SubmissionResult:
