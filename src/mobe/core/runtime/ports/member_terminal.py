@@ -27,7 +27,6 @@ class ObservedTerminal:
     spec_digest: str | None = None
     core_id: str | None = None
     launch_id: str | None = None
-    hc_version: str | None = None
     process_pid: int | None = None
 
     def __post_init__(self) -> None:
