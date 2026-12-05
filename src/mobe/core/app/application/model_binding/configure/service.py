@@ -37,6 +37,22 @@ def target(app, params):
     return agent, text(member)
 
 
+def gateway_binding(app, params, *, supports):
+    """Open the S1 runtime for an owned incarnation using daemon-provided capabilities."""
+    from mobe.core.runtime.agent.interface import LogicalConfiguration
+    from mobe.core.runtime.agent.interface import Coordinator as RuntimeCoordinator, GatewayModels
+    from .cell import CellIntent
+
+    agent, member = target(app, params)
+    gateway = GatewayModels(app.model_provider, supports)
+    coordinator = RuntimeCoordinator(
+        app, agent.agent_id, member, store=app.desired_state.model_binding_store,
+        cell=CellIntent(app, agent, member), authorize=gateway.authorize,
+        configuration_type=LogicalConfiguration,
+    )
+    return coordinator, gateway
+
+
 def authorize(app, agent, config):
     try:
         secrets = resolve_agent_secrets(
@@ -80,7 +96,7 @@ def operation_json(operation):
 
 
 def report(coordinator, operation_id=None, result=None):
-    state = coordinator._call("status", coordinator.agent.agent_id, coordinator.member)
+    state = coordinator.status()
     binding = state.binding
     if result is None:
         if operation_id is not None:
@@ -101,7 +117,7 @@ def report(coordinator, operation_id=None, result=None):
     except DaemonRequestError:
         pass
     return {
-        "ok": True, "agentId": coordinator.agent.agent_id, "member": coordinator.member,
+        "ok": True, "agentId": coordinator.agent_id, "member": coordinator.member,
         "binding": None if binding is None else {
             "bindingRef": binding.binding_ref, "bindingRevision": binding.binding_revision,
             "configuration": binding.configuration.to_json(),

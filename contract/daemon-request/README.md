@@ -77,6 +77,7 @@ complete it within the caller's wait budget. The error data is
 uses status 504 with `dispatch=dispatched` because the daemon returned a typed
 reply. The command may still run or already have made changes. Check the
 operation's current state before deciding whether to submit it again.
+`ORG_ACTOR_TIMEOUT` is part of the frozen IPC error code set (负责人 2026-12-05 批准).
 
 ### Missing Agent runtime executable
 

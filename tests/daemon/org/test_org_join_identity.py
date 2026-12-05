@@ -32,7 +32,7 @@ from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, Or
 from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.identity import DeviceRecord, read_device_record, write_device_record
-from mobe.kernel import ActorCell, ActorState, AdmissionResult, DaemonRequestError
+from mobe.kernel import ActorCell, ActorState, AdmissionResult, DaemonRequestError, secure_private_directory
 from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from tests.support.tailnet_daemon import bind_runtime
@@ -57,6 +57,7 @@ def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Non
 
 
 def _home(root: Path, owner: str, device_id: str) -> Path:
+    secure_private_directory(root / "state", create=True)
     write_device_record(
         root,
         DeviceRecord(
@@ -235,8 +236,8 @@ def _assert_first_join(
     inviter_runtime = inviter._require_orgfs_runtime()
     invitee_fs = invitee._require_orgfs_runtime().facade
     assert not invitee_fs.spaces()
-    created = ipc.ipc_org_create(inviter, {"org": ORG})
-    link = ipc.ipc_org_invite(inviter, {"org": ORG, "user": INVITEE})["link"]
+    created = METHOD_REGISTRY.invoke(inviter, "org.create", {"org": ORG})
+    link = METHOD_REGISTRY.invoke(inviter, "org.invite", {"org": ORG, "user": INVITEE})["link"]
     for mesh in inviter_runtime._meshes.values():
         mesh.announce()
 
@@ -258,7 +259,7 @@ def _assert_first_join(
     assert [op for op, _params in member.calls if op == "invite-redeem"] == []
     assert not invitee_fs.spaces()
 
-    joined = ipc.ipc_org_join(invitee, params)
+    joined = METHOD_REGISTRY.invoke(invitee, "org.join", params)
     assert joined["spaceId"] == created["spaceId"]
     assert [(step["kind"], step["ok"]) for step in joined["steps"]] == [
         ("connect-inviter", True), ("join-org", True),

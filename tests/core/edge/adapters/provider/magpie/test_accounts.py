@@ -104,6 +104,44 @@ def test_key_import_and_signin_disclose_only_the_declared_result():
     )
 
 
+@pytest.mark.parametrize("extra", [[], ["demo-2"]])
+def test_first_import_creates_a_preset_and_checks_the_saved_id(extra):
+    calls = []
+
+    def request(path, body=None):
+        calls.append(path)
+        if path == "providers":
+            return {"providers": [], "presets": [{"id": "demo"}]}
+        assert path == "provider/save"
+        assert body == {"id": "demo", "preset": "demo", "key": "sample", "new": True}
+        return {
+            "providers": [
+                {"id": ident, "off": False, "keyList": [{"id": "one", "on": True}]}
+                for ident in ["demo", *extra]
+            ]
+        }
+
+    management = Management()
+    management.request = request
+    accounts = MagpieAccounts(management)
+    if extra:
+        with pytest.raises(ModelProviderError, match="outcome_unknown"):
+            accounts.import_key("demo", "sample")
+    else:
+        assert accounts.import_key("demo", "sample") == {
+            "provider": "demo",
+            "state": "ready",
+        }
+    assert calls == ["providers", "provider/save"]
+
+
+def test_unknown_preset_is_rejected_before_save():
+    management = Management()
+    with pytest.raises(ModelProviderError, match="unknown_preset"):
+        MagpieAccounts(management).import_key("absent", "sample")
+    assert management.calls == [("providers", None)]
+
+
 def test_partial_catalog_cannot_confirm_absence():
     management = Management()
     management.request = lambda *args: {"providers": [], "fileError": "/private/path"}
