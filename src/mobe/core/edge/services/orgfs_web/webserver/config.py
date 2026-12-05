@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import ipaddress
 import stat
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity import (
+from mobe.core.edge.services.orgfs_web.webserver.identity import (
     CLIENT_ADDRESS_MODES,
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,

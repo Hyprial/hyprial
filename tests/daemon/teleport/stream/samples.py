@@ -2,9 +2,8 @@
 
 Decisions pinned by these tests (docs/design/agent-teleport-protocol.md §1):
 
-- The public surface is ``mobe.core.engine.teleport.stream`` exporting
-  ``PackedStream``, ``pack_bundle`` and ``unpack_stream``, imported lazily via
-  ``stream()``.
+- ``stream()`` loads the Engine packer and ``PackedStream`` lazily. The
+  extractor helper calls the storage adapter interface with the Teleport error factory.
 - ``pack_bundle(bundle_dir, dest)`` writes the tar to the file path ``dest``
   (its parent exists) and returns ``PackedStream(path, total, sha256)`` where
   ``path == Path(dest)``, ``total`` is the file size and ``sha256`` the
@@ -34,6 +33,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
+from mobe.core.edge.adapters.storage.bundle_stream.interface import unpack_stream as extract_stream
+from mobe.core.engine.teleport.errors import TeleportError
 from mobe.core.engine.transfer.archive.bundle import export_bundle
 
 STREAM = "mobe.core.engine.teleport.stream"
@@ -53,9 +54,18 @@ HOME_FILES: tuple[tuple[str, bytes, int], ...] = (
 
 
 def stream() -> ModuleType:
-    """Import the slice 4a stream package on demand."""
+    """Import the Engine packer package on demand."""
 
     return importlib.import_module(STREAM)
+
+
+def unpack_stream(path: Path, dest: Path, *, total: int) -> None:
+    extract_stream(
+        path,
+        dest,
+        total=total,
+        invalid_stream=lambda message: TeleportError("TELEPORT_DIGEST_MISMATCH", message),
+    )
 
 
 def make_home(root: Path, files=HOME_FILES) -> Path:

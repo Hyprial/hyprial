@@ -924,7 +924,7 @@ def test_http_exposure_is_explicit() -> None:
         "user.provider.list",
         "user.provider.login",
         "user.provider.logout",
-        "user.provider.rotate",
+        "user.provider.login.status", "user.provider.login.cancel", "user.provider.login.callback",
         # cell-model phase B first slice: HTTP-exposed conversation reads.
         "conversations.history",
         "conversations.list",

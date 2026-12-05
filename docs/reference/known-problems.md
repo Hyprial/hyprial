@@ -173,6 +173,9 @@
 | KP-185 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
+| KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
+| KP-240 | 无限重试预算测试在固定时间窗内可能只观察到两次重启 | 观察（t1rd 已裁定 #162 单次 CI 时序波动；不为转绿放宽断言或盲目重跑） |
+| KP-241 | CLI group help 用例主体通过后，isolated-mobe-home teardown 偶发 ENOTEMPTY | 待修（core-restructure 线；#233 与 #221 各观察到一次） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -2037,3 +2040,43 @@
 - 决定：#152 记录现象。#112 的 `de940008c5` 已让 `_systemd_manager` 使用 `tmp_path`，并分别覆盖单元文件缺失和存在但未加载。两个参数下 `loaded` 都为 `False`，`installed` 反映测试临时目录中的文件状态。
 - 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/core/app/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录；#112 的 `test_exit_four_without_any_fragment_output_reports_not_loaded`。
 - 负责人：rename 线登记，hc-intg 收口时确认修复随 #112 合入。
+
+## KP-202 转发的 `workflow.complete` 拒绝结果缺少结构化诊断
+
+- 现象：扩展子节点的显式模型组合无效时，图 origin 以 `PAC_EXPANSION_INVALID` 拒绝。远端 `workflow.expansion.plan` 返回 `data` 中的 `field` 和 `reason`。转发 `workflow.complete` 时，executor outbox 的拒绝结果只保存 `code` 和 `message`，App IPC handler 返回的错误没有 `data`。
+- 影响：转发完成的调用方无法按 `field` 和 `reason` 程序化处理拒绝。错误码和消息仍可用。拒绝不会发布子图、扩展记录或成功回执，现有 grant 可用于修正后重试。
+- 规避：需要结构化诊断时先调用远端 `workflow.expansion.plan`；提交时使用与 harness 兼容的模型组合。
+- 决定：D8 的准入归位沿用现有转发结果格式。结构化字段的传递另行处理。
+- 依据：在 #246 基线 `7e303340c864` 仅叠加回归测试，用 reference ABI 和内存签名传输覆盖两种 graph authority 路径。提交 `launch: {harness: codex, provider: other, model: gpt-5.6-luna}`，远端预览保留 `field=nodes[0].launch`、`reason=syntax`，转发完成丢失两字段。将 provider 改为 `openai` 后重试成功。用例为 `tests/integration/pac/expansion/test_remote.py::test_two_daemon_remote_expansion_is_preflighted_on_origin`。
+- 负责人：Core PAC 和消息分发维护者。
+
+## KP-220 pytest shard 1 在 99% 时超时，缺少四个用例的完成记录
+
+- 现象：2026-12-05，#257 在 `2cf148c86d` 上重跑第 1 片，pytest 在 99% 时超过 3180 秒预算，退出码 124。中断 JUnit 记录了 8280 个完成 teardown 的用例（含 25 个跳过）及一个 `ci.gate::shard_interrupted` 错误。对照同 SHA 首次运行的 8284 个用例，缺少以下四个完成记录：
+  - `tests/daemon/orgfs/presence/test_orgfs_holder_catchup.py::test_four_member_sequential_join_converges_by_announce_catch_up_without_f2`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_flag_events_alone_restate_the_expected_flow`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_live_notifications_table_equals_the_fold`
+  - `tests/daemon/pac/projection/test_pac_restate.py::test_restatement_uses_only_the_event_stream`
+- 影响：该片只能发布部分 JUnit，gate 报失败。日志无法定位挂在哪个用例、哪个 worker 或哪个执行阶段。
+- 规避：保留两次尝试各自的 JUnit，按用例 ID 对照完成记录。上述四例在首次尝试及 `dev@b4e8290d1a` 均通过，在原 SHA 的隔离环境中与 transfer landing 一起复验为 5/5 通过。尚无稳定复现或已验证的预防措施。
+- 决定：待调查。复发时比对超时预算、退出码、缺失 ID 及 worker 日志。#257 由负责人按两次尝试的合并证据单次放行；首次失败的 landing 在第二次尝试通过。
+- 依据：第 1 片首次 JUnit 产物 `15910392877`，重跑产物 `15918703245`。GitHub Actions run `47466784597`，第 2 次尝试的作业 `145556984594`。
+- 负责人：core-restructure。
+
+## KP-240 无限重试预算测试在固定时间窗内可能只观察到两次重启
+
+- 现象：#162 的 CI run `47381690974` attempt 1 pytest (2) 中，`test_budget_zero_keeps_the_infinite_retry_opt_in` 在时间窗内只观察到 2 次重启，而断言要求至少 4 次，出现 `assert 2 >= 4`。
+- 影响：`budget = 0` 的无限重试 opt-in 测试可能在 CI 上偶发误红。该次结果不是产品行为回归的证据；同一代码与测试在授权重试中通过。
+- 规避：出现时保留确切 run、attempt、shard 和失败断言，在同一 SHA 上做独立本地复现，并由负责人裁定是否为时序波动；不要为了取得绿色结果盲目重跑，也不要仅因偶发而放宽重启次数或时间窗断言。
+- 决定：t1rd 接受 #162 这一次为时序波动，并仅授权重跑 pytest (2)。保留本条目供后续进程监管与 CI 维护者评估是否需要独立增强测试的时间测量方式。
+- 依据：失败 run `47381690974` attempt 1 pytest (2) 的 `assert 2 >= 4`；该 PR 未修改测试或 `core/app/processes` 实现；精确 SHA `1ee46c19ee2440af11512a0883e1830c63be810c` 上 12/12 独立本地 pytest 进程通过；授权 attempt-2 job `145225169769` 通过。
+- 负责人：进程监管与 CI 维护者。
+
+## KP-241 CLI isolated-mobe-home teardown 偶发 ENOTEMPTY
+
+- 现象：`tests.shell.cli.surface.test_cli_group_help::test_every_group_prints_help_and_exits_two` 的用例主体通过后，`tests/conftest.py:isolated_mobe_home` 在退出 `TemporaryDirectory` 时偶发 `OSError: [Errno 39] Directory not empty`。无关的 #233 曾出现一次同一失败；#221 的 CI run `47399773281` attempt 1 pytest (2)、job `145274753133` 也出现一次，临时目录为 `/tmp/mobe-unit-pll54shr/state`。
+- 影响：该问题把已经通过断言的用例标为 teardown ERROR，使 gate 变红；现有证据不指向 CLI 产品行为回归。
+- 规避：保留确切 run、attempt、job、JUnit 与临时目录诊断，区分用例主体失败和 fixture teardown 失败，不要为了转绿盲目重跑或放宽清理断言。
+- 决定：由 core-restructure 线调查并修复 isolated-mobe-home 的并发清理问题。#221 的该次候选因 dev 前进而未使用获准的单 shard 重试；刷新后的完整 gate 已通过，但这不证明根因已消除。
+- 依据：#221 run `47399773281` shard 2 的 JUnit teardown ERROR；该用例主体通过，且精确旧候选在 13 次独立本地调用中通过；t1rd 报告 #233 的一次相同失败。
+- 负责人：core-restructure 线。

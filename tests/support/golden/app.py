@@ -83,6 +83,7 @@ from tests.support.golden.snapshot import Golden
 from tests.support.orgfs_fakes.app import OrgFsWithMeta
 from tests.support.actor_hosts import new_actor_host
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
+from tests.support.pac import load_authored_workflow
 
 OWNER = "op"
 NODE = "node-1"
@@ -349,6 +350,7 @@ class GoldenDaemon:
                 clock_ms=self.clock.ms,
                 logger=self.app._log,
                 start_thread=False,
+                load_authored=load_authored_workflow,
             )
             self.app._workflow_service = self.workflows
         return self.workflows

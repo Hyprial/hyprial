@@ -18,7 +18,7 @@ from typer.testing import CliRunner
 from mobe.identity import WorkerSessionBinding
 from mobe.cli.commands.common import support as _cli_support
 from mobe.cli.commands.common.root import app as _cli_root_app
-import mobe.cli.runtime.entry as entry
+import mobe.cli.runtime.entry  # noqa: F401
 
 OWNER = "op"
 OPERATOR = f"user:{OWNER}"
@@ -66,7 +66,7 @@ def record(
         return answer(sent) if callable(answer) else answer
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
-    monkeypatch.setattr(entry, "worker_session_binding", lambda: binding)
+    monkeypatch.setattr(_cli_support, "worker_session_binding", lambda: binding)
     monkeypatch.setenv("MOBE_OWNER", OWNER)
     return calls
 

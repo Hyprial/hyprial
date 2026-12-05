@@ -269,6 +269,7 @@ class RoutinePacIoCompleted:
     code: str | None = None
     detail: str | None = None
     permanent: bool = False
+    graph_absent: bool = False
 
 
 @dataclass(frozen=True, slots=True)

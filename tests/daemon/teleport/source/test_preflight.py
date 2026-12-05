@@ -40,11 +40,13 @@ def test_unknown_agent_is_agent_not_found(tmp_path: Path, dry_run: bool) -> None
     _assert_untouched(r)
 
 
-def test_agent_without_home_points_at_ensure_home(tmp_path: Path) -> None:
-    r = rig(tmp_path, agent=make_agent(None))
-    error = expect_failure(r.run)
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_agent_without_home_points_at_managed_start(tmp_path: Path, dry_run: bool) -> None:
+    agent = make_agent(None)
+    r = rig(tmp_path, agent=agent)
+    error = expect_failure(lambda: r.run(dry_run=dry_run))
     assert error.code == "TELEPORT_RUNTIME_UNSUPPORTED"
-    assert "ensure-home" in error.message
+    assert f"mobe agent start {agent.harness} --name {AGENT} --headless" in error.message
     _assert_untouched(r)
 
 

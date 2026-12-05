@@ -4,6 +4,8 @@ import json
 import time
 from types import SimpleNamespace
 
+import pytest
+
 from mobe.core.app.application.workflows import _WorkflowSurfaceMixin
 from mobe.core.domain.messaging.dispatch.remote.expansion import preview_origin_expansion
 from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
@@ -16,9 +18,11 @@ from mobe.core.domain.pac.contracts.expansion import (
 )
 from mobe.core.domain.pac.workflows.graphs import read_specification
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.kernel import DaemonRequestError
 
-from .support import PLANNER, child_document, parent_graph
+from .support import PLANNER, assert_expansion_unpublished, child_document, parent_graph
 from .support import policy_home, repository
+from tests.support.pac import TIER_LAUNCHES, load_authored_workflow
 
 
 def test_workflow_start_persists_daemon_injected_policy_snapshot(tmp_path):
@@ -37,6 +41,7 @@ def test_workflow_start_persists_daemon_injected_policy_snapshot(tmp_path):
         ),
         graph_authority=authority,
         start_thread=True,
+        load_authored=load_authored_workflow,
     )
     try:
         result = service.start(
@@ -91,6 +96,7 @@ def test_preflight_and_writer_publish_one_child_with_two_distinct_worktrees(tmp_
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
     assert len(context.worktrees) == 2
     assert {plan["baseOid"] for plan in context.worktrees} == {base_oid}
@@ -165,6 +171,7 @@ def test_preflight_accepts_at_planner_deadline_boundary(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
 
     assert context.placeholder_node_id == "slot"
@@ -189,6 +196,7 @@ def test_earlier_planner_deadline_does_not_shorten_binding_cap(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
 
     write = PacGraphStore(database)
@@ -252,6 +260,7 @@ def test_ipc_and_remote_previews_match_stored_binding_not_planner_deadline(
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
     store = PacGraphStore(database)
     try:
@@ -300,6 +309,51 @@ def test_ipc_and_remote_previews_match_stored_binding_not_planner_deadline(
         write.close()
 
 
+@pytest.mark.parametrize("operation", ["preview", "complete"])
+@pytest.mark.parametrize("use_authority", [False, True])
+@pytest.mark.parametrize(("launch", "message"), [
+    pytest.param(
+        {"harness": "pi", "provider": "deepseek", "model": "deepseek-v4-flash", "cwd": "relative-path"},
+        "is retired; use 'deepseek-flash'", id="retired-before-cwd",
+    ),
+    pytest.param(
+        {"harness": "codex", "provider": "other", "model": "gpt-5.6-luna"},
+        "codex supports model providers", id="incompatible-at-allowed-tier",
+    ),
+])
+def test_local_expansion_rejects_incompatible_selection(
+    tmp_path, operation, use_authority, launch, message
+):
+    store, graph_id, _token, home, _work_root, _base_oid = parent_graph(
+        tmp_path, child_nodes=1
+    )
+    database = store.path
+    store.close()
+    app = _PreviewApplication(database, home, None)
+    authority = PacGraphAuthority(database, NullSender()) if use_authority else None
+    app._pac_graph_authority = authority
+    app._workflow_service = SimpleNamespace(submit_timer=lambda _at: None)
+    app._transport = None
+    raw = child_document(1, launch=launch)
+    try:
+        with pytest.raises(DaemonRequestError, match=message) as error:
+            if operation == "preview":
+                app._ipc_workflow_expansion_plan(
+                    {"graphId": graph_id, "nodeId": "slot", "yaml": raw}
+                )
+            else:
+                app._ipc_workflow_complete_or_fail("workflow.complete", {
+                    "graphId": graph_id, "nodeId": "planner", "requestId": "request-1",
+                    "reasonRef": "evidence:retired-model", "expansion": raw,
+                })
+        assert error.value.code == "PAC_EXPANSION_INVALID"
+        assert error.value.data == {"field": "nodes[0].launch", "reason": "syntax"}
+        assert_expansion_unpublished(database, graph_id, "request-1")
+    finally:
+        if authority is not None:
+            authority.close()
+
+
 def test_explicit_cwd_execute_node_has_no_managed_worktree_plan(tmp_path):
     store, graph_id, _token, home, work_root, _base_oid = parent_graph(
         tmp_path, child_nodes=1
@@ -334,6 +388,7 @@ def test_explicit_cwd_execute_node_has_no_managed_worktree_plan(tmp_path):
         at=200,
         machine="machine",
         local_owner="test",
+        tier_launches=TIER_LAUNCHES,
     )
 
     assert context.worktrees == ()

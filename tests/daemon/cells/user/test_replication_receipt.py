@@ -69,7 +69,7 @@ def test_durable_owner_write_and_revision_specific_replica_receipt(tmp_path, pee
 
 
 def test_reopen_after_space_commit_before_copy_checkpoint(tmp_path, peers, monkeypatch):
-    from mobe.core.domain.cells.runtime.cache import CellCache
+    from mobe.core.domain.cells.persistence.cache import CellCache
 
     node = peers.add("node-a", IDENTITY.writer)
     cells, _ = runtime(tmp_path, node.fs, identity=IDENTITY)

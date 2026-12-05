@@ -79,6 +79,14 @@ class FakeService:
             raise self.error
         return self.results[name]
 
+    def list_accounts(self, provider=None):
+        self.calls.append(('list_accounts', {'provider': provider}))
+        return {'providers': []}
+
+    def import_key(self, provider, secret, *, new=False):
+        self.calls.append(('import_key', {'provider': provider, 'secret': secret, 'new': new}))
+        return {'provider': provider, 'state': 'ready'}
+
     def login(self, **kwargs: Any) -> Any:
         return self._record("login", **kwargs)
 
@@ -86,7 +94,8 @@ class FakeService:
         return self._record("list_keys", **kwargs)
 
     def logout(self, **kwargs: Any) -> Any:
-        return self._record("logout", **kwargs)
+        self.calls.append(('logout', kwargs))
+        return {**kwargs, 'state': 'removed'}
 
     def rotate(self, **kwargs: Any) -> Any:
         return self._record("rotate", **kwargs)
@@ -144,6 +153,7 @@ def resolver() -> FakeResolver:
 @pytest.fixture
 def app(tmp_path, service, resolver) -> Any:
     instance = make_app(tmp_path)
+    instance.provider_accounts = service
     instance._provider_key_service = service
     instance._provider_key_agent_resolver = resolver
     return instance

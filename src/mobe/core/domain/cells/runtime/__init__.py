@@ -1,12 +1,12 @@
 """The cell runtime engine: cache, OrgFS mirror, service thread, agent cells."""
 
-from mobe.core.domain.cells.runtime.cache import (
+from mobe.core.domain.cells.persistence.cache import (
     CACHE_FILENAME,
     CellCache,
     create_cell_cache,
     read_cached_cell,
 )
-from mobe.core.domain.cells.runtime.cache_identity import (
+from mobe.core.domain.cells.persistence.cache_identity import (
     CellCacheConflict,
     CellCacheIdentity,
     cell_cache_identity_conflict,

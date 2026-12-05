@@ -70,6 +70,104 @@ class ImportRatchetTests(unittest.TestCase):
         self.assertEqual(report["status"], "PASS", report)
         self.assertGreater(report["cliEdges"], 0)
 
+    def test_kernel_import_passes_current_and_exact_base(self):
+        git = self._rename_git()
+        git("init", "-q")
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        before = self.baseline.read_text().replace(
+            '"symbol":"BusinessStore","count":1}\n',
+            '"symbol":"BusinessStore","count":1},\n'
+            '    {"path":"src/mobe/cli/commands/demo.py","module":"mobe.kernel",'
+            '"symbol":"apply_private_umask","count":1}\n',
+        )
+        self.baseline.write_text(before)
+        git("add", ".")
+        git("commit", "-q", "-m", "base")
+        base = git("rev-parse", "HEAD").stdout.strip()
+        self.cli.write_text(
+            self.cli.read_text()
+            + "\ndef main():\n    from mobe.kernel import apply_private_umask, parse_duration\n"
+            + "    from mobe.kernel import apply_private_umask as reset\n"
+        )
+        for base_ref in (None, base):
+            with self.subTest(base_ref=base_ref):
+                report = GATE.check(self.root, self.baseline, base_ref=base_ref)
+                assert report["status"] == "PASS", report
+        written = GATE.write_baseline(self.root, self.baseline)
+        assert written["status"] == "PASS", written
+        assert written["edges"] == written["occurrences"] == 2, written
+        assert self.baseline.read_bytes() == before.encode()
+
+    def test_new_core_import_fails_current_and_exact_base(self):
+        git = self._rename_git()
+        git("init", "-q")
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        git("add", ".")
+        git("commit", "-q", "-m", "base")
+        base = git("rev-parse", "HEAD").stdout.strip()
+        source = self.cli.read_text()
+        for statement, module in (
+            ("import mobe.core as backend", "mobe.core"),
+            ("from mobe import core", "mobe.core"),
+            ("from mobe.core.app.thing import Thing", "mobe.core.app.thing"),
+            ('from importlib import import_module\nimport_module("mobe.core.app")', "mobe.core.app"),
+        ):
+            with self.subTest(statement=statement):
+                self.cli.write_text(source + "\n" + statement + "\n")
+                current = GATE.check(self.root, self.baseline)
+                assert self.kinds(current) == ["new-cli-backend-import"], current
+                exact = GATE.check(self.root, self.baseline, base_ref=base)
+                assert self.kinds(exact) == ["base-import-edge-growth", "new-cli-backend-import"], exact
+                assert all(row["module"] == module for row in exact["violations"])
+                refused = GATE.write_baseline(self.root, self.baseline)
+                assert self.kinds(refused) == ["new-cli-backend-import"], refused
+
+    def test_core_debt_keeps_its_existing_identity_and_count(self):
+        git = self._rename_git()
+        git("init", "-q")
+        entry = {
+            "rule": "public-face-bypass",
+            "source": "mobe.cli.commands.demo",
+            "forbidden": "mobe.core.app.thing:Thing [from]",
+            "target": "mobe.core.app.thing",
+            "witness": [],
+            "reason": "synthetic boundary debt",
+            "count": 1,
+        }
+        m1 = {
+            "rule": "M1/client-core",
+            "source": entry["source"],
+            "forbidden": "app",
+            "target": "mobe.core.app.thing",
+            "witness": [],
+            "reason": "synthetic boundary debt",
+        }
+        ledger = self.write(GATE.BOUNDARY_LEDGER_PATH, json.dumps({"version": 1, "entries": [m1, entry]}))
+        source = self.cli.read_text() + "\nfrom mobe.core.app.thing import Thing\n"
+        self.cli.write_text(source)
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        git("add", ".")
+        git("commit", "-q", "-m", "base")
+        base = git("rev-parse", "HEAD").stdout.strip()
+        for base_ref in (None, base):
+            report = GATE.check(self.root, self.baseline, base_ref=base_ref)
+            assert report["status"] == "PASS", report
+
+        added = {**entry, "forbidden": "mobe.core.app.thing:NewThing [from]"}
+        self.cli.write_text(source + "from mobe.core.app.thing import NewThing\n")
+        report = GATE.check(self.root, self.baseline)
+        assert self.kinds(report) == ["new-cli-backend-import"], report
+        ledger.write_text(json.dumps({"version": 1, "entries": [m1, entry, added]}))
+        report = GATE.check(self.root, self.baseline, base_ref=base)
+        assert self.kinds(report) == ["base-import-edge-growth"], report
+        assert report["violations"][0]["symbol"] == "NewThing", report
+
+        ledger.write_text(json.dumps({"version": 1, "entries": [m1, entry]}))
+        self.cli.write_text(source + "from mobe.core.app.thing import Thing as Alias\n")
+        report = GATE.check(self.root, self.baseline, base_ref=base)
+        assert self.kinds(report) == ["base-import-edge-growth", "cli-backend-import-grew"], report
+        assert all(row["count"] == 2 for row in report["violations"]), report
+
     def test_new_edge_grows_and_shrink_requires_a_ledger_update(self):
         first = GATE.write_baseline(self.root, self.baseline)
         self.assertEqual(first["status"], "PASS", first)
@@ -150,7 +248,7 @@ class ImportRatchetTests(unittest.TestCase):
         self.assertEqual(GATE.write_baseline(self.root, self.baseline)["status"], "FAIL")
 
         self.cli.write_text(
-            "from mobe.kernel.impl.ipc.client import daemon_request\n"
+            "from mobe.identity.impl.registry import UserStore\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("new-cli-backend-import", self.kinds(report), report)
@@ -162,7 +260,7 @@ class ImportRatchetTests(unittest.TestCase):
                 import importlib
 
                 __import__("mobe.daemon")
-                importlib.import_module(".impl", package="mobe.kernel")
+                importlib.import_module(".impl", package="mobe.identity")
                 """
             ).lstrip()
         )
@@ -170,7 +268,7 @@ class ImportRatchetTests(unittest.TestCase):
         document = json.loads(self.baseline.read_text())
         edges = {(row["module"], row["symbol"]) for row in document["edges"]}
         self.assertIn(("mobe.daemon", None), edges)
-        self.assertIn(("mobe.kernel.impl", None), edges)
+        self.assertIn(("mobe.identity.impl", None), edges)
 
         self.cli.write_text(
             "import importlib\nname = 'mobe.daemon'\nimportlib.import_module(name)\n"
@@ -188,7 +286,7 @@ class ImportRatchetTests(unittest.TestCase):
         self.write(path, source)
         assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
         imports, unresolved = GATE._scan_imports(path, ast.parse(source))
-        assert ("mobe.kernel.helper", None) in imports
+        assert ("mobe.kernel.helper", None, "dynamic") in imports
         assert not unresolved
 
         for replacement in ('filename', '"../cli/helper.py"', '"/tmp/helper.py"'):
@@ -411,8 +509,7 @@ class ImportRatchetTests(unittest.TestCase):
             "from mobe.core.app.helpers.a import Thing\n",
         )
         self.cli.write_text("from mobe.cli.helpers.b import Thing\n")
-        GATE.write_baseline(self.root, self.baseline)
-        current, _reverse, reexported, unresolved = GATE.scan(self.root)
+        current, _reverse, reexported, unresolved, _direct = GATE.scan(self.root)
         assert not unresolved
         edge = GATE.Edge(
             "src/mobe/cli/commands/demo.py",
@@ -507,7 +604,9 @@ class ImportRatchetTests(unittest.TestCase):
         text, mapped = GATE._base_ledger_text(pre_rename_ledger, self.root)
         assert mapped is True
         assert text == self.baseline.read_text()
-        assert GATE.load_git_baseline(self.root, "HEAD") == GATE.load_baseline(self.baseline)
+        base, _projected = GATE.load_git_baseline(self.root, "HEAD")
+        assert base == GATE.load_baseline(self.baseline)
+        self.cli.write_text(self.cli.read_text() + "\nfrom mobe import kernel\n")
         report = GATE.check(self.root, self.baseline, base_ref="HEAD")
         assert report["status"] == "PASS", report
 
@@ -535,6 +634,7 @@ class ImportRatchetTests(unittest.TestCase):
         assert self.kinds(report) == ["base-import-edge-growth", "ledger-growth"], report
 
         GATE.PRE_LAYOUT_BASE_LEDGER_SHA256 = hashlib.sha256(previous).hexdigest()
+        self.cli.write_text(self.cli.read_text() + "\nimport mobe.kernel\n")
         report = GATE.check(self.root, self.baseline, base_ref="HEAD")
         assert report["status"] == "PASS", report
 
@@ -542,12 +642,15 @@ class ImportRatchetTests(unittest.TestCase):
             self.cli.read_text()
             + "\nfrom mobe.daemon import BusinessStore\n"
             + "from mobe.daemon import NewStore\n"
+            + "from mobe.core.app.thing import Thing\n"
         )
         report = GATE.check(self.root, self.baseline, base_ref="HEAD")
         assert report["status"] == "FAIL", report
         assert [(row["kind"], row["symbol"], row["count"]) for row in report["violations"]] == [
             ("base-import-edge-growth", "BusinessStore", 2),
             ("base-import-edge-growth", "NewStore", 1),
+            ("base-import-edge-growth", "Thing", 1),
+            ("new-cli-backend-import", "Thing", 1),
             ("cli-backend-import-grew", "BusinessStore", 2),
             ("new-cli-backend-import", "NewStore", 1),
         ]
@@ -556,7 +659,7 @@ class ImportRatchetTests(unittest.TestCase):
         """The mapping renames the base; it does not loosen the ceiling."""
 
         self._pre_rename_repository()
-        base = GATE.load_git_baseline(self.root, "HEAD")
+        base, _projected = GATE.load_git_baseline(self.root, "HEAD")
         ledger = GATE.load_baseline(self.baseline)
         assert base == ledger and len(base) == 1
         assert GATE._base_growth(ledger, ledger, base) == []

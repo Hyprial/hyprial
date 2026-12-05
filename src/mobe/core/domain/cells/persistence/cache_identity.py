@@ -31,8 +31,8 @@ from typing import Literal
 from urllib.parse import quote
 
 from mobe.core.domain.cells.ports import CellIdentity
-from mobe.core.domain.cells.runtime.cache import CACHE_FILENAME, IDENTITY_KEYS, NEW_SUFFIX
-from mobe.core.domain.cells.runtime.cache import CellCache, create_cell_cache, read_user_storage
+from mobe.core.domain.cells.persistence.cache import CACHE_FILENAME, IDENTITY_KEYS, NEW_SUFFIX
+from mobe.core.domain.cells.persistence.cache import CellCache, create_cell_cache, read_user_storage
 
 UNREADABLE: Literal["cache-unreadable"] = "cache-unreadable"
 MISMATCH: Literal["cache-identity-mismatch"] = "cache-identity-mismatch"
