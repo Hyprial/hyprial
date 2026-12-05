@@ -176,7 +176,7 @@
 | KP-202 | 转发的 `workflow.complete` 拒绝结果缺少结构化诊断 | 延后（D8 的准入归位保留现有结果格式） |
 | KP-203 | listener-free `request_http` 启动用例在无关 dev 提交上偶发失败 | 修复候选，本机通过，待托管 Gate |
 | KP-204 | 失败进程的 stop 保留与后续 full drain 用例偶发失败 | 修复候选，本机通过，待托管 Gate |
-| KP-205 | 已接受但未完成的 stop 用例偶发未呈现 `stopping` | 修复中（第三轮，先复现再修） |
+| KP-205 | 已接受但未完成的 stop 用例偶发未呈现 `stopping` | 修复候选，本机通过，待托管 Gate |
 | KP-210 | 双节点会话读取测试中，第二节点显式加入并推进一个扫描周期后，会话列表偶发为空 | 暂不修，根因 UNKNOWN，保留断言并在复现时取证 |
 | KP-211 | POSIX 上只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录 | 已用夹具 home 隔离，本机与托管 Windows 红绿通过，待晋级 |
 | KP-240 | 无限重试预算测试在固定时间窗内可能只观察到两次重启 | 观察（t1rd 已裁定 #162 单次 CI 时序波动；不为转绿放宽断言或盲目重跑） |
@@ -2075,10 +2075,10 @@
 ## KP-205 已接受但未完成的 stop 用例偶发未呈现 `stopping`
 
 - 现象：`tests/daemon/cells/observability/publication/test_pending_stop.py::test_unresolved_stop_is_stopping` 在 dev push Gate `47497578945`（#273）失败一次；同 SHA 的其他运行通过，负责人 2026-12-05 裁定为偶发问题。
-- 影响：无关提交的全量合并门间歇变红。该用例控制原生进程完成停止前的释放点，要求已接受操作在替换实例与恢复原实例两种观察下都正确呈现状态；不能删除这些状态断言。
-- 规避：保留原 run 和 job-scoped JUnit，重跑只能确认间歇性，不能当作修复。
-- 决定：修复中，排入 core-restructure 第三轮。在 powerstation 上用 `-p no:randomly --count` 重复或加负载先复现，再按实际操作发布与观察时序修复。
-- 依据：GitHub Actions run `47497578945`；负责人 2026-12-05 指派与偶发裁定。#273 只修改 CI 脚本。
+- 影响：恢复扫描在受理回执前认领同一耐久操作时，可以先触发停止，导致原进程的 Cell 观测仍为 `idle`。托管失败的具体时序仍 UNKNOWN。
+- 规避：保留原 run 和 job-scoped JUnit；已接受的操作可按原操作 ID 查询耐久结果。
+- 决定：恢复认领 `RUNNING` 的记录时，按 journal 的请求摘要匹配尚在受理中的请求，并在派发前捕获当前实例的观测。旧代补偿继续处理，迟到回执保持已有的观测和实例 fence。候选通过本机焦点，待托管 Gate。
+- 依据：GitHub Actions run `47497578945`（#273）。真实恢复入队先于受理回执的对照使原测试在 `idle != stopping` 失败；候选在相同调度中原测试 20 次通过。reference ABI 和 Linux 原生各通过 123 项焦点，覆盖回复超时、摘要冲突、旧代补偿，以及迟到回执时保留原实例 fence。
 - 负责人：core-restructure。
 
 ## KP-210 第二节点显式加入后，双节点会话读取测试偶发返回空列表
