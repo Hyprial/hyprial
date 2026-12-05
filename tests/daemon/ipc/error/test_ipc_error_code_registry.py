@@ -24,6 +24,9 @@ consumer branches on them, with no compatibility reading for old peers.
 Decision (2026-12-03 A8, owner approved): CODEX_CREDENTIAL_MISSING retired;
 HARNESS_CREDENTIAL_MISSING and HARNESS_LAUNCH_UNTRUSTED added.
 CLAUDE_CREDENTIAL_MISSING and PI_P2_LAUNCH_UNTRUSTED were never in this registry.
+
+负责人 2026-12-05 批准：ORG_ACTOR_TIMEOUT joins the frozen set because the
+caller can receive it after the organization actor admits a command.
 """
 
 from __future__ import annotations
@@ -282,6 +285,7 @@ FROZEN_CODES = frozenset(
         "content-pending",
         "cross-space-uri",
         "invalid-uri",
+        "ORG_ACTOR_TIMEOUT",
     }
 )
 

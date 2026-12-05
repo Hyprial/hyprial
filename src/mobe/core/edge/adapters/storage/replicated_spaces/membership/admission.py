@@ -50,6 +50,7 @@ import hashlib
 import json
 from typing import Any, Literal, Mapping
 
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OWNER_HOME_KIND, OWNER_HOME_NAME
 from mobe.core.edge.adapters.storage.replicated_spaces.membership.authorship import row_author
 from mobe.core.edge.adapters.storage.replicated_spaces.membership.contract import (
     Accepted,
@@ -190,6 +191,13 @@ class ResultStateAdmission:
             not owner or after.space.get(SPACE_MODIFIED_BY) != owner
         ):
             return Rejected("not-owner", {"docId": doc_id, "field": f"space.{SPACE_MODIFIED_BY}"})
+        if after.space.get("kind") == OWNER_HOME_KIND:
+            active = {
+                user for user, value in after.members.items()
+                if (row := parse_member_row(value)) is not None and row.is_member
+            }
+            if after.space.get("name") != OWNER_HOME_NAME or active != {owner}:
+                return Rejected("not-owner", {"docId": doc_id, "reason": "owner-home-membership"})
         for user in sorted(set(before.members) - set(after.members)):
             return Rejected("not-owner", {"docId": doc_id, "user": user, "reason": "member-row-deleted"})
         for user in sorted(after.members):

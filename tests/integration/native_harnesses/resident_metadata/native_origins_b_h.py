@@ -360,6 +360,7 @@ NATIVE_ORIGINS_PART = {
     "core/edge/adapters/transport/network/interface.py": ("binding", ("new-module: proxy-aware network adapter facade (#112)",)),
     "core/edge/api/__init__.py": ("resident", ("new-module: registered daemon request invocation (#112)",)),
     "core/runtime/agent/__init__.py": ("resident", ("new-module: lazy Agent runtime provider resolution (#112)",)),
+    "core/edge/adapters/storage/replicated_spaces/interface.py": ("binding", ("new-module: public owner-home space types and errors",)),
     "core/edge/adapters/provider/magpie/accounts.py": ("resident", ("new-module: operator model account management (#233)",)),
     "core/edge/api/request_catalog/provider_accounts/__init__.py": ("resident", ("new-module: operator model account request handlers (#233)",)),
     "core/edge/api/request_catalog/provider_accounts/examples.py": ("resident", ("new-module: operator model account contract examples (#233)",)),

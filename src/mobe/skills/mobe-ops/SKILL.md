@@ -343,7 +343,7 @@ stderr 只输出 `moved: mobe <旧参数>  →  mobe <新参数>` 一行。
 - 节点默认独立临时 worker，显式 worker 键共享上下文，owner 全 URI 显式借用已有 actor。
 - 图结束回收所属 worker；借用对象不被接管或停止。完成是显式 flag，不解释回复文本。
 - on_failure 为 terminate（默认整图失败回收）、continue（独立分支继续）或 hold（等待负责人处理）。
-- 相对 timeout 从节点首次请求起算，活动、重放和重新请求都不延长截止；显式 deadline 是绝对截止。报告需显式节点。
+- 相对 timeout 在派图时确定固定截止，等待依赖计入预算；不自动顺延或重试。报告需显式节点。
 - routine format 2 显式选择 mode: scheduled/source。定时模式串行、跳过重叠与错过周期，source 模式按任务 UUID 去重。
 - routine 默认创建并持有常驻协调 agent，也可执行工作；rm 回收自己拥有的 actor，pause 不回收。
 - `mobe routine pause <name>` 停止新派单。已接纳的任务沿用原 request ID 和截止时间，暂停或 daemon 重启后仍可提交结果。正常调度中对同一在途图按 8–60 秒退避复查，暂停期间至多每分钟复查一次。worker 离线或读取失败时保留原图，以 PAC 的终态和原截止为准；`resume` 从下一个调度时段继续，跳过暂停期间错过的时段。
@@ -500,7 +500,7 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
     撤:`mobe agent provider logout <p> --actor <name>`(运行中的 agent 重启后生效;作废 token 本身
     还需厂商 CLI 登出)。
   - Codex 的 native home 按模型厂商投影凭据策略:`openai` 使用 `cli_auth_credentials_store = "file"`
-    并保留/链接 agent 自己的 `auth.json`;DeepSeek、Hyprial 等非 OpenAI 模型厂商使用
+    并保留/链接 agent 自己的 `auth.json`;DeepSeek 等非 OpenAI 模型厂商使用
     `cli_auth_credentials_store = "ephemeral"`,只接收本次进程的 secret grant,active native home 中不得
     留 `auth.json`。创建、修复、升级迁移和交互启动都执行同一规则。
     旧的非 OpenAI home 若已有 `auth.json`,系统不会删除:它会移到该 agent 的私有 state 路径
@@ -517,7 +517,7 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
     seeded/refused/not-configured，后两者在 stderr 给出修法。
     `mobe agent provider default [--clear]` 查/清默认。
     ⛔ 不回溯已有 agent;`--preferred-harness` 与默认不同 ⇒ skipped;只有 operator shell 能改默认;
-    不给非本机 owner 的 agent 种入。`--provider mobe`(#1407)走 `MOBE_API_KEY` 的 secret grant,不经此路。
+    不给非本机 owner 的 agent 种入。
 - `mobe agent start claude|codex|pi|jev --name ... [--headless] --cwd ... -- <harness args>`
   `jev` is a packaged, headless TypeSafe worker: it accepts no script or model-vendor selector,
   model, or positional runtime arguments. It finds `TYPESAFE_API_KEY` the same

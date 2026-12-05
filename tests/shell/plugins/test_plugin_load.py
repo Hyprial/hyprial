@@ -87,33 +87,21 @@ def test_legacy_manifest_can_explicitly_load_former_builtins(tmp_path: Path) -> 
         },
     )
     manifest = load_manifest(tmp_path)
-    for plan in (claude_plan(manifest), pi_plan(manifest)):
+    claude = claude_plan(manifest)
+    for plan in (claude, pi_plan(manifest)):
         assert plan.skill_dirs == (*builtin_skill_dirs(), *legacy_paths)
         assert plan.skipped == ()
     assert [plugin.name for plugin in codex_plan(manifest).skipped] == [
         path.name for path in legacy_paths
     ]
 
-
-def test_claude_materializes_comm_type_as_a_standalone_skill(tmp_path: Path) -> None:
-    legacy = builtin_skill_dirs()[0].parent / "comm-type"
-    _write_manifest(
-        tmp_path,
-        {
-            "version": 1,
-            "plugins": [{"name": "comm-type", "kind": "skill", "path": str(legacy)}],
-        },
-    )
-    plan = claude_plan(load_manifest(tmp_path))
-    plugin = materialize_claude_skill_plugin(plan.skill_dirs, tmp_path / "session-plugin")
+    plugin = materialize_claude_skill_plugin(claude.skill_dirs, tmp_path / "session-plugin")
     skills = plugin / "skills"
-    assert {directory.name for directory in skills.iterdir()} == {"mobe-agent", "comm-type"}
-    text = (skills / "comm-type" / "SKILL.md").read_text(encoding="utf-8")
-    assert "disable-model-invocation: true" in text
-    for label in ("ask", "decide", "tell", "report", "hand_over", "refuse", "incident"):
-        assert f"| `{label}` |" in text
-    for token in ("ambiguous", "no_match", "type:", "recipient_action:", "why_not_others:"):
-        assert token in text
+    assert {directory.name for directory in skills.iterdir()} == {
+        "mobe-agent", *(path.name for path in legacy_paths)
+    }
+    for path in legacy_paths:
+        assert (skills / path.name / "SKILL.md").read_bytes() == (path / "SKILL.md").read_bytes()
 
 
 def test_full_manifest_produces_per_harness_plans(tmp_path: Path) -> None:
